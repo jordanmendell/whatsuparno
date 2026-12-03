@@ -1,0 +1,1758 @@
+[
+ {
+  "id": "beer-ichnusa",
+  "category": {
+   "en": "Beer",
+   "it": "Birra"
+  },
+  "name": "Ichnusa",
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "beer-ichnusa-non-filtrata",
+  "category": {
+   "en": "Beer",
+   "it": "Birra"
+  },
+  "name": "Ichnusa non Filtrata",
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "beer-pilsner-urquell",
+  "category": {
+   "en": "Beer",
+   "it": "Birra"
+  },
+  "name": "Pilsner Urquell",
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "wine-red",
+  "category": {
+   "en": "Wine",
+   "it": "Vino"
+  },
+  "name": {
+   "en": "Red",
+   "it": "Rosso"
+  },
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "wine-white",
+  "category": {
+   "en": "Wine",
+   "it": "Vino"
+  },
+  "name": {
+   "en": "White",
+   "it": "Bianco"
+  },
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "wine-prosecco",
+  "category": {
+   "en": "Wine",
+   "it": "Vino"
+  },
+  "name": "Prosecco",
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "snacks-french-fries",
+  "category": {
+   "en": "Snacks",
+   "it": "Snack"
+  },
+  "name": {
+   "en": "French fries",
+   "it": "Patate fritte"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "snacks-onion-rings",
+  "category": {
+   "en": "Snacks",
+   "it": "Snack"
+  },
+  "name": {
+   "en": "Onion rings",
+   "it": "Anelli di cipolla"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "snacks-chicken-nuggets-6-pcs",
+  "category": {
+   "en": "Snacks",
+   "it": "Snack"
+  },
+  "name": {
+   "en": "Chicken nuggets (6 pcs)",
+   "it": "Nuggets di pollo (6 pz)"
+  },
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "snacks-chicken-wings-5-pcs",
+  "category": {
+   "en": "Snacks",
+   "it": "Snack"
+  },
+  "name": {
+   "en": "Chicken wings (5 pcs)",
+   "it": "Ali di pollo arrosto (5 pz)"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "originals-ginevra",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Ginevra",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon Tequila, Cointreau, peach syrup, orange juice",
+   "it": "Espolon, Cointreau, sciroppo di pesche, succo d'arancia"
+  }
+ },
+ {
+  "id": "originals-artusi-al-cacao",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Artusi al Cacao",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Jameson, Baileys, chocolate syrup, Vov, egg white, cocoa powder",
+   "it": "Jameson, Baileys, Nutella, Vov, sciroppo demerara, albume, cacao in polvere"
+  }
+ },
+ {
+  "id": "originals-kaylua",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Kaylua",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Caffè Borghetti, milk, Baileys",
+   "it": "Caffè Borghetti, latte, Baileys"
+  }
+ },
+ {
+  "id": "originals-miami",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Miami",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Tanqueray, blue curaçao, grapefruit juice",
+   "it": "Tanqueray, curaçao blu, succo di pompelmo"
+  }
+ },
+ {
+  "id": "originals-extasidamur",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Extasidamur",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Stolichnaya, orange juice, Grand Marnier",
+   "it": "Stolichnaya, succo d'arancia, Grand Marnier"
+  }
+ },
+ {
+  "id": "originals-piscialetto",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Piscialetto",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon, pineapple juice, lemon juice, triple sec",
+   "it": "Espolon, succo d'ananas, succo di limone, triple sec"
+  }
+ },
+ {
+  "id": "originals-nero",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Nero",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "St. James rum, Caffè Borghetti, Cointreau",
+   "it": "St. James rum, Caffè Borghetti, Cointreau"
+  }
+ },
+ {
+  "id": "originals-maialata",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Maialata",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Baileys/Nutella, bananas, Vov",
+   "it": "Baileys/Nutella, banane, Vov"
+  }
+ },
+ {
+  "id": "originals-equipe",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Equipe",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Cream, crème de cacao, blue curaçao",
+   "it": "Panna, crema di cacao, curaçao blu"
+  }
+ },
+ {
+  "id": "originals-barrichello",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Barrichello",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Tanqueray, Drambuie, Aperol, Martini Rosso",
+   "it": "Tanqueray, Drambuie, Aperol, Martini Rosso"
+  }
+ },
+ {
+  "id": "originals-testa-di-picasso",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Testa di Picasso",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Hendrick's, '70 Centerbe, Cointreau",
+   "it": "Hendrick's, Centerbe '70, Cointreau"
+  }
+ },
+ {
+  "id": "originals-cinci-a-metri",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Cinci a Metri",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Mint vodka, lemon vodka, Beefeater, lemon wedges, mint leaves",
+   "it": "Vodka alla menta, vodka al limone, Beefeater, spicchi di limone, foglie di menta"
+  }
+ },
+ {
+  "id": "originals-alfonso",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Alfonso",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club aged, banana syrup, Cointreau, honey syrup",
+   "it": "Havana Club invecchiato, sciroppo di banana, Cointreau, sciroppo di miele"
+  }
+ },
+ {
+  "id": "originals-caffe",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Caffè",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Sambuca, coffee syrup, Borghetti, milk, cane syrup",
+   "it": "Sambuca, caffè, Borghetti, latte, sciroppo di canna"
+  }
+ },
+ {
+  "id": "originals-cipriani",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Cipriani",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Stolichnaya, Tanqueray, strawberry syrup, Aperol, lemon vodka, lemon juice",
+   "it": "Stolichnaya, Tanqueray, Aperol, vodka al limone, sciroppo di fragola, succo di limone"
+  }
+ },
+ {
+  "id": "originals-vittoria",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Vittoria",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Beefeater, strawberry syrup, Aperol, coconut syrup, triple sec",
+   "it": "Tanqueray, sciroppo di fragola, Aperol, sciroppo di cocco, triple sec"
+  }
+ },
+ {
+  "id": "originals-futuro",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Futuro",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Stolichnaya, mint vodka, '70 Centerbe, mint syrup, mint leaves",
+   "it": "Vodka alla menta, Centerbe '70, vodka, sciroppo di menta, foglie di menta"
+  }
+ },
+ {
+  "id": "originals-drops",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Drops",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Stolichnaya, Tanqueray, lemon vodka, lemon, honey syrup",
+   "it": "Vodka, gin, vodka al limone, limone, sciroppo di miele"
+  }
+ },
+ {
+  "id": "originals-cocktail-del-giorno",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Cocktail del Giorno",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Coconut syrup, pineapple juice, Prosecco",
+   "it": "Sciroppo di cocco, succo d'ananas, prosecco"
+  }
+ },
+ {
+  "id": "originals-su-e-giu",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Su e Giù",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Lime, honey syrup, Armagnac",
+   "it": "Lime, sciroppo di miele, Armagnac"
+  }
+ },
+ {
+  "id": "originals-marco",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Marco",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Balsamic vinegar, cinnamon, Cointreau, Aperol, orange and grapefruit juice, vermouth",
+   "it": "Aceto balsamico, cannella, Cointreau, Aperol, succo d'arancia e pompelmo, vermouth"
+  }
+ },
+ {
+  "id": "originals-laura",
+  "category": {
+   "en": "Mauro's Originals",
+   "it": "Gli Originali di Mauro"
+  },
+  "name": "Laura",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Simple syrup, balsamic vinegar, cinnamon, strawberry syrup, port",
+   "it": "Sciroppo di zucchero, aceto balsamico, cannella, fragola, porto"
+  }
+ },
+ {
+  "id": "gin-pegu-club",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Pegu Club",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Tanqueray, Cointreau, Fernet-Branca, lime juice, Angostura",
+   "it": "Tanqueray, Cointreau, Fernet-Branca, succo di lime, Angostura"
+  }
+ },
+ {
+  "id": "gin-corpse-reviver-2",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Corpse Reviver 2",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Absinthe, Beefeater, Cointreau, St. Germain, lemon juice",
+   "it": "Assenzio, Beefeater, Cointreau, St. Germain, succo di limone"
+  }
+ },
+ {
+  "id": "gin-lucien-gaudin",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Lucien Gaudin",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Tanqueray, Carpano Antico Dry, Campari, Cointreau",
+   "it": "Tanqueray, Carpano Antico Dry, Campari, Cointreau"
+  }
+ },
+ {
+  "id": "gin-muddled-mission",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Muddled Mission",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Hendrick's, strawberry syrup, St. Germain, yellow Chartreuse, lemon juice",
+   "it": "Hendrick's, sciroppo di fragola, St. Germain, Chartreuse gialla, succo di limone"
+  }
+ },
+ {
+  "id": "gin-european-union",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "European Union",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Hendrick's, Carpano Antica, calvados, Strega",
+   "it": "Hendrick's, Carpano Antica, calvados, Strega"
+  }
+ },
+ {
+  "id": "gin-le-bateleur",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Le Bateleur",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Beefeater, Punt e Mes, Strega, Cynar, Angostura",
+   "it": "Beefeater, Punt e Mes, Strega, Cynar, Angostura"
+  }
+ },
+ {
+  "id": "gin-pink-lady",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Pink Lady",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Hendrick's, calvados, lemon juice, grenadine, honey syrup, egg white",
+   "it": "Hendrick's, calvados, succo di limone, granatina, sciroppo di miele, albume d'uovo"
+  }
+ },
+ {
+  "id": "gin-light-and-day",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Light and Day",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Hendrick's, yellow Chartreuse, Luxardo, (blood) orange juice, bitters",
+   "it": "Hendrick's, Chartreuse gialla, Luxardo, succo d'arancia rossa, bitter"
+  }
+ },
+ {
+  "id": "gin-lucino-s-delight",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Lucino's Delight",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Beefeater, Carpano Antico, Luxardo, Amaro Nonino",
+   "it": "Beefeater, Carpano Antico, Luxardo, Amaro Nonino"
+  }
+ },
+ {
+  "id": "gin-martinez",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Martinez",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Hendrick's, Luxardo, Carpano Antico, orange bitters",
+   "it": "Hendrick's, Luxardo, Carpano Antico, bitter all'arancia"
+  }
+ },
+ {
+  "id": "gin-baltasar-and-blimunda",
+  "category": {
+   "en": "Gin",
+   "it": "Gin"
+  },
+  "name": "Baltasar and Blimunda",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Beefeater, Punt e Mes, Campari, tawny port",
+   "it": "Beefeater, Punt e Mes, Campari, port tawny"
+  }
+ },
+ {
+  "id": "whisky-greenpoint",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Greenpoint",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Rye, Punt e Mes, yellow Chartreuse, Angostura",
+   "it": "Rye, Punt e Mes, Chartreuse gialla, Angostura"
+  }
+ },
+ {
+  "id": "whisky-rye-buck",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Rye Buck",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Rye, ginger syrup, lime juice, club soda",
+   "it": "Rye, sciroppo di zenzero, succo di lime, soda"
+  }
+ },
+ {
+  "id": "whisky-presbyterian",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Presbyterian",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Rye, lemon juice, lime juice, ginger syrup, club soda",
+   "it": "Rye, succo di limone e lime, sciroppo di zenzero, soda"
+  }
+ },
+ {
+  "id": "whisky-uptown-manhattan",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Uptown Manhattan",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Rye, Cocchi di Torino, Carpano Dry, Angostura",
+   "it": "Rye, Cocchi di Torino, Carpano Dry, Angostura"
+  }
+ },
+ {
+  "id": "whisky-blood-and-sand",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Blood and Sand",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Jameson, Luxardo, Carpano Antico, orange and lemon juice",
+   "it": "Jameson, Luxardo, Carpano Antico, succo d'arancia e limone"
+  }
+ },
+ {
+  "id": "whisky-scotch-lady",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Scotch Lady",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Scotch, calvados, lemon juice, simple syrup, grenadine, egg white",
+   "it": "Scotch, calvados, sciroppo di zucchero, succo di limone, granatina, albume d'uovo"
+  }
+ },
+ {
+  "id": "whisky-penicilin",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Penicilin",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Scotch, lemon juice, honey and ginger syrup",
+   "it": "Scotch, succo di limone, sciroppo di miele e zenzero"
+  }
+ },
+ {
+  "id": "whisky-sazerac",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Sazerac",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Absinthe, rye, cognac, demerara syrup, Angostura",
+   "it": "Assenzio, rye, cognac, sciroppo demerara, Angostura"
+  }
+ },
+ {
+  "id": "whisky-crane-kick",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Crane Kick",
+  "price": 1000,
+  "available": true,
+  "description": {
+   "en": "Yamazaki, Laphroaig, coconut liqueur, orzata, orange juice, lemon juice, Angostura",
+   "it": "Yamazaki, Laphroaig, liquore al cocco, orzata, succo d'arancia, succo di limone, Angostura"
+  }
+ },
+ {
+  "id": "whisky-conference",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Conference",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Bourbon, calvados, cognac, demerara syrup, bitters",
+   "it": "Elijah Craig, bourbon, calvados, cognac, sciroppo demerara, bitter"
+  }
+ },
+ {
+  "id": "whisky-deadpan-fix",
+  "category": {
+   "en": "Whiskey, Etc.",
+   "it": "Whisky, Ecc."
+  },
+  "name": "Deadpan Fix",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Rye, Campari, Grand Marnier, grapefruit juice, lemon juice, ginger syrup",
+   "it": "Rye, Campari, Grand Marnier, succo di pompelmo, succo di limone, sciroppo di zenzero"
+  }
+ },
+ {
+  "id": "rum-jovencourt-daiquiri",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Jovencourt Daiquiri",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, mezcal, lime juice, simple syrup",
+   "it": "Havana Club, mezcal, succo di lime, sciroppo di zucchero"
+  }
+ },
+ {
+  "id": "rum-mojito-fizz",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Mojito Fizz",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, mint, lime juice, simple syrup, club soda",
+   "it": "Havana Club, menta, succo di lime, sciroppo di zucchero, soda"
+  }
+ },
+ {
+  "id": "rum-company-buck",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Company Buck",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, pineapple and lime juice, ginger syrup, Angostura, club soda",
+   "it": "Havana Club, succo di ananas e lime, sciroppo di zenzero, Angostura, soda"
+  }
+ },
+ {
+  "id": "rum-between-the-sheets",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Between the Sheets",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Cognac, aged rum, Cointreau, lemon, honey syrup",
+   "it": "Cognac, rum invecchiato, Cointreau, sciroppo di miele, limone"
+  }
+ },
+ {
+  "id": "rum-mary-pickford",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Mary Pickford",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Aged rum, pineapple juice, Luxardo, grenadine",
+   "it": "Rum invecchiato, succo d'ananas, Luxardo, granatina"
+  }
+ },
+ {
+  "id": "rum-hemingway",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Hemingway",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, Luxardo, grapefruit juice, lime juice",
+   "it": "Havana, Luxardo, succo di pompelmo e lime"
+  }
+ },
+ {
+  "id": "rum-kingston-negroni",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Kingston Negroni",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Appleton, Carpano Antico, Campari",
+   "it": "Appleton, Carpano Antico, Campari"
+  }
+ },
+ {
+  "id": "rum-get-lucky",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Get Lucky",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, lemon juice, ginger syrup, orzata, honey syrup",
+   "it": "Havana Club, succo di limone, sciroppo di zenzero, orzata, sciroppo di miele"
+  }
+ },
+ {
+  "id": "rum-pink-flamingo",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Pink Flamingo",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, grapefruit soda, lime juice",
+   "it": "Havana Club, soda al pompelmo, succo di lime"
+  }
+ },
+ {
+  "id": "rum-daiquiri",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Daiquiri",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, lime juice, cane sugar syrup",
+   "it": "Havana Club, succo di lime, sciroppo di zucchero di canna"
+  }
+ },
+ {
+  "id": "rum-howl-on-the-hill",
+  "category": {
+   "en": "Rum",
+   "it": "Rum"
+  },
+  "name": "Howl on the Hill",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Havana Club, Appleton, Carpano Antico, Fernet-Branca, yellow Chartreuse, absinthe",
+   "it": "Havana Club, Appleton, Carpano Antico, Fernet-Branca, Chartreuse gialla, assenzio"
+  }
+ },
+ {
+  "id": "tequila-oaxaca-old-fashioned",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Oaxaca Old Fashioned",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon Reposada, mezcal, agave syrup, Angostura",
+   "it": "Espolon Reposada, mezcal, sciroppo d'agave, Angostura"
+  }
+ },
+ {
+  "id": "tequila-resting-point",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Resting Point",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Espolon Reposada, yellow Chartreuse, Punt e Mes, lemon juice, agave syrup, strawberry",
+   "it": "Espolon Reposada, Chartreuse gialla, Punt e Mes, succo di limone, sciroppo d'agave e fragola"
+  }
+ },
+ {
+  "id": "tequila-range-life",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Range Life",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon Reposada, Campari, Grand Marnier, Punt e Mes",
+   "it": "Espolon Reposada, Campari, Grand Marnier, Punt e Mes"
+  }
+ },
+ {
+  "id": "tequila-caipirinha",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Caipirinha",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Cachaça, lime, demerara syrup",
+   "it": "Cachaça, succo di lime, sciroppo demerara"
+  }
+ },
+ {
+  "id": "tequila-naked-and-famous",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Naked and Famous",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Mezcal, yellow Chartreuse, Aperol, lime juice",
+   "it": "Mezcal, Chartreuse gialla, Aperol, succo di lime"
+  }
+ },
+ {
+  "id": "tequila-el-puente",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "El Puente",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Tequila, grapefruit juice, Martini, St. Germain",
+   "it": "Tequila, succo di pompelmo, Martini, St. Germain"
+  }
+ },
+ {
+  "id": "tequila-saramanga",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Saramanga",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Mezcal, Espolon Reposada, Carpano Antica, St. Germain, orange bitters",
+   "it": "Mezcal, Espolon Reposada, Carpano Antica, St. Germain, bitter all'arancia"
+  }
+ },
+ {
+  "id": "tequila-sergio-leone",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Sergio Leone",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon Reposada, mezcal, Amaro Nonino, orange bitters",
+   "it": "Espolon Reposada, mezcal, Amaro Nonino, bitter all'arancia"
+  }
+ },
+ {
+  "id": "tequila-ty-cobbler",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Ty Cobbler",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon, brandied cherries, sugar, Cynar",
+   "it": "Espolon, ciliegie, zucchero, Cynar"
+  }
+ },
+ {
+  "id": "tequila-dos-besitos",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "Dos Besitos",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon, pineapple and lime juice, agave, grenadine",
+   "it": "Espolon, succo di ananas e lime, sciroppo d'agave, granatina"
+  }
+ },
+ {
+  "id": "tequila-east-village-athletic-club",
+  "category": {
+   "en": "Tequila, Etc.",
+   "it": "Tequila, Ecc."
+  },
+  "name": "East Village Athletic Club",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Espolon, lemon juice, yellow Chartreuse, Grand Marnier",
+   "it": "Espolon, succo di limone, Chartreuse gialla, Grand Marnier"
+  }
+ },
+ {
+  "id": "fizz-irish-seelbach",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Irish Seelbach",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Jameson, Cointreau, bitters, dry Prosecco",
+   "it": "Jameson, Cointreau, bitter, prosecco secco"
+  }
+ },
+ {
+  "id": "fizz-north-by-northwest",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "North by Northwest",
+  "price": 900,
+  "available": true,
+  "description": {
+   "en": "Plymouth Gin, absinthe, lemon juice, simple syrup, dry Prosecco",
+   "it": "Hendrick's, assenzio, succo di limone, sciroppo di zucchero, prosecco secco"
+  }
+ },
+ {
+  "id": "fizz-flaquita",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Flaquita",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Espolon Tequila, Carpano Antica, crème de cacao, Campari, lemon juice, dry Prosecco",
+   "it": "Espolon, Carpano Antica, crème de cacao, Campari, succo di limone, prosecco secco"
+  }
+ },
+ {
+  "id": "fizz-amaretto-sour",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Amaretto Sour",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Amaretto, lemon juice, simple syrup, Angostura",
+   "it": "Amaretto, succo di limone, sciroppo di zucchero, Angostura"
+  }
+ },
+ {
+  "id": "fizz-beausoleil",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Beausoleil",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Carpano Antica, grappa, limoncello, lemon juice, simple syrup",
+   "it": "Carpano Antica, grappa, limoncello, succo di limone, sciroppo di zucchero"
+  }
+ },
+ {
+  "id": "fizz-old-cuban",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Old Cuban",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Havana Club, mint, lime juice, simple syrup, Prosecco, Angostura",
+   "it": "Havana Club, menta, succo di lime, sciroppo di zucchero, prosecco secco, Angostura"
+  }
+ },
+ {
+  "id": "fizz-milano-torino",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Milano Torino",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Carpano Antico, Martini Bitter",
+   "it": "Carpano Antico, Martini Bitter"
+  }
+ },
+ {
+  "id": "fizz-negroni-sbagliato",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Negroni Sbagliato",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Campari, Carpano Antico Bianco, Prosecco",
+   "it": "Campari, Carpano Antico Bianco, prosecco secco"
+  }
+ },
+ {
+  "id": "fizz-midnight-mountain",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Midnight Mountain",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Amaro, Carpano Antica, crème de menthe, crème de cacao",
+   "it": "Amaro, Carpano Antica, crème de menthe, crème de cacao"
+  }
+ },
+ {
+  "id": "fizz-st-germain-redux",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "St. Germain Redux",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Tanqueray, rye, Scotch, calvados or cognac, dry Prosecco, St. Germain, club soda",
+   "it": "Tanqueray, rye, Scotch, calvados o cognac, prosecco secco, St. Germain, soda"
+  }
+ },
+ {
+  "id": "fizz-newark",
+  "category": {
+   "en": "Fizzes & Things",
+   "it": "Fizz & Altro"
+  },
+  "name": "Newark",
+  "price": 800,
+  "available": true,
+  "description": {
+   "en": "Calvados, Carpano Antica, Luxardo, Fernet-Branca",
+   "it": "Calvados, Carpano Antica, Luxardo, Fernet-Branca"
+  }
+ },
+ {
+  "id": "spirits-jim-beam-rye-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Jim Beam Rye – shot",
+   "it": "Jim Beam Rye – shot"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "spirits-jim-beam-rye-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Jim Beam Rye – neat or on the rocks",
+   "it": "Jim Beam Rye – liscio o ghiacciato"
+  },
+  "price": 700,
+  "available": true
+ },
+ {
+  "id": "spirits-jim-beam-bourbon-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Jim Beam Bourbon – shot",
+   "it": "Jim Beam Bourbon – shot"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "spirits-jim-beam-bourbon-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Jim Beam Bourbon – neat or on the rocks",
+   "it": "Jim Beam Bourbon – liscio o ghiacciato"
+  },
+  "price": 600,
+  "available": true
+ },
+ {
+  "id": "spirits-jameson-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Jameson – shot",
+   "it": "Jameson – shot"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "spirits-jameson-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Jameson – neat or on the rocks",
+   "it": "Jameson – liscio o ghiacciato"
+  },
+  "price": 600,
+  "available": true
+ },
+ {
+  "id": "spirits-akashi-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Akashi – shot",
+   "it": "Akashi – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-akashi-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Akashi – neat or on the rocks",
+   "it": "Akashi – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-nobushi-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Nobushi – shot",
+   "it": "Nobushi – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-nobushi-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Nobushi – neat or on the rocks",
+   "it": "Nobushi – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-tenjaku-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Tenjaku – shot",
+   "it": "Tenjaku – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-tenjaku-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Tenjaku – neat or on the rocks",
+   "it": "Tenjaku – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-yamazakura-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Yamazakura – shot",
+   "it": "Yamazakura – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-yamazakura-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Yamazakura – neat or on the rocks",
+   "it": "Yamazakura – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-michel-couvreur-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Michel Couvreur – shot",
+   "it": "Michel Couvreur – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-michel-couvreur-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Michel Couvreur – neat or on the rocks",
+   "it": "Michel Couvreur – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-caol-ila-moch-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Caol Ila Moch – shot",
+   "it": "Caol Ila Moch – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-caol-ila-moch-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Caol Ila Moch – neat or on the rocks",
+   "it": "Caol Ila Moch – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-smokey-joe-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Smokey Joe – shot",
+   "it": "Smokey Joe – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-smokey-joe-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Smokey Joe – neat or on the rocks",
+   "it": "Smokey Joe – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-laphroaig-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Laphroaig – shot",
+   "it": "Laphroaig – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-laphroaig-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Laphroaig – neat or on the rocks",
+   "it": "Laphroaig – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-havana-club-esp-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Havana Club Esp. – shot",
+   "it": "Havana Club Esp. – shot"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "spirits-havana-club-esp-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Havana Club Esp. – neat or on the rocks",
+   "it": "Havana Club Esp. – liscio o ghiacciato"
+  },
+  "price": 600,
+  "available": true
+ },
+ {
+  "id": "spirits-courvoisier-vs-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Courvoisier VS – shot",
+   "it": "Courvoisier VS – shot"
+  },
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "spirits-courvoisier-vs-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Courvoisier VS – neat or on the rocks",
+   "it": "Courvoisier VS – liscio o ghiacciato"
+  },
+  "price": 800,
+  "available": true
+ },
+ {
+  "id": "spirits-stravecchio-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Stravecchio – shot",
+   "it": "Stravecchio – shot"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "spirits-stravecchio-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Stravecchio – neat or on the rocks",
+   "it": "Stravecchio – liscio o ghiacciato"
+  },
+  "price": 600,
+  "available": true
+ },
+ {
+  "id": "spirits-espinado-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Espinado – shot",
+   "it": "Espinado – shot"
+  },
+  "price": 300,
+  "available": true
+ },
+ {
+  "id": "spirits-espinado-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Espinado – neat or on the rocks",
+   "it": "Espinado – liscio o ghiacciato"
+  },
+  "price": 600,
+  "available": true
+ },
+ {
+  "id": "spirits-espolon-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Espolon – shot",
+   "it": "Espolon – shot"
+  },
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "spirits-espolon-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Espolon – neat or on the rocks",
+   "it": "Espolon – liscio o ghiacciato"
+  },
+  "price": 800,
+  "available": true
+ },
+ {
+  "id": "spirits-patron-silver-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Patron Silver – shot",
+   "it": "Patron Silver – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-patron-silver-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Patron Silver – neat or on the rocks",
+   "it": "Patron Silver – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "spirits-belvedere-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Belvedere – shot",
+   "it": "Belvedere – shot"
+  },
+  "price": 400,
+  "available": true
+ },
+ {
+  "id": "spirits-belvedere-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Belvedere – neat or on the rocks",
+   "it": "Belvedere – liscio o ghiacciato"
+  },
+  "price": 800,
+  "available": true
+ },
+ {
+  "id": "spirits-grey-goose-shot",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Grey Goose – shot",
+   "it": "Grey Goose – shot"
+  },
+  "price": 500,
+  "available": true
+ },
+ {
+  "id": "spirits-grey-goose-neat-or-on-the-rocks",
+  "category": {
+   "en": "Spirits",
+   "it": "Spiriti"
+  },
+  "name": {
+   "en": "Grey Goose – neat or on the rocks",
+   "it": "Grey Goose – liscio o ghiacciato"
+  },
+  "price": 1000,
+  "available": true
+ },
+ {
+  "id": "soft-coca-cola",
+  "category": {
+   "en": "Soft drinks & coffee",
+   "it": "Analcolici e caffè"
+  },
+  "name": "Coca-Cola",
+  "price": 250,
+  "available": true
+ },
+ {
+  "id": "soft-limonata",
+  "category": {
+   "en": "Soft drinks & coffee",
+   "it": "Analcolici e caffè"
+  },
+  "name": "Limonata",
+  "price": 250,
+  "available": true
+ },
+ {
+  "id": "soft-ginger-beer",
+  "category": {
+   "en": "Soft drinks & coffee",
+   "it": "Analcolici e caffè"
+  },
+  "name": "Ginger Beer",
+  "price": 250,
+  "available": true
+ },
+ {
+  "id": "soft-pellegrino",
+  "category": {
+   "en": "Soft drinks & coffee",
+   "it": "Analcolici e caffè"
+  },
+  "name": "Pellegrino",
+  "price": 200,
+  "available": true
+ },
+ {
+  "id": "soft-coffee",
+  "category": {
+   "en": "Soft drinks & coffee",
+   "it": "Analcolici e caffè"
+  },
+  "name": {
+   "en": "Coffee",
+   "it": "Caffè"
+  },
+  "price": 150,
+  "available": true
+ },
+ {
+  "id": "soft-tea",
+  "category": {
+   "en": "Soft drinks & coffee",
+   "it": "Analcolici e caffè"
+  },
+  "name": {
+   "en": "Tea",
+   "it": "Tè"
+  },
+  "price": 150,
+  "available": true
+ }
+]

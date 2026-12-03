@@ -1,0 +1,134 @@
+# Bar ordering app
+
+Customers order from their phone, the bartender sees a live queue and a running total per table.
+No dependencies. Needs Node 18 or newer.
+
+## Run it
+
+    BAR_PIN=1234 node server.js
+
+- `BAR_PIN`: PIN for the bartender screen. Set it. Without it, anyone on the Wi-Fi can open `/bar`.
+- `CURRENCY`: currency code or symbol. Default `EUR`. Amounts show as 8.00 in English and 8,00 in Italian.
+- No tax is added. Prices in the menu are the final prices, and a table's total is the sum of its drinks.
+- `PORT`: default 3000.
+
+The server prints the addresses to use when it starts.
+
+## Screens
+
+- `/?table=5`  Customer menu for table 5. Put one QR code per table pointing at this link.
+- `/bar`       Bartender screen: drink queue, tab per table, "Paid, close tab", sold-out switches.
+- `/tables`    Lists the link for every table so you can paste them into a QR generator.
+
+## Menu
+
+The first time the server runs it copies `menu.default.json` into `data/menu.json`. Edit
+`data/menu.json`, then restart. To go back to the default menu, stop the server, delete
+`data/menu.json`, and start it again.
+
+Each item looks like this. Prices are in cents (800 = 8.00):
+
+    { "id": "gin-pegu-club",
+      "category": { "en": "Gin", "it": "Gin" },
+      "name": "Pegu Club",
+      "description": { "en": "Tanqueray, Cointreau, lime juice", "it": "Tanqueray, Cointreau, succo di lime" },
+      "price": 800, "available": true }
+
+- `name`, `category`, `description` can be plain text (same in both languages) or `{ "en": "...", "it": "..." }`.
+- `description` is optional. `id` must be unique. Items appear grouped by `category`, in file order.
+- Sold-out toggles on the bartender screen are saved to the same file.
+
+## Languages
+
+Customers see English first and can switch to Italian with the EN / IT buttons at the top. The
+choice is remembered on their phone. A link can force a language: `/?table=5&lang=it`.
+The bartender screen has its own EN / IT switch for item names.
+
+Menu changes can be made on the bartender screen under **Menu Mgmt**: edit an item's name
+(English, and optional Italian) and price, mark it sold out, or delete it. Deleting removes it
+from the customer menu; orders already placed keep their original name and price.
+
+## Events
+
+The easy way: on the bartender screen open **Edit events** to add, change or delete events and tap
+**Save changes**. They go live on the customer page immediately. The rest of this section
+describes the file behind it, if you prefer to edit `data/events.json` by hand.
+
+Edit `data/events.json` (created on first run). Changes show on the customer page right away,
+no restart needed. A weekly event uses `weekday`; a one-off event uses `date`.
+
+    [
+      { "title": "Paint Night", "weekday": "thursday", "time": "19:00",
+        "description": { "en": "Bring a friend.", "it": "Porta un amico." },
+        "link": "https://example.com/register", "linkLabel": { "en": "Register", "it": "Iscriviti" } },
+      { "title": "Live music", "date": "2026-12-20", "time": "21:00", "link": "" }
+    ]
+
+- `weekday`: monday to sunday. Shows "Every Thursday" and the next date.
+- `date`: YYYY-MM-DD. The event disappears after that day.
+- `title`, `description`, `linkLabel` can be plain text or `{ "en": "...", "it": "..." }`.
+- `time`, `description`, `link`, `linkLabel`: optional. Leave `link` empty to hide the button.
+- Links must start with http:// or https://.
+
+### Registrations (RSVP)
+
+Every event shows a **Register** button: the customer taps it, a popup asks for name, email and optionally up to 5 additional people
+(+1 to +5), and the page shows "N of MAX spots taken" with a bar. Spots count people, so
+ a registration with +3 takes 4 spots, and the +N choices shrink as the event fills. Add to an event in `events.json`:
+
+- `"maxAttendees": 20` : capacity. Leave it out for no limit (the page then shows just "N registered").
+- `"id": "paint-night"` : optional stable name. Set it if you rename the title and want to keep registrations.
+- `"rsvp": false` : turn registration off for that event (the link button still shows).
+
+Registrations are per date: each Thursday starts again from 0. The bartender screen has an
+**Events** tab listing names and emails, with a remove button and **Copy emails**. Customers only
+ever see the count. A customer who registered sees "You're registered" with a **Cancel registration**
+button on that phone (instead of Register) and can cancel it; the phone is recognized by a private
+code stored in its browser, so a different phone or cleared browser data can't cancel it (ask the
+bartender to remove it). One registration per email address; 10 attempts per device per 10 minutes.
+
+Registrations are stored in plain text in `data/rsvps.json`. Emails are personal data (GDPR), so
+only use them for the event and delete old ones.
+
+### Luma sync (optional, read-only)
+
+Events can be linked to a Luma event page so Luma registrations count too. In **Event Mgmt** paste
+the Luma link (for example `https://luma.com/abcd1234`) into "Luma event link". Every 5 minutes the
+server fetches the approved guests from Luma, adds them to the "N of MAX" count, and lists them
+(tagged "Luma") in **Event Registrations**, where there is also a **Refresh from Luma** button.
+The same email on both sites is counted once. Luma guests can only be managed on Luma.
+
+The Luma API key is never stored in a file. Set it when you start the server (Windows):
+
+    set LUMA_API_KEY=your_key_here
+    set BAR_PIN=1234
+    C:\node\node.exe server.js
+
+If the event is only booked on Luma, untick "Let customers register for this event": the page then
+shows the count and your link button, without a Register button.
+
+## HTTPS (optional)
+
+The easiest way to run: edit `start.bat` (PIN, certificate paths, host name) and double-click it.
+
+Set `TLS_CERT` and `TLS_KEY` to the paths of a certificate and private key (PEM files) and the
+server runs on `https://` instead of `http://`. Optionally set `PUBLIC_HOST` to the name on the
+certificate so the startup message prints the right links. Restart the server after the certificate
+is renewed. Use a certificate trusted by phones (see the chat notes); a self-signed one makes every
+customer's browser show a security warning.
+
+    set TLS_CERT=C:\certs\fullchain.pem
+    set TLS_KEY=C:\certs\privkey.pem
+    set PUBLIC_HOST=bar.yourdomain.com
+    C:\node\node.exe server.js
+
+## Data
+
+Open orders live in `data/state.json`. Closing a tab moves it into `closedTabs` in that file.
+Back this folder up if you want a sales record. The app does not take payment: the bartender
+charges on the card reader or till, then taps "Paid, close tab".
+
+## Network
+
+Run it on a laptop or Raspberry Pi connected to the bar Wi-Fi. Customers must be on that
+same network. Use a router/guest network you control, and keep the PIN private.
