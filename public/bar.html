@@ -150,6 +150,25 @@
   .tile .val { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
   .tile.main { border-color: var(--accent); }
   .repcols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+  .evacard { padding: 0; overflow: hidden; }
+  .evahead { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 12px 14px; cursor: pointer; min-height: 56px; }
+  .evatxt { display: grid; gap: 2px; min-width: 0; }
+  .evatxt strong { font-family: var(--display); font-weight: 400; font-size: 18px; }
+  .evawhen { color: var(--muted); font-size: 14px; }
+  .evameta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .evaseg { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: 1px; }
+  .evaseg i { width: 8px; height: 5px; border-radius: 1px; background: var(--line); }
+  .evaseg i.on { background: var(--good); }
+  .evaseg.full i.on { background: #e5484d; }
+  .evachev { color: var(--muted); font-size: 20px; flex: none; }
+  .evabody { padding: 0 14px 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .evabody .sm { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  .evafilter { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; margin-top: 8px; }
+  .evaguest { border-bottom: 1px solid var(--line); }
+  .evagbtn { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; color: inherit; font: inherit; font-size: 16px; text-align: left; padding: 12px 0; cursor: pointer; min-height: 44px; }
+  .evadet { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 12px; flex-wrap: wrap; }
+  .evamail { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+  button.act.small { padding: 8px 14px; min-height: 40px; font-size: 14px; justify-self: start; }
   .reprow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   .reprow .sm { color: var(--muted); font-size: 14px; }
   .reprow .who { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
@@ -241,7 +260,7 @@
   <div class="cols" id="viewEvents" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Event registrations">
       <h2>Event Registrations</h2>
-      <p class="sm">Names and emails are only visible here. Customers only see the count.</p>
+      <p class="sm">Tap an event to see who is coming, and tap a guest to see their email. Customers only see the count.</p>
       <div id="evList"></div>
     </section>
   </div>
@@ -680,40 +699,93 @@ async function loadReport() {
 $('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
 $('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };
 
+const evaOpen = {}, evaRev = {}, evaFilter = {};
 async function loadEventsAdmin() {
   const { json: list } = await api('/api/bar/events');
-  const box = $('evList'); box.textContent = '';
-  if (!list.length) box.append(el('p', { className: 'empty', textContent: 'No upcoming events. Add them in data/events.json.' }));
+  const box = $('evList');
+  const keepFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('evafilter') ? document.activeElement.dataset.k : null;
+  box.textContent = '';
+  if (!list.length) box.append(el('p', { className: 'empty', textContent: 'No upcoming events. Add them in Event Mgmt.' }));
   for (const e of list) {
+    const k = e.id + '|' + e.nextDate;
     const when = new Date(e.nextDate + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
-    const head = el('div', { className: 'reprow' },
-      el('strong', { textContent: tr(e.title) + ' · ' + when }),
-      el('span', { textContent: e.rsvp || e.luma ? (e.attendees.reduce((n, a) => n + 1 + (a.guests || 0), 0) + (e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0)) + (e.max ? ' / ' + e.max : '') + ' people registered' : 'Registration off' }));
-    const card = el('div', { className: 'card' }, head);
-    if (e.luma) {
-      const when = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-      const st = !e.luma.configured ? 'Luma: not connected (LUMA_API_KEY is not set on the server)' : e.luma.error ? 'Luma: ' + e.luma.error + (when ? ' (last good sync ' + when + ')' : '') : when ? 'Luma: synced at ' + when + ' · ' + e.luma.guests.length + ' guests' : 'Luma: waiting for first sync…';
-      card.append(el('div', { className: 'sm', style: e.luma.error || !e.luma.configured ? 'color:var(--bad)' : '', textContent: st }));
-      card.append(el('button', { className: 'act', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing…'; await api('/api/bar/luma/refresh', {}); loadEventsAdmin().catch(() => {}); } }));
-    }
-    for (const a of e.attendees) {
-      const rm = el('button', { className: 'rm', textContent: '×', title: 'Remove', onclick: async () => {
-        if (await ask(`Remove ${a.name} (${a.email}) from ${tr(e.title)}?`)) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, email: a.email }); loadEventsAdmin().catch(() => {}); }
-      } });
-      rm.setAttribute('aria-label', 'Remove ' + a.name);
-      card.append(el('div', { className: 'reprow' }, el('div', {}, el('div', { textContent: a.name + (a.guests ? ' +' + a.guests : '') }), el('div', { className: 'sm', textContent: a.email })), rm));
-    }
-    if (e.luma) for (const g of e.luma.guests) card.append(el('div', { className: 'reprow' }, el('div', {}, el('div', { textContent: g.name + (g.tickets > 1 ? ' ×' + g.tickets : '') }, el('span', { className: 'badge', textContent: 'Luma' })), el('div', { className: 'sm', textContent: g.email }))));
-    const allEmails = [...e.attendees, ...(e.luma ? e.luma.guests : [])];
-    if (allEmails.length) {
-      card.append(el('button', { className: 'act', textContent: 'Copy emails', onclick: async (ev) => {
-        const txt = allEmails.map((a) => a.email).join(', ');
-        try { await navigator.clipboard.writeText(txt); } catch { window.prompt('Copy these emails:', txt); return; }
-        ev.target.textContent = 'Copied ✓'; setTimeout(() => { ev.target.textContent = 'Copy emails'; }, 1500);
-      } }));
+    const lumaTickets = e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
+    const total = e.attendees.reduce((n, a) => n + 1 + (a.guests || 0), 0) + lumaTickets;
+    const open = !!evaOpen[k];
+    const card = el('div', { className: 'card evacard' });
+    // summary row: title, date, count with ten small blocks
+    const sum = el('button', { type: 'button', className: 'evahead', 'aria-expanded': String(open) });
+    const txt = el('span', { className: 'evatxt' }, el('strong', { textContent: tr(e.title) }), el('span', { className: 'evawhen', textContent: when + (e.time ? ' \u00b7 ' + e.time : '') }));
+    if (e.rsvp || e.luma) {
+      const meta = el('span', { className: 'evameta' });
+      meta.append(document.createTextNode(e.max ? total + ' of ' + e.max : total + ' registered'));
+      if (e.max > 0) {
+        const on = total >= e.max ? 10 : Math.min(9, Math.max(total > 0 ? 1 : 0, Math.round((total / e.max) * 10)));
+        const seg = el('span', { className: 'evaseg' + (total >= e.max ? ' full' : ''), 'aria-hidden': 'true' });
+        for (let i = 0; i < 10; i++) seg.append(el('i', { className: i < on ? 'on' : '' }));
+        meta.append(seg);
+      }
+      txt.append(meta);
+    } else txt.append(el('span', { className: 'evameta', textContent: 'Registration off' }));
+    sum.append(txt, el('span', { className: 'evachev', 'aria-hidden': 'true', textContent: open ? '\u2303' : '\u2304' }));
+    sum.addEventListener('click', () => { evaOpen[k] = !open; loadEventsAdmin().catch(() => {}); });
+    card.append(sum);
+    if (open) {
+      const body = el('div', { className: 'evabody' });
+      if (e.luma) {
+        const at = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+        const st = !e.luma.configured ? 'Luma: not connected (LUMA_API_KEY is not set on the server)' : e.luma.error ? 'Luma: ' + e.luma.error + (at ? ' (last good sync ' + at + ')' : '') : at ? 'Luma: synced at ' + at + ' \u00b7 ' + e.luma.guests.length + ' guests' : 'Luma: waiting for the first sync';
+        body.append(el('div', { className: 'sm', style: e.luma.error || !e.luma.configured ? 'color:var(--bad)' : '', textContent: st }));
+        body.append(el('button', { className: 'act small', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing\u2026'; await api('/api/bar/luma/refresh', {}); loadEventsAdmin().catch(() => {}); } }));
+      }
+      const guests = [
+        ...e.attendees.map((a) => ({ name: a.name, extra: a.guests ? ' +' + a.guests : '', email: a.email, local: a })),
+        ...(e.luma ? e.luma.guests.map((g) => ({ name: g.name, extra: g.tickets > 1 ? ' \u00d7' + g.tickets : '', email: g.email, luma: true })) : []),
+      ];
+      if (!guests.length) body.append(el('p', { className: 'sm', textContent: 'No registrations yet.' }));
+      if (guests.length > 12) {
+        const f = el('input', { type: 'search', className: 'evafilter', placeholder: 'Find a guest', value: evaFilter[k] || '', 'aria-label': 'Find a guest' }); f.dataset.k = k;
+        f.addEventListener('input', () => { evaFilter[k] = f.value; renderGuests(); });
+        body.append(f);
+      }
+      const gl = el('div', { className: 'evaguests' }); body.append(gl);
+      const renderGuests = () => {
+        gl.textContent = '';
+        const q = (evaFilter[k] || '').trim().toLowerCase();
+        for (const g of guests) {
+          if (q && !(g.name + ' ' + g.email).toLowerCase().includes(q)) continue;
+          const rk = k + '|' + g.email, shown = !!evaRev[rk];
+          const row = el('div', { className: 'evaguest' + (shown ? ' open' : '') });
+          const hd = el('button', { type: 'button', className: 'evagbtn', 'aria-expanded': String(shown) }, el('span', { textContent: g.name + g.extra }), g.luma ? el('span', { className: 'badge', textContent: 'Luma' }) : '');
+          hd.addEventListener('click', () => { evaRev[rk] = !shown; renderGuests(); });
+          row.append(hd);
+          if (shown) {
+            const det = el('div', { className: 'evadet' }, el('span', { className: 'evamail', textContent: g.email }));
+            if (g.local) {
+              const rm = el('button', { type: 'button', className: 'act small danger', textContent: 'Remove', onclick: async () => {
+                if (await ask('Remove ' + g.name + ' (' + g.email + ') from ' + tr(e.title) + '?')) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, email: g.email }); loadEventsAdmin().catch(() => {}); }
+              } });
+              rm.setAttribute('aria-label', 'Remove ' + g.name);
+              det.append(rm);
+            }
+            row.append(det);
+          }
+          gl.append(row);
+        }
+      };
+      renderGuests();
+      if (guests.length) {
+        body.append(el('button', { className: 'act small', textContent: 'Copy all emails', onclick: async (ev) => {
+          const t = guests.map((a) => a.email).join(', ');
+          try { await navigator.clipboard.writeText(t); } catch { window.prompt('Copy these emails:', t); return; }
+          ev.target.textContent = 'Copied \u2713'; setTimeout(() => { ev.target.textContent = 'Copy all emails'; }, 1500);
+        } }));
+      }
+      card.append(body);
     }
     box.append(card);
   }
+  if (keepFocus) { const f = box.querySelector('.evafilter[data-k="' + keepFocus + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} } }
 }
 
 let edEvents = [], edWeekdays = [];
