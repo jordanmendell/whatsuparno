@@ -176,7 +176,9 @@
 <div class="cartbar">
   <div class="inner">
     <label for="note" style="position:absolute;left:-9999px" data-i18n="noteLabel">Note for the bartender</label>
+    <!-- Note for the bartender: hidden for now. To bring it back, remove the comment markers around the input below.
     <input type="text" id="note" class="note" maxlength="140" data-i18n-ph="notePh" placeholder="Note for the bartender (optional)">
+    -->
     <p class="error" id="error" role="alert"></p>
     <button class="primary" id="send" disabled></button>
   </div>
@@ -712,14 +714,14 @@ $('send').onclick = async () => {
   const sentLines = items.map(({ id, qty }) => `${qty} \u00d7 ${tr(menu.find((m) => m.id === id)?.name)}`);
   $('send').disabled = true;
   try {
-    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, items, note: $('note').value }) });
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, items, note: $('note') ? $('note').value : '' }) });
     const j = await r.json();
     if (!r.ok) {
       $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code) : t('genericErr');
       if (r.status === 400) loadMenu();
       return;
     }
-    cart = {}; $('note').value = '';
+    cart = {}; if ($('note')) $('note').value = '';
     renderMenu(); refreshTable();
     enqueuePopup('sent', sentLines);
   } catch { $('error').textContent = t('netErr'); }
