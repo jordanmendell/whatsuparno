@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Surf Ventura - Bar Manager</title>
+<title>SV Manager</title>
 <style>
   :root {
     --bg: #101214; --panel: #191c1f; --line: #31373c; --text: #eef1f3; --muted: #94a0a8;
@@ -18,10 +18,13 @@
   h1 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; }
   .tabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
-  .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 8px 14px; border-radius: 99px; cursor: pointer; font-size: 15px; }
+  .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 14px; }
   .tabs button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-  .status { font-size: 13px; color: var(--muted); }
-  .status.off { color: var(--bad); }
+  .tools { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; margin-left: auto; white-space: nowrap; }
+  .tools .cheerscount, .tools .funbtn { font-size: 12px; }
+  .tools .funbtn { padding: 4px 9px; }
+  .status { width: 10px; height: 10px; border-radius: 50%; background: var(--good, #2b7a4b); font-size: 0; overflow: hidden; flex: none; }
+  .status.off { background: var(--bad); }
   .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; padding: 16px; }
   .col { min-height: 0; overflow-y: auto; }
   h2 { font-family: var(--display); font-weight: 400; font-size: 18px; margin: 0 0 12px; color: var(--accent); }
@@ -130,7 +133,7 @@
 
 <div id="app" style="display:none;flex-direction:column;flex:1;min-height:0">
   <header>
-    <h1>Surf Ventura - Bar Manager</h1>
+    <h1>SV Manager</h1>
     <div class="tabs">
       <button id="tabOrders" aria-pressed="true">Orders and Tabs</button>
       <button id="tabReport" aria-pressed="false">Day Report</button>
@@ -139,11 +142,13 @@
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
     </div>
-    <span class="cheerscount" id="onlineCount" title="Customer pages open right now">Customers online: 0</span>
-    <span class="cheerscount" id="cheersCount" hidden></span>
-    <button class="funbtn" id="whoBtn" type="button" hidden></button>
-    <button class="funbtn" id="funBtn" type="button" aria-pressed="true">Fun mode: on</button>
-    <div class="status" id="status">Connecting…</div>
+    <div class="tools">
+      <span class="cheerscount" id="onlineCount" title="Customer pages open right now">0 online</span>
+      <span class="cheerscount" id="cheersCount" title="Cheers from customers tonight" hidden></span>
+      <button class="funbtn" id="whoBtn" type="button" hidden></button>
+      <button class="funbtn" id="funBtn" type="button" aria-pressed="true" title="Turn the light-hearted touches on or off">Fun: on</button>
+      <div class="status" id="status" role="status" title="Connecting…">Connecting…</div>
+    </div>
   </header>
   <div class="cols" id="viewOrders">
     <section class="col" aria-label="Drink queue">
@@ -362,7 +367,7 @@ function hideCheers() { $('cheersToast').hidden = true; cheersPending = []; clea
 function handleCheers() {
   const list = (data && data.cheers) || [];
   const n = data && data.cheersToday || 0, cc = $('cheersCount');
-  cc.hidden = !(funOn() && n); cc.textContent = `Cheers tonight: ${n}`;
+  cc.hidden = !(funOn() && n); cc.textContent = `Cheers ${n}`;
   let fresh = false;
   for (const c of list) if (!cheersSeen.has(c.id)) { cheersSeen.add(c.id); if (!cheersFirst) { cheersPending.push(c); fresh = true; } }
   cheersFirst = false;
@@ -382,12 +387,12 @@ $('cheersBack').onclick = async () => {
   try { await api('/api/bar/cheers/back', { ids, from: me() }); } catch {}
 };
 
-const setOnline = (n) => { $('onlineCount').textContent = 'Customers online: ' + (Number.isFinite(n) ? n : 0); };
+const setOnline = (n) => { $('onlineCount').textContent = (Number.isFinite(n) ? n : 0) + ' online'; };
 function renderFun() {
   const b = $('funBtn');
-  b.textContent = 'Fun mode: ' + (funOn() ? 'on' : 'off'); b.setAttribute('aria-pressed', String(funOn()));
+  b.textContent = 'Fun: ' + (funOn() ? 'on' : 'off'); b.setAttribute('aria-pressed', String(funOn()));
   const w = $('whoBtn'); w.hidden = !(funOn() && people().length > 1);
-  if (!w.hidden) w.textContent = 'On screen: ' + me();
+  if (!w.hidden) { w.textContent = me() + ' \u21c4'; w.title = 'On screen: ' + me() + '. Tap to switch.'; w.setAttribute('aria-label', w.title); }
   if (funTitleFor !== me()) { funTitleFor = me(); funTitle = pick(listFor('titles')) || ''; emptyMsg = ''; }
   const g = $('greet'), h = new Date().getHours();
   g.hidden = !(funOn() && me());
@@ -726,8 +731,8 @@ async function start() {
   es = new EventSource('/api/events?role=bar');
   es.addEventListener('online', (e) => { setOnline(Number(e.data)); });
   es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEvents').hidden) loadEventsAdmin().catch(() => {}); });
-  es.onopen = () => { $('status').textContent = 'Live'; $('status').className = 'status'; };
-  es.onerror = () => { $('status').textContent = 'Reconnecting…'; $('status').className = 'status off'; };
+  es.onopen = () => { $('status').textContent = 'Live'; $('status').title = 'Live'; $('status').className = 'status'; };
+  es.onerror = () => { $('status').textContent = 'Reconnecting…'; $('status').title = 'Reconnecting…'; $('status').className = 'status off'; };
 }
 setInterval(() => { if (data) { load().catch(() => {}); } }, 20000); // safety net + refreshes the "minutes ago" labels
 start();
