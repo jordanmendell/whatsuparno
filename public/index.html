@@ -132,6 +132,10 @@
   .event.compact:active { background: var(--bg); }
   .event.compact:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   .event.compact .echev { flex: none; font-size: 26px; line-height: 1; color: var(--muted); padding: 0 2px; }
+  .event.compact .eseg { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: 1px; }
+  .event.compact .eseg i { width: 8px; height: 5px; border-radius: 1px; background: var(--line); }
+  .event.compact .eseg i.on { background: var(--good); }
+  .event.compact .eseg.full i.on { background: #d92d20; }
   .event.compact .emeta.mine { color: var(--good); font-weight: 600; }
   .event.compact .erow { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
   .event.compact .ethumb { flex: none; width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
@@ -585,10 +589,23 @@ function renderEvents() {
     if (e.image) card.append(el('img', { className: 'ethumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
     const text = el('span', { className: 'etoggle' });
     text.append(el('span', { className: 'etitle', textContent: tr(e.title) }), el('span', { className: 'ewhen', textContent: whenTxt }));
-    const bits = [];
-    if (e.rsvp && e.mine > 0) bits.push('\u2713 ' + t('youIn'));
-    if ((e.rsvp || e.luma) && (e.count > 0 || (e.max > 0 && e.max - e.count <= 5))) bits.push(e.max ? t('ofN', { n: e.count, max: e.max }) : t('going', { n: e.count }));
-    if (bits.length) text.append(el('span', { className: 'emeta' + (e.rsvp && e.mine > 0 ? ' mine' : ''), textContent: bits.join(' \u00b7 ') }));
+    const mine = e.rsvp && e.mine > 0;
+    const showCount = (e.rsvp || e.luma) && (e.count > 0 || (e.max > 0 && e.max - e.count <= 5));
+    if (mine || showCount) {
+      const meta = el('span', { className: 'emeta' + (mine ? ' mine' : '') });
+      if (mine) meta.append(document.createTextNode('\u2713 ' + t('youIn') + (showCount ? ' \u00b7 ' : '')));
+      if (showCount) {
+        meta.append(document.createTextNode(e.max ? t('ofN', { n: e.count, max: e.max }) : t('going', { n: e.count })));
+        if (e.max > 0) {
+          // ten small blocks, each one a tenth of the spots; all ten only when it's really full
+          const on = e.count >= e.max ? 10 : Math.min(9, Math.max(e.count > 0 ? 1 : 0, Math.round((e.count / e.max) * 10)));
+          const seg = el('span', { className: 'eseg' + (e.count >= e.max ? ' full' : ''), 'aria-hidden': 'true' });
+          for (let i = 0; i < 10; i++) seg.append(el('i', { className: i < on ? 'on' : '' }));
+          meta.append(seg);
+        }
+      }
+      text.append(meta);
+    }
     card.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
     list.append(card);
   }
