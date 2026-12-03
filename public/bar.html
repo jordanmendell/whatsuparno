@@ -48,6 +48,12 @@
   button.act.danger { color: var(--bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); padding: 8px 0; }
+  .greet { color: var(--muted); font-style: italic; margin: -4px 0 10px; }
+  .funbtn { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
+  .funbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: var(--accent); color: var(--accent-ink); padding: 12px 20px; border-radius: 99px; font-size: 18px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .25s, transform .25s; } }
   .tomake { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; background: var(--card, transparent); }
   .tomake .hd { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   .tomake .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 18px; }
@@ -124,11 +130,14 @@
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
     </div>
+    <button class="funbtn" id="whoBtn" type="button" hidden></button>
+    <button class="funbtn" id="funBtn" type="button" aria-pressed="true">Fun mode: on</button>
     <div class="status" id="status">Connecting…</div>
   </header>
   <div class="cols" id="viewOrders">
     <section class="col" aria-label="Drink queue">
       <h2>Queue <span id="qCount" class="age"></span></h2>
+      <p class="greet" id="greet" hidden></p>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
     </section>
@@ -198,6 +207,8 @@
 
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/fun.js"></script>
 <script>
 let pin = sessionStorage.getItem('pin') || '';
 const barLang = 'en'; // bartender screen is English-only; Italian item names show on the customer screen
@@ -287,20 +298,54 @@ function renderToMake() {
   }
 }
 
+// ----- light-hearted touches (lists live in fun.js; the Fun mode button switches them off) -----
+const F = window.FUN || { titles: [], empty: [], making: [], served: [], servedChance: 0 };
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const funOn = () => !!(data && data.fun && data.fun.on);
+const people = () => [data && data.fun && data.fun.name, data && data.fun && data.fun.runner].filter(Boolean);
+// Who is holding this screen (remembered on this device only; the header button switches it).
+const me = () => { const p = people(), s = localStorage.getItem('who'); return p.includes(s) ? s : (p[0] || ''); };
+const listFor = (key) => ((F.people && F.people[me()] && F.people[me()][key]) || F[key] || []);
+const fill = (txt, customer) => String(txt).replace(/\{name\}/g, me() || 'you').replace(/\{customer\}/g, customer || 'them');
+let funTitle = '', funTitleFor = '', emptyMsg = '', toastTimer = null;
+function renderFun() {
+  const b = $('funBtn');
+  b.textContent = 'Fun mode: ' + (funOn() ? 'on' : 'off'); b.setAttribute('aria-pressed', String(funOn()));
+  const w = $('whoBtn'); w.hidden = !(funOn() && people().length > 1);
+  if (!w.hidden) w.textContent = 'On screen: ' + me();
+  if (funTitleFor !== me()) { funTitleFor = me(); funTitle = pick(listFor('titles')) || ''; emptyMsg = ''; }
+  const g = $('greet'), h = new Date().getHours();
+  g.hidden = !(funOn() && me());
+  if (!g.hidden) g.textContent = `${h < 12 && h >= 5 ? 'Good morning' : h >= 12 && h < 18 ? 'Good afternoon' : 'Good evening'}, ${me()}${funTitle ? ', ' + funTitle : ''}.`;
+}
+function makingLabel(o) { const l = listFor('making'); return funOn() && l.length ? l[o.id % l.length] : 'Being made'; }
+function maybeToast(customer) {
+  const l = listFor('served');
+  if (!funOn() || !l.length || Math.random() >= F.servedChance) return;
+  const tt = $('toast'); tt.textContent = fill(pick(l), customer); tt.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => tt.classList.remove('show'), 2200);
+}
+$('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
+$('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
+
 function render() {
+  renderFun();
   renderToMake();
   const q = $('queue'); q.textContent = '';
   $('qCount').textContent = data.queue.length ? `(${data.queue.length})` : '';
-  if (!data.queue.length) q.append(el('p', { className: 'empty', textContent: 'No drinks waiting.' }));
+  if (!data.queue.length) {
+    if (!emptyMsg) emptyMsg = pick(listFor('empty')) || '';   // chosen once per quiet spell so it does not flicker
+    q.append(el('p', { className: 'empty', textContent: funOn() && emptyMsg ? emptyMsg : 'No drinks waiting.' }));
+  } else emptyMsg = '';
   for (const o of data.queue) {
     const a = age(o.createdAt);
     const card = el('div', { className: 'card ' + o.status });
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.status === 'making' ? el('span', { className: 'mk', textContent: 'Being made' }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => [el('div', { textContent: `${i.qty} × ${tr(i.name)}` })])));
     if (o.note) card.append(el('div', { className: 'note', textContent: 'Note: ' + o.note }));
     const acts = el('div', { className: 'actions' });
     if (o.status === 'new') acts.append(el('button', { className: 'act', textContent: 'Start making', onclick: () => setStatus(o.id, 'making') }));
-    acts.append(el('button', { className: 'act main', textContent: 'Done, served', onclick: () => setStatus(o.id, 'served') }));
+    acts.append(el('button', { className: 'act main', textContent: 'Done, served', onclick: () => { setStatus(o.id, 'served'); maybeToast(o.table); } }));
     acts.append(el('button', { className: 'act danger', textContent: 'Cancel', onclick: async () => { if (await ask(`Cancel this order for ${o.table}? It will come off their tab.`)) setStatus(o.id, 'cancelled'); } }));
     card.append(acts);
     q.append(card);

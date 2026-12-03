@@ -8,6 +8,9 @@ const crypto = require('crypto');
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const PIN = process.env.BAR_PIN || '';              // empty = bartender screen is open
 const CURRENCY = process.env.CURRENCY || 'EUR'; // ISO code (EUR) or a symbol
+const cleanName = (v) => String(v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);
+const BARTENDER_NAME = cleanName(process.env.BARTENDER_NAME === undefined ? 'Hannah' : process.env.BARTENDER_NAME); // makes the drinks (light-hearted touches)
+const RUNNER_NAME = cleanName(process.env.RUNNER_NAME === undefined ? 'Edo' : process.env.RUNNER_NAME);          // brings them to the customer
 
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const MENU_FILE = path.join(DATA_DIR, 'menu.json');
@@ -33,6 +36,8 @@ function writeJson(file, obj) {
 let menu = readJson(MENU_FILE, null);
 if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu); }
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
+const funOn = () => !(state.fun && state.fun.on === false);   // "Fun mode" switch (bartender screen); on by default
+const funInfo = () => ({ on: funOn(), name: BARTENDER_NAME, runner: RUNNER_NAME });
 const save = () => { writeJson(MENU_FILE, menu); writeJson(STATE_FILE, state); };
 
 // ---------- event registrations (RSVPs): data/rsvps.json, keyed by event id + date ----------
@@ -340,7 +345,7 @@ async function handleApi(req, res, url) {
     const orders = state.orders
       .filter((o) => o.table === table)
       .map(({ id, items, status, createdAt }) => ({ id, items, status, createdAt }));
-    return send(res, 200, { orders, tab: tabFor(table) });
+    return send(res, 200, { orders, tab: tabFor(table), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null });
   }
   if (method === 'POST' && pathname === '/api/orders') {
     const body = await readBody(req);
@@ -376,6 +381,7 @@ async function handleApi(req, res, url) {
         queue,
         tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
+        fun: funInfo(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }
@@ -520,6 +526,12 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true });
     }
     // ----- day report clean-up: delete test tabs so they do not count in reports -----
+    if (method === 'POST' && pathname === '/api/bar/fun') {
+      const { on } = await readBody(req);
+      state.fun = { on: !!on };
+      save(); broadcast();
+      return send(res, 200, { ok: true, fun: funInfo() });
+    }
     if (method === 'POST' && pathname === '/api/bar/report/delete') {
       // body: { closed: [ref, ...], open: [name, ...] }. Closed tabs are kept but marked deleted (restorable).
       // Open tabs have their orders cancelled, so the drinks also leave the queue.

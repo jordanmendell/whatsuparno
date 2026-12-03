@@ -219,13 +219,13 @@ const I18N = {
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
-    st_new: 'Received', st_making: 'Being made', st_served: 'Served', st_cancelled: 'Cancelled',
+    st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Served', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
     removeOne: 'Remove one {name}', addOne: 'Add one {name}', menuEmpty: 'The menu is empty right now.',
     toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
     err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
-    popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupOk: 'Got it', categories: 'Menu categories',
+    popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
   },
   it: {
@@ -235,13 +235,13 @@ const I18N = {
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
-    st_new: 'Ricevuto', st_making: 'In preparazione', st_served: 'Servito', st_cancelled: 'Annullato',
+    st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Servito', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
     removeOne: 'Togli un {name}', addOne: 'Aggiungi un {name}', menuEmpty: 'Il menu è vuoto al momento.',
     toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
     err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
-    popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
+    popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
   },
 };
@@ -644,8 +644,10 @@ async function refreshTable() {
   const r = await fetch('/api/table?name=' + encodeURIComponent(table));
   if (!r.ok) return;
   const hadOrders = !!(lastTable && lastTable.orders && lastTable.orders.length);
+  const prev = new Map(((lastTable && lastTable.orders) || []).map((o) => [o.id + '-' + o.createdAt, o.status]));
   lastTable = await r.json();
   announceMaking(lastTable.orders);
+  announceServed(lastTable.orders, prev);
   renderTable();
   if (hadOrders !== !!lastTable.orders.length) renderTableLine();
 }
@@ -657,7 +659,7 @@ function renderTable() {
   for (const o of orders.slice().reverse()) {
     ol.append(el('div', { className: 'order' },
       el('div', { textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }),
-      el('span', { className: 'pill ' + o.status, textContent: t('st_' + o.status) })));
+      el('span', { className: 'pill ' + o.status, textContent: o.status === 'making' && lastTable.fun && lastTable.fun.name ? t('st_making_fun', { name: lastTable.fun.name }) : o.status === 'served' && lastTable.fun && lastTable.fun.runner ? t('st_served_fun', { name: lastTable.fun.runner }) : t('st_' + o.status) })));
   }
   const tb = $('tab'); tb.textContent = '';
   if (tab.items.length) {
@@ -681,6 +683,16 @@ function announceMaking(orders) {
   enqueuePopup('making', fresh.flatMap((o) => o.items.map((i) => `${i.qty} \u00d7 ${tr(i.name)}`)));
 }
 
+// "<name> is bringing your drink": only for an order seen on this screen before it was served (fun mode only).
+const servedShown = new Set();
+function announceServed(orders, prev) {
+  if (!lastTable.fun || !lastTable.fun.runner) return;
+  const fresh = orders.filter((o) => { const k = o.id + '-' + o.createdAt; return o.status === 'served' && prev.has(k) && prev.get(k) !== 'served' && !servedShown.has(k); });
+  if (!fresh.length) return;
+  for (const o of fresh) servedShown.add(o.id + '-' + o.createdAt);
+  enqueuePopup('served', fresh.flatMap((o) => o.items.map((i) => `${i.qty} \u00d7 ${tr(i.name)}`)));
+}
+
 // Popups share one dialog. If a second one arrives while the first is open, it waits its turn.
 const popupQueue = [];
 let popupKind = '';
@@ -696,8 +708,11 @@ function showNextPopup() {
   const next = popupQueue.shift();
   if (!next) return;
   popupKind = next.kind;
-  $('popupTitle').textContent = t(next.kind === 'sent' ? 'sentTitle' : 'popupTitle');
-  $('popupSub').textContent = t(next.kind === 'sent' ? 'sentSub' : 'popupSub');
+  const fn = lastTable && lastTable.fun;
+  $('popupTitle').textContent = t(next.kind === 'sent' ? 'sentTitle' : next.kind === 'served' ? 'servedTitle' : 'popupTitle');
+  $('popupSub').textContent = next.kind === 'sent' ? t('sentSub')
+    : next.kind === 'served' ? t('servedSubFun', { name: (fn && fn.runner) || '' })
+    : (fn && fn.name ? t('popupSubFun', { name: fn.name }) : t('popupSub'));
   const what = $('popupWhat'); what.textContent = '';
   for (const l of next.lines) what.append(el('div', { textContent: l }));
   const dlg = $('popup');

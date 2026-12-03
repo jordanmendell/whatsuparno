@@ -179,3 +179,13 @@ Tip: the report splits days by the server clock. On DigitalOcean (UTC), add the 
 ## "To make" totals
 
 When two or more orders are waiting, a box at the top of the Queue adds up each drink across all of them (for example "7 × Ichnusa, 4 started"), so a batch can be made in one go. Served and cancelled orders drop out automatically.
+
+## Fun mode (light-hearted touches)
+
+The bartender screen has a "Fun mode" button in the header (on by default, saved on the server). When on:
+- a greeting with a rotating silly title above the queue, and an "On screen: Hannah / Edo" button to say who is holding the screen (remembered per device), which changes the greeting and jokes;
+- a funny line when the queue is empty and a playful label on the pulsing "being made" badge;
+- a short toast now and then after "Done, served" (it can mention the customer's name);
+- customers see "Hannah is making it" and, once served, "Edo is bringing it" (with a short popup), instead of the generic wording.
+
+Edit the wording in `public/fun.js` (one line per entry; `{name}` is the person on the screen, `{customer}` the customer; add a section under `people` for each person). The names come from the `BARTENDER_NAME` (makes the drinks, default `Hannah`) and `RUNNER_NAME` (brings them, default `Edo`) environment variables. The person-specific jokes in `fun.js` are matched by name.
