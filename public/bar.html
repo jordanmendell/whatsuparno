@@ -56,6 +56,7 @@
   .board .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 18px; }
   .board .row .n { font-weight: 700; font-variant-numeric: tabular-nums; }
   .board .quip { margin-top: 6px; color: var(--accent); font-style: italic; }
+  h2 .ico { vertical-align: -3px; margin-right: 8px; }
   .greet { color: var(--muted); font-style: italic; margin: -4px 0 10px; }
   .funbtn { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
   .funbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
@@ -152,14 +153,14 @@
   </header>
   <div class="cols" id="viewOrders">
     <section class="col" aria-label="Drink queue">
-      <h2>Queue <span id="qCount" class="age"></span></h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8M7.5 7.5h9"/></svg>Queue <span id="qCount" class="age"></span></h2>
       <p class="greet" id="greet" hidden></p>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
       <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
     </section>
     <section class="col" aria-label="Customer tabs">
-      <h2>Tabs</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Tabs</h2>
       <div id="tabsList"></div>
       <p class="recent" id="recent"></p>
     </section>
