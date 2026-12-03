@@ -109,6 +109,9 @@
   .edlink label { flex: 1 1 260px; font-size: 13px; color: var(--muted); margin: 0; }
   .edlink input { width: 100%; padding: 10px; margin-top: 4px; font-size: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
   .edlink .link { font-size: 14px; color: var(--accent-strong, var(--text)); padding: 10px 2px; }
+  .edpic { margin-bottom: 12px; }
+  .edpreview { display: block; width: 100%; max-width: 360px; max-height: 200px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 8px; }
+  .edpicrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .edmore { margin: 2px 0 12px; }
   .edmore > summary { cursor: pointer; font-size: 14px; color: var(--accent-strong, var(--text)); padding: 6px 0 10px; }
   .edbar { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); z-index: 4; }
@@ -774,7 +777,34 @@ function renderEdit() {
       inp.addEventListener('focus', () => inp.select());
       linkBox.append(el('label', { textContent: 'Registration link (paste it anywhere)' }, inp), copy, el('a', { className: 'link', href: url, target: '_blank', rel: 'noopener', textContent: 'Open' }));
     } else linkBox.append(el('span', { className: 'sm', textContent: 'Save changes to get a registration link for this event.' }));
-    det.append(el('div', { className: 'edbody' }, linkBox, f, moreD, del));
+    const picBox = el('div', { className: 'edpic' });
+    const preview = el('img', { alt: '', className: 'edpreview' }), picMsg = el('span', { className: 'sm' });
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    const addBtn = el('button', { type: 'button', className: 'act' }), rmBtn = el('button', { type: 'button', className: 'act danger', textContent: 'Remove picture' });
+    const showPic = () => { preview.hidden = !e.image; if (e.image) preview.src = '/uploads/' + e.image; addBtn.textContent = e.image ? 'Change picture' : 'Add a picture'; rmBtn.hidden = !e.image; };
+    addBtn.onclick = () => file.click();
+    rmBtn.onclick = () => { e.image = ''; markEdDirty(); showPic(); picMsg.textContent = ''; };
+    file.onchange = async () => {
+      const f0 = file.files && file.files[0]; file.value = '';
+      if (!f0) return;
+      picMsg.textContent = 'Uploading\u2026'; addBtn.disabled = true;
+      try {
+        const bmp = await createImageBitmap(f0);
+        const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+        const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.85));
+        if (!blob) throw new Error('convert');
+        const r = await fetch('/api/bar/events/image', { method: 'POST', headers: { 'x-bar-pin': pin, 'Content-Type': 'image/jpeg' }, body: blob });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'upload');
+        e.image = j.file; markEdDirty(); showPic(); picMsg.textContent = 'Picture added. Tap Save changes to publish it.';
+      } catch (err) { picMsg.textContent = 'Could not use that picture' + (err && err.message && err.message.length < 80 ? ' (' + err.message + ')' : '') + '. Try a JPG or PNG.'; }
+      addBtn.disabled = false;
+    };
+    picBox.append(preview, el('div', { className: 'edpicrow' }, addBtn, rmBtn, picMsg), file);
+    showPic();
+    det.append(el('div', { className: 'edbody' }, linkBox, picBox, f, moreD, del));
     box.append(det);
   });
 }
@@ -783,7 +813,7 @@ $('edAdd').onclick = () => { edOpen = edEvents.length; edEvents.push({ id: '', t
 $('edSave').onclick = async () => {
   const events = edEvents.map((e) => ({
     id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-    weekday: e.weekday || '', date: e.weekday ? '' : e.date, maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
+    weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
     link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
   }));
   const { status, json } = await api('/api/bar/events/save', { events });

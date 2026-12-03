@@ -246,3 +246,11 @@ Events show as one compact row each (title, when, registration/max/Luma tags). T
 ## Shareable event registration links
 
 Every saved event has its own public page at `/e/<event id>` (for example `/e/paint-night`). It shows the event, spots left and the registration form (name, email, extra people), in English or Italian, and uses the same registrations as the customer page: they appear in Event Registrations, count toward the max, and can be cancelled by the same person from the same phone. Repeating events always show their next date. In **Event Mgmt**, open an event and use **Copy link**. The link is fixed when the event is first saved (renaming the event does not change it). Pasted into WhatsApp it shows a card with the event title, date and description. If an event has passed or doesn't exist, the page says it is no longer open (HTTP 404).
+
+## Event pictures and the event page
+
+In **Event Mgmt**, open an event and tap **Add a picture** (JPG, PNG or WebP; the browser shrinks it to at most 1600 px first, the server accepts up to 3 MB). Tap **Save changes** to publish it. The picture shows at the top of the event's page (`/e/<id>`), on its card on the customer page, and as the preview image when the link is pasted into WhatsApp. Without a picture the page uses a warm sunset header with waves.
+
+Pictures are stored in `data/uploads/` and, when Spaces is configured, copied to the bucket under `uploads/`; after a redeploy they are fetched back from the bucket the first time they are requested. Replaced or removed pictures stay in the bucket (they are tiny) and can be deleted by hand.
+
+The event page shows the date tile, time and place, the description, who is going and spots left, the registration form, a confirmation with **Add to calendar** (.ics) after registering, and **Share**. The venue line is set in `public/event.html` (`PLACE` and the `place` texts).

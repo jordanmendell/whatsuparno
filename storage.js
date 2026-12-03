@@ -32,18 +32,18 @@ function create(env, dataDir, log = console) {
   const clean = (v) => String(v || '').replace(/^[\s"']+|[\s"']+$/g, ''); // pasted values often carry spaces, quotes or a line break
   const endpoint = clean(env.SPACES_ENDPOINT).replace(/\/+$/, '');
   const bucket = clean(env.SPACES_BUCKET), key = clean(env.SPACES_KEY), secret = clean(env.SPACES_SECRET);
-  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, flush: async () => {} };
+  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, queueFile() {}, getFile: async () => null, flush: async () => {} };
 
   const u = new URL(endpoint);
   const region = clean(env.SPACES_REGION) || u.hostname.split('.')[0];
   const prefix = (env.SPACES_PREFIX === undefined ? 'surfventura/' : env.SPACES_PREFIX).replace(/^\/+/, '');
   const pathStyle = env.SPACES_PATH_STYLE === '1'; // virtual-hosted (bucket.region.digitaloceanspaces.com) is the default
 
-  async function request(method, name, body) {
+  async function request(method, name, body, type) {
     const host = pathStyle ? u.host : bucket + '.' + u.host;
     const pathname = (pathStyle ? '/' + bucket : '') + '/' + prefix + name;
     const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
-    const headers = signV4({ method, host, pathname, body: body || '', region, key, secret, amzDate, headers: body ? { 'content-type': 'application/json' } : {} });
+    const headers = signV4({ method, host, pathname, body: body || '', region, key, secret, amzDate, headers: body ? { 'content-type': type || 'application/json' } : {} });
     delete headers.host; // fetch sets it
     return fetch(u.protocol + '//' + host + pathname.split('/').map(enc).join('/'), { method, headers, body: body || undefined, signal: AbortSignal.timeout(20000) });
   }
@@ -82,9 +82,10 @@ function create(env, dataDir, log = console) {
     const batch = [...pending.entries()]; pending.clear();
     for (const [name, text] of batch) {
       try {
-        const r = await request('PUT', name, text);
+        const bin = typeof text === 'object' && text !== null && Buffer.isBuffer(text.buf);
+        const r = await request('PUT', name, bin ? text.buf : text, bin ? text.type : undefined);
         if (!r.ok) throw new Error('HTTP ' + r.status + (await reason(r)));
-        sent.set(name, text);
+        if (!bin) sent.set(name, text);
       } catch (e) {
         log.error('  Storage: upload of ' + name + ' failed (' + e.message + '), will retry');
         if (!pending.has(name)) pending.set(name, text);
@@ -101,12 +102,26 @@ function create(env, dataDir, log = console) {
     pending.set(name, text);
     schedule(2000);
   }
+  // Uploaded pictures (binary): kept on disk and copied to the bucket; fetched back on demand after a redeploy.
+  function queueFile(name, buf, type) {
+    if (!/^uploads\/[A-Za-z0-9._-]+$/.test(name)) return;
+    pending.set(name, { buf, type: type || 'application/octet-stream' });
+    schedule(500);
+  }
+  async function getFile(name) {
+    if (!/^uploads\/[A-Za-z0-9._-]+$/.test(name)) return null;
+    try {
+      const r = await request('GET', name);
+      if (!r.ok) return null;
+      return Buffer.from(await r.arrayBuffer());
+    } catch { return null; }
+  }
   async function flush() {
     if (timer) { clearTimeout(timer); timer = null; }
     if (running) await running;
     if (pending.size) await upload();
   }
-  return { enabled: true, restore, queue, flush };
+  return { enabled: true, restore, queue, queueFile, getFile, flush };
 }
 
 module.exports = { create, signV4, FILES };

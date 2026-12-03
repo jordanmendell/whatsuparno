@@ -231,6 +231,7 @@ function upcomingEvents() {
       link,
       linkLabel: bilingual(ev.linkLabel, 30),
       rsvp: ev.rsvp !== false,
+      image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
       lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
       max: max > 0 ? max : 0,
     });
@@ -329,6 +330,24 @@ function send(res, code, body) {
   const data = typeof body === 'string' ? body : JSON.stringify(body);
   res.writeHead(code, { 'Content-Type': typeof body === 'string' ? 'text/plain' : 'application/json', 'Cache-Control': 'no-store' });
   res.end(data);
+}
+function readBuffer(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let n = 0;
+    let over = false;
+    req.on('data', (c) => { n += c.length; if (over) return; if (n > limit) { over = true; chunks.length = 0; reject(new Error('too large')); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
+const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
+const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+function sniffImage(b) {
+  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
+  if (b.length > 12 && b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
+  if (b.length > 12 && b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP') return 'webp';
+  return '';
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -523,6 +542,17 @@ async function handleApi(req, res, url) {
       }
       return send(res, 200, { events: out, weekdays: WEEKDAYS });
     }
+    if (method === 'POST' && pathname === '/api/bar/events/image') {
+      let buf;
+      try { buf = await readBuffer(req, 3 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'That picture is too large (max 3 MB).' }); }
+      const ext = sniffImage(buf);
+      if (!ext) return send(res, 400, { error: 'Please choose a JPG, PNG or WebP picture.' });
+      const name = crypto.randomBytes(12).toString('hex') + '.' + ext;
+      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+      fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+      storage.queueFile('uploads/' + name, buf, IMAGE_TYPES[ext]);
+      return send(res, 201, { ok: true, file: name });
+    }
     if (method === 'POST' && pathname === '/api/bar/events/save') {
       const body = await readBody(req);
       if (!Array.isArray(body.events) || body.events.length > 30) return send(res, 400, { error: 'Invalid events list' });
@@ -560,6 +590,7 @@ async function handleApi(req, res, url) {
         if (max < 0 || max > 5000) return send(res, 400, { error: label + ': invalid capacity' });
         if (max > 0) out.maxAttendees = max;
         if (ev.rsvp === false) out.rsvp = false;
+        if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
         const lu = String(ev.lumaUrl || '').trim();
         if (lu) {
           if (!lumaUrlOk(lu)) return send(res, 400, { error: label + ': the Luma link must look like https://luma.com/xxxx' });
@@ -775,6 +806,15 @@ const requestHandler = async (req, res) => {
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
 
+    const um = /^\/uploads\/([a-f0-9]{16,40}\.(?:jpg|png|webp))$/.exec(url.pathname);
+    if (um) {
+      const file = path.join(UPLOAD_DIR, um[1]);
+      let buf = fs.existsSync(file) ? fs.readFileSync(file) : null;
+      if (!buf) { buf = await storage.getFile('uploads/' + um[1]); if (buf) { try { fs.mkdirSync(UPLOAD_DIR, { recursive: true }); fs.writeFileSync(file, buf); } catch {} } }
+      if (!buf) return send(res, 404, 'Not found');
+      res.writeHead(200, { 'Content-Type': IMAGE_TYPES[um[1].split('.').pop()], 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(buf);
+    }
     // Shareable page for one event: /e/<event id>. The preview tags (title, description) are filled in per event.
     const em = /^\/e\/([A-Za-z0-9_-]{1,80})\/?$/.exec(url.pathname);
     if (em) {
@@ -783,18 +823,18 @@ const requestHandler = async (req, res) => {
       const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
       const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
       const origin = host ? proto + '://' + host : '';
-      let title = 'Surf Ventura', desc = 'Events at Surf Ventura, Florence.';
+      let title = 'Surf Ventura', desc = 'Events at Surf Ventura, Florence.', img = '/og.png';
       if (ev) {
         const tt = typeof ev.title === 'string' ? ev.title : (ev.title.en || ev.title.it);
         const dd = typeof ev.description === 'string' ? ev.description : (ev.description && (ev.description.en || ev.description.it)) || '';
         const [y, m, d] = ev.nextDate.split('-').map(Number), dt = new Date(y, m - 1, d);
         const day = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
         let at = ''; if (ev.time) { const [h, mi] = ev.time.split(':').map(Number); at = ' at ' + (h % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
-        title = tt + ' \u00b7 Surf Ventura';
+        title = tt + ' \u00b7 Surf Ventura'; if (ev.image) img = '/uploads/' + ev.image;
         desc = ((ev.recurring ? 'Every ' + dt.toLocaleDateString('en-GB', { weekday: 'long' }) + at + ' (next: ' + day + ')' : day + at) + '. ' + dd.replace(/\s+/g, ' ')).slice(0, 200).trim();
       }
       const html = fs.readFileSync(path.join(PUBLIC_DIR, 'event.html'), 'utf8')
-        .replace(/%OG_TITLE%/g, () => esc(title)).replace(/%OG_DESC%/g, () => esc(desc)).replace(/%OG_URL%/g, () => esc(origin + url.pathname))
+        .replace(/%OG_TITLE%/g, () => esc(title)).replace(/%OG_DESC%/g, () => esc(desc)).replace(/%OG_URL%/g, () => esc(origin + url.pathname)).replace(/%OG_IMAGE%/g, () => esc(origin + img))
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       res.writeHead(ev ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(html);
@@ -806,7 +846,7 @@ const requestHandler = async (req, res) => {
     if (path.extname(full) === '.html') {
       const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
       const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
-      return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : '').replace(/%OG_TITLE%/g, 'Surf Ventura').replace(/%OG_DESC%/g, 'Events at Surf Ventura, Florence.').replace(/%OG_URL%/g, ''));
+      return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : '').replace(/%OG_TITLE%/g, 'Surf Ventura').replace(/%OG_DESC%/g, 'Events at Surf Ventura, Florence.').replace(/%OG_URL%/g, '').replace(/%OG_IMAGE%/g, ''));
     }
     fs.createReadStream(full).pipe(res);
   } catch (e) {

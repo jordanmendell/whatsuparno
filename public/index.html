@@ -107,6 +107,7 @@
   .dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--line); }
   .dot[aria-current=true]::after { background: var(--accent); width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
   .event { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .event .eimg { display: block; width: calc(100% + 28px); margin: -14px -14px 12px; max-width: none; height: 150px; object-fit: cover; border-radius: 7px 7px 0 0; }
   .event .etitle { font-family: var(--display); font-size: 22px; }
   .event .ewhen { color: var(--accent-strong); font-weight: 600; margin-top: 2px; }
   .event .esub { color: var(--muted); font-size: 14px; margin-top: 2px; }
@@ -540,6 +541,7 @@ function renderEvents() {
     let at = '';
     if (e.time) { const [h24, mi] = e.time.split(':').map(Number); at = lang === 'it' ? String(h24) + (mi ? ':' + String(mi).padStart(2, '0') : '') : (h24 % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h24 < 12 ? 'am' : 'pm'); }
     const card = el('div', { className: 'event' });
+    if (e.image) card.append(el('img', { className: 'eimg', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
     const head = el('div', { className: 'ehead' });
     const htext = el('div', { className: 'etext' });
     htext.append(el('div', { className: 'etitle', textContent: tr(e.title) }));
