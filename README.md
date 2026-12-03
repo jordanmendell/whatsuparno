@@ -254,3 +254,7 @@ In **Event Mgmt**, open an event and tap **Add a picture** (JPG, PNG or WebP; th
 Pictures are stored in `data/uploads/` and, when Spaces is configured, copied to the bucket under `uploads/`; after a redeploy they are fetched back from the bucket the first time they are requested. Replaced or removed pictures stay in the bucket (they are tiny) and can be deleted by hand.
 
 The event page shows the date tile, time and place, the description, who is going and spots left, the registration form, a confirmation with **Add to calendar** (.ics) after registering, and **Share**. The venue line is set in `public/event.html` (`PLACE` and the `place` texts).
+
+## Event page themes
+
+Each event has its own look, set in **Event Mgmt** under "Page theme": Sunset (default), Ocean, Midnight, Garden, Terracotta or Paper. Optionally pick a custom accent color, which recolors the header, buttons and highlights and tints the background (dark themes keep their dark background). Text colors adjust automatically for contrast. A picture, if the event has one, stays at the top. Save changes, then use Open next to the event's link to preview. The theme is stored on the event as `theme` and `accent` in `events.json`; the palettes are in `public/event.html` (`THEMES`).

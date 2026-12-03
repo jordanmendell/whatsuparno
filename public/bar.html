@@ -112,6 +112,16 @@
   .edpic { margin-bottom: 12px; }
   .edpreview { display: block; width: 100%; max-width: 360px; max-height: 200px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 8px; }
   .edpicrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .edtheme { margin-bottom: 14px; }
+  .edthemelabel { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .edswatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .edsw { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; border: 2px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  .edsw[aria-pressed=true] { border-color: var(--accent); background: rgba(255,255,255,.06); font-weight: 600; }
+  .edswdot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); display: inline-block; }
+  .edcustom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin: 10px 0 6px; }
+  .edcustom label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; margin: 0; }
+  .edcustom input[type=color] { width: 46px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; opacity: .6; }
+  .edcustom input[type=color].on { opacity: 1; }
   .edmore { margin: 2px 0 12px; }
   .edmore > summary { cursor: pointer; font-size: 14px; color: var(--accent-strong, var(--text)); padding: 6px 0 10px; }
   .edbar { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); z-index: 4; }
@@ -804,7 +814,25 @@ function renderEdit() {
     };
     picBox.append(preview, el('div', { className: 'edpicrow' }, addBtn, rmBtn, picMsg), file);
     showPic();
-    det.append(el('div', { className: 'edbody' }, linkBox, picBox, f, moreD, del));
+    const THEME_LIST = [['sunset', 'Sunset', 'linear-gradient(135deg,#e41c54,#ff9a6b)'], ['ocean', 'Ocean', 'linear-gradient(135deg,#0b4f8a,#35c1c9)'], ['midnight', 'Midnight', 'linear-gradient(135deg,#0a1024,#3b2f6b 70%,#f2b94b)'], ['garden', 'Garden', 'linear-gradient(135deg,#2c6c3a,#b8d96b)'], ['terracotta', 'Terracotta', 'linear-gradient(135deg,#8f3b1c,#e9a65b)'], ['paper', 'Paper', 'linear-gradient(135deg,#151515,#9a9a95)']];
+    const themeBox = el('div', { className: 'edtheme' }, el('div', { className: 'edthemelabel', textContent: 'Page theme' }));
+    const sw = el('div', { className: 'edswatches', role: 'group', 'aria-label': 'Page theme' });
+    const colorIn = el('input', { type: 'color', 'aria-label': 'Custom accent color' }), clearAcc = el('button', { type: 'button', className: 'act', textContent: 'Use the theme\u2019s own color' });
+    const swBtns = THEME_LIST.map(([id, name, grad]) => {
+      const bt = el('button', { type: 'button', className: 'edsw', title: name, 'aria-label': name }, el('span', { className: 'edswdot' }), el('span', { textContent: name }));
+      bt.firstChild.style.background = grad;
+      bt.onclick = () => { e.theme = id; markEdDirty(); paintTheme(); };
+      sw.append(bt); return [id, bt];
+    });
+    const paintTheme = () => {
+      for (const [id, bt] of swBtns) bt.setAttribute('aria-pressed', String((e.theme || 'sunset') === id));
+      colorIn.value = e.accent || '#e41c54'; clearAcc.hidden = !e.accent; colorIn.classList.toggle('on', !!e.accent);
+    };
+    colorIn.addEventListener('input', () => { e.accent = colorIn.value; markEdDirty(); paintTheme(); });
+    clearAcc.onclick = () => { e.accent = ''; markEdDirty(); paintTheme(); };
+    themeBox.append(sw, el('div', { className: 'edcustom' }, el('label', { textContent: 'Custom accent color (optional)' }, colorIn), clearAcc), el('span', { className: 'sm', textContent: 'Save changes, then tap Open next to the link above to preview the page.' }));
+    paintTheme();
+    det.append(el('div', { className: 'edbody' }, linkBox, picBox, themeBox, f, moreD, del));
     box.append(det);
   });
 }
@@ -813,7 +841,7 @@ $('edAdd').onclick = () => { edOpen = edEvents.length; edEvents.push({ id: '', t
 $('edSave').onclick = async () => {
   const events = edEvents.map((e) => ({
     id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-    weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
+    weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
     link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
   }));
   const { status, json } = await api('/api/bar/events/save', { events });
