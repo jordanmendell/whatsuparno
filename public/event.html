@@ -18,7 +18,7 @@
 <style>
   :root {
     --bg: #dbeee8; --panel: #f6fbf9; --line: #b4d4c9; --text: #1d2b27; --muted: #556b63;
-    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --warn: #c2123f;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --warn: #c2123f; --full: #d92d20;
     --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --hero: linear-gradient(150deg, #e41c54 0%, #f2536b 45%, #ff9a6b 100%); --sun: rgba(255,236,170,.9); --field: #fff; --tilebg: #fff; --stickybg: rgba(219,238,232,.92); --okbg: #e1f3e8; --glow: rgba(228,28,84,.3); --scrim: rgba(0,0,0,.38);
   }
@@ -70,9 +70,10 @@
   .count { font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .count svg { width: 20px; height: 20px; color: var(--accent-strong); }
   .left { color: var(--accent-strong); font-weight: 600; font-size: 15px; margin-top: 2px; }
-  .meter { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 10px; }
-  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-strong), var(--accent)); border-radius: 99px; transition: width .5s; }
-  .meter.full i { background: var(--warn); }
+  .blocks { display: flex; gap: 4px; margin-top: 10px; }
+  .blocks i { flex: 1; height: 8px; border-radius: 2px; background: var(--line); }
+  .blocks i.on { background: var(--good); }
+  .blocks.full i.on { background: var(--full); }
   form { margin-top: 4px; }
   label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
   input, select { display: block; width: 100%; margin-top: 4px; padding: 13px 12px; font: inherit; font-size: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--text); }
@@ -99,7 +100,7 @@
   .rise { animation: rise .5s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .rise, .yay .big { animation: none; } .meter i, .sticky { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .rise, .yay .big { animation: none; } .sticky { transition: none; } }
 </style>
 </head>
 <body>
@@ -359,7 +360,7 @@ function applyTheme(name, accent) {
   set('--accent', v.accent); set('--accent-strong', v.strong); set('--accent-ink', ink); set('--hero', v.hero); set('--sun', v.sun);
   set('--field', base.field || (base.dark ? '#111a2e' : '#ffffff')); set('--tilebg', base.dark ? v.panel : '#ffffff');
   set('--stickybg', base.dark ? (base.sticky || 'rgba(15,22,38,.92)') : v.bg.startsWith('#') ? v.bg + 'eb' : v.bg.replace(')', ' / .92)'));
-  set('--okbg', base.dark ? '#16301f' : '#e1f3e8'); set('--good', base.dark ? '#6fd38d' : '#2b7a4b'); set('--warn', base.dark ? '#ff8a8a' : '#c2123f');
+  set('--okbg', base.dark ? '#16301f' : '#e1f3e8'); set('--good', base.dark ? '#6fd38d' : '#2b7a4b'); set('--warn', base.dark ? '#ff8a8a' : '#c2123f'); set('--full', base.dark ? '#ef5350' : '#d92d20');
   const [r, g, b] = hex2rgb(/^#[0-9a-f]{6}$/i.test(v.accent) ? v.accent : '#e41c54');
   set('--glow', 'rgba(' + r + ',' + g + ',' + b + ',.3)');
   set('--scrim', base.dark ? 'rgba(0,0,0,.2)' : 'rgba(0,0,0,.38)');
@@ -494,15 +495,6 @@ function render() {
   facts.append(lines);
   wrap.append(facts);
 
-  const desc = tr(ev.description);
-  if (desc) wrap.append(el('div', { className: 'card rise' }, el('h2', { textContent: t('about') }), el('p', { className: 'edesc', textContent: desc })));
-
-  // host
-  if (ev.host) {
-    const h = el('div', { className: 'card host rise' }, el('span', { className: 'av big', textContent: ev.host.charAt(0).toUpperCase() }), el('div', {}, el('h3', { textContent: t('hostedBy') }), el('div', { className: 'hostname', textContent: ev.host })));
-    wrap.append(h);
-  }
-
   // spots
   if (ev.rsvp || ev.luma) {
     const c = el('div', { className: 'card rise' });
@@ -518,10 +510,22 @@ function render() {
     }
     if (ev.max) {
       c.append(el('div', { className: 'left', id: 'left', textContent: full ? t('full') : left <= 5 ? t('onlyLeft', { n: left }) : t('left', { n: left }) }));
-      const m = el('div', { className: 'meter' + (full ? ' full' : ''), id: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(ev.max), 'aria-valuenow': String(Math.min(ev.count, ev.max)) });
-      m.append(el('i', { style: 'width:' + Math.min(100, Math.round((ev.count / ev.max) * 100)) + '%' })); c.append(m);
+      // ten small blocks, each a tenth of the spots; all ten only when it's really full
+      const on = full ? 10 : Math.min(9, Math.max(ev.count > 0 ? 1 : 0, Math.round((ev.count / ev.max) * 10)));
+      const m = el('div', { className: 'blocks' + (full ? ' full' : ''), id: 'meter', role: 'img', 'aria-label': t('spotsOf', { n: ev.count, max: ev.max }) });
+      for (let i = 0; i < 10; i++) m.append(el('i', { className: i < on ? 'on' : '' }));
+      c.append(m);
     }
     wrap.append(c);
+  }
+
+  const desc = tr(ev.description);
+  if (desc) wrap.append(el('div', { className: 'card rise' }, el('h2', { textContent: t('about') }), el('p', { className: 'edesc', textContent: desc })));
+
+  // host
+  if (ev.host) {
+    const h = el('div', { className: 'card host rise' }, el('span', { className: 'av big', textContent: ev.host.charAt(0).toUpperCase() }), el('div', {}, el('h3', { textContent: t('hostedBy') }), el('div', { className: 'hostname', textContent: ev.host })));
+    wrap.append(h);
   }
 
   // register / confirmation
