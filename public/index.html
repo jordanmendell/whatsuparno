@@ -129,6 +129,11 @@
   .event.compact { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; margin: 0; border-left: 1px solid var(--line); overflow: hidden; color: inherit; text-decoration: none; min-height: 52px; }
   .event.compact:active { background: var(--bg); }
   .event.compact:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .event.compact .espots { flex: none; display: flex; align-items: center; gap: 8px; }
+  .event.compact .eglass { width: 28px; height: 44px; color: var(--muted); flex: none; }
+  .event.compact .etxt { display: grid; gap: 1px; text-align: left; }
+  .event.compact .ecount { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .event.compact .eword { font-size: 12px; color: var(--muted); line-height: 1.2; }
   .event.compact .echev { flex: none; font-size: 26px; line-height: 1; color: var(--muted); padding: 0 2px; }
   .event.compact .emeta.mine { color: var(--good); font-weight: 600; }
   .event.compact .erow { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
@@ -274,7 +279,7 @@ const I18N = {
   en: {
     sub: 'What can we get you?', ordering: 'Ordering as',
     nameTitle: 'Welcome!', namePrompt: 'To start your order, enter your first name and last initial', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
-    youIn: "You're in", eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
+    youIn: "You're in", ofN: '{n} of {max}', stOpen: 'Open', stFilling: 'Filling up', stAlmost: 'Almost full', stFull: 'Full', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
@@ -292,7 +297,7 @@ const I18N = {
   it: {
     sub: 'Cosa ti porto?', ordering: 'Ordini come',
     nameTitle: 'Benvenuto!', namePrompt: "Per iniziare il tuo ordine, inserisci il tuo nome e l'iniziale del cognome", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
-    youIn: 'Ci sei', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
+    youIn: 'Ci sei', ofN: '{n} su {max}', stOpen: 'Posti liberi', stFilling: 'Si riempie', stAlmost: 'Quasi pieno', stFull: 'Completo', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
@@ -548,6 +553,22 @@ let evHiddenMem = false;
 const descOpen = {}, evOpen = {};
 const rsvpUI = {};          // per-occurrence form state, survives re-renders
 const rsvpKey = (e) => e.id + '|' + e.nextDate;
+let glassId = 0;
+function spotsBlock(e, full) {
+  if (!(e.max > 0)) return e.count > 0 ? el('span', { className: 'espots' }, el('span', { className: 'ecount', textContent: t('going', { n: e.count }) })) : null;
+  const pct = Math.max(0, Math.min(1, e.count / e.max)), left = e.max - e.count;
+  const word = full ? t('stFull') : left <= Math.max(2, Math.round(e.max * 0.15)) ? t('stAlmost') : pct >= 0.5 ? t('stFilling') : t('stOpen');
+  const id = 'wg' + (glassId++), top = 7, bot = 31, y = bot - (bot - top) * pct;
+  const bowl = 'M8 4 H32 C32.5 19 28.5 31 20 31 C11.5 31 7.5 19 8 4 Z';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 40 64'); svg.setAttribute('class', 'eglass'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<defs><clipPath id="' + id + '"><path d="' + bowl + '"/></clipPath></defs>'
+    + (pct > 0 ? '<g clip-path="url(#' + id + ')"><path d="M0 ' + y + ' q5 -2.5 10 0 t10 0 t10 0 t10 0 V40 H0 Z" fill="#993556"/></g>' : '')
+    + '<path d="' + bowl + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 31 V57 M11 58 H29" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  const wrap = el('span', { className: 'espots', role: 'img', 'aria-label': t('spotsOf', { n: e.count, max: e.max }) + '. ' + word });
+  wrap.append(svg, el('span', { className: 'etxt' }, el('span', { className: 'ecount', textContent: t('ofN', { n: e.count, max: e.max }) }), el('span', { className: 'eword', textContent: word })));
+  return wrap;
+}
 function renderEvents() {
   const box = $('events');
   // Remember which form field has focus so a live update doesn't kick the user out mid-typing.
@@ -583,12 +604,11 @@ function renderEvents() {
     if (e.image) card.append(el('img', { className: 'ethumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
     const text = el('span', { className: 'etoggle' });
     text.append(el('span', { className: 'etitle', textContent: tr(e.title) }), el('span', { className: 'ewhen', textContent: whenTxt }));
-    const bits = [];
-    if (e.rsvp && e.mine > 0) bits.push('\u2713 ' + t('youIn'));
-    if (full) bits.push(t('full'));
-    else if ((e.rsvp || e.luma) && (e.count > 0 || (e.max > 0 && e.max - e.count <= 5))) bits.push(e.max ? t('spotsOf', { n: e.count, max: e.max }) : t('going', { n: e.count }));
-    if (bits.length) text.append(el('span', { className: 'emeta' + (e.rsvp && e.mine > 0 ? ' mine' : ''), textContent: bits.join(' \u00b7 ') }));
-    card.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
+    if (e.rsvp && e.mine > 0) text.append(el('span', { className: 'emeta mine', textContent: '\u2713 ' + t('youIn') }));
+    card.append(text);
+    // right side: a wine glass that fills as spots are taken, with the count and a short status word
+    const spots = (e.rsvp || e.luma) ? spotsBlock(e, full) : null;
+    card.append(spots || el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
     list.append(card);
   }
   if (hidden) list.hidden = true;
