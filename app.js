@@ -234,6 +234,8 @@ function upcomingEvents() {
       image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
       theme: THEME_IDS.includes(ev.theme) ? ev.theme : 'sunset',
       accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
+      fx: FX_IDS.includes(ev.fx) ? ev.fx : '',
+      fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
       lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
       max: max > 0 ? max : 0,
     });
@@ -344,6 +346,7 @@ function readBuffer(req, limit) {
 }
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const THEME_IDS = ['sunset', 'ocean', 'midnight', 'charcoal', 'garden', 'terracotta', 'paper'];
+const FX_IDS = ['binary', 'glow', 'waves', 'stars'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 function sniffImage(b) {
@@ -596,6 +599,7 @@ async function handleApi(req, res, url) {
         if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
         if (THEME_IDS.includes(ev.theme) && ev.theme !== 'sunset') out.theme = ev.theme;
         if (typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent)) out.accent = ev.accent.toLowerCase();
+        if (FX_IDS.includes(ev.fx)) { out.fx = ev.fx; if (ev.fxFull === true) out.fxFull = true; }
         const lu = String(ev.lumaUrl || '').trim();
         if (lu) {
           if (!lumaUrlOk(lu)) return send(res, 400, { error: label + ': the Luma link must look like https://luma.com/xxxx' });

@@ -24,6 +24,11 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.5; }
+  .fxc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+  .fxc.full { position: fixed; z-index: 0; }
+  #app { position: relative; z-index: 1; }
+  .hero.fxfull { background: transparent; }
+  .hero.fxfull::before { content: ''; position: absolute; inset: 0; background: var(--hero); opacity: .82; }
   .hero { position: relative; min-height: 320px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; overflow: hidden;
     background: var(--hero); }
   .hero .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -105,7 +110,103 @@ const ICON = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 
-// ---- per-event look: six presets, plus an optional custom accent color ----
+// ---- animated background effects (drawn on a canvas; one per page) ----
+const FX = { kind: '', full: false, canvas: null, ctx: null, raf: 0, last: 0, w: 0, h: 0, dpr: 1, S: null, col: null, ro: null, still: false };
+const rgbCache = {};
+function rgbOf(str) {
+  if (rgbCache[str]) return rgbCache[str];
+  const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillStyle = str; x.fillRect(0, 0, 1, 1);
+  const d = x.getImageData(0, 0, 1, 1).data; return (rgbCache[str] = [d[0], d[1], d[2]]);
+}
+function fxColors() {
+  if (FX.col) return FX.col;
+  const cs = getComputedStyle(document.documentElement), g = (k) => cs.getPropertyValue(k).trim();
+  const white = [255, 255, 255], a = rgbOf(g('--accent') || '#e41c54'), st = rgbOf(g('--accent-strong') || '#c2123f');
+  // In the header: light shapes on the gradient. Behind the whole page: the accent color.
+  return (FX.col = FX.full ? { main: a, alt: st, soft: a } : { main: white, alt: a, soft: white });
+}
+const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+const FXI = {
+  binary(w, h) { const size = 16, cols = Math.ceil(w / size); return { size, cols: Array.from({ length: cols }, () => ({ y: Math.floor(Math.random() * (h / size)), spd: 1 + Math.floor(Math.random() * 3), tick: 0, on: Math.random() > .3 })) }; },
+  glow() { return { blobs: Array.from({ length: 4 }, (_, i) => ({ sp: .12 + Math.random() * .12, ph: Math.random() * 6.28, k: i })) }; },
+  waves() { return {}; },
+  stars(w, h) { const n = Math.max(30, Math.min(170, Math.round(w * h / 7000))); return { stars: Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .9 + Math.random() * 1.7, tw: Math.random() * 6.28, sp: .5 + Math.random() * 1.5 })) }; },
+};
+const FXD = {
+  binary(ctx, w, h, t, S, C) {
+    ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
+    ctx.font = (S.size - 3) + 'px ui-monospace, Menlo, Consolas, monospace'; ctx.fillStyle = rgba(C.main, FX.full ? .55 : .75);
+    S.cols.forEach((c, i) => {
+      if (!c.on) { if (Math.random() < .004) c.on = true; return; }
+      if (++c.tick < c.spd) return;
+      c.tick = 0; c.y++;
+      if (c.y * S.size > h + 40) { c.y = -Math.floor(Math.random() * 12); c.spd = 1 + Math.floor(Math.random() * 3); c.on = Math.random() > .15; }
+      if (c.y >= 0) ctx.fillText(Math.random() < .5 ? '0' : '1', i * S.size, c.y * S.size);
+    });
+  },
+  glow(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); const cols = [C.main, C.alt, C.soft, C.alt], R = Math.max(w, h) * .5;
+    S.blobs.forEach((b) => {
+      const x = w * (.5 + .42 * Math.sin(t * b.sp + b.ph)), y = h * (.5 + .42 * Math.cos(t * b.sp * .8 + b.ph * 1.3)), c = cols[b.k % 4];
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, rgba(c, FX.full ? .30 : .55)); g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    });
+  },
+  waves(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h);
+    [[.60, 14, 1.6, .9, .16], [.70, 11, 2.2, -1.2, .12], [.80, 9, 2.9, 1.7, .09]].forEach(([base, amp, fr, sp, a], i) => {
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 8; x += 8) ctx.lineTo(x, h * base + amp * Math.sin(x / w * fr * 6.28 + t * sp + i));
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = rgba(C.main, FX.full ? a * .6 : a * 1.6); ctx.fill();
+    });
+  },
+  stars(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h);
+    for (const s of S.stars) {
+      s.x += s.sp * .06; s.y -= s.sp * .02; if (s.x > w + 2) s.x = -2; if (s.y < -2) s.y = h + 2;
+      ctx.fillStyle = rgba(C.main, (.4 + .6 * (.5 + .5 * Math.sin(t * s.sp + s.tw))) * (FX.full ? .85 : 1));
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+    }
+  },
+};
+function fxSize() {
+  const c = FX.canvas; if (!c) return;
+  const r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+  FX.dpr = Math.min(2, window.devicePixelRatio || 1); FX.w = r.width; FX.h = r.height;
+  c.width = Math.round(r.width * FX.dpr); c.height = Math.round(r.height * FX.dpr);
+  FX.ctx = c.getContext('2d'); FX.ctx.setTransform(FX.dpr, 0, 0, FX.dpr, 0, 0);
+  FX.S = FXI[FX.kind](FX.w, FX.h);
+  if (FX.still) fxStill();
+}
+function fxStill() { const C = fxColors(); for (let i = 0; i < (FX.kind === 'binary' ? 70 : 1); i++) FXD[FX.kind](FX.ctx, FX.w, FX.h, 3 + i / 30, FX.S, C); }
+function fxLoop(ts) {
+  FX.raf = requestAnimationFrame(fxLoop);
+  if (ts - FX.last < 33 || !FX.ctx || !FX.S) return;   // about 30 frames a second is plenty
+  FX.last = ts; FXD[FX.kind](FX.ctx, FX.w, FX.h, ts / 1000, FX.S, fxColors());
+}
+function fxStop() {
+  cancelAnimationFrame(FX.raf); FX.raf = 0;
+  if (FX.ro) { FX.ro.disconnect(); FX.ro = null; }
+  if (FX.canvas) FX.canvas.remove();
+  FX.canvas = FX.ctx = FX.S = FX.col = null; FX.kind = ''; FX.full = false;
+}
+function setFx(kind, full) {
+  kind = FXI[kind] ? kind : ''; full = !!full && !!kind;
+  if (FX.kind === kind && FX.full === full) return;
+  fxStop();
+  if (!kind) return;
+  FX.kind = kind; FX.full = full; FX.still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const c = document.createElement('canvas'); c.className = 'fxc' + (full ? ' full' : ''); c.setAttribute('aria-hidden', 'true'); FX.canvas = c;
+  if (full) document.body.prepend(c);          // header mode: hero() places it inside the header
+  if (window.ResizeObserver) { FX.ro = new ResizeObserver(fxSize); FX.ro.observe(c); }
+  if (!FX.still) FX.raf = requestAnimationFrame(fxLoop);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!FX.kind || FX.still) return;
+  if (document.hidden) { cancelAnimationFrame(FX.raf); FX.raf = 0; } else if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
+});
+
+// ---- per-event look: seven presets, plus an optional custom accent color ----
 const THEMES = {
   sunset:     { dark: false, bg: '#dbeee8', panel: '#f6fbf9', line: '#b4d4c9', text: '#1d2b27', muted: '#556b63', accent: '#e41c54', strong: '#c2123f', hero: 'linear-gradient(150deg, #e41c54 0%, #f2536b 45%, #ff9a6b 100%)', sun: 'rgba(255,236,170,.9)' },
   ocean:      { dark: false, bg: '#dcecf6', panel: '#f5fafe', line: '#b3cde0', text: '#14283a', muted: '#4a6379', accent: '#0b7fb5', strong: '#075f8a', hero: 'linear-gradient(150deg, #0b4f8a 0%, #0b7fb5 50%, #35c1c9 100%)', sun: 'rgba(200,245,255,.85)' },
@@ -130,6 +231,7 @@ function applyTheme(name, accent) {
     if (!base.dark) { v.bg = hsl(h, 28, 91); v.panel = hsl(h, 35, 97); v.line = hsl(h, 22, 78); }
   }
   const ink = lum(v.accent) > .4 ? '#16130a' : '#ffffff';
+  FX.col = null;
   const st = document.documentElement.style, set = (k, x) => st.setProperty(k, x);
   set('--bg', v.bg); set('--panel', v.panel); set('--line', v.line); set('--text', v.text); set('--muted', v.muted);
   set('--accent', v.accent); set('--accent-strong', v.strong); set('--accent-ink', ink); set('--hero', v.hero); set('--sun', v.sun);
@@ -220,7 +322,7 @@ function timeText() {
 }
 
 function hero(titleText, recurringText) {
-  const h = el('section', { className: 'hero' });
+  const h = el('section', { className: 'hero' + (FX.full && !(ev && ev.image) ? ' fxfull' : '') });
   if (ev && ev.image) h.append(el('img', { className: 'photo', src: '/uploads/' + ev.image, alt: '' }), el('div', { className: 'scrim' }));
   else {
     h.append(el('div', { className: 'sun' }), el('div', { className: 'scrim' }));
@@ -229,6 +331,7 @@ function hero(titleText, recurringText) {
     w.innerHTML = '<path style="opacity:.5" d="M0 38 Q150 8 300 38 T600 38 T900 38 T1200 38 V70 H0Z"/><path d="M0 50 Q150 22 300 50 T600 50 T900 50 T1200 50 V70 H0Z"/>';
     h.append(w);
   }
+  if (FX.canvas && !FX.full) h.append(FX.canvas);
   const bar = el('div', { className: 'bar' }, el('img', { className: 'logo', src: '/logo.png', alt: 'Surf Ventura' }));
   const lg = el('div', { className: 'lang', role: 'group', 'aria-label': 'Language' });
   for (const l of ['en', 'it']) { const b = el('button', { type: 'button', 'aria-pressed': String(l === lang), textContent: l.toUpperCase() }); b.onclick = () => { lang = l; try { localStorage.setItem('evlang', l); } catch {} render(); }; lg.append(b); }
@@ -245,6 +348,7 @@ function render() {
   document.documentElement.lang = lang;
   if (io) { io.disconnect(); io = null; }
   $('sticky').classList.remove('show');
+  setFx(ev ? ev.fx : '', ev ? ev.fxFull : false);
   if (!ev) {
     document.title = 'Surf Ventura';
     app.replaceChildren(hero(''), el('div', { className: 'wrap' }, ...(loaded ? [el('div', { className: 'card gone', textContent: t('gone') }), el('footer', { textContent: t('footer') })] : [])));

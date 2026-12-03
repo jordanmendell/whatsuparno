@@ -258,3 +258,7 @@ The event page shows the date tile, time and place, the description, who is goin
 ## Event page themes
 
 Each event has its own look, set in **Event Mgmt** under "Page theme": Sunset (default), Ocean, Midnight, Charcoal (neutral dark with light grey highlights), Garden, Terracotta or Paper. Optionally pick a custom accent color, which recolors the header, buttons and highlights and tints the background (dark themes keep their dark background). Text colors adjust automatically for contrast. A picture, if the event has one, stays at the top. Save changes, then use Open next to the event's link to preview. The theme is stored on the event as `theme` and `accent` in `events.json`; the palettes are in `public/event.html` (`THEMES`).
+
+## Animated background effects
+
+In **Event Mgmt**, under the theme, each event can have a "Background effect": Binary rain (1s and 0s), Drifting glow, Waves or Stars, with an option to also show it behind the whole page. The effects are drawn on a canvas (no images or libraries), use the theme's colors, run at about 30 frames a second, pause when the tab is hidden, and show a still frame for visitors who have reduced motion turned on in their phone settings. Stored on the event as `fx` and `fxFull`.

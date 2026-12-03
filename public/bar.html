@@ -120,6 +120,9 @@
   .edswdot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); display: inline-block; }
   .edcustom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin: 10px 0 6px; }
   .edcustom label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; margin: 0; }
+  .edcustom select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; }
+  .edcustom .chk { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 0; color: var(--text); }
+  .edcustom .chk input { width: auto; margin: 0; }
   .edcustom input[type=color] { width: 46px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; opacity: .6; }
   .edcustom input[type=color].on { opacity: 1; }
   .edmore { margin: 2px 0 12px; }
@@ -832,6 +835,14 @@ function renderEdit() {
     clearAcc.onclick = () => { e.accent = ''; markEdDirty(); paintTheme(); };
     themeBox.append(sw, el('div', { className: 'edcustom' }, el('label', { textContent: 'Custom accent color (optional)' }, colorIn), clearAcc), el('span', { className: 'sm', textContent: 'Save changes, then tap Open next to the link above to preview the page.' }));
     paintTheme();
+    const fxSel = el('select', { 'aria-label': 'Background effect' });
+    for (const [v, n] of [['', 'None'], ['binary', 'Binary rain (1s and 0s)'], ['glow', 'Drifting glow'], ['waves', 'Waves'], ['stars', 'Stars']]) { const o = el('option', { value: v, textContent: n }); if ((e.fx || '') === v) o.selected = true; fxSel.append(o); }
+    const fxChk = el('input', { type: 'checkbox', checked: !!e.fxFull }), fxChkL = el('label', { className: 'chk' }, fxChk, 'Also behind the whole page');
+    const paintFx = () => { fxChkL.hidden = !e.fx; };
+    fxSel.addEventListener('change', () => { e.fx = fxSel.value; if (!e.fx) e.fxFull = false; markEdDirty(); paintFx(); });
+    fxChk.addEventListener('change', () => { e.fxFull = fxChk.checked; markEdDirty(); });
+    paintFx();
+    themeBox.append(el('div', { className: 'edthemelabel', style: 'margin-top:12px', textContent: 'Background effect (animated)' }), el('div', { className: 'edcustom' }, fxSel, fxChkL));
     det.append(el('div', { className: 'edbody' }, linkBox, picBox, themeBox, f, moreD, del));
     box.append(det);
   });
@@ -841,7 +852,7 @@ $('edAdd').onclick = () => { edOpen = edEvents.length; edEvents.push({ id: '', t
 $('edSave').onclick = async () => {
   const events = edEvents.map((e) => ({
     id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-    weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
+    weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
     link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
   }));
   const { status, json } = await api('/api/bar/events/save', { events });
