@@ -274,6 +274,7 @@ function buildReport(asked) {
   const unpaid = open.reduce((s, t) => s + t.total, 0);
   return {
     date, today, closed, open, deleted, paid, unpaid, total: paid + unpaid,
+    peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
   };
 }
@@ -282,6 +283,15 @@ function buildReport(asked) {
 const clients = new Set();
 function broadcast() {
   for (const res of clients) res.write('event: changed\ndata: 1\n\n');
+}
+// ----- customers online: every open customer page holds one live connection (bartender screens say role=bar and are not counted) -----
+const onlineCount = () => { let n = 0; for (const c of clients) if (!c.isBar) n++; return n; };
+let onlineTimer = null;
+function onlineChanged() {
+  const n = onlineCount(), now = Date.now(), d = dayKey(now);
+  if (!state.peak || state.peak.day !== d || n > state.peak.n) { if (n > 0) { state.peak = { day: d, n, at: now }; save(); } }
+  clearTimeout(onlineTimer);   // tell the bartender screens, a moment later so a burst of arrivals is one update
+  onlineTimer = setTimeout(() => { for (const c of clients) if (c.isBar) c.write('event: online\ndata: ' + onlineCount() + '\n\n'); }, 700);
 }
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
 
@@ -452,6 +462,7 @@ async function handleApi(req, res, url) {
         fun: funInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
+        online: onlineCount(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }
@@ -706,8 +717,10 @@ const requestHandler = async (req, res) => {
     if (url.pathname === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
+      res.isBar = url.searchParams.get('role') === 'bar';
       clients.add(res);
-      req.on('close', () => clients.delete(res));
+      onlineChanged();
+      req.on('close', () => { clients.delete(res); onlineChanged(); });
       return;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);

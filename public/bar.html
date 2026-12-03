@@ -139,6 +139,7 @@
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
     </div>
+    <span class="cheerscount" id="onlineCount" title="Customer pages open right now">Customers online: 0</span>
     <span class="cheerscount" id="cheersCount" hidden></span>
     <button class="funbtn" id="whoBtn" type="button" hidden></button>
     <button class="funbtn" id="funBtn" type="button" aria-pressed="true">Fun mode: on</button>
@@ -381,6 +382,7 @@ $('cheersBack').onclick = async () => {
   try { await api('/api/bar/cheers/back', { ids, from: me() }); } catch {}
 };
 
+const setOnline = (n) => { $('onlineCount').textContent = 'Customers online: ' + (Number.isFinite(n) ? n : 0); };
 function renderFun() {
   const b = $('funBtn');
   b.textContent = 'Fun mode: ' + (funOn() ? 'on' : 'off'); b.setAttribute('aria-pressed', String(funOn()));
@@ -423,6 +425,7 @@ $('board').onclick = () => { reportDate = ''; setTab('report'); };
 
 function render() {
   handleCheers();
+  setOnline(data.online);
   renderBoard().catch(() => {});
   renderFun();
   renderToMake();
@@ -563,6 +566,7 @@ async function loadReport() {
   const tiles = $('tiles'); tiles.textContent = '';
   const tile = (lbl, val, main) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }));
   tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)));
+  if (r.peak) tiles.append(tile('Most customers online', `${r.peak.n} at ${clock(r.peak.at)}`));
   if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
 
   const t = $('repTables'); t.textContent = '';
@@ -719,7 +723,8 @@ async function start() {
   $('login').hidden = true; $('app').style.display = 'flex';
   loadSounds();
   if (es) es.close();
-  es = new EventSource('/api/events');
+  es = new EventSource('/api/events?role=bar');
+  es.addEventListener('online', (e) => { setOnline(Number(e.data)); });
   es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEvents').hidden) loadEventsAdmin().catch(() => {}); });
   es.onopen = () => { $('status').textContent = 'Live'; $('status').className = 'status'; };
   es.onerror = () => { $('status').textContent = 'Reconnecting…'; $('status').className = 'status off'; };

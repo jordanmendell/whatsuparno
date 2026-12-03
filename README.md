@@ -209,3 +209,7 @@ With Fun mode on, a customer who has ordered something sees a "Cheers!" ("Cin ci
 ## Paying at the bar
 
 Payment is never taken in the app. Customers are told in three places (English and Italian): a line above the Send order button, a line in the "Order sent" popup, and the note under "Tab so far". The wording is in the `payHint`, `sentPayHead`, `sentPayBody` and `payNote` strings in `public/index.html`.
+
+## Customers online
+
+The bartender header shows "Customers online: N", the number of customer pages open right now (each open page keeps one live connection to the server; bartender screens are not counted). It is approximate: phones that lock their screen or switch apps often drop the connection, and a person with two tabs open counts twice. The Day report also shows "Most customers online" with the time it happened (saved with the other data; only the day's peak is kept).
