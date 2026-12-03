@@ -238,3 +238,7 @@ The customer page has Open Graph tags (title, description, and a 1200x630 image,
 ## Order size limits
 
 One order can hold at most 8 of any one drink and 12 drinks in total. The + button stops at the limit with a short note (English or Italian), and the server enforces the same limits. Change them with the environment variables `MAX_PER_ITEM` and `MAX_PER_ORDER`.
+
+## Event Mgmt layout
+
+Events show as one compact row each (title, when, registration/max/Luma tags). Tap a row to open its form (one at a time). Rarely used fields (Italian title, link and link button) sit under "More options"; descriptions and the Luma link stay in the main form. Add event opens a new row; Save changes stays pinned at the bottom, with an "Unsaved changes" note.

@@ -95,6 +95,19 @@
   input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 18px; margin: 12px 0; }
   .recent { color: var(--muted); font-size: 14px; }
   .tablecard .right { display: flex; align-items: center; gap: 10px; }
+  .edcard { padding: 0; overflow: hidden; }
+  .edcard > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .edcard > summary::-webkit-details-marker { display: none; }
+  .edcard > summary::before { content: '\25B8'; color: var(--accent-strong, var(--muted)); font-size: 14px; }
+  .edcard[open] > summary::before { content: '\25BE'; }
+  .edcard .edt { font-size: 16px; }
+  .edcard .edw { font-size: 14px; color: var(--text); }
+  .edcard .edg { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .edcard[open] > summary { border-bottom: 1px solid var(--line); }
+  .edbody { padding: 12px 14px 14px; }
+  .edmore { margin: 2px 0 12px; }
+  .edmore > summary { cursor: pointer; font-size: 14px; color: var(--accent-strong, var(--text)); padding: 6px 0 10px; }
+  .edbar { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); z-index: 4; }
   .edf { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
   .edf label { font-size: 13px; color: var(--muted); display: block; }
   .edf input, .edf select, .edf textarea { width: 100%; padding: 10px; margin: 4px 0 10px; font-size: 16px; font-family: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
@@ -217,7 +230,7 @@
       <h2>Event Management</h2>
       <p class="sm">Changes go live on the customer page as soon as you tap Save. Registrations stay attached to an event even if you rename it. Deleting an event removes it from the page.</p>
       <div id="edList"></div>
-      <div class="actions" style="margin-top:12px">
+      <div class="actions edbar" style="margin-top:12px">
         <button class="act" id="edAdd">+ Add event</button>
         <button class="act" id="edSave" style="background:var(--accent);color:#fff;border-color:var(--accent)">Save changes</button>
       </div>
@@ -690,47 +703,66 @@ const edDayName = (d) => d.charAt(0).toUpperCase() + d.slice(1);
 async function loadEventsEdit() {
   const { json } = await api('/api/bar/events/edit');
   edEvents = json.events.map((e) => ({ ...e, titleEn: bi(e.title, 'en'), titleIt: bi(e.title, 'it'), descEn: bi(e.description, 'en'), descIt: bi(e.description, 'it'), llEn: bi(e.linkLabel, 'en'), llIt: bi(e.linkLabel, 'it') }));
-  edWeekdays = json.weekdays; edDirty = false; $('edMsg').textContent = '';
+  edWeekdays = json.weekdays; edDirty = false; edOpen = -1; $('edMsg').textContent = '';
   renderEdit();
 }
 const bi = (v, l) => (typeof v === 'string' ? (l === 'en' ? v : '') : (v && v[l]) || '');
+let edOpen = -1;   // which event is open for editing (one at a time)
+const markEdDirty = () => { edDirty = true; $('edMsg').textContent = 'Unsaved changes'; };
+function edSummary(e) {
+  const title = (e.titleEn || e.titleIt || '').trim() || 'Untitled event';
+  const tm = /^(\d{1,2}):(\d{2})$/.exec(e.time || '');
+  const when = (e.weekday ? 'Every ' + edDayName(e.weekday) : e.date ? new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date set') + (tm ? ', ' + clock(Number(tm[1]) * 60 + Number(tm[2])) : '');
+  const tags = [e.rsvp === false ? 'No registration' : 'Registration on'];
+  if (Number(e.maxAttendees) > 0) tags.push('Max ' + Number(e.maxAttendees));
+  if ((e.lumaUrl || '').trim()) tags.push('Luma');
+  return { title, when, tags: tags.join(' · ') };
+}
 function renderEdit() {
   const box = $('edList'); box.textContent = '';
   if (!edEvents.length) box.append(el('p', { className: 'empty', textContent: 'No events yet. Tap Add event.' }));
   edEvents.forEach((e, idx) => {
-    const card = el('div', { className: 'card' });
-    const f = el('div', { className: 'edf' });
+    const det = el('details', { className: 'card edcard' }); det.open = idx === edOpen;
+    const sumTitle = el('b', { className: 'edt' }), sumWhen = el('span', { className: 'edw' }), sumTags = el('span', { className: 'edg' });
+    const upd = () => { const s = edSummary(e); sumTitle.textContent = s.title; sumWhen.textContent = s.when; sumTags.textContent = s.tags; };
+    upd();
+    det.append(el('summary', {}, sumTitle, sumWhen, sumTags));
+    det.addEventListener('toggle', () => { if (det.open) { edOpen = idx; box.querySelectorAll('details.edcard').forEach((d) => { if (d !== det) d.open = false; }); } else if (edOpen === idx) edOpen = -1; });
+    const f = el('div', { className: 'edf' }), more = el('div', { className: 'edf' });
     const text = (label, key, opts = {}) => {
       const inp = el(opts.area ? 'textarea' : 'input', { value: e[key] || '', maxLength: opts.max || 80 });
       if (opts.area) inp.rows = 2; else inp.type = opts.type || 'text';
       if (opts.ph) inp.placeholder = opts.ph;
       if (opts.min !== undefined) inp.min = opts.min;
-      inp.addEventListener('input', () => { e[key] = inp.value; edDirty = true; });
+      inp.addEventListener('input', () => { e[key] = inp.value; markEdDirty(); upd(); });
       const l = el('label', { textContent: label }, inp);
       if (opts.full) l.className = 'full';
       return l;
     };
-    f.append(text('Title (English)', 'titleEn'), text('Title (Italian, optional)', 'titleIt'));
+    f.append(text('Title (English)', 'titleEn'));
     const rep = el('select');
     rep.append(el('option', { value: '', textContent: 'One-time (pick a date)' }));
     for (const d of edWeekdays.slice(1).concat(edWeekdays[0])) rep.append(el('option', { value: d, textContent: 'Every ' + edDayName(d), selected: e.weekday === d }));
-    rep.addEventListener('change', () => { e.weekday = rep.value; edDirty = true; dateL.hidden = !!rep.value; });
+    rep.addEventListener('change', () => { e.weekday = rep.value; markEdDirty(); dateL.hidden = !!rep.value; upd(); });
     f.append(el('label', { textContent: 'Repeats' }, rep));
     const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday; f.append(dateL);
     f.append(text('Time', 'time', { type: 'time' }));
     f.append(text('Max people (0 = no limit)', 'maxAttendees', { type: 'number', min: 0 }));
-    f.append(text('Description (English, optional)', 'descEn', { area: true, max: 1000, full: true }), text('Description (Italian, optional)', 'descIt', { area: true, max: 1000, full: true }));
     const chk = el('input', { type: 'checkbox', checked: e.rsvp !== false });
-    chk.addEventListener('change', () => { e.rsvp = chk.checked; edDirty = true; });
+    chk.addEventListener('change', () => { e.rsvp = chk.checked; markEdDirty(); upd(); });
     f.append(el('label', { className: 'chk full' }, chk, 'Let customers register for this event'));
+    f.append(text('Description (English, optional)', 'descEn', { area: true, max: 1000, full: true }), text('Description (Italian, optional)', 'descIt', { area: true, max: 1000, full: true }));
     f.append(text('Luma event link (optional) – counts Luma registrations too', 'lumaUrl', { max: 200, full: true, ph: 'https://luma.com/…' }));
-    f.append(text('Link (optional, https://…)', 'link', { max: 500, full: true, ph: 'https://' }), text('Link button text (English)', 'llEn', { max: 30, ph: 'More info' }), text('Link button text (Italian)', 'llIt', { max: 30, ph: 'Maggiori info' }));
-    card.append(f, el('button', { className: 'act danger', textContent: 'Delete event', onclick: async () => { if (await ask('Delete "' + (e.titleEn || e.titleIt || 'this event') + '"? It disappears from the customer page after you tap Save.')) { edEvents.splice(idx, 1); edDirty = true; renderEdit(); } } }));
-    box.append(card);
+    more.append(text('Title (Italian, optional)', 'titleIt', { full: true }));
+    more.append(text('Link (optional, https://…)', 'link', { max: 500, full: true, ph: 'https://' }), text('Link button text (English)', 'llEn', { max: 30, ph: 'More info' }), text('Link button text (Italian)', 'llIt', { max: 30, ph: 'Maggiori info' }));
+    const moreD = el('details', { className: 'edmore' }, el('summary', { textContent: 'More options (Italian title, link button)' }), more);
+    const del = el('button', { className: 'act danger', textContent: 'Delete event', onclick: async () => { if (await ask('Delete "' + (e.titleEn || e.titleIt || 'this event') + '"? It disappears from the customer page after you tap Save.')) { edEvents.splice(idx, 1); edOpen = -1; markEdDirty(); renderEdit(); } } });
+    det.append(el('div', { className: 'edbody' }, f, moreD, del));
+    box.append(det);
   });
 }
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
-$('edAdd').onclick = () => { edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edDirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
+$('edAdd').onclick = () => { edOpen = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); markEdDirty(); renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
 $('edSave').onclick = async () => {
   const events = edEvents.map((e) => ({
     id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
