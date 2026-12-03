@@ -266,3 +266,8 @@ In **Event Mgmt**, under the theme, each event can have a "Background effect": B
 ## Host and guest list on the event page
 
 Each event page shows "Hosted by" (default `HOST_NAME` env, "Jordan"; override per event under More options) and, under the going count, avatar circles with "Bryan V., David B. and 4 others". Only first name + last initial is shown, only for guests who leave "Show my name on the guest list" ticked at registration, and only if the event's "Show who is going" box is on. Emails are never exposed.
+
+## Event page themes and effects (update)
+
+Themes: Sunset, Ocean, Obsidian (black + champagne gold), Velvet (deep wine + rose gold), Charcoal, Garden, Paper. Events saved with the retired Midnight theme now show Obsidian, and Terracotta shows Sunset.
+Effects: Binary rain, Drifting glow, Waves, Stars, Neon sign flicker, Constellations, Aurora, Bubbles, Rain on glass, Paint blobs.

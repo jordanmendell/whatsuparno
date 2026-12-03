@@ -233,7 +233,7 @@ function upcomingEvents() {
       linkLabel: bilingual(ev.linkLabel, 30),
       rsvp: ev.rsvp !== false,
       image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
-      theme: THEME_IDS.includes(ev.theme) ? ev.theme : 'sunset',
+      theme: normTheme(ev.theme),
       accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
       fx: FX_IDS.includes(ev.fx) ? ev.fx : '',
       fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
@@ -348,8 +348,10 @@ function readBuffer(req, limit) {
   });
 }
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
-const THEME_IDS = ['sunset', 'ocean', 'midnight', 'charcoal', 'garden', 'terracotta', 'paper'];
-const FX_IDS = ['binary', 'glow', 'waves', 'stars'];
+const THEME_IDS = ['sunset', 'ocean', 'obsidian', 'velvet', 'charcoal', 'garden', 'paper'];
+const LEGACY_THEMES = { midnight: 'obsidian', terracotta: 'sunset' };   // retired themes map to the closest current one
+const normTheme = (t) => { t = LEGACY_THEMES[t] || t; return THEME_IDS.includes(t) ? t : 'sunset'; };
+const FX_IDS = ['binary', 'glow', 'waves', 'stars', 'neon', 'constellations', 'aurora', 'bubbles', 'rain', 'paint'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const readEvents = () => { const l = readJson(EVENTS_FILE, []); return Array.isArray(l) ? l : []; };
@@ -396,7 +398,7 @@ function cleanEvent(ev, label) {
     const host = typeof ev.host === 'string' ? ev.host.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
     if (host && host !== HOST_NAME) out.host = host;
     if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
-    if (THEME_IDS.includes(ev.theme) && ev.theme !== 'sunset') out.theme = ev.theme;
+    if (normTheme(ev.theme) !== 'sunset') out.theme = normTheme(ev.theme);
     if (typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent)) out.accent = ev.accent.toLowerCase();
     if (FX_IDS.includes(ev.fx)) { out.fx = ev.fx; if (ev.fxFull === true) out.fxFull = true; }
     const lu = String(ev.lumaUrl || '').trim();
@@ -605,7 +607,7 @@ async function handleApi(req, res, url) {
           link: typeof ev.link === 'string' ? ev.link : '', linkLabel: bilingual(ev.linkLabel, 30),
           lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
           image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
-          theme: THEME_IDS.includes(ev.theme) ? ev.theme : 'sunset',
+          theme: normTheme(ev.theme),
           accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
           fx: FX_IDS.includes(ev.fx) ? ev.fx : '',
           fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,

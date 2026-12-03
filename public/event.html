@@ -137,22 +137,48 @@ function fxColors() {
 }
 const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
 const FXI = {
-  binary(w, h) { const size = 16, cols = Math.ceil(w / size); return { size, cols: Array.from({ length: cols }, () => ({ y: Math.floor(Math.random() * (h / size)), spd: 1 + Math.floor(Math.random() * 3), tick: 0, on: Math.random() > .3 })) }; },
+  binary(w, h) {
+    // three depth layers: far = small, slow and dim; mid = normal; near = big, fast and out of focus
+    const L = [{ size: 10, den: 14, spd: [3, 5], a: .5, blur: 0 }, { size: 16, den: 22, spd: [2, 3], a: 1, blur: 0 }, { size: 28, den: 85, spd: [1, 2], a: .5, blur: 1 }];
+    return { L: L.map((l) => ({ ...l, cols: Array.from({ length: Math.ceil(w / l.den) }, () => ({ x: Math.floor(Math.random() * (w / l.size)) * l.size, y: Math.floor(Math.random() * (h / l.size)), spd: l.spd[0] + Math.floor(Math.random() * (l.spd[1] - l.spd[0] + 1)), tick: 0, on: Math.random() > .3 })) })) };
+  },
   glow() { return { blobs: Array.from({ length: 4 }, (_, i) => ({ sp: .12 + Math.random() * .12, ph: Math.random() * 6.28, k: i })) }; },
   waves() { return {}; },
+  neon(w, h) {
+    const m = Math.min(w, h), sh = [];
+    const kinds = ['ring', 'tri', 'zig', 'ring', 'bar', 'diamond'];
+    for (let i = 0; i < 6; i++) sh.push({ k: kinds[i], x: w * (.12 + .76 * ((i * 0.618 + .1) % 1)), y: FX.full ? h * (.18 + .64 * ((i * 0.37 + .2) % 1)) : h * (.12 + .44 * ((i * 0.37 + .2) % 1)), s: m * (.12 + .1 * ((i * 0.53) % 1)), ph: Math.random() * 6.28, c: i % 3, rot: Math.random() * 6.28 });
+    return { sh };
+  },
+  constellations(w, h) { const n = Math.max(24, Math.min(64, Math.round(w * h / 9000))); return { d: Math.max(80, Math.min(130, w / 4)), p: Array.from({ length: n }, () => { const a = Math.random() * 6.28, v = .12 + Math.random() * .22; return { x: Math.random() * w, y: Math.random() * h, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1 + Math.random() * 1.4 }; }) }; },
+  aurora() { return { b: Array.from({ length: 4 }, (_, i) => ({ y: .22 + i * .09, f: 1.2 + Math.random() * 1.2, sp: .18 + Math.random() * .25, ph: Math.random() * 6.28, a: 18 + Math.random() * 22, hh: .26 + Math.random() * .1, c: i % 3 })) }; },
+  bubbles(w, h) { const n = Math.max(20, Math.min(56, Math.round(w * h / 9000))); return { b: Array.from({ length: n }, () => { const r = 3 + Math.random() * 11; return { x: Math.random() * w, y: Math.random() * h, r, sp: .25 + 7 / (r + 6) * .5, ph: Math.random() * 6.28, wb: 4 + Math.random() * 8 }; }) }; },
+  rain(w, h) {
+    const beads = Array.from({ length: Math.round(w * h / 1800) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.6 }));
+    const mk = () => ({ x: Math.random() * w, y: Math.random() * h * .8, r: 2.2 + Math.random() * 3, v: 0, d: 0, wait: Math.random() * 120 });
+    const bok = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * w, y: h * (.45 + Math.random() * .5), r: 26 + Math.random() * 50, ph: Math.random() * 6.28, c: i % 3 }));
+    return { beads, drops: Array.from({ length: Math.max(6, Math.round(w / 55)) }, mk), mk, bok };
+  },
+  paint(w, h) { return { b: Array.from({ length: 6 }, (_, i) => ({ x: w * Math.random(), y: h * Math.random(), R: Math.max(w, h) * (.16 + Math.random() * .16), per: 9 + Math.random() * 8, off: i / 6, c: i % 3, wob: Math.random() * 6.28 })) }; },
   stars(w, h) { const n = Math.max(30, Math.min(170, Math.round(w * h / 7000))); return { stars: Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .9 + Math.random() * 1.7, tw: Math.random() * 6.28, sp: .5 + Math.random() * 1.5 })) }; },
 };
 const FXD = {
   binary(ctx, w, h, t, S, C) {
     ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
-    ctx.font = (S.size - 3) + 'px ui-monospace, Menlo, Consolas, monospace'; ctx.fillStyle = rgba(C.main, FX.full ? .55 : .75);
-    S.cols.forEach((c, i) => {
-      if (!c.on) { if (Math.random() < .004) c.on = true; return; }
-      if (++c.tick < c.spd) return;
-      c.tick = 0; c.y++;
-      if (c.y * S.size > h + 40) { c.y = -Math.floor(Math.random() * 12); c.spd = 1 + Math.floor(Math.random() * 3); c.on = Math.random() > .15; }
-      if (c.y >= 0) ctx.fillText(Math.random() < .5 ? '0' : '1', i * S.size, c.y * S.size);
-    });
+    const base = FX.full ? .55 : .75;
+    for (const l of S.L) {
+      ctx.font = (l.size - (l.blur ? 2 : 3)) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = rgba(C.main, base * l.a);
+      if (l.blur) { ctx.shadowColor = rgba(C.main, .85); ctx.shadowBlur = l.size * .55; }   // soft, out-of-focus look for the closest digits
+      for (const c of l.cols) {
+        if (!c.on) { if (Math.random() < .004) c.on = true; continue; }
+        if (++c.tick < c.spd) continue;
+        c.tick = 0; c.y++;
+        if (c.y * l.size > h + 40) { c.y = -Math.floor(Math.random() * 12); c.spd = l.spd[0] + Math.floor(Math.random() * (l.spd[1] - l.spd[0] + 1)); c.on = Math.random() > .15; }
+        if (c.y >= 0) ctx.fillText(Math.random() < .5 ? '0' : '1', c.x, c.y * l.size);
+      }
+      if (l.blur) ctx.shadowBlur = 0;
+    }
   },
   glow(ctx, w, h, t, S, C) {
     ctx.clearRect(0, 0, w, h); const cols = [C.main, C.alt, C.soft, C.alt], R = Math.max(w, h) * .5;
@@ -169,6 +195,88 @@ const FXD = {
       for (let x = 0; x <= w + 8; x += 8) ctx.lineTo(x, h * base + amp * Math.sin(x / w * fr * 6.28 + t * sp + i));
       ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = rgba(C.main, FX.full ? a * .6 : a * 1.6); ctx.fill();
     });
+  },
+  neon(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const cols = FX.full ? [C.main, C.alt, C.main] : [C.main, C.soft, C.alt];
+    for (const o of S.sh) {
+      let a = .8 + .2 * Math.sin(t * 2 + o.ph);
+      if (Math.sin(t * 13.7 + o.ph * 7) * Math.sin(t * 5.3 + o.ph) > .9) a *= .18;     // the odd flicker
+      const col = cols[o.c], s = o.s;
+      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot * .15);
+      ctx.shadowColor = rgba(col, .95); ctx.shadowBlur = 16; ctx.strokeStyle = rgba(col, a * (FX.full ? .7 : .95));
+      ctx.beginPath();
+      if (o.k === 'ring') { ctx.arc(0, 0, s * .5, 0, 6.2832); }
+      else if (o.k === 'tri') { ctx.moveTo(0, -s * .5); ctx.lineTo(s * .5, s * .4); ctx.lineTo(-s * .5, s * .4); ctx.closePath(); }
+      else if (o.k === 'diamond') { ctx.moveTo(0, -s * .5); ctx.lineTo(s * .35, 0); ctx.lineTo(0, s * .5); ctx.lineTo(-s * .35, 0); ctx.closePath(); }
+      else if (o.k === 'bar') { ctx.moveTo(-s * .6, 0); ctx.lineTo(s * .6, 0); }
+      else { ctx.moveTo(-s * .6, 0); for (let i = 1; i <= 6; i++) ctx.lineTo(-s * .6 + i * s * .2, i % 2 ? -s * .18 : s * .18); }
+      ctx.stroke(); ctx.restore();
+    }
+    ctx.shadowBlur = 0;
+  },
+  constellations(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); const P = S.p, D = S.d, k = FX.full ? .7 : 1;
+    for (const p of P) { p.x += p.vx; p.y += p.vy; if (p.x < -5) p.x = w + 5; else if (p.x > w + 5) p.x = -5; if (p.y < -5) p.y = h + 5; else if (p.y > h + 5) p.y = -5; }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d2 = dx * dx + dy * dy;
+      if (d2 < D * D) { ctx.strokeStyle = rgba(C.main, (1 - Math.sqrt(d2) / D) * .65 * k); ctx.beginPath(); ctx.moveTo(P[i].x, P[i].y); ctx.lineTo(P[j].x, P[j].y); ctx.stroke(); }
+    }
+    ctx.fillStyle = rgba(C.main, .9 * k); for (const p of P) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+  },
+  aurora(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); const cols = [C.main, C.alt, C.soft], k = FX.full ? .55 : .5;
+    for (const b of S.b) {
+      const c = cols[b.c], top = [], base = h * b.y, bh = h * b.hh;
+      const g = ctx.createLinearGradient(0, base - b.a, 0, base + bh);
+      g.addColorStop(0, rgba(c, 0)); g.addColorStop(.35, rgba(c, .38 * k)); g.addColorStop(1, rgba(c, 0));
+      ctx.beginPath();
+      for (let x = 0; x <= w + 10; x += 10) { const y = base + b.a * Math.sin(x / w * b.f * 6.28 + t * b.sp + b.ph) + b.a * .5 * Math.sin(x / w * b.f * 11 - t * b.sp * 1.3); top.push([x, y]); x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      for (let i = top.length - 1; i >= 0; i--) ctx.lineTo(top[i][0], top[i][1] + bh);
+      ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    }
+  },
+  bubbles(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); const k = FX.full ? .7 : 1;
+    for (const b of S.b) {
+      b.y -= b.sp; if (b.y < -b.r * 2) { b.y = h + b.r * 2; b.x = Math.random() * w; }
+      const x = b.x + b.wb * Math.sin(t * .8 + b.ph);
+      ctx.lineWidth = 1.2; ctx.strokeStyle = rgba(C.main, .55 * k); ctx.fillStyle = rgba(C.main, .08 * k);
+      ctx.beginPath(); ctx.arc(x, b.y, b.r, 0, 6.2832); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = rgba(C.main, .7 * k); ctx.beginPath(); ctx.arc(x, b.y, b.r * .68, 3.6, 4.5); ctx.stroke();   // little highlight
+    }
+  },
+  rain(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); const k = FX.full ? .75 : 1, cols = [C.main, C.alt, C.soft];
+    for (const o of S.bok) {
+      const a = (.1 + .05 * Math.sin(t * .6 + o.ph)) * k, g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+      g.addColorStop(0, rgba(cols[o.c], a)); g.addColorStop(1, rgba(cols[o.c], 0)); ctx.fillStyle = g; ctx.fillRect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+    }
+    ctx.fillStyle = rgba(C.main, .28 * k); for (const b of S.beads) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.fill(); }
+    S.drops.forEach((d, i) => {
+      if (d.wait > 0) d.wait--; else if (!d.v && Math.random() < .02) d.v = .6 + Math.random() * 1.6;
+      if (d.v) { d.y += d.v; d.d += d.v; d.x += (Math.random() - .5) * .35; if (Math.random() < .02) d.v = Math.random() < .35 ? 0 : .5 + Math.random() * 1.8; }
+      if (d.y > h + 10) { S.drops[i] = S.mk(); S.drops[i].y = -6; return; }
+      const tl = Math.min(d.d, 70);
+      if (tl > 2) { const g = ctx.createLinearGradient(0, d.y - tl, 0, d.y); g.addColorStop(0, rgba(C.main, 0)); g.addColorStop(1, rgba(C.main, .4 * k)); ctx.strokeStyle = g; ctx.lineWidth = d.r * .55; ctx.beginPath(); ctx.moveTo(d.x, d.y - tl); ctx.lineTo(d.x, d.y); ctx.stroke(); }
+      ctx.fillStyle = rgba(C.main, .55 * k); ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = rgba(C.main, .9 * k); ctx.beginPath(); ctx.arc(d.x - d.r * .3, d.y - d.r * .3, d.r * .28, 0, 6.2832); ctx.fill();
+    });
+  },
+  paint(ctx, w, h, t, S, C) {
+    ctx.clearRect(0, 0, w, h); const cols = [C.main, C.alt, C.soft], k = FX.full ? .8 : 1;
+    for (const b of S.b) {
+      const p = ((t / b.per) + b.off) % 1, ease = 1 - Math.pow(1 - Math.min(1, p * 1.6), 3), r = b.R * ease, a = .5 * (1 - p) * k;
+      if (r < 2) continue;
+      const c = cols[b.c];
+      for (let j = 0; j < 3; j++) {
+        const ang = b.wob + j * 2.1 + t * .15, ox = Math.cos(ang) * r * .25, oy = Math.sin(ang) * r * .25, rr = r * (.8 + .15 * j);
+        const g = ctx.createRadialGradient(b.x + ox, b.y + oy, rr * .1, b.x + ox, b.y + oy, rr);
+        g.addColorStop(0, rgba(c, a)); g.addColorStop(.7, rgba(c, a * .6)); g.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x + ox, b.y + oy, rr, 0, 6.2832); ctx.fill();
+      }
+    }
   },
   stars(ctx, w, h, t, S, C) {
     ctx.clearRect(0, 0, w, h);
@@ -220,10 +328,10 @@ document.addEventListener('visibilitychange', () => {
 const THEMES = {
   sunset:     { dark: false, bg: '#dbeee8', panel: '#f6fbf9', line: '#b4d4c9', text: '#1d2b27', muted: '#556b63', accent: '#e41c54', strong: '#c2123f', hero: 'linear-gradient(150deg, #e41c54 0%, #f2536b 45%, #ff9a6b 100%)', sun: 'rgba(255,236,170,.9)' },
   ocean:      { dark: false, bg: '#dcecf6', panel: '#f5fafe', line: '#b3cde0', text: '#14283a', muted: '#4a6379', accent: '#0b7fb5', strong: '#075f8a', hero: 'linear-gradient(150deg, #0b4f8a 0%, #0b7fb5 50%, #35c1c9 100%)', sun: 'rgba(200,245,255,.85)' },
-  midnight:   { dark: true,  bg: '#0f1626', panel: '#182238', line: '#2c3a58', text: '#eef1f8', muted: '#9aa8c4', accent: '#f2b94b', strong: '#f7cc6f', hero: 'linear-gradient(150deg, #0a1024 0%, #1b2a55 55%, #3b2f6b 100%)', sun: 'rgba(242,185,75,.55)' },
+  obsidian:   { dark: true,  bg: '#0b0a09', panel: '#161412', line: '#2e2a24', text: '#f3efe6', muted: '#a39a89', accent: '#c9a96e', strong: '#dcc08a', hero: 'linear-gradient(150deg, #050505 0%, #15120d 55%, #2b2316 100%)', sun: 'rgba(201,169,110,.28)', field: '#0f0e0c', sticky: 'rgba(11,10,9,.92)' },
+  velvet:     { dark: true,  bg: '#12080d', panel: '#1e1018', line: '#3a2230', text: '#f6ecef', muted: '#b39aa4', accent: '#e0a9a6', strong: '#efc3c0', hero: 'linear-gradient(150deg, #1a0710 0%, #4a1226 55%, #7a2540 100%)', sun: 'rgba(224,169,166,.30)', field: '#170b12', sticky: 'rgba(18,8,13,.92)' },
   charcoal:   { dark: true,  bg: '#1c1c1e', panel: '#27272a', line: '#3b3b41', text: '#f4f4f5', muted: '#a3a3ab', accent: '#d4d4d8', strong: '#e4e4e7', hero: 'linear-gradient(150deg, #0e0e10 0%, #222225 55%, #3b3b41 100%)', sun: 'rgba(255,255,255,.12)', field: '#1c1c1e', sticky: 'rgba(28,28,30,.92)' },
   garden:     { dark: false, bg: '#e6efdc', panel: '#fbfdf6', line: '#c3d5b0', text: '#20301f', muted: '#5a6e55', accent: '#3f8f4f', strong: '#2c6c3a', hero: 'linear-gradient(150deg, #2c6c3a 0%, #4fa35c 50%, #b8d96b 100%)', sun: 'rgba(255,245,180,.8)' },
-  terracotta: { dark: false, bg: '#f1e4d3', panel: '#fbf5ec', line: '#dcc3a5', text: '#3a281c', muted: '#7a6350', accent: '#c4572f', strong: '#9e3f1d', hero: 'linear-gradient(150deg, #8f3b1c 0%, #c4572f 50%, #e9a65b 100%)', sun: 'rgba(255,222,160,.8)' },
   paper:      { dark: false, bg: '#f2f2ef', panel: '#ffffff', line: '#d8d8d3', text: '#151515', muted: '#666660', accent: '#151515', strong: '#151515', hero: 'linear-gradient(150deg, #151515 0%, #333 100%)', sun: 'rgba(255,255,255,.16)' },
 };
 const hex2rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

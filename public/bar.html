@@ -827,7 +827,7 @@ function renderEdit() {
     };
     picBox.append(preview, el('div', { className: 'edpicrow' }, addBtn, rmBtn, picMsg), file);
     showPic();
-    const THEME_LIST = [['sunset', 'Sunset', 'linear-gradient(135deg,#e41c54,#ff9a6b)'], ['ocean', 'Ocean', 'linear-gradient(135deg,#0b4f8a,#35c1c9)'], ['midnight', 'Midnight', 'linear-gradient(135deg,#0a1024,#3b2f6b 70%,#f2b94b)'], ['charcoal', 'Charcoal', 'linear-gradient(135deg,#1c1c1e,#3b3b41 60%,#d4d4d8)'], ['garden', 'Garden', 'linear-gradient(135deg,#2c6c3a,#b8d96b)'], ['terracotta', 'Terracotta', 'linear-gradient(135deg,#8f3b1c,#e9a65b)'], ['paper', 'Paper', 'linear-gradient(135deg,#151515,#9a9a95)']];
+    const THEME_LIST = [['sunset', 'Sunset', 'linear-gradient(135deg,#e41c54,#ff9a6b)'], ['ocean', 'Ocean', 'linear-gradient(135deg,#0b4f8a,#35c1c9)'], ['obsidian', 'Obsidian', 'linear-gradient(135deg,#050505,#2b2316 60%,#c9a96e)'], ['velvet', 'Velvet', 'linear-gradient(135deg,#1a0710,#7a2540 65%,#e0a9a6)'], ['charcoal', 'Charcoal', 'linear-gradient(135deg,#1c1c1e,#3b3b41 60%,#d4d4d8)'], ['garden', 'Garden', 'linear-gradient(135deg,#2c6c3a,#b8d96b)'], ['paper', 'Paper', 'linear-gradient(135deg,#151515,#9a9a95)']];
     const themeBox = el('div', { className: 'edtheme' }, el('div', { className: 'edthemelabel', textContent: 'Page theme' }));
     const sw = el('div', { className: 'edswatches', role: 'group', 'aria-label': 'Page theme' });
     const colorIn = el('input', { type: 'color', 'aria-label': 'Custom accent color' }), clearAcc = el('button', { type: 'button', className: 'act', textContent: 'Use the theme\u2019s own color' });
@@ -846,7 +846,7 @@ function renderEdit() {
     themeBox.append(sw, el('div', { className: 'edcustom' }, el('label', { textContent: 'Custom accent color (optional)' }, colorIn), clearAcc), el('span', { className: 'sm', textContent: 'Save this event, then tap Open next to the link above to preview the page.' }));
     paintTheme();
     const fxSel = el('select', { 'aria-label': 'Background effect' });
-    for (const [v, n] of [['', 'None'], ['binary', 'Binary rain (1s and 0s)'], ['glow', 'Drifting glow'], ['waves', 'Waves'], ['stars', 'Stars']]) { const o = el('option', { value: v, textContent: n }); if ((e.fx || '') === v) o.selected = true; fxSel.append(o); }
+    for (const [v, n] of [['', 'None'], ['binary', 'Binary rain (1s and 0s)'], ['glow', 'Drifting glow'], ['waves', 'Waves'], ['stars', 'Stars'], ['neon', 'Neon sign flicker'], ['constellations', 'Constellations'], ['aurora', 'Aurora'], ['bubbles', 'Bubbles'], ['rain', 'Rain on glass'], ['paint', 'Paint blobs']]) { const o = el('option', { value: v, textContent: n }); if ((e.fx || '') === v) o.selected = true; fxSel.append(o); }
     const fxChk = el('input', { type: 'checkbox', checked: !!e.fxFull }), fxChkL = el('label', { className: 'chk' }, fxChk, 'Also behind the whole page');
     const paintFx = () => { fxChkL.hidden = !e.fx; };
     fxSel.addEventListener('change', () => { e.fx = fxSel.value; if (!e.fx) e.fxFull = false; markEdDirty(); paintFx(); });
