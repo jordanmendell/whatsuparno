@@ -148,3 +148,24 @@ charges on the card reader or till, then taps "Paid, close tab".
 
 Run it on a laptop or Raspberry Pi connected to the bar Wi-Fi. Customers must be on that
 same network. Use a router/guest network you control, and keep the PIN private.
+
+## Permanent storage on DigitalOcean App Platform (Spaces)
+
+App Platform wipes the container disk on every deploy or restart. To keep orders, tabs, RSVPs, menu and event edits, the app can mirror its data files to a DigitalOcean Space (S3-compatible storage). It restores them at startup and uploads after every change (within about 2 seconds, and again when the app is told to stop).
+
+1. Create a Space (Spaces Object Storage, any region, e.g. `fra1`), keep it private (no file listing).
+2. Create a Spaces access key (API, Spaces Keys). Copy the key and the secret.
+3. In the App Platform app, Settings, Environment Variables, add (mark the key and secret as Encrypted):
+
+| Variable | Example |
+| --- | --- |
+| `SPACES_ENDPOINT` | `https://fra1.digitaloceanspaces.com` |
+| `SPACES_BUCKET` | your Space name |
+| `SPACES_KEY` | access key |
+| `SPACES_SECRET` | secret |
+| `SPACES_PREFIX` | optional, default `surfventura/` (folder inside the Space) |
+
+4. Redeploy. The log should say `Storage: Spaces sync on`.
+
+If the Space cannot be read at startup (wrong key, network), the app refuses to start instead of starting empty, so it can never overwrite your saved data with defaults. Without the `SPACES_*` variables nothing changes: the app uses the local `data/` folder only.
+Keep it at 1 container. Two containers would overwrite each other's data.

@@ -1,0 +1,639 @@
+// Bar ordering server. No dependencies: needs only Node 18+.
+// Run:  BAR_PIN=1234 node server.js
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = parseInt(process.env.PORT || '3000', 10);
+const PIN = process.env.BAR_PIN || '';              // empty = bartender screen is open
+const CURRENCY = process.env.CURRENCY || 'EUR'; // ISO code (EUR) or a symbol
+
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
+const MENU_FILE = path.join(DATA_DIR, 'menu.json');
+const STATE_FILE = path.join(DATA_DIR, 'state.json');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const storage = require('./storage').create(process.env, DATA_DIR);
+
+// ---------- persistence ----------
+const DEFAULT_MENU_FILE = path.join(__dirname, 'menu.default.json');
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+function writeJson(file, obj) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2));
+  fs.renameSync(tmp, file); // atomic, so a crash never leaves half a file
+  storage.queue(path.basename(file), fs.readFileSync(file, 'utf8')); // no-op unless Spaces is configured
+}
+
+let menu = readJson(MENU_FILE, null);
+if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu); }
+let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
+const save = () => { writeJson(MENU_FILE, menu); writeJson(STATE_FILE, state); };
+
+// ---------- event registrations (RSVPs): data/rsvps.json, keyed by event id + date ----------
+const RSVP_FILE = path.join(DATA_DIR, 'rsvps.json');
+let rsvps = readJson(RSVP_FILE, {});
+if (!rsvps || typeof rsvps !== 'object' || Array.isArray(rsvps)) rsvps = {};
+const saveRsvps = () => writeJson(RSVP_FILE, rsvps);
+const rsvpKey = (id, date) => id + '|' + date;
+const headcount = (list) => (list || []).reduce((n, r) => n + 1 + (r.guests || 0), 0);
+const slugify = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
+
+// Light brake on sign-up spam: 10 attempts per 10 minutes per device.
+const rsvpAttempts = new Map();
+function rsvpRateLimited(ip) {
+  const now = Date.now();
+  const recent = (rsvpAttempts.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  recent.push(now);
+  rsvpAttempts.set(ip, recent);
+  return recent.length > 10;
+}
+
+// ---------- Luma sync (read-only): pulls approved guests of linked Luma events ----------
+// The API key is read from the LUMA_API_KEY environment variable only. It is never written to a file.
+const LUMA_KEY = process.env.LUMA_API_KEY || '';
+const LUMA_BASE = (process.env.LUMA_API_BASE || 'https://public-api.luma.com').replace(/\/+$/, '');
+const LUMA_FILE = path.join(DATA_DIR, 'luma.json');
+let lumaCache = readJson(LUMA_FILE, {});
+if (!lumaCache || typeof lumaCache !== 'object' || Array.isArray(lumaCache)) lumaCache = {};
+const lumaUrlOk = (u) => typeof u === 'string' && /^https:\/\/(www\.)?(luma\.com|lu\.ma)\/[A-Za-z0-9._\/-]+$/.test(u.trim());
+async function lumaGet(p, params) {
+  const url = new URL(LUMA_BASE + p);
+  for (const [k, v] of Object.entries(params)) if (v !== undefined) url.searchParams.set(k, v);
+  const r = await fetch(url, { headers: { 'x-luma-api-key': LUMA_KEY }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Luma rejected the API key (' + r.status + ')' : 'Luma error ' + r.status);
+  return r.json();
+}
+async function lumaSyncOne(link) {
+  const c = (lumaCache[link] ||= {});
+  try {
+    if (!LUMA_KEY) throw new Error('LUMA_API_KEY is not set on the server');
+    if (!c.eventId) {
+      const j = await lumaGet('/v1/entities/lookup', { slug: link });
+      const id = j && j.entity && j.entity.type === 'event' && j.entity.event && j.entity.event.id;
+      if (!id) throw new Error('Luma event not found for this link (is the key for the same calendar?)');
+      c.eventId = id;
+    }
+    const guests = [];
+    let cursor;
+    for (let page = 0; page < 40; page++) {
+      const j = await lumaGet('/v1/events/guests/list', { event_id: c.eventId, approval_status: 'approved', pagination_limit: '100', pagination_cursor: cursor });
+      for (const g of (j.entries || [])) {
+        const email = String(g.user_email || '').trim().toLowerCase();
+        if (!email) continue;
+        guests.push({ name: String(g.user_name || [g.user_first_name, g.user_last_name].filter(Boolean).join(' ') || email).slice(0, 80), email, tickets: Math.max(1, Array.isArray(g.event_tickets) ? g.event_tickets.length : 1), registeredAt: g.registered_at || null });
+      }
+      if (!j.has_more || !j.next_cursor) break;
+      cursor = j.next_cursor;
+    }
+    const changed = JSON.stringify(c.guests) !== JSON.stringify(guests);
+    c.guests = guests; c.at = Date.now(); c.error = '';
+    return changed;
+  } catch (e) {
+    c.error = String(e.message || e).slice(0, 200); c.at = c.at || 0; c.failedAt = Date.now();
+    return false;
+  }
+}
+let lumaBusy = false;
+async function lumaSyncAll() {
+  if (lumaBusy) return;
+  lumaBusy = true;
+  try {
+    const links = [...new Set(upcomingEvents().map((e) => e.lumaUrl).filter(Boolean))];
+    let changed = false;
+    for (const l of links) if (await lumaSyncOne(l)) changed = true;
+    for (const k of Object.keys(lumaCache)) if (!links.includes(k)) delete lumaCache[k];
+    writeJson(LUMA_FILE, lumaCache);
+    if (changed) broadcast();
+  } finally { lumaBusy = false; }
+}
+// Luma guests not already registered here (same email counts once, on this site).
+function lumaGuestsFor(ev, localList) {
+  const c = ev.lumaUrl && lumaCache[ev.lumaUrl];
+  if (!c || !Array.isArray(c.guests)) return [];
+  const have = new Set((localList || []).map((r) => r.email));
+  return c.guests.filter((g) => !have.has(g.email));
+}
+const totalCount = (ev, localList) => headcount(localList) + lumaGuestsFor(ev, localList).reduce((n, g) => n + g.tickets, 0);
+
+// ---------- events (edit data/events.json; changes show up without a restart) ----------
+const EVENTS_FILE = path.join(DATA_DIR, 'events.json');
+const DEFAULT_EVENTS = [
+  {
+    id: 'paint-night',
+    title: 'Paint Night',
+    description: "Welcome to a new series of painting classes at Surf Ventura Speakeasy, hosted by fine artist Tatiana (www.popovatatiana.com).\n\nThese classes are designed as a relaxed and creative space to explore painting in different styles and subjects each week, while enjoying good wine.\n\nThe series is beginner friendly and open to anyone interested in painting, whether you have experience or are trying it for the first time.\n\nThis week's class will feature painting ocean waves in acrylic on canvas.\n\nClasses begin every Thursday at 7:30pm and last approximately 2–3 hours.\n\nAll supplies are provided and you get to keep your masterpiece.",
+    weekday: 'thursday', time: '19:30', maxAttendees: 20,
+    link: 'https://www.popovatatiana.com', linkLabel: { en: 'About the artist', it: "Sull'artista" },
+  },
+  {
+    id: 'da-vinci-lost-mural',
+    title: "Leonardo da Vinci's Lost Mural?",
+    description: 'One of the most important cultural mysteries of all time. Join National Geographic Explorer Dave Yoder and Historian Stefano Corazzini as they present details on the historic 2011 search for the lost da Vinci painting presumed to be behind the Vasari in the Great Hall in Palazzo Vecchio.',
+    date: '2026-12-04', time: '19:00',
+  },
+  {
+    id: 'consciousness-discussion',
+    title: 'some science and some philosophy of consciousness',
+    description: 'This interactive discussion on consciousness will explore topics such as why subjective experience exists, thought experiments such p-zombies and the observer problem, and theories ranging from functionalism and panpsychism to AI consciousness. No prior background is needed, just curiosity.',
+    date: '2026-12-09', time: '19:00',
+  },
+];
+if (!fs.existsSync(EVENTS_FILE)) writeJson(EVENTS_FILE, DEFAULT_EVENTS);
+
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function nextOccurrence(ev, now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const wd = typeof ev.weekday === 'string' ? WEEKDAYS.indexOf(ev.weekday.trim().toLowerCase()) : ev.weekday;
+  if (Number.isInteger(wd) && wd >= 0 && wd <= 6) {
+    return new Date(today.getFullYear(), today.getMonth(), today.getDate() + ((wd - today.getDay() + 7) % 7));
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) {
+    const [y, m, d] = ev.date.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt >= today ? dt : null; // one-off events disappear after their day
+  }
+  return null;
+}
+// Text fields may be a plain string or { "en": "...", "it": "..." }.
+function bilingual(v, max) {
+  if (typeof v === 'string') return v.trim().slice(0, max);
+  if (v && typeof v === 'object') {
+    const out = {};
+    for (const k of ['en', 'it']) if (typeof v[k] === 'string' && v[k].trim()) out[k] = v[k].trim().slice(0, max);
+    return Object.keys(out).length ? out : '';
+  }
+  return '';
+}
+function upcomingEvents() {
+  const list = readJson(EVENTS_FILE, []);
+  if (!Array.isArray(list)) return [];
+  const out = [], usedIds = new Set();
+  for (const ev of list.slice(0, 30)) {
+    const title = ev && bilingual(ev.title, 80);
+    if (!title) continue;
+    const next = nextOccurrence(ev);
+    if (!next) continue;
+    const link = typeof ev.link === 'string' && /^https?:\/\//i.test(ev.link.trim()) ? ev.link.trim() : '';
+    const base = slugify(ev.id || (typeof title === 'string' ? title : (title.en || title.it)));
+    let id = base, n = 2;
+    while (usedIds.has(id)) id = base + '-' + n++;
+    usedIds.add(id);
+    const max = Math.floor(Number(ev.maxAttendees));
+    out.push({
+      id,
+      title,
+      description: bilingual(ev.description, 1000),
+      time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
+      recurring: ev.weekday !== undefined && ev.weekday !== '',
+      nextDate: dayKey(next.getTime()),
+      link,
+      linkLabel: bilingual(ev.linkLabel, 30),
+      rsvp: ev.rsvp !== false,
+      lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
+      max: max > 0 ? max : 0,
+    });
+  }
+  return out.sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+}
+
+// ---------- helpers ----------
+const sub = (items) => items.reduce((s, i) => s + i.price * i.qty, 0);
+// Tabs are keyed by the customer's name (kept as first typed; matching ignores case and accents' composition).
+const nameKey = (v) => String(v).normalize('NFC').toLowerCase();
+const cleanTable = (t) => {
+  const typed = String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  if (!typed) return '';
+  const hit = state.orders.find((o) => nameKey(o.table) === nameKey(typed));
+  return hit ? hit.table : typed;
+};
+
+function tabFor(table) {
+  const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
+  const lines = new Map();
+  for (const o of orders) {
+    for (const i of o.items) {
+      const l = lines.get(i.id) || { id: i.id, name: i.name, price: i.price, qty: 0 };
+      l.qty += i.qty;
+      lines.set(i.id, l);
+    }
+  }
+  const items = [...lines.values()];
+  return { table, items, total: sub(items) }; // prices are final; no tax is added
+}
+
+// Local calendar day (server clock) as YYYY-MM-DD, used by the day report.
+const dayKey = (ts) => {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+
+// ---------- live updates (server-sent events; clients refetch on "changed") ----------
+const clients = new Set();
+function broadcast() {
+  for (const res of clients) res.write('event: changed\ndata: 1\n\n');
+}
+setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
+
+// ---------- http ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+
+function send(res, code, body) {
+  const data = typeof body === 'string' ? body : JSON.stringify(body);
+  res.writeHead(code, { 'Content-Type': typeof body === 'string' ? 'text/plain' : 'application/json', 'Cache-Control': 'no-store' });
+  res.end(data);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (c) => { raw += c; if (raw.length > 50_000) { reject(new Error('too large')); req.destroy(); } });
+    req.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch (e) { reject(e); } });
+  });
+}
+// Behind a hosting proxy (DigitalOcean etc.) set TRUST_PROXY=1 so limits apply per visitor, not per proxy.
+const clientIp = (req) => {
+  if (process.env.TRUST_PROXY) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1];
+  }
+  return req.socket.remoteAddress || '';
+};
+const pinFails = new Map();
+const pinLocked = (ip) => (pinFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000).length >= 10;
+const pinOk = (given) => {
+  const a = Buffer.from(String(given || '')), b = Buffer.from(PIN);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+const isBar = (req) => {
+  if (!PIN) return true;
+  const ip = clientIp(req);
+  if (pinLocked(ip)) return false;
+  if (pinOk(req.headers['x-bar-pin'])) return true;
+  const recent = (pinFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000);
+  recent.push(Date.now()); pinFails.set(ip, recent);
+  return false;
+};
+
+async function handleApi(req, res, url) {
+  const { pathname } = url;
+  const method = req.method;
+
+  // ----- public (customers) -----
+  if (method === 'GET' && pathname === '/api/config') {
+    return send(res, 200, { currency: CURRENCY, pinRequired: !!PIN });
+  }
+  if (method === 'GET' && pathname === '/api/upcoming') {
+    const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
+    return send(res, 200, upcomingEvents().map((e) => {
+      const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
+      const mine = tokens.length ? list.find((r) => r.token && tokens.includes(r.token)) : null;
+      const { lumaUrl, ...pub } = e;
+      return { ...pub, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0 };
+    }));
+  }
+  if (method === 'POST' && pathname === '/api/rsvp/cancel') {
+    const body = await readBody(req);
+    const k = rsvpKey(String(body.eventId), String(body.date));
+    const list = rsvps[k] || [];
+    const tok = String(body.token || '');
+    const next = tok ? list.filter((r) => r.token !== tok) : list;
+    if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
+    rsvps[k] = next; saveRsvps(); broadcast();
+    return send(res, 200, { ok: true });
+  }
+  if (method === 'POST' && pathname === '/api/rsvp') {
+    if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+    const body = await readBody(req);
+    const ev = upcomingEvents().find((e) => e.id === body.eventId && e.nextDate === body.date && e.rsvp);
+    if (!ev) return send(res, 404, { error: 'Registration for this event is closed.', code: 'rsvp_gone' });
+    const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+    if (!name) return send(res, 400, { error: 'Please enter your name.', code: 'rsvp_name' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { error: 'Please enter a valid email address.', code: 'rsvp_email' });
+    const list = (rsvps[rsvpKey(ev.id, ev.nextDate)] ||= []);
+    if (list.some((r) => r.email === email)) return send(res, 409, { error: 'This email is already registered.', code: 'rsvp_dup' });
+    const guests = Math.floor(Number(body.guests) || 0);
+    if (guests < 0 || guests > 5) return send(res, 400, { error: 'You can add up to 5 more people.', code: 'rsvp_guests' });
+    const used = totalCount(ev, list);
+    if (ev.max && used >= ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'rsvp_full' });
+    if (ev.max && used + 1 + guests > ev.max) return send(res, 409, { error: 'Not enough spots left.', code: 'rsvp_room', left: ev.max - used });
+    const token = crypto.randomBytes(16).toString('hex');
+    list.push({ name, email, guests, token, at: Date.now() });
+    saveRsvps(); broadcast();
+    return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
+  }
+  if (method === 'GET' && pathname === '/api/menu') {
+    return send(res, 200, menu.filter((m) => m.available));
+  }
+  if (method === 'GET' && pathname === '/api/table') {
+    const table = cleanTable(url.searchParams.get('name') || url.searchParams.get('table'));
+    if (!table) return send(res, 400, { error: 'Missing name' });
+    const orders = state.orders
+      .filter((o) => o.table === table)
+      .map(({ id, items, status, createdAt }) => ({ id, items, status, createdAt }));
+    return send(res, 200, { orders, tab: tabFor(table) });
+  }
+  if (method === 'POST' && pathname === '/api/orders') {
+    const body = await readBody(req);
+    const table = cleanTable(body.name || body.table);
+    if (!table) return send(res, 400, { error: 'Enter your name.', code: 'no_name' });
+    if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
+    const items = [];
+    for (const row of body.items.slice(0, 40)) {
+      const m = menu.find((x) => x.id === row.id);
+      const qty = Math.floor(Number(row.qty));
+      if (!m || !m.available) return send(res, 400, { error: 'An item is no longer available. Please refresh.', code: 'unavailable' });
+      if (!(qty >= 1 && qty <= 20)) return send(res, 400, { error: 'Invalid quantity.', code: 'bad_qty' });
+      items.push({ id: m.id, name: m.name, price: m.price, qty });
+    }
+    const order = {
+      id: state.nextId++, table, items,
+      note: String(body.note || '').slice(0, 140),
+      status: 'new', createdAt: Date.now(),
+    };
+    state.orders.push(order);
+    save(); broadcast();
+    return send(res, 201, { id: order.id });
+  }
+
+  // ----- bartender (PIN) -----
+  if (pathname.startsWith('/api/bar/')) {
+    if (!isBar(req)) return send(res, pinLocked(clientIp(req)) ? 429 : 401, { error: pinLocked(clientIp(req)) ? 'Too many wrong PINs. Try again in 10 minutes.' : 'Wrong PIN' });
+
+    if (method === 'GET' && pathname === '/api/bar/state') {
+      const queue = state.orders.filter((o) => o.status === 'new' || o.status === 'making');
+      const tables = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))];
+      return send(res, 200, {
+        queue,
+        tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
+        menu,
+        recentClosed: state.closedTabs.slice(-10).reverse(),
+      });
+    }
+    if (method === 'GET' && pathname === '/api/bar/report') {
+      // Everything sold on one day: tabs already paid and closed, plus (for today) tabs still open.
+      const today = dayKey(Date.now());
+      const asked = url.searchParams.get('date') || '';
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
+      const closed = state.closedTabs
+        .filter((t) => t.items.length && dayKey(t.closedAt) === date)
+        .sort((a, b) => a.closedAt - b.closedAt);
+      const open = date === today
+        ? [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length)
+        : [];
+      const counts = new Map();
+      for (const t of [...closed, ...open]) {
+        for (const i of t.items) {
+          const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 };
+          c.qty += i.qty; c.revenue += i.price * i.qty;
+          counts.set(i.id, c);
+        }
+      }
+      const paid = closed.reduce((s, t) => s + t.total, 0);
+      const unpaid = open.reduce((s, t) => s + t.total, 0);
+      return send(res, 200, {
+        date, today, closed, open, paid, unpaid, total: paid + unpaid,
+        items: [...counts.values()].sort((a, b) => b.qty - a.qty),
+      });
+    }
+    if (method === 'GET' && pathname === '/api/bar/events/edit') {
+      const list = readJson(EVENTS_FILE, []);
+      const used = new Set(), out = [];
+      for (const ev of (Array.isArray(list) ? list : []).slice(0, 30)) {
+        if (!ev || typeof ev !== 'object') continue;
+        const title = bilingual(ev.title, 80);
+        let id = slugify(ev.id || (typeof title === 'string' ? title : (title && (title.en || title.it)) || 'event')), n = 2;
+        const base = id;
+        while (used.has(id)) id = base + '-' + n++;
+        used.add(id);
+        const wd = typeof ev.weekday === 'string' ? WEEKDAYS.indexOf(ev.weekday.trim().toLowerCase()) : ev.weekday;
+        out.push({
+          id, title, description: bilingual(ev.description, 1000), time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
+          weekday: Number.isInteger(wd) && wd >= 0 && wd <= 6 ? WEEKDAYS[wd] : '',
+          date: /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') ? ev.date : '',
+          maxAttendees: Math.max(0, Math.floor(Number(ev.maxAttendees)) || 0), rsvp: ev.rsvp !== false,
+          link: typeof ev.link === 'string' ? ev.link : '', linkLabel: bilingual(ev.linkLabel, 30),
+          lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
+        });
+      }
+      return send(res, 200, { events: out, weekdays: WEEKDAYS });
+    }
+    if (method === 'POST' && pathname === '/api/bar/events/save') {
+      const body = await readBody(req);
+      if (!Array.isArray(body.events) || body.events.length > 30) return send(res, 400, { error: 'Invalid events list' });
+      const clean = [], used = new Set();
+      for (let i = 0; i < body.events.length; i++) {
+        const ev = body.events[i] || {};
+        const label = 'Event ' + (i + 1);
+        const title = bilingual(ev.title, 80);
+        if (!title) return send(res, 400, { error: label + ': a title is required' });
+        const out = { title };
+        const weekday = typeof ev.weekday === 'string' ? ev.weekday.trim().toLowerCase() : '';
+        if (weekday) {
+          if (!WEEKDAYS.includes(weekday)) return send(res, 400, { error: label + ': invalid weekday' });
+          out.weekday = weekday;
+        } else {
+          const date = String(ev.date || '');
+          const dt = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T12:00:00') : null;
+          if (!dt || isNaN(dt) || dayKey(dt.getTime()) !== date) return send(res, 400, { error: label + ': choose a weekday or a valid date' });
+          out.date = date;
+        }
+        const time = String(ev.time || '').trim();
+        if (time) {
+          const mt = time.match(/^(\d{1,2}):(\d{2})$/);
+          if (!mt || +mt[1] > 23 || +mt[2] > 59) return send(res, 400, { error: label + ': invalid time' });
+          out.time = (mt[1].padStart(2, '0')) + ':' + mt[2];
+        }
+        const desc = bilingual(ev.description, 1000); if (desc) out.description = desc;
+        const link = String(ev.link || '').trim();
+        if (link) {
+          if (!/^https?:\/\//i.test(link)) return send(res, 400, { error: label + ': the link must start with http:// or https://' });
+          out.link = link.slice(0, 500);
+          const ll = bilingual(ev.linkLabel, 30); if (ll) out.linkLabel = ll;
+        }
+        const max = Math.floor(Number(ev.maxAttendees)) || 0;
+        if (max < 0 || max > 5000) return send(res, 400, { error: label + ': invalid capacity' });
+        if (max > 0) out.maxAttendees = max;
+        if (ev.rsvp === false) out.rsvp = false;
+        const lu = String(ev.lumaUrl || '').trim();
+        if (lu) {
+          if (!lumaUrlOk(lu)) return send(res, 400, { error: label + ': the Luma link must look like https://luma.com/xxxx' });
+          out.lumaUrl = lu;
+        }
+        const base = slugify(ev.id || (typeof title === 'string' ? title : (title.en || title.it)));
+        let id = base, n = 2;
+        while (used.has(id)) id = base + '-' + n++;
+        used.add(id); out.id = id;
+        clean.push(out);
+      }
+      writeJson(EVENTS_FILE, clean);
+      broadcast();
+      lumaSyncAll().catch(() => {});
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'GET' && pathname === '/api/bar/events') {
+      return send(res, 200, upcomingEvents().map((e) => {
+        const local = (rsvps[rsvpKey(e.id, e.nextDate)] || []).map(({ token, ...a }) => a);
+        const c = e.lumaUrl && lumaCache[e.lumaUrl];
+        return {
+          ...e,
+          attendees: local,
+          luma: e.lumaUrl ? { guests: lumaGuestsFor(e, local), at: c ? c.at || 0 : 0, error: c ? c.error || '' : '', configured: !!LUMA_KEY } : null,
+        };
+      }));
+    }
+    if (method === 'POST' && pathname === '/api/bar/luma/refresh') {
+      await lumaSyncAll();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/bar/rsvp/remove') {
+      const { eventId, date, email } = await readBody(req);
+      const list = rsvps[rsvpKey(String(eventId), String(date))];
+      if (!list) return send(res, 404, { error: 'No such registration' });
+      const next = list.filter((r) => r.email !== String(email));
+      if (next.length === list.length) return send(res, 404, { error: 'No such registration' });
+      rsvps[rsvpKey(String(eventId), String(date))] = next;
+      saveRsvps(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    let m;
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/orders\/(\d+)\/status$/))) {
+      const { status } = await readBody(req);
+      if (!['new', 'making', 'served', 'cancelled'].includes(status)) return send(res, 400, { error: 'Bad status' });
+      const o = state.orders.find((x) => x.id === Number(m[1]));
+      if (!o) return send(res, 404, { error: 'No such order' });
+      o.status = status;
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/close$/))) {
+      const table = cleanTable(decodeURIComponent(m[1]));
+      const open = state.orders.filter((o) => o.table === table);
+      if (!open.length) return send(res, 404, { error: 'Nothing open for that name' });
+      // Refuse to close a tab that still has drinks waiting, unless forced.
+      const body = await readBody(req);
+      const pending = open.some((o) => o.status === 'new' || o.status === 'making');
+      if (pending && !body.force) return send(res, 409, { error: 'pending' });
+      const tab = tabFor(table);
+      state.closedTabs.push({ ...tab, closedAt: Date.now() });
+      state.orders = state.orders.filter((o) => o.table !== table);
+      save(); broadcast();
+      return send(res, 200, { ok: true, tab });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/remove$/))) {
+      // Take one unit of an item off a table's tab (wrong drink, customer changed their mind).
+      const table = cleanTable(decodeURIComponent(m[1]));
+      const { id } = await readBody(req);
+      const order = [...state.orders].reverse().find((x) => x.table === table && x.status !== 'cancelled' && x.items.some((i) => i.id === id));
+      if (!order) return send(res, 404, { error: 'That item is not on this tab' });
+      const item = order.items.find((i) => i.id === id);
+      const units = order.items.reduce((s, i) => s + i.qty, 0);
+      if (units === 1) order.status = 'cancelled'; // last unit: cancel the order, keep it for the record
+      else { item.qty -= 1; if (item.qty === 0) order.items = order.items.filter((x) => x !== item); }
+      (state.removals = state.removals || []).push({ table, id, name: item.name, price: item.price, at: Date.now() });
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/available$/))) {
+      const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
+      if (!item) return send(res, 404, { error: 'No such item' });
+      item.available = !!(await readBody(req)).available;
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/edit$/))) {
+      const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
+      if (!item) return send(res, 404, { error: 'No such item' });
+      const body = await readBody(req);
+      const name = bilingual(body.name, 60);
+      if (!name) return send(res, 400, { error: 'A name is required' });
+      const price = Math.round(Number(body.price));
+      if (!Number.isFinite(price) || price < 0 || price > 1000000) return send(res, 400, { error: 'Enter a valid price' });
+      item.name = name; item.price = price;
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/delete$/))) {
+      const id = decodeURIComponent(m[1]);
+      if (!menu.some((x) => x.id === id)) return send(res, 404, { error: 'No such item' });
+      menu = menu.filter((x) => x.id !== id);
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/bar/manual-order') {
+      // Bartender adds a drink to a table (e.g. someone ordered at the bar).
+      const body = await readBody(req);
+      const table = cleanTable(body.name || body.table);
+      const item = menu.find((x) => x.id === body.id);
+      if (!table || !item) return send(res, 400, { error: 'Name and item required' });
+      state.orders.push({
+        id: state.nextId++, table, note: '', status: 'served', createdAt: Date.now(),
+        items: [{ id: item.id, name: item.name, price: item.price, qty: 1 }],
+      });
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+  }
+  return send(res, 404, { error: 'Not found' });
+}
+
+// Optional HTTPS: set TLS_CERT and TLS_KEY to the paths of a certificate and private key (PEM files).
+const TLS_CERT = process.env.TLS_CERT || '', TLS_KEY = process.env.TLS_KEY || '';
+const requestHandler = async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  try {
+    if (url.pathname === '/api/events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+      res.write('retry: 2000\n\n');
+      clients.add(res);
+      req.on('close', () => clients.delete(res));
+      return;
+    }
+    if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
+
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : url.pathname;
+    const full = path.normalize(path.join(PUBLIC_DIR, file));
+    if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(full).pipe(res);
+  } catch (e) {
+    send(res, 400, { error: 'Bad request' });
+  }
+};
+let server, SCHEME = 'http';
+if (TLS_CERT || TLS_KEY) {
+  try {
+    server = require('https').createServer({ cert: fs.readFileSync(TLS_CERT), key: fs.readFileSync(TLS_KEY) }, requestHandler);
+    SCHEME = 'https';
+  } catch (e) {
+    console.error('Could not start HTTPS: ' + e.message + '\nCheck TLS_CERT and TLS_KEY (paths to PEM files).');
+    process.exit(1);
+  }
+} else server = http.createServer(requestHandler);
+
+setTimeout(() => lumaSyncAll().catch(() => {}), 3000);
+setInterval(() => lumaSyncAll().catch(() => {}), 5 * 60 * 1000);
+
+// On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { storage.flush().finally(() => process.exit(0)); });
+
+server.listen(PORT, '0.0.0.0', () => {
+  const os = require('os');
+  const ips = Object.values(os.networkInterfaces()).flat().filter((i) => i.family === 'IPv4' && !i.internal).map((i) => i.address);
+  console.log('Bar ordering app running.');
+  for (const ip of ips) {
+    const host = process.env.PUBLIC_HOST || ip;
+    console.log(`  Customers:  ${SCHEME}://${host}:${PORT}/`);
+    console.log(`  Bartender:  ${SCHEME}://${host}:${PORT}/bar`);
+    console.log(`  QR links:   ${SCHEME}://${host}:${PORT}/tables`);
+  }
+  if (!ips.length) console.log(`  http://localhost:${PORT}/  and  /bar`);
+  if (storage.enabled) console.log('  Storage: Spaces sync on (data is backed up to the bucket and restored at startup)');
+  if (LUMA_KEY) console.log('  Luma sync: on (every 5 minutes for events with a Luma link)');
+  if (!PIN) console.log('  Warning: BAR_PIN not set, so anyone on the network can open the bartender screen.');
+});

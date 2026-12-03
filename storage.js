@@ -1,0 +1,105 @@
+// Optional off-site copy of the data files in an S3-compatible bucket (DigitalOcean Spaces).
+// No dependencies: requests are signed with AWS Signature V4 using Node's crypto and fetch.
+// Enabled only when SPACES_ENDPOINT, SPACES_BUCKET, SPACES_KEY and SPACES_SECRET are all set.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const FILES = ['menu.json', 'state.json', 'events.json', 'rsvps.json', 'luma.json'];
+const hmac = (key, s) => crypto.createHmac('sha256', key).update(s).digest();
+const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
+const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+// Returns the headers to send (including Authorization). `headers` are extra headers to sign.
+function signV4({ method, host, pathname, headers = {}, body = '', region, service = 's3', key, secret, amzDate }) {
+  const date = amzDate.slice(0, 8);
+  const payloadHash = sha256(body);
+  const h = { ...headers, host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amzDate };
+  const names = Object.keys(h).map((n) => n.toLowerCase()).sort();
+  const lower = Object.fromEntries(Object.entries(h).map(([k, v]) => [k.toLowerCase(), String(v).trim()]));
+  const canonicalHeaders = names.map((n) => n + ':' + lower[n] + '\n').join('');
+  const signedHeaders = names.join(';');
+  const canonicalUri = pathname.split('/').map(enc).join('/');
+  const canonicalRequest = [method, canonicalUri, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
+  const scope = date + '/' + region + '/' + service + '/aws4_request';
+  const toSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256(canonicalRequest)].join('\n');
+  const kSigning = hmac(hmac(hmac(hmac('AWS4' + secret, date), region), service), 'aws4_request');
+  const signature = crypto.createHmac('sha256', kSigning).update(toSign).digest('hex');
+  return { ...lower, authorization: `AWS4-HMAC-SHA256 Credential=${key}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}` };
+}
+
+function create(env, dataDir, log = console) {
+  const endpoint = (env.SPACES_ENDPOINT || '').replace(/\/+$/, '');
+  const bucket = env.SPACES_BUCKET, key = env.SPACES_KEY, secret = env.SPACES_SECRET;
+  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, flush: async () => {} };
+
+  const u = new URL(endpoint);
+  const region = env.SPACES_REGION || u.hostname.split('.')[0];
+  const prefix = (env.SPACES_PREFIX === undefined ? 'surfventura/' : env.SPACES_PREFIX).replace(/^\/+/, '');
+  const pathStyle = env.SPACES_PATH_STYLE === '1'; // virtual-hosted (bucket.region.digitaloceanspaces.com) is the default
+
+  async function request(method, name, body) {
+    const host = pathStyle ? u.host : bucket + '.' + u.host;
+    const pathname = (pathStyle ? '/' + bucket : '') + '/' + prefix + name;
+    const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
+    const headers = signV4({ method, host, pathname, body: body || '', region, key, secret, amzDate, headers: body ? { 'content-type': 'application/json' } : {} });
+    delete headers.host; // fetch sets it
+    return fetch(u.protocol + '//' + host + pathname.split('/').map(enc).join('/'), { method, headers, body: body || undefined, signal: AbortSignal.timeout(20000) });
+  }
+
+  const sent = new Map();     // name -> last content known to be in the bucket
+  const pending = new Map();  // name -> content waiting to upload
+  let timer = null, running = null;
+
+  async function restore() {
+    fs.mkdirSync(dataDir, { recursive: true });
+    for (const name of FILES) {
+      let r, lastErr;
+      for (let i = 0; i < 4; i++) {
+        try { r = await request('GET', name); lastErr = null; if (r.status < 500) break; lastErr = new Error('HTTP ' + r.status); } catch (e) { lastErr = e; }
+        await new Promise((ok) => setTimeout(ok, 1000 * (i + 1)));
+      }
+      // Never start with empty data if the bucket could not be read: the next save would overwrite the real copy.
+      if (lastErr || !r) throw new Error('Could not read ' + name + ' from storage: ' + (lastErr && lastErr.message));
+      if (r.status === 404) continue; // first run: nothing stored yet
+      if (!r.ok) throw new Error('Storage refused ' + name + ' (HTTP ' + r.status + '). Check the SPACES_* settings.');
+      const text = await r.text();
+      JSON.parse(text); // refuse a corrupt copy rather than run on it
+      fs.writeFileSync(path.join(dataDir, name), text);
+      sent.set(name, text);
+    }
+    log.log('  Storage: restored data from bucket "' + bucket + '"');
+  }
+
+  async function upload() {
+    const batch = [...pending.entries()]; pending.clear();
+    for (const [name, text] of batch) {
+      try {
+        const r = await request('PUT', name, text);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        sent.set(name, text);
+      } catch (e) {
+        log.error('  Storage: upload of ' + name + ' failed (' + e.message + '), will retry');
+        if (!pending.has(name)) pending.set(name, text);
+      }
+    }
+    if (pending.size) schedule(10000);
+  }
+  function schedule(ms) {
+    if (timer) return;
+    timer = setTimeout(() => { timer = null; running = upload().finally(() => { running = null; }); }, ms);
+  }
+  function queue(name, text) {
+    if (!FILES.includes(name) || sent.get(name) === text) return;
+    pending.set(name, text);
+    schedule(2000);
+  }
+  async function flush() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (running) await running;
+    if (pending.size) await upload();
+  }
+  return { enabled: true, restore, queue, flush };
+}
+
+module.exports = { create, signV4, FILES };
