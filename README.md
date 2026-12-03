@@ -234,3 +234,7 @@ To change the hours, set environment variables: `ORDER_DAYS` (0=Sun..6=Sat, defa
 ## Link previews (WhatsApp, iMessage, etc.)
 
 The customer page has Open Graph tags (title, description, and a 1200x630 image, `public/og.png`). The server fills in the full address from the request, so it works on any domain. To change the wording, edit the `og:` lines at the top of `public/index.html`; to change the picture, replace `public/og.png`. Apps cache previews, so a changed preview may take a while to show for links already shared. The bartender page has its own small card (`public/og-bar.png`) and is marked noindex.
+
+## Order size limits
+
+One order can hold at most 8 of any one drink and 12 drinks in total. The + button stops at the limit with a short note (English or Italian), and the server enforces the same limits. Change them with the environment variables `MAX_PER_ITEM` and `MAX_PER_ORDER`.

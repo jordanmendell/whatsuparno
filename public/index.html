@@ -251,7 +251,7 @@ const I18N = {
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
     removeOne: 'Remove one {name}', addOne: 'Add one {name}', menuEmpty: 'The menu is empty right now.',
     toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
-    err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
+    err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.', err_too_many_item: 'Max {n} of one drink per order. Need more? Ask at the bar.', err_too_many_order: 'Max {n} drinks per order. Send this one, then start another.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
   },
@@ -269,7 +269,7 @@ const I18N = {
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
     removeOne: 'Togli un {name}', addOne: 'Aggiungi un {name}', menuEmpty: 'Il menu è vuoto al momento.',
     toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
-    err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
+    err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.', err_too_many_item: 'Massimo {n} dello stesso drink per ordine. Ne servono di più? Chiedi al bar.', err_too_many_order: 'Massimo {n} drink per ordine. Invia questo, poi fai un altro ordine.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
   },
@@ -295,7 +295,7 @@ const LOCALE = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 // The customer's name identifies their tab (old ?table= links are ignored).
 let table = '';
 try { table = (localStorage.getItem('custName') || '').trim().slice(0, 30); } catch {}
-let orderingOpen = true, orderingSched = null;
+let orderingOpen = true, orderingSched = null, maxItem = 8, maxOrder = 12, limitTimer = null;
 let currency = 'EUR', menu = [], cart = {}, lastTable = null, eventsData = [];
 
 const $ = (id) => document.getElementById(id);
@@ -405,8 +405,13 @@ function renderMenu() {
 
 function change(id, d) {
   const y = window.scrollY;
-  cart[id] = Math.max(0, Math.min(20, (cart[id] || 0) + d));
+  const cur = cart[id] || 0, total = Object.values(cart).reduce((a, b) => a + b, 0);
+  let next = Math.max(0, cur + d), msg = '';
+  if (d > 0 && next > maxItem) { next = cur; msg = t('err_too_many_item', { n: maxItem }); }
+  else if (d > 0 && total + d > maxOrder) { next = cur; msg = t('err_too_many_order', { n: maxOrder }); }
+  cart[id] = next;
   if (!cart[id]) delete cart[id];
+  if (msg) { $('error').textContent = msg; clearTimeout(limitTimer); limitTimer = setTimeout(() => { if ($('error').textContent === msg) $('error').textContent = ''; }, 4000); }
   renderMenu(); updateCart();
   window.scrollTo(0, y); // keep the place in a long menu after re-rendering
 }
@@ -446,7 +451,7 @@ function renderClosedNote() {
   n.textContent = t('closedHours', { days, from: tm(s.from), to: tm(s.to) });
 }
 async function loadOrdering() {
-  try { const r = await fetch('/api/ordering'); if (r.ok) { const j = await r.json(); orderingOpen = j.open !== false; orderingSched = j.schedule || null; renderClosedNote(); updateCart(); } } catch {}
+  try { const r = await fetch('/api/ordering'); if (r.ok) { const j = await r.json(); maxItem = j.maxItem || maxItem; maxOrder = j.maxOrder || maxOrder; orderingOpen = j.open !== false; orderingSched = j.schedule || null; renderClosedNote(); updateCart(); } } catch {}
 }
 async function loadMenu() {
   loadOrdering();
@@ -829,7 +834,7 @@ $('send').onclick = async () => {
     const j = await r.json();
     if (!r.ok) {
       if (j.code === 'closed') { orderingOpen = false; loadOrdering(); }
-      $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code) : t('genericErr');
+      $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.n }) : t('genericErr');
       if (r.status === 400) loadMenu();
       return;
     }

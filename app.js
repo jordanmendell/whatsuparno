@@ -58,7 +58,8 @@ function inSchedule() {
 }
 const orderingMode = () => (state.ordering && ['open', 'closed'].includes(state.ordering.mode) ? state.ordering.mode : 'auto');
 const orderingOpen = () => { const m = orderingMode(); return m === 'open' ? true : m === 'closed' ? false : inSchedule(); };
-const orderingInfo = () => ({ open: orderingOpen(), mode: orderingMode(), scheduled: inSchedule(), schedule: scheduleOn() ? { days: ORDER_DAYS, from: ORDER_FROM, to: ORDER_TO } : null });
+const MAX_PER_ITEM = Math.max(1, Number(process.env.MAX_PER_ITEM) || 8), MAX_PER_ORDER = Math.max(1, Number(process.env.MAX_PER_ORDER) || 12);   // limits per single order
+const orderingInfo = () => ({ maxItem: MAX_PER_ITEM, maxOrder: MAX_PER_ORDER, open: orderingOpen(), mode: orderingMode(), scheduled: inSchedule(), schedule: scheduleOn() ? { days: ORDER_DAYS, from: ORDER_FROM, to: ORDER_TO } : null });
 const funOn = () => !(state.fun && state.fun.on === false);   // "Fun mode" switch (bartender screen); on by default
 const funInfo = () => ({ on: funOn(), name: BARTENDER_NAME, runner: RUNNER_NAME });
 // ----- cheers: a customer taps "Cheers!", the bar can cheer back (kept in memory, only the daily count is saved) -----
@@ -464,8 +465,10 @@ async function handleApi(req, res, url) {
       const qty = Math.floor(Number(row.qty));
       if (!m || !m.available) return send(res, 400, { error: 'An item is no longer available. Please refresh.', code: 'unavailable' });
       if (!(qty >= 1 && qty <= 20)) return send(res, 400, { error: 'Invalid quantity.', code: 'bad_qty' });
+      if (items.filter((x) => x.id === m.id).reduce((n, x) => n + x.qty, qty) > MAX_PER_ITEM) return send(res, 400, { error: `At most ${MAX_PER_ITEM} of one drink per order.`, code: 'too_many_item', n: MAX_PER_ITEM });
       items.push({ id: m.id, name: m.name, price: m.price, qty });
     }
+    if (items.reduce((n, x) => n + x.qty, 0) > MAX_PER_ORDER) return send(res, 400, { error: `At most ${MAX_PER_ORDER} drinks per order.`, code: 'too_many_order', n: MAX_PER_ORDER });
     const order = {
       id: state.nextId++, table, items,
       note: String(body.note || '').slice(0, 140),
