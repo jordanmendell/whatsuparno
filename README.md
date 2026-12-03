@@ -92,10 +92,10 @@ only use them for the event and delete old ones.
 
 ### Luma sync (optional, read-only)
 
-Events can be linked to a Luma event page so Luma registrations count too. In **Event Mgmt** paste
+Events can be linked to a Luma event page so Luma registrations count too. In **Events** paste
 the Luma link (for example `https://luma.com/abcd1234`) into "Luma event link". Every 5 minutes the
 server fetches the approved guests from Luma, adds them to the "N of MAX" count, and lists them
-(tagged "Luma") in **Event Registrations**, where there is also a **Refresh from Luma** button.
+(tagged "Luma") under **Events → Guests**, where there is also a **Refresh from Luma** button.
 The same email on both sites is counted once. Luma guests can only be managed on Luma.
 
 The Luma API key is never stored in a file. Set it when you start the server (Windows):
@@ -239,9 +239,9 @@ The customer page has Open Graph tags (title, description, and a 1200x630 image,
 
 One order can hold at most 8 of any one drink and 12 drinks in total. The + button stops at the limit with a short note (English or Italian), and the server enforces the same limits. Change them with the environment variables `MAX_PER_ITEM` and `MAX_PER_ORDER`.
 
-## Event Mgmt timeline
+## Events tab (timeline, Guests and Details)
 
-Event Mgmt opens on a timeline of event cards (date on the left; time, title, location, guest count, avatars and picture on the card), with an Upcoming / Past toggle. Tap a card or "Manage Event" to open that event's editor; "All events" goes back. Past shows one-off events whose date has gone by (guest counts are only shown for upcoming ones).
+The **Events** tab (this replaces the separate Event Registrations and Event Mgmt tabs) opens on a timeline of event cards (date on the left; time, title, location, guest count, avatars and picture on the card), with an Upcoming / Past toggle. Tap a card or "Manage Event" to open that event's editor; "All events" goes back. Past shows one-off events whose date has gone by (guest counts are only shown for upcoming ones).
 
 ## Event Mgmt layout
 
@@ -249,25 +249,25 @@ Events show as one compact row each (title, when, registration/max/Luma tags). T
 
 ## Shareable event registration links
 
-Every saved event has its own public page at `/e/<event id>` (for example `/e/paint-night`). It shows the event, spots left and the registration form (name, email, extra people), in English or Italian, and uses the same registrations as the customer page: they appear in Event Registrations, count toward the max, and can be cancelled by the same person from the same phone. Repeating events always show their next date. In **Event Mgmt**, open an event and use **Copy link**. The link is fixed when the event is first saved (renaming the event does not change it). Pasted into WhatsApp it shows a card with the event title, date and description. If an event has passed or doesn't exist, the page says it is no longer open (HTTP 404).
+Every saved event has its own public page at `/e/<event id>` (for example `/e/paint-night`). It shows the event, spots left and the registration form (name, email, extra people), in English or Italian, and uses the same registrations as the customer page: they appear in Event Registrations, count toward the max, and can be cancelled by the same person from the same phone. Repeating events always show their next date. In **Events**, open an event and use **Copy link**. The link is fixed when the event is first saved (renaming the event does not change it). Pasted into WhatsApp it shows a card with the event title, date and description. If an event has passed or doesn't exist, the page says it is no longer open (HTTP 404).
 
 ## Event pictures and the event page
 
-In **Event Mgmt**, open an event and tap **Add a picture** (JPG, PNG or WebP; the browser shrinks it to at most 1600 px first, the server accepts up to 3 MB). Tap **Save changes** to publish it. The picture shows at the top of the event's page (`/e/<id>`), on its card on the customer page, and as the preview image when the link is pasted into WhatsApp. Without a picture the page uses a warm sunset header with waves.
+In **Events**, open an event and tap **Add a picture** (JPG, PNG or WebP; the browser shrinks it to at most 1600 px first, the server accepts up to 3 MB). Tap **Save changes** to publish it. The picture shows at the top of the event's page (`/e/<id>`), on its card on the customer page, and as the preview image when the link is pasted into WhatsApp. Without a picture the page uses a warm sunset header with waves.
 
 Pictures are stored in `data/uploads/` and, when Spaces is configured, copied to the bucket under `uploads/`; after a redeploy they are fetched back from the bucket the first time they are requested. Replaced or removed pictures stay in the bucket (they are tiny) and can be deleted by hand.
 
 The event page shows the date tile, time and place, the description, who is going and spots left, the registration form, a confirmation with **Add to calendar** (.ics) after registering, and **Share**. The venue line is set in `public/event.html` (`PLACE` and the `place` texts).
 
-Each event can have its own **Location** (Event Mgmt, main form). Blank = "Surf Ventura, Florence". When set, the event page shows it in the facts card as a Google Maps link and the calendar (.ics) file uses it as the LOCATION.
+Each event can have its own **Location** (Events → Details, main form). Blank = "Surf Ventura, Florence". When set, the event page shows it in the facts card as a Google Maps link and the calendar (.ics) file uses it as the LOCATION.
 
 ## Event page themes
 
-Each event has its own look, set in **Event Mgmt** under "Page theme": Sunset (default), Ocean, Midnight, Charcoal (neutral dark with light grey highlights), Garden, Terracotta or Paper. Optionally pick a custom accent color, which recolors the header, buttons and highlights and tints the background (dark themes keep their dark background). Text colors adjust automatically for contrast. A picture, if the event has one, stays at the top. Save changes, then use Open next to the event's link to preview. The theme is stored on the event as `theme` and `accent` in `events.json`; the palettes are in `public/event.html` (`THEMES`).
+Each event has its own look, set in **Events** under "Page theme": Sunset (default), Ocean, Midnight, Charcoal (neutral dark with light grey highlights), Garden, Terracotta or Paper. Optionally pick a custom accent color, which recolors the header, buttons and highlights and tints the background (dark themes keep their dark background). Text colors adjust automatically for contrast. A picture, if the event has one, stays at the top. Save changes, then use Open next to the event's link to preview. The theme is stored on the event as `theme` and `accent` in `events.json`; the palettes are in `public/event.html` (`THEMES`).
 
 ## Animated background effects
 
-In **Event Mgmt**, under the theme, each event can have a "Background effect": Binary rain (1s and 0s), Drifting glow, Waves or Stars, with an option to also show it behind the whole page. The effects are drawn on a canvas (no images or libraries), use the theme's colors, run at about 30 frames a second, pause when the tab is hidden, and show a still frame for visitors who have reduced motion turned on in their phone settings. Stored on the event as `fx` and `fxFull`.
+In **Events**, under the theme, each event can have a "Background effect": Binary rain (1s and 0s), Drifting glow, Waves or Stars, with an option to also show it behind the whole page. The effects are drawn on a canvas (no images or libraries), use the theme's colors, run at about 30 frames a second, pause when the tab is hidden, and show a still frame for visitors who have reduced motion turned on in their phone settings. Stored on the event as `fx` and `fxFull`.
 
 ## Host and guest list on the event page
 

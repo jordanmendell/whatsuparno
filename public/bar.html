@@ -233,8 +233,7 @@
       <button id="tabOrders" aria-pressed="true">Orders and Tabs</button>
       <button id="tabReport" aria-pressed="false">Day Report</button>
       <span class="sep" role="separator" aria-orientation="vertical"></span>
-      <button id="tabEvents" aria-pressed="false">Event Registrations</button>
-      <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
+      <button id="tabEdit" aria-pressed="false">Events</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
     </div>
     <div class="tools">
@@ -289,18 +288,11 @@
       </div>
     </section>
   </div>
-  <div class="cols" id="viewEvents" hidden style="grid-template-columns: minmax(0,1fr)">
-    <section class="col" aria-label="Event registrations">
-      <h2>Event Registrations</h2>
-      <p class="sm">Tap an event to see who is coming, and tap a guest to see their email. Customers only see the count.</p>
-      <div id="evList"></div>
-    </section>
-  </div>
   <div class="cols" id="viewEdit" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Edit events">
       <div class="edtop"><h2 id="edH">Events</h2>
         <div class="edseg" id="edSeg" role="group" aria-label="Show events"><button type="button" data-v="upcoming" aria-pressed="true">Upcoming</button><button type="button" data-v="past" aria-pressed="false">Past</button></div></div>
-      <p class="sm" id="edIntro">Tap an event to edit it. Each event has its own Save button and only publishes that event.</p>
+      <p class="sm" id="edIntro">Tap an event to see who is coming and to edit it. Each event has its own Save button and only publishes that event.</p>
       <div id="edList"></div>
       <div class="actions edbar" style="margin-top:12px">
         <button class="act" id="edAdd">+ Add event</button>
@@ -732,93 +724,74 @@ async function loadReport() {
 $('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
 $('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };
 
-const evaOpen = {}, evaRev = {}, evaFilter = {};
-async function loadEventsAdmin() {
-  const { json: list } = await api('/api/bar/events');
-  const box = $('evList');
-  const keepFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('evafilter') ? document.activeElement.dataset.k : null;
-  box.textContent = '';
-  if (!list.length) box.append(el('p', { className: 'empty', textContent: 'No upcoming events. Add them in Event Mgmt.' }));
-  for (const e of list) {
-    const k = e.id + '|' + e.nextDate;
-    const when = new Date(e.nextDate + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
-    const lumaTickets = e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
-    const total = e.attendees.reduce((n, a) => n + 1 + (a.guests || 0), 0) + lumaTickets;
-    const open = !!evaOpen[k];
-    const card = el('div', { className: 'card evacard' });
-    // summary row: title, date, count with ten small blocks
-    const sum = el('button', { type: 'button', className: 'evahead', 'aria-expanded': String(open) });
-    const txt = el('span', { className: 'evatxt' }, el('strong', { textContent: tr(e.title) }), el('span', { className: 'evawhen', textContent: when + (e.time ? ' \u00b7 ' + e.time : '') }));
-    if (e.rsvp || e.luma) {
-      const meta = el('span', { className: 'evameta' });
-      meta.append(document.createTextNode(e.max ? total + ' of ' + e.max : total + ' registered'));
-      if (e.max > 0) {
-        const on = total >= e.max ? 10 : Math.min(9, Math.max(total > 0 ? 1 : 0, Math.round((total / e.max) * 10)));
-        const seg = el('span', { className: 'evaseg' + (total >= e.max ? ' full' : ''), 'aria-hidden': 'true' });
-        for (let i = 0; i < 10; i++) seg.append(el('i', { className: i < on ? 'on' : '' }));
-        meta.append(seg);
-      }
-      txt.append(meta);
-    } else txt.append(el('span', { className: 'evameta', textContent: 'Registration off' }));
-    sum.append(txt, el('span', { className: 'evachev', 'aria-hidden': 'true', textContent: open ? '\u2303' : '\u2304' }));
-    sum.addEventListener('click', () => { evaOpen[k] = !open; loadEventsAdmin().catch(() => {}); });
-    card.append(sum);
-    if (open) {
-      const body = el('div', { className: 'evabody' });
-      if (e.luma) {
-        const at = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-        const st = !e.luma.configured ? 'Luma: not connected (LUMA_API_KEY is not set on the server)' : e.luma.error ? 'Luma: ' + e.luma.error + (at ? ' (last good sync ' + at + ')' : '') : at ? 'Luma: synced at ' + at + ' \u00b7 ' + e.luma.guests.length + ' guests' : 'Luma: waiting for the first sync';
-        body.append(el('div', { className: 'sm', style: e.luma.error || !e.luma.configured ? 'color:var(--bad)' : '', textContent: st }));
-        body.append(el('button', { className: 'act small', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing\u2026'; await api('/api/bar/luma/refresh', {}); loadEventsAdmin().catch(() => {}); } }));
-      }
-      const guests = [
-        ...e.attendees.map((a) => ({ name: a.name, extra: a.guests ? ' +' + a.guests : '', email: a.email, local: a })),
-        ...(e.luma ? e.luma.guests.map((g) => ({ name: g.name, extra: g.tickets > 1 ? ' \u00d7' + g.tickets : '', email: g.email, luma: true })) : []),
-      ];
-      if (!guests.length) body.append(el('p', { className: 'sm', textContent: 'No registrations yet.' }));
-      if (guests.length > 12) {
-        const f = el('input', { type: 'search', className: 'evafilter', placeholder: 'Find a guest', value: evaFilter[k] || '', 'aria-label': 'Find a guest' }); f.dataset.k = k;
-        f.addEventListener('input', () => { evaFilter[k] = f.value; renderGuests(); });
-        body.append(f);
-      }
-      const gl = el('div', { className: 'evaguests' }); body.append(gl);
-      const renderGuests = () => {
-        gl.textContent = '';
-        const q = (evaFilter[k] || '').trim().toLowerCase();
-        for (const g of guests) {
-          if (q && !(g.name + ' ' + g.email).toLowerCase().includes(q)) continue;
-          const rk = k + '|' + g.email, shown = !!evaRev[rk];
-          const row = el('div', { className: 'evaguest' + (shown ? ' open' : '') });
-          const hd = el('button', { type: 'button', className: 'evagbtn', 'aria-expanded': String(shown) }, el('span', { textContent: g.name + g.extra }), g.luma ? el('span', { className: 'badge', textContent: 'Luma' }) : '');
-          hd.addEventListener('click', () => { evaRev[rk] = !shown; renderGuests(); });
-          row.append(hd);
-          if (shown) {
-            const det = el('div', { className: 'evadet' }, el('span', { className: 'evamail', textContent: g.email }));
-            if (g.local) {
-              const rm = el('button', { type: 'button', className: 'act small danger', textContent: 'Remove', onclick: async () => {
-                if (await ask('Remove ' + g.name + ' (' + g.email + ') from ' + tr(e.title) + '?')) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, email: g.email }); loadEventsAdmin().catch(() => {}); }
-              } });
-              rm.setAttribute('aria-label', 'Remove ' + g.name);
-              det.append(rm);
-            }
-            row.append(det);
-          }
-          gl.append(row);
-        }
-      };
-      renderGuests();
-      if (guests.length) {
-        body.append(el('button', { className: 'act small', textContent: 'Copy all emails', onclick: async (ev) => {
-          const t = guests.map((a) => a.email).join(', ');
-          try { await navigator.clipboard.writeText(t); } catch { window.prompt('Copy these emails:', t); return; }
-          ev.target.textContent = 'Copied \u2713'; setTimeout(() => { ev.target.textContent = 'Copy all emails'; }, 1500);
-        } }));
-      }
-      card.append(body);
+const evaRev = {}, evaFilter = {};
+function guestsPanel(e, refresh) {
+  const k = e.id + '|' + e.nextDate;
+  const lumaTickets = e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
+  const total = e.attendees.reduce((n, a) => n + 1 + (a.guests || 0), 0) + lumaTickets;
+  const wrap = el('div', { className: 'card evabody', style: 'padding:12px 14px' });
+  if (e.rsvp || e.luma) {
+    const meta = el('div', { className: 'evameta', style: 'margin-bottom:8px' });
+    meta.append(document.createTextNode(e.max ? total + ' of ' + e.max : total + ' registered'));
+    if (e.max > 0) {
+      const on = total >= e.max ? 10 : Math.min(9, Math.max(total > 0 ? 1 : 0, Math.round((total / e.max) * 10)));
+      const seg = el('span', { className: 'evaseg' + (total >= e.max ? ' full' : ''), 'aria-hidden': 'true' });
+      for (let i = 0; i < 10; i++) seg.append(el('i', { className: i < on ? 'on' : '' }));
+      meta.append(seg);
     }
-    box.append(card);
-  }
-  if (keepFocus) { const f = box.querySelector('.evafilter[data-k="' + keepFocus + '"]'); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} } }
+    wrap.append(meta);
+  } else wrap.append(el('div', { className: 'evameta', textContent: 'Registration is off for this event' }));
+    const body = wrap;
+    if (e.luma) {
+      const at = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+      const st = !e.luma.configured ? 'Luma: not connected (LUMA_API_KEY is not set on the server)' : e.luma.error ? 'Luma: ' + e.luma.error + (at ? ' (last good sync ' + at + ')' : '') : at ? 'Luma: synced at ' + at + ' \u00b7 ' + e.luma.guests.length + ' guests' : 'Luma: waiting for the first sync';
+      body.append(el('div', { className: 'sm', style: e.luma.error || !e.luma.configured ? 'color:var(--bad)' : '', textContent: st }));
+      body.append(el('button', { className: 'act small', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing\u2026'; await api('/api/bar/luma/refresh', {}); refresh(); } }));
+    }
+    const guests = [
+      ...e.attendees.map((a) => ({ name: a.name, extra: a.guests ? ' +' + a.guests : '', email: a.email, local: a })),
+      ...(e.luma ? e.luma.guests.map((g) => ({ name: g.name, extra: g.tickets > 1 ? ' \u00d7' + g.tickets : '', email: g.email, luma: true })) : []),
+    ];
+    if (!guests.length) body.append(el('p', { className: 'sm', textContent: 'No registrations yet.' }));
+    if (guests.length > 12) {
+      const f = el('input', { type: 'search', className: 'evafilter', placeholder: 'Find a guest', value: evaFilter[k] || '', 'aria-label': 'Find a guest' }); f.dataset.k = k;
+      f.addEventListener('input', () => { evaFilter[k] = f.value; renderGuests(); });
+      body.append(f);
+    }
+    const gl = el('div', { className: 'evaguests' }); body.append(gl);
+    const renderGuests = () => {
+      gl.textContent = '';
+      const q = (evaFilter[k] || '').trim().toLowerCase();
+      for (const g of guests) {
+        if (q && !(g.name + ' ' + g.email).toLowerCase().includes(q)) continue;
+        const rk = k + '|' + g.email, shown = !!evaRev[rk];
+        const row = el('div', { className: 'evaguest' + (shown ? ' open' : '') });
+        const hd = el('button', { type: 'button', className: 'evagbtn', 'aria-expanded': String(shown) }, el('span', { textContent: g.name + g.extra }), g.luma ? el('span', { className: 'badge', textContent: 'Luma' }) : '');
+        hd.addEventListener('click', () => { evaRev[rk] = !shown; renderGuests(); });
+        row.append(hd);
+        if (shown) {
+          const det = el('div', { className: 'evadet' }, el('span', { className: 'evamail', textContent: g.email }));
+          if (g.local) {
+            const rm = el('button', { type: 'button', className: 'act small danger', textContent: 'Remove', onclick: async () => {
+              if (await ask('Remove ' + g.name + ' (' + g.email + ') from ' + tr(e.title) + '?')) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, email: g.email }); refresh(); }
+            } });
+            rm.setAttribute('aria-label', 'Remove ' + g.name);
+            det.append(rm);
+          }
+          row.append(det);
+        }
+        gl.append(row);
+      }
+    };
+    renderGuests();
+    if (guests.length) {
+      body.append(el('button', { className: 'act small', textContent: 'Copy all emails', onclick: async (ev) => {
+        const t = guests.map((a) => a.email).join(', ');
+        try { await navigator.clipboard.writeText(t); } catch { window.prompt('Copy these emails:', t); return; }
+        ev.target.textContent = 'Copied \u2713'; setTimeout(() => { ev.target.textContent = 'Copy all emails'; }, 1500);
+      } }));
+    }
+  return wrap;
 }
 
 let edEvents = [], edWeekdays = [];
@@ -830,7 +803,7 @@ async function loadEventsEdit() {
   await loadEdInfo();
   renderEdit();
 }
-let edInfo = {}, edView = 'upcoming';
+let edInfo = {}, edView = 'upcoming', edPane = 'guests';
 async function loadEdInfo() {
   try { const { json: list } = await api('/api/bar/events'); edInfo = {}; for (const x of list || []) edInfo[x.id] = x; } catch { edInfo = {}; }
 }
@@ -905,7 +878,7 @@ function renderEdTimeline(box) {
       body.append(); const top = el('div', { className: 'evtop' }, body);
       if (e.image) top.append(el('img', { className: 'evthumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
       card.append(top, foot);
-      const open = () => { edCur = idx; renderEdit(); window.scrollTo(0, 0); };
+      const open = () => { edCur = idx; edPane = e.id && edInfo[e.id] ? 'guests' : 'details'; renderEdit(); window.scrollTo(0, 0); };
       card.addEventListener('click', open); card.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); open(); } });
       cards.append(card);
     }
@@ -920,6 +893,20 @@ function renderEdit() {
   const back = el('button', { type: 'button', className: 'act edback', textContent: '\u2190 All events' });
   back.onclick = async () => { edCur = -1; await loadEdInfo(); renderEdit(); };
   box.append(back);
+  const cur = edEvents[edCur], curInfo = cur.id ? edInfo[cur.id] : null;
+  if (!curInfo) edPane = 'details';
+  const hd = edSummary(cur);
+  box.append(el('div', { className: 'edtop' }, el('h2', { textContent: hd.title })));
+  if (curInfo) {
+    const seg = el('div', { className: 'edseg', role: 'group', style: 'margin:6px 0 12px' }); seg.setAttribute('aria-label', 'Event sections');
+    for (const [v, label] of [['guests', 'Guests'], ['details', 'Details']]) {
+      const b = el('button', { type: 'button', textContent: label }); b.setAttribute('aria-pressed', String(edPane === v));
+      b.onclick = () => { edPane = v; renderEdit(); };
+      seg.append(b);
+    }
+    box.append(seg);
+  }
+  if (edPane === 'guests' && curInfo) { box.append(guestsPanel(curInfo, async () => { await loadEdInfo(); renderEdit(); })); return; }
   edEvents.forEach((e, idx) => {
     if (idx !== edCur) return;
     const det = el('details', { className: 'card edcard' }); det.open = idx === edCur;
@@ -1055,15 +1042,14 @@ function renderEdit() {
 const edMsgFor = (i) => document.querySelector('#edList [data-ed="' + i + '"]');
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
 document.querySelectorAll('#edSeg button').forEach((b) => { b.onclick = () => { edView = b.dataset.v; renderEdit(); }; });
-$('edAdd').onclick = () => { edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
+$('edAdd').onclick = () => { edPane = 'details'; edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
 function setTab(which) {
-  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEvents').hidden = which !== 'events'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu';
-  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEvents').setAttribute('aria-pressed', which === 'events'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu');
+  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu';
+  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu');
   if (which === 'report') loadReport().catch(() => {});
-  if (which === 'events') loadEventsAdmin().catch(() => {});
   if (which === 'edit') loadEventsEdit().catch(() => {});
 }
-$('tabEvents').onclick = () => setTab('events'); $('tabEdit').onclick = () => setTab('edit');
+$('tabEdit').onclick = () => setTab('edit');
 $('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu');
 
 
@@ -1101,7 +1087,7 @@ async function start() {
   es = new EventSource('/api/events?role=bar');
   es.addEventListener('version', e => window.__onBuild(e.data));
   es.addEventListener('online', (e) => { setOnline(Number(e.data)); });
-  es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEvents').hidden) loadEventsAdmin().catch(() => {}); });
+  es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEdit').hidden && (edCur < 0 || edPane === 'guests') && !(document.activeElement && document.activeElement.classList.contains('evafilter'))) loadEdInfo().then(() => { if (edCur < 0 || edPane === 'guests') renderEdit(); }).catch(() => {}); });
   es.onopen = () => { $('status').textContent = 'Live'; $('status').title = 'Live'; $('status').className = 'status'; };
   es.onerror = () => { $('status').textContent = 'Reconnecting…'; $('status').title = 'Reconnecting…'; $('status').className = 'status off'; };
 }
