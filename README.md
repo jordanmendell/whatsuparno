@@ -239,6 +239,10 @@ The customer page has Open Graph tags (title, description, and a 1200x630 image,
 
 One order can hold at most 8 of any one drink and 12 drinks in total. The + button stops at the limit with a short note (English or Italian), and the server enforces the same limits. Change them with the environment variables `MAX_PER_ITEM` and `MAX_PER_ORDER`.
 
+## New-order flash
+
+When a new order arrives while the bartender screen is open, its card flashes a blue glow for about 10 seconds (alongside the chime). The blue stripe stays until someone taps Start making.
+
 ## Events tab (timeline, Guests and Details)
 
 The **Events** tab (this replaces the separate Event Registrations and Event Mgmt tabs) opens on a timeline of event cards (date on the left; time, title, location, guest count, avatars and picture on the card), with an Upcoming / Past toggle. Tap a card or "Manage Event" to open that event's editor; "All events" goes back. Past shows one-off events whose date has gone by (guest counts are only shown for upcoming ones).

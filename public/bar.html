@@ -41,6 +41,11 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .card.new { border-left: 5px solid var(--new); }
   .card.making { border-left: 5px solid var(--accent); }
+  .card.new.flash { animation: newFlash 1.2s ease-in-out 8; }
+  @keyframes newFlash {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(90,176,255,0); border-color: var(--line); background: var(--panel); }
+    50% { box-shadow: 0 0 0 3px rgba(90,176,255,.95), 0 0 22px 6px rgba(90,176,255,.55); border-color: var(--new); background: rgba(90,176,255,.10); }
+  }
   .mk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 3px 10px; }
   .mk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   @media (prefers-reduced-motion: no-preference) {
@@ -333,7 +338,7 @@
 <script>
 let pin = sessionStorage.getItem('pin') || '';
 const barLang = 'en'; // bartender screen is English-only; Italian item names show on the customer screen
-let currency = 'EUR', data = null, audioCtx = null, seen = new Set(), firstLoad = true;
+let currency = 'EUR', data = null, audioCtx = null, seen = new Set(), firstLoad = true, flashAt = new Map();
 const $ = (id) => document.getElementById(id);
 const CUR_MAP = { '\u20ac': 'EUR', '$': 'USD', '\u00a3': 'GBP' };
 const money = (c) => {
@@ -422,7 +427,7 @@ async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
   let fresh = false;
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') fresh = true; } }
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
   if (fresh) beep();
   render();
@@ -565,6 +570,8 @@ function render() {
   for (const o of data.queue) {
     const a = age(o.createdAt);
     const card = el('div', { className: 'card ' + o.status });
+    const fl = flashAt.get(o.id);
+    if (fl && o.status === 'new' && Date.now() - fl < 9600) { card.classList.add('flash'); card.style.animationDelay = '-' + ((Date.now() - fl) / 1000).toFixed(2) + 's'; }
     card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => [el('div', { textContent: `${i.qty} × ${tr(i.name)}` })])));
     if (o.note) card.append(el('div', { className: 'note', textContent: 'Note: ' + o.note }));
