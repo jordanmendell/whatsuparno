@@ -205,3 +205,7 @@ The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives
 ## Cheers button
 
 With Fun mode on, a customer who has ordered something sees a "Cheers!" ("Cin cin!") button under their tab, limited to one tap every 30 seconds. The bartender screen shows a tappable toast ("Anna R. says cheers!", or "Anna R. and 2 others say cheers!") for 8 seconds, with a "Cheers back" button. Tapping it shows the customer a popup ("Hannah raises a glass to you"), using the name of the person selected in "On screen". The header shows "Cheers tonight: N" (reset each day). Each new cheers plays `public/sounds/glassclink.mp3` (replace the file to change it). Cheers are not stored, except for the daily count.
+
+## Paying at the bar
+
+Payment is never taken in the app. Customers are told in three places (English and Italian): a line above the Send order button, a line in the "Order sent" popup, and the note under "Tab so far". The wording is in the `payHint`, `sentPayHead`, `sentPayBody` and `payNote` strings in `public/index.html`.

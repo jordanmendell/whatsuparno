@@ -56,6 +56,9 @@
   button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .cartbar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); z-index: 6; }
   .cartbar .inner { max-width: 640px; margin: 0 auto; }
+  .payhint { margin: 0 0 8px; font-size: 13px; line-height: 1.35; color: var(--muted); text-align: center; }
+  .payextra { margin: -6px 0 18px; font-size: 16px; line-height: 1.45; }
+  .payextra strong { display: block; }
   .primary { width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 600; cursor: pointer; }
   .primary:disabled { opacity: .45; cursor: default; }
   input[type=text] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px; }
@@ -185,6 +188,7 @@
     <input type="text" id="note" class="note" maxlength="140" data-i18n-ph="notePh" placeholder="Note for the bartender (optional)">
     -->
     <p class="error" id="error" role="alert"></p>
+    <p class="payhint" id="payHint" data-i18n="payHint"></p>
     <button class="primary" id="send" disabled></button>
   </div>
 </div>
@@ -211,6 +215,7 @@
   <h3 id="popupTitle"></h3>
   <p class="sub2" id="popupSub"></p>
   <div class="what" id="popupWhat"></div>
+  <p class="payextra" id="popupExtra" hidden></p>
   <button class="primary" id="popupOk" data-i18n="popupOk">Got it</button>
 </dialog>
 
@@ -223,7 +228,7 @@ const I18N = {
     more: 'Read more', less: 'Show less', hideEv: 'Hide upcoming events', showEv: 'Show upcoming events', upcoming: 'Upcoming events here at Surf Ventura', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
-    yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
+    yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Served', st_cancelled: 'Cancelled',
@@ -241,7 +246,7 @@ const I18N = {
     more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi i prossimi eventi', showEv: 'Mostra i prossimi eventi', upcoming: 'Prossimi eventi qui al Surf Ventura', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
-    yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
+    yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Servito', st_cancelled: 'Annullato',
@@ -689,7 +694,7 @@ function renderTable() {
     const box = el('div', { className: 'tab' });
     for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
     box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
-    tb.append(box, el('p', { style: 'color:var(--muted);font-size:14px', textContent: t('payNote') }));
+    tb.append(box, el('p', { style: 'font-size:15px;font-weight:600;margin:8px 0 12px', textContent: t('payNote') }));
     if (lastTable.fun) tb.append(cheersButton());
   }
   updateNav();
@@ -768,6 +773,8 @@ function showNextPopup() {
     : next.kind === 'served' ? t('servedSubFun', { name: (fn && fn.runner) || '' })
     : next.kind === 'cheers' ? t('cheersBackSub', { name: cheersFrom })
     : (fn && fn.name ? t('popupSubFun', { name: fn.name }) : t('popupSub'));
+  const px = $('popupExtra'); px.textContent = ''; px.hidden = next.kind !== 'sent';
+  if (!px.hidden) px.append(el('strong', { textContent: t('sentPayHead') }), t('sentPayBody'));
   const what = $('popupWhat'); what.textContent = '';
   for (const l of next.lines) what.append(el('div', { textContent: l }));
   const dlg = $('popup');
