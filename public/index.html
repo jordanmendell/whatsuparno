@@ -22,6 +22,8 @@
   .brand img { width: 80px; height: 80px; border-radius: 16px; display: block; flex: none; }
   .brand .grow { flex: 1; min-width: 0; }
   .sub { margin: 4px 0 0; color: var(--muted); }
+  .popular { margin: 6px 0 10px; font-size: 15px; color: var(--muted); }
+  .popular b { color: var(--accent-strong, var(--text)); font-weight: 600; }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
   .lang button { background: var(--panel); border: 0; padding: 8px 12px; min-width: 44px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .lang button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
@@ -168,6 +170,7 @@
 </nav>
 <main>
   <section id="events" aria-label="Upcoming events" hidden></section>
+  <p class="popular" id="popular" hidden></p>
   <div id="menu"></div>
   <h2 id="yourTableHead" data-i18n="yourTable" hidden>Your table</h2>
   <div id="orders"></div>
@@ -219,6 +222,7 @@ const I18N = {
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
+    popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Served', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
@@ -235,6 +239,7 @@ const I18N = {
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
+    popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Servito', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
@@ -294,7 +299,7 @@ function applyStatic() {
 function setLang(l) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch {}
-  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderTable(); renderEvents();
+  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderTable(); renderEvents(); renderPopular();
 }
 for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
 
@@ -386,6 +391,19 @@ function updateCart() {
   const b = $('send');
   b.disabled = !n || !table;
   b.textContent = n ? t('sendOrder', { n, items: n > 1 ? t('items') : t('item'), total: money(sum) }) : t('addItems');
+}
+
+// "Most popular tonight": the server only answers once a few drinks have really been ordered.
+let popularItems = [];
+function renderPopular() {
+  const p = $('popular'); p.textContent = '';
+  p.hidden = !popularItems.length;
+  if (p.hidden) return;
+  const names = popularItems.map((i) => tr(i.name));
+  p.append(t(names.length > 1 ? 'popMany' : 'popOne') + ' ', el('b', { textContent: names.join(' ' + t('and') + ' ') }));
+}
+async function loadPopular() {
+  try { const r = await fetch('/api/popular'); if (r.ok) { popularItems = (await r.json()).items || []; renderPopular(); } } catch {}
 }
 
 async function loadMenu() {
@@ -752,11 +770,11 @@ window.addEventListener('resize', fitCartbar);
 applyStatic(); fitCartbar();
 renderTableLine(); updateCart();
 if (!table) askName(false);
-loadMenu(); refreshTable(); loadEvents();
+loadMenu(); refreshTable(); loadEvents(); loadPopular();
 
 // live updates, with a polling fallback
 const es = new EventSource('/api/events');
-es.addEventListener('changed', () => { loadMenu(); refreshTable(); loadEvents(); });
+es.addEventListener('changed', () => { loadMenu(); refreshTable(); loadEvents(); loadPopular(); });
 setInterval(refreshTable, 15000);
 </script>
 </body>

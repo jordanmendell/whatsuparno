@@ -242,6 +242,35 @@ const dayKey = (ts) => {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 };
 
+// Everything sold on one day: tabs already paid and closed, plus (for today) tabs still open. Deleted tabs are left out.
+function buildReport(asked) {
+  const today = dayKey(Date.now());
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
+  const onDay = state.closedTabs
+    .filter((t) => t.items.length && dayKey(t.closedAt) === date)
+    .sort((a, b) => a.closedAt - b.closedAt)
+    .map((t) => ({ ...t, ref: closedRef(t), orders: undefined }));
+  const closed = onDay.filter((t) => !t.voidedAt);   // deleted tabs are left out of every total
+  const deleted = onDay.filter((t) => t.voidedAt);
+  const open = date === today
+    ? [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length)
+    : [];
+  const counts = new Map();
+  for (const t of [...closed, ...open]) {
+    for (const i of t.items) {
+      const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 };
+      c.qty += i.qty; c.revenue += i.price * i.qty;
+      counts.set(i.id, c);
+    }
+  }
+  const paid = closed.reduce((s, t) => s + t.total, 0);
+  const unpaid = open.reduce((s, t) => s + t.total, 0);
+  return {
+    date, today, closed, open, deleted, paid, unpaid, total: paid + unpaid,
+    items: [...counts.values()].sort((a, b) => b.qty - a.qty),
+  };
+}
+
 // ---------- live updates (server-sent events; clients refetch on "changed") ----------
 const clients = new Set();
 function broadcast() {
@@ -295,6 +324,18 @@ async function handleApi(req, res, url) {
   // ----- public (customers) -----
   if (method === 'GET' && pathname === '/api/config') {
     return send(res, 200, { currency: CURRENCY, pinRequired: !!PIN });
+  }
+  if (method === 'GET' && pathname === '/api/popular') {
+    // Tonight's most-ordered drink(s) for the customer menu. Names only: no counts or money are shown publicly.
+    const items = buildReport('').items;
+    const sold = items.reduce((n, i) => n + i.qty, 0);
+    const top = items.length ? items[0].qty : 0;
+    const MIN_TOTAL = 6, MIN_TOP = 3;   // stay quiet until there is something real to say
+    if (sold < MIN_TOTAL || top < MIN_TOP) return send(res, 200, { items: [] });
+    const out = items.filter((i) => i.qty === top)
+      .map((i) => menu.find((m) => m.id === i.id && m.available))
+      .filter(Boolean).slice(0, 2).map((m) => ({ id: m.id, name: m.name }));
+    return send(res, 200, { items: out });
   }
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
@@ -386,34 +427,7 @@ async function handleApi(req, res, url) {
       });
     }
     if (method === 'GET' && pathname === '/api/bar/report') {
-      // Everything sold on one day: tabs already paid and closed, plus (for today) tabs still open.
-      const today = dayKey(Date.now());
-      const asked = url.searchParams.get('date') || '';
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
-      const onDay = state.closedTabs
-        .filter((t) => t.items.length && dayKey(t.closedAt) === date)
-        .sort((a, b) => a.closedAt - b.closedAt)
-        
-        .map((t) => ({ ...t, ref: closedRef(t), orders: undefined }));
-      const closed = onDay.filter((t) => !t.voidedAt);   // deleted tabs are left out of every total
-      const deleted = onDay.filter((t) => t.voidedAt);
-      const open = date === today
-        ? [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length)
-        : [];
-      const counts = new Map();
-      for (const t of [...closed, ...open]) {
-        for (const i of t.items) {
-          const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 };
-          c.qty += i.qty; c.revenue += i.price * i.qty;
-          counts.set(i.id, c);
-        }
-      }
-      const paid = closed.reduce((s, t) => s + t.total, 0);
-      const unpaid = open.reduce((s, t) => s + t.total, 0);
-      return send(res, 200, {
-        date, today, closed, open, deleted, paid, unpaid, total: paid + unpaid,
-        items: [...counts.values()].sort((a, b) => b.qty - a.qty),
-      });
+      return send(res, 200, buildReport(url.searchParams.get('date') || ''));
     }
     if (method === 'GET' && pathname === '/api/bar/events/edit') {
       const list = readJson(EVENTS_FILE, []);

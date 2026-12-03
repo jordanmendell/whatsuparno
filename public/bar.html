@@ -48,6 +48,11 @@
   button.act.danger { color: var(--bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); padding: 8px 0; }
+  button.board { display: block; width: 100%; text-align: left; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: transparent; color: var(--text); cursor: pointer; font: inherit; }
+  .board .hd { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .board .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 18px; }
+  .board .row .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .board .quip { margin-top: 6px; color: var(--accent); font-style: italic; }
   .greet { color: var(--muted); font-style: italic; margin: -4px 0 10px; }
   .funbtn { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
   .funbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
@@ -140,6 +145,7 @@
       <p class="greet" id="greet" hidden></p>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
+      <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
     </section>
     <section class="col" aria-label="Customer tabs">
       <h2>Tabs</h2>
@@ -328,7 +334,28 @@ function maybeToast(customer) {
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
 $('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
 
+// "Tonight so far": top drinks of the day, shown only while the queue is empty (the To make box takes over otherwise).
+async function renderBoard() {
+  const box = $('board');
+  if (data.queue.length) { box.hidden = true; return; }
+  let r;
+  try { r = (await api('/api/bar/report')).json; } catch { return; }
+  if (data.queue.length || !r || !r.items) return;   // an order arrived while we were asking
+  const drinks = r.items.reduce((n, i) => n + i.qty, 0);
+  box.hidden = !drinks; if (!drinks) return;
+  box.textContent = '';
+  box.append(el('div', { className: 'hd', textContent: `Tonight so far: ${drinks} drink${drinks === 1 ? '' : 's'}` }));
+  r.items.slice(0, 3).forEach((i, k) => box.append(el('div', { className: 'row' }, el('span', {}, el('span', { className: 'n', textContent: (k + 1) + '. ' }), tr(i.name)), el('span', { className: 'n', textContent: String(i.qty) }))));
+  const lead = r.items[0], second = r.items[1];
+  if (funOn() && lead && F.board && F.board.length) {
+    const quip = second && second.qty === lead.qty ? `Dead heat between ${tr(lead.name)} and ${tr(second.name)}.` : pick(F.board).replace(/\{drink\}/g, tr(lead.name));
+    box.append(el('div', { className: 'quip', textContent: quip }));
+  }
+}
+$('board').onclick = () => { reportDate = ''; setTab('report'); };
+
 function render() {
+  renderBoard().catch(() => {});
   renderFun();
   renderToMake();
   const q = $('queue'); q.textContent = '';

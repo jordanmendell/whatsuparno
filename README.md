@@ -189,3 +189,11 @@ The bartender screen has a "Fun mode" button in the header (on by default, saved
 - customers see "Hannah is making it" and, once served, "Edo is bringing it" (with a short popup), instead of the generic wording.
 
 Edit the wording in `public/fun.js` (one line per entry; `{name}` is the person on the screen, `{customer}` the customer; add a section under `people` for each person). The names come from the `BARTENDER_NAME` (makes the drinks, default `Hannah`) and `RUNNER_NAME` (brings them, default `Edo`) environment variables. The person-specific jokes in `fun.js` are matched by name.
+
+## "Tonight so far" scoreboard
+
+While the queue is empty, the Queue column shows a small card with today's total drinks and the top three, plus a quip about the leader when Fun mode is on (the lines are in `public/fun.js`, under `board`). It uses the same numbers as the Day report (deleted tabs are left out) and tapping it opens the Day report.
+
+## "Most popular tonight" (customer menu)
+
+Above the menu, customers see the drink (or two tied drinks) ordered most today, in English or Italian. It stays hidden until at least 6 drinks and 3 of the leading drink have been ordered, so a quiet night shows nothing. Only the drink names are shared, never counts or money. It follows the same numbers as the Day report, so deleted test tabs do not count. The thresholds are `MIN_TOTAL` and `MIN_TOP` in `app.js`.

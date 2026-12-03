@@ -26,6 +26,9 @@ window.FUN = {
     'Another one bites the dust!', 'Is there anything you cannot pour?', 'That pour was editorial.',
     'Bellissimo!', 'And the crowd goes wild.', 'One more for {customer}. Nailed it.',
   ],
+  board: [    // scoreboard quip about the leading drink ({drink}); used only when Fun mode is on
+    'The {drink} is winning.', '{drink} is running away with it.', 'Tonight belongs to the {drink}.', '{drink} takes the crown.',
+  ],
   servedChance: 0.4,   // 0.4 = roughly two out of five served drinks
   people: {
     Edo: {
