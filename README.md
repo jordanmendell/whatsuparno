@@ -201,3 +201,7 @@ Above the menu, customers see the drink (or two tied drinks) ordered most today,
 ## New-order sound
 
 The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives. To change it, replace that file with another MP3 of the same name. If the file cannot be loaded, a simple beep is used. Browsers (especially iPhone and iPad) only allow sound after the page has been tapped once, so tap anywhere on the bartender screen after opening it.
+
+## Cheers button
+
+With Fun mode on, a customer who has ordered something sees a "Cheers!" ("Cin cin!") button under their tab, limited to one tap every 30 seconds. The bartender screen shows a tappable toast ("Anna R. says cheers!", or "Anna R. and 2 others say cheers!") for 8 seconds, with a "Cheers back" button. Tapping it shows the customer a popup ("Hannah raises a glass to you"), using the name of the person selected in "On screen". The header shows "Cheers tonight: N" (reset each day). Each new cheers plays `public/sounds/glassclink.mp3` (replace the file to change it). Cheers are not stored, except for the daily count.

@@ -56,6 +56,10 @@
   .greet { color: var(--muted); font-style: italic; margin: -4px 0 10px; }
   .funbtn { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
   .funbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  .cheerscount { font-size: 13px; color: var(--muted); }
+  .cheerstoast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--panel, var(--bg)); color: var(--text); border: 2px solid var(--accent); padding: 10px 14px 10px 20px; border-radius: 99px; font-size: 18px; z-index: 51; max-width: 92vw; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+  .cheerstoast[hidden] { display: none; }
+  .cheerstoast button { padding: 8px 16px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; cursor: pointer; min-height: 40px; }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: var(--accent); color: var(--accent-ink); padding: 12px 20px; border-radius: 99px; font-size: 18px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .25s, transform .25s; } }
@@ -135,6 +139,7 @@
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
     </div>
+    <span class="cheerscount" id="cheersCount" hidden></span>
     <button class="funbtn" id="whoBtn" type="button" hidden></button>
     <button class="funbtn" id="funBtn" type="button" aria-pressed="true">Fun mode: on</button>
     <div class="status" id="status">Connecting…</div>
@@ -214,6 +219,7 @@
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cheerstoast" id="cheersToast" role="status" aria-live="polite" hidden><span id="cheersText"></span><button type="button" id="cheersBack">Cheers back</button></div>
 <script src="/fun.js"></script>
 <script>
 let pin = sessionStorage.getItem('pin') || '';
@@ -283,7 +289,25 @@ function beep() {
     o.start(); o.stop(ctx.currentTime + 0.4);
   } catch {}
 }
-document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadChime(); }, { once: true });
+// Glass-clink for a customer's "Cheers!" (public/sounds/glassclink.mp3). Silent if the file cannot be loaded.
+let clink = null, clinkTried = false;
+async function loadClink() {
+  if (clink || clinkTried) return;
+  clinkTried = true;
+  try {
+    const ab = await (await fetch('/sounds/glassclink.mp3')).arrayBuffer();
+    clink = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
+  } catch { clinkTried = false; }
+}
+function playClink() {
+  try {
+    if (!clink) return;
+    const ctx = getCtx(); if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createBufferSource(); src.buffer = clink; src.connect(ctx.destination); src.start();
+  } catch {}
+}
+const loadSounds = () => { loadChime(); loadClink(); };
+document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadSounds(); }, { once: true });
 
 async function load() {
   const { json } = await api('/api/bar/state');
@@ -331,6 +355,32 @@ const me = () => { const p = people(), s = localStorage.getItem('who'); return p
 const listFor = (key) => ((F.people && F.people[me()] && F.people[me()][key]) || F[key] || []);
 const fill = (txt, customer) => String(txt).replace(/\{name\}/g, me() || 'you').replace(/\{customer\}/g, customer || 'them');
 let funTitle = '', funTitleFor = '', emptyMsg = '', toastTimer = null;
+// ----- cheers from customers: a tappable toast, answered with "Cheers back" -----
+const cheersSeen = new Set(); let cheersPending = [], cheersTimer = null, cheersFirst = true;
+function hideCheers() { $('cheersToast').hidden = true; cheersPending = []; clearTimeout(cheersTimer); }
+function handleCheers() {
+  const list = (data && data.cheers) || [];
+  const n = data && data.cheersToday || 0, cc = $('cheersCount');
+  cc.hidden = !(funOn() && n); cc.textContent = `Cheers tonight: ${n}`;
+  let fresh = false;
+  for (const c of list) if (!cheersSeen.has(c.id)) { cheersSeen.add(c.id); if (!cheersFirst) { cheersPending.push(c); fresh = true; } }
+  cheersFirst = false;
+  if (!funOn()) { hideCheers(); return; }
+  cheersPending = cheersPending.filter((c) => list.some((x) => x.id === c.id));   // already answered elsewhere
+  if (!cheersPending.length) { if (!fresh) hideCheers(); return; }
+  if (fresh) {
+    const names = [...new Set(cheersPending.map((c) => c.table))];
+    $('cheersText').textContent = names.length === 1 ? `${names[0]} says cheers!` : `${names[0]} and ${names.length - 1} other${names.length > 2 ? 's' : ''} say cheers!`;
+    $('cheersToast').hidden = false;
+    playClink();
+    clearTimeout(cheersTimer); cheersTimer = setTimeout(hideCheers, 8000);
+  }
+}
+$('cheersBack').onclick = async () => {
+  const ids = cheersPending.map((c) => c.id); hideCheers();
+  try { await api('/api/bar/cheers/back', { ids, from: me() }); } catch {}
+};
+
 function renderFun() {
   const b = $('funBtn');
   b.textContent = 'Fun mode: ' + (funOn() ? 'on' : 'off'); b.setAttribute('aria-pressed', String(funOn()));
@@ -372,6 +422,7 @@ async function renderBoard() {
 $('board').onclick = () => { reportDate = ''; setTab('report'); };
 
 function render() {
+  handleCheers();
   renderBoard().catch(() => {});
   renderFun();
   renderToMake();
@@ -666,7 +717,7 @@ async function start() {
     await load();
   } catch (e) { return; }
   $('login').hidden = true; $('app').style.display = 'flex';
-  loadChime();
+  loadSounds();
   if (es) es.close();
   es = new EventSource('/api/events');
   es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEvents').hidden) loadEventsAdmin().catch(() => {}); });

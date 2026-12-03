@@ -38,6 +38,13 @@ if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu);
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
 const funOn = () => !(state.fun && state.fun.on === false);   // "Fun mode" switch (bartender screen); on by default
 const funInfo = () => ({ on: funOn(), name: BARTENDER_NAME, runner: RUNNER_NAME });
+// ----- cheers: a customer taps "Cheers!", the bar can cheer back (kept in memory, only the daily count is saved) -----
+const cheers = [];                    // { id, table, at, back, from, backAt }
+const cheerLast = new Map();          // name key -> last cheers time (30 s limit per customer)
+const cheerIp = new Map();            // ip -> recent times (light brake on spam)
+const CHEER_GAP = 30 * 1000;
+function pruneCheers() { const cut = Date.now() - 10 * 60 * 1000; while (cheers.length && cheers[0].at < cut) cheers.shift(); }
+function cheersToday() { const d = dayKey(Date.now()); return state.cheersCount && state.cheersCount.day === d ? state.cheersCount.n : 0; }
 const save = () => { writeJson(MENU_FILE, menu); writeJson(STATE_FILE, state); };
 
 // ---------- event registrations (RSVPs): data/rsvps.json, keyed by event id + date ----------
@@ -337,6 +344,25 @@ async function handleApi(req, res, url) {
       .filter(Boolean).slice(0, 2).map((m) => ({ id: m.id, name: m.name }));
     return send(res, 200, { items: out });
   }
+  if (method === 'POST' && pathname === '/api/cheers') {
+    if (!funOn()) return send(res, 403, { error: 'Not available' });
+    const { name } = await readBody(req);
+    const table = cleanTable(name);
+    if (!table || !state.orders.some((o) => o.table === table && o.status !== 'cancelled')) return send(res, 400, { error: 'Order something first' });
+    const now = Date.now(), key = nameKey(table), ip = clientIp(req);
+    const wait = (cheerLast.get(key) || 0) + CHEER_GAP - now;
+    if (wait > 0) return send(res, 429, { error: 'wait', retryIn: Math.ceil(wait / 1000) });
+    const recent = (cheerIp.get(ip) || []).filter((x) => now - x < 10 * 60 * 1000);
+    if (recent.length >= 30) return send(res, 429, { error: 'wait', retryIn: 60 });
+    recent.push(now); cheerIp.set(ip, recent);
+    cheerLast.set(key, now);
+    pruneCheers();
+    cheers.push({ id: now.toString(36) + crypto.randomBytes(2).toString('hex'), table, at: now, back: false, from: '', backAt: 0 });
+    const d = dayKey(now);
+    state.cheersCount = { day: d, n: cheersToday() + 1 };
+    save(); broadcast();
+    return send(res, 200, { ok: true });
+  }
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
     return send(res, 200, upcomingEvents().map((e) => {
@@ -386,7 +412,8 @@ async function handleApi(req, res, url) {
     const orders = state.orders
       .filter((o) => o.table === table)
       .map(({ id, items, status, createdAt }) => ({ id, items, status, createdAt }));
-    return send(res, 200, { orders, tab: tabFor(table), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null });
+    return send(res, 200, { orders, tab: tabFor(table), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null,
+      cheersBack: (() => { pruneCheers(); const c = [...cheers].reverse().find((x) => x.table === table && x.back && Date.now() - x.backAt < 5 * 60 * 1000); return c && funOn() ? { id: c.id, from: c.from } : null; })() });
   }
   if (method === 'POST' && pathname === '/api/orders') {
     const body = await readBody(req);
@@ -423,6 +450,8 @@ async function handleApi(req, res, url) {
         tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
         fun: funInfo(),
+        cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
+        cheersToday: cheersToday(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }
@@ -545,6 +574,15 @@ async function handleApi(req, res, url) {
       state.fun = { on: !!on };
       save(); broadcast();
       return send(res, 200, { ok: true, fun: funInfo() });
+    }
+    if (method === 'POST' && pathname === '/api/bar/cheers/back') {
+      const { ids, from } = await readBody(req);
+      const want = new Set((Array.isArray(ids) ? ids : []).map(String));
+      let n = 0;
+      for (const c of cheers) if (want.has(c.id) && !c.back) { c.back = true; c.from = cleanName(from || BARTENDER_NAME); c.backAt = Date.now(); n++; }
+      if (!n) return send(res, 404, { error: 'Nothing to answer' });
+      broadcast();
+      return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/report/delete') {
       // body: { closed: [ref, ...], open: [name, ...] }. Closed tabs are kept but marked deleted (restorable).

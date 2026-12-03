@@ -22,6 +22,8 @@
   .brand img { width: 80px; height: 80px; border-radius: 16px; display: block; flex: none; }
   .brand .grow { flex: 1; min-width: 0; }
   .sub { margin: 4px 0 0; color: var(--muted); }
+  .cheersbtn { margin: 6px 0 16px; padding: 12px 22px; border-radius: 99px; border: 2px solid var(--accent); background: transparent; color: var(--accent-strong, var(--accent)); font-size: 18px; font-weight: 600; cursor: pointer; }
+  .cheersbtn:disabled { opacity: .6; cursor: default; }
   .popular { margin: 6px 0 10px; font-size: 15px; color: var(--muted); }
   .popular b { color: var(--accent-strong, var(--text)); font-weight: 600; }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
@@ -222,6 +224,7 @@ const I18N = {
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
+    cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Served', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
@@ -239,6 +242,7 @@ const I18N = {
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
+    cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Servito', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
@@ -666,6 +670,7 @@ async function refreshTable() {
   lastTable = await r.json();
   announceMaking(lastTable.orders);
   announceServed(lastTable.orders, prev);
+  announceCheersBack(lastTable.cheersBack);
   renderTable();
   if (hadOrders !== !!lastTable.orders.length) renderTableLine();
 }
@@ -685,8 +690,39 @@ function renderTable() {
     for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
     box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
     tb.append(box, el('p', { style: 'color:var(--muted);font-size:14px', textContent: t('payNote') }));
+    if (lastTable.fun) tb.append(cheersButton());
   }
   updateNav();
+}
+
+// "Cheers!" button (fun mode, after ordering): a small hello to the bar, limited to one every 30 seconds.
+let cheersUntil = 0, cheersTimer = null;
+function cheersButton() {
+  const wait = cheersUntil - Date.now();
+  const b = el('button', { type: 'button', className: 'cheersbtn', textContent: wait > 0 ? t('cheersSent') : t('cheers'), disabled: wait > 0 });
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const r = await fetch('/api/cheers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table }) });
+      let secs = 30;
+      if (r.status === 429) { try { secs = (await r.json()).retryIn || 30; } catch {} }
+      if (r.ok || r.status === 429) cheersUntil = Date.now() + secs * 1000;
+    } catch {}
+    renderTable();
+  };
+  clearTimeout(cheersTimer);
+  if (wait > 0) cheersTimer = setTimeout(renderTable, wait + 50);
+  return b;
+}
+// The bar cheered back: one popup per reply.
+let cheersFrom = '';
+const cheersShown = (() => { try { return new Set(JSON.parse(localStorage.getItem('cheersShown') || '[]')); } catch { return new Set(); } })();
+function announceCheersBack(cb) {
+  if (!cb || cheersShown.has(cb.id) || !lastTable.fun) return;
+  cheersShown.add(cb.id);
+  try { localStorage.setItem('cheersShown', JSON.stringify([...cheersShown].slice(-20))); } catch {}
+  cheersFrom = cb.from || (lastTable.fun && lastTable.fun.name) || '';
+  enqueuePopup('cheers', []);
 }
 
 // Pop up once per order when the bartender starts making it.
@@ -727,9 +763,10 @@ function showNextPopup() {
   if (!next) return;
   popupKind = next.kind;
   const fn = lastTable && lastTable.fun;
-  $('popupTitle').textContent = t(next.kind === 'sent' ? 'sentTitle' : next.kind === 'served' ? 'servedTitle' : 'popupTitle');
+  $('popupTitle').textContent = t(next.kind === 'sent' ? 'sentTitle' : next.kind === 'served' ? 'servedTitle' : next.kind === 'cheers' ? 'cheersBackTitle' : 'popupTitle');
   $('popupSub').textContent = next.kind === 'sent' ? t('sentSub')
     : next.kind === 'served' ? t('servedSubFun', { name: (fn && fn.runner) || '' })
+    : next.kind === 'cheers' ? t('cheersBackSub', { name: cheersFrom })
     : (fn && fn.name ? t('popupSubFun', { name: fn.name }) : t('popupSub'));
   const what = $('popupWhat'); what.textContent = '';
   for (const l of next.lines) what.append(el('div', { textContent: l }));
