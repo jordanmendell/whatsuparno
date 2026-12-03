@@ -202,7 +202,14 @@ function upcomingEvents() {
 
 // ---------- helpers ----------
 const sub = (items) => items.reduce((s, i) => s + i.price * i.qty, 0);
-const cleanTable = (t) => String(t || '').trim().slice(0, 12).replace(/[^\w \-]/g, '');
+// Tabs are keyed by the customer's name (kept as first typed; matching ignores case and accents' composition).
+const nameKey = (v) => String(v).normalize('NFC').toLowerCase();
+const cleanTable = (t) => {
+  const typed = String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  if (!typed) return '';
+  const hit = state.orders.find((o) => nameKey(o.table) === nameKey(typed));
+  return hit ? hit.table : typed;
+};
 
 function tabFor(table) {
   const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
@@ -322,8 +329,8 @@ async function handleApi(req, res, url) {
     return send(res, 200, menu.filter((m) => m.available));
   }
   if (method === 'GET' && pathname === '/api/table') {
-    const table = cleanTable(url.searchParams.get('table'));
-    if (!table) return send(res, 400, { error: 'Missing table' });
+    const table = cleanTable(url.searchParams.get('name') || url.searchParams.get('table'));
+    if (!table) return send(res, 400, { error: 'Missing name' });
     const orders = state.orders
       .filter((o) => o.table === table)
       .map(({ id, items, status, createdAt }) => ({ id, items, status, createdAt }));
@@ -331,8 +338,8 @@ async function handleApi(req, res, url) {
   }
   if (method === 'POST' && pathname === '/api/orders') {
     const body = await readBody(req);
-    const table = cleanTable(body.table);
-    if (!table) return send(res, 400, { error: 'Enter your table number.', code: 'no_table' });
+    const table = cleanTable(body.name || body.table);
+    if (!table) return send(res, 400, { error: 'Enter your name.', code: 'no_name' });
     if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
     const items = [];
     for (const row of body.items.slice(0, 40)) {
@@ -505,7 +512,7 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/close$/))) {
       const table = cleanTable(decodeURIComponent(m[1]));
       const open = state.orders.filter((o) => o.table === table);
-      if (!open.length) return send(res, 404, { error: 'Nothing open for that table' });
+      if (!open.length) return send(res, 404, { error: 'Nothing open for that name' });
       // Refuse to close a tab that still has drinks waiting, unless forced.
       const body = await readBody(req);
       const pending = open.some((o) => o.status === 'new' || o.status === 'making');
@@ -559,9 +566,9 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/bar/manual-order') {
       // Bartender adds a drink to a table (e.g. someone ordered at the bar).
       const body = await readBody(req);
-      const table = cleanTable(body.table);
+      const table = cleanTable(body.name || body.table);
       const item = menu.find((x) => x.id === body.id);
-      if (!table || !item) return send(res, 400, { error: 'Table and item required' });
+      if (!table || !item) return send(res, 400, { error: 'Name and item required' });
       state.orders.push({
         id: state.nextId++, table, note: '', status: 'served', createdAt: Date.now(),
         items: [{ id: item.id, name: item.name, price: item.price, qty: 1 }],
@@ -616,7 +623,7 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('Bar ordering app running.');
   for (const ip of ips) {
     const host = process.env.PUBLIC_HOST || ip;
-    console.log(`  Customers:  ${SCHEME}://${host}:${PORT}/?table=1   (set the number per table)`);
+    console.log(`  Customers:  ${SCHEME}://${host}:${PORT}/`);
     console.log(`  Bartender:  ${SCHEME}://${host}:${PORT}/bar`);
     console.log(`  QR links:   ${SCHEME}://${host}:${PORT}/tables`);
   }

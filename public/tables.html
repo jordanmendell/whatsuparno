@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Table links</title>
+<title>Customer link</title>
 <style>
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; background: #fff; color: #111; }
   h1 { font-family: Georgia, serif; font-weight: 400; }
@@ -16,23 +16,9 @@
 </style>
 </head>
 <body>
-<h1>Table links for QR codes</h1>
-<p class="hint">Paste each link into any QR code generator and print one per table. Phones on the bar Wi-Fi open the link and the table number is filled in.</p>
-<label for="n">How many tables?</label>
-<input id="n" type="number" min="1" max="60" value="10">
-<ul id="list"></ul>
-<script>
-  const list = document.getElementById('list'), n = document.getElementById('n');
-  function draw() {
-    list.textContent = '';
-    for (let i = 1; i <= Math.min(60, Math.max(1, +n.value || 1)); i++) {
-      const li = document.createElement('li');
-      const b = document.createElement('b'); b.textContent = 'Table ' + i;
-      li.append(b, location.origin + '/?table=' + i);
-      list.append(li);
-    }
-  }
-  n.oninput = draw; draw();
-</script>
+<h1>Customer link for the QR code</h1>
+<p class="hint">Customers type their name when the page opens, so one QR code for the whole bar is enough. Paste this link into any QR code generator and print it for the tables and the bar.</p>
+<p><b id="link" style="word-break:break-all"></b></p>
+<script>document.getElementById('link').textContent = location.origin + '/';</script>
 </body>
 </html>

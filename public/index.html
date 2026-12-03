@@ -129,6 +129,12 @@
   dialog.popup h3 { font-family: var(--display); font-weight: 400; font-size: 28px; margin: 0 0 6px; color: var(--accent-strong); }
   dialog.popup .what { font-size: 18px; line-height: 1.5; margin: 12px 0 20px; }
   dialog.popup .what div + div { margin-top: 2px; }
+  .namerow { display: flex; gap: 10px; margin: 14px 0 4px; text-align: left; }
+  .namerow .nl { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .namerow .first { flex: 1; min-width: 0; }
+  .namerow .init { width: 96px; }
+  .namerow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
+  .namerow .init input { text-align: center; text-transform: uppercase; }
   dialog.popup .sub2 { color: var(--muted); margin: 0; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 </style>
@@ -174,6 +180,20 @@
   </div>
 </div>
 
+<dialog class="popup" id="nameDlg" aria-labelledby="nameTitle">
+  <form id="nameForm" novalidate>
+    <h3 id="nameTitle" data-i18n="nameTitle">Welcome!</h3>
+    <p class="sub2" data-i18n="namePrompt">Enter your first name and the first letter of your last name.</p>
+    <div class="namerow">
+      <label class="nl first"><span data-i18n="nameFirst">First name</span><input id="nameInput" type="text" maxlength="25" autocomplete="given-name" autocapitalize="words"></label>
+      <label class="nl init"><span data-i18n="nameInit">Last initial</span><input id="initInput" type="text" maxlength="1" autocomplete="off" autocapitalize="characters"></label>
+    </div>
+    <div id="nameErr" role="alert" style="color:var(--warn);min-height:20px;font-size:14px"></div>
+    <button class="primary" type="submit" id="nameGo" data-i18n="nameGo">Continue</button>
+    <button class="link" type="button" id="nameCancel" data-i18n="nameCancel" hidden>Cancel</button>
+  </form>
+</dialog>
+
 <dialog class="popup" id="popup" aria-labelledby="popupTitle">
   <h3 id="popupTitle"></h3>
   <p class="sub2" id="popupSub"></p>
@@ -185,34 +205,34 @@
 // ---------- language ----------
 const I18N = {
   en: {
-    sub: 'What can we get you?', ordering: 'Ordering for table',
-    whichTable: 'Which table are you at?', tablePh: 'Table number', setTable: 'Set table',
+    sub: 'What can we get you?', ordering: 'Ordering as',
+    nameTitle: 'Welcome!', namePrompt: 'Enter your first name and the first letter of your last name.', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
     more: 'Read more', less: 'Show less', hideEv: 'Hide upcoming events', showEv: 'Show upcoming events', upcoming: 'Upcoming events here at Surf Ventura', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
-    yourTable: 'Your table', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
+    yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
     st_new: 'Received', st_making: 'Being made', st_served: 'Served', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
     removeOne: 'Remove one {name}', addOne: 'Add one {name}', menuEmpty: 'The menu is empty right now.',
     toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
-    err_no_table: 'Enter your table number.', err_empty: 'Your order is empty.', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
+    err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
   },
   it: {
-    sub: 'Cosa ti porto?', ordering: 'Ordini per il tavolo',
-    whichTable: 'A quale tavolo sei?', tablePh: 'Numero del tavolo', setTable: 'Conferma',
+    sub: 'Cosa ti porto?', ordering: 'Ordini come',
+    nameTitle: 'Benvenuto!', namePrompt: "Inserisci il tuo nome e l'iniziale del cognome.", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
     more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi i prossimi eventi', showEv: 'Mostra i prossimi eventi', upcoming: 'Prossimi eventi qui al Surf Ventura', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
-    yourTable: 'Il tuo tavolo', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
+    yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_served: 'Servito', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
     removeOne: 'Togli un {name}', addOne: 'Aggiungi un {name}', menuEmpty: 'Il menu è vuoto al momento.',
     toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
-    err_no_table: 'Inserisci il numero del tuo tavolo.', err_empty: 'Il tuo ordine è vuoto.', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
+    err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
   },
@@ -235,8 +255,9 @@ const t = (k, vars) => {
 const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
 const LOCALE = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 
-let table = (params.get('table') || '').trim();
-try { if (!table) table = (sessionStorage.getItem('table') || '').trim(); } catch {}
+// The customer's name identifies their tab (old ?table= links are ignored).
+let table = '';
+try { table = (localStorage.getItem('custName') || '').trim().slice(0, 30); } catch {}
 let currency = 'EUR', menu = [], cart = {}, lastTable = null, eventsData = [];
 
 const $ = (id) => document.getElementById(id);
@@ -273,27 +294,42 @@ for (const b of document.querySelectorAll('.lang button')) b.onclick = () => set
 function renderTableLine() {
   const line = $('tableLine');
   line.textContent = '';
-  if (table) {
-    line.append(t('ordering') + ' ', el('b', { textContent: table }));
-  } else {
-    askTable();
+  if (!table) return;
+  line.append(t('ordering') + ' ', el('b', { textContent: table }));
+  // A name can be corrected until it has an order on it (after that it would let someone take over a tab).
+  if (!(lastTable && lastTable.orders && lastTable.orders.length)) {
+    line.append(el('button', { type: 'button', className: 'link', textContent: t('changeName'), onclick: () => askName(true) }));
   }
 }
-function askTable() {
-  const line = $('tableLine');
-  line.textContent = '';
-  const input = el('input', { type: 'text', id: 'tableInput', placeholder: t('tablePh'), inputMode: 'numeric', maxLength: 12 });
-  input.style.width = '160px';
-  const ok = el('button', { className: 'link', textContent: t('setTable'), onclick: () => {
-    const v = input.value.trim();
-    if (!v) return;
-    table = v; try { sessionStorage.setItem('table', v); } catch {}
-    renderTableLine(); refreshTable(); updateCart();
-  } });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
-  line.append(t('whichTable') + ' ', input, ok);
-  input.focus();
+function askName(canCancel) {
+  const dlg = $('nameDlg');
+  let first = '', init = '';
+  if (canCancel) {
+    try { first = localStorage.getItem('custFirst') || ''; init = localStorage.getItem('custInit') || ''; } catch {}
+    if (!first) first = table; // a name saved before initials were asked for
+  }
+  $('nameInput').value = first; $('initInput').value = init;
+  $('nameCancel').hidden = !canCancel;
+  dlg.dataset.cancelable = canCancel ? '1' : '';
+  $('nameErr').textContent = '';
+  if (!dlg.open) dlg.showModal();
+  const f = first ? $('initInput') : $('nameInput');
+  f.focus(); f.select();
 }
+$('nameDlg').addEventListener('cancel', (e) => { if (!$('nameDlg').dataset.cancelable) e.preventDefault(); });
+$('nameCancel').onclick = () => $('nameDlg').close();
+$('nameForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const first = $('nameInput').value.replace(/\s+/g, ' ').trim().slice(0, 25);
+  const m = $('initInput').value.trim().match(/\p{L}/u);
+  if (!first || !m) { $('nameErr').textContent = t('err_no_name'); return; }
+  const init = m[0].toLocaleUpperCase();
+  table = first + ' ' + init + '.';
+  try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', first); localStorage.setItem('custInit', init); } catch {}
+  $('nameDlg').close();
+  lastTable = null;
+  renderTableLine(); refreshTable(); updateCart();
+});
 
 // ---------- menu ----------
 const catName = (m) => tr(m.category);
@@ -595,11 +631,13 @@ function renderRsvp(e, hasLink) {
 // ---------- your table ----------
 async function refreshTable() {
   if (!table) return;
-  const r = await fetch('/api/table?table=' + encodeURIComponent(table));
+  const r = await fetch('/api/table?name=' + encodeURIComponent(table));
   if (!r.ok) return;
+  const hadOrders = !!(lastTable && lastTable.orders && lastTable.orders.length);
   lastTable = await r.json();
   announceMaking(lastTable.orders);
   renderTable();
+  if (hadOrders !== !!lastTable.orders.length) renderTableLine();
 }
 function renderTable() {
   if (!lastTable) return;
@@ -666,7 +704,7 @@ $('send').onclick = async () => {
   const sentLines = items.map(({ id, qty }) => `${qty} \u00d7 ${tr(menu.find((m) => m.id === id)?.name)}`);
   $('send').disabled = true;
   try {
-    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table, items, note: $('note').value }) });
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, items, note: $('note').value }) });
     const j = await r.json();
     if (!r.ok) {
       $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code) : t('genericErr');
@@ -686,9 +724,9 @@ const fitCartbar = () => document.documentElement.style.setProperty('--cartbar-h
 if (window.ResizeObserver) new ResizeObserver(fitCartbar).observe(cartbar);
 window.addEventListener('resize', fitCartbar);
 
-try { if (table) sessionStorage.setItem('table', table); } catch {}
 applyStatic(); fitCartbar();
 renderTableLine(); updateCart();
+if (!table) askName(false);
 loadMenu(); refreshTable(); loadEvents();
 
 // live updates, with a polling fallback

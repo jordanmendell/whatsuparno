@@ -37,7 +37,7 @@
     @keyframes mkDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.65); } }
   }
   .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .big { font-size: 26px; font-weight: 700; }
+  .big { font-size: 26px; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
   .age { color: var(--muted); font-variant-numeric: tabular-nums; }
   .age.late { color: var(--bad); }
   .items { margin: 8px 0; font-size: 19px; line-height: 1.5; }
@@ -118,7 +118,7 @@
       <h2>Queue <span id="qCount" class="age"></span></h2>
       <div id="queue"></div>
     </section>
-    <section class="col" aria-label="Table tabs">
+    <section class="col" aria-label="Customer tabs">
       <h2>Tabs</h2>
       <div id="tabsList"></div>
       <p class="recent" id="recent"></p>
@@ -135,7 +135,7 @@
       <div class="tiles" id="tiles"></div>
       <div class="repcols">
         <div>
-          <h2>Tables</h2>
+          <h2>Customers</h2>
           <div id="repTables"></div>
         </div>
         <div>
@@ -251,13 +251,13 @@ function render() {
   for (const o of data.queue) {
     const a = age(o.createdAt);
     const card = el('div', { className: 'card ' + o.status });
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: 'Table ' + o.table }), o.status === 'making' ? el('span', { className: 'mk', textContent: 'Being made' }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.status === 'making' ? el('span', { className: 'mk', textContent: 'Being made' }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => [el('div', { textContent: `${i.qty} × ${tr(i.name)}` })])));
     if (o.note) card.append(el('div', { className: 'note', textContent: 'Note: ' + o.note }));
     const acts = el('div', { className: 'actions' });
     if (o.status === 'new') acts.append(el('button', { className: 'act', textContent: 'Start making', onclick: () => setStatus(o.id, 'making') }));
     acts.append(el('button', { className: 'act main', textContent: 'Done, served', onclick: () => setStatus(o.id, 'served') }));
-    acts.append(el('button', { className: 'act danger', textContent: 'Cancel', onclick: async () => { if (await ask(`Cancel this order for table ${o.table}? It will come off their tab.`)) setStatus(o.id, 'cancelled'); } }));
+    acts.append(el('button', { className: 'act danger', textContent: 'Cancel', onclick: async () => { if (await ask(`Cancel this order for ${o.table}? It will come off their tab.`)) setStatus(o.id, 'cancelled'); } }));
     card.append(acts);
     q.append(card);
   }
@@ -266,11 +266,11 @@ function render() {
   if (!data.tabs.length) t.append(el('p', { className: 'empty', textContent: 'No open tabs.' }));
   for (const tab of data.tabs) {
     const card = el('div', { className: 'card tablecard' });
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: 'Table ' + tab.table })));
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: tab.table })));
     for (const i of tab.items) {
-      const rm = el('button', { type: 'button', className: 'rm', textContent: '−', 'aria-label': `Remove one ${tr(i.name)} from table ${tab.table}`, title: 'Remove one from this tab',
+      const rm = el('button', { type: 'button', className: 'rm', textContent: '−', 'aria-label': `Remove one ${tr(i.name)} from ${tab.table}'s tab`, title: 'Remove one from this tab',
         onclick: async () => {
-          if (await ask(`Remove 1 × ${tr(i.name)} (${money(i.price)}) from table ${tab.table}'s tab?`)) await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/remove`, { id: i.id });
+          if (await ask(`Remove 1 × ${tr(i.name)} (${money(i.price)}) from ${tab.table}'s tab?`)) await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/remove`, { id: i.id });
         } });
       card.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }),
         el('span', { className: 'right' }, el('span', { textContent: money(i.price * i.qty) }), rm)));
@@ -278,7 +278,7 @@ function render() {
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
     acts.append(el('button', { className: 'act main', textContent: `Paid ${money(tab.total)}, close tab`, onclick: () => closeTab(tab) }));
-    const sel = el('select', { ariaLabel: 'Add a drink to table ' + tab.table });
+    const sel = el('select', { ariaLabel: 'Add a drink to ' + tab.table + "'s tab" });
     sel.append(el('option', { value: '', textContent: '+ Add drink' }));
     for (const key of [...new Set(data.menu.filter((x) => x.available).map(catKey))]) {
       const group = el('optgroup', { label: '' });
@@ -293,7 +293,7 @@ function render() {
     card.append(acts);
     t.append(card);
   }
-  $('recent').textContent = data.recentClosed.length ? 'Recently closed: ' + data.recentClosed.slice(0, 5).map((c) => `Table ${c.table} ${money(c.total)}`).join(' · ') : '';
+  $('recent').textContent = data.recentClosed.length ? 'Recently closed: ' + data.recentClosed.slice(0, 5).map((c) => `${c.table} ${money(c.total)}`).join(' · ') : '';
 
   renderMenuAdmin();
 }
@@ -337,7 +337,7 @@ async function setStatus(id, status) { await api(`/api/bar/orders/${id}/status`,
 async function closeTab(tab) {
   let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, {});
   if (r.status === 409) {
-    if (!(await ask(`Table ${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
+    if (!(await ask(`${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
     r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true });
   }
 }
@@ -358,7 +358,7 @@ async function loadReport() {
   const rows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
   if (!rows.length) t.append(el('p', { className: 'empty', textContent: 'No sales on this day.' }));
   for (const { x, open } of rows) {
-    const left = el('div', {}, el('div', {}, 'Table ' + x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) })),
+    const left = el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) })),
       el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
     t.append(el('div', { className: 'reprow' }, left, el('strong', { textContent: money(x.total) })));
   }

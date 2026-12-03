@@ -1,6 +1,6 @@
 # Bar ordering app
 
-Customers order from their phone, the bartender sees a live queue and a running total per table.
+Customers order from their phone, the bartender sees a live queue and a running total per customer name.
 No dependencies. Needs Node 18 or newer.
 
 ## Run it
@@ -9,16 +9,16 @@ No dependencies. Needs Node 18 or newer.
 
 - `BAR_PIN`: PIN for the bartender screen. Set it. Without it, anyone on the Wi-Fi can open `/bar`.
 - `CURRENCY`: currency code or symbol. Default `EUR`. Amounts show as 8.00 in English and 8,00 in Italian.
-- No tax is added. Prices in the menu are the final prices, and a table's total is the sum of its drinks.
+- No tax is added. Prices in the menu are the final prices, and a customer's total is the sum of their drinks.
 - `PORT`: default 3000.
 
 The server prints the addresses to use when it starts.
 
 ## Screens
 
-- `/?table=5`  Customer menu for table 5. Put one QR code per table pointing at this link.
-- `/bar`       Bartender screen: drink queue, tab per table, "Paid, close tab", sold-out switches.
-- `/tables`    Lists the link for every table so you can paste them into a QR generator.
+- `/`          Customer menu. When it opens, the customer is asked for a name for their order; that name is their tab. One QR code for the whole bar is enough. Old `?table=` links still work, and the table number is ignored.
+- `/bar`       Bartender screen: drink queue, tab per customer name, "Paid, close tab", sold-out switches.
+- `/tables`    Shows the customer link to paste into a QR generator.
 
 ## Menu
 
@@ -41,7 +41,7 @@ Each item looks like this. Prices are in cents (800 = 8.00):
 ## Languages
 
 Customers see English first and can switch to Italian with the EN / IT buttons at the top. The
-choice is remembered on their phone. A link can force a language: `/?table=5&lang=it`.
+choice is remembered on their phone. A link can force a language: `/?lang=it`.
 The bartender screen has its own EN / IT switch for item names.
 
 Menu changes can be made on the bartender screen under **Menu Mgmt**: edit an item's name
@@ -130,6 +130,13 @@ or restart, which would erase orders, registrations and menu edits. On a Droplet
 `Caddyfile` (set your domain) for automatic HTTPS. Set `TRUST_PROXY=1` behind any proxy, and
 `DATA_DIR` to keep the data outside the app folder. After 10 wrong PIN attempts a visitor is locked
 out for 10 minutes.
+
+## Names instead of tables
+
+Customers enter their first name and the first letter of their last name (shown as "Anna R."). That
+is their tab (case doesn't matter). Two people with the same first name and initial still share one
+tab. The name can be changed on the phone until the first order is sent. The name is remembered on the phone, so closing the browser doesn't lose the tab. Anyone who
+types the same name can see and add to that tab, so don't treat names as private.
 
 ## Data
 
