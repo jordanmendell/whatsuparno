@@ -242,3 +242,7 @@ One order can hold at most 8 of any one drink and 12 drinks in total. The + butt
 ## Event Mgmt layout
 
 Events show as one compact row each (title, when, registration/max/Luma tags). Tap a row to open its form (one at a time). Rarely used fields (Italian title, link and link button) sit under "More options"; descriptions and the Luma link stay in the main form. Add event opens a new row; Save changes stays pinned at the bottom, with an "Unsaved changes" note.
+
+## Shareable event registration links
+
+Every saved event has its own public page at `/e/<event id>` (for example `/e/paint-night`). It shows the event, spots left and the registration form (name, email, extra people), in English or Italian, and uses the same registrations as the customer page: they appear in Event Registrations, count toward the max, and can be cancelled by the same person from the same phone. Repeating events always show their next date. In **Event Mgmt**, open an event and use **Copy link**. The link is fixed when the event is first saved (renaming the event does not change it). Pasted into WhatsApp it shows a card with the event title, date and description. If an event has passed or doesn't exist, the page says it is no longer open (HTTP 404).

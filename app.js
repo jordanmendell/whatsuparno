@@ -775,6 +775,30 @@ const requestHandler = async (req, res) => {
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
 
+    // Shareable page for one event: /e/<event id>. The preview tags (title, description) are filled in per event.
+    const em = /^\/e\/([A-Za-z0-9_-]{1,80})\/?$/.exec(url.pathname);
+    if (em) {
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const ev = upcomingEvents().find((e) => e.id === em[1]);
+      const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
+      const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
+      const origin = host ? proto + '://' + host : '';
+      let title = 'Surf Ventura', desc = 'Events at Surf Ventura, Florence.';
+      if (ev) {
+        const tt = typeof ev.title === 'string' ? ev.title : (ev.title.en || ev.title.it);
+        const dd = typeof ev.description === 'string' ? ev.description : (ev.description && (ev.description.en || ev.description.it)) || '';
+        const [y, m, d] = ev.nextDate.split('-').map(Number), dt = new Date(y, m - 1, d);
+        const day = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        let at = ''; if (ev.time) { const [h, mi] = ev.time.split(':').map(Number); at = ' at ' + (h % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
+        title = tt + ' \u00b7 Surf Ventura';
+        desc = ((ev.recurring ? 'Every ' + dt.toLocaleDateString('en-GB', { weekday: 'long' }) + at + ' (next: ' + day + ')' : day + at) + '. ' + dd.replace(/\s+/g, ' ')).slice(0, 200).trim();
+      }
+      const html = fs.readFileSync(path.join(PUBLIC_DIR, 'event.html'), 'utf8')
+        .replace(/%OG_TITLE%/g, () => esc(title)).replace(/%OG_DESC%/g, () => esc(desc)).replace(/%OG_URL%/g, () => esc(origin + url.pathname))
+        .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
+      res.writeHead(ev ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(html);
+    }
     let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
@@ -782,7 +806,7 @@ const requestHandler = async (req, res) => {
     if (path.extname(full) === '.html') {
       const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
       const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
-      return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : ''));
+      return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : '').replace(/%OG_TITLE%/g, 'Surf Ventura').replace(/%OG_DESC%/g, 'Events at Surf Ventura, Florence.').replace(/%OG_URL%/g, ''));
     }
     fs.createReadStream(full).pipe(res);
   } catch (e) {
