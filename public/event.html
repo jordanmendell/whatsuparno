@@ -290,6 +290,7 @@ const FXD = {
 function fxSize() {
   const c = FX.canvas; if (!c) return;
   const r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+  if (FX.ctx && FX.S && Math.abs(r.width - FX.w) < 1 && Math.abs(r.height - FX.h) < 1) return;   // already sized: don't restart the animation
   FX.dpr = Math.min(2, window.devicePixelRatio || 1); FX.w = r.width; FX.h = r.height;
   c.width = Math.round(r.width * FX.dpr); c.height = Math.round(r.height * FX.dpr);
   FX.ctx = c.getContext('2d'); FX.ctx.setTransform(FX.dpr, 0, 0, FX.dpr, 0, 0);
@@ -299,7 +300,8 @@ function fxSize() {
 function fxStill() { const C = fxColors(); for (let i = 0; i < (FX.kind === 'binary' ? 70 : 1); i++) FXD[FX.kind](FX.ctx, FX.w, FX.h, 3 + i / 30, FX.S, C); }
 function fxLoop(ts) {
   FX.raf = requestAnimationFrame(fxLoop);
-  if (ts - FX.last < 33 || !FX.ctx || !FX.S) return;   // about 30 frames a second is plenty
+  if (!FX.ctx || !FX.S) { fxSize(); return; }            // not sized yet (some browsers don't report the first size): size it ourselves
+  if (ts - FX.last < 30) return;                         // about 30 frames a second is plenty
   FX.last = ts; FXD[FX.kind](FX.ctx, FX.w, FX.h, ts / 1000, FX.S, fxColors());
 }
 function fxStop() {
@@ -313,12 +315,14 @@ function setFx(kind, full) {
   if (FX.kind === kind && FX.full === full) return;
   fxStop();
   if (!kind) return;
-  FX.kind = kind; FX.full = full; FX.still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  FX.kind = kind; FX.full = full; FX.still = /[?&]motion=0\b/.test(location.search);   // ?motion=1 forces the animation on
   const c = document.createElement('canvas'); c.className = 'fxc' + (full ? ' full' : ''); c.setAttribute('aria-hidden', 'true'); FX.canvas = c;
   if (full) document.body.prepend(c);          // header mode: hero() places it inside the header
   if (window.ResizeObserver) { FX.ro = new ResizeObserver(fxSize); FX.ro.observe(c); }
   if (!FX.still) FX.raf = requestAnimationFrame(fxLoop);
 }
+window.addEventListener('resize', () => { if (FX.kind) fxSize(); });
+window.addEventListener('pageshow', () => { if (FX.kind && !FX.still && !FX.raf && !document.hidden) FX.raf = requestAnimationFrame(fxLoop); if (FX.kind) fxSize(); });
 document.addEventListener('visibilitychange', () => {
   if (!FX.kind || FX.still) return;
   if (document.hidden) { cancelAnimationFrame(FX.raf); FX.raf = 0; } else if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
@@ -451,7 +455,7 @@ function hero(titleText, recurringText) {
     w.innerHTML = '<path style="opacity:.5" d="M0 38 Q150 8 300 38 T600 38 T900 38 T1200 38 V70 H0Z"/><path d="M0 50 Q150 22 300 50 T600 50 T900 50 T1200 50 V70 H0Z"/>';
     h.append(w);
   }
-  if (FX.canvas && !FX.full) h.append(FX.canvas);
+  if (FX.canvas && !FX.full) { h.append(FX.canvas); requestAnimationFrame(fxSize); }
   const bar = el('div', { className: 'bar' }, el('img', { className: 'logo', src: '/logo.png', alt: 'Surf Ventura' }));
   const lg = el('div', { className: 'lang', role: 'group', 'aria-label': 'Language' });
   for (const l of ['en', 'it']) { const b = el('button', { type: 'button', 'aria-pressed': String(l === lang), textContent: l.toUpperCase() }); b.onclick = () => { lang = l; try { localStorage.setItem('evlang', l); } catch {} render(); }; lg.append(b); }
