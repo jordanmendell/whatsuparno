@@ -37,6 +37,8 @@
   .sub { margin: 4px 0 0; color: var(--muted); }
   .cheersbtn { margin: 6px 0 16px; padding: 12px 22px; border-radius: 99px; border: 2px solid var(--accent); background: transparent; color: var(--accent-strong, var(--accent)); font-size: 18px; font-weight: 600; cursor: pointer; }
   .cheersbtn:disabled { opacity: .6; cursor: default; }
+  .evrule { border: 0; border-top: 1px solid var(--line); margin: 6px 0 0; }
+  .menuhead { text-align: center; margin: 14px 0 6px; }
   .popular { margin: 6px 0 10px; font-size: 15px; color: var(--muted); }
   .popular b { color: var(--accent-strong, var(--text)); font-weight: 600; }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
@@ -223,6 +225,7 @@
 </nav>
 <main>
   <section id="events" aria-label="Upcoming events" hidden></section>
+  <h2 class="menuhead" id="menuHead" data-i18n="menuTitle">Menu</h2>
   <p class="popular" id="popular" hidden></p>
   <div id="menu"></div>
   <h2 id="yourTableHead" data-i18n="yourTable" hidden>Your table</h2>
@@ -273,7 +276,7 @@ const I18N = {
   en: {
     ordering: 'Ordering as',
     nameTitle: 'Welcome!', namePrompt: 'To start your order, enter your first name and last initial', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
-    youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
+    menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
@@ -291,7 +294,7 @@ const I18N = {
   it: {
     ordering: 'Ordini come',
     nameTitle: 'Benvenuto!', namePrompt: "Per iniziare il tuo ordine, inserisci il tuo nome e l'iniziale del cognome", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
-    youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
+    menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
@@ -608,6 +611,7 @@ function renderEvents() {
     box.append(dots);
     list.scrollLeft = keepLeft; mark();
   }
+  box.append(el('hr', { className: 'evrule' }));   // splits the events from the menu
   if (focusId) {
     const f = box.querySelector('[data-fid="' + focusId + '"]');
     if (f) { f.focus(); try { if (caret != null) f.setSelectionRange(caret, caret); } catch {} }
