@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Ventura</title>
+<style>
+  :root {
+    /* Surf Ventura: mint background, pink-red accent sampled from the logo */
+    --bg: #dbeee8; --panel: #f1faf6; --line: #b4d4c9; --text: #1d2b27; --muted: #556b63;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff;
+    --good: #2b7a4b; --warn: #c2123f; --making: #1d6f8a; --bad: #b00d34;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); }
+  body { padding-bottom: calc(var(--cartbar-h, 200px) + 32px); }
+  header { padding: 20px 16px 8px; max-width: 640px; margin: 0 auto; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: 28px; margin: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .brand img { width: 80px; height: 80px; border-radius: 16px; display: block; flex: none; }
+  .brand .grow { flex: 1; min-width: 0; }
+  .sub { margin: 4px 0 0; color: var(--muted); }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
+  .lang button { background: var(--panel); border: 0; padding: 8px 12px; min-width: 44px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .table-line { color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .table-line b { color: var(--text); }
+  .catnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .catnav .bar { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding-left: 12px; }
+  .chipwrap { position: relative; flex: 1; min-width: 0; }
+  .showtab { flex: none; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 99px; padding: 8px 14px; min-height: 40px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  #tab { scroll-margin-top: 72px; }
+  .catnav .chips { padding: 8px 16px 8px 8px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+  .catnav .chips::-webkit-scrollbar { display: none; }
+  .arrow { position: absolute; top: 0; bottom: 0; width: 44px; border: 0; padding: 0 0 4px; font-size: 28px; line-height: 1; color: var(--accent-strong); cursor: pointer; display: flex; align-items: center; z-index: 2; }
+  .arrow.left { left: 0; justify-content: flex-start; padding-left: 8px; background: linear-gradient(to right, var(--bg) 55%, transparent); }
+  .arrow.right { right: 0; justify-content: flex-end; padding-right: 8px; background: linear-gradient(to left, var(--bg) 55%, transparent); }
+  .chip { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; min-height: 40px; font-size: 14px; color: var(--text); cursor: pointer; white-space: nowrap; }
+  main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 24px 0 8px; color: var(--accent-strong); scroll-margin-top: 64px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row .info { min-width: 0; }
+  .row .name { font-size: 17px; }
+  .row .desc { color: var(--muted); font-size: 14px; margin-top: 2px; line-height: 1.35; }
+  .row .price { color: var(--text); font-variant-numeric: tabular-nums; margin-top: 4px; font-weight: 600; }
+  .stepper { display: flex; align-items: center; gap: 4px; flex: none; }
+  .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 22px; cursor: pointer; }
+  .stepper button.add { border-color: var(--accent); color: var(--accent); }
+  .stepper .qty { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; font-size: 17px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cartbar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); z-index: 6; }
+  .cartbar .inner { max-width: 640px; margin: 0 auto; }
+  .primary { width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 600; cursor: pointer; }
+  .primary:disabled { opacity: .45; cursor: default; }
+  input[type=text] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px; }
+  .note { margin: 12px 0 10px; }
+  .error { color: var(--bad); margin: 0 0 8px; min-height: 1.2em; }
+  .tab { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; }
+  .tab .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-variant-numeric: tabular-nums; }
+  .tab .total { border-top: 1px solid var(--line); font-weight: 600; font-size: 18px; }
+  .order { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; }
+  .pill { font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; align-self: flex-start; }
+  .pill.new { color: var(--warn); border-color: var(--warn); }
+  .pill.making { color: var(--making); border-color: var(--making); background: rgba(29,111,138,.10); font-weight: 600; }
+  .pill.making::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pill.making { animation: makingPulse 1.4s ease-in-out infinite; }
+    .pill.making::before { animation: makingDot 1.4s ease-in-out infinite; }
+    @keyframes makingPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(29,111,138,.55); } 50% { box-shadow: 0 0 0 8px rgba(29,111,138,0); } }
+    @keyframes makingDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+  }
+  .pill.served { color: var(--good); border-color: var(--good); }
+  .pill.cancelled { color: var(--muted); text-decoration: line-through; }
+  .link { background: none; border: 0; color: var(--accent-strong); cursor: pointer; font-size: 14px; padding: 8px; font-weight: 600; }
+  .empty { color: var(--muted); padding: 12px 0; }
+  .track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .track::-webkit-scrollbar { display: none; }
+  .track .event { flex: 0 0 86%; scroll-snap-align: start; margin-bottom: 0; box-sizing: border-box; }
+  .track.single .event { flex-basis: 100%; }
+  .track:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 12px; }
+  .dots { display: flex; justify-content: center; gap: 4px; margin: 2px 0 10px; }
+  .dot { width: 28px; height: 28px; border: 0; background: none; cursor: pointer; padding: 0; position: relative; }
+  .dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--line); }
+  .dot[aria-current=true]::after { background: var(--accent); width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+  .event { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .event .etitle { font-family: var(--display); font-size: 22px; }
+  .event .ewhen { color: var(--accent-strong); font-weight: 600; margin-top: 2px; }
+  .event .esub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .event .edesc { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .event .edesc.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .event .more { padding: 4px 0; text-align: left; }
+  dialog.rsvpdlg { text-align: left; }
+  dialog.rsvpdlg h3 { text-align: center; }
+  dialog.rsvpdlg .sub { text-align: center; color: var(--muted); margin: 0 0 8px; }
+  .rsvpform { display: grid; gap: 10px; margin-top: 10px; }
+  .rsvpform label { font-size: 13px; color: var(--muted); display: grid; gap: 3px; }
+  .rsvpform input, .rsvpform select { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
+  .rsvpform .btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .rsvpform .cta { margin-top: 0; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .rsvpform .rerr { color: var(--warn); font-size: 14px; }
+  .event .ehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .event .etext { min-width: 0; }
+  .event .ehead > .cta, .event .ehead > .link { flex: none; margin-top: 0; }
+  .cta.small { padding: 8px 16px; min-height: 40px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .evhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .evhead h2 { margin-right: auto; }
+  .evhead .link { flex: none; }
+  .rsvp { margin-top: 12px; }
+  .rsvp .count { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rsvp .meter { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 6px 0 10px; }
+  .rsvp .meter > i { display: block; height: 100%; background: var(--accent); }
+  .rsvp .meter.full > i { background: var(--warn); }
+  .rsvp form { display: grid; gap: 8px; margin-top: 10px; }
+  .rsvp label { font-size: 13px; color: var(--muted); display: grid; gap: 3px; }
+  .rsvp input { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg, #fff); color: var(--text); }
+  .rsvp .btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rsvp .cta { margin-top: 0; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .rsvp .cta[disabled] { opacity: .6; cursor: default; }
+  .rsvp .rerr { color: var(--warn); font-size: 14px; }
+  .rsvp .ok { color: var(--good); font-weight: 600; margin-top: 8px; }
+  .event .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .event .row2 .cta { margin-top: 0; }
+  .cta { display: inline-block; margin-top: 12px; padding: 12px 18px; min-height: 44px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+  .cta:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  dialog.popup { border: 3px solid var(--accent); border-radius: 20px; background: var(--panel); color: var(--text); padding: 28px 24px 20px; width: min(88vw, 380px); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  dialog.popup::backdrop { background: rgba(20, 40, 34, .55); }
+  dialog.popup h3 { font-family: var(--display); font-weight: 400; font-size: 28px; margin: 0 0 6px; color: var(--accent-strong); }
+  dialog.popup .what { font-size: 18px; line-height: 1.5; margin: 12px 0 20px; }
+  dialog.popup .what div + div { margin-top: 2px; }
+  dialog.popup .sub2 { color: var(--muted); margin: 0; }
+  @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="/logo.png" alt="Surf Ventura logo" width="80" height="80">
+    <div class="grow">
+      <h1>Surf Ventura</h1>
+      <p class="sub" data-i18n="sub">What can we get you?</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+      <button type="button" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
+    </div>
+  </div>
+  <div class="table-line" id="tableLine"></div>
+</header>
+<nav class="catnav" id="catnav" aria-label="Menu" hidden>
+  <div class="bar">
+  <button type="button" class="showtab" id="showTab" data-i18n="showTab" hidden>Show tab</button>
+  <div class="chipwrap" id="chipwrap">
+    <button type="button" class="arrow left" id="chipL" aria-label="Scroll categories left" hidden>&#8249;</button>
+    <div class="chips" id="chips"></div>
+    <button type="button" class="arrow right" id="chipR" aria-label="Scroll categories right">&#8250;</button>
+  </div>
+  </div>
+</nav>
+<main>
+  <section id="events" aria-label="Upcoming events" hidden></section>
+  <div id="menu"></div>
+  <h2 id="yourTableHead" data-i18n="yourTable" hidden>Your table</h2>
+  <div id="orders"></div>
+  <div id="tab"></div>
+</main>
+<div class="cartbar">
+  <div class="inner">
+    <label for="note" style="position:absolute;left:-9999px" data-i18n="noteLabel">Note for the bartender</label>
+    <input type="text" id="note" class="note" maxlength="140" data-i18n-ph="notePh" placeholder="Note for the bartender (optional)">
+    <p class="error" id="error" role="alert"></p>
+    <button class="primary" id="send" disabled></button>
+  </div>
+</div>
+
+<dialog class="popup" id="popup" aria-labelledby="popupTitle">
+  <h3 id="popupTitle"></h3>
+  <p class="sub2" id="popupSub"></p>
+  <div class="what" id="popupWhat"></div>
+  <button class="primary" id="popupOk" data-i18n="popupOk">Got it</button>
+</dialog>
+
+<script>
+// ---------- language ----------
+const I18N = {
+  en: {
+    sub: 'What can we get you?', ordering: 'Ordering for table',
+    whichTable: 'Which table are you at?', tablePh: 'Table number', setTable: 'Set table',
+    more: 'Read more', less: 'Show less', hideEv: 'Hide upcoming events', showEv: 'Show upcoming events', upcoming: 'Upcoming events here at Surf Ventura', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
+    spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
+    err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
+    yourTable: 'Your table', tabSoFar: 'Tab so far', payNote: 'Pay the bartender when you are ready to settle up.',
+    st_new: 'Received', st_making: 'Being made', st_served: 'Served', st_cancelled: 'Cancelled',
+    noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
+    addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
+    removeOne: 'Remove one {name}', addOne: 'Add one {name}', menuEmpty: 'The menu is empty right now.',
+    toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
+    err_no_table: 'Enter your table number.', err_empty: 'Your order is empty.', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
+    popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupOk: 'Got it', categories: 'Menu categories',
+    sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
+  },
+  it: {
+    sub: 'Cosa ti porto?', ordering: 'Ordini per il tavolo',
+    whichTable: 'A quale tavolo sei?', tablePh: 'Numero del tavolo', setTable: 'Conferma',
+    more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi i prossimi eventi', showEv: 'Mostra i prossimi eventi', upcoming: 'Prossimi eventi qui al Surf Ventura', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
+    spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
+    err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
+    yourTable: 'Il tuo tavolo', tabSoFar: 'Conto finora', payNote: 'Paga al bancone quando vuoi chiudere il conto.',
+    st_new: 'Ricevuto', st_making: 'In preparazione', st_served: 'Servito', st_cancelled: 'Annullato',
+    noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
+    addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
+    removeOne: 'Togli un {name}', addOne: 'Aggiungi un {name}', menuEmpty: 'Il menu è vuoto al momento.',
+    toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
+    err_no_table: 'Inserisci il numero del tuo tavolo.', err_empty: 'Il tuo ordine è vuoto.', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
+    popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
+    sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
+  },
+};
+
+const params = new URLSearchParams(location.search);
+let lang = 'en'; // English is the default
+try {
+  const wanted = params.get('lang');
+  const saved = localStorage.getItem('lang');
+  lang = wanted === 'it' || wanted === 'en' ? wanted : (saved === 'it' ? 'it' : 'en');
+} catch {}
+
+const t = (k, vars) => {
+  let s = I18N[lang][k] ?? I18N.en[k] ?? k;
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b);
+  return s;
+};
+// A menu field may be plain text or { en, it }.
+const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
+const LOCALE = () => (lang === 'it' ? 'it-IT' : 'en-GB');
+
+let table = (params.get('table') || '').trim();
+try { if (!table) table = (sessionStorage.getItem('table') || '').trim(); } catch {}
+let currency = 'EUR', menu = [], cart = {}, lastTable = null, eventsData = [];
+
+const $ = (id) => document.getElementById(id);
+const CUR_MAP = { '€': 'EUR', '$': 'USD', '£': 'GBP' };
+function money(c) {
+  const code = CUR_MAP[currency] || currency;
+  try { return new Intl.NumberFormat(LOCALE(), { style: 'currency', currency: code }).format(c / 100); }
+  catch { return currency + (c / 100).toFixed(2); }
+}
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) { if (k.startsWith('aria-') || k === 'role') e.setAttribute(k, v); else e[k] = v; }
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function applyStatic() {
+  document.documentElement.lang = lang;
+  for (const n of document.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
+  for (const n of document.querySelectorAll('[data-i18n-ph]')) n.placeholder = t(n.dataset.i18nPh);
+  for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  $('catnav').setAttribute('aria-label', t('categories'));
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('lang', l); } catch {}
+  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderTable(); renderEvents();
+}
+for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
+
+// ---------- table ----------
+function renderTableLine() {
+  const line = $('tableLine');
+  line.textContent = '';
+  if (table) {
+    line.append(t('ordering') + ' ', el('b', { textContent: table }));
+  } else {
+    askTable();
+  }
+}
+function askTable() {
+  const line = $('tableLine');
+  line.textContent = '';
+  const input = el('input', { type: 'text', id: 'tableInput', placeholder: t('tablePh'), inputMode: 'numeric', maxLength: 12 });
+  input.style.width = '160px';
+  const ok = el('button', { className: 'link', textContent: t('setTable'), onclick: () => {
+    const v = input.value.trim();
+    if (!v) return;
+    table = v; try { sessionStorage.setItem('table', v); } catch {}
+    renderTableLine(); refreshTable(); updateCart();
+  } });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
+  line.append(t('whichTable') + ' ', input, ok);
+  input.focus();
+}
+
+// ---------- menu ----------
+const catName = (m) => tr(m.category);
+const catKey = (m) => (m.category && typeof m.category === 'object') ? (m.category.en || m.category.it || '') : (m.category || '');
+
+function renderMenu() {
+  const root = $('menu');
+  root.textContent = '';
+  const keys = [...new Set(menu.map(catKey))];
+  const chips = $('chips'); chips.textContent = '';
+  keys.forEach((key, idx) => {
+    const items = menu.filter((x) => catKey(x) === key);
+    const heading = el('h2', { id: 'cat-' + idx, textContent: catName(items[0]) });
+    root.append(heading);
+    chips.append(el('button', { type: 'button', className: 'chip', textContent: catName(items[0]),
+      onclick: () => heading.scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
+    for (const m of items) {
+      const q = cart[m.id] || 0;
+      const name = tr(m.name);
+      const minus = el('button', { type: 'button', textContent: '−', 'aria-label': t('removeOne', { name }), onclick: () => change(m.id, -1) });
+      const plus = el('button', { type: 'button', textContent: '+', 'aria-label': t('addOne', { name }), className: 'add', onclick: () => change(m.id, 1) });
+      const stepper = el('div', { className: 'stepper' });
+      if (q > 0) stepper.append(minus, el('span', { className: 'qty', textContent: q }));
+      stepper.append(plus);
+      const info = el('div', { className: 'info' }, el('div', { className: 'name', textContent: name }));
+      const desc = tr(m.description);
+      if (desc) info.append(el('div', { className: 'desc', textContent: desc }));
+      info.append(el('div', { className: 'price', textContent: money(m.price) }));
+      root.append(el('div', { className: 'row' }, info, stepper));
+    }
+  });
+  updateNav();
+  if (!menu.length) root.append(el('p', { className: 'empty', textContent: t('menuEmpty') }));
+}
+
+function change(id, d) {
+  const y = window.scrollY;
+  cart[id] = Math.max(0, Math.min(20, (cart[id] || 0) + d));
+  if (!cart[id]) delete cart[id];
+  renderMenu(); updateCart();
+  window.scrollTo(0, y); // keep the place in a long menu after re-rendering
+}
+function updateCart() {
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  const sum = Object.entries(cart).reduce((s, [id, q]) => s + (menu.find((m) => m.id === id)?.price || 0) * q, 0);
+  const b = $('send');
+  b.disabled = !n || !table;
+  b.textContent = n ? t('sendOrder', { n, items: n > 1 ? t('items') : t('item'), total: money(sum) }) : t('addItems');
+}
+
+async function loadMenu() {
+  const [cfg, m] = await Promise.all([fetch('/api/config').then((r) => r.json()), fetch('/api/menu').then((r) => r.json())]);
+  currency = cfg.currency || 'EUR'; menu = m;
+  for (const id of Object.keys(cart)) if (!menu.find((x) => x.id === id)) delete cart[id];
+  const y = window.scrollY;
+  renderMenu(); updateCart();
+  window.scrollTo(0, y);
+}
+
+// Category row: arrows, edge fades and mouse-wheel scrolling make it obvious that it moves.
+const chipsEl = $('chips');
+function updateArrows() {
+  const max = chipsEl.scrollWidth - chipsEl.clientWidth;
+  $('chipL').hidden = chipsEl.scrollLeft < 4;
+  $('chipR').hidden = max < 4 || chipsEl.scrollLeft > max - 4;
+}
+chipsEl.addEventListener('scroll', updateArrows, { passive: true });
+window.addEventListener('resize', updateArrows);
+$('chipL').onclick = () => chipsEl.scrollBy({ left: -chipsEl.clientWidth * 0.7, behavior: 'smooth' });
+$('chipR').onclick = () => chipsEl.scrollBy({ left: chipsEl.clientWidth * 0.7, behavior: 'smooth' });
+chipsEl.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // already a sideways gesture
+  const max = chipsEl.scrollWidth - chipsEl.clientWidth;
+  const next = chipsEl.scrollLeft + e.deltaY;
+  if (max > 0 && next >= 0 && next <= max) { e.preventDefault(); chipsEl.style.scrollBehavior = 'auto'; chipsEl.scrollLeft = next; chipsEl.style.scrollBehavior = ''; }
+}, { passive: false });
+
+function updateNav() {
+  const hasTab = !!(lastTable && lastTable.tab && lastTable.tab.items.length);
+  const multi = $('chips').children.length >= 2;
+  $('showTab').hidden = !hasTab;
+  $('chipwrap').hidden = !multi;
+  $('catnav').hidden = !(multi || hasTab);
+  requestAnimationFrame(updateArrows);
+}
+$('showTab').onclick = () => {
+  // The menu is long: jump straight there instead of a slow, dizzying smooth scroll.
+  const box = $('tab');
+  const far = Math.abs(box.getBoundingClientRect().top) > window.innerHeight * 2;
+  box.scrollIntoView({ behavior: far ? 'auto' : 'smooth', block: 'start' });
+};
+
+// ---------- events ----------
+function dayLabel(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d), now = new Date();
+  const diff = Math.round((dt - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  if (diff === 0) return t('today');
+  if (diff === 1) return t('tomorrow');
+  return dt.toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'short' });
+}
+async function loadEvents() {
+  try { eventsData = await fetch('/api/upcoming', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') } }).then((r) => r.json()); } catch { return; }
+  renderEvents();
+  if (rsvpDlg && rsvpDlg.open && rsvpCur) { const n = eventsData.find((x) => rsvpKey(x) === rsvpKey(rsvpCur)); if (n) { rsvpCur = n; const a = document.activeElement; if (!(a && rsvpDlg.contains(a) && a.tagName === 'INPUT')) buildRsvpDialog(); } }
+}
+let evHiddenMem = false;
+const descOpen = {};
+const rsvpUI = {};          // per-occurrence form state, survives re-renders
+const rsvpKey = (e) => e.id + '|' + e.nextDate;
+function renderEvents() {
+  const box = $('events');
+  // Remember which form field has focus so a live update doesn't kick the user out mid-typing.
+  const ae = document.activeElement;
+  const focusId = ae && box.contains(ae) && ae.dataset ? ae.dataset.fid : null;
+  const caret = focusId && ae.selectionStart != null ? ae.selectionStart : null;
+  const prevTrack = box.querySelector('.track');
+  const keepLeft = prevTrack ? prevTrack.scrollLeft : 0;
+  box.textContent = '';
+  if (!Array.isArray(eventsData) || !eventsData.length) { box.hidden = true; return; }
+  box.hidden = false;
+  let hidden = evHiddenMem;
+  try { const v = localStorage.getItem('eventsHidden'); if (v !== null) hidden = v === '1'; } catch {}
+  const heading = el('div', { className: 'evhead' });
+  heading.append(el('h2', { textContent: t('upcoming') }));
+  const tog = el('button', { type: 'button', className: 'link', textContent: hidden ? t('showEv') : t('hideEv'), 'aria-expanded': String(!hidden) });
+  tog.addEventListener('click', () => { evHiddenMem = !hidden; try { localStorage.setItem('eventsHidden', hidden ? '0' : '1'); } catch {} renderEvents(); });
+  heading.append(tog);
+  box.append(heading);
+  const track = el('div', { className: 'track' + (eventsData.length === 1 ? ' single' : ''), tabindex: '0', role: 'region', 'aria-label': t('upcoming') });
+  for (const e of eventsData) {
+    const [y, m, d] = e.nextDate.split('-').map(Number);
+    const weekday = new Date(y, m - 1, d).toLocaleDateString(LOCALE(), { weekday: 'long' });
+    let at = '';
+    if (e.time) { const [h24, mi] = e.time.split(':').map(Number); at = lang === 'it' ? String(h24) + (mi ? ':' + String(mi).padStart(2, '0') : '') : (h24 % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h24 < 12 ? 'am' : 'pm'); }
+    const card = el('div', { className: 'event' });
+    const head = el('div', { className: 'ehead' });
+    const htext = el('div', { className: 'etext' });
+    htext.append(el('div', { className: 'etitle', textContent: tr(e.title) }));
+    const whenDay = e.recurring ? weekday : dayLabel(e.nextDate);
+    const whenTxt = e.recurring ? (at ? t('everyAt', { day: weekday, time: at }) : t('every', { day: weekday })) : (at ? t('onAt', { day: whenDay, time: at }) : whenDay);
+    htext.append(el('div', { className: 'ewhen', textContent: whenTxt }));
+    if (e.recurring) htext.append(el('div', { className: 'esub', textContent: t('next', { when: dayLabel(e.nextDate) }) }));
+    head.append(htext);
+    card.append(head);
+    const desc = tr(e.description);
+    if (desc) {
+      const dk = rsvpKey(e);
+      const p = el('p', { className: 'edesc' + (desc.length > 170 && !descOpen[dk] ? ' clamp' : ''), textContent: desc });
+      card.append(p);
+      if (desc.length > 170) {
+        const more = el('button', { type: 'button', className: 'link more', textContent: descOpen[dk] ? t('less') : t('more') });
+        more.addEventListener('click', () => { descOpen[dk] = !descOpen[dk]; renderEvents(); });
+        card.append(more);
+      }
+    }
+    const hasLink = /^https?:\/\//i.test(e.link);
+    if (e.rsvp || e.luma) { const x = renderRsvp(e, hasLink); if (x.action) head.append(x.action); card.append(x.wrap); }
+    else if (hasLink) head.append(el('a', { className: 'cta small', href: e.link, target: '_blank', rel: 'noopener noreferrer', textContent: tr(e.linkLabel) || t('register') }));
+    track.append(card);
+  }
+  if (hidden) { track.hidden = true; }
+  box.append(track);
+  if (eventsData.length > 1 && !hidden) {
+    const dots = el('div', { className: 'dots' });
+    const cards = [...track.children];
+    cards.forEach((c, i) => {
+      const d = el('button', { type: 'button', className: 'dot', 'aria-label': (i + 1) + ' / ' + cards.length });
+      d.addEventListener('click', () => track.scrollTo({ left: c.offsetLeft - track.offsetLeft, behavior: 'smooth' }));
+      dots.append(d);
+    });
+    const mark = () => {
+      let best = 0, dist = Infinity;
+      cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - track.offsetLeft - track.scrollLeft); if (dd < dist) { dist = dd; best = i; } });
+      [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === best)));
+    };
+    track.addEventListener('scroll', mark, { passive: true });
+    box.append(dots);
+    track.scrollLeft = keepLeft; mark();
+  }
+  if (focusId) {
+    const f = box.querySelector('[data-fid="' + focusId + '"]');
+    if (f) { f.focus(); try { if (caret != null) f.setSelectionRange(caret, caret); } catch {} }
+  }
+}
+let rsvpDlg = null, rsvpCur = null;
+function getTokens() { try { const o = JSON.parse(localStorage.getItem('rsvpTokens') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } }
+function setToken(key, tok) {
+  const o = getTokens();
+  if (tok) o[key] = tok; else delete o[key];
+  const keys = Object.keys(o); if (keys.length > 40) delete o[keys[0]];
+  try { localStorage.setItem('rsvpTokens', JSON.stringify(o)); } catch {}
+}
+function openRsvp(e) {
+  const key = rsvpKey(e);
+  const ui = (rsvpUI[key] ||= { name: '', email: '', guests: 0, error: '', busy: false });
+  ui.error = ''; ui.justDone = false; rsvpCur = e;
+  if (!rsvpDlg) { rsvpDlg = el('dialog', { className: 'popup rsvpdlg' }); document.body.append(rsvpDlg); rsvpDlg.addEventListener('close', () => { rsvpCur = null; }); }
+  buildRsvpDialog();
+  if (!rsvpDlg.open) rsvpDlg.showModal();
+  const f = rsvpDlg.querySelector('input'); if (f) f.focus();
+}
+function buildRsvpDialog() {
+  const e = rsvpCur; if (!e) return;
+  const key = rsvpKey(e), ui = rsvpUI[key];
+  const left = e.max ? Math.max(0, e.max - e.count) : Infinity;
+  const maxGuests = Math.max(0, Math.min(5, left - 1));
+  if (ui.guests > maxGuests) ui.guests = maxGuests;
+  rsvpDlg.textContent = '';
+  rsvpDlg.append(el('h3', { textContent: t('regTitle', { event: tr(e.title) }) }));
+  if (e.max) rsvpDlg.append(el('p', { className: 'sub', textContent: t('spotsOf', { n: e.count, max: e.max }) }));
+  const form = el('form', { noValidate: true, className: 'rsvpform' });
+  const field = (name, type, labelKey, ac) => {
+    const inp = el('input', { type, value: ui[name], autocomplete: ac, maxLength: name === 'name' ? 80 : 120, required: true });
+    inp.addEventListener('input', () => { ui[name] = inp.value; });
+    return el('label', { textContent: t(labelKey) }, inp);
+  };
+  form.append(field('name', 'text', 'yourName', 'name'), field('email', 'email', 'yourEmail', 'email'));
+  const sel = el('select');
+  for (let i = 0; i <= maxGuests; i++) sel.append(el('option', { value: String(i), textContent: i === 0 ? '0' : t('guestsOpt', { n: i }), selected: i === ui.guests }));
+  sel.addEventListener('change', () => { ui.guests = Number(sel.value); });
+  form.append(el('label', { textContent: t('guestsLbl') }, sel));
+  if (ui.error) form.append(el('div', { className: 'rerr', role: 'alert', textContent: ui.error }));
+  const submit = el('button', { type: 'submit', className: 'cta', textContent: t('confirmReg') });
+  submit.disabled = ui.busy;
+  const cancel = el('button', { type: 'button', className: 'link', textContent: t('cancel') });
+  cancel.addEventListener('click', () => rsvpDlg.close());
+  form.append(el('div', { className: 'btnrow' }, submit, cancel));
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (ui.busy) return;
+    ui.busy = true; ui.error = ''; submit.disabled = true;
+    try {
+      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: e.id, date: e.nextDate, name: ui.name, email: ui.email, guests: ui.guests }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        setToken(key, j.token); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false;
+        rsvpDlg.close(); await loadEvents(); return;
+      }
+      ui.error = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.left }) : t('genericErr');
+    } catch { ui.error = t('netErr'); }
+    ui.busy = false;
+    await loadEvents();
+    if (rsvpDlg.open) buildRsvpDialog();
+  });
+  rsvpDlg.append(form);
+}
+function renderRsvp(e, hasLink) {
+  const key = rsvpKey(e);
+  const ui = (rsvpUI[key] ||= { name: '', email: '', guests: 0, error: '', busy: false });
+  const wrap = el('div', { className: 'rsvp' });
+  const full = e.max > 0 && e.count >= e.max;
+  const canReg = e.rsvp;
+  const mine = canReg && e.mine > 0; // the server confirms this phone's registration is still active
+  wrap.append(el('div', { className: 'count', textContent: e.max ? t('spotsOf', { n: e.count, max: e.max }) : t('going', { n: e.count }) }));
+  if (e.max) {
+    const meter = el('div', { className: 'meter' + (full ? ' full' : ''), role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(e.max), 'aria-valuenow': String(Math.min(e.count, e.max)), 'aria-label': t('spotsOf', { n: e.count, max: e.max }) });
+    meter.append(el('i', { style: 'width:' + Math.min(100, Math.round((e.count / e.max) * 100)) + '%' }));
+    wrap.append(meter);
+  }
+  if (mine) {
+    wrap.append(el('div', { className: 'ok', textContent: '✓ ' + t('youAre', { n: e.mine }) }));
+  }
+  const row = el('div', { className: 'btnrow' });
+  let action = null;
+  if (mine) {
+    if (!ui.confirmCancel) {
+      const c = el('button', { type: 'button', className: 'link', textContent: t('cancelReg') });
+      c.addEventListener('click', () => { ui.confirmCancel = true; renderEvents(); });
+      action = c;
+    } else {
+      row.append(el('span', { className: 'rerr', textContent: t('sure') }));
+      const y = el('button', { type: 'button', className: 'cta', textContent: t('yesCancel') });
+      y.addEventListener('click', async () => {
+        y.disabled = true;
+        try {
+          const r = await fetch('/api/rsvp/cancel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: e.id, date: e.nextDate, token: getTokens()[key] || '' }) });
+          if (r.ok || r.status === 404) setToken(key, null);
+        } catch {}
+        ui.confirmCancel = false; ui.justDone = false; await loadEvents();
+      });
+      const k = el('button', { type: 'button', className: 'link', textContent: t('keep') });
+      k.addEventListener('click', () => { ui.confirmCancel = false; renderEvents(); });
+      row.append(y, k);
+    }
+  } else if (canReg) {
+    const b = el('button', { type: 'button', className: 'cta small', textContent: full ? t('full') : t('register') });
+    if (full) b.disabled = true;
+    b.addEventListener('click', () => openRsvp(e));
+    action = b;
+  }
+  if (hasLink) row.append(el('a', { className: 'cta', href: e.link, target: '_blank', rel: 'noopener noreferrer', textContent: tr(e.linkLabel) || t('moreInfo') }));
+  if (row.childNodes.length) wrap.append(row);
+
+  if (!canReg && hasLink) { action = row.lastChild; }
+  return { wrap, action };
+}
+
+// ---------- your table ----------
+async function refreshTable() {
+  if (!table) return;
+  const r = await fetch('/api/table?table=' + encodeURIComponent(table));
+  if (!r.ok) return;
+  lastTable = await r.json();
+  announceMaking(lastTable.orders);
+  renderTable();
+}
+function renderTable() {
+  if (!lastTable) return;
+  const { orders, tab } = lastTable;
+  $('yourTableHead').hidden = !orders.length;
+  const ol = $('orders'); ol.textContent = '';
+  for (const o of orders.slice().reverse()) {
+    ol.append(el('div', { className: 'order' },
+      el('div', { textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }),
+      el('span', { className: 'pill ' + o.status, textContent: t('st_' + o.status) })));
+  }
+  const tb = $('tab'); tb.textContent = '';
+  if (tab.items.length) {
+    const box = el('div', { className: 'tab' });
+    for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
+    box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
+    tb.append(box, el('p', { style: 'color:var(--muted);font-size:14px', textContent: t('payNote') }));
+  }
+  updateNav();
+}
+
+// Pop up once per order when the bartender starts making it.
+function announceKey() { return 'announced:' + table; }
+function getAnnounced() { try { return new Set(JSON.parse(localStorage.getItem(announceKey()) || '[]')); } catch { return new Set(); } }
+function announceMaking(orders) {
+  const done = getAnnounced();
+  const fresh = orders.filter((o) => o.status === 'making' && !done.has(o.id + '-' + o.createdAt));
+  if (!fresh.length) return;
+  for (const o of fresh) done.add(o.id + '-' + o.createdAt);
+  try { localStorage.setItem(announceKey(), JSON.stringify([...done].slice(-200))); } catch {}
+  enqueuePopup('making', fresh.flatMap((o) => o.items.map((i) => `${i.qty} \u00d7 ${tr(i.name)}`)));
+}
+
+// Popups share one dialog. If a second one arrives while the first is open, it waits its turn.
+const popupQueue = [];
+let popupKind = '';
+function enqueuePopup(kind, lines) {
+  const dlg = $('popup');
+  if (dlg.open && popupKind === kind) { for (const l of lines) $('popupWhat').append(el('div', { textContent: l })); return; }
+  const waiting = popupQueue.find((p) => p.kind === kind);
+  if (waiting) { waiting.lines.push(...lines); return; }
+  popupQueue.push({ kind, lines: [...lines] });
+  if (!dlg.open) showNextPopup();
+}
+function showNextPopup() {
+  const next = popupQueue.shift();
+  if (!next) return;
+  popupKind = next.kind;
+  $('popupTitle').textContent = t(next.kind === 'sent' ? 'sentTitle' : 'popupTitle');
+  $('popupSub').textContent = t(next.kind === 'sent' ? 'sentSub' : 'popupSub');
+  const what = $('popupWhat'); what.textContent = '';
+  for (const l of next.lines) what.append(el('div', { textContent: l }));
+  const dlg = $('popup');
+  try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
+  if (next.kind === 'making') { try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {} }
+}
+$('popup').addEventListener('close', showNextPopup);
+$('popupOk').onclick = () => $('popup').close();
+
+// ---------- sending ----------
+$('send').onclick = async () => {
+  $('error').textContent = '';
+  const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
+  const sentLines = items.map(({ id, qty }) => `${qty} \u00d7 ${tr(menu.find((m) => m.id === id)?.name)}`);
+  $('send').disabled = true;
+  try {
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table, items, note: $('note').value }) });
+    const j = await r.json();
+    if (!r.ok) {
+      $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code) : t('genericErr');
+      if (r.status === 400) loadMenu();
+      return;
+    }
+    cart = {}; $('note').value = '';
+    renderMenu(); refreshTable();
+    enqueuePopup('sent', sentLines);
+  } catch { $('error').textContent = t('netErr'); }
+  finally { updateCart(); }
+};
+
+// Keep the bottom of the page clear of the fixed order bar, whatever its height.
+const cartbar = document.querySelector('.cartbar');
+const fitCartbar = () => document.documentElement.style.setProperty('--cartbar-h', cartbar.offsetHeight + 'px');
+if (window.ResizeObserver) new ResizeObserver(fitCartbar).observe(cartbar);
+window.addEventListener('resize', fitCartbar);
+
+try { if (table) sessionStorage.setItem('table', table); } catch {}
+applyStatic(); fitCartbar();
+renderTableLine(); updateCart();
+loadMenu(); refreshTable(); loadEvents();
+
+// live updates, with a polling fallback
+const es = new EventSource('/api/events');
+es.addEventListener('changed', () => { loadMenu(); refreshTable(); loadEvents(); });
+setInterval(refreshTable, 15000);
+</script>
+</body>
+</html>

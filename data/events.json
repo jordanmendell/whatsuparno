@@ -1,0 +1,29 @@
+[
+  {
+    "id": "paint-night",
+    "title": "Paint Night",
+    "description": "Welcome to a new series of painting classes at Surf Ventura Speakeasy, hosted by fine artist Tatiana (www.popovatatiana.com).\n\nThese classes are designed as a relaxed and creative space to explore painting in different styles and subjects each week, while enjoying good wine.\n\nThe series is beginner friendly and open to anyone interested in painting, whether you have experience or are trying it for the first time.\n\nThis week's class will feature painting ocean waves in acrylic on canvas.\n\nClasses begin every Thursday at 7:30pm and last approximately 2–3 hours.\n\nAll supplies are provided and you get to keep your masterpiece.",
+    "weekday": "thursday",
+    "time": "19:30",
+    "maxAttendees": 20,
+    "link": "https://www.popovatatiana.com",
+    "linkLabel": {
+      "en": "About the artist",
+      "it": "Sull'artista"
+    }
+  },
+  {
+    "id": "da-vinci-lost-mural",
+    "title": "Leonardo da Vinci's Lost Mural?",
+    "description": "One of the most important cultural mysteries of all time. Join National Geographic Explorer Dave Yoder and Historian Stefano Corazzini as they present details on the historic 2011 search for the lost da Vinci painting presumed to be behind the Vasari in the Great Hall in Palazzo Vecchio.",
+    "date": "2026-12-04",
+    "time": "19:00"
+  },
+  {
+    "id": "consciousness-discussion",
+    "title": "some science and some philosophy of consciousness",
+    "description": "This interactive discussion on consciousness will explore topics such as why subjective experience exists, thought experiments such p-zombies and the observer problem, and theories ranging from functionalism and panpsychism to AI consciousness. No prior background is needed, just curiosity.",
+    "date": "2026-12-09",
+    "time": "19:00"
+  }
+]

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Ventura - Bar Manager</title>
+<style>
+  :root {
+    --bg: #101214; --panel: #191c1f; --line: #31373c; --text: #eef1f3; --muted: #94a0a8;
+    --accent: #e41c54; --accent-ink: #ffffff; --good: #7fc08a; --bad: #ff8f7e; --new: #5ab0ff;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; }
+  .tabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
+  .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 8px 14px; border-radius: 99px; cursor: pointer; font-size: 15px; }
+  .tabs button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.off { color: var(--bad); }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; padding: 16px; }
+  .col { min-height: 0; overflow-y: auto; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 18px; margin: 0 0 12px; color: var(--accent); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card.new { border-left: 5px solid var(--new); }
+  .card.making { border-left: 5px solid var(--accent); }
+  .mk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 3px 10px; }
+  .mk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card.making { animation: cardPulse 1.6s ease-in-out infinite; }
+    .mk::before { animation: mkDot 1.6s ease-in-out infinite; }
+    @keyframes cardPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(228,28,84,.55); } 50% { box-shadow: 0 0 0 7px rgba(228,28,84,0); } }
+    @keyframes mkDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.65); } }
+  }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .big { font-size: 26px; font-weight: 700; }
+  .age { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .age.late { color: var(--bad); }
+  .items { margin: 8px 0; font-size: 19px; line-height: 1.5; }
+  .note { color: var(--accent); font-style: italic; margin-bottom: 8px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.act { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; cursor: pointer; min-height: 48px; }
+  button.act.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.act.danger { color: var(--bad); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  .tablecard .line { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-variant-numeric: tabular-nums; }
+  .tablecard .minor { color: var(--muted); font-size: 14px; }
+  .tablecard .total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; font-size: 22px; font-weight: 700; }
+  .menurow { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 8px; }
+  .menurow.off .nm { text-decoration: line-through; color: var(--muted); }
+  .menurow .mid { display: flex; gap: 8px; align-items: center; }
+  select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 15px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; max-width: 420px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .login { margin: 80px auto; max-width: 320px; padding: 16px; }
+  input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 18px; margin: 12px 0; }
+  .recent { color: var(--muted); font-size: 14px; }
+  .tablecard .right { display: flex; align-items: center; gap: 10px; }
+  .edf { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
+  .edf label { font-size: 13px; color: var(--muted); display: block; }
+  .edf input, .edf select, .edf textarea { width: 100%; padding: 10px; margin: 4px 0 10px; font-size: 16px; font-family: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .edf .full { grid-column: 1 / -1; }
+  .edf input[type=checkbox] { width: auto; margin: 0 8px 0 0; }
+  .edf .chk { display: flex; align-items: center; font-size: 16px; color: var(--text); margin: 6px 0 10px; }
+  .menurow.edit { display: grid; grid-template-columns: minmax(120px,1.3fr) minmax(120px,1.3fr) 90px auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .menurow.edit.off input { opacity: .55; text-decoration: line-through; }
+  .menurow.edit input { margin: 0; padding: 8px 10px; font-size: 16px; }
+  .menurow.edit .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .menurow.edit button.act { padding: 8px 12px; min-height: 40px; font-size: 14px; }
+  @media (max-width: 800px) { .menurow.edit { grid-template-columns: 1fr 90px; } .menurow.edit .btns { grid-column: 1 / -1; } }
+  .rm { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--bad); font-size: 22px; line-height: 1; cursor: pointer; flex: none; }
+  .rm:hover { background: rgba(255, 143, 126, .12); }
+  .repbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .repbar input { width: auto; margin: 0; padding: 8px 10px; font-size: 16px; color-scheme: dark; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .tile .lbl { color: var(--muted); font-size: 14px; }
+  .tile .val { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .tile.main { border-color: var(--accent); }
+  .repcols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+  .reprow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .reprow .sm { color: var(--muted); font-size: 14px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--good); color: var(--good); margin-left: 8px; }
+  .badge.open { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 800px) { .repcols { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; overflow-y: auto; } .col { overflow: visible; } html, body { height: auto; } }
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h1>Bartender PIN</h1>
+  <label for="pin" style="position:absolute;left:-9999px">PIN</label>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+  <p id="loginErr" style="color:var(--bad)" role="alert"></p>
+  <button class="act main" id="loginBtn" style="width:100%">Open</button>
+</div>
+
+<div id="app" style="display:none;flex-direction:column;flex:1;min-height:0">
+  <header>
+    <h1>Surf Ventura - Bar Manager</h1>
+    <div class="tabs">
+      <button id="tabOrders" aria-pressed="true">Orders and Tabs</button>
+      <button id="tabReport" aria-pressed="false">Day Report</button>
+      <span class="sep" role="separator" aria-orientation="vertical"></span>
+      <button id="tabEvents" aria-pressed="false">Event Registrations</button>
+      <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
+      <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
+    </div>
+    <div class="status" id="status">Connecting…</div>
+  </header>
+  <div class="cols" id="viewOrders">
+    <section class="col" aria-label="Drink queue">
+      <h2>Queue <span id="qCount" class="age"></span></h2>
+      <div id="queue"></div>
+    </section>
+    <section class="col" aria-label="Table tabs">
+      <h2>Tabs</h2>
+      <div id="tabsList"></div>
+      <p class="recent" id="recent"></p>
+    </section>
+  </div>
+  <div class="cols" id="viewReport" hidden style="grid-template-columns: minmax(0,1fr)">
+    <section class="col" aria-label="Day report">
+      <div class="repbar">
+        <h2 style="margin:0">Day report</h2>
+        <label for="reportDate" style="position:absolute;left:-9999px">Day</label>
+        <input id="reportDate" type="date">
+        <button class="act" id="reportToday">Today</button>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="repcols">
+        <div>
+          <h2>Tables</h2>
+          <div id="repTables"></div>
+        </div>
+        <div>
+          <h2>Drinks sold</h2>
+          <div id="repItems"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="cols" id="viewEvents" hidden style="grid-template-columns: minmax(0,1fr)">
+    <section class="col" aria-label="Event registrations">
+      <h2>Event Registrations</h2>
+      <p class="sm">Names and emails are only visible here. Customers only see the count.</p>
+      <div id="evList"></div>
+    </section>
+  </div>
+  <div class="cols" id="viewEdit" hidden style="grid-template-columns: minmax(0,1fr)">
+    <section class="col" aria-label="Edit events">
+      <h2>Event Management</h2>
+      <p class="sm">Changes go live on the customer page as soon as you tap Save. Registrations stay attached to an event even if you rename it. Deleting an event removes it from the page.</p>
+      <div id="edList"></div>
+      <div class="actions" style="margin-top:12px">
+        <button class="act" id="edAdd">+ Add event</button>
+        <button class="act" id="edSave" style="background:var(--accent);color:#fff;border-color:var(--accent)">Save changes</button>
+      </div>
+      <p id="edMsg" role="status" class="sm"></p>
+    </section>
+  </div>
+  <div class="cols" id="viewMenu" hidden style="grid-template-columns: minmax(0,1fr)">
+    <section class="col" aria-label="Menu availability">
+      <h2>Menu Management</h2>
+      <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
+      <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
+      <div id="menuList"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
+
+<script>
+let pin = sessionStorage.getItem('pin') || '';
+const barLang = 'en'; // bartender screen is English-only; Italian item names show on the customer screen
+let currency = 'EUR', data = null, audioCtx = null, seen = new Set(), firstLoad = true;
+const $ = (id) => document.getElementById(id);
+const CUR_MAP = { '\u20ac': 'EUR', '$': 'USD', '\u00a3': 'GBP' };
+const money = (c) => {
+  try { return new Intl.NumberFormat(barLang === 'it' ? 'it-IT' : 'en-GB', { style: 'currency', currency: CUR_MAP[currency] || currency }).format(c / 100); }
+  catch { return currency + (c / 100).toFixed(2); }
+};
+// Menu text can be plain or { en, it }.
+const tr = (v) => (v && typeof v === 'object') ? (v[barLang] || v.en || Object.values(v)[0] || '') : (v || '');
+const catKey = (m) => (m.category && typeof m.category === 'object') ? (m.category.en || m.category.it || '') : (m.category || '');
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; }
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { 'x-bar-pin': pin, 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (r.status === 401) { showLogin('Wrong PIN'); throw new Error('401'); }
+  return { status: r.status, json: await r.json() };
+}
+
+function showLogin(msg) {
+  $('app').style.display = 'none'; $('login').hidden = false; $('loginErr').textContent = msg || '';
+  sessionStorage.removeItem('pin'); $('pin').focus();
+}
+$('loginBtn').onclick = () => { pin = $('pin').value; sessionStorage.setItem('pin', pin); start(); };
+$('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+function ask(msg) {
+  return new Promise((res) => {
+    $('dlgMsg').textContent = msg;
+    const d = $('dlg'); d.showModal();
+    $('dlgYes').onclick = () => { d.close(); res(true); };
+    $('dlgNo').onclick = () => { d.close(); res(false); };
+  });
+}
+
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = 880; g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+    o.start(); o.stop(audioCtx.currentTime + 0.4);
+  } catch {}
+}
+document.addEventListener('click', () => { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} }, { once: true });
+
+async function load() {
+  const { json } = await api('/api/bar/state');
+  data = json;
+  let fresh = false;
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') fresh = true; } }
+  firstLoad = false;
+  if (fresh) beep();
+  render();
+}
+
+function age(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  return { text: m < 1 ? 'just now' : m + ' min', late: m >= 5 };
+}
+
+function render() {
+  const q = $('queue'); q.textContent = '';
+  $('qCount').textContent = data.queue.length ? `(${data.queue.length})` : '';
+  if (!data.queue.length) q.append(el('p', { className: 'empty', textContent: 'No drinks waiting.' }));
+  for (const o of data.queue) {
+    const a = age(o.createdAt);
+    const card = el('div', { className: 'card ' + o.status });
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: 'Table ' + o.table }), o.status === 'making' ? el('span', { className: 'mk', textContent: 'Being made' }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => [el('div', { textContent: `${i.qty} × ${tr(i.name)}` })])));
+    if (o.note) card.append(el('div', { className: 'note', textContent: 'Note: ' + o.note }));
+    const acts = el('div', { className: 'actions' });
+    if (o.status === 'new') acts.append(el('button', { className: 'act', textContent: 'Start making', onclick: () => setStatus(o.id, 'making') }));
+    acts.append(el('button', { className: 'act main', textContent: 'Done, served', onclick: () => setStatus(o.id, 'served') }));
+    acts.append(el('button', { className: 'act danger', textContent: 'Cancel', onclick: async () => { if (await ask(`Cancel this order for table ${o.table}? It will come off their tab.`)) setStatus(o.id, 'cancelled'); } }));
+    card.append(acts);
+    q.append(card);
+  }
+
+  const t = $('tabsList'); t.textContent = '';
+  if (!data.tabs.length) t.append(el('p', { className: 'empty', textContent: 'No open tabs.' }));
+  for (const tab of data.tabs) {
+    const card = el('div', { className: 'card tablecard' });
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: 'Table ' + tab.table })));
+    for (const i of tab.items) {
+      const rm = el('button', { type: 'button', className: 'rm', textContent: '−', 'aria-label': `Remove one ${tr(i.name)} from table ${tab.table}`, title: 'Remove one from this tab',
+        onclick: async () => {
+          if (await ask(`Remove 1 × ${tr(i.name)} (${money(i.price)}) from table ${tab.table}'s tab?`)) await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/remove`, { id: i.id });
+        } });
+      card.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }),
+        el('span', { className: 'right' }, el('span', { textContent: money(i.price * i.qty) }), rm)));
+    }
+    card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
+    const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
+    acts.append(el('button', { className: 'act main', textContent: `Paid ${money(tab.total)}, close tab`, onclick: () => closeTab(tab) }));
+    const sel = el('select', { ariaLabel: 'Add a drink to table ' + tab.table });
+    sel.append(el('option', { value: '', textContent: '+ Add drink' }));
+    for (const key of [...new Set(data.menu.filter((x) => x.available).map(catKey))]) {
+      const group = el('optgroup', { label: '' });
+      for (const m of data.menu.filter((x) => x.available && catKey(x) === key)) {
+        group.label = tr(m.category);
+        group.append(el('option', { value: m.id, textContent: `${tr(m.name)} (${money(m.price)})` }));
+      }
+      sel.append(group);
+    }
+    sel.onchange = async () => { if (sel.value) { await api('/api/bar/manual-order', { table: tab.table, id: sel.value }); sel.value = ''; } };
+    acts.append(sel);
+    card.append(acts);
+    t.append(card);
+  }
+  $('recent').textContent = data.recentClosed.length ? 'Recently closed: ' + data.recentClosed.slice(0, 5).map((c) => `Table ${c.table} ${money(c.total)}`).join(' · ') : '';
+
+  renderMenuAdmin();
+}
+function renderMenuAdmin() {
+  const ml = $('menuList');
+  // Don't wipe a half-typed edit when a live update arrives.
+  if (ml.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  ml.textContent = '';
+  let lastCat = null;
+  const q = $('menuFind').value.trim().toLowerCase();
+  const nameOf = (v, l) => (typeof v === 'string' ? (l === 'en' ? v : '') : (v && v[l]) || '');
+  for (const m of data.menu) {
+    const en = nameOf(m.name, 'en'), it = nameOf(m.name, 'it');
+    if (q && !(en + ' ' + it + ' ' + tr(m.category)).toLowerCase().includes(q)) continue;
+    if (catKey(m) !== lastCat) { lastCat = catKey(m); ml.append(el('h2', { textContent: tr(m.category), style: 'margin:20px 0 4px' })); }
+    const row = el('div', { className: 'menurow edit' + (m.available ? '' : ' off') });
+    const mk = (label, val, props = {}) => { const inp = el('input', { value: val, maxLength: 60, ...props }); inp.setAttribute('aria-label', label + ' – ' + tr(m.name)); inp.placeholder = label; return inp; };
+    const nEn = mk('English name', en), nIt = mk('Italian name (optional)', it);
+    const price = mk('Price', (m.price / 100).toFixed(2), { type: 'text', inputMode: 'decimal', maxLength: 8 });
+    const save = el('button', { className: 'act', textContent: 'Save', onclick: async () => {
+      const p = Math.round(parseFloat(price.value.replace(',', '.')) * 100);
+      const e1 = nEn.value.trim(), i1 = nIt.value.trim();
+      if (!(e1 || i1)) { save.textContent = 'Name needed'; return; }
+      if (!(p >= 0)) { save.textContent = 'Check price'; return; }
+      const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/edit`, { name: e1 && i1 ? { en: e1, it: i1 } : (e1 || i1), price: p });
+      save.textContent = status === 200 ? 'Saved ✓' : 'Not saved';
+      if (status === 200) { document.activeElement.blur(); setTimeout(() => load().catch(() => {}), 800); }
+    } });
+    [nEn, nIt, price].forEach((i) => i.addEventListener('input', () => { save.textContent = 'Save'; }));
+    const sold = el('button', { className: 'act', textContent: m.available ? 'Sold out' : 'Back in stock', onclick: () => api(`/api/bar/menu/${encodeURIComponent(m.id)}/available`, { available: !m.available }) });
+    const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: async () => { if (await ask(`Delete "${tr(m.name)}" from the menu? Customers will no longer see it.`)) await api(`/api/bar/menu/${encodeURIComponent(m.id)}/delete`, {}); } });
+    row.append(nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del));
+    ml.append(row);
+  }
+  if (!ml.childNodes.length) ml.append(el('p', { className: 'empty', textContent: 'No items found.' }));
+}
+$('menuFind').addEventListener('input', () => { if (data) renderMenuAdmin(); });
+
+async function setStatus(id, status) { await api(`/api/bar/orders/${id}/status`, { status }); }
+
+async function closeTab(tab) {
+  let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, {});
+  if (r.status === 409) {
+    if (!(await ask(`Table ${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
+    r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true });
+  }
+}
+
+let reportDate = '';
+async function loadReport() {
+  const { json: r } = await api('/api/bar/report' + (reportDate ? '?date=' + reportDate : ''));
+  reportDate = r.date;
+  $('reportDate').value = r.date;
+  const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  const tiles = $('tiles'); tiles.textContent = '';
+  const tile = (lbl, val, main) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }));
+  tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)));
+  if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
+
+  const t = $('repTables'); t.textContent = '';
+  const rows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
+  if (!rows.length) t.append(el('p', { className: 'empty', textContent: 'No sales on this day.' }));
+  for (const { x, open } of rows) {
+    const left = el('div', {}, el('div', {}, 'Table ' + x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) })),
+      el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
+    t.append(el('div', { className: 'reprow' }, left, el('strong', { textContent: money(x.total) })));
+  }
+
+  const it = $('repItems'); it.textContent = '';
+  if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
+  for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
+}
+$('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
+$('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };
+
+async function loadEventsAdmin() {
+  const { json: list } = await api('/api/bar/events');
+  const box = $('evList'); box.textContent = '';
+  if (!list.length) box.append(el('p', { className: 'empty', textContent: 'No upcoming events. Add them in data/events.json.' }));
+  for (const e of list) {
+    const when = new Date(e.nextDate + 'T12:00:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' });
+    const head = el('div', { className: 'reprow' },
+      el('strong', { textContent: tr(e.title) + ' · ' + when }),
+      el('span', { textContent: e.rsvp || e.luma ? (e.attendees.reduce((n, a) => n + 1 + (a.guests || 0), 0) + (e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0)) + (e.max ? ' / ' + e.max : '') + ' people registered' : 'Registration off' }));
+    const card = el('div', { className: 'card' }, head);
+    if (e.luma) {
+      const when = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+      const st = !e.luma.configured ? 'Luma: not connected (LUMA_API_KEY is not set on the server)' : e.luma.error ? 'Luma: ' + e.luma.error + (when ? ' (last good sync ' + when + ')' : '') : when ? 'Luma: synced at ' + when + ' · ' + e.luma.guests.length + ' guests' : 'Luma: waiting for first sync…';
+      card.append(el('div', { className: 'sm', style: e.luma.error || !e.luma.configured ? 'color:var(--bad)' : '', textContent: st }));
+      card.append(el('button', { className: 'act', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing…'; await api('/api/bar/luma/refresh', {}); loadEventsAdmin().catch(() => {}); } }));
+    }
+    for (const a of e.attendees) {
+      const rm = el('button', { className: 'rm', textContent: '×', title: 'Remove', onclick: async () => {
+        if (await ask(`Remove ${a.name} (${a.email}) from ${tr(e.title)}?`)) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, email: a.email }); loadEventsAdmin().catch(() => {}); }
+      } });
+      rm.setAttribute('aria-label', 'Remove ' + a.name);
+      card.append(el('div', { className: 'reprow' }, el('div', {}, el('div', { textContent: a.name + (a.guests ? ' +' + a.guests : '') }), el('div', { className: 'sm', textContent: a.email })), rm));
+    }
+    if (e.luma) for (const g of e.luma.guests) card.append(el('div', { className: 'reprow' }, el('div', {}, el('div', { textContent: g.name + (g.tickets > 1 ? ' ×' + g.tickets : '') }, el('span', { className: 'badge', textContent: 'Luma' })), el('div', { className: 'sm', textContent: g.email }))));
+    const allEmails = [...e.attendees, ...(e.luma ? e.luma.guests : [])];
+    if (allEmails.length) {
+      card.append(el('button', { className: 'act', textContent: 'Copy emails', onclick: async (ev) => {
+        const txt = allEmails.map((a) => a.email).join(', ');
+        try { await navigator.clipboard.writeText(txt); } catch { window.prompt('Copy these emails:', txt); return; }
+        ev.target.textContent = 'Copied ✓'; setTimeout(() => { ev.target.textContent = 'Copy emails'; }, 1500);
+      } }));
+    }
+    box.append(card);
+  }
+}
+
+let edEvents = [], edWeekdays = [], edDirty = false;
+const edDayName = (d) => d.charAt(0).toUpperCase() + d.slice(1);
+async function loadEventsEdit() {
+  const { json } = await api('/api/bar/events/edit');
+  edEvents = json.events.map((e) => ({ ...e, titleEn: bi(e.title, 'en'), titleIt: bi(e.title, 'it'), descEn: bi(e.description, 'en'), descIt: bi(e.description, 'it'), llEn: bi(e.linkLabel, 'en'), llIt: bi(e.linkLabel, 'it') }));
+  edWeekdays = json.weekdays; edDirty = false; $('edMsg').textContent = '';
+  renderEdit();
+}
+const bi = (v, l) => (typeof v === 'string' ? (l === 'en' ? v : '') : (v && v[l]) || '');
+function renderEdit() {
+  const box = $('edList'); box.textContent = '';
+  if (!edEvents.length) box.append(el('p', { className: 'empty', textContent: 'No events yet. Tap Add event.' }));
+  edEvents.forEach((e, idx) => {
+    const card = el('div', { className: 'card' });
+    const f = el('div', { className: 'edf' });
+    const text = (label, key, opts = {}) => {
+      const inp = el(opts.area ? 'textarea' : 'input', { value: e[key] || '', maxLength: opts.max || 80 });
+      if (opts.area) inp.rows = 2; else inp.type = opts.type || 'text';
+      if (opts.ph) inp.placeholder = opts.ph;
+      if (opts.min !== undefined) inp.min = opts.min;
+      inp.addEventListener('input', () => { e[key] = inp.value; edDirty = true; });
+      const l = el('label', { textContent: label }, inp);
+      if (opts.full) l.className = 'full';
+      return l;
+    };
+    f.append(text('Title (English)', 'titleEn'), text('Title (Italian, optional)', 'titleIt'));
+    const rep = el('select');
+    rep.append(el('option', { value: '', textContent: 'One-time (pick a date)' }));
+    for (const d of edWeekdays.slice(1).concat(edWeekdays[0])) rep.append(el('option', { value: d, textContent: 'Every ' + edDayName(d), selected: e.weekday === d }));
+    rep.addEventListener('change', () => { e.weekday = rep.value; edDirty = true; dateL.hidden = !!rep.value; });
+    f.append(el('label', { textContent: 'Repeats' }, rep));
+    const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday; f.append(dateL);
+    f.append(text('Time', 'time', { type: 'time' }));
+    f.append(text('Max people (0 = no limit)', 'maxAttendees', { type: 'number', min: 0 }));
+    f.append(text('Description (English, optional)', 'descEn', { area: true, max: 1000, full: true }), text('Description (Italian, optional)', 'descIt', { area: true, max: 1000, full: true }));
+    const chk = el('input', { type: 'checkbox', checked: e.rsvp !== false });
+    chk.addEventListener('change', () => { e.rsvp = chk.checked; edDirty = true; });
+    f.append(el('label', { className: 'chk full' }, chk, 'Let customers register for this event'));
+    f.append(text('Luma event link (optional) – counts Luma registrations too', 'lumaUrl', { max: 200, full: true, ph: 'https://luma.com/…' }));
+    f.append(text('Link (optional, https://…)', 'link', { max: 500, full: true, ph: 'https://' }), text('Link button text (English)', 'llEn', { max: 30, ph: 'More info' }), text('Link button text (Italian)', 'llIt', { max: 30, ph: 'Maggiori info' }));
+    card.append(f, el('button', { className: 'act danger', textContent: 'Delete event', onclick: async () => { if (await ask('Delete "' + (e.titleEn || e.titleIt || 'this event') + '"? It disappears from the customer page after you tap Save.')) { edEvents.splice(idx, 1); edDirty = true; renderEdit(); } } }));
+    box.append(card);
+  });
+}
+const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
+$('edAdd').onclick = () => { edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edDirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
+$('edSave').onclick = async () => {
+  const events = edEvents.map((e) => ({
+    id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
+    weekday: e.weekday || '', date: e.weekday ? '' : e.date, maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
+    link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
+  }));
+  const { status, json } = await api('/api/bar/events/save', { events });
+  const msg = $('edMsg');
+  if (status === 200) { edDirty = false; msg.textContent = 'Saved ✓ Live on the customer page now.'; await loadEventsEdit(); $('edMsg').textContent = 'Saved ✓ Live on the customer page now.'; }
+  else msg.textContent = 'Not saved: ' + (json.error || 'error');
+};
+
+function setTab(which) {
+  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEvents').hidden = which !== 'events'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu';
+  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEvents').setAttribute('aria-pressed', which === 'events'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu');
+  if (which === 'report') loadReport().catch(() => {});
+  if (which === 'events') loadEventsAdmin().catch(() => {});
+  if (which === 'edit') loadEventsEdit().catch(() => {});
+}
+$('tabEvents').onclick = () => setTab('events'); $('tabEdit').onclick = () => setTab('edit');
+$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu');
+
+
+
+let es;
+async function start() {
+  try {
+    const cfg = await fetch('/api/config').then((r) => r.json());
+    currency = cfg.currency;
+    await load();
+  } catch (e) { return; }
+  $('login').hidden = true; $('app').style.display = 'flex';
+  if (es) es.close();
+  es = new EventSource('/api/events');
+  es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEvents').hidden) loadEventsAdmin().catch(() => {}); });
+  es.onopen = () => { $('status').textContent = 'Live'; $('status').className = 'status'; };
+  es.onerror = () => { $('status').textContent = 'Reconnecting…'; $('status').className = 'status off'; };
+}
+setInterval(() => { if (data) { load().catch(() => {}); } }, 20000); // safety net + refreshes the "minutes ago" labels
+start();
+</script>
+</body>
+</html>
