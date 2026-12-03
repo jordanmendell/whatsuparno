@@ -48,6 +48,11 @@
   button.act.danger { color: var(--bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); padding: 8px 0; }
+  .tomake { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; background: var(--card, transparent); }
+  .tomake .hd { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .tomake .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 18px; }
+  .tomake .row .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tomake .row .st { font-size: 13px; color: var(--accent); margin-left: 8px; }
   .tablecard .line { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-variant-numeric: tabular-nums; }
   .tablecard .minor { color: var(--muted); font-size: 14px; }
   .tablecard .total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; font-size: 22px; font-weight: 700; }
@@ -124,6 +129,7 @@
   <div class="cols" id="viewOrders">
     <section class="col" aria-label="Drink queue">
       <h2>Queue <span id="qCount" class="age"></span></h2>
+      <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
     </section>
     <section class="col" aria-label="Customer tabs">
@@ -260,7 +266,29 @@ function age(ts) {
   return { text: m < 1 ? 'just now' : m + ' min', late: m >= 5 };
 }
 
+// Totals of each drink across every order still in the queue (new or being made).
+function renderToMake() {
+  const box = $('toMake'); box.textContent = '';
+  box.hidden = data.queue.length < 2; // with a single order the card already says it all
+  if (box.hidden) return;
+  const tot = new Map();
+  for (const o of data.queue) for (const i of o.items) {
+    const t = tot.get(i.id) || { name: i.name, qty: 0, started: 0 };
+    t.qty += i.qty; if (o.status === 'making') t.started += i.qty;
+    tot.set(i.id, t);
+  }
+  const rows = [...tot.values()].sort((a, b) => b.qty - a.qty || tr(a.name).localeCompare(tr(b.name)));
+  const drinks = rows.reduce((n, r) => n + r.qty, 0);
+  box.append(el('div', { className: 'hd', textContent: `To make: ${drinks} drinks in ${data.queue.length} orders` }));
+  for (const r of rows) {
+    box.append(el('div', { className: 'row' },
+      el('span', {}, el('span', { className: 'n', textContent: r.qty + ' × ' }), tr(r.name)),
+      r.started ? el('span', { className: 'st', textContent: `${r.started} started` }) : ''));
+  }
+}
+
 function render() {
+  renderToMake();
   const q = $('queue'); q.textContent = '';
   $('qCount').textContent = data.queue.length ? `(${data.queue.length})` : '';
   if (!data.queue.length) q.append(el('p', { className: 'empty', textContent: 'No drinks waiting.' }));
