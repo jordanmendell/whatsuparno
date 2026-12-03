@@ -36,7 +36,29 @@ function writeJson(file, obj) {
 let menu = readJson(MENU_FILE, null);
 if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu); }
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
-const orderingOpen = () => !(state.ordering && state.ordering.open === false);   // "Ordering open" switch (Menu Management); open by default
+// Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
+// Override with ORDER_DAYS="3,4,5,6" (0=Sun..6=Sat), ORDER_FROM="18:00", ORDER_TO="01:00", BAR_TZ="Europe/Rome".
+// ORDER_DAYS="" or ORDER_FROM="" turns the schedule off (always open unless closed by hand).
+const BAR_TZ = process.env.BAR_TZ || 'Europe/Rome';
+const hm = (s, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? d : s).trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const ORDER_DAYS = (process.env.ORDER_DAYS == null ? '3,4,5,6' : process.env.ORDER_DAYS).split(',').map((x) => x.trim()).filter((x) => x !== '').map(Number).filter((n) => n >= 0 && n <= 6);
+const ORDER_FROM = hm(process.env.ORDER_FROM, '18:00'), ORDER_TO = hm(process.env.ORDER_TO, '01:00');
+const scheduleOn = () => ORDER_DAYS.length > 0 && ORDER_FROM !== null && ORDER_TO !== null;
+function barNow() {
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: BAR_TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())) p[x.type] = x.value;
+  return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: Number(p.hour) * 60 + Number(p.minute) };
+}
+function inSchedule() {
+  if (!scheduleOn()) return true;
+  const { day, min } = barNow();
+  const end = ORDER_TO > ORDER_FROM ? ORDER_TO : ORDER_TO + 1440;           // a window can run past midnight
+  if (ORDER_DAYS.includes(day) && min >= ORDER_FROM && min < end) return true;
+  if (end > 1440 && ORDER_DAYS.includes((day + 6) % 7) && min < end - 1440) return true;   // the tail of yesterday's window
+  return false;
+}
+const orderingMode = () => (state.ordering && ['open', 'closed'].includes(state.ordering.mode) ? state.ordering.mode : 'auto');
+const orderingOpen = () => { const m = orderingMode(); return m === 'open' ? true : m === 'closed' ? false : inSchedule(); };
+const orderingInfo = () => ({ open: orderingOpen(), mode: orderingMode(), scheduled: inSchedule(), schedule: scheduleOn() ? { days: ORDER_DAYS, from: ORDER_FROM, to: ORDER_TO } : null });
 const funOn = () => !(state.fun && state.fun.on === false);   // "Fun mode" switch (bartender screen); on by default
 const funInfo = () => ({ on: funOn(), name: BARTENDER_NAME, runner: RUNNER_NAME });
 // ----- cheers: a customer taps "Cheers!", the bar can cheer back (kept in memory, only the daily count is saved) -----
@@ -295,6 +317,9 @@ function onlineChanged() {
   onlineTimer = setTimeout(() => { for (const c of clients) if (c.isBar) c.write('event: online\ndata: ' + onlineCount() + '\n\n'); }, 700);
 }
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
+// When the opening hours start or end, tell every open screen right away.
+let lastOpen = null;
+setInterval(() => { const o = orderingOpen(); if (lastOpen !== null && o !== lastOpen) broadcast(); lastOpen = o; }, 20000).unref();
 
 // ---------- http ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg' };
@@ -414,7 +439,7 @@ async function handleApi(req, res, url) {
     saveRsvps(); broadcast();
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
-  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { open: orderingOpen() });
+  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, orderingInfo());
   if (method === 'GET' && pathname === '/api/menu') {
     return send(res, 200, menu.filter((m) => m.available));
   }
@@ -463,7 +488,7 @@ async function handleApi(req, res, url) {
         tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
         fun: funInfo(),
-        ordering: orderingOpen(),
+        ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
         online: onlineCount(),
@@ -585,10 +610,11 @@ async function handleApi(req, res, url) {
     }
     // ----- day report clean-up: delete test tabs so they do not count in reports -----
     if (method === 'POST' && pathname === '/api/bar/ordering') {
-      const { open } = await readBody(req);
-      state.ordering = { open: !!open };
+      const { mode } = await readBody(req);
+      if (!['auto', 'open', 'closed'].includes(mode)) return send(res, 400, { error: 'Bad mode' });
+      state.ordering = { mode };
       save(); broadcast();
-      return send(res, 200, { ok: true, open: orderingOpen() });
+      return send(res, 200, { ok: true, ...orderingInfo() });
     }
     if (method === 'POST' && pathname === '/api/bar/fun') {
       const { on } = await readBody(req);

@@ -223,9 +223,13 @@ The server computes a build id (a hash of the code and `public/` files; override
 
 A one-reload guard per version prevents loops.
 
-## Ordering open/closed switch
+## Ordering hours and the open/closed switch
 
-In **Menu Mgmt**, the "Ordering" button closes or reopens ordering. While closed, the server refuses new orders and customers see a disabled "Ordering is closed right now" button (they can still see their tab). The Orders screen shows a red reminder while ordering is closed. The setting is saved, so it survives restarts and deploys; it starts open.
+Ordering follows opening hours in bar time (`BAR_TZ`, default `Europe/Rome`): **Wed-Sat, 6 pm until 1 am** (so Thursday-Sunday 00:00-01:00 still count as the night before); closed Sunday, Monday and Tuesday. While closed the server refuses new orders and customers see a disabled button plus the hours (in English or Italian); they can still see their tab. Screens update the moment the hours start or end.
+
+In **Menu Mgmt**, the Ordering button cycles **Auto** (follow the hours), **Closed (forced)** and **Open (forced)** (for a special night). The Orders screen shows a red note while ordering is closed. The choice is saved across restarts.
+
+To change the hours, set environment variables: `ORDER_DAYS` (0=Sun..6=Sat, default `3,4,5,6`), `ORDER_FROM` (`18:00`), `ORDER_TO` (`01:00`), `BAR_TZ`. Set `ORDER_DAYS=""` to turn the schedule off.
 
 ## Link previews (WhatsApp, iMessage, etc.)
 

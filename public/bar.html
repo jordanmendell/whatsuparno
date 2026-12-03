@@ -229,8 +229,9 @@
       <h2>Menu Management</h2>
       <div class="orderswitch" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
         <b>Ordering</b>
-        <button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: open</button>
-        <span class="empty" style="margin:0">When closed, customers can still see their tab but cannot place new orders.</span>
+        <button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: Auto</button>
+        <span class="empty" style="margin:0" id="orderingNow"></span>
+        <span class="empty" style="margin:0;flex-basis:100%">Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span>
       </div>
       <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
       <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
@@ -422,14 +423,25 @@ function maybeToast(customer) {
   const tt = $('toast'); tt.textContent = fill(pick(l), customer); tt.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => tt.classList.remove('show'), 2200);
 }
-const orderingOn = () => !(data && data.ordering === false);
-function renderOrdering() {
-  const on = orderingOn(), btn = $('orderingBtn');
-  btn.textContent = 'Ordering: ' + (on ? 'open' : 'closed'); btn.setAttribute('aria-pressed', String(on));
-  btn.classList.toggle('main', on);
-  $('closedBar').hidden = on;
+const ordering = () => (data && data.ordering) || { open: true, mode: 'auto', schedule: null };
+const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const clock = (m) => { m %= 1440; const h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
+function scheduleText(s) {
+  if (!s) return 'No opening hours set';
+  const d = [...s.days].sort((a, b) => a - b);
+  const run = d.every((x, k) => k === 0 || x === d[k - 1] + 1);
+  const days = run && d.length > 2 ? DAYN[d[0]] + '\u2013' + DAYN[d[d.length - 1]] : d.map((x) => DAYN[x]).join(', ');
+  return days + ', ' + clock(s.from) + ' to ' + clock(s.to);
 }
-$('orderingBtn').onclick = () => api('/api/bar/ordering', { open: !orderingOn() });
+function renderOrdering() {
+  const o = ordering(), btn = $('orderingBtn');
+  btn.textContent = 'Ordering: ' + (o.mode === 'auto' ? 'Auto' : o.mode === 'open' ? 'Open (forced)' : 'Closed (forced)');
+  btn.setAttribute('aria-pressed', String(o.open)); btn.classList.toggle('main', o.mode !== 'auto');
+  $('orderingNow').textContent = 'Right now: ' + (o.open ? 'open' : 'closed') + '. Hours: ' + scheduleText(o.schedule) + '.';
+  $('closedBar').hidden = o.open;
+  $('closedBar').textContent = o.mode === 'closed' ? 'Ordering is closed (set by hand). Customers cannot place new orders. Change it in Menu Mgmt.' : 'Ordering is closed outside opening hours (' + scheduleText(o.schedule) + '). Use Menu Mgmt to open it for tonight.';
+}
+$('orderingBtn').onclick = () => { const m = ordering().mode; api('/api/bar/ordering', { mode: m === 'auto' ? 'closed' : m === 'closed' ? 'open' : 'auto' }); };
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
 $('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
 
