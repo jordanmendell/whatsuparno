@@ -773,11 +773,15 @@ function renderEdit() {
     const chk = el('input', { type: 'checkbox', checked: e.rsvp !== false });
     chk.addEventListener('change', () => { e.rsvp = chk.checked; markEdDirty(); upd(); });
     f.append(el('label', { className: 'chk full' }, chk, 'Let customers register for this event'));
+    const gchk = el('input', { type: 'checkbox', checked: e.showGuests !== false });
+    gchk.addEventListener('change', () => { e.showGuests = gchk.checked; markEdDirty(); });
+    f.append(el('label', { className: 'chk full' }, gchk, 'Show who is going on the event page (first name + initial, only for guests who agree)'));
     f.append(text('Description (English, optional)', 'descEn', { area: true, max: 1000, full: true }), text('Description (Italian, optional)', 'descIt', { area: true, max: 1000, full: true }));
     f.append(text('Luma event link (optional) – counts Luma registrations too', 'lumaUrl', { max: 200, full: true, ph: 'https://luma.com/…' }));
     more.append(text('Title (Italian, optional)', 'titleIt', { full: true }));
+    more.append(text('Hosted by (blank = Jordan)', 'host', { max: 40, full: true }));
     more.append(text('Link (optional, https://…)', 'link', { max: 500, full: true, ph: 'https://' }), text('Link button text (English)', 'llEn', { max: 30, ph: 'More info' }), text('Link button text (Italian)', 'llIt', { max: 30, ph: 'Maggiori info' }));
-    const moreD = el('details', { className: 'edmore' }, el('summary', { textContent: 'More options (Italian title, link button)' }), more);
+    const moreD = el('details', { className: 'edmore' }, el('summary', { textContent: 'More options (Italian title, host, link button)' }), more);
     const del = el('button', { className: 'act danger', textContent: 'Delete event', onclick: async () => {
       if (!(await ask('Delete "' + (e.titleEn || e.titleIt || 'this event') + '"?' + (e.id ? ' It disappears from the customer page right away.' : '')))) return;
       if (e.id) { const { status, json } = await api('/api/bar/events/delete', { id: e.id }); if (status !== 200) { saveMsg.textContent = 'Not deleted: ' + (json.error || 'error'); return; } }
@@ -853,7 +857,7 @@ function renderEdit() {
       saveBtn.disabled = true; saveMsg.textContent = 'Saving\u2026';
       const { status, json } = await api('/api/bar/events/save-one', { event: {
         id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-        weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false,
+        weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(),
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;

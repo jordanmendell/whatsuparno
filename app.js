@@ -158,6 +158,7 @@ function lumaGuestsFor(ev, localList) {
 const totalCount = (ev, localList) => headcount(localList) + lumaGuestsFor(ev, localList).reduce((n, g) => n + g.tickets, 0);
 
 // ---------- events (edit data/events.json; changes show up without a restart) ----------
+const HOST_NAME = (process.env.HOST_NAME || 'Jordan').trim().slice(0, 40) || 'Jordan';
 const EVENTS_FILE = path.join(DATA_DIR, 'events.json');
 const DEFAULT_EVENTS = [
   {
@@ -236,6 +237,8 @@ function upcomingEvents() {
       accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
       fx: FX_IDS.includes(ev.fx) ? ev.fx : '',
       fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
+      host: typeof ev.host === 'string' && ev.host.trim() ? ev.host.trim().slice(0, 40) : HOST_NAME,
+      showGuests: ev.showGuests !== false,
       lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
       max: max > 0 ? max : 0,
     });
@@ -350,6 +353,14 @@ const FX_IDS = ['binary', 'glow', 'waves', 'stars'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const readEvents = () => { const l = readJson(EVENTS_FILE, []); return Array.isArray(l) ? l : []; };
+// First name + last initial, e.g. "Bryan V." (full names and emails are never shown publicly).
+function publicName(n) {
+  const p = String(n || '').trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return '';
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  const first = p[0].length > 18 ? p[0].slice(0, 18) : p[0];
+  return p.length > 1 ? cap(first) + ' ' + p[p.length - 1].charAt(0).toUpperCase() + '.' : cap(first);
+}
 function cleanEvent(ev, label) {
     const title = bilingual(ev.title, 80);
     if (!title) return { error: label + ': a title is required' };
@@ -381,6 +392,9 @@ function cleanEvent(ev, label) {
     if (max < 0 || max > 5000) return { error: label + ': invalid capacity' };
     if (max > 0) out.maxAttendees = max;
     if (ev.rsvp === false) out.rsvp = false;
+    if (ev.showGuests === false) out.showGuests = false;
+    const host = typeof ev.host === 'string' ? ev.host.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
+    if (host && host !== HOST_NAME) out.host = host;
     if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
     if (THEME_IDS.includes(ev.theme) && ev.theme !== 'sunset') out.theme = ev.theme;
     if (typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent)) out.accent = ev.accent.toLowerCase();
@@ -475,7 +489,9 @@ async function handleApi(req, res, url) {
       const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
       const mine = tokens.length ? list.find((r) => r.token && tokens.includes(r.token)) : null;
       const { lumaUrl, ...pub } = e;
-      return { ...pub, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0 };
+      const guests = e.showGuests ? list.filter((r) => r.show !== false && r.name).slice(0, 8).map((r) => publicName(r.name)) : [];
+      const { showGuests, ...pub2 } = pub;
+      return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, guests };
     }));
   }
   if (method === 'POST' && pathname === '/api/rsvp/cancel') {
@@ -505,7 +521,7 @@ async function handleApi(req, res, url) {
     if (ev.max && used >= ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'rsvp_full' });
     if (ev.max && used + 1 + guests > ev.max) return send(res, 409, { error: 'Not enough spots left.', code: 'rsvp_room', left: ev.max - used });
     const token = crypto.randomBytes(16).toString('hex');
-    list.push({ name, email, guests, token, at: Date.now() });
+    list.push({ name, email, guests, token, at: Date.now(), show: body.showName !== false });
     saveRsvps(); broadcast();
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
@@ -593,6 +609,8 @@ async function handleApi(req, res, url) {
           accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
           fx: FX_IDS.includes(ev.fx) ? ev.fx : '',
           fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
+          host: typeof ev.host === 'string' ? ev.host.trim().slice(0, 40) : '',
+          showGuests: ev.showGuests !== false,
         });
       }
       return send(res, 200, { events: out, weekdays: WEEKDAYS });

@@ -262,3 +262,7 @@ Each event has its own look, set in **Event Mgmt** under "Page theme": Sunset (d
 ## Animated background effects
 
 In **Event Mgmt**, under the theme, each event can have a "Background effect": Binary rain (1s and 0s), Drifting glow, Waves or Stars, with an option to also show it behind the whole page. The effects are drawn on a canvas (no images or libraries), use the theme's colors, run at about 30 frames a second, pause when the tab is hidden, and show a still frame for visitors who have reduced motion turned on in their phone settings. Stored on the event as `fx` and `fxFull`.
+
+## Host and guest list on the event page
+
+Each event page shows "Hosted by" (default `HOST_NAME` env, "Jordan"; override per event under More options) and, under the going count, avatar circles with "Bryan V., David B. and 4 others". Only first name + last initial is shown, only for guests who leave "Show my name on the guest list" ticked at registration, and only if the event's "Show who is going" box is on. Emails are never exposed.

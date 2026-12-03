@@ -57,6 +57,16 @@
   .fl.sub { color: var(--muted); font-size: 15px; }
   h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0 0 8px; color: var(--accent-strong); }
   .edesc { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .host { display: flex; align-items: center; gap: 12px; }
+  .host h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #1d2b27; border: 2px solid var(--panel); }
+  .av.big { width: 42px; height: 42px; background: var(--accent); color: var(--accent-ink); border: 0; }
+  .hostname { font-weight: 700; font-size: 18px; }
+  .avs { display: flex; margin-top: 12px; }
+  .avs .av { margin-left: -9px; } .avs .av:first-child { margin-left: 0; }
+  .gnames { margin-top: 8px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+  label.chk { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  label.chk input { display: inline-block; width: auto; margin: 0; flex: none; }
   .count { font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .count svg { width: 20px; height: 20px; color: var(--accent-strong); }
   .left { color: var(--accent-strong); font-weight: 600; font-size: 15px; margin-top: 2px; }
@@ -251,6 +261,7 @@ const I18N = {
     every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', place: 'Surf Ventura, Florence',
     spotsOf: '{n} of {max} spots taken', going: '{n} going', goingOne: '1 going', left: '{n} spots left', onlyLeft: 'Only {n} left!', full: 'Full',
     yourName: 'Your name', yourEmail: 'Email address', guestsLbl: 'Bringing friends? Additional people (optional)', guestsOpt: '+{n}',
+    hostedBy: 'Hosted by', showName: 'Show my name on the guest list', andOthers: '{names} and {n} others', andOne: '{names} and 1 other',
     about: 'About this event', joinUs: 'Join us', beFirst: 'Be the first to register!',
     register: 'Register', confirmReg: 'Count me in', yourIn: "You're in!", seeYou: 'See you on {day}.', youAre: 'Registered for {n} {people}.', person: 'person', people: 'people',
     cancelReg: 'Cancel my registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it',
@@ -265,6 +276,7 @@ const I18N = {
     every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', place: 'Surf Ventura, Firenze',
     spotsOf: '{n} posti su {max} occupati', going: '{n} partecipanti', goingOne: '1 partecipante', left: '{n} posti liberi', onlyLeft: 'Solo {n} posti!', full: 'Completo',
     yourName: 'Il tuo nome', yourEmail: 'Indirizzo email', guestsLbl: 'Vieni con amici? Persone in più (facoltativo)', guestsOpt: '+{n}',
+    hostedBy: 'Organizzato da', showName: "Mostra il mio nome nell'elenco ospiti", andOthers: '{names} e altri {n}', andOne: '{names} e un altro',
     about: "Informazioni sull'evento", joinUs: 'Unisciti a noi', beFirst: 'Sii il primo a iscriverti!',
     register: 'Iscriviti', confirmReg: 'Ci sono!', yourIn: 'Sei dentro!', seeYou: 'Ci vediamo {day}.', youAre: 'Iscrizione per {n} {people}.', person: 'persona', people: 'persone',
     cancelReg: 'Annulla la mia iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni',
@@ -291,7 +303,7 @@ function setToken(key, tok) {
   try { localStorage.setItem('rsvpTokens', JSON.stringify(o)); } catch {}
 }
 
-let ev = null, loaded = false, io = null, ui = { name: '', email: '', guests: 0, error: '', busy: false, confirmCancel: false, justDone: false };
+let ev = null, loaded = false, io = null, ui = { name: '', email: '', guests: 0, showName: true, error: '', busy: false, confirmCancel: false, justDone: false };
 const key = () => ev.id + '|' + ev.nextDate;
 
 async function load() {
@@ -373,11 +385,25 @@ function render() {
   const desc = tr(ev.description);
   if (desc) wrap.append(el('div', { className: 'card rise' }, el('h2', { textContent: t('about') }), el('p', { className: 'edesc', textContent: desc })));
 
+  // host
+  if (ev.host) {
+    const h = el('div', { className: 'card host rise' }, el('span', { className: 'av big', textContent: ev.host.charAt(0).toUpperCase() }), el('div', {}, el('h3', { textContent: t('hostedBy') }), el('div', { className: 'hostname', textContent: ev.host })));
+    wrap.append(h);
+  }
+
   // spots
   if (ev.rsvp || ev.luma) {
     const c = el('div', { className: 'card rise' });
     const going = ev.count === 1 ? t('goingOne') : t('going', { n: ev.count });
     c.append(el('div', { className: 'count', id: 'count' }, svg(ICON.users), el('span', { textContent: ev.count || !ev.rsvp ? going : t('beFirst') })));
+    const gl = ev.guests || [];
+    if (gl.length) {
+      const avs = el('div', { className: 'avs', 'aria-hidden': 'true' });
+      for (const g of gl) avs.append(el('span', { className: 'av', style: 'background:' + avColor(g), textContent: g.charAt(0).toUpperCase() }));
+      c.append(avs);
+      const shown = gl.slice(0, 2), others = Math.max(0, ev.count - shown.length), names = shown.join(', ');
+      c.append(el('div', { className: 'gnames', textContent: others === 0 ? names : others === 1 ? t('andOne', { names }) : t('andOthers', { names, n: others }) }));
+    }
     if (ev.max) {
       c.append(el('div', { className: 'left', id: 'left', textContent: full ? t('full') : left <= 5 ? t('onlyLeft', { n: left }) : t('left', { n: left }) }));
       const m = el('div', { className: 'meter' + (full ? ' full' : ''), id: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(ev.max), 'aria-valuenow': String(Math.min(ev.count, ev.max)) });
@@ -462,6 +488,9 @@ function downloadIcs() {
   document.body.append(a); a.click(); a.remove();
 }
 
+const AVC = ['#f8c8dc', '#c8e6f8', '#d6f0c8', '#fde7b0', '#e0d0f5', '#c8f0e8', '#f9d3c0', '#d8e0f0'];
+function avColor(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; }
+
 function buildForm(left) {
   const maxGuests = Math.max(0, Math.min(5, left - 1));
   if (ui.guests > maxGuests) ui.guests = maxGuests;
@@ -478,6 +507,8 @@ function buildForm(left) {
     sel.addEventListener('change', () => { ui.guests = Number(sel.value); });
     form.append(el('label', { textContent: t('guestsLbl') }, sel));
   }
+  const sn = el('input', { type: 'checkbox', checked: ui.showName }); sn.addEventListener('change', () => { ui.showName = sn.checked; });
+  form.append(el('label', { className: 'chk' }, sn, t('showName')));
   if (ui.error) form.append(el('div', { className: 'rerr', role: 'alert', textContent: ui.error }));
   const submit = el('button', { type: 'submit', className: 'cta block', textContent: t('confirmReg') }); submit.disabled = ui.busy;
   form.append(submit);
@@ -486,7 +517,7 @@ function buildForm(left) {
     if (ui.busy) return;
     ui.busy = true; ui.error = ''; submit.disabled = true;
     try {
-      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests }) });
+      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests, showName: ui.showName }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok) { setToken(key(), j.token); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false; await load(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       ui.error = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.left }) : t('genericErr');
