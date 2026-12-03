@@ -95,7 +95,39 @@
   input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 18px; margin: 12px 0; }
   .recent { color: var(--muted); font-size: 14px; }
   .tablecard .right { display: flex; align-items: center; gap: 10px; }
+  .edtop { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .edtop h2 { margin: 0; }
+  .edseg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+  .edseg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .edseg button[aria-pressed="true"] { background: #31373c; color: var(--text); }
+  .tl { margin-top: 12px; }
+  .tlrow { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 0 10px; position: relative; padding-bottom: 14px; }
+  .tlrow::before { content: ''; position: absolute; left: 88px; top: 8px; bottom: -6px; border-left: 1px dashed var(--line); }
+  .tlrow:last-child::before { display: none; }
+  .tlrow::after { content: ''; position: absolute; left: 85px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .tldate { font-size: 14px; line-height: 1.25; padding-right: 14px; }
+  .tldate b { display: block; font-weight: 600; }
+  .tldate span { color: var(--muted); }
+  .tlcards { display: grid; gap: 10px; margin-left: 12px; min-width: 0; }
+  .evc { display: flex; flex-direction: column; gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; cursor: pointer; text-align: left; width: 100%; color: inherit; font: inherit; }
+  .evc .evtop { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  .evc:hover { border-color: #4a525a; }
+  .evc .evbody { min-width: 0; flex: 1; }
+  .evc .evtime { color: var(--muted); font-size: 14px; }
+  .evc .evtitle { font-size: 17px; font-weight: 600; margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .evc .evline { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .evc .evline svg { width: 15px; height: 15px; flex: none; }
+  .evc .evfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .evc .evmanage { background: #2a2f34; border-radius: 7px; padding: 5px 10px; font-size: 13px; color: var(--muted); }
+  .evc .evavs { display: inline-flex; align-items: center; }
+  .evc .evavs i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--panel); margin-left: -6px; font-style: normal; font-size: 10px; font-weight: 700; display: grid; place-items: center; color: #fff; }
+  .evc .evavs i:first-child { margin-left: 0; }
+  .evc .evavs i.more { background: #2a2f34; color: var(--muted); }
+  .evc .evthumb { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; flex: none; border: 1px solid var(--line); background: #22272b; }
+  .evc .evdraft { color: var(--accent); font-size: 12px; }
+  .edback { margin: 4px 0 10px; }
   .edcard { padding: 0; overflow: hidden; }
+  .edcur > summary { display: none !important; }
   .edcard > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   .edcard > summary::-webkit-details-marker { display: none; }
   .edcard > summary::before { content: '\25B8'; color: var(--accent-strong, var(--muted)); font-size: 14px; }
@@ -266,8 +298,9 @@
   </div>
   <div class="cols" id="viewEdit" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Edit events">
-      <h2>Event Management</h2>
-      <p class="sm">Each event has its own Save button: it publishes only that event to the customer page. Registrations stay attached to an event even if you rename it.</p>
+      <div class="edtop"><h2 id="edH">Events</h2>
+        <div class="edseg" id="edSeg" role="group" aria-label="Show events"><button type="button" data-v="upcoming" aria-pressed="true">Upcoming</button><button type="button" data-v="past" aria-pressed="false">Past</button></div></div>
+      <p class="sm" id="edIntro">Tap an event to edit it. Each event has its own Save button and only publishes that event.</p>
       <div id="edList"></div>
       <div class="actions edbar" style="margin-top:12px">
         <button class="act" id="edAdd">+ Add event</button>
@@ -793,11 +826,16 @@ const edDayName = (d) => d.charAt(0).toUpperCase() + d.slice(1);
 async function loadEventsEdit() {
   const { json } = await api('/api/bar/events/edit');
   edEvents = json.events.map((e) => ({ ...e, titleEn: bi(e.title, 'en'), titleIt: bi(e.title, 'it'), descEn: bi(e.description, 'en'), descIt: bi(e.description, 'it'), llEn: bi(e.linkLabel, 'en'), llIt: bi(e.linkLabel, 'it') }));
-  edWeekdays = json.weekdays; edOpen = -1;
+  edWeekdays = json.weekdays; edCur = -1;
+  await loadEdInfo();
   renderEdit();
 }
+let edInfo = {}, edView = 'upcoming';
+async function loadEdInfo() {
+  try { const { json: list } = await api('/api/bar/events'); edInfo = {}; for (const x of list || []) edInfo[x.id] = x; } catch { edInfo = {}; }
+}
 const bi = (v, l) => (typeof v === 'string' ? (l === 'en' ? v : '') : (v && v[l]) || '');
-let edOpen = -1;   // which event is open for editing (one at a time)
+let edCur = -1;   // which event is open for editing (one at a time)
 
 function edSummary(e) {
   const title = (e.titleEn || e.titleIt || '').trim() || 'Untitled event';
@@ -808,11 +846,83 @@ function edSummary(e) {
   if ((e.lumaUrl || '').trim()) tags.push('Luma');
   return { title, when, tags: tags.join(' · ') };
 }
+const EDAV = ['#e4572e', '#17a398', '#8e6bbf', '#d98324', '#3d7fd9', '#c2417a', '#5c9c3a', '#7a7f87'];
+const edAvColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return EDAV[h % EDAV.length]; };
+const ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+const ICON_USERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>';
+const edIcon = (svg) => { const s = document.createElement('span'); s.style.display = 'inline-flex'; s.innerHTML = svg; return s; };
+const dayKeyLocal = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function edDateOf(e) {
+  if (e.weekday) {
+    if (edInfo[e.id] && edInfo[e.id].nextDate) return edInfo[e.id].nextDate;
+    const wd = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(e.weekday), t = new Date();
+    t.setDate(t.getDate() + ((wd - t.getDay() + 7) % 7)); return dayKeyLocal(t);
+  }
+  return e.date || '';
+}
+function renderEdTimeline(box) {
+  $('edSeg').hidden = false; $('edH').hidden = false;
+  document.querySelectorAll('#edSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === edView)));
+  const now = new Date(), today = dayKeyLocal(now), tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), tomorrow = dayKeyLocal(tom);
+  let rows = edEvents.map((e, idx) => ({ e, idx, date: edDateOf(e) }));
+  rows = edView === 'past' ? rows.filter((r) => r.date && r.date < today && !r.e.weekday) : rows.filter((r) => !r.date || r.date >= today);
+  rows.sort((a, b) => (a.date || '0').localeCompare(b.date || '0') * (edView === 'past' ? -1 : 1) || (a.e.time || '').localeCompare(b.e.time || ''));
+  const tl = el('div', { className: 'tl' }); box.append(tl);
+  if (!rows.length) { tl.append(el('p', { className: 'empty', textContent: edView === 'past' ? 'No past events.' : 'No upcoming events. Tap Add event.' })); return; }
+  const groups = [];
+  for (const r of rows) { const g = groups[groups.length - 1]; if (g && g.date === r.date) g.items.push(r); else groups.push({ date: r.date, items: [r] }); }
+  for (const g of groups) {
+    const d = g.date ? new Date(g.date + 'T12:00:00') : null;
+    const label = !d ? 'Draft' : g.date === today ? 'Today' : g.date === tomorrow ? 'Tomorrow' : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const row = el('div', { className: 'tlrow' }, el('div', { className: 'tldate' }, el('b', { textContent: label }), el('span', { textContent: d ? d.toLocaleDateString([], { weekday: 'long' }) : '' })));
+    const cards = el('div', { className: 'tlcards' }); row.append(cards);
+    for (const { e, idx } of g.items) {
+      const info = edInfo[e.id], tm = /^(\d{1,2}):(\d{2})$/.exec(e.time || '');
+      const card = el('div', { className: 'evc', role: 'button', tabIndex: 0 });
+      const body = el('div', { className: 'evbody' });
+      body.append(el('div', { className: 'evtime', textContent: (tm ? clock(Number(tm[1]) * 60 + Number(tm[2])) : '') + (e.weekday ? (tm ? ' \u00b7 ' : '') + 'Every ' + edDayName(e.weekday) : '') }));
+      const s = edSummary(e);
+      body.append(el('div', { className: 'evtitle', textContent: s.title }));
+      const loc = el('div', { className: 'evline' }, edIcon(ICON_PIN), el('span', { textContent: (e.location || '').trim() || 'Surf Ventura' })); body.append(loc);
+      const foot = el('div', { className: 'evfoot' });
+      if (info && (info.rsvp || info.luma)) {
+        const people = [...info.attendees.map((a) => ({ n: a.name, t: 1 + (a.guests || 0) })), ...(info.luma ? info.luma.guests.map((x) => ({ n: x.name, t: x.tickets })) : [])];
+        const total = people.reduce((n, x) => n + x.t, 0);
+        body.append(el('div', { className: 'evline' }, edIcon(ICON_USERS), el('span', { textContent: (total === 1 ? '1 guest' : total + ' guests') + (info.max ? ' of ' + info.max : '') })));
+        foot.append(el('span', { className: 'evmanage', textContent: 'Manage Event \u2192' }));
+        const named = people.filter((x) => x.n && !String(x.n).includes('@')).slice(0, 4);
+        if (named.length) {
+          const avs = el('span', { className: 'evavs', 'aria-hidden': 'true' });
+          for (const x of named) avs.append(el('i', { style: 'background:' + edAvColor(x.n), textContent: x.n.trim().charAt(0).toUpperCase() }));
+          if (people.length > named.length) avs.append(el('i', { className: 'more', textContent: '+' + (people.length - named.length) }));
+          foot.append(avs);
+        }
+      } else {
+        if (e.rsvp === false) body.append(el('div', { className: 'evline', textContent: 'Registration off' }));
+        foot.append(el('span', { className: 'evmanage', textContent: 'Manage Event \u2192' }));
+      }
+      if (e._dirty) foot.append(el('span', { className: 'evdraft', textContent: e.id ? '\u25CF Unsaved changes' : '\u25CF Not published yet' }));
+      body.append(); const top = el('div', { className: 'evtop' }, body);
+      if (e.image) top.append(el('img', { className: 'evthumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
+      card.append(top, foot);
+      const open = () => { edCur = idx; renderEdit(); window.scrollTo(0, 0); };
+      card.addEventListener('click', open); card.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); open(); } });
+      cards.append(card);
+    }
+    tl.append(row);
+  }
+}
 function renderEdit() {
   const box = $('edList'); box.textContent = '';
-  if (!edEvents.length) box.append(el('p', { className: 'empty', textContent: 'No events yet. Tap Add event.' }));
+  const editing = edCur >= 0 && edEvents[edCur];
+  $('edAdd').parentElement.hidden = !!editing; $('edIntro').hidden = !!editing; $('edSeg').hidden = !!editing; $('edH').hidden = !!editing;
+  if (!editing) { edCur = -1; renderEdTimeline(box); return; }
+  const back = el('button', { type: 'button', className: 'act edback', textContent: '\u2190 All events' });
+  back.onclick = async () => { edCur = -1; await loadEdInfo(); renderEdit(); };
+  box.append(back);
   edEvents.forEach((e, idx) => {
-    const det = el('details', { className: 'card edcard' }); det.open = idx === edOpen;
+    if (idx !== edCur) return;
+    const det = el('details', { className: 'card edcard' }); det.open = idx === edCur;
     const saveBtn = el('button', { type: 'button', className: 'act', textContent: e.id ? 'Save this event' : 'Save & publish this event', style: 'background:var(--accent);color:#fff;border-color:var(--accent)' });
     const saveMsg = el('span', { className: 'sm', role: 'status', style: 'margin-left:10px' });
     const dot = el('span', { className: 'eddot', title: 'Unsaved changes', textContent: ' \u25CF', hidden: !e._dirty, style: 'color:var(--accent)' });
@@ -821,7 +931,7 @@ function renderEdit() {
     const upd = () => { const s = edSummary(e); sumTitle.textContent = s.title; sumWhen.textContent = s.when; sumTags.textContent = s.tags; };
     upd();
     det.append(el('summary', {}, sumTitle, dot, sumWhen, sumTags));
-    det.addEventListener('toggle', () => { if (det.open) { edOpen = idx; box.querySelectorAll('details.edcard').forEach((d) => { if (d !== det) d.open = false; }); } else if (edOpen === idx) edOpen = -1; });
+    det.classList.add('edcur');
     const f = el('div', { className: 'edf' }), more = el('div', { className: 'edf' });
     const text = (label, key, opts = {}) => {
       const inp = el(opts.area ? 'textarea' : 'input', { value: e[key] || '', maxLength: opts.max || 80 });
@@ -858,7 +968,7 @@ function renderEdit() {
     const del = el('button', { className: 'act danger', textContent: 'Delete event', onclick: async () => {
       if (!(await ask('Delete "' + (e.titleEn || e.titleIt || 'this event') + '"?' + (e.id ? ' It disappears from the customer page right away.' : '')))) return;
       if (e.id) { const { status, json } = await api('/api/bar/events/delete', { id: e.id }); if (status !== 200) { saveMsg.textContent = 'Not deleted: ' + (json.error || 'error'); return; } }
-      edEvents.splice(idx, 1); edOpen = -1; renderEdit();
+      edEvents.splice(idx, 1); edCur = -1; renderEdit();
     } });
     const linkBox = el('div', { className: 'edlink' });
     if (e.id) {
@@ -934,7 +1044,7 @@ function renderEdit() {
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;
-      if (status === 200) { e.id = json.id; e._dirty = false; edOpen = idx; renderEdit(); const m = edMsgFor(idx); if (m) m.textContent = 'Saved \u2713 Live on the customer page now.'; }
+      if (status === 200) { e.id = json.id; e._dirty = false; edCur = idx; renderEdit(); const m = edMsgFor(idx); if (m) m.textContent = 'Saved \u2713 Live on the customer page now.'; }
       else saveMsg.textContent = 'Not saved: ' + (json.error || 'error');
     };
     det.append(el('div', { className: 'edbody' }, linkBox, picBox, themeBox, f, moreD, el('div', { className: 'actions', style: 'margin-top:10px;align-items:center' }, saveBtn, saveMsg, del)));
@@ -944,7 +1054,8 @@ function renderEdit() {
 }
 const edMsgFor = (i) => document.querySelector('#edList [data-ed="' + i + '"]');
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
-$('edAdd').onclick = () => { edOpen = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
+document.querySelectorAll('#edSeg button').forEach((b) => { b.onclick = () => { edView = b.dataset.v; renderEdit(); }; });
+$('edAdd').onclick = () => { edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
 function setTab(which) {
   $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEvents').hidden = which !== 'events'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu';
   $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEvents').setAttribute('aria-pressed', which === 'events'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu');

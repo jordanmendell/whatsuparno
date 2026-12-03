@@ -239,6 +239,10 @@ The customer page has Open Graph tags (title, description, and a 1200x630 image,
 
 One order can hold at most 8 of any one drink and 12 drinks in total. The + button stops at the limit with a short note (English or Italian), and the server enforces the same limits. Change them with the environment variables `MAX_PER_ITEM` and `MAX_PER_ORDER`.
 
+## Event Mgmt timeline
+
+Event Mgmt opens on a timeline of event cards (date on the left; time, title, location, guest count, avatars and picture on the card), with an Upcoming / Past toggle. Tap a card or "Manage Event" to open that event's editor; "All events" goes back. Past shows one-off events whose date has gone by (guest counts are only shown for upcoming ones).
+
 ## Event Mgmt layout
 
 Events show as one compact row each (title, when, registration/max/Luma tags). Tap a row to open its form (one at a time). Rarely used fields (Italian title, link and link button) sit under "More options"; descriptions and the Luma link stay in the main form. Add event opens a new row; Save changes stays pinned at the bottom, with an "Unsaved changes" note.
