@@ -169,3 +169,9 @@ App Platform wipes the container disk on every deploy or restart. To keep orders
 
 If the Space cannot be read at startup (wrong key, network), the app refuses to start instead of starting empty, so it can never overwrite your saved data with defaults. Without the `SPACES_*` variables nothing changes: the app uses the local `data/` folder only.
 Keep it at 1 container. Two containers would overwrite each other's data.
+
+## Deleting test orders from the Day report
+
+On the Day report, each customer row has a **Delete** button, and a checkbox for deleting several at once ("Delete selected"). Deleted paid tabs are kept in a collapsed **Deleted** list at the bottom: they no longer count in any total, and can be **Restored** or **Deleted permanently**. Deleting a tab that is still open cancels its orders (they leave the queue) and cannot be restored.
+
+Tip: the report splits days by the server clock. On DigitalOcean (UTC), add the environment variable `TZ` = `Europe/Rome` so a day ends at midnight in Florence.

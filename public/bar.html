@@ -85,6 +85,14 @@
   .repcols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
   .reprow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   .reprow .sm { color: var(--muted); font-size: 14px; }
+  .reprow .who { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .reprow .who input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+  .reprow .end { display: flex; gap: 10px; align-items: center; flex: none; }
+  .reprow button.act { padding: 6px 12px; min-height: 36px; font-size: 14px; }
+  .repbulk { display: flex; gap: 10px; align-items: center; margin: 4px 0 8px; }
+  #repDeleted { margin-top: 18px; }
+  #repDeleted summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+  #repDeleted .reprow { opacity: .75; }
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--good); color: var(--good); margin-left: 8px; }
   .badge.open { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 800px) { .repcols { grid-template-columns: 1fr; } }
@@ -136,7 +144,15 @@
       <div class="repcols">
         <div>
           <h2>Customers</h2>
+          <div class="repbulk" id="repBulk" hidden>
+            <button class="act danger" id="repDelSel"></button>
+            <button class="act" id="repClearSel">Clear selection</button>
+          </div>
           <div id="repTables"></div>
+          <details id="repDeleted" hidden>
+            <summary id="repDeletedHead"></summary>
+            <div id="repDeletedList"></div>
+          </details>
         </div>
         <div>
           <h2>Drinks sold</h2>
@@ -343,6 +359,33 @@ async function closeTab(tab) {
 }
 
 let reportDate = '';
+const repSel = new Set();   // selected rows: 'c:<ref>' for closed tabs, 'o:<name>' for open tabs
+let repRows = [];
+function updateBulk() {
+  $('repBulk').hidden = !repSel.size;
+  $('repDelSel').textContent = `Delete selected (${repSel.size})`;
+}
+async function deleteTabs(list) {
+  const closed = list.filter((e) => !e.open), open = list.filter((e) => e.open);
+  const money2 = (arr) => money(arr.reduce((n, e) => n + e.x.total, 0));
+  let msg;
+  if (list.length === 1) {
+    const { x, open: isOpen } = list[0];
+    msg = isOpen
+      ? `Delete ${x.table}'s open tab (${money(x.total)})? Their orders are cancelled and any drinks waiting leave the queue. This cannot be restored.`
+      : `Delete ${x.table}'s tab (${money(x.total)}: ${x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ')})? It will no longer count in reports. You can restore it from the Deleted list.`;
+  } else {
+    msg = `Delete ${list.length} tabs (${money2(list)})? They will no longer count in reports.`
+      + (closed.length ? ` Paid tabs can be restored from the Deleted list.` : '')
+      + (open.length ? ` ${open.length} open tab(s) will have their orders cancelled and cannot be restored.` : '');
+  }
+  if (!(await ask(msg))) return;
+  await api('/api/bar/report/delete', { closed: closed.map((e) => e.x.ref), open: open.map((e) => e.x.table) });
+  for (const e of list) repSel.delete(e.open ? 'o:' + e.x.table : 'c:' + e.x.ref);
+  loadReport().catch(() => {});
+}
+$('repDelSel').onclick = () => deleteTabs(repRows.filter(({ x, open }) => repSel.has(open ? 'o:' + x.table : 'c:' + x.ref)));
+$('repClearSel').onclick = () => { repSel.clear(); loadReport().catch(() => {}); };
 async function loadReport() {
   const { json: r } = await api('/api/bar/report' + (reportDate ? '?date=' + reportDate : ''));
   reportDate = r.date;
@@ -357,10 +400,32 @@ async function loadReport() {
   const t = $('repTables'); t.textContent = '';
   const rows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
   if (!rows.length) t.append(el('p', { className: 'empty', textContent: 'No sales on this day.' }));
+  const keyOf = (x, open) => (open ? 'o:' + x.table : 'c:' + x.ref);
+  const live = new Set(rows.map(({ x, open }) => keyOf(x, open)));
+  for (const k of [...repSel]) if (!live.has(k)) repSel.delete(k);
   for (const { x, open } of rows) {
-    const left = el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) })),
+    const key = keyOf(x, open);
+    const box = el('input', { type: 'checkbox', checked: repSel.has(key), onchange: () => { if (box.checked) repSel.add(key); else repSel.delete(key); updateBulk(); } });
+    box.setAttribute('aria-label', 'Select ' + x.table);
+    const left = el('div', { className: 'who' }, box, el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) })),
+      el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') })));
+    const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
+    t.append(el('div', { className: 'reprow' }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), del)));
+  }
+  repRows = rows;
+  updateBulk();
+
+  const dl = $('repDeletedList'); dl.textContent = '';
+  $('repDeleted').hidden = !r.deleted.length;
+  $('repDeletedHead').textContent = `Deleted (${r.deleted.length}). Not counted in this report`;
+  for (const x of r.deleted) {
+    const left = el('div', {}, el('div', {}, x.table, el('span', { className: 'badge', textContent: 'Paid ' + clock(x.closedAt) })),
       el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
-    t.append(el('div', { className: 'reprow' }, left, el('strong', { textContent: money(x.total) })));
+    const restore = el('button', { className: 'act', textContent: 'Restore', onclick: async () => { await api('/api/bar/report/restore', { ref: x.ref }); loadReport().catch(() => {}); } });
+    const purge = el('button', { className: 'act danger', textContent: 'Delete permanently', onclick: async () => {
+      if (await ask(`Permanently delete ${x.table}'s tab (${money(x.total)})? This cannot be undone.`)) { await api('/api/bar/report/purge', { ref: x.ref }); loadReport().catch(() => {}); }
+    } });
+    dl.append(el('div', { className: 'reprow' }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), restore, purge)));
   }
 
   const it = $('repItems'); it.textContent = '';

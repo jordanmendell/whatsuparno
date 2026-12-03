@@ -29,12 +29,13 @@ function signV4({ method, host, pathname, headers = {}, body = '', region, servi
 }
 
 function create(env, dataDir, log = console) {
-  const endpoint = (env.SPACES_ENDPOINT || '').replace(/\/+$/, '');
-  const bucket = env.SPACES_BUCKET, key = env.SPACES_KEY, secret = env.SPACES_SECRET;
+  const clean = (v) => String(v || '').replace(/^[\s"']+|[\s"']+$/g, ''); // pasted values often carry spaces, quotes or a line break
+  const endpoint = clean(env.SPACES_ENDPOINT).replace(/\/+$/, '');
+  const bucket = clean(env.SPACES_BUCKET), key = clean(env.SPACES_KEY), secret = clean(env.SPACES_SECRET);
   if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, flush: async () => {} };
 
   const u = new URL(endpoint);
-  const region = env.SPACES_REGION || u.hostname.split('.')[0];
+  const region = clean(env.SPACES_REGION) || u.hostname.split('.')[0];
   const prefix = (env.SPACES_PREFIX === undefined ? 'surfventura/' : env.SPACES_PREFIX).replace(/^\/+/, '');
   const pathStyle = env.SPACES_PATH_STYLE === '1'; // virtual-hosted (bucket.region.digitaloceanspaces.com) is the default
 
@@ -51,6 +52,12 @@ function create(env, dataDir, log = console) {
   const pending = new Map();  // name -> content waiting to upload
   let timer = null, running = null;
 
+  // S3 error replies carry a <Code> such as SignatureDoesNotMatch or NoSuchBucket; show it (never any secret).
+  async function reason(r) {
+    try { const m = /<Code>([^<]+)<\/Code>/.exec(await r.text()); return m ? ', ' + m[1] : ''; } catch { return ''; }
+  }
+  const hint = (status) => status === 403 ? 'Check SPACES_KEY, SPACES_SECRET and that the key can access this Space.' : status === 404 ? 'Check SPACES_BUCKET and SPACES_ENDPOINT.' : 'Check the SPACES_* settings.';
+
   async function restore() {
     fs.mkdirSync(dataDir, { recursive: true });
     for (const name of FILES) {
@@ -62,7 +69,7 @@ function create(env, dataDir, log = console) {
       // Never start with empty data if the bucket could not be read: the next save would overwrite the real copy.
       if (lastErr || !r) throw new Error('Could not read ' + name + ' from storage: ' + (lastErr && lastErr.message));
       if (r.status === 404) continue; // first run: nothing stored yet
-      if (!r.ok) throw new Error('Storage refused ' + name + ' (HTTP ' + r.status + '). Check the SPACES_* settings.');
+      if (!r.ok) throw new Error('Storage refused ' + name + ' (HTTP ' + r.status + (await reason(r)) + '). ' + hint(r.status));
       const text = await r.text();
       JSON.parse(text); // refuse a corrupt copy rather than run on it
       fs.writeFileSync(path.join(dataDir, name), text);
@@ -76,7 +83,7 @@ function create(env, dataDir, log = console) {
     for (const [name, text] of batch) {
       try {
         const r = await request('PUT', name, text);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) throw new Error('HTTP ' + r.status + (await reason(r)));
         sent.set(name, text);
       } catch (e) {
         log.error('  Storage: upload of ' + name + ' failed (' + e.message + '), will retry');

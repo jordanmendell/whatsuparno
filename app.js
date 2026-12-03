@@ -213,6 +213,10 @@ const cleanTable = (t) => {
   return hit ? hit.table : typed;
 };
 
+// Closed tabs are identified by id (new ones) or name@time (older ones saved before ids existed).
+const closedRef = (t) => t.id || (t.table + '@' + t.closedAt);
+const newTabId = () => 'c' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+
 function tabFor(table) {
   const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
   const lines = new Map();
@@ -372,7 +376,7 @@ async function handleApi(req, res, url) {
         queue,
         tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
-        recentClosed: state.closedTabs.slice(-10).reverse(),
+        recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t) })),
       });
     }
     if (method === 'GET' && pathname === '/api/bar/report') {
@@ -380,9 +384,12 @@ async function handleApi(req, res, url) {
       const today = dayKey(Date.now());
       const asked = url.searchParams.get('date') || '';
       const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
-      const closed = state.closedTabs
+      const onDay = state.closedTabs
         .filter((t) => t.items.length && dayKey(t.closedAt) === date)
-        .sort((a, b) => a.closedAt - b.closedAt);
+        .sort((a, b) => a.closedAt - b.closedAt)
+        .map((t) => ({ ...t, ref: closedRef(t) }));
+      const closed = onDay.filter((t) => !t.voidedAt);   // deleted tabs are left out of every total
+      const deleted = onDay.filter((t) => t.voidedAt);
       const open = date === today
         ? [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length)
         : [];
@@ -397,7 +404,7 @@ async function handleApi(req, res, url) {
       const paid = closed.reduce((s, t) => s + t.total, 0);
       const unpaid = open.reduce((s, t) => s + t.total, 0);
       return send(res, 200, {
-        date, today, closed, open, paid, unpaid, total: paid + unpaid,
+        date, today, closed, open, deleted, paid, unpaid, total: paid + unpaid,
         items: [...counts.values()].sort((a, b) => b.qty - a.qty),
       });
     }
@@ -511,6 +518,39 @@ async function handleApi(req, res, url) {
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
+    // ----- day report clean-up: delete test tabs so they do not count in reports -----
+    if (method === 'POST' && pathname === '/api/bar/report/delete') {
+      // body: { closed: [ref, ...], open: [name, ...] }. Closed tabs are kept but marked deleted (restorable).
+      // Open tabs have their orders cancelled, so the drinks also leave the queue.
+      const body = await readBody(req);
+      const refs = new Set((Array.isArray(body.closed) ? body.closed : []).map(String));
+      const names = new Set((Array.isArray(body.open) ? body.open : []).map((n) => cleanTable(String(n))).filter(Boolean));
+      let count = 0;
+      const now = Date.now();
+      for (const t of state.closedTabs) if (!t.voidedAt && refs.has(closedRef(t))) { t.voidedAt = now; count++; }
+      for (const o of state.orders) if (names.has(o.table) && o.status !== 'cancelled') { o.status = 'cancelled'; o.voidedAt = now; }
+      count += [...names].filter((n) => state.orders.some((o) => o.table === n)).length;
+      if (!count) return send(res, 404, { error: 'Nothing to delete' });
+      save(); broadcast();
+      return send(res, 200, { ok: true, count });
+    }
+    if (method === 'POST' && pathname === '/api/bar/report/restore') {
+      const { ref } = await readBody(req);
+      const t = state.closedTabs.find((x) => x.voidedAt && closedRef(x) === String(ref));
+      if (!t) return send(res, 404, { error: 'Not found' });
+      delete t.voidedAt;
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/bar/report/purge') {
+      // Permanently remove a tab that was already deleted.
+      const { ref } = await readBody(req);
+      const before = state.closedTabs.length;
+      state.closedTabs = state.closedTabs.filter((x) => !(x.voidedAt && closedRef(x) === String(ref)));
+      if (state.closedTabs.length === before) return send(res, 404, { error: 'Not found' });
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/close$/))) {
       const table = cleanTable(decodeURIComponent(m[1]));
       const open = state.orders.filter((o) => o.table === table);
@@ -520,7 +560,7 @@ async function handleApi(req, res, url) {
       const pending = open.some((o) => o.status === 'new' || o.status === 'making');
       if (pending && !body.force) return send(res, 409, { error: 'pending' });
       const tab = tabFor(table);
-      state.closedTabs.push({ ...tab, closedAt: Date.now() });
+      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now() });
       state.orders = state.orders.filter((o) => o.table !== table);
       save(); broadcast();
       return send(res, 200, { ok: true, tab });
