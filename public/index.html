@@ -123,12 +123,45 @@
   .rsvpform .btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
   .rsvpform .cta { margin-top: 0; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   .rsvpform .rerr { color: var(--warn); font-size: 14px; }
+  .evlist { display: grid; gap: 8px; }
+  .track .event.compact { flex: 0 0 84%; scroll-snap-align: start; box-sizing: border-box; }
+  .track.single .event.compact { flex-basis: 100%; }
+  .event.compact { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; margin: 0; border-left: 1px solid var(--line); overflow: hidden; color: inherit; text-decoration: none; min-height: 52px; }
+  .event.compact:active { background: var(--bg); }
+  .event.compact:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .event.compact .echev { flex: none; font-size: 26px; line-height: 1; color: var(--muted); padding: 0 2px; }
+  .event.compact .emeta.mine { color: var(--good); font-weight: 600; }
+  .event.compact .erow { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
+  .event.compact .ethumb { flex: none; width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+  .event.compact .etile { flex: none; width: 44px; height: 46px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); display: grid; align-content: center; justify-items: center; line-height: 1.1; }
+  .event.compact .etile span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-strong); }
+  .event.compact .etile b { font-family: var(--display); font-size: 19px; }
+  .event.compact .etoggle { flex: 1; min-width: 0; display: grid; gap: 1px; text-align: left; padding: 2px 0; align-content: center; }
+  .event.compact .etitle { font-family: var(--display); font-size: 17px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .event.compact .ewhen { margin: 0; font-size: 13.5px; }
+  .event.compact .emeta { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .event.compact .emeter { display: block; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 3px; max-width: 160px; }
+  .event.compact .emeter i { display: block; height: 100%; background: var(--accent); }
+  .event.compact .emeter.full i { background: var(--warn); }
+  .event.compact .erow > .cta { flex: none; margin: 0; padding: 6px 14px; min-height: 38px; font-size: 14px; }
+  .evhead h2 { font-size: 19px; }
+  .evhead .link { font-size: 13px; padding: 4px 0; }
+  .event.compact .ein { flex: none; font-size: 13px; font-weight: 700; color: var(--good); }
+  .event.compact .ebody { display: none; padding: 0 12px 12px; border-top: 1px solid var(--line); }
+  .event.compact.open .ebody { display: block; }
+  .event.compact .ebody .esub { margin-top: 8px; }
+  .event.compact .ebody .rsvp .count, .event.compact .ebody .rsvp .meter { display: none; }
+  .event.compact .ebody .rsvp { margin-top: 6px; }
+  .event.compact .epage { display: inline-block; padding-left: 0; }
   .event .ehead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .event .etext { min-width: 0; }
   .event .ehead > .cta, .event .ehead > .link { flex: none; margin-top: 0; }
   .cta.small { padding: 8px 16px; min-height: 40px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
-  .evhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .evhead h2 { margin-right: auto; }
+  .evhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 4px 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .evhead:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
+  .evchev { flex: none; width: 26px; height: 26px; color: var(--accent-strong); transform: rotate(180deg); transition: transform .2s; }
+  .evhead.shut .evchev { transform: none; }
+  .evhead h2 { margin: 0 auto 0 0; }
   .evhead .link { flex: none; }
   .rsvp { margin-top: 12px; }
   .rsvp .count { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -241,7 +274,7 @@ const I18N = {
   en: {
     sub: 'What can we get you?', ordering: 'Ordering as',
     nameTitle: 'Welcome!', namePrompt: 'To start your order, enter your first name and last initial', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
-    more: 'Read more', less: 'Show less', hideEv: 'Hide upcoming events', showEv: 'Show upcoming events', upcoming: 'Upcoming events here at Surf Ventura', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
+    youIn: "You're in", eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
@@ -259,7 +292,7 @@ const I18N = {
   it: {
     sub: 'Cosa ti porto?', ordering: 'Ordini come',
     nameTitle: 'Benvenuto!', namePrompt: "Per iniziare il tuo ordine, inserisci il tuo nome e l'iniziale del cognome", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
-    more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi i prossimi eventi', showEv: 'Mostra i prossimi eventi', upcoming: 'Prossimi eventi qui al Surf Ventura', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
+    youIn: 'Ci sei', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
@@ -512,7 +545,7 @@ async function loadEvents() {
   if (rsvpDlg && rsvpDlg.open && rsvpCur) { const n = eventsData.find((x) => rsvpKey(x) === rsvpKey(rsvpCur)); if (n) { rsvpCur = n; const a = document.activeElement; if (!(a && rsvpDlg.contains(a) && a.tagName === 'INPUT')) buildRsvpDialog(); } }
 }
 let evHiddenMem = false;
-const descOpen = {};
+const descOpen = {}, evOpen = {};
 const rsvpUI = {};          // per-occurrence form state, survives re-renders
 const rsvpKey = (e) => e.id + '|' + e.nextDate;
 function renderEvents() {
@@ -521,70 +554,61 @@ function renderEvents() {
   const ae = document.activeElement;
   const focusId = ae && box.contains(ae) && ae.dataset ? ae.dataset.fid : null;
   const caret = focusId && ae.selectionStart != null ? ae.selectionStart : null;
-  const prevTrack = box.querySelector('.track');
-  const keepLeft = prevTrack ? prevTrack.scrollLeft : 0;
+  const prevTrack = box.querySelector('.track'), keepLeft = prevTrack ? prevTrack.scrollLeft : 0;
   box.textContent = '';
   if (!Array.isArray(eventsData) || !eventsData.length) { box.hidden = true; return; }
   box.hidden = false;
   let hidden = evHiddenMem;
   try { const v = localStorage.getItem('eventsHidden'); if (v !== null) hidden = v === '1'; } catch {}
-  const heading = el('div', { className: 'evhead' });
+  // The whole heading row is the show/hide button, with a chevron that points up while the events are showing.
+  const heading = el('button', { type: 'button', className: 'evhead' + (hidden ? ' shut' : ''), 'aria-expanded': String(!hidden), 'aria-label': hidden ? t('showEvAria') : t('hideEvAria') });
   heading.append(el('h2', { textContent: t('upcoming') }));
-  const tog = el('button', { type: 'button', className: 'link', textContent: hidden ? t('showEv') : t('hideEv'), 'aria-expanded': String(!hidden) });
-  tog.addEventListener('click', () => { evHiddenMem = !hidden; try { localStorage.setItem('eventsHidden', hidden ? '0' : '1'); } catch {} renderEvents(); });
-  heading.append(tog);
+  const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chev.setAttribute('viewBox', '0 0 24 24'); chev.setAttribute('class', 'evchev'); chev.setAttribute('aria-hidden', 'true');
+  chev.innerHTML = '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  heading.append(chev);
+  heading.addEventListener('click', () => { evHiddenMem = !hidden; try { localStorage.setItem('eventsHidden', hidden ? '0' : '1'); } catch {} renderEvents(); });
   box.append(heading);
-  const track = el('div', { className: 'track' + (eventsData.length === 1 ? ' single' : ''), tabindex: '0', role: 'region', 'aria-label': t('upcoming') });
+  const list = el('div', { className: 'track' + (eventsData.length === 1 ? ' single' : ''), tabindex: '0', role: 'region', 'aria-label': t('upcoming') });
   for (const e of eventsData) {
     const [y, m, d] = e.nextDate.split('-').map(Number);
     const weekday = new Date(y, m - 1, d).toLocaleDateString(LOCALE(), { weekday: 'long' });
     let at = '';
     if (e.time) { const [h24, mi] = e.time.split(':').map(Number); at = lang === 'it' ? String(h24) + (mi ? ':' + String(mi).padStart(2, '0') : '') : (h24 % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h24 < 12 ? 'am' : 'pm'); }
-    const card = el('div', { className: 'event' });
-    if (e.image) card.append(el('img', { className: 'eimg', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
-    const head = el('div', { className: 'ehead' });
-    const htext = el('div', { className: 'etext' });
-    htext.append(el('div', { className: 'etitle', textContent: tr(e.title) }));
     const whenDay = e.recurring ? weekday : dayLabel(e.nextDate);
     const whenTxt = e.recurring ? (at ? t('everyAt', { day: weekday, time: at }) : t('every', { day: weekday })) : (at ? t('onAt', { day: whenDay, time: at }) : whenDay);
-    htext.append(el('div', { className: 'ewhen', textContent: whenTxt }));
-    if (e.recurring) htext.append(el('div', { className: 'esub', textContent: t('next', { when: dayLabel(e.nextDate) }) }));
-    head.append(htext);
-    card.append(head);
-    const desc = tr(e.description);
-    if (desc) {
-      const dk = rsvpKey(e);
-      const p = el('p', { className: 'edesc' + (desc.length > 170 && !descOpen[dk] ? ' clamp' : ''), textContent: desc });
-      card.append(p);
-      if (desc.length > 170) {
-        const more = el('button', { type: 'button', className: 'link more', textContent: descOpen[dk] ? t('less') : t('more') });
-        more.addEventListener('click', () => { descOpen[dk] = !descOpen[dk]; renderEvents(); });
-        card.append(more);
-      }
-    }
-    const hasLink = /^https?:\/\//i.test(e.link);
-    if (e.rsvp || e.luma) { const x = renderRsvp(e, hasLink); if (x.action) head.append(x.action); card.append(x.wrap); }
-    else if (hasLink) head.append(el('a', { className: 'cta small', href: e.link, target: '_blank', rel: 'noopener noreferrer', textContent: tr(e.linkLabel) || t('register') }));
-    track.append(card);
+    const full = e.max > 0 && e.count >= e.max;
+    // The whole row is one link to the event page, where people can read the details and register.
+    const card = el('a', { className: 'event compact', href: '/e/' + encodeURIComponent(e.id), target: '_blank', rel: 'noopener' });
+    if (e.image) card.append(el('img', { className: 'ethumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
+    const text = el('span', { className: 'etoggle' });
+    text.append(el('span', { className: 'etitle', textContent: tr(e.title) }), el('span', { className: 'ewhen', textContent: whenTxt }));
+    const bits = [];
+    if (e.rsvp && e.mine > 0) bits.push('\u2713 ' + t('youIn'));
+    if (full) bits.push(t('full'));
+    else if ((e.rsvp || e.luma) && (e.count > 0 || (e.max > 0 && e.max - e.count <= 5))) bits.push(e.max ? t('spotsOf', { n: e.count, max: e.max }) : t('going', { n: e.count }));
+    if (bits.length) text.append(el('span', { className: 'emeta' + (e.rsvp && e.mine > 0 ? ' mine' : ''), textContent: bits.join(' \u00b7 ') }));
+    card.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
+    list.append(card);
   }
-  if (hidden) { track.hidden = true; }
-  box.append(track);
+  if (hidden) list.hidden = true;
+  box.append(list);
   if (eventsData.length > 1 && !hidden) {
     const dots = el('div', { className: 'dots' });
-    const cards = [...track.children];
+    const cards = [...list.children];
     cards.forEach((c, i) => {
-      const d = el('button', { type: 'button', className: 'dot', 'aria-label': (i + 1) + ' / ' + cards.length });
-      d.addEventListener('click', () => track.scrollTo({ left: c.offsetLeft - track.offsetLeft, behavior: 'smooth' }));
-      dots.append(d);
+      const dt = el('button', { type: 'button', className: 'dot', 'aria-label': (i + 1) + ' / ' + cards.length });
+      dt.addEventListener('click', () => list.scrollTo({ left: c.offsetLeft - list.offsetLeft, behavior: 'smooth' }));
+      dots.append(dt);
     });
     const mark = () => {
       let best = 0, dist = Infinity;
-      cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - track.offsetLeft - track.scrollLeft); if (dd < dist) { dist = dd; best = i; } });
-      [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === best)));
+      cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - list.offsetLeft - list.scrollLeft); if (dd < dist) { dist = dd; best = i; } });
+      [...dots.children].forEach((dt, i) => dt.setAttribute('aria-current', String(i === best)));
     };
-    track.addEventListener('scroll', mark, { passive: true });
+    list.addEventListener('scroll', mark, { passive: true });
     box.append(dots);
-    track.scrollLeft = keepLeft; mark();
+    list.scrollLeft = keepLeft; mark();
   }
   if (focusId) {
     const f = box.querySelector('[data-fid="' + focusId + '"]');
