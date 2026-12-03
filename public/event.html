@@ -649,7 +649,7 @@ function refreshSoon() {
     }).catch(() => {});
   } else load();
 }
-try { const es = new EventSource('/api/events'); es.addEventListener('changed', refreshSoon); es.addEventListener('version', (e) => window.__onBuild && window.__onBuild(e.data)); } catch {}
+try { const es = new EventSource('/api/events?role=event'); es.addEventListener('changed', refreshSoon); es.addEventListener('version', (e) => window.__onBuild && window.__onBuild(e.data)); } catch {}
 
 // ---- reload quietly after a deploy, only when idle and not mid-form ----
 (function(){

@@ -316,8 +316,8 @@ const clients = new Set();
 function broadcast() {
   for (const res of clients) res.write('event: changed\ndata: 1\n\n');
 }
-// ----- customers online: every open customer page holds one live connection (bartender screens say role=bar and are not counted) -----
-const onlineCount = () => { let n = 0; for (const c of clients) if (!c.isBar) n++; return n; };
+// ----- customers online: every open customer page holds one live connection (bartender screens say role=bar and event pages say role=event; neither is counted) -----
+const onlineCount = () => { let n = 0; for (const c of clients) if (!c.noCount) n++; return n; };
 let onlineTimer = null;
 function onlineChanged() {
   const n = onlineCount(), now = Date.now(), d = dayKey(now);
@@ -850,7 +850,9 @@ const requestHandler = async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
       res.write('event: version\ndata: ' + BUILD_ID + '\n\n');
-      res.isBar = url.searchParams.get('role') === 'bar';
+      const role = url.searchParams.get('role');
+      res.isBar = role === 'bar';
+      res.noCount = role === 'bar' || role === 'event';
       clients.add(res);
       onlineChanged();
       req.on('close', () => { clients.delete(res); onlineChanged(); });
