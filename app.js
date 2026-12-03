@@ -7,6 +7,19 @@ const crypto = require('crypto');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const PIN = process.env.BAR_PIN || '';              // empty = bartender screen is open
+// Customer pages and ordering only work for people who opened the link from the QR code in the bar:
+// https://your-site/?k=<VENUE_KEY>. Event pages (/e/<id>) stay public. Empty VENUE_KEY = no restriction.
+const VENUE_KEY = String(process.env.VENUE_KEY || '').trim();
+const keyHash = (v) => crypto.createHash('sha256').update(String(v)).digest();
+const venueOk = (req, url) => {
+  if (!VENUE_KEY) return true;
+  const given = req.headers['x-venue-key'] || (url && url.searchParams.get('k')) || '';
+  return crypto.timingSafeEqual(keyHash(given), keyHash(VENUE_KEY));
+};
+const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular']);
+const GATE_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Surf Ventura</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101214;color:#eef1f3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}main{max-width:340px}h1{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 14px}p{color:#94a0a8;line-height:1.5;margin:6px 0}</style></head>
+<body><main><h1>Surf Ventura</h1><p><b style="color:#eef1f3">This link isn't valid.</b></p><p>Please scan the QR code at the bar to order drinks.</p><p style="margin-top:18px">Questo link non è valido.<br>Inquadra il QR code al bar per ordinare.</p></main></body></html>`;
 const CURRENCY = process.env.CURRENCY || 'EUR'; // ISO code (EUR) or a symbol
 const cleanName = (v) => String(v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);
 const BARTENDER_NAME = cleanName(process.env.BARTENDER_NAME === undefined ? 'Hannah' : process.env.BARTENDER_NAME); // makes the drinks (light-hearted touches)
@@ -451,6 +464,7 @@ const isBar = (req) => {
 
 async function handleApi(req, res, url) {
   const { pathname } = url;
+  if (CUSTOMER_ONLY_API.has(pathname) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
   const method = req.method;
 
   // ----- public (customers) -----
@@ -575,6 +589,7 @@ async function handleApi(req, res, url) {
   if (pathname.startsWith('/api/bar/')) {
     if (!isBar(req)) return send(res, pinLocked(clientIp(req)) ? 429 : 401, { error: pinLocked(clientIp(req)) ? 'Too many wrong PINs. Try again in 10 minutes.' : 'Wrong PIN' });
 
+    if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
     if (method === 'GET' && pathname === '/api/bar/state') {
       const queue = state.orders.filter((o) => o.status === 'new' || o.status === 'making');
       const tables = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))];
@@ -853,6 +868,8 @@ const requestHandler = async (req, res) => {
   try {
     if (url.pathname === '/api/version') return send(res, 200, { build: BUILD_ID });
     if (url.pathname === '/api/events') {
+      const evRole = url.searchParams.get('role');
+      if (evRole !== 'bar' && evRole !== 'event' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
       res.write('event: version\ndata: ' + BUILD_ID + '\n\n');
@@ -900,6 +917,7 @@ const requestHandler = async (req, res) => {
       return res.end(html);
     }
     let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : url.pathname;
+    if (file === '/index.html' && !venueOk(req, url)) { res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(GATE_PAGE); }
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
@@ -930,6 +948,7 @@ setInterval(() => lumaSyncAll().catch(() => {}), 5 * 60 * 1000);
 // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { storage.flush().finally(() => process.exit(0)); });
 
+if (!VENUE_KEY) console.warn('VENUE_KEY is not set: anyone with the web address can open the ordering page. Set it to require the QR code link.');
 server.listen(PORT, '0.0.0.0', () => {
   const os = require('os');
   const ips = Object.values(os.networkInterfaces()).flat().filter((i) => i.family === 'IPv4' && !i.internal).map((i) => i.address);

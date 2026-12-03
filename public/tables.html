@@ -17,8 +17,23 @@
 </head>
 <body>
 <h1>Customer link for the QR code</h1>
-<p class="hint">Customers type their name when the page opens, so one QR code for the whole bar is enough. Paste this link into any QR code generator and print it for the tables and the bar.</p>
+<p class="hint">Customers type their name when the page opens, so one QR code for the whole bar is enough. Paste this link into any QR code generator and print it for the tables and the bar. It contains the secret key, so only people who scan the QR code can order.</p>
+<div id="login"><label for="pin">Bartender PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"> <button id="go" type="button">Show link</button></div>
 <p><b id="link" style="word-break:break-all"></b></p>
-<script>document.getElementById('link').textContent = location.origin + '/';</script>
+<p class="hint" id="note" hidden></p>
+<script>
+async function show() {
+  const pin = document.getElementById('pin').value || sessionStorage.getItem('pin') || '';
+  const r = await fetch('/api/bar/venue-link', { headers: { 'x-bar-pin': pin } });
+  if (!r.ok) { document.getElementById('link').textContent = r.status === 429 ? 'Too many wrong PINs. Try again later.' : 'Wrong PIN.'; return; }
+  const j = await r.json();
+  document.getElementById('login').hidden = true;
+  document.getElementById('link').textContent = location.origin + '/' + (j.required ? '?k=' + encodeURIComponent(j.key) : '');
+  if (!j.required) { const n = document.getElementById('note'); n.hidden = false; n.textContent = 'Anyone with the plain address can order. To restrict ordering to the QR code, set VENUE_KEY on the server (see the README).'; }
+}
+document.getElementById('go').onclick = show;
+document.getElementById('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') show(); });
+if (sessionStorage.getItem('pin')) show();
+</script>
 </body>
 </html>

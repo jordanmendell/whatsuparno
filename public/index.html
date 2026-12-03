@@ -275,6 +275,8 @@
 </dialog>
 
 <script>
+const VKEY = new URLSearchParams(location.search).get('k') || '';
+(function () { const f = window.fetch.bind(window); window.fetch = (u, o) => (typeof u === 'string' && u.startsWith('/api/') ? f(u, { ...(o || {}), headers: { ...((o && o.headers) || {}), 'x-venue-key': VKEY } }) : f(u, o)); })();
 // ---------- language ----------
 const I18N = {
   en: {
@@ -922,7 +924,7 @@ loadMenu(); refreshTable(); loadEvents(); loadPopular();
   setInterval(function(){ fetch('/api/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){ window.__onBuild(j.build); }).catch(function(){}); }, 60000);
 })();
 
-const es = new EventSource('/api/events');
+const es = new EventSource('/api/events?k=' + encodeURIComponent(VKEY));
 es.addEventListener('version', e => window.__onBuild(e.data));
 es.addEventListener('changed', () => { loadMenu(); refreshTable(); loadEvents(); loadPopular(); });
 setInterval(refreshTable, 15000);
