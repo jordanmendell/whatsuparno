@@ -53,6 +53,8 @@
   .factlines { min-width: 0; }
   .fl { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
   .fl svg { flex: none; width: 18px; height: 18px; color: var(--accent-strong); }
+  .maplink { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .maplink:hover { text-decoration-color: var(--accent); }
   .fl.main { font-weight: 700; font-size: 18px; }
   .fl.sub { color: var(--muted); font-size: 15px; }
   h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0 0 8px; color: var(--accent-strong); }
@@ -416,7 +418,7 @@ function setToken(key, tok) {
   try { localStorage.setItem('rsvpTokens', JSON.stringify(o)); } catch {}
 }
 
-let ev = null, loaded = false, io = null, ui = { name: '', email: '', guests: 0, showName: true, error: '', busy: false, confirmCancel: false, justDone: false };
+let ev = null, loaded = false, io = null, ui = { name: '', email: '', guests: 0, error: '', busy: false, confirmCancel: false, justDone: false };
 const key = () => ev.id + '|' + ev.nextDate;
 
 async function load() {
@@ -491,7 +493,10 @@ function render() {
   const lines = el('div', { className: 'factlines' });
   lines.append(el('div', { className: 'fl main', textContent: P.long }));
   if (at) lines.append(el('div', { className: 'fl' }, svg(ICON.clock), el('span', { textContent: at })));
-  lines.append(el('div', { className: 'fl' }, svg(ICON.pin), el('span', { textContent: t('place') })));
+  const placeTxt = ev.location || t('place');
+  lines.append(el('div', { className: 'fl' }, svg(ICON.pin), ev.location
+    ? el('a', { className: 'maplink', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ev.location), target: '_blank', rel: 'noopener', textContent: placeTxt })
+    : el('span', { textContent: placeTxt })));
   facts.append(lines);
   wrap.append(facts);
 
@@ -599,7 +604,7 @@ function downloadIcs() {
   } else { const e = new Date(P.y, P.m - 1, P.d + 1); start = 'DTSTART;VALUE=DATE:' + ymd; end = 'DTEND;VALUE=DATE:' + e.getFullYear() + pad(e.getMonth() + 1) + pad(e.getDate()); }
   const now = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
   const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Surf Ventura//Events//EN', 'BEGIN:VEVENT', 'UID:' + ev.id + '-' + ev.nextDate + '@' + location.host, 'DTSTAMP:' + now, start, end,
-    'SUMMARY:' + esc(tr(ev.title)), 'LOCATION:' + esc(PLACE), 'DESCRIPTION:' + esc((tr(ev.description) || '').slice(0, 800) + (tr(ev.description) ? '\n\n' : '') + location.href), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    'SUMMARY:' + esc(tr(ev.title)), 'LOCATION:' + esc(ev.location || PLACE), 'DESCRIPTION:' + esc((tr(ev.description) || '').slice(0, 800) + (tr(ev.description) ? '\n\n' : '') + location.href), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/calendar' })), download: ev.id + '.ics' });
   document.body.append(a); a.click(); a.remove();
 }
@@ -623,8 +628,6 @@ function buildForm(left) {
     sel.addEventListener('change', () => { ui.guests = Number(sel.value); });
     form.append(el('label', { textContent: t('guestsLbl') }, sel));
   }
-  const sn = el('input', { type: 'checkbox', checked: ui.showName }); sn.addEventListener('change', () => { ui.showName = sn.checked; });
-  form.append(el('label', { className: 'chk' }, sn, t('showName')));
   if (ui.error) form.append(el('div', { className: 'rerr', role: 'alert', textContent: ui.error }));
   const submit = el('button', { type: 'submit', className: 'cta block', textContent: t('confirmReg') }); submit.disabled = ui.busy;
   form.append(submit);
@@ -633,7 +636,7 @@ function buildForm(left) {
     if (ui.busy) return;
     ui.busy = true; ui.error = ''; submit.disabled = true;
     try {
-      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests, showName: ui.showName }) });
+      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok) { setToken(key(), j.token); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false; await load(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       ui.error = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.left }) : t('genericErr');

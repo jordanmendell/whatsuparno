@@ -239,6 +239,7 @@ function upcomingEvents() {
       fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
       host: typeof ev.host === 'string' && ev.host.trim() ? ev.host.trim().slice(0, 40) : HOST_NAME,
       showGuests: ev.showGuests !== false,
+      location: typeof ev.location === 'string' ? ev.location.trim().slice(0, 120) : '',
       lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
       max: max > 0 ? max : 0,
     });
@@ -395,6 +396,8 @@ function cleanEvent(ev, label) {
     if (max > 0) out.maxAttendees = max;
     if (ev.rsvp === false) out.rsvp = false;
     if (ev.showGuests === false) out.showGuests = false;
+    const loc = typeof ev.location === 'string' ? ev.location.trim().replace(/\s+/g, ' ').slice(0, 120) : '';
+    if (loc) out.location = loc;
     const host = typeof ev.host === 'string' ? ev.host.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
     if (host && host !== HOST_NAME) out.host = host;
     if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
@@ -491,7 +494,7 @@ async function handleApi(req, res, url) {
       const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
       const mine = tokens.length ? list.find((r) => r.token && tokens.includes(r.token)) : null;
       const { lumaUrl, ...pub } = e;
-      const guests = e.showGuests ? list.filter((r) => r.show !== false && r.name).slice(0, 8).map((r) => publicName(r.name)) : [];
+      const guests = e.showGuests ? list.filter((r) => r.name).slice(0, 8).map((r) => publicName(r.name)) : [];
       const { showGuests, ...pub2 } = pub;
       return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, guests };
     }));
@@ -523,7 +526,7 @@ async function handleApi(req, res, url) {
     if (ev.max && used >= ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'rsvp_full' });
     if (ev.max && used + 1 + guests > ev.max) return send(res, 409, { error: 'Not enough spots left.', code: 'rsvp_room', left: ev.max - used });
     const token = crypto.randomBytes(16).toString('hex');
-    list.push({ name, email, guests, token, at: Date.now(), show: body.showName !== false });
+    list.push({ name, email, guests, token, at: Date.now() });
     saveRsvps(); broadcast();
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
@@ -613,6 +616,7 @@ async function handleApi(req, res, url) {
           fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
           host: typeof ev.host === 'string' ? ev.host.trim().slice(0, 40) : '',
           showGuests: ev.showGuests !== false,
+          location: typeof ev.location === 'string' ? ev.location.trim().slice(0, 120) : '',
         });
       }
       return send(res, 200, { events: out, weekdays: WEEKDAYS });

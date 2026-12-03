@@ -255,6 +255,8 @@ Pictures are stored in `data/uploads/` and, when Spaces is configured, copied to
 
 The event page shows the date tile, time and place, the description, who is going and spots left, the registration form, a confirmation with **Add to calendar** (.ics) after registering, and **Share**. The venue line is set in `public/event.html` (`PLACE` and the `place` texts).
 
+Each event can have its own **Location** (Event Mgmt, main form). Blank = "Surf Ventura, Florence". When set, the event page shows it in the facts card as a Google Maps link and the calendar (.ics) file uses it as the LOCATION.
+
 ## Event page themes
 
 Each event has its own look, set in **Event Mgmt** under "Page theme": Sunset (default), Ocean, Midnight, Charcoal (neutral dark with light grey highlights), Garden, Terracotta or Paper. Optionally pick a custom accent color, which recolors the header, buttons and highlights and tints the background (dark themes keep their dark background). Text colors adjust automatically for contrast. A picture, if the event has one, stays at the top. Save changes, then use Open next to the event's link to preview. The theme is stored on the event as `theme` and `accent` in `events.json`; the palettes are in `public/event.html` (`THEMES`).
@@ -265,7 +267,7 @@ In **Event Mgmt**, under the theme, each event can have a "Background effect": B
 
 ## Host and guest list on the event page
 
-Each event page shows "Hosted by" (default `HOST_NAME` env, "Jordan"; override per event under More options) and, under the going count, avatar circles with "Bryan V., David B. and 4 others". Only first name + last initial is shown, only for guests who leave "Show my name on the guest list" ticked at registration, and only if the event's "Show who is going" box is on. Emails are never exposed.
+Each event page shows "Hosted by" (default `HOST_NAME` env, "Jordan"; override per event under More options) and, under the going count, avatar circles with "Bryan V., David B. and 4 others". Only first name + last initial is shown (no opt-in checkbox for guests), and only if the event's "Show who is going" box is on. Emails are never exposed.
 
 ## Event page themes and effects (update)
 
