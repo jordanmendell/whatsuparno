@@ -349,6 +349,50 @@ const THEME_IDS = ['sunset', 'ocean', 'midnight', 'charcoal', 'garden', 'terraco
 const FX_IDS = ['binary', 'glow', 'waves', 'stars'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const readEvents = () => { const l = readJson(EVENTS_FILE, []); return Array.isArray(l) ? l : []; };
+function cleanEvent(ev, label) {
+    const title = bilingual(ev.title, 80);
+    if (!title) return { error: label + ': a title is required' };
+    const out = { title };
+    const weekday = typeof ev.weekday === 'string' ? ev.weekday.trim().toLowerCase() : '';
+    if (weekday) {
+      if (!WEEKDAYS.includes(weekday)) return { error: label + ': invalid weekday' };
+      out.weekday = weekday;
+    } else {
+      const date = String(ev.date || '');
+      const dt = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T12:00:00') : null;
+      if (!dt || isNaN(dt) || dayKey(dt.getTime()) !== date) return { error: label + ': choose a weekday or a valid date' };
+      out.date = date;
+    }
+    const time = String(ev.time || '').trim();
+    if (time) {
+      const mt = time.match(/^(\d{1,2}):(\d{2})$/);
+      if (!mt || +mt[1] > 23 || +mt[2] > 59) return { error: label + ': invalid time' };
+      out.time = (mt[1].padStart(2, '0')) + ':' + mt[2];
+    }
+    const desc = bilingual(ev.description, 1000); if (desc) out.description = desc;
+    const link = String(ev.link || '').trim();
+    if (link) {
+      if (!/^https?:\/\//i.test(link)) return { error: label + ': the link must start with http:// or https://' };
+      out.link = link.slice(0, 500);
+      const ll = bilingual(ev.linkLabel, 30); if (ll) out.linkLabel = ll;
+    }
+    const max = Math.floor(Number(ev.maxAttendees)) || 0;
+    if (max < 0 || max > 5000) return { error: label + ': invalid capacity' };
+    if (max > 0) out.maxAttendees = max;
+    if (ev.rsvp === false) out.rsvp = false;
+    if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
+    if (THEME_IDS.includes(ev.theme) && ev.theme !== 'sunset') out.theme = ev.theme;
+    if (typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent)) out.accent = ev.accent.toLowerCase();
+    if (FX_IDS.includes(ev.fx)) { out.fx = ev.fx; if (ev.fxFull === true) out.fxFull = true; }
+    const lu = String(ev.lumaUrl || '').trim();
+    if (lu) {
+      if (!lumaUrlOk(lu)) return { error: label + ': the Luma link must look like https://luma.com/xxxx' };
+      out.lumaUrl = lu;
+    }
+  return { out };
+}
+
 function sniffImage(b) {
   if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
   if (b.length > 12 && b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
@@ -544,6 +588,11 @@ async function handleApi(req, res, url) {
           maxAttendees: Math.max(0, Math.floor(Number(ev.maxAttendees)) || 0), rsvp: ev.rsvp !== false,
           link: typeof ev.link === 'string' ? ev.link : '', linkLabel: bilingual(ev.linkLabel, 30),
           lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
+          image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
+          theme: THEME_IDS.includes(ev.theme) ? ev.theme : 'sunset',
+          accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
+          fx: FX_IDS.includes(ev.fx) ? ev.fx : '',
+          fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
         });
       }
       return send(res, 200, { events: out, weekdays: WEEKDAYS });
@@ -559,61 +608,35 @@ async function handleApi(req, res, url) {
       storage.queueFile('uploads/' + name, buf, IMAGE_TYPES[ext]);
       return send(res, 201, { ok: true, file: name });
     }
-    if (method === 'POST' && pathname === '/api/bar/events/save') {
+    if (method === 'POST' && pathname === '/api/bar/events/save-one') {
       const body = await readBody(req);
-      if (!Array.isArray(body.events) || body.events.length > 30) return send(res, 400, { error: 'Invalid events list' });
-      const clean = [], used = new Set();
-      for (let i = 0; i < body.events.length; i++) {
-        const ev = body.events[i] || {};
-        const label = 'Event ' + (i + 1);
-        const title = bilingual(ev.title, 80);
-        if (!title) return send(res, 400, { error: label + ': a title is required' });
-        const out = { title };
-        const weekday = typeof ev.weekday === 'string' ? ev.weekday.trim().toLowerCase() : '';
-        if (weekday) {
-          if (!WEEKDAYS.includes(weekday)) return send(res, 400, { error: label + ': invalid weekday' });
-          out.weekday = weekday;
-        } else {
-          const date = String(ev.date || '');
-          const dt = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T12:00:00') : null;
-          if (!dt || isNaN(dt) || dayKey(dt.getTime()) !== date) return send(res, 400, { error: label + ': choose a weekday or a valid date' });
-          out.date = date;
-        }
-        const time = String(ev.time || '').trim();
-        if (time) {
-          const mt = time.match(/^(\d{1,2}):(\d{2})$/);
-          if (!mt || +mt[1] > 23 || +mt[2] > 59) return send(res, 400, { error: label + ': invalid time' });
-          out.time = (mt[1].padStart(2, '0')) + ':' + mt[2];
-        }
-        const desc = bilingual(ev.description, 1000); if (desc) out.description = desc;
-        const link = String(ev.link || '').trim();
-        if (link) {
-          if (!/^https?:\/\//i.test(link)) return send(res, 400, { error: label + ': the link must start with http:// or https://' });
-          out.link = link.slice(0, 500);
-          const ll = bilingual(ev.linkLabel, 30); if (ll) out.linkLabel = ll;
-        }
-        const max = Math.floor(Number(ev.maxAttendees)) || 0;
-        if (max < 0 || max > 5000) return send(res, 400, { error: label + ': invalid capacity' });
-        if (max > 0) out.maxAttendees = max;
-        if (ev.rsvp === false) out.rsvp = false;
-        if (typeof ev.image === 'string' && IMAGE_NAME.test(ev.image)) out.image = ev.image;
-        if (THEME_IDS.includes(ev.theme) && ev.theme !== 'sunset') out.theme = ev.theme;
-        if (typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent)) out.accent = ev.accent.toLowerCase();
-        if (FX_IDS.includes(ev.fx)) { out.fx = ev.fx; if (ev.fxFull === true) out.fxFull = true; }
-        const lu = String(ev.lumaUrl || '').trim();
-        if (lu) {
-          if (!lumaUrlOk(lu)) return send(res, 400, { error: label + ': the Luma link must look like https://luma.com/xxxx' });
-          out.lumaUrl = lu;
-        }
-        const base = slugify(ev.id || (typeof title === 'string' ? title : (title.en || title.it)));
-        let id = base, n = 2;
-        while (used.has(id)) id = base + '-' + n++;
-        used.add(id); out.id = id;
-        clean.push(out);
-      }
-      writeJson(EVENTS_FILE, clean);
+      const ev = body.event || {};
+      const r = cleanEvent(ev, 'This event');
+      if (r.error) return send(res, 400, { error: r.error });
+      const out = r.out, title = out.title;
+      const list = readEvents();
+      const want = typeof ev.id === 'string' && ev.id ? ev.id : '';
+      let idx = want ? list.findIndex((x) => x && x.id === want) : -1;
+      if (idx < 0 && list.length >= 30) return send(res, 400, { error: 'Too many events (max 30)' });
+      const taken = new Set(list.filter((x, i) => i !== idx).map((x) => x && x.id));
+      const base = slugify(want || (typeof title === 'string' ? title : (title.en || title.it)));
+      let id = base, n = 2;
+      while (taken.has(id)) id = base + '-' + n++;
+      out.id = id;
+      if (idx >= 0) list[idx] = out; else list.push(out);
+      writeJson(EVENTS_FILE, list);
       broadcast();
       lumaSyncAll().catch(() => {});
+      return send(res, 200, { ok: true, id });
+    }
+    if (method === 'POST' && pathname === '/api/bar/events/delete') {
+      const body = await readBody(req);
+      const id = typeof body.id === 'string' ? body.id : '';
+      const list = readEvents();
+      const next = list.filter((x) => !(x && x.id === id));
+      if (next.length === list.length) return send(res, 404, { error: 'Event not found' });
+      writeJson(EVENTS_FILE, next);
+      broadcast();
       return send(res, 200, { ok: true });
     }
     if (method === 'GET' && pathname === '/api/bar/events') {
