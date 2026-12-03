@@ -494,7 +494,9 @@ async function handleApi(req, res, url) {
       const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
       const mine = tokens.length ? list.find((r) => r.token && tokens.includes(r.token)) : null;
       const { lumaUrl, ...pub } = e;
-      const guests = e.showGuests ? list.filter((r) => r.name).slice(0, 8).map((r) => publicName(r.name)) : [];
+      const guests = e.showGuests
+        ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !String(r.name).includes('@')).slice(0, 8).map((r) => publicName(r.name))
+        : [];
       const { showGuests, ...pub2 } = pub;
       return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, guests };
     }));
