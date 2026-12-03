@@ -36,6 +36,7 @@ function writeJson(file, obj) {
 let menu = readJson(MENU_FILE, null);
 if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu); }
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
+const orderingOpen = () => !(state.ordering && state.ordering.open === false);   // "Ordering open" switch (Menu Management); open by default
 const funOn = () => !(state.fun && state.fun.on === false);   // "Fun mode" switch (bartender screen); on by default
 const funInfo = () => ({ on: funOn(), name: BARTENDER_NAME, runner: RUNNER_NAME });
 // ----- cheers: a customer taps "Cheers!", the bar can cheer back (kept in memory, only the daily count is saved) -----
@@ -413,6 +414,7 @@ async function handleApi(req, res, url) {
     saveRsvps(); broadcast();
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
+  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { open: orderingOpen() });
   if (method === 'GET' && pathname === '/api/menu') {
     return send(res, 200, menu.filter((m) => m.available));
   }
@@ -427,6 +429,7 @@ async function handleApi(req, res, url) {
   }
   if (method === 'POST' && pathname === '/api/orders') {
     const body = await readBody(req);
+    if (!orderingOpen()) return send(res, 403, { error: 'Ordering is closed right now.', code: 'closed' });
     const table = cleanTable(body.name || body.table);
     if (!table) return send(res, 400, { error: 'Enter your name.', code: 'no_name' });
     if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
@@ -460,6 +463,7 @@ async function handleApi(req, res, url) {
         tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
         fun: funInfo(),
+        ordering: orderingOpen(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
         online: onlineCount(),
@@ -580,6 +584,12 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true });
     }
     // ----- day report clean-up: delete test tabs so they do not count in reports -----
+    if (method === 'POST' && pathname === '/api/bar/ordering') {
+      const { open } = await readBody(req);
+      state.ordering = { open: !!open };
+      save(); broadcast();
+      return send(res, 200, { ok: true, open: orderingOpen() });
+    }
     if (method === 'POST' && pathname === '/api/bar/fun') {
       const { on } = await readBody(req);
       state.fun = { on: !!on };
@@ -740,7 +750,11 @@ const requestHandler = async (req, res) => {
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    if (path.extname(full) === '.html') return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID));
+    if (path.extname(full) === '.html') {
+      const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
+      const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
+      return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : ''));
+    }
     fs.createReadStream(full).pipe(res);
   } catch (e) {
     send(res, 400, { error: 'Bad request' });

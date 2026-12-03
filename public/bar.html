@@ -3,6 +3,15 @@
 <head>
 <script>window.__BUILD__='%BUILD%';</script>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Ventura">
+<meta property="og:title" content="SV Manager">
+<meta property="og:description" content="Bartender screen: queue, tabs and reports.">
+<meta property="og:image" content="%ORIGIN%/og-bar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SV Manager</title>
 <style>
@@ -156,6 +165,7 @@
     <section class="col" aria-label="Drink queue">
       <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8M7.5 7.5h9"/></svg>Queue <span id="qCount" class="age"></span></h2>
       <p class="greet" id="greet" hidden></p>
+      <p class="closedbar" id="closedBar" hidden style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600">Ordering is closed. Customers cannot place new orders. Reopen it in Menu Mgmt.</p>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
       <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
@@ -217,6 +227,11 @@
   <div class="cols" id="viewMenu" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Menu availability">
       <h2>Menu Management</h2>
+      <div class="orderswitch" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+        <b>Ordering</b>
+        <button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: open</button>
+        <span class="empty" style="margin:0">When closed, customers can still see their tab but cannot place new orders.</span>
+      </div>
       <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
       <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
       <div id="menuList"></div>
@@ -407,6 +422,14 @@ function maybeToast(customer) {
   const tt = $('toast'); tt.textContent = fill(pick(l), customer); tt.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => tt.classList.remove('show'), 2200);
 }
+const orderingOn = () => !(data && data.ordering === false);
+function renderOrdering() {
+  const on = orderingOn(), btn = $('orderingBtn');
+  btn.textContent = 'Ordering: ' + (on ? 'open' : 'closed'); btn.setAttribute('aria-pressed', String(on));
+  btn.classList.toggle('main', on);
+  $('closedBar').hidden = on;
+}
+$('orderingBtn').onclick = () => api('/api/bar/ordering', { open: !orderingOn() });
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
 $('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
 
@@ -434,7 +457,7 @@ function render() {
   handleCheers();
   setOnline(data.online);
   renderBoard().catch(() => {});
-  renderFun();
+  renderFun(); renderOrdering();
   renderToMake();
   const q = $('queue'); q.textContent = '';
   $('qCount').textContent = data.queue.length ? `(${data.queue.length})` : '';

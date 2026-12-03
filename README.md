@@ -222,3 +222,11 @@ The server computes a build id (a hash of the code and `public/` files; override
 - **Customer screen**: reloads silently only when idle for 15 s with an empty cart and nothing open.
 
 A one-reload guard per version prevents loops.
+
+## Ordering open/closed switch
+
+In **Menu Mgmt**, the "Ordering" button closes or reopens ordering. While closed, the server refuses new orders and customers see a disabled "Ordering is closed right now" button (they can still see their tab). The Orders screen shows a red reminder while ordering is closed. The setting is saved, so it survives restarts and deploys; it starts open.
+
+## Link previews (WhatsApp, iMessage, etc.)
+
+The customer page has Open Graph tags (title, description, and a 1200x630 image, `public/og.png`). The server fills in the full address from the request, so it works on any domain. To change the wording, edit the `og:` lines at the top of `public/index.html`; to change the picture, replace `public/og.png`. Apps cache previews, so a changed preview may take a while to show for links already shared. The bartender page has its own small card (`public/og-bar.png`) and is marked noindex.

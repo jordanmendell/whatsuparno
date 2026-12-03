@@ -5,6 +5,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surf Ventura</title>
+<meta name="description" content="Order drinks from your phone at Surf Ventura, Florence. Pay at the bar.">
+<meta name="theme-color" content="#dbeee8">
+<link rel="icon" href="/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Ventura">
+<meta property="og:title" content="Surf Ventura: order drinks from your phone">
+<meta property="og:description" content="Browse the menu and order from your table. You pay at the bar.">
+<meta property="og:url" content="%ORIGIN%/">
+<meta property="og:image" content="%ORIGIN%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     /* Surf Ventura: mint background, pink-red accent sampled from the logo */
@@ -239,7 +251,7 @@ const I18N = {
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
     removeOne: 'Remove one {name}', addOne: 'Add one {name}', menuEmpty: 'The menu is empty right now.',
     toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
-    err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
+    err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
   },
@@ -257,7 +269,7 @@ const I18N = {
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
     removeOne: 'Togli un {name}', addOne: 'Aggiungi un {name}', menuEmpty: 'Il menu è vuoto al momento.',
     toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
-    err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
+    err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
   },
@@ -283,6 +295,7 @@ const LOCALE = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 // The customer's name identifies their tab (old ?table= links are ignored).
 let table = '';
 try { table = (localStorage.getItem('custName') || '').trim().slice(0, 30); } catch {}
+let orderingOpen = true;
 let currency = 'EUR', menu = [], cart = {}, lastTable = null, eventsData = [];
 
 const $ = (id) => document.getElementById(id);
@@ -401,7 +414,8 @@ function updateCart() {
   const n = Object.values(cart).reduce((a, b) => a + b, 0);
   const sum = Object.entries(cart).reduce((s, [id, q]) => s + (menu.find((m) => m.id === id)?.price || 0) * q, 0);
   const b = $('send');
-  b.disabled = !n || !table;
+  b.disabled = !n || !table || !orderingOpen;
+  if (!orderingOpen) { b.textContent = t('closedBtn'); return; }
   b.textContent = n ? t('sendOrder', { n, items: n > 1 ? t('items') : t('item'), total: money(sum) }) : t('addItems');
 }
 
@@ -418,7 +432,11 @@ async function loadPopular() {
   try { const r = await fetch('/api/popular'); if (r.ok) { popularItems = (await r.json()).items || []; renderPopular(); } } catch {}
 }
 
+async function loadOrdering() {
+  try { const r = await fetch('/api/ordering'); if (r.ok) { orderingOpen = (await r.json()).open !== false; updateCart(); } } catch {}
+}
 async function loadMenu() {
+  loadOrdering();
   const [cfg, m] = await Promise.all([fetch('/api/config').then((r) => r.json()), fetch('/api/menu').then((r) => r.json())]);
   currency = cfg.currency || 'EUR'; menu = m;
   for (const id of Object.keys(cart)) if (!menu.find((x) => x.id === id)) delete cart[id];
@@ -797,6 +815,7 @@ $('send').onclick = async () => {
     const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, items, note: $('note') ? $('note').value : '' }) });
     const j = await r.json();
     if (!r.ok) {
+      if (j.code === 'closed') orderingOpen = false;
       $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code) : t('genericErr');
       if (r.status === 400) loadMenu();
       return;
