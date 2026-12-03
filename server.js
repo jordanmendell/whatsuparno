@@ -9,7 +9,7 @@ const PORT = parseInt(process.env.PORT || '3000', 10);
 const PIN = process.env.BAR_PIN || '';              // empty = bartender screen is open
 const CURRENCY = process.env.CURRENCY || 'EUR'; // ISO code (EUR) or a symbol
 
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const MENU_FILE = path.join(DATA_DIR, 'menu.json');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -246,7 +246,29 @@ function readBody(req) {
     req.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch (e) { reject(e); } });
   });
 }
-const isBar = (req) => !PIN || req.headers['x-bar-pin'] === PIN;
+// Behind a hosting proxy (DigitalOcean etc.) set TRUST_PROXY=1 so limits apply per visitor, not per proxy.
+const clientIp = (req) => {
+  if (process.env.TRUST_PROXY) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1];
+  }
+  return req.socket.remoteAddress || '';
+};
+const pinFails = new Map();
+const pinLocked = (ip) => (pinFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000).length >= 10;
+const pinOk = (given) => {
+  const a = Buffer.from(String(given || '')), b = Buffer.from(PIN);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+const isBar = (req) => {
+  if (!PIN) return true;
+  const ip = clientIp(req);
+  if (pinLocked(ip)) return false;
+  if (pinOk(req.headers['x-bar-pin'])) return true;
+  const recent = (pinFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000);
+  recent.push(Date.now()); pinFails.set(ip, recent);
+  return false;
+};
 
 async function handleApi(req, res, url) {
   const { pathname } = url;
@@ -276,7 +298,7 @@ async function handleApi(req, res, url) {
     return send(res, 200, { ok: true });
   }
   if (method === 'POST' && pathname === '/api/rsvp') {
-    if (rsvpRateLimited(req.socket.remoteAddress || '')) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+    if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
     const body = await readBody(req);
     const ev = upcomingEvents().find((e) => e.id === body.eventId && e.nextDate === body.date && e.rsvp);
     if (!ev) return send(res, 404, { error: 'Registration for this event is closed.', code: 'rsvp_gone' });
@@ -332,7 +354,7 @@ async function handleApi(req, res, url) {
 
   // ----- bartender (PIN) -----
   if (pathname.startsWith('/api/bar/')) {
-    if (!isBar(req)) return send(res, 401, { error: 'Wrong PIN' });
+    if (!isBar(req)) return send(res, pinLocked(clientIp(req)) ? 429 : 401, { error: pinLocked(clientIp(req)) ? 'Too many wrong PINs. Try again in 10 minutes.' : 'Wrong PIN' });
 
     if (method === 'GET' && pathname === '/api/bar/state') {
       const queue = state.orders.filter((o) => o.status === 'new' || o.status === 'making');

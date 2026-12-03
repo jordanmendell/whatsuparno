@@ -122,6 +122,15 @@ customer's browser show a security warning.
     set PUBLIC_HOST=bar.yourdomain.com
     C:\node\node.exe server.js
 
+## Running on a server (DigitalOcean Droplet)
+
+See `deploy/`. Use a **Droplet**, not App Platform: App Platform wipes local files on every deploy
+or restart, which would erase orders, registrations and menu edits. On a Droplet, copy this folder to
+`/opt/bar-app`, install `surf-ventura.service` (set `BAR_PIN`), and put Caddy in front using the
+`Caddyfile` (set your domain) for automatic HTTPS. Set `TRUST_PROXY=1` behind any proxy, and
+`DATA_DIR` to keep the data outside the app folder. After 10 wrong PIN attempts a visitor is locked
+out for 10 minutes.
+
 ## Data
 
 Open orders live in `data/state.json`. Closing a tab moves it into `closedTabs` in that file.
