@@ -343,7 +343,7 @@ function readBuffer(req, limit) {
   });
 }
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
-const THEME_IDS = ['sunset', 'ocean', 'midnight', 'garden', 'terracotta', 'paper'];
+const THEME_IDS = ['sunset', 'ocean', 'midnight', 'charcoal', 'garden', 'terracotta', 'paper'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 function sniffImage(b) {

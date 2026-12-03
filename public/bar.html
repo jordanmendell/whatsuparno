@@ -814,7 +814,7 @@ function renderEdit() {
     };
     picBox.append(preview, el('div', { className: 'edpicrow' }, addBtn, rmBtn, picMsg), file);
     showPic();
-    const THEME_LIST = [['sunset', 'Sunset', 'linear-gradient(135deg,#e41c54,#ff9a6b)'], ['ocean', 'Ocean', 'linear-gradient(135deg,#0b4f8a,#35c1c9)'], ['midnight', 'Midnight', 'linear-gradient(135deg,#0a1024,#3b2f6b 70%,#f2b94b)'], ['garden', 'Garden', 'linear-gradient(135deg,#2c6c3a,#b8d96b)'], ['terracotta', 'Terracotta', 'linear-gradient(135deg,#8f3b1c,#e9a65b)'], ['paper', 'Paper', 'linear-gradient(135deg,#151515,#9a9a95)']];
+    const THEME_LIST = [['sunset', 'Sunset', 'linear-gradient(135deg,#e41c54,#ff9a6b)'], ['ocean', 'Ocean', 'linear-gradient(135deg,#0b4f8a,#35c1c9)'], ['midnight', 'Midnight', 'linear-gradient(135deg,#0a1024,#3b2f6b 70%,#f2b94b)'], ['charcoal', 'Charcoal', 'linear-gradient(135deg,#1c1c1e,#3b3b41 60%,#d4d4d8)'], ['garden', 'Garden', 'linear-gradient(135deg,#2c6c3a,#b8d96b)'], ['terracotta', 'Terracotta', 'linear-gradient(135deg,#8f3b1c,#e9a65b)'], ['paper', 'Paper', 'linear-gradient(135deg,#151515,#9a9a95)']];
     const themeBox = el('div', { className: 'edtheme' }, el('div', { className: 'edthemelabel', textContent: 'Page theme' }));
     const sw = el('div', { className: 'edswatches', role: 'group', 'aria-label': 'Page theme' });
     const colorIn = el('input', { type: 'color', 'aria-label': 'Custom accent color' }), clearAcc = el('button', { type: 'button', className: 'act', textContent: 'Use the theme\u2019s own color' });

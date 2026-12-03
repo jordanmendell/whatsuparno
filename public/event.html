@@ -110,6 +110,7 @@ const THEMES = {
   sunset:     { dark: false, bg: '#dbeee8', panel: '#f6fbf9', line: '#b4d4c9', text: '#1d2b27', muted: '#556b63', accent: '#e41c54', strong: '#c2123f', hero: 'linear-gradient(150deg, #e41c54 0%, #f2536b 45%, #ff9a6b 100%)', sun: 'rgba(255,236,170,.9)' },
   ocean:      { dark: false, bg: '#dcecf6', panel: '#f5fafe', line: '#b3cde0', text: '#14283a', muted: '#4a6379', accent: '#0b7fb5', strong: '#075f8a', hero: 'linear-gradient(150deg, #0b4f8a 0%, #0b7fb5 50%, #35c1c9 100%)', sun: 'rgba(200,245,255,.85)' },
   midnight:   { dark: true,  bg: '#0f1626', panel: '#182238', line: '#2c3a58', text: '#eef1f8', muted: '#9aa8c4', accent: '#f2b94b', strong: '#f7cc6f', hero: 'linear-gradient(150deg, #0a1024 0%, #1b2a55 55%, #3b2f6b 100%)', sun: 'rgba(242,185,75,.55)' },
+  charcoal:   { dark: true,  bg: '#1c1c1e', panel: '#27272a', line: '#3b3b41', text: '#f4f4f5', muted: '#a3a3ab', accent: '#d4d4d8', strong: '#e4e4e7', hero: 'linear-gradient(150deg, #0e0e10 0%, #222225 55%, #3b3b41 100%)', sun: 'rgba(255,255,255,.12)', field: '#1c1c1e', sticky: 'rgba(28,28,30,.92)' },
   garden:     { dark: false, bg: '#e6efdc', panel: '#fbfdf6', line: '#c3d5b0', text: '#20301f', muted: '#5a6e55', accent: '#3f8f4f', strong: '#2c6c3a', hero: 'linear-gradient(150deg, #2c6c3a 0%, #4fa35c 50%, #b8d96b 100%)', sun: 'rgba(255,245,180,.8)' },
   terracotta: { dark: false, bg: '#f1e4d3', panel: '#fbf5ec', line: '#dcc3a5', text: '#3a281c', muted: '#7a6350', accent: '#c4572f', strong: '#9e3f1d', hero: 'linear-gradient(150deg, #8f3b1c 0%, #c4572f 50%, #e9a65b 100%)', sun: 'rgba(255,222,160,.8)' },
   paper:      { dark: false, bg: '#f2f2ef', panel: '#ffffff', line: '#d8d8d3', text: '#151515', muted: '#666660', accent: '#151515', strong: '#151515', hero: 'linear-gradient(150deg, #151515 0%, #333 100%)', sun: 'rgba(255,255,255,.16)' },
@@ -132,8 +133,8 @@ function applyTheme(name, accent) {
   const st = document.documentElement.style, set = (k, x) => st.setProperty(k, x);
   set('--bg', v.bg); set('--panel', v.panel); set('--line', v.line); set('--text', v.text); set('--muted', v.muted);
   set('--accent', v.accent); set('--accent-strong', v.strong); set('--accent-ink', ink); set('--hero', v.hero); set('--sun', v.sun);
-  set('--field', base.dark ? '#111a2e' : '#ffffff'); set('--tilebg', base.dark ? v.panel : '#ffffff');
-  set('--stickybg', base.dark ? 'rgba(15,22,38,.92)' : v.bg.startsWith('#') ? v.bg + 'eb' : v.bg.replace(')', ' / .92)'));
+  set('--field', base.field || (base.dark ? '#111a2e' : '#ffffff')); set('--tilebg', base.dark ? v.panel : '#ffffff');
+  set('--stickybg', base.dark ? (base.sticky || 'rgba(15,22,38,.92)') : v.bg.startsWith('#') ? v.bg + 'eb' : v.bg.replace(')', ' / .92)'));
   set('--okbg', base.dark ? '#16301f' : '#e1f3e8'); set('--good', base.dark ? '#6fd38d' : '#2b7a4b'); set('--warn', base.dark ? '#ff8a8a' : '#c2123f');
   const [r, g, b] = hex2rgb(/^#[0-9a-f]{6}$/i.test(v.accent) ? v.accent : '#e41c54');
   set('--glow', 'rgba(' + r + ',' + g + ',' + b + ',.3)');
