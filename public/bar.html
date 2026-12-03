@@ -256,17 +256,34 @@ function ask(msg) {
   });
 }
 
+// New-order sound: public/sounds/neworder.mp3, decoded once so it plays instantly (and on iPhone/iPad after the first tap).
+// If the file cannot be loaded, the old simple beep is used instead.
+let chime = null, chimeTried = false;
+const getCtx = () => (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)());
+async function loadChime() {
+  if (chime || chimeTried) return;
+  chimeTried = true;
+  try {
+    const ab = await (await fetch('/sounds/neworder.mp3')).arrayBuffer();
+    chime = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
+  } catch { chimeTried = false; }
+}
 function beep() {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.connect(g); g.connect(audioCtx.destination);
-    o.frequency.value = 880; g.gain.setValueAtTime(0.2, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-    o.start(); o.stop(audioCtx.currentTime + 0.4);
+    const ctx = getCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    if (chime) {
+      const src = ctx.createBufferSource(); src.buffer = chime; src.connect(ctx.destination); src.start();
+      return;
+    }
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    o.start(); o.stop(ctx.currentTime + 0.4);
   } catch {}
 }
-document.addEventListener('click', () => { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} }, { once: true });
+document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadChime(); }, { once: true });
 
 async function load() {
   const { json } = await api('/api/bar/state');
@@ -649,6 +666,7 @@ async function start() {
     await load();
   } catch (e) { return; }
   $('login').hidden = true; $('app').style.display = 'flex';
+  loadChime();
   if (es) es.close();
   es = new EventSource('/api/events');
   es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEvents').hidden) loadEventsAdmin().catch(() => {}); });

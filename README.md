@@ -197,3 +197,7 @@ While the queue is empty, the Queue column shows a small card with today's total
 ## "Most popular tonight" (customer menu)
 
 Above the menu, customers see the drink (or two tied drinks) ordered most today, in English or Italian. It stays hidden until at least 6 drinks and 3 of the leading drink have been ordered, so a quiet night shows nothing. Only the drink names are shared, never counts or money. It follows the same numbers as the Day report, so deleted test tabs do not count. The thresholds are `MIN_TOTAL` and `MIN_TOP` in `app.js`.
+
+## New-order sound
+
+The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives. To change it, replace that file with another MP3 of the same name. If the file cannot be loaded, a simple beep is used. Browsers (especially iPhone and iPad) only allow sound after the page has been tapped once, so tap anywhere on the bartender screen after opening it.
