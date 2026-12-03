@@ -372,12 +372,12 @@ async function deleteTabs(list) {
   if (list.length === 1) {
     const { x, open: isOpen } = list[0];
     msg = isOpen
-      ? `Delete ${x.table}'s open tab (${money(x.total)})? Their orders are cancelled and any drinks waiting leave the queue. This cannot be restored.`
+      ? `Delete ${x.table}'s open tab (${money(x.total)})? It will no longer count in reports and any drinks waiting leave the queue. You can restore it from the Deleted list.`
       : `Delete ${x.table}'s tab (${money(x.total)}: ${x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ')})? It will no longer count in reports. You can restore it from the Deleted list.`;
   } else {
     msg = `Delete ${list.length} tabs (${money2(list)})? They will no longer count in reports.`
-      + (closed.length ? ` Paid tabs can be restored from the Deleted list.` : '')
-      + (open.length ? ` ${open.length} open tab(s) will have their orders cancelled and cannot be restored.` : '');
+      + ` You can restore them from the Deleted list.`
+      + (open.length ? ` ${open.length} open tab(s) will also leave the queue.` : '');
   }
   if (!(await ask(msg))) return;
   await api('/api/bar/report/delete', { closed: closed.map((e) => e.x.ref), open: open.map((e) => e.x.table) });
@@ -419,7 +419,7 @@ async function loadReport() {
   $('repDeleted').hidden = !r.deleted.length;
   $('repDeletedHead').textContent = `Deleted (${r.deleted.length}). Not counted in this report`;
   for (const x of r.deleted) {
-    const left = el('div', {}, el('div', {}, x.table, el('span', { className: 'badge', textContent: 'Paid ' + clock(x.closedAt) })),
+    const left = el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (x.wasOpen ? ' open' : ''), textContent: x.wasOpen ? 'Was open' : 'Paid ' + clock(x.closedAt) })),
       el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
     const restore = el('button', { className: 'act', textContent: 'Restore', onclick: async () => { await api('/api/bar/report/restore', { ref: x.ref }); loadReport().catch(() => {}); } });
     const purge = el('button', { className: 'act danger', textContent: 'Delete permanently', onclick: async () => {

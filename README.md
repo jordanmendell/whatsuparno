@@ -172,6 +172,6 @@ Keep it at 1 container. Two containers would overwrite each other's data.
 
 ## Deleting test orders from the Day report
 
-On the Day report, each customer row has a **Delete** button, and a checkbox for deleting several at once ("Delete selected"). Deleted paid tabs are kept in a collapsed **Deleted** list at the bottom: they no longer count in any total, and can be **Restored** or **Deleted permanently**. Deleting a tab that is still open cancels its orders (they leave the queue) and cannot be restored.
+On the Day report, each customer row has a **Delete** button, and a checkbox for deleting several at once ("Delete selected"). Deleted paid tabs are kept in a collapsed **Deleted** list at the bottom: they no longer count in any total, and can be **Restored** or **Deleted permanently**. Deleting a tab that is still open also puts it in the Deleted list (any drinks waiting leave the queue) and Restore brings it back.
 
 Tip: the report splits days by the server clock. On DigitalOcean (UTC), add the environment variable `TZ` = `Europe/Rome` so a day ends at midnight in Florence.

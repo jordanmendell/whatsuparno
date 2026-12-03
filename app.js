@@ -376,7 +376,7 @@ async function handleApi(req, res, url) {
         queue,
         tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
-        recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t) })),
+        recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }
     if (method === 'GET' && pathname === '/api/bar/report') {
@@ -387,7 +387,8 @@ async function handleApi(req, res, url) {
       const onDay = state.closedTabs
         .filter((t) => t.items.length && dayKey(t.closedAt) === date)
         .sort((a, b) => a.closedAt - b.closedAt)
-        .map((t) => ({ ...t, ref: closedRef(t) }));
+        
+        .map((t) => ({ ...t, ref: closedRef(t), orders: undefined }));
       const closed = onDay.filter((t) => !t.voidedAt);   // deleted tabs are left out of every total
       const deleted = onDay.filter((t) => t.voidedAt);
       const open = date === today
@@ -528,8 +529,15 @@ async function handleApi(req, res, url) {
       let count = 0;
       const now = Date.now();
       for (const t of state.closedTabs) if (!t.voidedAt && refs.has(closedRef(t))) { t.voidedAt = now; count++; }
-      for (const o of state.orders) if (names.has(o.table) && o.status !== 'cancelled') { o.status = 'cancelled'; o.voidedAt = now; }
-      count += [...names].filter((n) => state.orders.some((o) => o.table === n)).length;
+      for (const n of names) {
+        // An open tab moves into the Deleted list with its orders attached, so Restore can put it back.
+        const orders = state.orders.filter((o) => o.table === n);
+        const tab = tabFor(n);
+        if (!orders.length) continue;
+        state.orders = state.orders.filter((o) => o.table !== n);
+        if (tab.items.length) state.closedTabs.push({ ...tab, id: newTabId(), closedAt: now, voidedAt: now, wasOpen: true, orders });
+        count++;
+      }
       if (!count) return send(res, 404, { error: 'Nothing to delete' });
       save(); broadcast();
       return send(res, 200, { ok: true, count });
@@ -538,7 +546,11 @@ async function handleApi(req, res, url) {
       const { ref } = await readBody(req);
       const t = state.closedTabs.find((x) => x.voidedAt && closedRef(x) === String(ref));
       if (!t) return send(res, 404, { error: 'Not found' });
-      delete t.voidedAt;
+      if (t.wasOpen && Array.isArray(t.orders)) {
+        // Put the open tab back as it was (drinks still waiting return to the queue).
+        state.orders.push(...t.orders);
+        state.closedTabs = state.closedTabs.filter((x) => x !== t);
+      } else delete t.voidedAt;
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
