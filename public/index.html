@@ -527,6 +527,8 @@ function openRsvp(e) {
   const key = rsvpKey(e);
   const ui = (rsvpUI[key] ||= { name: '', email: '', guests: 0, error: '', busy: false });
   ui.error = ''; ui.justDone = false; rsvpCur = e;
+  // Fill in the name they gave when the page opened (e.g. "Chiara B."), unless they've typed something else.
+  if (table && (!ui.name || ui.name === ui.autoName)) { ui.name = table; ui.autoName = table; }
   if (!rsvpDlg) { rsvpDlg = el('dialog', { className: 'popup rsvpdlg' }); document.body.append(rsvpDlg); rsvpDlg.addEventListener('close', () => { rsvpCur = null; }); }
   buildRsvpDialog();
   if (!rsvpDlg.open) rsvpDlg.showModal();
