@@ -711,12 +711,23 @@ async function handleApi(req, res, url) {
 
 // Optional HTTPS: set TLS_CERT and TLS_KEY to the paths of a certificate and private key (PEM files).
 const TLS_CERT = process.env.TLS_CERT || '', TLS_KEY = process.env.TLS_KEY || '';
+// Build id: hash of the code and public files, so pages can notice a new deploy and reload.
+function computeBuildId() {
+  if (process.env.BUILD_ID) return process.env.BUILD_ID;
+  const h = crypto.createHash('sha1');
+  const walk = d => { for (const n of fs.readdirSync(d).sort()) { const f = path.join(d, n); fs.statSync(f).isDirectory() ? walk(f) : (h.update(f.slice(__dirname.length)), h.update(fs.readFileSync(f))); } };
+  try { for (const f of ['app.js', 'storage.js', 'server.js']) if (fs.existsSync(path.join(__dirname, f))) h.update(fs.readFileSync(path.join(__dirname, f))); walk(PUBLIC_DIR); } catch (e) {}
+  return h.digest('hex').slice(0, 10);
+}
+const BUILD_ID = computeBuildId();
 const requestHandler = async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
+    if (url.pathname === '/api/version') return send(res, 200, { build: BUILD_ID });
     if (url.pathname === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
+      res.write('event: version\ndata: ' + BUILD_ID + '\n\n');
       res.isBar = url.searchParams.get('role') === 'bar';
       clients.add(res);
       onlineChanged();
@@ -729,6 +740,7 @@ const requestHandler = async (req, res) => {
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    if (path.extname(full) === '.html') return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID));
     fs.createReadStream(full).pipe(res);
   } catch (e) {
     send(res, 400, { error: 'Bad request' });

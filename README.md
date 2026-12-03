@@ -213,3 +213,12 @@ Payment is never taken in the app. Customers are told in three places (English a
 ## Customers online
 
 The bartender header shows "Customers online: N", the number of customer pages open right now (each open page keeps one live connection to the server; bartender screens are not counted). It is approximate: phones that lock their screen or switch apps often drop the connection, and a person with two tabs open counts twice. The Day report also shows "Most customers online" with the time it happened (saved with the other data; only the day's peak is kept).
+
+## Auto-reload after a deploy
+
+The server computes a build id (a hash of the code and `public/` files; override with `BUILD_ID`). Pages learn it on load, then get the current one over the live connection (and a 60 s check). When it changes, the page reloads itself once:
+
+- **Bartender screen**: waits until no popup is open, nothing is being edited or typed, and 5 s without a tap; shows "Updating to the latest version…" for a moment, then reloads.
+- **Customer screen**: reloads silently only when idle for 15 s with an empty cart and nothing open.
+
+A one-reload guard per version prevents loops.

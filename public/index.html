@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.__BUILD__='%BUILD%';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surf Ventura</title>
@@ -233,7 +234,7 @@ const I18N = {
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
-    st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Served', st_cancelled: 'Cancelled',
+    st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Delivered', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
     removeOne: 'Remove one {name}', addOne: 'Add one {name}', menuEmpty: 'The menu is empty right now.',
@@ -251,7 +252,7 @@ const I18N = {
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
-    st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Servito', st_cancelled: 'Annullato',
+    st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Consegnato', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
     removeOne: 'Togli un {name}', addOne: 'Aggiungi un {name}', menuEmpty: 'Il menu è vuoto al momento.',
@@ -689,7 +690,7 @@ function renderTable() {
   for (const o of orders.slice().reverse()) {
     ol.append(el('div', { className: 'order' },
       el('div', { textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }),
-      el('span', { className: 'pill ' + o.status, textContent: o.status === 'making' && lastTable.fun && lastTable.fun.name ? t('st_making_fun', { name: lastTable.fun.name }) : o.status === 'served' && lastTable.fun && lastTable.fun.runner ? t('st_served_fun', { name: lastTable.fun.runner }) : t('st_' + o.status) })));
+      el('span', { className: 'pill ' + o.status, textContent: o.status === 'making' && lastTable.fun && lastTable.fun.name ? t('st_making_fun', { name: lastTable.fun.name }) : t('st_' + o.status) })));
   }
   const tb = $('tab'); tb.textContent = '';
   if (tab.items.length) {
@@ -819,7 +820,28 @@ if (!table) askName(false);
 loadMenu(); refreshTable(); loadEvents(); loadPopular();
 
 // live updates, with a polling fallback
+
+// ---- auto-reload when a new version is deployed ----
+(function(){
+  var myBuild = window.__BUILD__, pendingBuild = '', lastInput = Date.now(), timer = null;
+  ['pointerdown','keydown','input','touchstart'].forEach(function(ev){ addEventListener(ev, function(){ lastInput = Date.now(); }, true); });
+  function safe(){ try { return !document.querySelector('dialog[open]') && (typeof cart==='undefined' || !Object.keys(cart||{}).length) && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'') && Date.now()-lastInput>15000; } catch(e){ return false; } }
+  function tryReload(){
+    if (!pendingBuild) return;
+    if (safe()) { try{sessionStorage.setItem('reloadedFor',pendingBuild)}catch(e){}location.reload(); return; }
+    if (!timer) timer = setInterval(function(){ if (safe()) { clearInterval(timer); timer = null; tryReload(); } }, 4000);
+  }
+  window.__onBuild = function(b){
+    b = (b||'').trim();
+    if (!b || b === myBuild || myBuild === '%BUI'+'LD%' || !myBuild) return;
+    try { if (sessionStorage.getItem('reloadedFor') === b) return; } catch(e){}
+    pendingBuild = b; tryReload();
+  };
+  setInterval(function(){ fetch('/api/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){ window.__onBuild(j.build); }).catch(function(){}); }, 60000);
+})();
+
 const es = new EventSource('/api/events');
+es.addEventListener('version', e => window.__onBuild(e.data));
 es.addEventListener('changed', () => { loadMenu(); refreshTable(); loadEvents(); loadPopular(); });
 setInterval(refreshTable, 15000);
 </script>
