@@ -225,6 +225,7 @@
   .pf .sm[disabled] { opacity: .5; cursor: default; }
   .pf .coderow { display: flex; gap: 8px; align-items: stretch; margin: 8px 0; }
   .pf .iconbtn { width: 52px; padding: 0; display: grid; place-items: center; flex: none; }
+  .pf .usual { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 8px; font-size: 15px; }
   .pf .acct { margin-top: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px 14px; background: var(--panel); }
   .pf .acct summary { cursor: pointer; font-weight: 700; padding: 14px 0; min-height: 44px; box-sizing: border-box; list-style: none; display: flex; justify-content: space-between; align-items: center; }
   .pf .acct summary::-webkit-details-marker { display: none; }
@@ -370,7 +371,7 @@ const I18N = {
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
     remember: 'Remember me and keep my order history', rememberSub: 'You get a short recovery code. No password or email needed.', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
-    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile, photo and order history. Profiles unused for a year are deleted automatically.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
@@ -393,7 +394,7 @@ const I18N = {
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Ricevi un breve codice di recupero. Niente password né email.', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
-    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo, foto e cronologia. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
@@ -673,6 +674,31 @@ function renderProf() {
     if (locked) body.append(el('p', { className: 'note', textContent: t('pfRenameLocked') }));
   }
 
+  // usual + history
+  const orders = profile.orders || [];
+  const tally = new Map();
+  for (const o of orders) for (const i of o.items) { const e = tally.get(i.id) || { id: i.id, name: i.name, n: 0 }; e.n += i.qty; tally.set(i.id, e); }
+  const top = [...tally.values()].sort((a, b) => b.n - a.n)[0];
+  body.append(el('h4', { textContent: t('pfOrders') }));
+  if (orders.length >= 2 && top) {
+    const topItem = menu.find((m) => m.id === top.id);
+    const row = el('div', { className: 'usual' }, el('span', {}, t('pfMost') + ' ', el('b', { textContent: topItem ? tr(topItem.name) : tr(top.name) })));
+    if (topItem) row.append(el('button', { type: 'button', className: 'sm pri', textContent: t('pfAdd1'), onclick: () => { addToCart([{ id: top.id, qty: 1 }]); profPage.close(); } }));
+    body.append(row);
+  }
+  if (!orders.length) body.append(el('p', { className: 'note', textContent: t('pfNoOrders') }));
+  for (const o of orders) {
+    const list = el('ul');
+    for (const i of o.items) list.append(el('li', { textContent: i.qty + '× ' + tr(i.name) }));
+    body.append(el('div', { className: 'ord' },
+      el('div', { className: 'top' }, el('span', { textContent: fmtWhen(o.at) }), el('b', { textContent: money(o.total) })),
+      list,
+      el('button', { type: 'button', className: 'sm', textContent: t('pfAgain'), onclick: (ev) => {
+        const miss = addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty })));
+        ev.target.textContent = miss ? t('pfSome') : t('pfAdded'); ev.target.disabled = true;
+      } })));
+  }
+
   // my events
   {
     const evs = profEvents || [];
@@ -700,28 +726,6 @@ function renderProf() {
     if (past.length) { body.append(el('h4', { textContent: t('pfPastEvents') })); for (const e of past.slice(0, 10)) body.append(card(e, false)); }
   }
 
-  // usual + history
-  const orders = profile.orders || [];
-  const tally = new Map();
-  for (const o of orders) for (const i of o.items) { const e = tally.get(i.id) || { id: i.id, name: i.name, n: 0 }; e.n += i.qty; tally.set(i.id, e); }
-  const top = [...tally.values()].sort((a, b) => b.n - a.n)[0];
-  if (orders.length >= 2 && top && menu.some((m) => m.id === top.id)) {
-    const nm = tr(menu.find((m) => m.id === top.id).name);
-    body.append(el('h4', { textContent: t('pfUsual') }), el('button', { type: 'button', className: 'sm pri', textContent: t('pfUsualBtn', { name: nm }), onclick: () => { addToCart([{ id: top.id, qty: 1 }]); profPage.close(); } }));
-  }
-  body.append(el('h4', { textContent: t('pfOrders') }));
-  if (!orders.length) body.append(el('p', { className: 'note', textContent: t('pfNoOrders') }));
-  for (const o of orders) {
-    const list = el('ul');
-    for (const i of o.items) list.append(el('li', { textContent: i.qty + '× ' + tr(i.name) }));
-    body.append(el('div', { className: 'ord' },
-      el('div', { className: 'top' }, el('span', { textContent: fmtWhen(o.at) }), el('b', { textContent: money(o.total) })),
-      list,
-      el('button', { type: 'button', className: 'sm', textContent: t('pfAgain'), onclick: (ev) => {
-        const miss = addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty })));
-        ev.target.textContent = miss ? t('pfSome') : t('pfAdded'); ev.target.disabled = true;
-      } })));
-  }
 
   // code
   const codeBox = el('div', { className: 'code', textContent: profile.code });
