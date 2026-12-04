@@ -255,6 +255,7 @@ function upcomingEvents() {
     const max = Math.floor(Number(ev.maxAttendees));
     out.push({
       id,
+      short: cleanShort(ev.short),
       title,
       description: bilingual(ev.description, 1000),
       time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
@@ -451,6 +452,11 @@ function publicName(n) {
   const first = p[0].length > 18 ? p[0].slice(0, 18) : p[0];
   return p.length > 1 ? cap(first) + ' ' + p[p.length - 1].charAt(0).toUpperCase() + '.' : cap(first);
 }
+// ----- short links: /s/<slug> redirects to an event page -----
+const SHORT_RE = /^[a-z0-9][a-z0-9-]{1,29}$/;
+const cleanShort = (s) => (typeof s === 'string' && SHORT_RE.test(s.trim().toLowerCase()) ? s.trim().toLowerCase() : '');
+const SHORT_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';   // no look-alike characters (0/o, 1/l/i)
+const randomShort = () => Array.from(crypto.randomBytes(5), (b) => SHORT_CHARS[b % SHORT_CHARS.length]).join('');
 function cleanEvent(ev, label) {
     const title = bilingual(ev.title, 80);
     if (!title) return { error: label + ': a title is required' };
@@ -904,7 +910,7 @@ async function handleApi(req, res, url) {
         used.add(id);
         const wd = typeof ev.weekday === 'string' ? WEEKDAYS.indexOf(ev.weekday.trim().toLowerCase()) : ev.weekday;
         out.push({
-          id, title, description: bilingual(ev.description, 1000), time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
+          id, short: cleanShort(ev.short), title, description: bilingual(ev.description, 1000), time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
           weekday: Number.isInteger(wd) && wd >= 0 && wd <= 6 ? WEEKDAYS[wd] : '',
           date: /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') ? ev.date : '',
           maxAttendees: Math.max(0, Math.floor(Number(ev.maxAttendees)) || 0), rsvp: ev.rsvp !== false,
@@ -933,6 +939,23 @@ async function handleApi(req, res, url) {
       storage.queueFile('uploads/' + name, buf, IMAGE_TYPES[ext]);
       return send(res, 201, { ok: true, file: name });
     }
+    if (method === 'POST' && pathname === '/api/bar/events/short') {
+      // Make, change or remove an event's short link (/s/<slug>). Works on a saved event straight away.
+      const body = await readBody(req);
+      const list = readEvents();
+      const idx = list.findIndex((x) => x && x.id === body.id);
+      if (idx < 0) return send(res, 404, { error: 'Save the event first.' });
+      if (body.remove === true) { delete list[idx].short; writeJson(EVENTS_FILE, list); return send(res, 200, { ok: true, short: '' }); }
+      const taken = new Set(list.filter((x, i) => i !== idx).map((x) => x && cleanShort(x.short)).filter(Boolean));
+      let slug = '';
+      if (typeof body.slug === 'string' && body.slug.trim()) {
+        slug = cleanShort(body.slug);
+        if (!slug) return send(res, 400, { error: 'Use 2 to 30 letters, numbers or dashes.' });
+        if (taken.has(slug)) return send(res, 409, { error: 'That short link is already used by another event.' });
+      } else { for (let i = 0; i < 20 && (!slug || taken.has(slug)); i++) slug = randomShort(); }
+      list[idx].short = slug; writeJson(EVENTS_FILE, list);
+      return send(res, 200, { ok: true, short: slug });
+    }
     if (method === 'POST' && pathname === '/api/bar/events/save-one') {
       const body = await readBody(req);
       const ev = body.event || {};
@@ -948,6 +971,7 @@ async function handleApi(req, res, url) {
       let id = base, n = 2;
       while (taken.has(id)) id = base + '-' + n++;
       out.id = id;
+      if (idx >= 0 && cleanShort(list[idx].short)) out.short = cleanShort(list[idx].short);   // the editor form doesn't carry it, so keep it
       if (idx >= 0) list[idx] = out; else list.push(out);
       writeJson(EVENTS_FILE, list);
       broadcast('events');
@@ -1353,6 +1377,12 @@ const requestHandler = async (req, res) => {
       return res.end(buf);
     }
     // Shareable page for one event: /e/<event id>. The preview tags (title, description) are filled in per event.
+    const sm = /^\/s\/([A-Za-z0-9-]{2,30})\/?$/.exec(url.pathname);
+    if (sm) {
+      const slug = sm[1].toLowerCase(), ev = upcomingEvents().find((e) => e.short === slug);
+      if (!ev) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('This link is not active. Ask the bar for the current one.'); }
+      res.writeHead(302, { Location: '/e/' + encodeURIComponent(ev.id), 'Cache-Control': 'no-store' }); return res.end();
+    }
     const em = /^\/e\/([A-Za-z0-9_-]{1,80})\/?$/.exec(url.pathname);
     if (em) {
       const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

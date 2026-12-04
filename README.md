@@ -371,3 +371,11 @@ At the bottom of the "What's being ordered" page, **Remove me from this list** s
 ### Fewer refreshes on busy nights
 
 When something changes, the server now bundles changes that arrive within a quarter of a second into one notification, and says what kind of change it was (menu, orders or events). Customer phones only refetch that part: a new order refreshes their order list and popular items, not the whole menu and events. The bartender screen still refreshes everything on any change.
+
+## Short links for events
+
+In **Event Mgmt**, open an event, go to **Details** and use **Short link**. Tap **Make short link** for a random 5-letter one, or type your own name first (for example `trivia`). The link looks like `yourdomain/s/trivia` and sends people to that event's registration page. It keeps working for a weekly event week after week. **Remove** switches it off. If you point a short domain at the same app, the same `/s/<name>` path works there. Short links are kept in `events.json` as `"short": "trivia"`.
+
+## Ingredients in the order queue
+
+Each drink on an order card in the queue shows its ingredients in smaller grey text on the right. They come from the item's menu description, in the bar screen's language, so editing a description in Menu Mgmt changes it. Drinks with no description show nothing.
