@@ -44,9 +44,12 @@ Customers see English first and can switch to Italian with the EN / IT buttons a
 choice is remembered on their phone. A link can force a language: `/?lang=it`.
 The bartender screen has its own EN / IT switch for item names.
 
-Menu changes can be made on the bartender screen under **Menu Mgmt**: edit an item's name
-(English, and optional Italian) and price, mark it sold out, or delete it. Deleting removes it
-from the customer menu; orders already placed keep their original name and price.
+Menu changes can be made on the bartender screen under **Menu Mgmt**. Categories are listed first; tap one to open its items.
+- **Order:** the ▲ ▼ arrows on a category move it (and its items) up or down, on the customer menu too. The arrows on an item move it within its category.
+- **Rename a category:** tap Rename, change the English and optional Italian title, and Save name. A name that already exists is refused.
+- **Add an item:** + Add item, pick a category (or "+ New category…"), a name, a price and an optional description.
+- **Move an item** to another category with the Category menu on its row (it goes to the end of that category).
+- **Edit** an item's name (English, and optional Italian) and price, mark it sold out, or delete it. Deleting removes it from the customer menu; orders already placed keep their original name and price.
 
 ## Events
 

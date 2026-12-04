@@ -175,8 +175,31 @@
   .menurow.edit.off input { opacity: .55; text-decoration: line-through; }
   .menurow.edit input { margin: 0; padding: 8px 10px; font-size: 16px; }
   .menurow.edit .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .catrow { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin: 8px 0 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .catrow .cttl { flex: 1; min-width: 0; background: transparent; border: 0; color: inherit; font: inherit; font-weight: 600; font-size: 17px; text-align: left; padding: 6px 0; cursor: pointer; overflow-wrap: anywhere; }
+  .catrow .cn { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 6px; }
+  .catrow .mv { display: inline-flex; gap: 4px; }
+  .catrow button.act, .menurow.edit .mvs button.act { padding: 6px 10px; min-height: 36px; font-size: 14px; }
+  .catedit { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; margin-bottom: 2px; }
+  .catedit input { margin: 0; padding: 8px 10px; font-size: 16px; flex: 1 1 130px; min-width: 0; }
+  .catitems { padding: 2px 4px 6px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; }
+  .menurow.edit { grid-template-columns: auto minmax(110px,1.3fr) minmax(110px,1.3fr) 84px auto; }
+  .menurow.edit .mvs { display: inline-flex; flex-direction: column; gap: 2px; }
+  .menurow.edit .mvs button.act { min-height: 30px; padding: 2px 8px; }
+  .menurow.edit select { margin: 0; padding: 8px; font-size: 14px; max-width: 170px; }
+  .addform { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin: 0 0 12px; }
+  .addform input, .addform select { margin: 0; padding: 9px 10px; font-size: 16px; width: 100%; box-sizing: border-box; }
+  .addform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .menurow.edit button.act { padding: 8px 12px; min-height: 40px; font-size: 14px; }
-  @media (max-width: 800px) { .menurow.edit { grid-template-columns: 1fr 90px; } .menurow.edit .btns { grid-column: 1 / -1; } }
+  @media (max-width: 800px) {
+    .menurow.edit { grid-template-columns: 40px minmax(0,1fr) 84px; }
+    .menurow.edit .mvs { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; justify-content: center; }
+    .menurow.edit .mvs button.act { width: 40px; padding: 0; min-height: 36px; }
+    .menurow.edit input:nth-of-type(1) { grid-column: 2; grid-row: 1; }
+    .menurow.edit input:nth-of-type(3) { grid-column: 3; grid-row: 1; }
+    .menurow.edit input:nth-of-type(2) { grid-column: 2 / -1; grid-row: 2; }
+    .menurow.edit .btns, .menurow.edit .catsel { grid-column: 1 / -1; }
+  }
   .rm { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--bad); font-size: 22px; line-height: 1; cursor: pointer; flex: none; }
   .rm:hover { background: rgba(255, 143, 126, .12); }
   .repbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -324,6 +347,7 @@
         <span class="empty" style="margin:0;flex-basis:100%">Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span>
       </div>
       <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
+      <div id="menuAdd" style="margin:0 0 8px"></div>
       <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
       <div id="menuList"></div>
     </section>
@@ -618,37 +642,129 @@ function render() {
 
   renderMenuAdmin();
 }
+let menuOpenCat = null, menuRenaming = null, menuAddOpen = false;
+const catTitle = (m) => tr(m.category);
+async function menuReorder(mutate) {
+  const cats = [], per = {};
+  for (const m of data.menu) { const k = catKey(m); if (!per[k]) { per[k] = []; cats.push(k); } per[k].push(m.id); }
+  mutate(cats, per);
+  const { status } = await api('/api/bar/menu/order', { categories: cats, items: per });
+  if (status !== 200) { alert('Could not change the order'); return; }
+  await load().catch(() => {});
+}
+function renderMenuAddForm() {
+  const box = $('menuAdd'); box.textContent = '';
+  if (!menuAddOpen) { box.append(el('button', { className: 'act', type: 'button', textContent: '+ Add item', onclick: () => { menuAddOpen = true; renderMenuAddForm(); } })); return; }
+  const cats = [...new Map(data.menu.map((m) => [catKey(m), m])).values()];
+  const mk = (ph, props = {}) => el('input', { placeholder: ph, maxLength: 60, 'aria-label': ph, ...props });
+  const sel = el('select', { 'aria-label': 'Category' }, ...cats.map((m) => el('option', { value: catKey(m), textContent: catTitle(m) })), el('option', { value: '__new', textContent: '+ New category…' }));
+  if (menuOpenCat && cats.some((m) => catKey(m) === menuOpenCat)) sel.value = menuOpenCat;
+  const ncEn = mk('New category (English)'), ncIt = mk('Categoria (italiano, optional)');
+  const ncRow = el('div', { className: 'two' }, ncEn, ncIt); ncRow.hidden = sel.value !== '__new';
+  sel.onchange = () => { ncRow.hidden = sel.value !== '__new'; };
+  const nEn = mk('Name (English)'), nIt = mk('Nome (italiano, optional)');
+  const price = mk('Price, e.g. 8.00', { inputMode: 'decimal', maxLength: 8 });
+  const dEn = mk('Description (English, optional)', { maxLength: 200 }), dIt = mk('Descrizione (italiano, optional)', { maxLength: 200 });
+  const msg = el('span', { className: 'empty', style: 'margin:0' });
+  const addBtn = el('button', { className: 'act', type: 'button', textContent: 'Add to menu', onclick: async () => {
+    const e1 = nEn.value.trim(), i1 = nIt.value.trim(), p = Math.round(parseFloat(price.value.replace(',', '.')) * 100);
+    if (!(e1 || i1)) { msg.textContent = 'Enter a name.'; return; }
+    if (!(p >= 0)) { msg.textContent = 'Enter a price.'; return; }
+    const body = { name: e1 && i1 ? { en: e1, it: i1 } : (e1 || i1), price: p };
+    const de = dEn.value.trim(), di = dIt.value.trim();
+    if (de || di) body.description = de && di ? { en: de, it: di } : (de || di);
+    if (sel.value === '__new') {
+      const c1 = ncEn.value.trim(), c2 = ncIt.value.trim();
+      if (!(c1 || c2)) { msg.textContent = 'Enter the new category name.'; return; }
+      body.newCategory = c1 && c2 ? { en: c1, it: c2 } : (c1 || c2);
+    } else body.category = sel.value;
+    const { status, json } = await api('/api/bar/menu/add', body);
+    if (status !== 200) { msg.textContent = (json && json.error) || 'Could not add the item.'; return; }
+    menuAddOpen = false; menuOpenCat = sel.value === '__new' ? (body.newCategory.en || body.newCategory.it || body.newCategory) : sel.value;
+    await load().catch(() => {});
+  } });
+  const cancel = el('button', { className: 'act', type: 'button', textContent: 'Cancel', onclick: () => { menuAddOpen = false; renderMenuAddForm(); } });
+  box.append(el('div', { className: 'addform' }, el('b', { textContent: 'Add item' }), sel, ncRow, el('div', { className: 'two' }, nEn, nIt), price, el('div', { className: 'two' }, dEn, dIt), el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, addBtn, cancel, msg)));
+}
 function renderMenuAdmin() {
   const ml = $('menuList');
   // Don't wipe a half-typed edit when a live update arrives.
   if (ml.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  if ($('menuAdd').contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  renderMenuAddForm();
   ml.textContent = '';
-  let lastCat = null;
   const q = $('menuFind').value.trim().toLowerCase();
   const nameOf = (v, l) => (typeof v === 'string' ? (l === 'en' ? v : '') : (v && v[l]) || '');
-  for (const m of data.menu) {
-    const en = nameOf(m.name, 'en'), it = nameOf(m.name, 'it');
-    if (q && !(en + ' ' + it + ' ' + tr(m.category)).toLowerCase().includes(q)) continue;
-    if (catKey(m) !== lastCat) { lastCat = catKey(m); ml.append(el('h2', { textContent: tr(m.category), style: 'margin:20px 0 4px' })); }
-    const row = el('div', { className: 'menurow edit' + (m.available ? '' : ' off') });
-    const mk = (label, val, props = {}) => { const inp = el('input', { value: val, maxLength: 60, ...props }); inp.setAttribute('aria-label', label + ' – ' + tr(m.name)); inp.placeholder = label; return inp; };
-    const nEn = mk('English name', en), nIt = mk('Italian name (optional)', it);
-    const price = mk('Price', (m.price / 100).toFixed(2), { type: 'text', inputMode: 'decimal', maxLength: 8 });
-    const save = el('button', { className: 'act', textContent: 'Save', onclick: async () => {
-      const p = Math.round(parseFloat(price.value.replace(',', '.')) * 100);
-      const e1 = nEn.value.trim(), i1 = nIt.value.trim();
-      if (!(e1 || i1)) { save.textContent = 'Name needed'; return; }
-      if (!(p >= 0)) { save.textContent = 'Check price'; return; }
-      const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/edit`, { name: e1 && i1 ? { en: e1, it: i1 } : (e1 || i1), price: p });
-      save.textContent = status === 200 ? 'Saved ✓' : 'Not saved';
-      if (status === 200) { document.activeElement.blur(); setTimeout(() => load().catch(() => {}), 800); }
-    } });
-    [nEn, nIt, price].forEach((i) => i.addEventListener('input', () => { save.textContent = 'Save'; }));
-    const sold = el('button', { className: 'act', textContent: m.available ? 'Sold out' : 'Back in stock', onclick: () => api(`/api/bar/menu/${encodeURIComponent(m.id)}/available`, { available: !m.available }) });
-    const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: async () => { if (await ask(`Delete "${tr(m.name)}" from the menu? Customers will no longer see it.`)) await api(`/api/bar/menu/${encodeURIComponent(m.id)}/delete`, {}); } });
-    row.append(nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del));
-    ml.append(row);
-  }
+  const groups = [];
+  for (const m of data.menu) { const k = catKey(m); let g = groups.find((x) => x.key === k); if (!g) groups.push(g = { key: k, items: [] }); g.items.push(m); }
+  const allCats = groups.map((g) => ({ key: g.key, title: catTitle(g.items[0]) }));
+  groups.forEach((g, gi) => {
+    const first = g.items[0];
+    let shown = g.items;
+    if (q) shown = g.items.filter((m) => (nameOf(m.name, 'en') + ' ' + nameOf(m.name, 'it') + ' ' + tr(m.category)).toLowerCase().includes(q));
+    if (q && !shown.length) return;
+    const open = q ? true : menuOpenCat === g.key;
+    const head = el('div', { className: 'catrow' });
+    if (!q) {
+      const up = el('button', { className: 'act', type: 'button', textContent: '▲', disabled: gi === 0, 'aria-label': 'Move category up' }); up.onclick = () => menuReorder((cats) => { cats.splice(gi - 1, 0, cats.splice(gi, 1)[0]); });
+      const dn = el('button', { className: 'act', type: 'button', textContent: '▼', disabled: gi === groups.length - 1, 'aria-label': 'Move category down' }); dn.onclick = () => menuReorder((cats) => { cats.splice(gi + 1, 0, cats.splice(gi, 1)[0]); });
+      head.append(el('span', { className: 'mv' }, up, dn));
+    }
+    const ttl = el('button', { className: 'cttl', type: 'button' }, document.createTextNode(catTitle(first)), el('span', { className: 'cn', textContent: g.items.length + (g.items.length === 1 ? ' item' : ' items') + (open ? '  ▾' : '  ▸') }));
+    ttl.setAttribute('aria-expanded', String(open));
+    ttl.onclick = () => { if (q) return; menuOpenCat = open ? null : g.key; menuRenaming = null; renderMenuAdmin(); };
+    head.append(ttl);
+    if (!q) head.append(el('button', { className: 'act', type: 'button', textContent: 'Rename', onclick: () => { menuRenaming = menuRenaming === g.key ? null : g.key; menuOpenCat = g.key; renderMenuAdmin(); } }));
+    ml.append(head);
+    if (!open) return;
+    if (!q && menuRenaming === g.key) {
+      const c = first.category, cEn = nameOf(c, 'en'), cIt = nameOf(c, 'it');
+      const iEn = el('input', { value: cEn, maxLength: 40, placeholder: 'Category (English)', 'aria-label': 'Category name (English)' });
+      const iIt = el('input', { value: cIt, maxLength: 40, placeholder: 'Categoria (italiano, optional)', 'aria-label': 'Category name (Italian)' });
+      const msg = el('span', { className: 'empty', style: 'margin:0' });
+      const sv = el('button', { className: 'act', type: 'button', textContent: 'Save name', onclick: async () => {
+        const e1 = iEn.value.trim(), i1 = iIt.value.trim();
+        if (!(e1 || i1)) { msg.textContent = 'Name needed'; return; }
+        const { status, json } = await api('/api/bar/menu/category/rename', { key: g.key, name: e1 && i1 ? { en: e1, it: i1 } : (e1 || i1) });
+        if (status !== 200) { msg.textContent = (json && json.error) || 'Not saved'; return; }
+        menuOpenCat = e1 || i1; menuRenaming = null; await load().catch(() => {});
+      } });
+      ml.append(el('div', { className: 'catedit' }, iEn, iIt, sv, el('button', { className: 'act', type: 'button', textContent: 'Cancel', onclick: () => { menuRenaming = null; renderMenuAdmin(); } }), msg));
+    }
+    const wrap = el('div', { className: 'catitems' });
+    for (const m of shown) {
+      const idx = g.items.indexOf(m);
+      const en = nameOf(m.name, 'en'), it = nameOf(m.name, 'it');
+      const row = el('div', { className: 'menurow edit' + (m.available ? '' : ' off') });
+      const mk = (label, val, props = {}) => { const inp = el('input', { value: val, maxLength: 60, ...props }); inp.setAttribute('aria-label', label + ' – ' + tr(m.name)); inp.placeholder = label; return inp; };
+      const nEn = mk('English name', en), nIt = mk('Italian name (optional)', it);
+      const price = mk('Price', (m.price / 100).toFixed(2), { type: 'text', inputMode: 'decimal', maxLength: 8 });
+      const save = el('button', { className: 'act', textContent: 'Save', onclick: async () => {
+        const p = Math.round(parseFloat(price.value.replace(',', '.')) * 100);
+        const e1 = nEn.value.trim(), i1 = nIt.value.trim();
+        if (!(e1 || i1)) { save.textContent = 'Name needed'; return; }
+        if (!(p >= 0)) { save.textContent = 'Check price'; return; }
+        const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/edit`, { name: e1 && i1 ? { en: e1, it: i1 } : (e1 || i1), price: p });
+        save.textContent = status === 200 ? 'Saved ✓' : 'Not saved';
+        if (status === 200) { document.activeElement.blur(); setTimeout(() => load().catch(() => {}), 800); }
+      } });
+      [nEn, nIt, price].forEach((i) => i.addEventListener('input', () => { save.textContent = 'Save'; }));
+      const sold = el('button', { className: 'act', textContent: m.available ? 'Sold out' : 'Back in stock', onclick: () => api(`/api/bar/menu/${encodeURIComponent(m.id)}/available`, { available: !m.available }).then(() => load().catch(() => {})) });
+      const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: async () => { if (await ask(`Delete "${tr(m.name)}" from the menu? Customers will no longer see it. Orders already placed are not affected.`)) { await api(`/api/bar/menu/${encodeURIComponent(m.id)}/delete`, {}); load().catch(() => {}); } } });
+      const mvs = el('span', { className: 'mvs' });
+      if (!q) {
+        const up = el('button', { className: 'act', type: 'button', textContent: '▲', disabled: idx === 0, 'aria-label': 'Move item up' }); up.onclick = () => menuReorder((cats, per) => { const a = per[g.key]; a.splice(idx - 1, 0, a.splice(idx, 1)[0]); });
+        const dn = el('button', { className: 'act', type: 'button', textContent: '▼', disabled: idx === g.items.length - 1, 'aria-label': 'Move item down' }); dn.onclick = () => menuReorder((cats, per) => { const a = per[g.key]; a.splice(idx + 1, 0, a.splice(idx, 1)[0]); });
+        mvs.append(up, dn);
+      }
+      const catsel = el('select', { className: 'catsel', 'aria-label': 'Category for ' + tr(m.name) }, ...allCats.map((c) => el('option', { value: c.key, textContent: c.title })));
+      catsel.value = g.key;
+      catsel.onchange = async () => { const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/move`, { category: catsel.value }); if (status === 200) { await load().catch(() => {}); } else { alert('Could not move the item'); catsel.value = g.key; } };
+      row.append(mvs, nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Category', catsel));
+      wrap.append(row);
+    }
+    ml.append(wrap);
+  });
   if (!ml.childNodes.length) ml.append(el('p', { className: 'empty', textContent: 'No items found.' }));
 }
 $('menuFind').addEventListener('input', () => { if (data) renderMenuAdmin(); });

@@ -809,6 +809,85 @@ async function handleApi(req, res, url) {
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
+    // ----- menu structure: categories are the `category` label on each item; file order is display order -----
+    const catKeyOf = (it) => (it.category && typeof it.category === 'object') ? (it.category.en || it.category.it || '') : (it.category || '');
+    const regroup = () => {   // keep every category's items together, categories in order of first appearance
+      const keys = [...new Set(menu.map(catKeyOf))];
+      menu = keys.flatMap((k) => menu.filter((x) => catKeyOf(x) === k));
+    };
+    if (method === 'POST' && pathname === '/api/bar/menu/order') {
+      const body = await readBody(req);
+      const cats = Array.isArray(body.categories) ? body.categories.map(String) : [];
+      const per = body.items && typeof body.items === 'object' ? body.items : {};
+      const byId = new Map(menu.map((x) => [x.id, x]));
+      const used = new Set(), out = [];
+      const have = [...new Set(menu.map(catKeyOf))];
+      for (const k of [...cats.filter((c) => have.includes(c)), ...have.filter((c) => !cats.includes(c))]) {
+        const ids = (Array.isArray(per[k]) ? per[k].map(String) : []).filter((id) => byId.has(id) && catKeyOf(byId.get(id)) === k && !used.has(id));
+        for (const id of ids) { used.add(id); out.push(byId.get(id)); }
+        for (const x of menu) if (catKeyOf(x) === k && !used.has(x.id)) { used.add(x.id); out.push(x); }   // anything not mentioned keeps its place at the end
+      }
+      menu = out;
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/bar/menu/category/rename') {
+      const body = await readBody(req);
+      const key = String(body.key || '');
+      const name = bilingual(body.name, 40);
+      if (!name) return send(res, 400, { error: 'A category name is required' });
+      const newKey = typeof name === 'string' ? name : (name.en || name.it || '');
+      const group = menu.filter((x) => catKeyOf(x) === key);
+      if (!group.length) return send(res, 404, { error: 'No such category' });
+      if (newKey !== key && menu.some((x) => catKeyOf(x) === newKey)) return send(res, 409, { error: 'There is already a category with that name' });
+      for (const x of group) x.category = name;
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/bar/menu/add') {
+      const body = await readBody(req);
+      const name = bilingual(body.name, 60);
+      if (!name) return send(res, 400, { error: 'A name is required' });
+      const price = Math.round(Number(body.price));
+      if (!Number.isFinite(price) || price < 0 || price > 1000000) return send(res, 400, { error: 'Enter a valid price' });
+      if (menu.length >= 400) return send(res, 400, { error: 'The menu is full (400 items)' });
+      let category;
+      if (body.newCategory) {
+        category = bilingual(body.newCategory, 40);
+        if (!category) return send(res, 400, { error: 'A category name is required' });
+        const nk = typeof category === 'string' ? category : (category.en || category.it || '');
+        if (menu.some((x) => catKeyOf(x) === nk)) return send(res, 409, { error: 'There is already a category with that name' });
+      } else {
+        const found = menu.find((x) => catKeyOf(x) === String(body.category || ''));
+        if (!found) return send(res, 400, { error: 'Pick a category' });
+        category = found.category;
+      }
+      const description = bilingual(body.description, 200);
+      const ck = typeof category === 'string' ? category : (category.en || category.it || '');
+      const nm = typeof name === 'string' ? name : (name.en || name.it || '');
+      const base = slugify(ck + '-' + nm) === 'event' ? 'item' : slugify(ck + '-' + nm);
+      let id = base, n = 2;
+      while (menu.some((x) => x.id === id)) id = base + '-' + n++;
+      const item = { id, category, name };
+      if (description) item.description = description;
+      item.price = price; item.available = true;
+      menu.push(item); regroup();
+      save(); broadcast();
+      return send(res, 200, { ok: true, id });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/move$/))) {
+      const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
+      if (!item) return send(res, 404, { error: 'No such item' });
+      const mvBody = await readBody(req);
+      const to = menu.find((x) => catKeyOf(x) === String(mvBody.category || ''));
+      if (!to) return send(res, 400, { error: 'Pick a category' });
+      item.category = to.category;
+      menu = menu.filter((x) => x !== item);
+      const last = menu.map(catKeyOf).lastIndexOf(catKeyOf(to));
+      menu.splice(last + 1, 0, item);   // end of the chosen category
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/available$/))) {
       const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
       if (!item) return send(res, 404, { error: 'No such item' });
