@@ -221,6 +221,16 @@ function bilingual(v, max) {
   }
   return '';
 }
+// Start time of an event in the bar's own timezone, as epoch ms (null when the event has no time).
+function zonedStartMs(dateStr, timeStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || !/^\d{1,2}:\d{2}$/.test(timeStr || '')) return null;
+  const [y, m, d] = dateStr.split('-').map(Number), [h, mi] = timeStr.split(':').map(Number);
+  const guess = Date.UTC(y, m - 1, d, h, mi);
+  const off = (ms) => { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: BAR_TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms))) p[x.type] = x.value; return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms; };
+  let t = guess - off(guess);
+  t = guess - off(t);
+  return t;
+}
 function upcomingEvents() {
   const list = readJson(EVENTS_FILE, []);
   if (!Array.isArray(list)) return [];
@@ -243,6 +253,7 @@ function upcomingEvents() {
       time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
       recurring: ev.weekday !== undefined && ev.weekday !== '',
       nextDate: dayKey(next.getTime()),
+      startsAt: zonedStartMs(dayKey(next.getTime()), /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : ''),
       link,
       linkLabel: bilingual(ev.linkLabel, 30),
       rsvp: ev.rsvp !== false,
