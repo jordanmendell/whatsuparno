@@ -235,6 +235,12 @@
   #feedPage[hidden] { display: none; }
   .feedlink { margin: 0 0 10px; }
   .feedlink button { font: inherit; font-weight: 600; font-size: 14px; background: none; border: 0; padding: 6px 0; min-height: 36px; color: var(--accent-strong); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .feedlive { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .ldot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #1d9e75; animation: ldotp 1.6s infinite; }
+  @keyframes ldotp { 0% { box-shadow: 0 0 0 0 rgba(29,158,117,.6); } 70% { box-shadow: 0 0 0 8px rgba(29,158,117,0); } 100% { box-shadow: 0 0 0 0 rgba(29,158,117,0); } }
+  .feedrow.isnew { border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(196,20,63,.15); animation: feedin .45s ease-out; }
+  @keyframes feedin { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .newtag { align-self: flex-start; font-size: 11px; font-weight: 600; color: var(--accent-strong); border: 1px solid var(--accent-strong); border-radius: 99px; padding: 1px 8px; margin-left: 6px; letter-spacing: .03em; }
   .feedsub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
   .feedrow { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
   .feedrow .av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-strong); color: #fff; display: grid; place-items: center; font-weight: 700; overflow: hidden; }
@@ -424,7 +430,7 @@ const I18N = {
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
-    feedLink: 'See what everyone is drinking', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', feedNone: 'Nothing yet tonight. Orders show up here as they are placed.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone is drinking', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
+    feedLink: 'See what everyone is drinking', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing yet tonight. Orders show up here as they are placed.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone is drinking', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
     popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Delivered', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
@@ -448,7 +454,7 @@ const I18N = {
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
-    feedLink: 'Guarda cosa bevono tutti', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', feedNone: 'Ancora niente stasera. Gli ordini compaiono qui appena fatti.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa bevono tutti', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
+    feedLink: 'Guarda cosa bevono tutti', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora niente stasera. Gli ordini compaiono qui appena fatti.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa bevono tutti', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
     popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Consegnato', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
@@ -866,7 +872,7 @@ $('profBtn').onclick = async () => {
 $('profBack').onclick = () => profPage.close();
 
 // ---------- shared orders feed ----------
-let feedData = null, feedErr = false;
+let feedData = null, feedErr = false, feedNewAt = {};
 const feedEl = $('feedPage');
 const feedOpen = () => location.hash === '#feed';
 function renderFeedLink() {
@@ -922,7 +928,7 @@ function renderFeed() {
   }
   if (feedErr && !feedData) { body.append(el('p', { className: 'feedsub', textContent: t('feedErr') })); return; }
   if (!feedData) return;
-  body.append(el('p', { className: 'feedsub', textContent: t('feedSub', { n: feedData.people }) }));
+  body.append(el('div', { className: 'feedlive', role: 'status' }, el('span', { className: 'ldot', 'aria-hidden': 'true' }), el('span', { textContent: t('feedLive', { n: feedData.people }) })));
   if (!feedData.orders.length) { body.append(el('p', { className: 'feedsub', textContent: t('feedNone') })); return; }
   for (const o of feedData.orders) {
     const av = el('div', { className: 'av' });
@@ -931,14 +937,21 @@ function renderFeed() {
     const add = el('button', { type: 'button', className: 'fadd', textContent: '+' });
     add.setAttribute('aria-label', t('feedSame'));
     add.onclick = () => { addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty }))); feedClose(); };
-    body.append(el('div', { className: 'feedrow' }, av, el('div', { className: 'fw' }, who, el('div', { className: 'fitems' }, ...o.items.map(drinkChip))), add));
+    const age = Date.now() - (feedNewAt[o.id] || 0), fresh = age < 12000, tagged = age < 60000;
+    if (tagged) who.append(el('span', { className: 'newtag', textContent: t('feedNew') }));
+    body.append(el('div', { className: 'feedrow' + (fresh ? ' isnew' : '') }, av, el('div', { className: 'fw' }, who, el('div', { className: 'fitems' }, ...o.items.map(drinkChip))), add));
   }
 }
 async function loadFeed() {
   if (!profile || !profile.share) return;
   try {
     const r = await fetch('/api/profile/feed');
-    if (r.ok) { feedData = await r.json(); feedErr = false; }
+    if (r.ok) {
+      const nd = await r.json(), prev = feedData && new Set(feedData.orders.map((x) => x.id));
+      if (prev) for (const o of nd.orders) if (!prev.has(o.id)) feedNewAt[o.id] = Date.now();
+      feedData = nd; feedErr = false;
+      if (Object.keys(feedNewAt).length) { setTimeout(() => { if (feedOpen()) renderFeed(); }, 12100); setTimeout(() => { if (feedOpen()) renderFeed(); }, 60100); }
+    }
     else if (r.status === 403) { const m = await fetch('/api/profile/me'); if (m.ok) profile = (await m.json()).profile; }
     else feedErr = true;
   } catch { feedErr = true; }
@@ -948,7 +961,7 @@ function syncFeed() {
   const on = feedOpen();
   document.body.classList.toggle('onfeed', on);
   feedEl.hidden = !on;
-  if (on) { feedData = null; feedErr = false; renderFeed(); window.scrollTo(0, 0); loadFeed(); } else if (typeof updateCart === 'function') { renderMenu(); updateCart(); }
+  if (on) { feedData = null; feedErr = false; feedNewAt = {}; renderFeed(); window.scrollTo(0, 0); loadFeed(); } else if (typeof updateCart === 'function') { renderMenu(); updateCart(); }
 }
 window.addEventListener('hashchange', syncFeed);
 $('feedBack').onclick = feedClose;
