@@ -53,6 +53,13 @@ let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
 // Override with ORDER_DAYS="3,4,5,6" (0=Sun..6=Sat), ORDER_FROM="18:00", ORDER_TO="01:00", BAR_TZ="Europe/Rome".
 // ORDER_DAYS="" or ORDER_FROM="" turns the schedule off (always open unless closed by hand).
+// lastSeen is kept exact in memory on every visit; the file is only rewritten at most every 10 minutes per member (any other save writes the latest value too).
+const seenSaved = new Map();
+function touchSeen(p) {
+  const now = Date.now();
+  p.lastSeen = now;
+  if (now - (seenSaved.get(p.id) || 0) > 10 * 60 * 1000) { seenSaved.set(p.id, now); saveProfiles(); }
+}
 const BAR_TZ = process.env.BAR_TZ || 'Europe/Rome';
 const hm = (s, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? d : s).trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const ORDER_DAYS = (process.env.ORDER_DAYS == null ? '3,4,5,6' : process.env.ORDER_DAYS).split(',').map((x) => x.trim()).filter((x) => x !== '').map(Number).filter((n) => n >= 0 && n <= 6);
@@ -666,7 +673,7 @@ async function handleApi(req, res, url) {
       note: String(body.note || '').slice(0, 140),
       status: 'new', createdAt: Date.now(),
     };
-    const prof = profileFrom(req); if (prof) order.profile = prof.id;
+    const prof = profileFrom(req); if (prof) { order.profile = prof.id; touchSeen(prof); }
     state.orders.push(order);
     save(); broadcast();
     return send(res, 201, { id: order.id });
@@ -703,7 +710,7 @@ async function handleApi(req, res, url) {
     const me = profileFrom(req);
     if (!me) return send(res, 401, { error: 'No profile on this phone.', code: 'no_profile' });
     if (method === 'GET' && pathname === '/api/profile/me') {
-      if (Date.now() - (me.lastSeen || 0) > 3600 * 1000) { me.lastSeen = Date.now(); saveProfiles(); }
+      touchSeen(me);
       return send(res, 200, { profile: profileView(me) });
     }
     if (method === 'POST' && pathname === '/api/profile/update') {

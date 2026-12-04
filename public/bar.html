@@ -1527,6 +1527,7 @@ function renderMembers() {
   $('memSummary').textContent = members.length + (members.length === 1 ? ' member' : ' members') + ' · ' + members.filter((m) => Date.now() - m.lastSeen < 30 * 86400000).length + ' active in the last 30 days';
   const shown = members.filter((m) => !q || (m.name + ' ' + m.init).toLowerCase().includes(q));
   if (!shown.length) list.append(el('p', { className: 'empty', textContent: members.length ? 'No match.' : 'No members yet. Customers join from the profile button on the ordering page.' }));
+  const stamp = (ms) => ms ? new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const day = (ms) => ms ? new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   for (const m of shown) {
     const open = memOpen === m.id;
@@ -1535,7 +1536,7 @@ function renderMembers() {
     const head = el('button', { type: 'button', className: 'memhead', onclick: () => { memOpen = open ? null : m.id; renderMembers(); } },
       av,
       el('span', { className: 'meminfo' }, el('b', { textContent: m.name + ' ' + m.init + '.' }),
-        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + day(m.lastSeen) })),
+        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + stamp(m.lastSeen) })),
       el('span', { className: 'memstat', textContent: m.orderCount + (m.orderCount === 1 ? ' order' : ' orders') + ' · ' + money(m.total) + ' · ' + m.events.length + (m.events.length === 1 ? ' event' : ' events') }));
     head.setAttribute('aria-expanded', String(open));
     const row = el('div', { className: 'memrow' }, head);
