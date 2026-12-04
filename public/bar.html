@@ -82,14 +82,15 @@
   .nolist .pick .poic img { width: 100%; height: 100%; object-fit: cover; }
   .nolist .pick.dash .poic { background: none; border: 1px dashed var(--muted); color: var(--muted); }
   .nolist .pick > span:last-child { margin-left: auto; color: var(--muted); }
-  .notiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin-top: 6px; }
+  .notiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin-top: 6px; }
   .nodlg .nolist { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  .notile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 52px; }
+  .notile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 10px 14px; border: 1px solid var(--line); border-radius: 10px; min-height: 68px; font-size: 15px; }
   .notile.on { border-color: var(--accent); }
   .notile .nm { flex: 1; min-width: 0; }
   .notile .stp { display: flex; align-items: center; gap: 6px; }
-  .notile .stp button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 22px; cursor: pointer; }
-  .notile .stp b { min-width: 22px; text-align: center; }
+  .notile .stp button { width: 56px; height: 56px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 26px; cursor: pointer; }
+  .notile .stp b { min-width: 26px; text-align: center; font-size: 17px; }
+  .nodlg .nofoot .act { min-height: 56px; padding: 0 22px; font-size: 16px; }
   .nodlg .nofoot { position: sticky; bottom: -1px; background: var(--panel); padding: 10px 0 2px; margin-top: 10px; }
   .tabav { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--line); color: var(--text); display: inline-grid; place-items: center; font-weight: 700; overflow: hidden; vertical-align: middle; margin-right: 10px; }
   .tabav img { width: 100%; height: 100%; object-fit: cover; }
@@ -992,7 +993,7 @@ async function openAddDrink(table) {
           if (r.status === 200) { added[m.id] = (added[m.id] || 0) + 1; paint(); } else err.textContent = (r.json && r.json.error) || 'Could not add.';
         } },
         el('div', { className: 'nm' }, el('div', { textContent: tr(m.name) }), el('div', { className: 'empty', style: 'font-size:12px', textContent: money(m.price) })),
-        n ? el('span', { className: 'badge open', textContent: '+' + n + ' added' }) : el('span', { textContent: '+', style: 'font-size:22px;padding:0 10px' })));
+        n ? el('span', { className: 'badge open', textContent: '+' + n + ' added' }) : el('span', { textContent: '+', style: 'font-size:28px;padding:0 14px' })));
     }
   };
   find.addEventListener('input', paint);
