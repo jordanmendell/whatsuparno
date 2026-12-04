@@ -580,7 +580,7 @@ async function handleApi(req, res, url) {
       const mine = list.find((r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id)) || null;
       const { lumaUrl, ...pub } = e;
       const guests = e.showGuests
-        ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !String(r.name).includes('@')).slice(0, 8).map((r) => publicName(r.name))
+        ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !r.walkin && !String(r.name).includes('@')).slice(0, 8).map((r) => publicName(r.name))
         : [];
       const { showGuests, ...pub2 } = pub;
       return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, guests };
@@ -860,11 +860,54 @@ async function handleApi(req, res, url) {
       await lumaSyncAll();
       return send(res, 200, { ok: true });
     }
+    if (method === 'POST' && (pathname === '/api/bar/rsvp/add' || pathname === '/api/bar/rsvp/walkin')) {
+      const body = await readBody(req);
+      const ev = upcomingEvents().find((e) => e.id === body.eventId && e.nextDate === body.date);
+      if (!ev) return send(res, 404, { error: 'Event not found.', code: 'rsvp_gone' });
+      const list = (rsvps[rsvpKey(ev.id, ev.nextDate)] ||= []);
+      const used = totalCount(ev, list);
+      const room = (extra) => !ev.max || used + extra <= ev.max || body.force === true;
+      if (pathname.endsWith('/walkin')) {   // quick headcount for people with no name: one summary entry per event
+        const delta = Number(body.delta) === -1 ? -1 : 1;
+        let w = list.find((r) => r.walkin);
+        if (delta === -1) {
+          if (!w) return send(res, 404, { error: 'No walk-ins to remove.' });
+          if (w.guests > 0) w.guests -= 1; else rsvps[rsvpKey(ev.id, ev.nextDate)] = list.filter((r) => r !== w);
+        } else {
+          if (!room(1)) return send(res, 409, { error: 'This event is full.', code: 'full', left: Math.max(0, ev.max - used) });
+          if (w) w.guests = (w.guests || 0) + 1;
+          else list.push({ id: crypto.randomBytes(4).toString('hex'), name: 'Walk-ins', email: '', guests: 0, token: crypto.randomBytes(16).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, byBar: true, walkin: true });
+        }
+        saveRsvps(); broadcast();
+        return send(res, 200, { ok: true });
+      }
+      const guests = Math.floor(Number(body.guests) || 0);
+      if (guests < 0 || guests > 5) return send(res, 400, { error: 'Extra people: 0 to 5.' });
+      let name, email = '', prof = null;
+      if (body.memberId) {
+        prof = profiles[String(body.memberId)];
+        if (!prof) return send(res, 404, { error: 'Member not found.' });
+        name = prof.name + ' ' + prof.init + '.'; email = prof.email || '';
+        if (list.some((r) => r.profile === prof.id)) return send(res, 409, { error: 'Already registered.', code: 'rsvp_dup' });
+      } else {
+        name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+        email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+        if (!name) return send(res, 400, { error: 'Enter a name.', code: 'rsvp_name' });
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { error: 'That email address does not look right.', code: 'rsvp_email' });
+      }
+      if (email && list.some((r) => r.email === email)) return send(res, 409, { error: 'This email is already registered.', code: 'rsvp_dup' });
+      if (!room(1 + guests)) return send(res, 409, { error: 'This event is full.', code: 'full', left: Math.max(0, ev.max - used) });
+      const entry = { id: crypto.randomBytes(4).toString('hex'), name, email, guests, token: crypto.randomBytes(16).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, byBar: true };
+      if (prof) entry.profile = prof.id;
+      list.push(entry);
+      saveRsvps(); broadcast();
+      return send(res, 201, { ok: true });
+    }
     if (method === 'POST' && pathname === '/api/bar/rsvp/remove') {
-      const { eventId, date, email } = await readBody(req);
+      const { eventId, date, email, id } = await readBody(req);
       const list = rsvps[rsvpKey(String(eventId), String(date))];
       if (!list) return send(res, 404, { error: 'No such registration' });
-      const next = list.filter((r) => r.email !== String(email));
+      const next = id ? list.filter((r) => r.id !== String(id)) : list.filter((r) => r.email !== String(email));
       if (next.length === list.length) return send(res, 404, { error: 'No such registration' });
       rsvps[rsvpKey(String(eventId), String(date))] = next;
       saveRsvps(); broadcast();

@@ -77,6 +77,16 @@
   .payextra strong { display: block; }
   .primary { width: 100%; padding: 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 600; cursor: pointer; }
   .primary:disabled { opacity: .45; cursor: default; }
+  /* Items in the cart: the send button pulses so it is obvious the order still has to be sent. */
+  #send { position: relative; }
+  @media (prefers-reduced-motion: no-preference) {
+    #send:not(:disabled)::after { content: ''; position: absolute; inset: 0; border-radius: 12px; border: 3px solid var(--accent); pointer-events: none; animation: sendring 1.6s ease-out infinite; }
+    #send:not(:disabled) { animation: sendglow 1.6s ease-in-out infinite; }
+    #send.pop { animation: sendpop .35s ease-out; }
+    @keyframes sendring { 0% { transform: scale(1); opacity: .85; } 80%, 100% { transform: scale(1.07, 1.35); opacity: 0; } }
+    @keyframes sendglow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+    @keyframes sendpop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  }
   input[type=text] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px; }
   .note { margin: 12px 0 10px; }
   .error { color: var(--bad); margin: 0 0 8px; min-height: 1.2em; }
@@ -834,8 +844,11 @@ function change(id, d) {
   renderMenu(); updateCart();
   window.scrollTo(0, y); // keep the place in a long menu after re-rendering
 }
+let lastCartN = 0;
 function updateCart() {
   const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  if (n > lastCartN) { const sb = $('send'); sb.classList.remove('pop'); void sb.offsetWidth; sb.classList.add('pop'); sb.addEventListener('animationend', () => sb.classList.remove('pop'), { once: true }); }
+  lastCartN = n;
   const sum = Object.entries(cart).reduce((s, [id, q]) => s + (menu.find((m) => m.id === id)?.price || 0) * q, 0);
   const b = $('send');
   b.disabled = !n || !table || !orderingOpen;

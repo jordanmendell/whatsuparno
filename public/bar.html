@@ -71,6 +71,17 @@
   .membody { border-top: 1px solid var(--line); padding: 8px 12px 12px; }
   .memord { display: flex; gap: 10px; justify-content: space-between; font-size: 14px; padding: 4px 0; }
   .memord span:nth-child(2) { flex: 1; min-width: 0; }
+  dialog.adddlg { width: min(92vw, 420px); }
+  .adddlg h3 { margin: 0 0 8px; font-weight: 600; }
+  .adddlg label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .adddlg input, .adddlg select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
+  .adddlg .picks { display: grid; gap: 4px; margin-top: 6px; max-height: 180px; overflow: auto; }
+  .adddlg .pick { display: flex; justify-content: space-between; gap: 8px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+  .adddlg .chosen { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accent); }
+  .adddlg .aerr { color: var(--bad); font-size: 14px; min-height: 20px; margin-top: 8px; }
+  .gactions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; }
+  .walkin { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 14px; color: var(--muted); }
+  .walkin b { min-width: 1.5em; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; }
   .memsub { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 2px; }
   .memacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   button.act { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; cursor: pointer; min-height: 48px; }
@@ -893,6 +904,52 @@ function edAgo(t) {
   if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; if (m < 1440) return Math.floor(m / 60) + 'h ago';
   return new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
+async function openAddGuest(e, refresh) {
+  let members = [];
+  try { const r = await api('/api/bar/members'); if (r.status === 200) members = r.json.members; } catch (x) {}
+  const dlg = el('dialog', { className: 'adddlg' });
+  let pick = null, force = false;
+  const find = el('input', { type: 'search', placeholder: 'Search members\u2026', autocomplete: 'off' });
+  const picks = el('div', { className: 'picks' });
+  const chosen = el('div', { className: 'chosen' }); chosen.hidden = true;
+  const name = el('input', { type: 'text', maxLength: 80, autocomplete: 'off' });
+  const email = el('input', { type: 'email', maxLength: 120, autocomplete: 'off', placeholder: 'Optional' });
+  const extra = el('select'); for (let i = 0; i <= 5; i++) extra.append(el('option', { value: String(i), textContent: i === 0 ? '0' : '+' + i }));
+  const err = el('div', { className: 'aerr', role: 'alert' });
+  const manual = el('div');
+  manual.append(el('label', { textContent: 'Name' }, name), el('label', { textContent: 'Email' }, email));
+  const showPicks = () => {
+    picks.textContent = '';
+    const q = find.value.trim().toLowerCase();
+    if (!q) return;
+    for (const m of members.filter((x) => (x.name + ' ' + x.init).toLowerCase().includes(q)).slice(0, 6)) {
+      picks.append(el('button', { type: 'button', className: 'pick', onclick: () => { pick = m; find.value = ''; showPicks(); sync(); } }, el('b', { textContent: m.name + ' ' + m.init + '.' }), el('span', { className: 'empty', style: 'margin:0', textContent: m.email || '' })));
+    }
+  };
+  const sync = () => {
+    chosen.hidden = !pick; manual.hidden = !!pick;
+    chosen.textContent = '';
+    if (pick) chosen.append(el('span', {}, el('b', { textContent: pick.name + ' ' + pick.init + '.' }), ' \u00b7 member'), el('button', { type: 'button', className: 'act small', textContent: 'Change', onclick: () => { pick = null; sync(); } }));
+  };
+  find.addEventListener('input', showPicks);
+  const go = el('button', { type: 'button', className: 'act main', textContent: 'Add' });
+  const cancel = el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => dlg.close() });
+  go.onclick = async () => {
+    err.textContent = ''; go.disabled = true;
+    const r = await api('/api/bar/rsvp/add', { eventId: e.id, date: e.nextDate, guests: Number(extra.value), force, ...(pick ? { memberId: pick.id } : { name: name.value, email: email.value }) });
+    go.disabled = false;
+    if (r.status === 201) { dlg.close(); refresh(); return; }
+    if (r.status === 409 && r.json.code === 'full') { force = true; go.textContent = 'Add anyway'; err.textContent = 'This event is full (' + r.json.left + ' left). Tap Add anyway to squeeze them in.'; return; }
+    err.textContent = r.json.error || 'Could not add.';
+  };
+  extra.addEventListener('change', () => { force = false; go.textContent = 'Add'; });
+  dlg.append(el('h3', { textContent: 'Add guest to ' + tr(e.title) }),
+    el('label', { textContent: 'Member' }, find), picks, chosen, manual,
+    el('label', { textContent: 'Extra people they bring' }, extra), err,
+    el('div', { className: 'actions', style: 'margin-top:12px;display:flex;gap:8px;justify-content:flex-end' }, cancel, go));
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg); sync(); dlg.showModal(); (members.length ? find : name).focus();
+}
 function guestsPanel(e, refresh) {
   const k = e.id + '|' + e.nextDate;
   const lumaTickets = e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
@@ -909,6 +966,22 @@ function guestsPanel(e, refresh) {
     }
     wrap.append(meta);
   } else wrap.append(el('div', { className: 'evameta', textContent: 'Registration is off for this event' }));
+  if (e.rsvp) {
+    const w = e.attendees.find((a) => a.walkin), wn = w ? 1 + (w.guests || 0) : 0;
+    const bump = async (d) => {
+      let r = await api('/api/bar/rsvp/walkin', { eventId: e.id, date: e.nextDate, delta: d });
+      if (r.status === 409 && r.json.code === 'full') {
+        if (!await ask('This event is full. Add the walk-in anyway?')) return;
+        r = await api('/api/bar/rsvp/walkin', { eventId: e.id, date: e.nextDate, delta: d, force: true });
+      }
+      refresh();
+    };
+    const minus = el('button', { type: 'button', className: 'act small', textContent: '\u2212', onclick: () => bump(-1) }); minus.disabled = !wn; minus.setAttribute('aria-label', 'Remove one walk-in');
+    const plus = el('button', { type: 'button', className: 'act small', textContent: '+', onclick: () => bump(1) }); plus.setAttribute('aria-label', 'Add one walk-in');
+    wrap.append(el('div', { className: 'gactions' },
+      el('button', { type: 'button', className: 'act small main', textContent: 'Add guest', onclick: () => openAddGuest(e, refresh) }),
+      el('span', { className: 'walkin' }, 'Walk-ins', minus, el('b', { textContent: String(wn) }), plus)));
+  }
     const body = wrap;
     if (e.luma) {
       const at = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
@@ -917,7 +990,7 @@ function guestsPanel(e, refresh) {
       body.append(el('button', { className: 'act small', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing\u2026'; await api('/api/bar/luma/refresh', {}); refresh(); } }));
     }
     const guests = [
-      ...e.attendees.map((a) => ({ name: a.name, extra: a.guests ? ' +' + a.guests : '', email: a.email, local: a, at: a.at || 0 })),
+      ...e.attendees.filter((a) => !a.walkin).map((a) => ({ name: a.name, extra: a.guests ? ' +' + a.guests : '', email: a.email, local: a, at: a.at || 0 })),
       ...(e.luma ? e.luma.guests.map((g) => ({ name: g.name, extra: g.tickets > 1 ? ' \u00d7' + g.tickets : '', email: g.email, luma: true, at: g.registeredAt ? Date.parse(g.registeredAt) || 0 : 0 })) : []),
     ].sort((a, b) => b.at - a.at);
     if (!guests.length) body.append(el('p', { className: 'sm', textContent: 'No registrations yet.' }));
@@ -932,21 +1005,21 @@ function guestsPanel(e, refresh) {
       const q = (evaFilter[k] || '').trim().toLowerCase();
       for (const g of guests) {
         if (q && !(g.name + ' ' + g.email).toLowerCase().includes(q)) continue;
-        const rk = k + '|' + g.email, shown = !!evaRev[rk];
+        const rk = k + '|' + (g.local && g.local.id ? g.local.id : g.email), shown = !!evaRev[rk];
         const row = el('div', { className: 'grow' + (shown ? ' open' : '') });
         const hd = el('button', { type: 'button', className: 'ghead' });
         hd.setAttribute('aria-expanded', String(shown));
         hd.append(
-          el('span', { className: 'gav', style: 'background:' + edAvColor(g.name || g.email), textContent: (g.name || g.email).trim().charAt(0).toUpperCase() }),
-          el('span', { className: 'gwho' }, el('b', { textContent: g.name + g.extra }), el('span', { className: 'gmail', textContent: g.email })),
-          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : (g.local && g.local.member ? 'Member' : 'Going') }),
+          el('span', { className: 'gav', style: 'background:' + edAvColor(g.name || g.email), textContent: (g.name || g.email || '?').trim().charAt(0).toUpperCase() }),
+          el('span', { className: 'gwho' }, el('b', { textContent: g.name + g.extra }), el('span', { className: 'gmail', textContent: g.email || 'No email' })),
+          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : (g.local && g.local.byBar ? (g.local.member ? 'Member \u00b7 bar' : 'Added by bar') : (g.local && g.local.member ? 'Member' : 'Going')) }),
           el('span', { className: 'gwhen', textContent: g.at ? edAgo(g.at) : '' }),
         );
         hd.addEventListener('click', () => { if (g.local) { evaRev[rk] = !shown; renderGuests(); } });
         row.append(hd);
         if (shown && g.local) {
           const rm = el('button', { type: 'button', className: 'act small danger', textContent: 'Remove from event', onclick: async () => {
-            if (await ask('Remove ' + g.name + ' (' + g.email + ') from ' + tr(e.title) + '?')) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, email: g.email }); refresh(); }
+            if (await ask('Remove ' + g.name + (g.email ? ' (' + g.email + ')' : '') + ' from ' + tr(e.title) + '?')) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, ...(g.local.id ? { id: g.local.id } : { email: g.email }) }); refresh(); }
           } });
           row.append(el('div', { className: 'gdet' }, g.at ? el('span', { className: 'sm', textContent: 'Registered ' + new Date(g.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', rm));
         }
@@ -954,9 +1027,9 @@ function guestsPanel(e, refresh) {
       }
     };
     renderGuests();
-    if (guests.length) {
+    if (guests.some((a) => a.email)) {
       body.append(el('button', { className: 'act small', textContent: 'Copy all emails', onclick: async (ev) => {
-        const t = guests.map((a) => a.email).join(', ');
+        const t = guests.map((a) => a.email).filter(Boolean).join(', ');
         try { await navigator.clipboard.writeText(t); } catch { window.prompt('Copy these emails:', t); return; }
         ev.target.textContent = 'Copied \u2713'; setTimeout(() => { ev.target.textContent = 'Copy all emails'; }, 1500);
       } }));

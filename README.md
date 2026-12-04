@@ -320,3 +320,12 @@ A registration made while a phone has a profile is linked to it (new registratio
 - **Bar screen:** the Members tab lists each member's email and event registrations, and shows an event count. In an event's Guests list, profile registrations are tagged "Member".
 - **Deleting a profile** (Forget me, the 12-month purge or Delete member) keeps the registration itself but removes the link, so event headcounts do not change.
 - `/api/profile/me` works without the venue key, because event pages are opened from shared links. It still needs the profile's private token. Everything else under `/api/profile/` needs the venue key.
+
+## Adding guests from the bar screen
+
+Event Mgmt, then an event's **Guests** pane:
+
+- **Add guest** opens a form. Search the **members** list and tap a name to register them with their profile (it then shows under "My events" on their phone), or type a name for a walk-in. The email is optional for walk-ins. Extra people: 0 to 5.
+- If the event is **full**, the form shows how many spots are left and the button becomes **Add anyway**.
+- **Walk-ins − / +** is a quick headcount for people without a name. It is one "Walk-ins" entry per event that counts toward capacity and is hidden from the public guest names.
+- Bar-added guests are tagged **Added by bar** (or **Member · bar**) in the list and can be removed like any other. "Copy all emails" skips guests without an email.
