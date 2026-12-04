@@ -193,6 +193,9 @@
   dialog.popup .what div + div { margin-top: 2px; }
   #nameDlg h3 { font-family: inherit; font-size: inherit; font-weight: 700; line-height: 1.4; margin: 0 0 2px; }
   #nameDlg { padding-top: 20px; }
+  #nameDlg .onlyrestore { display: none; }
+  #nameDlg.restoring .onlyrestore { display: block; }
+  #nameDlg.restoring .namerow, #nameDlg.restoring #rememberRow, #nameDlg.restoring #nameGo, #nameDlg.restoring #haveCode, #nameDlg.restoring #namePromptP, #nameDlg.restoring #nameErr { display: none; }
   .namerow { display: flex; gap: 10px; margin: 14px 0 4px; text-align: left; }
   .namerow .nl { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
   .namerow .first { flex: 1; min-width: 0; }
@@ -300,7 +303,8 @@
       <button type="button" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
     </div>
     <h3 id="nameTitle" data-i18n="nameTitle">Welcome!</h3>
-    <p class="sub2" data-i18n="namePrompt">To start your order, enter your first name and last initial</p>
+    <p class="sub2" id="namePromptP" data-i18n="namePrompt">To start your order, enter your first name and last initial</p>
+    <p class="sub2 onlyrestore" data-i18n="codePrompt">Enter your recovery code to get your profile back</p>
     <div class="namerow">
       <label class="nl first"><span data-i18n="nameFirst">First name</span><input id="nameInput" type="text" maxlength="25" autocomplete="given-name" autocapitalize="words"></label>
       <label class="nl init"><span data-i18n="nameInit">Last initial</span><input id="initInput" type="text" maxlength="1" autocomplete="off" autocapitalize="characters"></label>
@@ -310,6 +314,7 @@
     <button class="primary" type="submit" id="nameGo" data-i18n="nameGo">Continue</button>
     <button class="link" type="button" id="haveCode" data-i18n="haveCode">I have a recovery code</button>
     <div id="nameRestore"></div>
+    <button class="link onlyrestore" type="button" id="restoreBack" data-i18n="restoreBack">Back</button>
     <button class="link" type="button" id="nameCancel" data-i18n="nameCancel" hidden>Cancel</button>
   </form>
 </dialog>
@@ -365,7 +370,7 @@ const I18N = {
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
     remember: 'Remember me and keep my order history', rememberSub: 'You get a short recovery code. No password or email needed.', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
-    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile, photo and order history. Profiles unused for a year are deleted automatically.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
@@ -388,7 +393,7 @@ const I18N = {
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Ricevi un breve codice di recupero. Niente password né email.', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
-    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo, foto e cronologia. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
@@ -469,7 +474,7 @@ function askName(canCancel) {
   $('nameInput').value = first; $('initInput').value = init;
   $('nameCancel').hidden = !canCancel;
   $('rememberRow').hidden = !!profile;
-  $('haveCode').hidden = !!profile; $('nameRestore').textContent = '';
+  $('haveCode').hidden = !!profile; $('nameRestore').textContent = ''; $('nameDlg').classList.remove('restoring');
   dlg.dataset.cancelable = canCancel ? '1' : '';
   $('nameErr').textContent = '';
   if (!dlg.open) dlg.showModal();
@@ -562,11 +567,15 @@ function restoreForm(done) {
   setTimeout(() => inp.focus(), 0);
   return w;
 }
-$('haveCode').onclick = () => {
+function setRestoring(on) {
   const box = $('nameRestore');
-  if (box.firstChild) { box.textContent = ''; return; }
-  box.append(restoreForm(() => { $('nameDlg').close(); }));
-};
+  $('nameDlg').classList.toggle('restoring', on);
+  box.textContent = '';
+  if (on) box.append(restoreForm(() => { $('nameDlg').close(); }));
+  else $('nameInput').focus();
+}
+$('haveCode').onclick = () => setRestoring(true);
+$('restoreBack').onclick = () => setRestoring(false);
 
 function shrinkImage(file) {
   return new Promise((resolve, reject) => {
