@@ -343,6 +343,7 @@
     </section>
     <section class="col" aria-label="Customer tabs">
       <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Tabs</h2>
+      <input type="search" id="tabFind" placeholder="Search open tabs\u2026" autocomplete="off" aria-label="Search open tabs" hidden style="margin:0 0 10px">
       <div id="tabsList"></div>
       <p class="recent" id="recent"></p>
     </section>
@@ -666,8 +667,12 @@ function render() {
   }
 
   const t = $('tabsList'); t.textContent = '';
+  const tf = $('tabFind'); tf.hidden = !data.tabs.length;
+  const tq = tf.value.trim().toLowerCase();
+  const tabsShown = tq ? data.tabs.filter((x) => x.table.toLowerCase().includes(tq)) : data.tabs;
   if (!data.tabs.length) t.append(el('p', { className: 'empty', textContent: 'No open tabs.' }));
-  for (const tab of data.tabs) {
+  else if (!tabsShown.length) t.append(el('p', { className: 'empty', textContent: 'No tab matches \u201c' + tf.value.trim() + '\u201d.' }));
+  for (const tab of tabsShown) {
     const card = el('div', { className: 'card tablecard' });
     const tav = tab.member ? el('span', { className: 'tabav' }) : null;
     if (tav) { if (tab.avatar) tav.append(el('img', { src: tab.avatar, alt: '' })); else tav.textContent = tab.initial; }
@@ -1125,6 +1130,7 @@ async function openNewOrder() {
   document.body.append(dlg); stage1(); dlg.showModal();
 }
 document.getElementById('newOrderBtn').addEventListener('click', openNewOrder);
+document.getElementById('tabFind').addEventListener('input', () => render());
 function guestsPanel(e, refresh) {
   const k = e.id + '|' + e.nextDate;
   const lumaTickets = e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
