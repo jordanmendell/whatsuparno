@@ -333,3 +333,7 @@ Event Mgmt, then an event's **Guests** pane:
 ## Language and profiles
 
 Without a profile the EN/IT switch sits at the top right of the menu. Once a phone has a profile, the switch moves into **Account options** on the profile page. The chosen language is saved on the profile, so it follows the customer to a new phone after a recovery-code restore. A `?lang=` link still overrides it.
+
+## What's being ordered (shared feed)
+
+A page at `#feed` (link under the menu header) shows tonight's drinks as they are ordered: first name, last initial, items, and a "+" to order the same. It is reciprocal: a profile must have **Share what I am ordering** on (off by default, toggle in Profile → Account options, or the "Share and look" button on the feed's first screen) before the server will answer `GET /api/profile/feed`. Only orders linked to sharing profiles appear, today's only, never prices or totals. Switching sharing off hides that person's orders immediately (the feed is computed live from orders, nothing is copied).

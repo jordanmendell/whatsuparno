@@ -492,7 +492,7 @@ const profileFrom = (req) => {
   const a = keyHash(h.slice(i + 1)), b = keyHash(p.token);
   return crypto.timingSafeEqual(a, b) ? p : null;
 };
-const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', lang: p.lang === 'it' ? 'it' : p.lang === 'en' ? 'en' : '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
+const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', lang: p.lang === 'it' ? 'it' : p.lang === 'en' ? 'en' : '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, share: p.share === true, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
 const codeFails = new Map();
 const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 5;
 const dropAvatar = (p) => {
@@ -717,6 +717,26 @@ async function handleApi(req, res, url) {
       if (body.lang !== 'it' && body.lang !== 'en') return send(res, 400, { error: 'Unknown language.' });
       me.lang = body.lang; saveProfiles();
       return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/share') {
+      const body = await readBody(req);
+      me.share = body.on === true; saveProfiles(); broadcast();
+      return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'GET' && pathname === '/api/profile/feed') {
+      // Reciprocity: only people who share their own orders may see others'. No prices, ever.
+      if (me.share !== true) return send(res, 403, { error: 'Share your orders to see what others are ordering.', code: 'share_off' });
+      const today = dayKey(Date.now());
+      const orders = [], people = new Set();
+      for (const o of state.orders) {
+        if (o.status === 'cancelled' || !o.profile || dayKey(o.createdAt) !== today) continue;
+        const p = profiles[o.profile];
+        if (!p || p.share !== true) continue;
+        people.add(p.id);
+        orders.push({ id: o.id, who: p.name + ' ' + p.init + '.', init: (p.name[0] || '?').toUpperCase(), avatar: p.avatar ? '/uploads/' + p.avatar : '', me: p.id === me.id, table: o.table, at: o.createdAt, items: o.items.map((i) => ({ id: i.id, name: i.name, qty: i.qty })) });
+      }
+      orders.sort((a, b) => b.at - a.at);
+      return send(res, 200, { people: people.size, orders: orders.slice(0, 60) });
     }
     if (method === 'POST' && pathname === '/api/profile/new-code') {
       me.code = newCode(); saveProfiles();
