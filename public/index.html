@@ -40,6 +40,8 @@
   .evrule { border: 0; border-top: 1px solid var(--line); margin: 6px 0 0; }
   .menuhead { text-align: center; margin: 14px 0 6px; }
   .popular { margin: 6px 0 10px; font-size: 15px; color: var(--muted); }
+  .flamewrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; color: var(--accent-strong, var(--accent)); }
+  .row .name .flamewrap { margin: 0 0 0 6px; vertical-align: -2px; }
   .popadd { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin: 2px 0; padding: 6px 12px 6px 9px; min-height: 36px; border-radius: 99px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent-strong, var(--text)); font: inherit; font-weight: 600; cursor: pointer; }
   .popadd:active { background: var(--accent); color: var(--accent-ink); }
   .popadd:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
@@ -835,7 +837,9 @@ function renderMenu() {
       const stepper = el('div', { className: 'stepper' });
       if (q > 0) stepper.append(minus, el('span', { className: 'qty', textContent: q }));
       stepper.append(plus);
-      const info = el('div', { className: 'info' }, el('div', { className: 'name', textContent: name }));
+      const nameEl = el('div', { className: 'name', textContent: name });
+      if (popularItems.some((pi) => pi.id === m.id)) { const f = el('span', { className: 'flamewrap', title: t('popOne').replace(/:$/, '') }); f.innerHTML = FLAME(17); nameEl.append(f); }
+      const info = el('div', { className: 'info' }, nameEl);
       const desc = tr(m.description);
       if (desc) info.append(el('div', { className: 'desc', textContent: desc }));
       info.append(el('div', { className: 'price', textContent: money(m.price) }));
@@ -872,11 +876,12 @@ function updateCart() {
 
 // "Most popular tonight": the server only answers once a few drinks have really been ordered.
 let popularItems = [];
+const FLAME = (px) => '<svg class="flame" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/></svg>';
 function renderPopular() {
   const p = $('popular'); p.textContent = '';
   p.hidden = !popularItems.length;
   if (p.hidden) return;
-  p.append(t(popularItems.length > 1 ? 'popMany' : 'popOne') + ' ');
+  const fl = el('span', { className: 'flamewrap' }); fl.innerHTML = FLAME(20); p.append(fl, t(popularItems.length > 1 ? 'popMany' : 'popOne') + ' ');
   popularItems.forEach((i, idx) => {
     if (idx) p.append(' ' + t('and') + ' ');
     const name = tr(i.name);
@@ -888,7 +893,7 @@ function renderPopular() {
   });
 }
 async function loadPopular() {
-  try { const r = await fetch('/api/popular'); if (r.ok) { popularItems = (await r.json()).items || []; renderPopular(); } } catch {}
+  try { const r = await fetch('/api/popular'); if (r.ok) { popularItems = (await r.json()).items || []; renderPopular(); renderMenu(); } } catch {}
 }
 
 function renderClosedNote() {
