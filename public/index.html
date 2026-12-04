@@ -1148,7 +1148,7 @@ function evBadgeInfo(startsAt) {
   if (!startsAt) return null;
   const min = Math.ceil((startsAt - Date.now()) / 60000);
   if (min <= 0) return Date.now() - startsAt <= 3 * 3600000 ? { cls: 'now', txt: t('evNow') } : null;
-  if (min > 24 * 60) return null;
+  if (min > 36 * 60) return null;
   if (min < 60) return { cls: 'soon', txt: t('evInMin', { n: Math.max(1, min) }) };
   const h = Math.round(min / 60);
   return { cls: '', txt: h === 1 ? t('evInHr') : t('evInHrs', { n: h }) };
