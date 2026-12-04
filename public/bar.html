@@ -96,6 +96,12 @@
   .nodlg .nofoot { position: sticky; bottom: -1px; background: var(--panel); padding: 10px 0 2px; margin-top: 10px; }
   .tabav { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--line); color: var(--text); display: inline-grid; place-items: center; font-weight: 700; overflow: hidden; vertical-align: middle; margin-right: 10px; }
   .tabav img { width: 100%; height: 100%; object-fit: cover; }
+  .bic { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; margin-right: 10px; vertical-align: middle; }
+  .bk-cock { background: #ed93b1; color: #4b1528; } .bk-wine { background: #afa9ec; color: #26215c; } .bk-beer { background: #ef9f27; color: #412402; }
+  .bk-spirit { background: #f0997b; color: #4a1b0c; } .bk-soft { background: #5dcaa5; color: #04342c; } .bk-snack { background: #b4b2a9; color: #2c2c2a; }
+  .nohead { display: flex; align-items: center; }
+  .nohead .bic { margin-right: 10px; }
+  .cttl .bic { margin-right: 10px; }
   .nohead { margin: 16px 0 4px; font-size: 19px; font-weight: 500; color: var(--accent); padding-bottom: 4px; border-bottom: 1px solid var(--line); }
   .nohead:first-child { margin-top: 6px; }
   .bytag { font-size: 12px; color: var(--muted); margin-left: 8px; font-weight: 400; }
@@ -435,6 +441,33 @@ const money = (c) => {
 };
 // Menu text can be plain or { en, it }.
 const tr = (v) => (v && typeof v === 'object') ? (v[barLang] || v.en || Object.values(v)[0] || '') : (v || '');
+const DRINK_ICONS = {
+  cock: '<path d="M4 5h16l-8 9z"/><path d="M12 14v6M8 20h8"/>',
+  wine: '<path d="M8 3h8v5a4 4 0 0 1-8 0z"/><path d="M12 12v8M9 20h6"/>',
+  beer: '<path d="M6 9h9v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M6 9c0-2 1.5-3 3-3s2 1 3 1 3-1 3 2"/>',
+  spirit: '<path d="M5.5 4h13l-1.6 16H7.1z"/><path d="M8.6 8.2h3.2v3.2H8.6z"/><path d="M12.4 12.6h3.2v3.2h-3.2z"/>',
+  soft: '<path d="M7 8h10l-1 12H8z"/><path d="M6 8h12M12 8l1-5h3"/>',
+  snack: '<circle cx="12" cy="12" r="9"/><path d="M9 9h.01M14 8h.01M15 14h.01M9 15h.01"/>',
+};
+function kindOfCat(c) {
+  c = String(c || '').toLowerCase();
+  if (/wine|prosecco|champagne|bubbl/.test(c)) return 'wine';
+  if (/beer/.test(c)) return 'beer';
+  if (/shot|neat|rocks|spirit|whisk|liquor/.test(c)) return 'spirit';
+  if (/soda|soft|water|juice|coffee|non/.test(c)) return 'soft';
+  if (/snack|food|bite/.test(c)) return 'snack';
+  if (/cocktail|special|spritz|mixed/.test(c)) return 'cock';
+  return '';
+}
+function drinkIcon(kind, px) {
+  if (!kind) return null;
+  const ic = el('span', { className: 'bic bk-' + kind, 'aria-hidden': 'true' });
+  ic.innerHTML = '<svg viewBox="0 0 24 24" width="' + (px || 16) + '" height="' + (px || 16) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + DRINK_ICONS[kind] + '</svg>';
+  return ic;
+}
+const catOf = (m) => (m && m.category && typeof m.category === 'object') ? (m.category.en || m.category.it || '') : ((m && m.category) || '');
+const catIconFor = (m, px) => drinkIcon(kindOfCat(catOf(m)), px);
+const itemIconFor = (id, px) => { const m = (data.menu || []).find((x) => x.id === id); return drinkIcon(kindOfCat(catOf(m)) || 'cock', px); };
 const catKey = (m) => (m.category && typeof m.category === 'object') ? (m.category.en || m.category.it || '') : (m.category || '');
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; }
 
@@ -661,7 +694,7 @@ function render() {
     const fl = flashAt.get(o.id);
     if (fl && o.status === 'new' && Date.now() - fl < 9600) { card.classList.add('flash'); card.style.animationDelay = '-' + ((Date.now() - fl) / 1000).toFixed(2) + 's'; }
     card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
-    card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => [el('div', { textContent: `${i.qty} × ${tr(i.name)}` })])));
+    card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => [el('div', { style: 'display:flex;align-items:center;margin:3px 0' }, itemIconFor(i.id, 16), document.createTextNode(`${i.qty} × ${tr(i.name)}`))])));
     if (o.note) card.append(el('div', { className: 'note', textContent: 'Note: ' + o.note }));
     const acts = el('div', { className: 'actions' });
     if (o.status === 'new') acts.append(el('button', { className: 'act', textContent: 'Start making', onclick: () => setStatus(o.id, 'making') }));
@@ -689,7 +722,7 @@ function render() {
         } });
       const plus = el('button', { type: 'button', className: 'addone', textContent: '+', 'aria-label': `Add one more ${tr(i.name)} to ${tab.table}'s tab`, title: 'Add one more',
         onclick: async () => { plus.disabled = true; await api('/api/bar/manual-order', { table: tab.table, id: i.id }); plus.disabled = false; } });
-      card.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }),
+      card.append(el('div', { className: 'line' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, itemIconFor(i.id, 16), document.createTextNode(`${i.qty} × ${tr(i.name)}`)),
         el('span', { className: 'right' }, rm, el('span', { textContent: money(i.price * i.qty), style: 'min-width:3.8em;text-align:center' }), plus)));
     }
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
@@ -771,7 +804,7 @@ function renderMenuAdmin() {
       const dn = el('button', { className: 'act', type: 'button', textContent: '▼', disabled: gi === groups.length - 1, 'aria-label': 'Move category down' }); dn.onclick = () => menuReorder((cats) => { cats.splice(gi + 1, 0, cats.splice(gi, 1)[0]); });
       head.append(el('span', { className: 'mv' }, up, dn));
     }
-    const ttl = el('button', { className: 'cttl', type: 'button' }, document.createTextNode(catTitle(first)), el('span', { className: 'cn', textContent: g.items.length + (g.items.length === 1 ? ' item' : ' items') + (open ? '  ▾' : '  ▸') }));
+    const ttl = el('button', { className: 'cttl', type: 'button' }, ...[catIconFor(first, 16)].filter(Boolean), document.createTextNode(catTitle(first)), el('span', { className: 'cn', textContent: g.items.length + (g.items.length === 1 ? ' item' : ' items') + (open ? '  ▾' : '  ▸') }));
     ttl.setAttribute('aria-expanded', String(open));
     ttl.onclick = () => { if (q) return; menuOpenCat = open ? null : g.key; menuRenaming = null; renderMenuAdmin(); };
     head.append(ttl);
@@ -996,7 +1029,7 @@ async function openAddDrink(table) {
     if (!shown.length) list.append(el('p', { className: 'empty', textContent: 'No drinks match.' }));
     let lastCat = null, grid = null;
     for (const m of shown) {
-      if (catKey(m) !== lastCat) { lastCat = catKey(m); list.append(el('div', { className: 'nohead', textContent: tr(m.category) })); grid = el('div', { className: 'notiles' }); list.append(grid); }
+      if (catKey(m) !== lastCat) { lastCat = catKey(m); { const h = el('div', { className: 'nohead' }); const ci = catIconFor(m, 17); if (ci) h.append(ci); h.append(document.createTextNode(tr(m.category))); list.append(h); } grid = el('div', { className: 'notiles' }); list.append(grid); }
       const n = added[m.id] || 0;
       grid.append(el('button', { type: 'button', className: 'notile' + (n ? ' on' : ''), style: 'width:100%;text-align:left;font:inherit;color:inherit;background:none;cursor:pointer',
         onclick: async () => {
@@ -1096,7 +1129,7 @@ async function openNewOrder() {
     if (!avail2.length) tiles.append(el('p', { className: 'empty', textContent: 'No drinks match.' }));
     for (const key of [...new Set(avail2.map(catKey))]) {
       const items = byName(avail2.filter((x) => catKey(x) === key));
-      tiles.append(el('div', { className: 'nohead', textContent: tr(items[0].category) }));
+      { const h = el('div', { className: 'nohead' }); const ci = catIconFor(items[0], 17); if (ci) h.append(ci); h.append(document.createTextNode(tr(items[0].category))); tiles.append(h); }
       const g = el('div', { className: 'notiles' });
       for (const m of items) {
         const row = el('div', { className: 'notile' });

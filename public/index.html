@@ -242,7 +242,19 @@
   .feedrow .fw { flex: 1; min-width: 0; }
   .feedrow .fwho { font-size: 13px; color: var(--muted); }
   .feedrow .fwho b { color: var(--text); }
-  .feedrow .fitems { font-weight: 600; overflow-wrap: anywhere; }
+  .feedrow .fitems { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  #menu h2 { display: flex; align-items: center; gap: 10px; }
+  .hicw { background: none !important; display: inline-flex; flex: none; }
+  .hicw i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
+  .dchip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; border-radius: 99px; padding: 3px 12px 3px 4px; max-width: 100%; }
+  .dchip i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
+  .dchip span { overflow-wrap: anywhere; }
+  .dc-cock { background: #fbeaf0; color: #72243e; } .dc-cock i { background: #ed93b1; color: #4b1528; }
+  .dc-wine { background: #eeedfe; color: #3c3489; } .dc-wine i { background: #afa9ec; color: #26215c; }
+  .dc-beer { background: #faeeda; color: #633806; } .dc-beer i { background: #ef9f27; color: #412402; }
+  .dc-spirit { background: #faece7; color: #712b13; } .dc-spirit i { background: #f0997b; color: #4a1b0c; }
+  .dc-soft { background: #e1f5ee; color: #085041; } .dc-soft i { background: #5dcaa5; color: #04342c; }
+  .dc-snack { background: #f1efe8; color: #444441; } .dc-snack i { background: #b4b2a9; color: #2c2c2a; }
   .feedrow .fadd { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent-strong); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
   .feedgate { text-align: center; padding: 28px 8px; }
   .feedgate h2 { margin: 0 0 8px; }
@@ -861,6 +873,40 @@ function renderFeedLink() {
 const feedGo = { _pushed: false };
 function feedClose() { if (feedGo._pushed) { feedGo._pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); syncFeed(); } }
 function feedAgo(ms) { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? t('feedNow') : m < 60 ? t('feedMin', { n: m }) : t('feedHr', { n: Math.floor(m / 60) }); }
+const DRINK_ICONS = {
+  cock: '<path d="M4 5h16l-8 9z"/><path d="M12 14v6M8 20h8"/>',
+  wine: '<path d="M8 3h8v5a4 4 0 0 1-8 0z"/><path d="M12 12v8M9 20h6"/>',
+  beer: '<path d="M6 9h9v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M6 9c0-2 1.5-3 3-3s2 1 3 1 3-1 3 2"/>',
+  spirit: '<path d="M5.5 4h13l-1.6 16H7.1z"/><path d="M8.6 8.2h3.2v3.2H8.6z"/><path d="M12.4 12.6h3.2v3.2h-3.2z"/>',
+  soft: '<path d="M7 8h10l-1 12H8z"/><path d="M6 8h12M12 8l1-5h3"/>',
+  snack: '<circle cx="12" cy="12" r="9"/><path d="M9 9h.01M14 8h.01M15 14h.01M9 15h.01"/>',
+};
+function kindOfCat(c) {
+  c = String(c || '').toLowerCase();
+  if (/wine|prosecco|champagne|bubbl/.test(c)) return 'wine';
+  if (/beer/.test(c)) return 'beer';
+  if (/shot|neat|rocks|spirit|whisk|liquor/.test(c)) return 'spirit';
+  if (/soda|soft|water|juice|coffee|non/.test(c)) return 'soft';
+  if (/snack|food|bite/.test(c)) return 'snack';
+  if (/cocktail|special|spritz|mixed/.test(c)) return 'cock';
+  return '';
+}
+function drinkKind(id) {
+  const m = menu.find((x) => x.id === id);
+  return kindOfCat(m ? (m.category && typeof m.category === 'object' ? m.category.en : m.category) : '') || 'cock';
+}
+function catIcon(m) {
+  const k = kindOfCat(m.category && typeof m.category === 'object' ? m.category.en : m.category);
+  if (!k) return null;
+  const ic = el('i', { 'aria-hidden': 'true' });
+  ic.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + DRINK_ICONS[k] + '</svg>';
+  return el('span', { className: 'hicw dc-' + k }, ic);
+}
+function drinkChip(i) {
+  const k = drinkKind(i.id), ic = el('i', { 'aria-hidden': 'true' });
+  ic.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + DRINK_ICONS[k] + '</svg>';
+  return el('span', { className: 'dchip dc-' + k }, ic, el('span', { textContent: (i.qty > 1 ? i.qty + '× ' : '') + tr(i.name) }));
+}
 function renderFeed() {
   const body = $('feedBody'); body.textContent = '';
   if (!profile) { body.append(el('p', { className: 'feedsub', textContent: t('feedErr') })); return; }
@@ -877,12 +923,11 @@ function renderFeed() {
   for (const o of feedData.orders) {
     const av = el('div', { className: 'av' });
     if (o.avatar) av.append(el('img', { src: o.avatar, alt: '' })); else av.textContent = o.init;
-    const items = o.items.map((i) => (i.qty > 1 ? i.qty + '× ' : '') + tr(i.name)).join(', ');
     const who = el('div', { className: 'fwho' }, el('b', { textContent: o.who + (o.me ? ' · ' + t('feedYou') : '') }), document.createTextNode(' · ' + feedAgo(o.at)));
     const add = el('button', { type: 'button', className: 'fadd', textContent: '+' });
     add.setAttribute('aria-label', t('feedSame'));
     add.onclick = () => { addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty }))); feedClose(); };
-    body.append(el('div', { className: 'feedrow' }, av, el('div', { className: 'fw' }, who, el('div', { className: 'fitems', textContent: items })), add));
+    body.append(el('div', { className: 'feedrow' }, av, el('div', { className: 'fw' }, who, el('div', { className: 'fitems' }, ...o.items.map(drinkChip))), add));
   }
 }
 async function loadFeed() {
@@ -916,7 +961,9 @@ function renderMenu() {
   const chips = $('chips'); chips.textContent = '';
   keys.forEach((key, idx) => {
     const items = menu.filter((x) => catKey(x) === key);
-    const heading = el('h2', { id: 'cat-' + idx, textContent: catName(items[0]) });
+    const heading = el('h2', { id: 'cat-' + idx });
+    const hi = catIcon(items[0]); if (hi) heading.append(hi);
+    heading.append(document.createTextNode(catName(items[0])));
     root.append(heading);
     chips.append(el('button', { type: 'button', className: 'chip', textContent: catName(items[0]),
       onclick: () => heading.scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
