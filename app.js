@@ -776,7 +776,13 @@ async function handleApi(req, res, url) {
       const tables = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))];
       return send(res, 200, {
         queue,
-        tabs: tables.map(tabFor).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
+        tabs: tables.map((t) => {
+          const tb = tabFor(t);
+          const po = [...state.orders].reverse().find((o) => o.table === t && o.profile && profiles[o.profile]);
+          const pr = po && profiles[po.profile];
+          if (pr) { tb.member = true; tb.avatar = pr.avatar ? '/uploads/' + pr.avatar : ''; tb.initial = (pr.name[0] || '?').toUpperCase(); }
+          return tb;
+        }).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
         menu,
         fun: funInfo(),
         ordering: orderingInfo(),
