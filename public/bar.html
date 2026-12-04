@@ -72,12 +72,13 @@
   .memord { display: flex; gap: 10px; justify-content: space-between; font-size: 14px; padding: 4px 0; }
   .memord span:nth-child(2) { flex: 1; min-width: 0; }
   dialog.adddlg { width: min(92vw, 420px); }
-  dialog.nodlg { width: min(94vw, 460px); max-height: 92vh; overflow: auto; }
+  dialog.nodlg { width: min(96vw, 860px); max-width: 96vw; max-height: 90vh; overflow: auto; }
   .newbtn { width: 100%; margin: 4px 0 10px; padding: 14px; font-size: 17px; }
   .nolist { display: grid; gap: 6px; margin-top: 8px; }
   .nolist .pick { display: flex; justify-content: space-between; gap: 8px; align-items: center; text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; min-height: 48px; }
   .nolist .pick.dash { border-style: dashed; }
-  .notiles { display: grid; gap: 6px; margin-top: 6px; }
+  .notiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin-top: 6px; }
+  .nodlg .nolist { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .notile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 52px; }
   .notile.on { border-color: var(--accent); }
   .notile .nm { flex: 1; min-width: 0; }
@@ -998,6 +999,21 @@ async function openNewOrder() {
   let who = null;
   const qty = {};
   const body = el('div');
+  const newPerson = (typed) => {
+    const parts = typed.replace(/\./g, ' ').trim().split(/\s+/);
+    let first = typed, init = '';
+    if (parts.length > 1 && Array.from(parts[parts.length - 1]).length === 1) { init = parts.pop(); first = parts.join(' '); }
+    else if (parts.length > 1) { init = Array.from(parts[parts.length - 1])[0]; first = parts.slice(0, -1).join(' '); }
+    body.textContent = '';
+    const f = el('input', { type: 'text', maxLength: 25, value: first, autocomplete: 'off' });
+    const i = el('input', { type: 'text', maxLength: 1, value: init, autocomplete: 'off', style: 'width:5em' });
+    const err = el('div', { className: 'aerr', role: 'alert' });
+    const go = () => { const n = f.value.trim(), l = i.value.trim(); if (!n || !l) { err.textContent = 'Enter a first name and last initial.'; return; } who = { name: n + ' ' + Array.from(l)[0].toLocaleUpperCase() + '.', newProfile: { name: n, init: l } }; stage2(); };
+    body.append(el('h3', { textContent: 'New profile' }), el('label', { textContent: 'First name', style: 'display:grid;gap:4px;font-size:13px;color:var(--muted)' }, f), el('label', { textContent: 'Last initial', style: 'display:grid;gap:4px;font-size:13px;color:var(--muted);margin-top:10px' }, i), err,
+      el('div', { className: 'actions nofoot', style: 'display:flex;gap:8px;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Back', onclick: () => stage1() }), el('button', { type: 'button', className: 'act main', textContent: 'Continue', onclick: go })));
+    f.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); }); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    setTimeout(() => (init ? f : i).focus(), 0);
+  };
   const stage1 = () => {
     body.textContent = '';
     const find = el('input', { type: 'search', placeholder: 'Name, or search members…', autocomplete: 'off', maxLength: 30 });
@@ -1017,7 +1033,8 @@ async function openNewOrder() {
         list.append(el('button', { type: 'button', className: 'pick', onclick: () => { who = { name: tb.table }; stage2(); } }, el('span', {}, el('b', { textContent: tb.table }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'Open tab' })), el('span', { textContent: '›' })));
       }
       if (!(data.tabs || []).some((x) => x.table.toLowerCase() === ql) && !memNames.has(ql)) {
-        list.append(el('button', { type: 'button', className: 'pick dash', onclick: () => { who = { name: q }; stage2(); } }, el('span', {}, el('b', { textContent: 'Use “' + q + '” as a new name' }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'No profile needed' })), el('span', { textContent: '›' })));
+        list.append(el('button', { type: 'button', className: 'pick dash', onclick: () => newPerson(q) }, el('span', {}, el('b', { textContent: 'Create profile for \u201c' + q + '\u201d' }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'First name and last initial' })), el('span', { textContent: '\u203a' })));
+        list.append(el('button', { type: 'button', className: 'pick dash', onclick: () => { who = { name: q }; stage2(); } }, el('span', {}, el('b', { textContent: 'Tab only: \u201c' + q + '\u201d' }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'No profile, for a nickname' })), el('span', { textContent: '\u203a' })));
       }
     };
     find.addEventListener('input', show);
@@ -1066,9 +1083,16 @@ async function openNewOrder() {
     go.onclick = async () => {
       if (!count()) { err.textContent = 'Pick at least one drink.'; return; }
       go.disabled = true;
-      const r = await api('/api/bar/new-order', { ...(who.member ? { memberId: who.member.id } : { name: who.name }), items: Object.entries(qty).map(([id, q]) => ({ id, qty: q })), note: note.value });
+      const r = await api('/api/bar/new-order', { ...(who.member ? { memberId: who.member.id } : who.newProfile ? { newProfile: who.newProfile } : { name: who.name }), items: Object.entries(qty).map(([id, q]) => ({ id, qty: q })), note: note.value });
       go.disabled = false;
-      if (r.status === 201) { dlg.close(); return; }
+      if (r.status === 201) {
+        if (r.json.createdProfile) {
+          body.textContent = '';
+          body.append(el('h3', { textContent: 'Order added' }), el('p', { textContent: r.json.table + ' now has a profile. If they want it on their phone, they tap "I have a recovery code" and enter:' }), el('div', { style: 'font-size:34px;font-weight:700;letter-spacing:.12em;text-align:center;margin:8px 0' , textContent: r.json.code }),
+            el('div', { className: 'actions nofoot', style: 'display:flex;justify-content:flex-end' }, el('button', { type: 'button', className: 'act main', textContent: 'Done', onclick: () => dlg.close() })));
+        } else dlg.close();
+        return;
+      }
       err.textContent = r.json.error || 'Could not add the order.';
     };
     body.append(el('h3', {}, 'New order for ' + who.name + ' ', el('button', { type: 'button', className: 'act small', textContent: 'Change', onclick: () => { who = null; for (const k of Object.keys(qty)) delete qty[k]; stage1(); } })), chips, dfind, tiles, note, err,

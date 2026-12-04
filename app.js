@@ -1167,11 +1167,27 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/bar/new-order') {
       // Bartender takes an order in person: for a member, an open tab, or just a typed name (no profile needed).
       const body = await readBody(req);
-      let table = '', profileId = '';
+      let table = '', profileId = '', created = false, code = '';
       if (body.memberId) {
         const p = profiles[String(body.memberId)];
         if (!p) return send(res, 404, { error: 'Member not found.' });
         table = cleanTable(p.name + ' ' + p.init + '.'); profileId = p.id;
+      } else if (body.newProfile) {
+        // Walk-up without the app: give them a profile so their orders build a history. They can claim it later with the recovery code.
+        const cf = (v) => cleanName(String(v || '').replace(/\s+/g, ' ')).slice(0, 25);
+        const ci = (v) => { const m = String(v || '').trim().match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
+        const name = cf(body.newProfile.name), init = ci(body.newProfile.init);
+        if (!name || !init) return send(res, 400, { error: 'Enter a first name and last initial.' });
+        let p = Object.values(profiles).find((x) => nameKey(x.name) === nameKey(name) && nameKey(x.init) === nameKey(init));
+        if (p) { created = false; }
+        else {
+          if (Object.keys(profiles).length >= 20000) return send(res, 503, { error: 'Profiles are full right now.' });
+          let id; do { id = crypto.randomBytes(8).toString('hex'); } while (profiles[id]);
+          p = { id, token: crypto.randomBytes(24).toString('base64url'), code: newCode(), name, init, avatar: '', byBar: true, createdAt: Date.now(), lastSeen: Date.now(), orders: [] };
+          profiles[id] = p; saveProfiles(); created = true;
+        }
+        table = cleanTable(p.name + ' ' + p.init + '.'); profileId = p.id;
+        if (created) code = p.code;
       } else table = cleanTable(body.name);
       if (!table) return send(res, 400, { error: 'Enter a name.' });
       if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Pick at least one drink.' });
@@ -1189,7 +1205,7 @@ async function handleApi(req, res, url) {
       if (profileId) order.profile = profileId;
       state.orders.push(order);
       save(); broadcast();
-      return send(res, 201, { id: order.id, table });
+      return send(res, 201, { id: order.id, table, createdProfile: created, code });
     }
     if (method === 'POST' && pathname === '/api/bar/manual-order') {
       // Bartender adds a drink to a table (e.g. someone ordered at the bar).
