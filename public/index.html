@@ -241,7 +241,8 @@
   .feedrow.isnew { border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(196,20,63,.15); animation: feedin .45s ease-out; }
   @keyframes feedin { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
   .newtag { align-self: flex-start; font-size: 11px; font-weight: 600; color: var(--accent-strong); border: 1px solid var(--accent-strong); border-radius: 99px; padding: 1px 8px; margin-left: 6px; letter-spacing: .03em; }
-  .evb { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 10px 3px 8px; margin-top: 6px; background: #fbeaf0; color: #72243e; }
+  .ewhenrow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+  .evb { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 8px 3px 6px; white-space: nowrap; background: #fbeaf0; color: #72243e; }
   .evb svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .evb.soon { background: #c4143f; color: #fff; }
   .evb.now { background: #1d9e75; color: #fff; }
@@ -1206,8 +1207,9 @@ function renderEvents() {
     const card = el('a', { className: 'event compact', href: '/e/' + encodeURIComponent(e.id), target: '_blank', rel: 'noopener' });
     if (e.image) card.append(el('img', { className: 'ethumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
     const text = el('span', { className: 'etoggle' });
-    text.append(el('span', { className: 'etitle', textContent: tr(e.title) }), el('span', { className: 'ewhen', textContent: whenTxt }));
-    if (e.startsAt || e.nextDate) { const eb = el('span', { className: 'evb', hidden: true }); if (e.startsAt) eb.dataset.start = String(e.startsAt); else eb.dataset.day = e.nextDate; text.append(eb); paintEvBadge(eb); }
+    const whenRow = el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: whenTxt }));
+    text.append(el('span', { className: 'etitle', textContent: tr(e.title) }), whenRow);
+    if (e.startsAt || e.nextDate) { const eb = el('span', { className: 'evb', hidden: true }); if (e.startsAt) eb.dataset.start = String(e.startsAt); else eb.dataset.day = e.nextDate; whenRow.append(eb); paintEvBadge(eb); }
     const mine = e.rsvp && e.mine > 0;
     const showCount = (e.rsvp || e.luma) && (e.count > 0 || (e.max > 0 && e.max - e.count <= 5));
     if (mine || showCount) {
