@@ -78,7 +78,8 @@
   .nolist .pick { display: flex; justify-content: space-between; gap: 8px; align-items: center; text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; min-height: 48px; }
   .nolist .pick.dash { border-style: dashed; }
   .nolist .pick { justify-content: flex-start; }
-  .nolist .pick .poic { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--line); display: grid; place-items: center; color: var(--text); }
+  .nolist .pick .poic { overflow: hidden; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--line); display: grid; place-items: center; color: var(--text); }
+  .nolist .pick .poic img { width: 100%; height: 100%; object-fit: cover; }
   .nolist .pick.dash .poic { background: none; border: 1px dashed var(--muted); color: var(--muted); }
   .nolist .pick > span:last-child { margin-left: auto; color: var(--muted); }
   .notiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin-top: 6px; }
@@ -1028,8 +1029,9 @@ async function openNewOrder() {
       add: '<circle cx="10" cy="8" r="4"/><path d="M3 21v-1a5 5 0 0 1 5-5h4M17 14v6M14 17h6"/>',
       note: '<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     };
-    const row = (icon, title, subtitle, onclick, dash) => {
-      const ic = el('span', { className: 'poic', 'aria-hidden': 'true' }); ic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[icon] + '</svg>';
+    const row = (icon, title, subtitle, onclick, dash, avatar) => {
+      const ic = el('span', { className: 'poic', 'aria-hidden': 'true' });
+      if (avatar) ic.append(el('img', { src: avatar, alt: '' })); else ic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[icon] + '</svg>';
       return el('button', { type: 'button', className: 'pick' + (dash ? ' dash' : ''), onclick }, ic, el('span', { style: 'flex:1;min-width:0' }, el('b', { textContent: title }), el('div', { className: 'empty', style: 'font-size:12px', textContent: subtitle })), el('span', { textContent: '\u203a' }));
     };
     const show = () => {
@@ -1039,11 +1041,11 @@ async function openNewOrder() {
       const mm = members.filter((x) => (x.name + ' ' + x.init + '.').toLowerCase().includes(ql)).slice(0, 5);
       for (const m of mm) {
         const last = (m.recent || [])[0];
-        list.append(row('user', m.name + ' ' + m.init + '.', 'Member' + (last ? ' \u00b7 last: ' + last.items.map((i) => tr(i.name)).join(', ') : ''), () => { who = { name: m.name + ' ' + m.init + '.', member: m }; stage2(); }));
+        list.append(row('user', m.name + ' ' + m.init + '.', 'Member' + (last ? ' \u00b7 last: ' + last.items.map((i) => tr(i.name)).join(', ') : ''), () => { who = { name: m.name + ' ' + m.init + '.', member: m, avatar: m.avatar }; stage2(); }, false, m.avatar));
       }
       const memNames = new Set(mm.map((m) => (m.name + ' ' + m.init + '.').toLowerCase()));
       for (const tb of (data.tabs || []).filter((x) => x.table.toLowerCase().includes(ql) && !memNames.has(x.table.toLowerCase())).slice(0, 4)) {
-        list.append(row('tab', tb.table, 'Open tab', () => { who = { name: tb.table }; stage2(); }));
+        list.append(row('tab', tb.table, tb.member ? 'Open tab \u00b7 member' : 'Open tab', () => { who = { name: tb.table, avatar: tb.avatar }; stage2(); }, false, tb.avatar));
       }
       if (!(data.tabs || []).some((x) => x.table.toLowerCase() === ql) && !memNames.has(ql)) {
         list.append(row('add', 'Create profile for \u201c' + q + '\u201d', 'First name and last initial', () => newPerson(q), true));
@@ -1108,7 +1110,7 @@ async function openNewOrder() {
       }
       err.textContent = r.json.error || 'Could not add the order.';
     };
-    body.append(el('h3', {}, 'New order for ' + who.name + ' ', el('button', { type: 'button', className: 'act small', textContent: 'Change', onclick: () => { who = null; for (const k of Object.keys(qty)) delete qty[k]; stage1(); } })), chips, dfind, tiles, note, err,
+    body.append(el('h3', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' }, ...(who.avatar ? [el('img', { src: who.avatar, alt: '', style: 'width:36px;height:36px;border-radius:50%;object-fit:cover' })] : []), 'New order for ' + who.name + ' ', el('button', { type: 'button', className: 'act small', textContent: 'Change', onclick: () => { who = null; for (const k of Object.keys(qty)) delete qty[k]; stage1(); } })), chips, dfind, tiles, note, err,
       el('div', { className: 'actions nofoot', style: 'display:flex;gap:8px;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => dlg.close() }), go));
     build();
   };
