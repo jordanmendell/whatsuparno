@@ -492,7 +492,7 @@ const profileFrom = (req) => {
   const a = keyHash(h.slice(i + 1)), b = keyHash(p.token);
   return crypto.timingSafeEqual(a, b) ? p : null;
 };
-const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
+const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', lang: p.lang === 'it' ? 'it' : p.lang === 'en' ? 'en' : '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
 const codeFails = new Map();
 const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 5;
 const dropAvatar = (p) => {
@@ -674,6 +674,7 @@ async function handleApi(req, res, url) {
       let id; do { id = crypto.randomBytes(8).toString('hex'); } while (profiles[id]);
       const token = crypto.randomBytes(24).toString('base64url');
       const p = { id, token, code: newCode(), name, init, avatar: '', createdAt: Date.now(), lastSeen: Date.now(), orders: [] };
+      if (body.lang === 'it' || body.lang === 'en') p.lang = body.lang;
       profiles[id] = p; saveProfiles();
       return send(res, 201, { id, token, profile: profileView(p) });
     }
@@ -710,6 +711,12 @@ async function handleApi(req, res, url) {
       if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
       rsvps[k] = next; saveRsvps(); broadcast();
       return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/profile/lang') {
+      const body = await readBody(req);
+      if (body.lang !== 'it' && body.lang !== 'en') return send(res, 400, { error: 'Unknown language.' });
+      me.lang = body.lang; saveProfiles();
+      return send(res, 200, { profile: profileView(me) });
     }
     if (method === 'POST' && pathname === '/api/profile/new-code') {
       me.code = newCode(); saveProfiles();

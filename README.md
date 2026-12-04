@@ -329,3 +329,7 @@ Event Mgmt, then an event's **Guests** pane:
 - If the event is **full**, the form shows how many spots are left and the button becomes **Add anyway**.
 - **Walk-ins − / +** is a quick headcount for people without a name. It is one "Walk-ins" entry per event that counts toward capacity and is hidden from the public guest names.
 - Bar-added guests are tagged **Added by bar** (or **Member · bar**) in the list and can be removed like any other. "Copy all emails" skips guests without an email.
+
+## Language and profiles
+
+Without a profile the EN/IT switch sits at the top right of the menu. Once a phone has a profile, the switch moves into **Account options** on the profile page. The chosen language is saved on the profile, so it follows the customer to a new phone after a recovery-code restore. A `?lang=` link still overrides it.

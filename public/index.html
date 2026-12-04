@@ -214,6 +214,7 @@
   .namerow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
   .namerow .init input { text-align: center; text-transform: uppercase; }
   dialog.popup .sub2 { color: var(--muted); margin: 0; }
+  body.has-profile .brand .lang, body.has-profile .proftop .lang { display: none; }
   .profbtn { flex: none; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); padding: 0; cursor: pointer; display: grid; place-items: center; overflow: hidden; font-weight: 700; font-size: 18px; }
   .profbtn img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .profbtn:focus-visible, .pf button:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
@@ -383,7 +384,7 @@ const I18N = {
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
-    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile, photo and order history. Profiles unused for a year are deleted automatically.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
@@ -406,7 +407,7 @@ const I18N = {
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
-    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo, foto e cronologia. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
@@ -459,9 +460,10 @@ function applyStatic() {
   $('catnav').setAttribute('aria-label', t('categories'));
 }
 
-function setLang(l) {
+function setLang(l, fromProfile) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch {}
+  if (!fromProfile && typeof profile !== 'undefined' && profile && pfStore()) { profile.lang = l; pfApi('lang', { lang: l }).catch(() => {}); }
   applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderProfBtn(); if (profPage.open) renderProf();
 }
 for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
@@ -511,7 +513,7 @@ $('nameForm').addEventListener('submit', async (e) => {
   try {
     if (profile) { const r = await pfApi('update', { name: first, init }); if (r.status === 200) { profile = r.json.profile; renderProfBtn(); } }
     else if (remember) {
-      const r = await pfApi('create', { name: first, init });
+      const r = await pfApi('create', { name: first, init, lang });
       if (r.status === 201) { adoptProfile(r.json); $('codeShow').textContent = profile.code; $('codeDlg').showModal(); }
     }
   } catch {}
@@ -529,6 +531,7 @@ async function pfApi(path, body, raw) {
 function adoptProfile(j) {
   try { localStorage.setItem('svProfile', JSON.stringify({ id: j.id, token: j.token })); } catch {}
   profile = j.profile;
+  if ((profile.lang === 'en' || profile.lang === 'it') && profile.lang !== lang) setLang(profile.lang, true);
   const first = profile.name, init = profile.init;
   table = first + ' ' + init + '.';
   try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', first); localStorage.setItem('custInit', init); } catch {}
@@ -546,12 +549,14 @@ async function loadProfile() {
     const r = await fetch('/api/profile/me');
     if (r.status === 200) {
       profile = (await r.json()).profile;
+      if ((profile.lang === 'en' || profile.lang === 'it') && profile.lang !== lang && !params.get('lang')) setLang(profile.lang, true);
       if (!table) { table = profile.name + ' ' + profile.init + '.'; try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', profile.name); localStorage.setItem('custInit', profile.init); } catch {} }
     } else if (r.status === 401) dropProfile();
   } catch {}
   renderProfBtn();
 }
 function renderProfBtn() {
+  document.body.classList.toggle('has-profile', !!profile);
   const b = $('profBtn');
   b.textContent = ''; b.setAttribute('aria-label', t('profileAria'));
   if (profile && profile.avatar) b.append(el('img', { src: profile.avatar, alt: '' }));
@@ -762,6 +767,14 @@ function renderProf() {
   acct.open = profAcctOpen;
   acct.addEventListener('toggle', () => { profAcctOpen = acct.open; });
   acct.append(el('summary', { textContent: t('pfAcct') }));
+  const lg = el('div', { className: 'lang', role: 'group', style: 'width:max-content;margin:4px 0 8px' });
+  lg.setAttribute('aria-label', t('pfLang'));
+  for (const [code, label, name] of [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']]) {
+    const lb = el('button', { type: 'button', textContent: label, onclick: () => setLang(code) });
+    lb.dataset.lang = code; lb.setAttribute('aria-pressed', String(lang === code)); lb.setAttribute('aria-label', name);
+    lg.append(lb);
+  }
+  acct.append(el('h4', { textContent: t('pfLang') }), lg);
   acct.append(el('h4', { textContent: t('pfCode') }), el('div', { className: 'coderow' }, codeBox, cp), el('p', { className: 'note', textContent: t('pfCodeNote') }));
 
   // leave / forget
