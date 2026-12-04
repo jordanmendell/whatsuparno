@@ -690,7 +690,7 @@ function render() {
       const plus = el('button', { type: 'button', className: 'addone', textContent: '+', 'aria-label': `Add one more ${tr(i.name)} to ${tab.table}'s tab`, title: 'Add one more',
         onclick: async () => { plus.disabled = true; await api('/api/bar/manual-order', { table: tab.table, id: i.id }); plus.disabled = false; } });
       card.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }),
-        el('span', { className: 'right' }, el('span', { textContent: money(i.price * i.qty) }), rm, plus)));
+        el('span', { className: 'right' }, rm, el('span', { textContent: money(i.price * i.qty), style: 'min-width:3.8em;text-align:center' }), plus)));
     }
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
