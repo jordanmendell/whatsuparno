@@ -345,3 +345,7 @@ If a member taps **Forget me** and has no orders on record, the profile, photo a
 ## Taking orders at the bar
 
 The Orders tab has a **+ New tab** button. The bartender searches members and open tabs, or types a new name (first name and last initial) and the app creates a profile for them, showing the recovery code so they can claim it on their phone later (or picks "Tab only" for a nickname with no profile), taps drinks with +/−, optionally adds a note, and adds it. Members also get a "Same again" button that refills their last served order. The order goes into the normal queue with an "added by bar" label and lands on that person's tab; for members it is linked to their profile like an app order. Endpoint: `POST /api/bar/new-order {memberId | newProfile:{name,init} | name, items:[{id,qty}], note}` (bar PIN required). The older per-tab "+ Add drink" dropdown still works for single drinks.
+
+## Game night theme
+
+A new page theme, **Game night** (deep purple with arcade yellow), and a new background effect, **Dice and cards** (dice and card suits drifting down the header), are in **Event Mgmt**. They work independently, so Dice and cards also suits other themes. In `events.json` use `"theme": "gamenight"` and `"fx": "dice"`.

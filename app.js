@@ -381,10 +381,10 @@ function readBuffer(req, limit) {
   });
 }
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
-const THEME_IDS = ['sunset', 'ocean', 'obsidian', 'velvet', 'charcoal', 'garden', 'paper'];
+const THEME_IDS = ['sunset', 'ocean', 'obsidian', 'velvet', 'charcoal', 'garden', 'paper', 'gamenight'];
 const LEGACY_THEMES = { midnight: 'obsidian', terracotta: 'sunset' };   // retired themes map to the closest current one
 const normTheme = (t) => { t = LEGACY_THEMES[t] || t; return THEME_IDS.includes(t) ? t : 'sunset'; };
-const FX_IDS = ['binary', 'glow', 'waves', 'stars', 'neon', 'constellations', 'aurora', 'bubbles', 'rain', 'paint'];
+const FX_IDS = ['binary', 'glow', 'waves', 'stars', 'neon', 'constellations', 'aurora', 'bubbles', 'rain', 'paint', 'dice'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const readEvents = () => { const l = readJson(EVENTS_FILE, []); return Array.isArray(l) ? l : []; };
