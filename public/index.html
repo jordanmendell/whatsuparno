@@ -47,6 +47,9 @@
   .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
   .lang button { background: var(--panel); border: 0; padding: 8px 12px; min-width: 44px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .lang button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .orderingas { flex: 0 1 auto; min-width: 0; max-width: 118px; align-self: flex-start; margin: 5px 0 0 auto; text-align: right; font-size: 12px; line-height: 1.3; color: var(--muted); display: grid; }
+  .orderingas b { display: block; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .orderingas:empty { display: none; }
   .table-line { color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .table-line b { color: var(--text); }
   .catnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -271,13 +274,13 @@
     <div class="grow">
       <h1>Surf Ventura</h1>
     </div>
+    <div class="orderingas" id="tableLine"></div>
     <button type="button" class="profbtn" id="profBtn" aria-label="Profile"></button>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
       <button type="button" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
     </div>
   </div>
-  <div class="table-line" id="tableLine"></div>
 </header>
 <nav class="catnav" id="catnav" aria-label="Menu" hidden>
   <div class="bar">
@@ -473,11 +476,7 @@ function renderTableLine() {
   const line = $('tableLine');
   line.textContent = '';
   if (!table) return;
-  line.append(t('ordering') + ' ', el('b', { textContent: table }));
-  // A name can be corrected until it has an order on it (after that it would let someone take over a tab).
-  if (!(lastTable && lastTable.orders && lastTable.orders.length)) {
-    line.append(el('button', { type: 'button', className: 'link', textContent: t('changeName'), onclick: () => askName(true) }));
-  }
+  line.append(el('span', { textContent: t('ordering') }), el('b', { textContent: table }));
 }
 function askName(canCancel) {
   const dlg = $('nameDlg');
