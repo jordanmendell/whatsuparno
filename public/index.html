@@ -218,7 +218,7 @@
   .pf .sm[disabled] { opacity: .5; cursor: default; }
   .pf .sm.danger { color: var(--warn); }
   .pf .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-  .pf .code { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 700; letter-spacing: .06em; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 12px; margin: 8px 0; user-select: all; }
+  .pf .code { font-family: ui-monospace, Menlo, monospace; font-size: 32px; font-weight: 700; letter-spacing: .2em; text-indent: .2em; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 12px; margin: 8px 0; user-select: all; }
   .pf input.t { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); width: 100%; box-sizing: border-box; }
   .pf .nrow { display: flex; gap: 8px; }
   .pf .nrow input:first-child { flex: 1; min-width: 0; }
@@ -230,7 +230,7 @@
   .pf .ok { color: var(--good); font-size: 14px; }
   .restore { margin-top: 10px; text-align: left; }
   .restore .nrow { display: flex; gap: 8px; }
-  .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); text-transform: uppercase; letter-spacing: .05em; }
+  .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); letter-spacing: .15em; text-align: center; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 </style>
 </head>
@@ -522,7 +522,7 @@ function renderProfBtn() {
 }
 // A recovery-code form, used in the name dialog.
 function restoreForm(done) {
-  const inp = el('input', { type: 'text', maxLength: 20, autocomplete: 'off', autocapitalize: 'characters', placeholder: 'SURF-XXXX-XXXX' });
+  const inp = el('input', { type: 'text', maxLength: 20, autocomplete: 'off', placeholder: '123456', inputMode: 'numeric' });
   inp.setAttribute('aria-label', t('codeLbl'));
   const err = el('div', { className: 'err', role: 'alert' });
   err.style.cssText = 'color:var(--warn);font-size:14px;min-height:18px';

@@ -468,17 +468,19 @@ let profiles = readJson(PROFILES_FILE, {});
 if (!profiles || typeof profiles !== 'object' || Array.isArray(profiles)) profiles = {};
 const saveProfiles = () => writeJson(PROFILES_FILE, profiles);
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no I, O, 0 or 1
-const newCode = () => {
+const newCode = () => {   // 6 digits; falls back to the long form if the short ones run out
+  const short = Object.keys(profiles).length < 900000;
   for (;;) {
-    let c = ''; const b = crypto.randomBytes(8);
-    for (let i = 0; i < 8; i++) c += CODE_ALPHABET[b[i] % 32];
-    const shown = 'SURF-' + c.slice(0, 4) + '-' + c.slice(4);
+    let shown;
+    if (short) shown = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+    else { let c = ''; const b = crypto.randomBytes(8); for (let i = 0; i < 8; i++) c += CODE_ALPHABET[b[i] % 32]; shown = 'SURF-' + c.slice(0, 4) + '-' + c.slice(4); }
     if (!Object.values(profiles).some((p) => p.code === shown)) return shown;
   }
 };
 const normCode = (v) => {
-  let c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (c.startsWith('SURF')) c = c.slice(4);
+  const raw = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (/^\d{6}$/.test(raw)) return raw;
+  let c = raw.startsWith('SURF') ? raw.slice(4) : raw;
   return c.length === 8 ? 'SURF-' + c.slice(0, 4) + '-' + c.slice(4) : '';
 };
 const profileFrom = (req) => {
@@ -492,7 +494,7 @@ const profileFrom = (req) => {
 };
 const profileView = (p) => ({ name: p.name, init: p.init, avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
 const codeFails = new Map();
-const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000).length >= 8;
+const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 5;
 const dropAvatar = (p) => {
   if (!p.avatar) return;
   try { fs.unlinkSync(path.join(UPLOAD_DIR, p.avatar)); } catch {}
@@ -661,7 +663,7 @@ async function handleApi(req, res, url) {
       const code = normCode((await readBody(req)).code);
       const p = code && Object.values(profiles).find((x) => x.code === code);
       if (!p) {
-        const recent = (codeFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000); recent.push(Date.now()); codeFails.set(ip, recent);
+        const recent = (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000); recent.push(Date.now()); codeFails.set(ip, recent);
         return send(res, 404, { error: "That code didn't match a profile." });
       }
       p.lastSeen = Date.now(); saveProfiles();
