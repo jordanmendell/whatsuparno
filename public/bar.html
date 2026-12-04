@@ -250,8 +250,8 @@
     .menurow.edit input:nth-of-type(2) { grid-column: 2 / -1; grid-row: 2; }
     .menurow.edit .btns, .menurow.edit .catsel { grid-column: 1 / -1; }
   }
-  .rm { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--bad); font-size: 22px; line-height: 1; cursor: pointer; flex: none; }
-  .addone { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--good); font-size: 24px; line-height: 1; cursor: pointer; flex: none; }
+  .rm { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--bad); font-size: 28px; line-height: 1; cursor: pointer; flex: none; }
+  .addone { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--good); font-size: 30px; line-height: 1; cursor: pointer; flex: none; }
   .addone:hover { background: rgba(127, 192, 138, .14); }
   .tablecard .line .right { display: flex; align-items: center; gap: 8px; }
   .rm:hover { background: rgba(255, 143, 126, .12); }
@@ -341,7 +341,7 @@
       <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8M7.5 7.5h9"/></svg>Queue <span id="qCount" class="age"></span></h2>
       <p class="greet" id="greet" hidden></p>
       <p class="closedbar" id="closedBar" hidden style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600">Ordering is closed. Customers cannot place new orders. Reopen it in Menu Mgmt.</p>
-      <button type="button" class="act main newbtn" id="newOrderBtn">+ New order</button>
+      <button type="button" class="act main newbtn" id="newOrderBtn">+ New tab</button>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
       <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
@@ -1072,7 +1072,7 @@ async function openNewOrder() {
     };
     find.addEventListener('input', show);
     find.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const f = list.querySelector('.pick'); if (f) f.click(); } });
-    body.append(el('h3', { textContent: 'New order: who is it for?' }), find, list, el('div', { className: 'actions', style: 'margin-top:12px;display:flex;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => dlg.close() })));
+    body.append(el('h3', { textContent: 'New tab: who is it for?' }), find, list, el('div', { className: 'actions', style: 'margin-top:12px;display:flex;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => dlg.close() })));
     setTimeout(() => find.focus(), 0);
   };
   const stage2 = () => {
@@ -1128,7 +1128,7 @@ async function openNewOrder() {
       }
       err.textContent = r.json.error || 'Could not add the order.';
     };
-    body.append(el('h3', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' }, ...(who.avatar ? [el('img', { src: who.avatar, alt: '', style: 'width:36px;height:36px;border-radius:50%;object-fit:cover' })] : []), 'New order for ' + who.name + ' ', el('button', { type: 'button', className: 'act small', textContent: 'Change', onclick: () => { who = null; for (const k of Object.keys(qty)) delete qty[k]; stage1(); } })), chips, dfind, tiles, note, err,
+    body.append(el('h3', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' }, ...(who.avatar ? [el('img', { src: who.avatar, alt: '', style: 'width:36px;height:36px;border-radius:50%;object-fit:cover' })] : []), 'New tab for ' + who.name + ' ', el('button', { type: 'button', className: 'act small', textContent: 'Change', onclick: () => { who = null; for (const k of Object.keys(qty)) delete qty[k]; stage1(); } })), chips, dfind, tiles, note, err,
       el('div', { className: 'actions nofoot', style: 'display:flex;gap:8px;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => dlg.close() }), go));
     build();
   };
