@@ -61,6 +61,17 @@
   .items { margin: 8px 0; font-size: 19px; line-height: 1.5; }
   .note { color: var(--accent); font-style: italic; margin-bottom: 8px; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .memrow { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+  .memhead { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 56px; }
+  .memav { width: 40px; height: 40px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 700; overflow: hidden; flex: none; }
+  .memav img { width: 100%; height: 100%; object-fit: cover; }
+  .meminfo { flex: 1; min-width: 0; display: grid; }
+  .meminfo small, .memstat { color: var(--muted); font-size: 13px; }
+  .memstat { text-align: right; flex: none; }
+  .membody { border-top: 1px solid var(--line); padding: 8px 12px 12px; }
+  .memord { display: flex; gap: 10px; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+  .memord span:nth-child(2) { flex: 1; min-width: 0; }
+  .memacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   button.act { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; cursor: pointer; min-height: 48px; }
   button.act.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   button.act.danger { color: var(--bad); }
@@ -273,6 +284,7 @@
       <span class="sep" role="separator" aria-orientation="vertical"></span>
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
+      <button id="tabMembers" aria-pressed="false">Members</button>
     </div>
     <div class="tools">
       <span class="cheerscount" id="onlineCount" title="Customer pages open right now">0 online</span>
@@ -352,6 +364,14 @@
       <div id="menuList"></div>
     </section>
   </div>
+<div class="cols" id="viewMembers" hidden style="grid-template-columns: minmax(0,1fr)">
+  <section class="col" aria-label="Members">
+    <h2>Members</h2>
+    <p class="empty" id="memSummary"></p>
+    <input id="memFind" type="search" placeholder="Find a member…" aria-label="Find a member" style="margin:4px 0 8px">
+    <div id="memList"></div>
+  </section>
+</div>
 </div>
 
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
@@ -1199,18 +1219,62 @@ const edMsgFor = (i) => document.querySelector('#edList [data-ed="' + i + '"]');
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
 document.querySelectorAll('#edSeg button').forEach((b) => { b.onclick = () => { edView = b.dataset.v; renderEdit(); }; });
 $('edAdd').onclick = () => { edPane = 'details'; edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
-const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu' };
-const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu' };
+
+// ---- Members ----
+let members = [], memOpen = null, memCodeShown = new Set();
+async function loadMembers() {
+  const r = await api('/api/bar/members');
+  if (r.status === 200) { members = r.json.members; renderMembers(); }
+}
+function renderMembers() {
+  const q = $('memFind').value.trim().toLowerCase();
+  const list = $('memList'); list.textContent = '';
+  $('memSummary').textContent = members.length + (members.length === 1 ? ' member' : ' members') + ' · ' + members.filter((m) => Date.now() - m.lastSeen < 30 * 86400000).length + ' active in the last 30 days';
+  const shown = members.filter((m) => !q || (m.name + ' ' + m.init).toLowerCase().includes(q));
+  if (!shown.length) list.append(el('p', { className: 'empty', textContent: members.length ? 'No match.' : 'No members yet. Customers join from the profile button on the ordering page.' }));
+  const day = (ms) => ms ? new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  for (const m of shown) {
+    const open = memOpen === m.id;
+    const av = el('div', { className: 'memav' });
+    if (m.avatar) av.append(el('img', { src: m.avatar, alt: '' })); else av.textContent = (m.name || '?').slice(0, 1).toUpperCase();
+    const head = el('button', { type: 'button', className: 'memhead', onclick: () => { memOpen = open ? null : m.id; renderMembers(); } },
+      av,
+      el('span', { className: 'meminfo' }, el('b', { textContent: m.name + ' ' + m.init + '.' }),
+        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + day(m.lastSeen) })),
+      el('span', { className: 'memstat', textContent: m.orderCount + (m.orderCount === 1 ? ' order' : ' orders') + ' · ' + money(m.total) }));
+    head.setAttribute('aria-expanded', String(open));
+    const row = el('div', { className: 'memrow' }, head);
+    if (open) {
+      const body = el('div', { className: 'membody' });
+      if (!m.recent.length) body.append(el('p', { className: 'empty', textContent: 'No served orders yet.' }));
+      for (const o of m.recent) body.append(el('div', { className: 'memord' }, el('span', { textContent: new Date(o.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
+        el('span', { textContent: o.items.map((i) => i.qty + '\u00d7 ' + (typeof i.name === 'object' ? (i.name.en || '') : i.name)).join(', ') }), el('b', { textContent: money(o.total) })));
+      const shownCode = memCodeShown.has(m.id);
+      body.append(el('div', { className: 'memacts' },
+        el('button', { className: 'act', type: 'button', textContent: shownCode ? 'Recovery code: ' + m.code : 'Show recovery code', onclick: () => { memCodeShown.add(m.id); renderMembers(); } }),
+        el('button', { className: 'act danger', type: 'button', textContent: 'Delete member', onclick: async () => {
+          if (!await ask('Delete ' + m.name + ' ' + m.init + '.? Their profile, photo and order history are removed. This cannot be undone.')) return;
+          const r = await api('/api/bar/members/' + m.id + '/delete', {});
+          if (r.status === 200) { memOpen = null; await loadMembers(); } } })));
+      row.append(body);
+    }
+    list.append(row);
+  }
+}
+$('memFind').addEventListener('input', renderMembers);
+const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu', members: 'members' };
+const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu', members: 'members' };
 function setTab(which) {
   try { sessionStorage.setItem('barTab', which); } catch (e) {}
   try { const u = new URL(location.href); u.searchParams.set('tab', TAB_URL[which] || which); history.replaceState(null, '', u); } catch (e) {}
-  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu';
-  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu');
+  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu'; $('viewMembers').hidden = which !== 'members';
+  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu'); $('tabMembers').setAttribute('aria-pressed', which === 'members');
   if (which === 'report') loadReport().catch(() => {});
   if (which === 'edit') loadEventsEdit().catch(() => {});
+  if (which === 'members') loadMembers().catch(() => {});
 }
 $('tabEdit').onclick = () => setTab('edit');
-$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu');
+$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu'); $('tabMembers').onclick = () => setTab('members');
 
 
 
@@ -1245,7 +1309,7 @@ async function start() {
   try {
     const fromUrl = TAB_FROM_URL[(new URLSearchParams(location.search).get('tab') || '').toLowerCase()];
     const t = fromUrl || sessionStorage.getItem('barTab');
-    if (t === 'report' || t === 'edit' || t === 'menu') setTab(t);
+    if (t === 'report' || t === 'edit' || t === 'menu' || t === 'members') setTab(t);
   } catch (e) {}
   loadSounds();
   if (es) es.close();

@@ -730,6 +730,16 @@ async function handleApi(req, res, url) {
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }
+    if (method === 'GET' && pathname === '/api/bar/members') {
+      const list = Object.values(profiles).map((p) => {
+        const orders = p.orders || [];
+        return { id: p.id, name: p.name, init: p.init, avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt || 0, lastSeen: p.lastSeen || p.createdAt || 0,
+          orderCount: orders.length, total: orders.reduce((n, o) => n + (o.total || 0), 0), recent: orders.slice(-10).reverse() };
+      }).sort((x, y) => y.lastSeen - x.lastSeen);
+      return send(res, 200, { members: list });
+    }
+    { const m = method === 'POST' && pathname.match(/^\/api\/bar\/members\/([a-f0-9]+)\/delete$/);
+      if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); dropAvatar(p); delete profiles[m[1]]; saveProfiles(); return send(res, 200, { ok: true }); } }
     if (method === 'GET' && pathname === '/api/bar/report') {
       return send(res, 200, buildReport(url.searchParams.get('date') || ''));
     }
