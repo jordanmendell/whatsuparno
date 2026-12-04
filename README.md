@@ -353,3 +353,7 @@ A new page theme, **Game night** (deep purple with arcade yellow), and a new bac
 ## How long orders stay in "What's being ordered"
 
 Orders stay in the shared feed for **8 hours** after they were placed, even after the bartender closes the tab, and across midnight. Change it with the `FEED_HOURS` environment variable (for example `FEED_HOURS=12`). Cancelled orders and deleted tabs never show. Closing a tab keeps a slim copy of its orders (who, drinks, time, no prices) in `state.json` until they age out.
+
+## Remembered name and email on sign-up forms
+
+Members with a profile already get their name and email filled in. Everyone else gets the name and email they used for their last registration filled in too (kept only in that phone's browser storage, never sent anywhere except with a registration). They can still change both fields.

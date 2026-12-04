@@ -640,11 +640,14 @@ function downloadIcs() {
 const AVC = ['#f8c8dc', '#c8e6f8', '#d6f0c8', '#fde7b0', '#e0d0f5', '#c8f0e8', '#f9d3c0', '#d8e0f0'];
 function avColor(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AVC[h % AVC.length]; }
 
+const whoGet = () => { try { const j = JSON.parse(localStorage.getItem('svRsvpWho') || 'null'); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
+const whoSave = (name, email) => { try { localStorage.setItem('svRsvpWho', JSON.stringify({ name: String(name || '').slice(0, 80), email: String(email || '').slice(0, 120) })); } catch {} };
 function buildForm(left) {
   const maxGuests = Math.max(0, Math.min(5, left - 1));
   if (ui.guests > maxGuests) ui.guests = maxGuests;
   const form = el('form', { id: 'rform', novalidate: true });
   if (prof) { if (!ui.name) ui.name = prof.name + ' ' + prof.init + '.'; if (!ui.email && prof.email) ui.email = prof.email; }
+  else { const w = whoGet(); if (!ui.name && w.name) ui.name = w.name; if (!ui.email && w.email) ui.email = w.email; }   // no profile: reuse what this phone typed last time
   const field = (name, type, lk, ac) => {
     const inp = el('input', { type, autocomplete: ac, maxlength: name === 'name' ? 80 : 120, required: true, name });
     inp.value = ui[name]; inp.addEventListener('input', () => { ui[name] = inp.value; });
@@ -667,7 +670,7 @@ function buildForm(left) {
     try {
       const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok) { setToken(key(), j.token); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false; await load(); requestAnimationFrame(() => { const c = $('rcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return; }
+      if (r.ok) { setToken(key(), j.token); whoSave(ui.name, ui.email); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false; await load(); requestAnimationFrame(() => { const c = $('rcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return; }
       ui.error = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.left }) : t('genericErr');
     } catch { ui.error = t('netErr'); }
     ui.busy = false; await load();
