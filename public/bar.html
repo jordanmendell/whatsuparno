@@ -682,7 +682,7 @@ function render() {
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
     acts.append(el('button', { className: 'act main', textContent: `Paid ${money(tab.total)}, close tab`, onclick: () => closeTab(tab) }));
-    acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add drink', 'aria-label': 'Add a drink to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
+    acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add item', 'aria-label': 'Add an item to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
     card.append(acts);
     t.append(card);
   }
@@ -967,32 +967,36 @@ async function openAddGuest(e, refresh) {
   document.body.append(dlg); sync(); dlg.showModal(); (members.length ? find : name).focus();
 }
 
+const byName = (a) => a.slice().sort((x, y) => tr(x.name).localeCompare(tr(y.name), undefined, { sensitivity: 'base' }));
 const drinkText = (m) => [m.name, m.category].map((v) => (v && typeof v === 'object') ? Object.values(v).join(' ') : String(v || '')).join(' ').toLowerCase();
 async function openAddDrink(table) {
   const dlg = el('dialog', { className: 'nodlg' });
   const added = {};
-  const find = el('input', { type: 'search', placeholder: 'Search drinks…', autocomplete: 'off' });
-  const list = el('div', { className: 'notiles' });
+  const find = el('input', { type: 'search', placeholder: 'Search items…', autocomplete: 'off' });
+  const list = el('div');
   const err = el('div', { className: 'aerr', role: 'alert' });
   const paint = () => {
     list.textContent = '';
     const q = find.value.trim().toLowerCase();
-    const shown = data.menu.filter((m) => m.available && (!q || drinkText(m).includes(q)));
+    const found = data.menu.filter((m) => m.available && (!q || drinkText(m).includes(q)));
+    const shown = [...new Set(found.map(catKey))].flatMap((k) => byName(found.filter((m) => catKey(m) === k)));
     if (!shown.length) list.append(el('p', { className: 'empty', textContent: 'No drinks match.' }));
+    let lastCat = null, grid = null;
     for (const m of shown) {
+      if (catKey(m) !== lastCat) { lastCat = catKey(m); list.append(el('div', { className: 'nohead', textContent: tr(m.category) })); grid = el('div', { className: 'notiles' }); list.append(grid); }
       const n = added[m.id] || 0;
-      list.append(el('button', { type: 'button', className: 'notile' + (n ? ' on' : ''), style: 'width:100%;text-align:left;font:inherit;color:inherit;background:none;cursor:pointer',
+      grid.append(el('button', { type: 'button', className: 'notile' + (n ? ' on' : ''), style: 'width:100%;text-align:left;font:inherit;color:inherit;background:none;cursor:pointer',
         onclick: async () => {
           err.textContent = '';
           const r = await api('/api/bar/manual-order', { table, id: m.id });
           if (r.status === 200) { added[m.id] = (added[m.id] || 0) + 1; paint(); } else err.textContent = (r.json && r.json.error) || 'Could not add.';
         } },
-        el('div', { className: 'nm' }, el('div', { textContent: tr(m.name) }), el('div', { className: 'empty', style: 'font-size:12px', textContent: tr(m.category) + ' · ' + money(m.price) })),
+        el('div', { className: 'nm' }, el('div', { textContent: tr(m.name) }), el('div', { className: 'empty', style: 'font-size:12px', textContent: money(m.price) })),
         n ? el('span', { className: 'badge open', textContent: '+' + n + ' added' }) : el('span', { textContent: '+', style: 'font-size:22px;padding:0 10px' })));
     }
   };
   find.addEventListener('input', paint);
-  dlg.append(el('h3', { textContent: 'Add a drink to ' + table + "'s tab" }), find, err, list,
+  dlg.append(el('h3', { textContent: 'Add an item to ' + table + "'s tab" }), find, err, list,
     el('div', { className: 'actions nofoot', style: 'display:flex;justify-content:flex-end' }, el('button', { type: 'button', className: 'act main', textContent: 'Done', onclick: () => dlg.close() })));
   dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg); paint(); dlg.showModal(); find.focus();
@@ -1078,7 +1082,7 @@ async function openNewOrder() {
     const avail2 = avail.filter((m) => !dq || drinkText(m).includes(dq));
     if (!avail2.length) tiles.append(el('p', { className: 'empty', textContent: 'No drinks match.' }));
     for (const key of [...new Set(avail2.map(catKey))]) {
-      const items = avail2.filter((x) => catKey(x) === key);
+      const items = byName(avail2.filter((x) => catKey(x) === key));
       tiles.append(el('div', { className: 'nohead', textContent: tr(items[0].category) }));
       const g = el('div', { className: 'notiles' });
       for (const m of items) {
