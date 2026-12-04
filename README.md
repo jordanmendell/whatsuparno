@@ -300,7 +300,7 @@ Effects: Binary rain, Drifting glow, Waves, Stars, Neon sign flicker, Constellat
 
 Customers can keep a profile so they see their past orders and don't retype their name. There is no password and no email.
 
-- **Sign up:** the name dialog has a ticked box, "Remember me and keep my order history". Continuing creates a profile and shows a recovery code like `482150` (six digits). The phone stores a private token, so it stays signed in.
+- **Sign up:** entering a name and last initial automatically saves a profile (there is no checkbox). A short note in the dialog says so, and the next screen shows the 6-digit recovery code with a "Got it, let me order" button. The phone stores a private token, so it stays signed in. Customers can delete their profile any time under Account options, then Forget me.
 - **New phone:** "I have a recovery code" in the name dialog restores the profile and name. After 5 wrong tries from one address the server pauses attempts for 15 minutes.
 - **Profile page** (person button in the header; a full page at `#profile`, with a Back to menu button and the browser back button working): photo (resized to 384px on the phone before upload), name and last initial (can only change while the tab has no orders), recovery code with Copy and New code, order history with Order again, a "Your usual" shortcut after two orders, Remove from this phone, and Forget me.
 - **History:** an order is logged when the bartender marks it "Done, served". It is removed again if that is undone. The last 100 orders are kept.

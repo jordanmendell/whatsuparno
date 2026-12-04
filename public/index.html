@@ -214,6 +214,7 @@
   .profbtn { flex: none; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); padding: 0; cursor: pointer; display: grid; place-items: center; overflow: hidden; font-weight: 700; font-size: 18px; }
   .profbtn img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .profbtn:focus-visible, .pf button:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .remembernote { margin: 12px 0 2px; color: var(--muted); font-size: 13px; text-align: left; }
   .remember { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--text); margin: 10px 0 2px; }
   .remember input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent-strong); }
   .remember small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
@@ -318,7 +319,7 @@
       <label class="nl first"><span data-i18n="nameFirst">First name</span><input id="nameInput" type="text" maxlength="25" autocomplete="given-name" autocapitalize="words"></label>
       <label class="nl init"><span data-i18n="nameInit">Last initial</span><input id="initInput" type="text" maxlength="1" autocomplete="off" autocapitalize="characters"></label>
     </div>
-    <label class="remember" id="rememberRow"><input type="checkbox" id="rememberBox" checked><span><span data-i18n="remember">Remember me and keep my order history</span><small data-i18n="rememberSub">You get a short recovery code. No password or email needed.</small></span></label>
+    <p class="remembernote" id="rememberRow" data-i18n="rememberSub">We save a profile so you can see your past orders. You can delete it any time.</p>
     <div id="nameErr" role="alert" style="color:var(--warn);min-height:20px;font-size:14px"></div>
     <button class="primary" type="submit" id="nameGo" data-i18n="nameGo">Continue</button>
     <button class="link" type="button" id="haveCode" data-i18n="haveCode">I have a recovery code</button>
@@ -332,7 +333,7 @@
   <h3 id="codeTitle" data-i18n="codeTitle">Profile saved!</h3>
   <p class="sub2" data-i18n="codeSub">This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.</p>
   <div class="pf"><div class="code" id="codeShow"></div></div>
-  <button class="primary" id="codeOk" data-i18n="popupOk">Got it</button>
+  <button class="primary" id="codeOk" data-i18n="codeOk">Got it, let me order</button>
 </dialog>
 
 <section id="profPage" hidden aria-labelledby="profTitle">
@@ -378,7 +379,7 @@ const I18N = {
     err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.', err_too_many_item: 'Max {n} of one drink per order. Need more? Ask at the bar.', err_too_many_order: 'Max {n} drinks per order. Send this one, then start another.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
-    remember: 'Remember me and keep my order history', rememberSub: 'You get a short recovery code. No password or email needed.', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
+    remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
     codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
@@ -401,7 +402,7 @@ const I18N = {
     err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.', err_too_many_item: 'Massimo {n} dello stesso drink per ordine. Ne servono di più? Chiedi al bar.', err_too_many_order: 'Massimo {n} drink per ordine. Invia questo, poi fai un altro ordine.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
-    remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Ricevi un breve codice di recupero. Niente password né email.', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
+    remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
     codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
@@ -498,7 +499,7 @@ $('nameForm').addEventListener('submit', async (e) => {
   const m = $('initInput').value.trim().match(/\p{L}/u);
   if (!first || !m) { $('nameErr').textContent = t('err_no_name'); return; }
   const init = m[0].toLocaleUpperCase();
-  const remember = !profile && $('rememberBox').checked;
+  const remember = !profile;   // a profile is always saved, no checkbox
   table = first + ' ' + init + '.';
   try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', first); localStorage.setItem('custInit', init); } catch {}
   $('nameDlg').close();
