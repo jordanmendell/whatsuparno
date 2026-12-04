@@ -844,6 +844,14 @@ async function handleApi(req, res, url) {
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
+    if (method === 'POST' && pathname === '/api/bar/menu/category/delete') {
+      const key = String((await readBody(req)).key || '');
+      const n = menu.filter((x) => catKeyOf(x) === key).length;
+      if (!n) return send(res, 404, { error: 'No such category' });
+      menu = menu.filter((x) => catKeyOf(x) !== key);
+      save(); broadcast();
+      return send(res, 200, { ok: true, removed: n });
+    }
     if (method === 'POST' && pathname === '/api/bar/menu/add') {
       const body = await readBody(req);
       const name = bilingual(body.name, 60);

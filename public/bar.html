@@ -763,6 +763,15 @@ function renderMenuAdmin() {
       row.append(mvs, nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Category', catsel));
       wrap.append(row);
     }
+    if (!q) {
+      const delCat = el('button', { className: 'act danger', type: 'button', textContent: 'Delete category and its ' + g.items.length + (g.items.length === 1 ? ' item' : ' items'), onclick: async () => {
+        if (!(await ask(`Delete the category "${catTitle(first)}" and all ${g.items.length} item${g.items.length === 1 ? '' : 's'} in it? Customers will no longer see them. Orders already placed are not affected. This cannot be undone.`))) return;
+        const { status } = await api('/api/bar/menu/category/delete', { key: g.key });
+        if (status !== 200) { alert('Could not delete the category'); return; }
+        menuOpenCat = null; menuRenaming = null; await load().catch(() => {});
+      } });
+      wrap.append(el('div', { style: 'padding:10px 0 4px' }, delCat));
+    }
     ml.append(wrap);
   });
   if (!ml.childNodes.length) ml.append(el('p', { className: 'empty', textContent: 'No items found.' }));
