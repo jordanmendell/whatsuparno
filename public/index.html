@@ -609,9 +609,13 @@ function adoptProfile(j) {
   lastTable = null; renderTableLine(); refreshTable(); updateCart(); renderProfBtn();
   if (typeof loadEvents === 'function') loadEvents();
 }
-function dropProfile() {
+function dropProfile(forget) {
   profile = null;
   try { localStorage.removeItem('svProfile'); } catch {}
+  if (forget) {   // Forget me: this phone also forgets the name it was ordering as, and the details it kept for sign-ups
+    table = '';
+    try { for (const k of ['custName', 'custFirst', 'custInit', 'svRsvpWho']) localStorage.removeItem(k); } catch {}
+  }
   renderProfBtn(); renderTableLine();
 }
 async function loadProfile() {
@@ -859,7 +863,7 @@ function renderProf() {
     if (!armed) { armed = true; forget.textContent = t('pfForgetSure'); setTimeout(() => { armed = false; forget.textContent = t('pfForget'); }, 5000); return; }
     const r = await pfApi('delete');
     if (r.status === 200) {
-      dropProfile(); profPage.close();
+      dropProfile(true); profPage.close();
       if (r.json && r.json.pending) {
         const d = el('dialog', { className: 'popup' }, el('h3', { textContent: t('pfPendingH') }), el('p', { className: 'sub2', textContent: t('pfPendingP') }), el('button', { className: 'primary', type: 'button', textContent: t('popupOk'), onclick: () => d.close() }));
         d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal();
