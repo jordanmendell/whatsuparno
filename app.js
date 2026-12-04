@@ -27,6 +27,7 @@ const RUNNER_NAME = cleanName(process.env.RUNNER_NAME === undefined ? 'Edo' : pr
 
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
 const MENU_FILE = path.join(DATA_DIR, 'menu.json');
+const PROFILES_FILE = path.join(DATA_DIR, 'profiles.json');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -462,9 +463,62 @@ const isBar = (req) => {
   return false;
 };
 
+// ----- customer profiles (optional): name, picture, recovery code and order history; no password, no email -----
+let profiles = readJson(PROFILES_FILE, {});
+if (!profiles || typeof profiles !== 'object' || Array.isArray(profiles)) profiles = {};
+const saveProfiles = () => writeJson(PROFILES_FILE, profiles);
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no I, O, 0 or 1
+const newCode = () => {
+  for (;;) {
+    let c = ''; const b = crypto.randomBytes(8);
+    for (let i = 0; i < 8; i++) c += CODE_ALPHABET[b[i] % 32];
+    const shown = 'SURF-' + c.slice(0, 4) + '-' + c.slice(4);
+    if (!Object.values(profiles).some((p) => p.code === shown)) return shown;
+  }
+};
+const normCode = (v) => {
+  let c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.startsWith('SURF')) c = c.slice(4);
+  return c.length === 8 ? 'SURF-' + c.slice(0, 4) + '-' + c.slice(4) : '';
+};
+const profileFrom = (req) => {
+  const h = String(req.headers['x-profile'] || '');
+  const i = h.indexOf('.');
+  if (i < 1) return null;
+  const p = profiles[h.slice(0, i)];
+  if (!p) return null;
+  const a = keyHash(h.slice(i + 1)), b = keyHash(p.token);
+  return crypto.timingSafeEqual(a, b) ? p : null;
+};
+const profileView = (p) => ({ name: p.name, init: p.init, avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
+const codeFails = new Map();
+const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000).length >= 8;
+const dropAvatar = (p) => {
+  if (!p.avatar) return;
+  try { fs.unlinkSync(path.join(UPLOAD_DIR, p.avatar)); } catch {}
+  storage.deleteFile('uploads/' + p.avatar).catch(() => {});
+  p.avatar = '';
+};
+const purgeProfiles = () => {   // privacy: profiles nobody has used for a year are deleted
+  const cutoff = Date.now() - 365 * 24 * 3600 * 1000;
+  let n = 0;
+  for (const [id, p] of Object.entries(profiles)) if ((p.lastSeen || p.createdAt || 0) < cutoff) { dropAvatar(p); delete profiles[id]; n++; }
+  if (n) saveProfiles();
+};
+purgeProfiles();
+setInterval(purgeProfiles, 24 * 3600 * 1000).unref();
+const profileEntryFor = (o) => ({ oid: o.id, at: Date.now(), items: o.items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })), total: o.items.reduce((n, i) => n + i.price * i.qty, 0) });
+const profileOrderStatus = (o) => {   // keep a profile's history in step with the order: logged when served, removed if that is undone
+  const p = o.profile && profiles[o.profile];
+  if (!p) return;
+  p.orders = p.orders || [];
+  if (o.status === 'served' && !p.orders.some((e) => e.oid === o.id)) { p.orders.push(profileEntryFor(o)); if (p.orders.length > 100) p.orders = p.orders.slice(-100); saveProfiles(); }
+  else if (o.status !== 'served' && p.orders.some((e) => e.oid === o.id)) { p.orders = p.orders.filter((e) => e.oid !== o.id); saveProfiles(); }
+};
+
 async function handleApi(req, res, url) {
   const { pathname } = url;
-  if (CUSTOMER_ONLY_API.has(pathname) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+  if ((CUSTOMER_ONLY_API.has(pathname) || pathname.startsWith('/api/profile/')) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
   const method = req.method;
 
   // ----- public (customers) -----
@@ -580,9 +634,78 @@ async function handleApi(req, res, url) {
       note: String(body.note || '').slice(0, 140),
       status: 'new', createdAt: Date.now(),
     };
+    const prof = profileFrom(req); if (prof) order.profile = prof.id;
     state.orders.push(order);
     save(); broadcast();
     return send(res, 201, { id: order.id });
+  }
+
+  // ----- customer profile -----
+  if (pathname.startsWith('/api/profile/')) {
+    const ip = clientIp(req);
+    const cleanFirst = (v) => cleanName(String(v || '').replace(/\s+/g, ' ')).slice(0, 25);
+    const cleanInit = (v) => { const m = String(v || '').trim().match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
+    if (method === 'POST' && pathname === '/api/profile/create') {
+      const body = await readBody(req);
+      const name = cleanFirst(body.name), init = cleanInit(body.init);
+      if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
+      if (Object.keys(profiles).length >= 20000) return send(res, 503, { error: 'Profiles are full right now.' });
+      let id; do { id = crypto.randomBytes(8).toString('hex'); } while (profiles[id]);
+      const token = crypto.randomBytes(24).toString('base64url');
+      const p = { id, token, code: newCode(), name, init, avatar: '', createdAt: Date.now(), lastSeen: Date.now(), orders: [] };
+      profiles[id] = p; saveProfiles();
+      return send(res, 201, { id, token, profile: profileView(p) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/restore') {
+      if (codeLocked(ip)) return send(res, 429, { error: 'Too many tries. Please wait a few minutes.' });
+      const code = normCode((await readBody(req)).code);
+      const p = code && Object.values(profiles).find((x) => x.code === code);
+      if (!p) {
+        const recent = (codeFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000); recent.push(Date.now()); codeFails.set(ip, recent);
+        return send(res, 404, { error: "That code didn't match a profile." });
+      }
+      p.lastSeen = Date.now(); saveProfiles();
+      return send(res, 200, { id: p.id, token: p.token, profile: profileView(p) });
+    }
+    const me = profileFrom(req);
+    if (!me) return send(res, 401, { error: 'No profile on this phone.', code: 'no_profile' });
+    if (method === 'GET' && pathname === '/api/profile/me') {
+      if (Date.now() - (me.lastSeen || 0) > 3600 * 1000) { me.lastSeen = Date.now(); saveProfiles(); }
+      return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/update') {
+      const body = await readBody(req);
+      const name = cleanFirst(body.name), init = cleanInit(body.init);
+      if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
+      me.name = name; me.init = init; saveProfiles();
+      return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/new-code') {
+      me.code = newCode(); saveProfiles();
+      return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/avatar') {
+      let buf;
+      try { buf = await readBuffer(req, 600 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'That picture is too large.' }); }
+      const ext = sniffImage(buf);
+      if (!ext) return send(res, 400, { error: 'Please choose a JPG, PNG or WebP picture.' });
+      const name = crypto.randomBytes(12).toString('hex') + '.' + ext;
+      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+      fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+      storage.queueFile('uploads/' + name, buf, IMAGE_TYPES[ext]);
+      dropAvatar(me);
+      me.avatar = name; saveProfiles();
+      return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/avatar-remove') {
+      dropAvatar(me); saveProfiles();
+      return send(res, 200, { profile: profileView(me) });
+    }
+    if (method === 'POST' && pathname === '/api/profile/delete') {
+      dropAvatar(me); delete profiles[me.id]; saveProfiles();
+      return send(res, 200, { ok: true });
+    }
+    return send(res, 404, { error: 'Not found' });
   }
 
   // ----- bartender (PIN) -----
@@ -712,6 +835,7 @@ async function handleApi(req, res, url) {
       const o = state.orders.find((x) => x.id === Number(m[1]));
       if (!o) return send(res, 404, { error: 'No such order' });
       o.status = status;
+      profileOrderStatus(o);
       save(); broadcast();
       return send(res, 200, { ok: true });
     }

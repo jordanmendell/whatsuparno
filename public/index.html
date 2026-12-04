@@ -200,6 +200,37 @@
   .namerow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
   .namerow .init input { text-align: center; text-transform: uppercase; }
   dialog.popup .sub2 { color: var(--muted); margin: 0; }
+  .profbtn { flex: none; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); padding: 0; cursor: pointer; display: grid; place-items: center; overflow: hidden; font-weight: 700; font-size: 18px; }
+  .profbtn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .profbtn:focus-visible, .pf button:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .remember { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--text); margin: 10px 0 2px; }
+  .remember input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent-strong); }
+  .remember small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #profDlg { text-align: left; max-height: 88vh; overflow: auto; width: min(92vw, 420px); }
+  #profDlg h3 { text-align: center; }
+  .pf h4 { margin: 18px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .pf .who { display: flex; gap: 14px; align-items: center; }
+  .pf .av { width: 84px; height: 84px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: var(--accent-strong); overflow: hidden; flex: none; }
+  .pf .av img { width: 100%; height: 100%; object-fit: cover; }
+  .pf .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .pf .sm { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .pf .sm.pri { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .pf .sm[disabled] { opacity: .5; cursor: default; }
+  .pf .sm.danger { color: var(--warn); }
+  .pf .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .pf .code { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 700; letter-spacing: .06em; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 12px; margin: 8px 0; user-select: all; }
+  .pf input.t { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); width: 100%; box-sizing: border-box; }
+  .pf .nrow { display: flex; gap: 8px; }
+  .pf .nrow input:first-child { flex: 1; min-width: 0; }
+  .pf .nrow input.i { width: 64px; text-align: center; text-transform: uppercase; }
+  .pf .ord { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .pf .ord .top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+  .pf .ord ul { margin: 6px 0; padding-left: 18px; font-size: 15px; }
+  .pf .err { color: var(--warn); font-size: 14px; min-height: 18px; margin: 4px 0 0; }
+  .pf .ok { color: var(--good); font-size: 14px; }
+  .restore { margin-top: 10px; text-align: left; }
+  .restore .nrow { display: flex; gap: 8px; }
+  .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); text-transform: uppercase; letter-spacing: .05em; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 </style>
 </head>
@@ -210,6 +241,7 @@
     <div class="grow">
       <h1>Surf Ventura</h1>
     </div>
+    <button type="button" class="profbtn" id="profBtn" aria-label="Profile"></button>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
       <button type="button" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
@@ -260,10 +292,26 @@
       <label class="nl first"><span data-i18n="nameFirst">First name</span><input id="nameInput" type="text" maxlength="25" autocomplete="given-name" autocapitalize="words"></label>
       <label class="nl init"><span data-i18n="nameInit">Last initial</span><input id="initInput" type="text" maxlength="1" autocomplete="off" autocapitalize="characters"></label>
     </div>
+    <label class="remember" id="rememberRow"><input type="checkbox" id="rememberBox" checked><span><span data-i18n="remember">Remember me and keep my order history</span><small data-i18n="rememberSub">You get a short recovery code. No password or email needed.</small></span></label>
     <div id="nameErr" role="alert" style="color:var(--warn);min-height:20px;font-size:14px"></div>
     <button class="primary" type="submit" id="nameGo" data-i18n="nameGo">Continue</button>
+    <button class="link" type="button" id="haveCode" data-i18n="haveCode">I have a recovery code</button>
+    <div id="nameRestore"></div>
     <button class="link" type="button" id="nameCancel" data-i18n="nameCancel" hidden>Cancel</button>
   </form>
+</dialog>
+
+<dialog class="popup" id="codeDlg" aria-labelledby="codeTitle">
+  <h3 id="codeTitle" data-i18n="codeTitle">Profile saved!</h3>
+  <p class="sub2" data-i18n="codeSub">This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.</p>
+  <div class="pf"><div class="code" id="codeShow"></div></div>
+  <button class="primary" id="codeOk" data-i18n="popupOk">Got it</button>
+</dialog>
+
+<dialog class="popup" id="profDlg" aria-labelledby="profTitle">
+  <h3 id="profTitle" data-i18n="profTitle">Your profile</h3>
+  <div class="pf" id="profBody"></div>
+  <button class="link" type="button" id="profClose" data-i18n="close" style="display:block;margin:14px auto 0">Close</button>
 </dialog>
 
 <dialog class="popup" id="popup" aria-labelledby="popupTitle">
@@ -276,7 +324,8 @@
 
 <script>
 const VKEY = new URLSearchParams(location.search).get('k') || '';
-(function () { const f = window.fetch.bind(window); window.fetch = (u, o) => (typeof u === 'string' && u.startsWith('/api/') ? f(u, { ...(o || {}), headers: { ...((o && o.headers) || {}), 'x-venue-key': VKEY } }) : f(u, o)); })();
+function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j : null; } catch { return null; } }
+(function () { const f = window.fetch.bind(window); window.fetch = (u, o) => { if (!(typeof u === 'string' && u.startsWith('/api/'))) return f(u, o); const h = { ...((o && o.headers) || {}), 'x-venue-key': VKEY }; const pf = pfStore(); if (pf) h['x-profile'] = pf.id + '.' + pf.token; return f(u, { ...(o || {}), headers: h }); }; })();
 // ---------- language ----------
 const I18N = {
   en: {
@@ -296,6 +345,11 @@ const I18N = {
     err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.', err_too_many_item: 'Max {n} of one drink per order. Need more? Ask at the bar.', err_too_many_order: 'Max {n} drinks per order. Send this one, then start another.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
+    remember: 'Remember me and keep my order history', rememberSub: 'You get a short recovery code. No password or email needed.', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', profTitle: 'Your profile', close: 'Close', profileAria: 'Profile',
+    pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
+    pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
+    pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile, photo and order history. Profiles unused for a year are deleted automatically.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
   },
   it: {
     ordering: 'Ordini come',
@@ -314,6 +368,11 @@ const I18N = {
     err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.', err_too_many_item: 'Massimo {n} dello stesso drink per ordine. Ne servono di più? Chiedi al bar.', err_too_many_order: 'Massimo {n} drink per ordine. Invia questo, poi fai un altro ordine.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
+    remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Ricevi un breve codice di recupero. Niente password né email.', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', profTitle: 'Il tuo profilo', close: 'Chiudi', profileAria: 'Profilo',
+    pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
+    pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
+    pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo, foto e cronologia. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
   },
 };
 
@@ -366,7 +425,7 @@ function applyStatic() {
 function setLang(l) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch {}
-  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular();
+  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderProfBtn(); if ($('profDlg').open) renderProf();
 }
 for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
 
@@ -390,6 +449,8 @@ function askName(canCancel) {
   }
   $('nameInput').value = first; $('initInput').value = init;
   $('nameCancel').hidden = !canCancel;
+  $('rememberRow').hidden = !!profile;
+  $('haveCode').hidden = !!profile; $('nameRestore').textContent = '';
   dlg.dataset.cancelable = canCancel ? '1' : '';
   $('nameErr').textContent = '';
   if (!dlg.open) dlg.showModal();
@@ -398,18 +459,218 @@ function askName(canCancel) {
 }
 $('nameDlg').addEventListener('cancel', (e) => { if (!$('nameDlg').dataset.cancelable) e.preventDefault(); });
 $('nameCancel').onclick = () => $('nameDlg').close();
-$('nameForm').addEventListener('submit', (e) => {
+$('nameForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const first = $('nameInput').value.replace(/\s+/g, ' ').trim().slice(0, 25);
   const m = $('initInput').value.trim().match(/\p{L}/u);
   if (!first || !m) { $('nameErr').textContent = t('err_no_name'); return; }
   const init = m[0].toLocaleUpperCase();
+  const remember = !profile && $('rememberBox').checked;
   table = first + ' ' + init + '.';
   try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', first); localStorage.setItem('custInit', init); } catch {}
   $('nameDlg').close();
   lastTable = null;
   renderTableLine(); refreshTable(); updateCart();
+  try {
+    if (profile) { const r = await pfApi('update', { name: first, init }); if (r.status === 200) { profile = r.json.profile; renderProfBtn(); } }
+    else if (remember) {
+      const r = await pfApi('create', { name: first, init });
+      if (r.status === 201) { adoptProfile(r.json); $('codeShow').textContent = profile.code; $('codeDlg').showModal(); }
+    }
+  } catch {}
 });
+$('codeOk').onclick = () => $('codeDlg').close();
+
+// ---------- profile ----------
+let profile = null;
+async function pfApi(path, body, raw) {
+  const opts = { method: 'POST', headers: raw ? { 'content-type': raw.type } : { 'content-type': 'application/json' }, body: raw || JSON.stringify(body || {}) };
+  const r = await fetch('/api/profile/' + path, opts);
+  let json = {}; try { json = await r.json(); } catch {}
+  return { status: r.status, json };
+}
+function adoptProfile(j) {
+  try { localStorage.setItem('svProfile', JSON.stringify({ id: j.id, token: j.token })); } catch {}
+  profile = j.profile;
+  const first = profile.name, init = profile.init;
+  table = first + ' ' + init + '.';
+  try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', first); localStorage.setItem('custInit', init); } catch {}
+  lastTable = null; renderTableLine(); refreshTable(); updateCart(); renderProfBtn();
+}
+function dropProfile() {
+  profile = null;
+  try { localStorage.removeItem('svProfile'); } catch {}
+  renderProfBtn(); renderTableLine();
+}
+async function loadProfile() {
+  if (!pfStore()) { renderProfBtn(); return; }
+  try {
+    const r = await fetch('/api/profile/me');
+    if (r.status === 200) {
+      profile = (await r.json()).profile;
+      if (!table) { table = profile.name + ' ' + profile.init + '.'; try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', profile.name); localStorage.setItem('custInit', profile.init); } catch {} }
+    } else if (r.status === 401) dropProfile();
+  } catch {}
+  renderProfBtn();
+}
+function renderProfBtn() {
+  const b = $('profBtn');
+  b.textContent = ''; b.setAttribute('aria-label', t('profileAria'));
+  if (profile && profile.avatar) b.append(el('img', { src: profile.avatar, alt: '' }));
+  else if (profile) b.textContent = (profile.name || '?').slice(0, 1).toLocaleUpperCase();
+  else b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>';
+}
+// A recovery-code form, used in the name dialog.
+function restoreForm(done) {
+  const inp = el('input', { type: 'text', maxLength: 20, autocomplete: 'off', autocapitalize: 'characters', placeholder: 'SURF-XXXX-XXXX' });
+  inp.setAttribute('aria-label', t('codeLbl'));
+  const err = el('div', { className: 'err', role: 'alert' });
+  err.style.cssText = 'color:var(--warn);font-size:14px;min-height:18px';
+  const go = el('button', { type: 'button', className: 'primary', textContent: t('restoreGo') });
+  go.style.cssText = 'width:auto;margin:0;padding:0 16px';
+  const run = async () => {
+    err.textContent = ''; go.disabled = true;
+    try {
+      const r = await pfApi('restore', { code: inp.value });
+      if (r.status === 200) { adoptProfile(r.json); done(); }
+      else err.textContent = r.status === 429 ? t('codeLocked') : t('codeBad');
+    } catch { err.textContent = t('netErr'); }
+    go.disabled = false;
+  };
+  go.onclick = run;
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  const w = el('div', { className: 'restore' }, el('div', { className: 'nrow' }, inp, go), err);
+  setTimeout(() => inp.focus(), 0);
+  return w;
+}
+$('haveCode').onclick = () => {
+  const box = $('nameRestore');
+  if (box.firstChild) { box.textContent = ''; return; }
+  box.append(restoreForm(() => { $('nameDlg').close(); }));
+};
+
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const S = 384, c = document.createElement('canvas'); c.width = c.height = S;
+      const side = Math.min(img.width, img.height), sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+      c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => b ? resolve(b) : reject(new Error('blob')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+    img.src = url;
+  });
+}
+const fmtWhen = (ms) => { try { return new Date(ms).toLocaleString(LOCALE(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+
+function addToCart(items) {
+  let missing = false;
+  for (const it of items) {
+    const m = menu.find((x) => x.id === it.id);
+    if (!m) { missing = true; continue; }
+    const total = Object.values(cart).reduce((a, b) => a + b, 0);
+    const room = Math.max(0, Math.min(maxItem - (cart[it.id] || 0), maxOrder - total));
+    const add = Math.min(it.qty, room);
+    if (add > 0) cart[it.id] = (cart[it.id] || 0) + add;
+  }
+  renderMenu(); updateCart();
+  return missing;
+}
+
+function renderProf() {
+  const body = $('profBody'); body.textContent = '';
+  if (!profile) {
+    body.append(el('p', { className: 'sub2', textContent: t('pfIntro'), style: 'text-align:center' }));
+    const b = el('button', { type: 'button', className: 'primary', textContent: t('pfSave'), onclick: () => { $('profDlg').close(); askName(true); } });
+    body.append(b);
+    return;
+  }
+  const status = el('div', { className: 'err', role: 'status' });
+  const fileIn = el('input', { type: 'file', accept: 'image/*' }); fileIn.hidden = true;
+  const av = el('div', { className: 'av' });
+  if (profile.avatar) av.append(el('img', { src: profile.avatar, alt: '' })); else av.textContent = (profile.name || '?').slice(0, 1).toLocaleUpperCase();
+  const photoBtn = el('button', { type: 'button', className: 'sm pri', textContent: profile.avatar ? t('pfPhoto') : t('pfPhotoAdd'), onclick: () => fileIn.click() });
+  const btns = el('div', { className: 'btns' }, photoBtn);
+  if (profile.avatar) btns.append(el('button', { type: 'button', className: 'sm', textContent: t('pfPhotoDel'), onclick: async () => {
+    const r = await pfApi('avatar-remove'); if (r.status === 200) { profile = r.json.profile; renderProfBtn(); renderProf(); } } }));
+  fileIn.onchange = async () => {
+    const f = fileIn.files && fileIn.files[0]; if (!f) return;
+    status.textContent = '';
+    try {
+      const blob = await shrinkImage(f);
+      const r = await pfApi('avatar', null, blob);
+      if (r.status !== 200) throw new Error('up');
+      profile = r.json.profile; renderProfBtn(); renderProf();
+    } catch { status.textContent = t('pfPhotoErr'); }
+  };
+  body.append(el('div', { className: 'who' }, av, el('div', {}, el('b', { textContent: profile.name + ' ' + profile.init + '.' }), btns)), fileIn, status);
+
+  // name
+  const locked = !!(lastTable && lastTable.orders && lastTable.orders.length);
+  const fi = el('input', { type: 'text', className: 't', maxLength: 25, value: profile.name, autocomplete: 'given-name' });
+  const ii = el('input', { type: 'text', className: 't i', maxLength: 1, value: profile.init, autocomplete: 'off' });
+  fi.setAttribute('aria-label', t('nameFirst')); ii.setAttribute('aria-label', t('nameInit'));
+  const nstat = el('span', { className: 'ok' });
+  const save = el('button', { type: 'button', className: 'sm pri', textContent: t('pfSaveName'), onclick: async () => {
+    const first = fi.value.replace(/\s+/g, ' ').trim().slice(0, 25), m = ii.value.trim().match(/\p{L}/u);
+    if (!first || !m) { nstat.className = 'err'; nstat.textContent = t('err_no_name'); return; }
+    const r = await pfApi('update', { name: first, init: m[0].toLocaleUpperCase() });
+    if (r.status !== 200) { nstat.className = 'err'; nstat.textContent = t('pfSaveErr'); return; }
+    adoptProfile({ id: pfStore().id, token: pfStore().token, profile: r.json.profile });
+    nstat.className = 'ok'; nstat.textContent = t('pfSaved'); renderProf();
+  } });
+  if (locked) { fi.disabled = ii.disabled = save.disabled = true; }
+  body.append(el('h4', { textContent: t('pfName') }), el('div', { className: 'nrow' }, fi, ii), el('div', { className: 'btns' }, save, nstat));
+  if (locked) body.append(el('p', { className: 'note', textContent: t('pfRenameLocked') }));
+
+  // usual + history
+  const orders = profile.orders || [];
+  const tally = new Map();
+  for (const o of orders) for (const i of o.items) { const e = tally.get(i.id) || { id: i.id, name: i.name, n: 0 }; e.n += i.qty; tally.set(i.id, e); }
+  const top = [...tally.values()].sort((a, b) => b.n - a.n)[0];
+  if (orders.length >= 2 && top && menu.some((m) => m.id === top.id)) {
+    const nm = tr(menu.find((m) => m.id === top.id).name);
+    body.append(el('h4', { textContent: t('pfUsual') }), el('button', { type: 'button', className: 'sm pri', textContent: t('pfUsualBtn', { name: nm }), onclick: () => { addToCart([{ id: top.id, qty: 1 }]); $('profDlg').close(); } }));
+  }
+  body.append(el('h4', { textContent: t('pfOrders') }));
+  if (!orders.length) body.append(el('p', { className: 'note', textContent: t('pfNoOrders') }));
+  for (const o of orders) {
+    const list = el('ul');
+    for (const i of o.items) list.append(el('li', { textContent: i.qty + '× ' + tr(i.name) }));
+    body.append(el('div', { className: 'ord' },
+      el('div', { className: 'top' }, el('span', { textContent: fmtWhen(o.at) }), el('b', { textContent: money(o.total) })),
+      list,
+      el('button', { type: 'button', className: 'sm', textContent: t('pfAgain'), onclick: (ev) => {
+        const miss = addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty })));
+        ev.target.textContent = miss ? t('pfSome') : t('pfAdded'); ev.target.disabled = true;
+      } })));
+  }
+
+  // code
+  const codeBox = el('div', { className: 'code', textContent: profile.code });
+  const cp = el('button', { type: 'button', className: 'sm', textContent: t('pfCopy'), onclick: async () => {
+    try { await navigator.clipboard.writeText(profile.code); cp.textContent = t('pfCopied'); } catch {} } });
+  const nc = el('button', { type: 'button', className: 'sm', textContent: t('pfNewCode'), onclick: async () => {
+    const r = await pfApi('new-code'); if (r.status === 200) { profile = r.json.profile; renderProf(); } } });
+  body.append(el('h4', { textContent: t('pfCode') }), codeBox, el('div', { className: 'btns' }, cp, nc), el('p', { className: 'note', textContent: t('pfCodeNote') }));
+
+  // leave / forget
+  let armed = false;
+  const forget = el('button', { type: 'button', className: 'sm danger', textContent: t('pfForget') });
+  forget.onclick = async () => {
+    if (!armed) { armed = true; forget.textContent = t('pfForgetSure'); setTimeout(() => { armed = false; forget.textContent = t('pfForget'); }, 5000); return; }
+    const r = await pfApi('delete'); if (r.status === 200) { dropProfile(); $('profDlg').close(); }
+  };
+  const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(); $('profDlg').close(); } });
+  body.append(el('h4', { textContent: '' }), el('div', { className: 'btns' }, leave, forget), el('p', { className: 'note', textContent: t('pfForgetNote') }));
+}
+$('profBtn').onclick = async () => {
+  if (profile) { const r = await fetch('/api/profile/me'); if (r.status === 200) profile = (await r.json()).profile; else if (r.status === 401) dropProfile(); }
+  renderProf(); if (!$('profDlg').open) $('profDlg').showModal();
+};
+$('profClose').onclick = () => $('profDlg').close();
 
 // ---------- menu ----------
 const catName = (m) => tr(m.category);
@@ -900,7 +1161,7 @@ window.addEventListener('resize', fitCartbar);
 
 applyStatic(); fitCartbar();
 renderTableLine(); updateCart();
-if (!table) askName(false);
+(async () => { await loadProfile(); if (!table) askName(false); })();
 loadMenu(); refreshTable(); loadEvents(); loadPopular();
 
 // live updates, with a polling fallback

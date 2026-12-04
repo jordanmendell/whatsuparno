@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const FILES = ['menu.json', 'state.json', 'events.json', 'rsvps.json', 'luma.json'];
+const FILES = ['menu.json', 'state.json', 'events.json', 'rsvps.json', 'luma.json', 'profiles.json'];
 const hmac = (key, s) => crypto.createHmac('sha256', key).update(s).digest();
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -32,7 +32,7 @@ function create(env, dataDir, log = console) {
   const clean = (v) => String(v || '').replace(/^[\s"']+|[\s"']+$/g, ''); // pasted values often carry spaces, quotes or a line break
   const endpoint = clean(env.SPACES_ENDPOINT).replace(/\/+$/, '');
   const bucket = clean(env.SPACES_BUCKET), key = clean(env.SPACES_KEY), secret = clean(env.SPACES_SECRET);
-  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, queueFile() {}, getFile: async () => null, flush: async () => {} };
+  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, queueFile() {}, deleteFile: async () => {}, getFile: async () => null, flush: async () => {} };
 
   const u = new URL(endpoint);
   const region = clean(env.SPACES_REGION) || u.hostname.split('.')[0];
@@ -108,6 +108,11 @@ function create(env, dataDir, log = console) {
     pending.set(name, { buf, type: type || 'application/octet-stream' });
     schedule(500);
   }
+  async function deleteFile(name) {
+    if (!/^uploads\/[A-Za-z0-9._-]+$/.test(name)) return;
+    pending.delete(name);
+    try { await request('DELETE', name); } catch {}
+  }
   async function getFile(name) {
     if (!/^uploads\/[A-Za-z0-9._-]+$/.test(name)) return null;
     try {
@@ -121,7 +126,7 @@ function create(env, dataDir, log = console) {
     if (running) await running;
     if (pending.size) await upload();
   }
-  return { enabled: true, restore, queue, queueFile, getFile, flush };
+  return { enabled: true, restore, queue, queueFile, deleteFile, getFile, flush };
 }
 
 module.exports = { create, signV4, FILES };
