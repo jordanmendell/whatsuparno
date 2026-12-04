@@ -206,8 +206,12 @@
   .remember { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--text); margin: 10px 0 2px; }
   .remember input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--accent-strong); }
   .remember small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-  #profDlg { text-align: left; max-height: 88vh; overflow: auto; width: min(92vw, 420px); }
-  #profDlg h3 { text-align: center; }
+  #profPage { max-width: 520px; margin: 0 auto; padding: 12px 16px 48px; }
+  #profPage[hidden] { display: none; }
+  body.onprof > header, body.onprof > nav.catnav, body.onprof > main, body.onprof > .cartbar { display: none; }
+  .proftop { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .proftop h1 { margin: 0; font-size: 24px; flex: 1; }
+  .proftop .back { font: inherit; font-weight: 600; font-size: 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; min-height: 44px; color: var(--accent-strong); cursor: pointer; }
   .pf h4 { margin: 18px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .pf .who { display: flex; gap: 14px; align-items: center; }
   .pf .av { width: 84px; height: 84px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: var(--accent-strong); overflow: hidden; flex: none; }
@@ -216,6 +220,8 @@
   .pf .sm { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
   .pf .sm.pri { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
   .pf .sm[disabled] { opacity: .5; cursor: default; }
+  .pf .coderow { display: flex; gap: 8px; align-items: stretch; margin: 8px 0; }
+  .pf .iconbtn { width: 52px; padding: 0; display: grid; place-items: center; flex: none; }
   .pf .sm.danger { color: var(--warn); }
   .pf .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
   .pf .code { font-family: ui-monospace, Menlo, monospace; font-size: 32px; font-weight: 700; letter-spacing: .2em; text-indent: .2em; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 12px; margin: 8px 0; user-select: all; }
@@ -308,11 +314,17 @@
   <button class="primary" id="codeOk" data-i18n="popupOk">Got it</button>
 </dialog>
 
-<dialog class="popup" id="profDlg" aria-labelledby="profTitle">
-  <h3 id="profTitle" data-i18n="profTitle">Your profile</h3>
+<section id="profPage" hidden aria-labelledby="profTitle">
+  <div class="proftop">
+    <button type="button" class="back" id="profBack">&#8249; <span data-i18n="backMenu">Menu</span></button>
+    <h1 id="profTitle" data-i18n="profTitle">Your profile</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+      <button type="button" data-lang="it" aria-pressed="false" aria-label="Italiano">IT</button>
+    </div>
+  </div>
   <div class="pf" id="profBody"></div>
-  <button class="link" type="button" id="profClose" data-i18n="close" style="display:block;margin:14px auto 0">Close</button>
-</dialog>
+</section>
 
 <dialog class="popup" id="popup" aria-labelledby="popupTitle">
   <h3 id="popupTitle"></h3>
@@ -346,7 +358,7 @@ const I18N = {
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
     remember: 'Remember me and keep my order history', rememberSub: 'You get a short recovery code. No password or email needed.', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
-    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', profTitle: 'Your profile', close: 'Close', profileAria: 'Profile',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile, photo and order history. Profiles unused for a year are deleted automatically.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
@@ -369,7 +381,7 @@ const I18N = {
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Ricevi un breve codice di recupero. Niente password né email.', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
-    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', profTitle: 'Il tuo profilo', close: 'Chiudi', profileAria: 'Profilo',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo, foto e cronologia. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
@@ -425,7 +437,7 @@ function applyStatic() {
 function setLang(l) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch {}
-  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderProfBtn(); if ($('profDlg').open) renderProf();
+  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderProfBtn(); if (profPage.open) renderProf();
 }
 for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
 
@@ -482,7 +494,7 @@ $('nameForm').addEventListener('submit', async (e) => {
 $('codeOk').onclick = () => $('codeDlg').close();
 
 // ---------- profile ----------
-let profile = null;
+let profile = null, profEditing = false;
 async function pfApi(path, body, raw) {
   const opts = { method: 'POST', headers: raw ? { 'content-type': raw.type } : { 'content-type': 'application/json' }, body: raw || JSON.stringify(body || {}) };
   const r = await fetch('/api/profile/' + path, opts);
@@ -583,7 +595,7 @@ function renderProf() {
   const body = $('profBody'); body.textContent = '';
   if (!profile) {
     body.append(el('p', { className: 'sub2', textContent: t('pfIntro'), style: 'text-align:center' }));
-    const b = el('button', { type: 'button', className: 'primary', textContent: t('pfSave'), onclick: () => { $('profDlg').close(); askName(true); } });
+    const b = el('button', { type: 'button', className: 'primary', textContent: t('pfSave'), onclick: () => { profPage.close(); askName(true); } });
     body.append(b);
     return;
   }
@@ -605,7 +617,9 @@ function renderProf() {
       profile = r.json.profile; renderProfBtn(); renderProf();
     } catch { status.textContent = t('pfPhotoErr'); }
   };
-  body.append(el('div', { className: 'who' }, av, el('div', {}, el('b', { textContent: profile.name + ' ' + profile.init + '.' }), btns)), fileIn, status);
+  const editBtn = el('button', { type: 'button', className: 'link', textContent: t('pfEditName'), onclick: () => { profEditing = true; renderProf(); setTimeout(() => { const f = document.querySelector('#profBody input.t'); if (f) f.focus(); }, 0); } });
+  editBtn.style.cssText = 'font-size:14px;padding:4px 0 4px 10px;min-height:0';
+  body.append(el('div', { className: 'who' }, av, el('div', {}, el('div', {}, el('b', { textContent: profile.name + ' ' + profile.init + '.' }), profEditing ? '' : editBtn), btns)), fileIn, status);
 
   // name
   const locked = !!(lastTable && lastTable.orders && lastTable.orders.length);
@@ -619,11 +633,14 @@ function renderProf() {
     const r = await pfApi('update', { name: first, init: m[0].toLocaleUpperCase() });
     if (r.status !== 200) { nstat.className = 'err'; nstat.textContent = t('pfSaveErr'); return; }
     adoptProfile({ id: pfStore().id, token: pfStore().token, profile: r.json.profile });
-    nstat.className = 'ok'; nstat.textContent = t('pfSaved'); renderProf();
+    profEditing = false; renderProf();
   } });
   if (locked) { fi.disabled = ii.disabled = save.disabled = true; }
-  body.append(el('h4', { textContent: t('pfName') }), el('div', { className: 'nrow' }, fi, ii), el('div', { className: 'btns' }, save, nstat));
-  if (locked) body.append(el('p', { className: 'note', textContent: t('pfRenameLocked') }));
+  const cancel = el('button', { type: 'button', className: 'sm', textContent: t('nameCancel'), onclick: () => { profEditing = false; renderProf(); } });
+  if (profEditing) {
+    body.append(el('h4', { textContent: t('pfName') }), el('div', { className: 'nrow' }, fi, ii), el('div', { className: 'btns' }, save, cancel, nstat));
+    if (locked) body.append(el('p', { className: 'note', textContent: t('pfRenameLocked') }));
+  }
 
   // usual + history
   const orders = profile.orders || [];
@@ -632,7 +649,7 @@ function renderProf() {
   const top = [...tally.values()].sort((a, b) => b.n - a.n)[0];
   if (orders.length >= 2 && top && menu.some((m) => m.id === top.id)) {
     const nm = tr(menu.find((m) => m.id === top.id).name);
-    body.append(el('h4', { textContent: t('pfUsual') }), el('button', { type: 'button', className: 'sm pri', textContent: t('pfUsualBtn', { name: nm }), onclick: () => { addToCart([{ id: top.id, qty: 1 }]); $('profDlg').close(); } }));
+    body.append(el('h4', { textContent: t('pfUsual') }), el('button', { type: 'button', className: 'sm pri', textContent: t('pfUsualBtn', { name: nm }), onclick: () => { addToCart([{ id: top.id, qty: 1 }]); profPage.close(); } }));
   }
   body.append(el('h4', { textContent: t('pfOrders') }));
   if (!orders.length) body.append(el('p', { className: 'note', textContent: t('pfNoOrders') }));
@@ -650,27 +667,47 @@ function renderProf() {
 
   // code
   const codeBox = el('div', { className: 'code', textContent: profile.code });
-  const cp = el('button', { type: 'button', className: 'sm', textContent: t('pfCopy'), onclick: async () => {
-    try { await navigator.clipboard.writeText(profile.code); cp.textContent = t('pfCopied'); } catch {} } });
+  const ICO_COPY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+  const ICO_OK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const cp = el('button', { type: 'button', className: 'sm iconbtn', onclick: async () => {
+    try { await navigator.clipboard.writeText(profile.code); cp.innerHTML = ICO_OK; cp.setAttribute('aria-label', t('pfCopied')); setTimeout(() => { cp.innerHTML = ICO_COPY; cp.setAttribute('aria-label', t('pfCopy')); }, 1500); } catch {} } });
+  cp.innerHTML = ICO_COPY; cp.setAttribute('aria-label', t('pfCopy')); cp.title = t('pfCopy');
+  /* "New code" is switched off for now. To bring it back, remove the comment markers and add nc next to cp below.
   const nc = el('button', { type: 'button', className: 'sm', textContent: t('pfNewCode'), onclick: async () => {
     const r = await pfApi('new-code'); if (r.status === 200) { profile = r.json.profile; renderProf(); } } });
-  body.append(el('h4', { textContent: t('pfCode') }), codeBox, el('div', { className: 'btns' }, cp, nc), el('p', { className: 'note', textContent: t('pfCodeNote') }));
+  */
+  codeBox.style.flex = '1'; codeBox.style.margin = '0';
+  body.append(el('h4', { textContent: t('pfCode') }), el('div', { className: 'coderow' }, codeBox, cp), el('p', { className: 'note', textContent: t('pfCodeNote') }));
 
   // leave / forget
   let armed = false;
   const forget = el('button', { type: 'button', className: 'sm danger', textContent: t('pfForget') });
   forget.onclick = async () => {
     if (!armed) { armed = true; forget.textContent = t('pfForgetSure'); setTimeout(() => { armed = false; forget.textContent = t('pfForget'); }, 5000); return; }
-    const r = await pfApi('delete'); if (r.status === 200) { dropProfile(); $('profDlg').close(); }
+    const r = await pfApi('delete'); if (r.status === 200) { dropProfile(); profPage.close(); }
   };
-  const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(); $('profDlg').close(); } });
+  const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(); profPage.close(); } });
   body.append(el('h4', { textContent: '' }), el('div', { className: 'btns' }, leave, forget), el('p', { className: 'note', textContent: t('pfForgetNote') }));
 }
+const profEl = $('profPage');
+const profPage = {
+  get open() { return location.hash === '#profile'; },
+  showModal() { if (location.hash !== '#profile') { location.hash = 'profile'; } else syncProf(); },
+  close() { if (location.hash !== '#profile') return; if (profPage._pushed) { profPage._pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); syncProf(); } },
+};
+function syncProf() {
+  const on = location.hash === '#profile';
+  if (!on) profEditing = false;
+  document.body.classList.toggle('onprof', on);
+  profEl.hidden = !on;
+  if (on) { renderProf(); window.scrollTo(0, 0); } else if (typeof updateCart === 'function') { renderMenu(); updateCart(); }
+}
+window.addEventListener('hashchange', syncProf);
 $('profBtn').onclick = async () => {
   if (profile) { const r = await fetch('/api/profile/me'); if (r.status === 200) profile = (await r.json()).profile; else if (r.status === 401) dropProfile(); }
-  renderProf(); if (!$('profDlg').open) $('profDlg').showModal();
+  profPage._pushed = true; profPage.showModal();
 };
-$('profClose').onclick = () => $('profDlg').close();
+$('profBack').onclick = () => profPage.close();
 
 // ---------- menu ----------
 const catName = (m) => tr(m.category);
@@ -1161,7 +1198,7 @@ window.addEventListener('resize', fitCartbar);
 
 applyStatic(); fitCartbar();
 renderTableLine(); updateCart();
-(async () => { await loadProfile(); if (!table) askName(false); })();
+(async () => { await loadProfile(); syncProf(); if (!table) askName(false); })();
 loadMenu(); refreshTable(); loadEvents(); loadPopular();
 
 // live updates, with a polling fallback
