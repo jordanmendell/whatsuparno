@@ -492,7 +492,7 @@ const profileFrom = (req) => {
   const a = keyHash(h.slice(i + 1)), b = keyHash(p.token);
   return crypto.timingSafeEqual(a, b) ? p : null;
 };
-const profileView = (p) => ({ name: p.name, init: p.init, avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
+const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
 const codeFails = new Map();
 const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 5;
 const dropAvatar = (p) => {
@@ -501,10 +501,24 @@ const dropAvatar = (p) => {
   storage.deleteFile('uploads/' + p.avatar).catch(() => {});
   p.avatar = '';
 };
+// Event registrations that belong to a profile. Kept per registration (rsvps.json), so past events stay listed.
+const unlinkRsvps = (id) => { let n = 0; for (const list of Object.values(rsvps)) for (const r of list) if (r.profile === id) { delete r.profile; n++; } if (n) saveRsvps(); };
+const profileRegistrations = (id, liveMap) => {
+  const today = dayKey(Date.now()), live = liveMap || new Map(upcomingEvents().map((e) => [e.id, e]));
+  const out = [];
+  for (const [k, list] of Object.entries(rsvps)) {
+    const i = k.lastIndexOf('|'); const eventId = k.slice(0, i), date = k.slice(i + 1);
+    for (const r of list) if (r.profile === id) {
+      const ev = live.get(eventId);
+      out.push({ eventId, date, title: (ev && ev.title) || r.title || eventId, time: (ev && ev.time) || r.time || '', location: (ev && ev.location) || '', guests: r.guests || 0, at: r.at || 0, past: date < today });
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+};
 const purgeProfiles = () => {   // privacy: profiles nobody has used for a year are deleted
   const cutoff = Date.now() - 365 * 24 * 3600 * 1000;
   let n = 0;
-  for (const [id, p] of Object.entries(profiles)) if ((p.lastSeen || p.createdAt || 0) < cutoff) { dropAvatar(p); delete profiles[id]; n++; }
+  for (const [id, p] of Object.entries(profiles)) if ((p.lastSeen || p.createdAt || 0) < cutoff) { dropAvatar(p); unlinkRsvps(id); delete profiles[id]; n++; }
   if (n) saveProfiles();
 };
 purgeProfiles();
@@ -520,7 +534,7 @@ const profileOrderStatus = (o) => {   // keep a profile's history in step with t
 
 async function handleApi(req, res, url) {
   const { pathname } = url;
-  if ((CUSTOMER_ONLY_API.has(pathname) || pathname.startsWith('/api/profile/')) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+  if ((CUSTOMER_ONLY_API.has(pathname) || (pathname.startsWith('/api/profile/') && pathname !== '/api/profile/me')) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
   const method = req.method;
 
   // ----- public (customers) -----
@@ -560,9 +574,10 @@ async function handleApi(req, res, url) {
   }
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
+    const prof = profileFrom(req);
     return send(res, 200, upcomingEvents().map((e) => {
       const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
-      const mine = tokens.length ? list.find((r) => r.token && tokens.includes(r.token)) : null;
+      const mine = list.find((r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id)) || null;
       const { lumaUrl, ...pub } = e;
       const guests = e.showGuests
         ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !String(r.name).includes('@')).slice(0, 8).map((r) => publicName(r.name))
@@ -576,7 +591,8 @@ async function handleApi(req, res, url) {
     const k = rsvpKey(String(body.eventId), String(body.date));
     const list = rsvps[k] || [];
     const tok = String(body.token || '');
-    const next = tok ? list.filter((r) => r.token !== tok) : list;
+    const prof = profileFrom(req);
+    const next = list.filter((r) => !((tok && r.token === tok) || (prof && r.profile === prof.id)));
     if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
     rsvps[k] = next; saveRsvps(); broadcast();
     return send(res, 200, { ok: true });
@@ -591,14 +607,17 @@ async function handleApi(req, res, url) {
     if (!name) return send(res, 400, { error: 'Please enter your name.', code: 'rsvp_name' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { error: 'Please enter a valid email address.', code: 'rsvp_email' });
     const list = (rsvps[rsvpKey(ev.id, ev.nextDate)] ||= []);
-    if (list.some((r) => r.email === email)) return send(res, 409, { error: 'This email is already registered.', code: 'rsvp_dup' });
+    const prof = profileFrom(req);
+    if (list.some((r) => r.email === email || (prof && r.profile === prof.id))) return send(res, 409, { error: 'This email is already registered.', code: 'rsvp_dup' });
     const guests = Math.floor(Number(body.guests) || 0);
     if (guests < 0 || guests > 5) return send(res, 400, { error: 'You can add up to 5 more people.', code: 'rsvp_guests' });
     const used = totalCount(ev, list);
     if (ev.max && used >= ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'rsvp_full' });
     if (ev.max && used + 1 + guests > ev.max) return send(res, 409, { error: 'Not enough spots left.', code: 'rsvp_room', left: ev.max - used });
     const token = crypto.randomBytes(16).toString('hex');
-    list.push({ name, email, guests, token, at: Date.now() });
+    const entry = { name, email, guests, token, at: Date.now(), title: ev.title, time: ev.time };
+    if (prof) { entry.profile = prof.id; if (!prof.email) { prof.email = email; saveProfiles(); } }
+    list.push(entry);
     saveRsvps(); broadcast();
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
@@ -682,6 +701,16 @@ async function handleApi(req, res, url) {
       me.name = name; me.init = init; saveProfiles();
       return send(res, 200, { profile: profileView(me) });
     }
+    if (method === 'GET' && pathname === '/api/profile/events') return send(res, 200, { events: profileRegistrations(me.id) });
+    if (method === 'POST' && pathname === '/api/profile/events/cancel') {
+      const body = await readBody(req);
+      const k = rsvpKey(String(body.eventId), String(body.date));
+      const list = rsvps[k] || [];
+      const next = list.filter((r) => r.profile !== me.id);
+      if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
+      rsvps[k] = next; saveRsvps(); broadcast();
+      return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && pathname === '/api/profile/new-code') {
       me.code = newCode(); saveProfiles();
       return send(res, 200, { profile: profileView(me) });
@@ -704,7 +733,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, { profile: profileView(me) });
     }
     if (method === 'POST' && pathname === '/api/profile/delete') {
-      dropAvatar(me); delete profiles[me.id]; saveProfiles();
+      dropAvatar(me); unlinkRsvps(me.id); delete profiles[me.id]; saveProfiles();
       return send(res, 200, { ok: true });
     }
     return send(res, 404, { error: 'Not found' });
@@ -731,15 +760,16 @@ async function handleApi(req, res, url) {
       });
     }
     if (method === 'GET' && pathname === '/api/bar/members') {
+      const liveMap = new Map(upcomingEvents().map((e) => [e.id, e]));
       const list = Object.values(profiles).map((p) => {
         const orders = p.orders || [];
         return { id: p.id, name: p.name, init: p.init, avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt || 0, lastSeen: p.lastSeen || p.createdAt || 0,
-          orderCount: orders.length, total: orders.reduce((n, o) => n + (o.total || 0), 0), recent: orders.slice(-10).reverse() };
+          email: p.email || '', orderCount: orders.length, total: orders.reduce((n, o) => n + (o.total || 0), 0), recent: orders.slice(-10).reverse(), events: profileRegistrations(p.id, liveMap) };
       }).sort((x, y) => y.lastSeen - x.lastSeen);
       return send(res, 200, { members: list });
     }
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/members\/([a-f0-9]+)\/delete$/);
-      if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); dropAvatar(p); delete profiles[m[1]]; saveProfiles(); return send(res, 200, { ok: true }); } }
+      if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); dropAvatar(p); unlinkRsvps(m[1]); delete profiles[m[1]]; saveProfiles(); return send(res, 200, { ok: true }); } }
     if (method === 'GET' && pathname === '/api/bar/report') {
       return send(res, 200, buildReport(url.searchParams.get('date') || ''));
     }
@@ -817,7 +847,7 @@ async function handleApi(req, res, url) {
     }
     if (method === 'GET' && pathname === '/api/bar/events') {
       return send(res, 200, upcomingEvents().map((e) => {
-        const local = (rsvps[rsvpKey(e.id, e.nextDate)] || []).map(({ token, ...a }) => a);
+        const local = (rsvps[rsvpKey(e.id, e.nextDate)] || []).map(({ token, profile, ...a }) => ({ ...a, member: !!profile }));
         const c = e.lumaUrl && lumaCache[e.lumaUrl];
         return {
           ...e,

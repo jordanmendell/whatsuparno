@@ -71,6 +71,7 @@
   .membody { border-top: 1px solid var(--line); padding: 8px 12px 12px; }
   .memord { display: flex; gap: 10px; justify-content: space-between; font-size: 14px; padding: 4px 0; }
   .memord span:nth-child(2) { flex: 1; min-width: 0; }
+  .memsub { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 10px 0 2px; }
   .memacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   button.act { padding: 12px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; cursor: pointer; min-height: 48px; }
   button.act.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
@@ -938,7 +939,7 @@ function guestsPanel(e, refresh) {
         hd.append(
           el('span', { className: 'gav', style: 'background:' + edAvColor(g.name || g.email), textContent: (g.name || g.email).trim().charAt(0).toUpperCase() }),
           el('span', { className: 'gwho' }, el('b', { textContent: g.name + g.extra }), el('span', { className: 'gmail', textContent: g.email })),
-          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : 'Going' }),
+          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : (g.local && g.local.member ? 'Member' : 'Going') }),
           el('span', { className: 'gwhen', textContent: g.at ? edAgo(g.at) : '' }),
         );
         hd.addEventListener('click', () => { if (g.local) { evaRev[rk] = !shown; renderGuests(); } });
@@ -1241,11 +1242,17 @@ function renderMembers() {
       av,
       el('span', { className: 'meminfo' }, el('b', { textContent: m.name + ' ' + m.init + '.' }),
         el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + day(m.lastSeen) })),
-      el('span', { className: 'memstat', textContent: m.orderCount + (m.orderCount === 1 ? ' order' : ' orders') + ' · ' + money(m.total) }));
+      el('span', { className: 'memstat', textContent: m.orderCount + (m.orderCount === 1 ? ' order' : ' orders') + ' · ' + money(m.total) + ' · ' + m.events.length + (m.events.length === 1 ? ' event' : ' events') }));
     head.setAttribute('aria-expanded', String(open));
     const row = el('div', { className: 'memrow' }, head);
     if (open) {
       const body = el('div', { className: 'membody' });
+      if (m.email) body.append(el('div', { className: 'empty', style: 'margin:0 0 6px', textContent: m.email }));
+      body.append(el('div', { className: 'memsub', textContent: 'Events' }));
+      if (!m.events.length) body.append(el('p', { className: 'empty', textContent: 'No event registrations yet.' }));
+      for (const e of m.events.slice().reverse()) body.append(el('div', { className: 'memord' }, el('span', { textContent: new Date(e.date + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) }),
+        el('span', { textContent: (typeof e.title === 'object' ? (e.title.en || e.title.it || '') : e.title) + (e.guests ? ' (+' + e.guests + ')' : '') }), el('b', { textContent: e.past ? 'went' : 'upcoming' })));
+      body.append(el('div', { className: 'memsub', textContent: 'Orders' }));
       if (!m.recent.length) body.append(el('p', { className: 'empty', textContent: 'No served orders yet.' }));
       for (const o of m.recent) body.append(el('div', { className: 'memord' }, el('span', { textContent: new Date(o.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }),
         el('span', { textContent: o.items.map((i) => i.qty + '\u00d7 ' + (typeof i.name === 'object' ? (i.name.en || '') : i.name)).join(', ') }), el('b', { textContent: money(o.total) })));

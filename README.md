@@ -309,3 +309,14 @@ Customers can keep a profile so they see their past orders and don't retype thei
 ## Members tab (bar screen)
 
 The **Members** tab (`/bar?tab=members`) lists everyone with a customer profile, most recently seen first: photo, name, joined and last-seen dates, number of served orders and total spent. Search by name. Tap a member to see their last 10 orders. **Show recovery code** reveals their code so you can help someone who lost it, and **Delete member** removes the profile, photo and history (asks to confirm). It is behind the bar PIN like the rest of the bar screen.
+
+## Profiles and event registrations
+
+A registration made while a phone has a profile is linked to it (new registrations only; earlier ones stay unlinked).
+
+- **Prefilled form:** the event page fills in the name and, once known, the email. The first registration saves its email on the profile. "Forget me" removes it.
+- **One registration per profile per event**, as well as one per email. A restored profile on a new phone sees the event as already registered and can cancel it.
+- **Profile page, My events:** upcoming registrations with a confirmed Cancel, and the last 10 past events.
+- **Bar screen:** the Members tab lists each member's email and event registrations, and shows an event count. In an event's Guests list, profile registrations are tagged "Member".
+- **Deleting a profile** (Forget me, the 12-month purge or Delete member) keeps the registration itself but removes the link, so event headcounts do not change.
+- `/api/profile/me` works without the venue key, because event pages are opened from shared links. It still needs the profile's private token. Everything else under `/api/profile/` needs the venue key.

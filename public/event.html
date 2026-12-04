@@ -109,6 +109,11 @@
 <div id="app" aria-live="polite"></div>
 <div class="sticky" id="sticky"><div class="in"><button type="button" class="cta block" id="stickyBtn"></button></div></div>
 <script>
+// If this phone has a customer profile, send it along so a registration is linked to it.
+function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j : null; } catch { return null; } }
+(function () { const f = window.fetch.bind(window); window.fetch = (u, o) => { const pf = typeof u === 'string' && u.startsWith('/api/') ? pfStore() : null; return pf ? f(u, { ...(o || {}), headers: { ...((o && o.headers) || {}), 'x-profile': pf.id + '.' + pf.token } }) : f(u, o); }; })();
+let prof = null;
+async function loadProf() { if (!pfStore()) return; try { const r = await fetch('/api/profile/me'); if (r.ok) prof = (await r.json()).profile; } catch {} }
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'className') n.className = v; else if (k === 'textContent') n.textContent = v; else if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v === true ? '' : v); } n.append(...kids); return n; };
 const svg = (path, extra = '') => { const d = document.createElement('div'); d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' + extra + '>' + path + '</svg>'; return d.firstChild; };
@@ -616,6 +621,7 @@ function buildForm(left) {
   const maxGuests = Math.max(0, Math.min(5, left - 1));
   if (ui.guests > maxGuests) ui.guests = maxGuests;
   const form = el('form', { id: 'rform', novalidate: true });
+  if (prof) { if (!ui.name) ui.name = prof.name + ' ' + prof.init + '.'; if (!ui.email && prof.email) ui.email = prof.email; }
   const field = (name, type, lk, ac) => {
     const inp = el('input', { type, autocomplete: ac, maxlength: name === 'name' ? 80 : 120, required: true, name });
     inp.value = ui[name]; inp.addEventListener('input', () => { ui[name] = inp.value; });
@@ -672,7 +678,7 @@ try { const es = new EventSource('/api/events?role=event'); es.addEventListener(
 })();
 
 render();
-load();
+loadProf().then(load, load);
 </script>
 </body>
 </html>
