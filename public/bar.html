@@ -77,6 +77,10 @@
   .nolist { display: grid; gap: 6px; margin-top: 8px; }
   .nolist .pick { display: flex; justify-content: space-between; gap: 8px; align-items: center; text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; cursor: pointer; min-height: 48px; }
   .nolist .pick.dash { border-style: dashed; }
+  .nolist .pick { justify-content: flex-start; }
+  .nolist .pick .poic { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--line); display: grid; place-items: center; color: var(--text); }
+  .nolist .pick.dash .poic { background: none; border: 1px dashed var(--muted); color: var(--muted); }
+  .nolist .pick > span:last-child { margin-left: auto; color: var(--muted); }
   .notiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin-top: 6px; }
   .nodlg .nolist { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .notile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 52px; }
@@ -1018,6 +1022,16 @@ async function openNewOrder() {
     body.textContent = '';
     const find = el('input', { type: 'search', placeholder: 'Name, or search members…', autocomplete: 'off', maxLength: 30 });
     const list = el('div', { className: 'nolist' });
+    const ICONS = {
+      user: '<circle cx="12" cy="8" r="4"/><path d="M5 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>',
+      tab: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+      add: '<circle cx="10" cy="8" r="4"/><path d="M3 21v-1a5 5 0 0 1 5-5h4M17 14v6M14 17h6"/>',
+      note: '<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    };
+    const row = (icon, title, subtitle, onclick, dash) => {
+      const ic = el('span', { className: 'poic', 'aria-hidden': 'true' }); ic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[icon] + '</svg>';
+      return el('button', { type: 'button', className: 'pick' + (dash ? ' dash' : ''), onclick }, ic, el('span', { style: 'flex:1;min-width:0' }, el('b', { textContent: title }), el('div', { className: 'empty', style: 'font-size:12px', textContent: subtitle })), el('span', { textContent: '\u203a' }));
+    };
     const show = () => {
       list.textContent = '';
       const q = find.value.trim(), ql = q.toLowerCase();
@@ -1025,16 +1039,15 @@ async function openNewOrder() {
       const mm = members.filter((x) => (x.name + ' ' + x.init + '.').toLowerCase().includes(ql)).slice(0, 5);
       for (const m of mm) {
         const last = (m.recent || [])[0];
-        list.append(el('button', { type: 'button', className: 'pick', onclick: () => { who = { name: m.name + ' ' + m.init + '.', member: m }; stage2(); } },
-          el('span', {}, el('b', { textContent: m.name + ' ' + m.init + '.' }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'Member' + (last ? ' · last: ' + last.items.map((i) => tr(i.name)).join(', ') : '') })), el('span', { textContent: '›' })));
+        list.append(row('user', m.name + ' ' + m.init + '.', 'Member' + (last ? ' \u00b7 last: ' + last.items.map((i) => tr(i.name)).join(', ') : ''), () => { who = { name: m.name + ' ' + m.init + '.', member: m }; stage2(); }));
       }
       const memNames = new Set(mm.map((m) => (m.name + ' ' + m.init + '.').toLowerCase()));
       for (const tb of (data.tabs || []).filter((x) => x.table.toLowerCase().includes(ql) && !memNames.has(x.table.toLowerCase())).slice(0, 4)) {
-        list.append(el('button', { type: 'button', className: 'pick', onclick: () => { who = { name: tb.table }; stage2(); } }, el('span', {}, el('b', { textContent: tb.table }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'Open tab' })), el('span', { textContent: '›' })));
+        list.append(row('tab', tb.table, 'Open tab', () => { who = { name: tb.table }; stage2(); }));
       }
       if (!(data.tabs || []).some((x) => x.table.toLowerCase() === ql) && !memNames.has(ql)) {
-        list.append(el('button', { type: 'button', className: 'pick dash', onclick: () => newPerson(q) }, el('span', {}, el('b', { textContent: 'Create profile for \u201c' + q + '\u201d' }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'First name and last initial' })), el('span', { textContent: '\u203a' })));
-        list.append(el('button', { type: 'button', className: 'pick dash', onclick: () => { who = { name: q }; stage2(); } }, el('span', {}, el('b', { textContent: 'Tab only: \u201c' + q + '\u201d' }), el('div', { className: 'empty', style: 'font-size:12px', textContent: 'No profile, for a nickname' })), el('span', { textContent: '\u203a' })));
+        list.append(row('add', 'Create profile for \u201c' + q + '\u201d', 'First name and last initial', () => newPerson(q), true));
+        list.append(row('note', 'Tab only: \u201c' + q + '\u201d', 'No profile, for a nickname', () => { who = { name: q }; stage2(); }, true));
       }
     };
     find.addEventListener('input', show);
