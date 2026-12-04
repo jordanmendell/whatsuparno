@@ -1528,6 +1528,16 @@ function renderMembers() {
   const shown = members.filter((m) => !q || (m.name + ' ' + m.init).toLowerCase().includes(q));
   if (!shown.length) list.append(el('p', { className: 'empty', textContent: members.length ? 'No match.' : 'No members yet. Customers join from the profile button on the ordering page.' }));
   const stamp = (ms) => ms ? new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const ago = (ms) => {
+    if (!ms) return 'never';
+    const s = Math.max(0, Math.floor((Date.now() - ms) / 1000)), min = Math.floor(s / 60), h = Math.floor(min / 60), d = Math.floor(h / 24);
+    if (min < 1) return 'just now';
+    if (min < 60) return min + ' min ago';
+    if (h < 24) return h + ' h ago';
+    if (d === 1) return 'yesterday';
+    if (d < 7) return d + ' days ago';
+    return day(ms);
+  };
   const day = (ms) => ms ? new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   for (const m of shown) {
     const open = memOpen === m.id;
@@ -1536,12 +1546,13 @@ function renderMembers() {
     const head = el('button', { type: 'button', className: 'memhead', onclick: () => { memOpen = open ? null : m.id; renderMembers(); } },
       av,
       el('span', { className: 'meminfo' }, el('b', { textContent: m.name + ' ' + m.init + '.' }),
-        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + stamp(m.lastSeen) })),
+        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + ago(m.lastSeen), title: 'Last seen ' + stamp(m.lastSeen) })),
       el('span', { className: 'memstat', textContent: m.orderCount + (m.orderCount === 1 ? ' order' : ' orders') + ' · ' + money(m.total) + ' · ' + m.events.length + (m.events.length === 1 ? ' event' : ' events') }));
     head.setAttribute('aria-expanded', String(open));
     const row = el('div', { className: 'memrow' }, head);
     if (open) {
       const body = el('div', { className: 'membody' });
+      body.append(el('div', { className: 'empty', style: 'margin:0 0 6px', textContent: 'Last seen ' + stamp(m.lastSeen) }));
       if (m.email) body.append(el('div', { className: 'empty', style: 'margin:0 0 6px', textContent: m.email }));
       body.append(el('div', { className: 'memsub', textContent: 'Events' }));
       if (!m.events.length) body.append(el('p', { className: 'empty', textContent: 'No event registrations yet.' }));
