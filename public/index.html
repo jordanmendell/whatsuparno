@@ -716,7 +716,14 @@ function renderProf() {
           el('button', { type: 'button', className: 'sm danger', textContent: t('pfEvCancelYes'), onclick: async () => {
             const r = await pfApi('events/cancel', { eventId: e.eventId, date: e.date }); profEvCancel = ''; await loadProfEvents(); loadEvents(); } }),
           el('button', { type: 'button', className: 'sm', textContent: t('pfEvKeep'), onclick: () => { profEvCancel = ''; renderProf(); } })));
-        else box.append(el('button', { type: 'button', className: 'sm', textContent: t('pfEvCancel'), onclick: () => { profEvCancel = k; renderProf(); } }));
+        else {
+          const del = el('button', { type: 'button', className: 'sm iconbtn round danger', onclick: () => { profEvCancel = k; renderProf(); } });
+          del.innerHTML = ico('<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>');
+          del.setAttribute('aria-label', t('pfEvCancel')); del.title = t('pfEvCancel');
+          del.style.cssText = 'position:absolute;right:10px;bottom:10px';
+          box.style.position = 'relative'; box.style.paddingRight = '64px';
+          box.append(del);
+        }
       }
       return box;
     };
