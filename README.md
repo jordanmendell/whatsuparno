@@ -386,4 +386,4 @@ Each drink in a queue card has a "How to make" toggle (folded by default, and it
 
 ## Editing a waiting order
 
-Each queue card has − / + / ✕ per drink and an "+ Add drink" button (same picker as tabs). Available while the order is new or being made. `POST /api/bar/orders/<id>/items` takes `{id, delta: 1|-1}` or `{id, remove: true}`; the tab total follows, and an order with no drinks left is cancelled. Limits: 20 of one drink, 30 per order.
+Each queue card has − and + per drink (− at 1 removes it) and an "+ Add drink" button (same picker as tabs). Available while the order is new or being made. `POST /api/bar/orders/<id>/items` takes `{id, delta: 1|-1}` or `{id, remove: true}`; the tab total follows, and an order with no drinks left is cancelled. Limits: 20 of one drink, 30 per order.
