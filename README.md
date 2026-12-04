@@ -387,3 +387,7 @@ Each drink in a queue card has a "How to make" toggle (folded by default, and it
 ## Editing a waiting order
 
 Each queue card has − and + per drink (− at 1 removes it) and an "+ Add drink" button (same picker as tabs). Available while the order is new or being made. `POST /api/bar/orders/<id>/items` takes `{id, delta: 1|-1}` or `{id, remove: true}`; the tab total follows, and an order with no drinks left is cancelled. Limits: 20 of one drink, 30 per order.
+
+## Food and drinks on separate cards
+
+Food (the Snacks category) takes longer than drinks, so a new order is split into a drinks card and a food card (`kind: 'food'`, shown with a Food tag), each started and served on its own. The tab and its total are unchanged. Adding a food item to a drinks card (or the reverse) with "+ Add drink" puts it on the table's matching open card, or creates one.

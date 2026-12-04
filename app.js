@@ -298,6 +298,17 @@ const cleanTable = (t) => {
 const closedRef = (t) => t.id || (t.table + '@' + t.closedAt);
 const newTabId = () => 'c' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
 
+// Food (the Snacks category) takes longer than drinks, so an order is split into a drinks card and a food card; each is served on its own.
+const isFoodItem = (id) => { const m = menu.find((x) => x.id === id); return !!m && /^snacks?$/i.test(String((m.category && (m.category.en || m.category.it)) || m.category || '')); };
+function pushOrder(order) {
+  const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
+  if (!food.length) { state.orders.push(order); return order; }
+  if (!drinks.length) { order.kind = 'food'; state.orders.push(order); return order; }
+  order.items = drinks; state.orders.push(order);
+  const f = { ...order, id: state.nextId++, items: food, kind: 'food' };
+  state.orders.push(f);
+  return order;
+}
 function tabFor(table) {
   const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
   const lines = new Map();
@@ -740,7 +751,7 @@ async function handleApi(req, res, url) {
       status: 'new', createdAt: Date.now(),
     };
     const prof = profileFrom(req); if (prof) { order.profile = prof.id; touchSeen(prof); }
-    state.orders.push(order);
+    pushOrder(order);
     save(); broadcast('orders');
     return send(res, 201, { id: order.id });
   }
@@ -1086,6 +1097,14 @@ async function handleApi(req, res, url) {
         if (!it) {
           const mi = menu.find((x) => x.id === String(body.id));
           if (!mi || !mi.available || delta < 0) return send(res, 400, { error: 'That drink is not available.' });
+          if (isFoodItem(mi.id) !== (o.kind === 'food')) {   // food on a drinks card (or the reverse) goes on its own card
+            const kind = o.kind === 'food' ? undefined : 'food';
+            let sib = state.orders.find((x) => x.table === o.table && (x.kind === 'food') === (kind === 'food') && (x.status === 'new' || x.status === 'making') && x.profile === o.profile);
+            if (!sib) { sib = { ...o, id: state.nextId++, items: [], status: 'new', createdAt: Date.now() }; if (kind) sib.kind = kind; else delete sib.kind; state.orders.push(sib); }
+            sib.items.push({ id: mi.id, name: mi.name, price: mi.price, qty: 1 });
+            save(); broadcast('orders');
+            return send(res, 200, { ok: true, cancelled: false });
+          }
           it = { id: mi.id, name: mi.name, price: mi.price, qty: 0 }; o.items.push(it);
         }
         if (it.qty + delta > 20 || o.items.reduce((n, x) => n + x.qty, 0) + delta > 30) return send(res, 400, { error: 'That is a lot of drinks.' });
@@ -1350,7 +1369,7 @@ async function handleApi(req, res, url) {
       if (items.reduce((n, x) => n + x.qty, 0) > 30) return send(res, 400, { error: 'That is a lot of drinks. Split it into two orders.' });
       const order = { id: state.nextId++, table, items, note: String(body.note || '').slice(0, 140), status: 'new', createdAt: Date.now(), byBar: true };
       if (profileId) order.profile = profileId;
-      state.orders.push(order);
+      pushOrder(order);
       save(); broadcast('orders');
       return send(res, 201, { id: order.id, table, createdProfile: created, code });
     }
