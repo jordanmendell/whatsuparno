@@ -566,7 +566,7 @@ function renderToMake() {
   if (box.hidden) return;
   const tot = new Map();
   for (const o of data.queue) for (const i of o.items) {
-    const t = tot.get(i.id) || { name: i.name, qty: 0, started: 0 };
+    const t = tot.get(i.id) || { id: i.id, name: i.name, qty: 0, started: 0 };
     t.qty += i.qty; if (o.status === 'making') t.started += i.qty;
     tot.set(i.id, t);
   }
@@ -575,7 +575,7 @@ function renderToMake() {
   box.append(el('div', { className: 'hd', textContent: `To make: ${drinks} drinks in ${data.queue.length} orders` }));
   for (const r of rows) {
     box.append(el('div', { className: 'row' },
-      el('span', {}, el('span', { className: 'n', textContent: r.qty + ' × ' }), tr(r.name)),
+      el('span', { style: 'display:inline-flex;align-items:center' }, itemIconFor(r.id, 16), el('span', { className: 'n', textContent: r.qty + ' ×', style: 'margin-right:6px' }), tr(r.name)),
       r.started ? el('span', { className: 'st', textContent: `${r.started} started` }) : ''));
   }
 }

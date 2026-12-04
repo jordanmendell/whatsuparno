@@ -245,6 +245,10 @@
   .feedrow .fitems { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   #menu h2 { display: flex; align-items: center; gap: 10px; }
   .hicw { background: none !important; display: inline-flex; flex: none; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; }
+  .chip:has(.hicw) { padding-left: 8px; }
+  .chip .hicw i { width: 26px; height: 26px; }
+  .chip .hicw svg { width: 14px; height: 14px; }
   .hicw i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; }
   .dchip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; border-radius: 99px; padding: 3px 12px 3px 4px; max-width: 100%; }
   .dchip i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
@@ -965,8 +969,11 @@ function renderMenu() {
     const hi = catIcon(items[0]); if (hi) heading.append(hi);
     heading.append(document.createTextNode(catName(items[0])));
     root.append(heading);
-    chips.append(el('button', { type: 'button', className: 'chip', textContent: catName(items[0]),
-      onclick: () => heading.scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
+    const chipBtn = el('button', { type: 'button', className: 'chip',
+      onclick: () => heading.scrollIntoView({ behavior: 'smooth', block: 'start' }) });
+    const chipIc = catIcon(items[0]); if (chipIc) chipBtn.append(chipIc);
+    chipBtn.append(document.createTextNode(catName(items[0])));
+    chips.append(chipBtn);
     for (const m of items) {
       const q = cart[m.id] || 0;
       const name = tr(m.name);
