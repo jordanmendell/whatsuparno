@@ -357,3 +357,7 @@ Orders stay in the shared feed for **8 hours** after they were placed, even afte
 ## Remembered name and email on sign-up forms
 
 Members with a profile already get their name and email filled in. Everyone else gets the name and email they used for their last registration filled in too (kept only in that phone's browser storage, never sent anywhere except with a registration). They can still change both fields.
+
+## Leaving the shared feed
+
+At the bottom of the "What's being ordered" page, **Remove me from this list** switches off sharing for that member (the same as the switch in their profile). Their orders disappear from everyone else's feed, and they stop seeing others' orders too, since the feed works both ways. They can turn it back on from the same page or from their profile.

@@ -233,6 +233,9 @@
   body.onfeed > header, body.onfeed > nav.catnav, body.onfeed > main, body.onfeed > .cartbar { display: none; }
   #feedPage { max-width: 520px; margin: 0 auto; padding: 12px 16px 48px; }
   #feedPage[hidden] { display: none; }
+  .feedleave { margin: 22px 0 8px; text-align: center; }
+  .feedleave button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); cursor: pointer; }
+  .feedleave .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
   .feedlink { margin: 0 0 10px; }
   .feedlink button { display: inline-flex; align-items: center; gap: 9px; font: inherit; font-weight: 600; font-size: 14px; background: none; border: 0; padding: 6px 0; min-height: 36px; color: var(--accent-strong); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .feedlive { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
@@ -249,13 +252,21 @@
   .evb .ldot2 { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: ldotw 1.6s infinite; }
   @keyframes ldotw { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
   .feedsub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
-  .feedrow { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  .feedrow { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .feedrow .fhead { display: flex; gap: 10px; align-items: center; }
   .feedrow .av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-strong); color: #fff; display: grid; place-items: center; font-weight: 700; overflow: hidden; }
   .feedrow .av img { width: 100%; height: 100%; object-fit: cover; }
-  .feedrow .fw { flex: 1; min-width: 0; }
-  .feedrow .fwho { font-size: 13px; color: var(--muted); }
-  .feedrow .fwho b { color: var(--text); }
-  .feedrow .fitems { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .feedrow .fname { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; }
+  .feedrow .fyou { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--line); color: var(--muted); }
+  .feedrow .fsub { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .feedrow .newtag { margin-left: auto; align-self: center; }
+  .feedrow .fitems { margin: 10px 0 0 50px; display: grid; gap: 6px; }
+  .fitem { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+  .fitem .dcw { background: none; flex: none; display: flex; }
+  .fitem .dcw i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  .fitem .fq { color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 4px; }
+  .feedrow .fact { margin: 10px 0 0 50px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .feedrow .fadd { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent-strong); background: none; border: 0; padding: 0; min-height: 36px; cursor: pointer; }
   #menu h2 { display: flex; align-items: center; gap: 10px; }
   .hicw { background: none !important; display: inline-flex; flex: none; }
   .chip { display: inline-flex; align-items: center; gap: 8px; }
@@ -272,7 +283,6 @@
   .dc-spirit { background: #faece7; color: #712b13; } .dc-spirit i { background: #f0997b; color: #4a1b0c; }
   .dc-soft { background: #e1f5ee; color: #085041; } .dc-soft i { background: #5dcaa5; color: #04342c; }
   .dc-snack { background: #f1efe8; color: #444441; } .dc-snack i { background: #b4b2a9; color: #2c2c2a; }
-  .feedrow .fadd { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent-strong); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
   .feedgate { text-align: center; padding: 28px 8px; }
   .feedgate h2 { margin: 0 0 8px; }
   .feedgate p { color: var(--muted); }
@@ -437,7 +447,7 @@ const I18N = {
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
-    feedLink: 'See what everyone else is ordering', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing yet tonight. Orders show up here as they are placed.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
+    feedLink: 'See what everyone else is ordering', feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing yet tonight. Orders show up here as they are placed.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
     popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Delivered', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
@@ -461,7 +471,7 @@ const I18N = {
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
-    feedLink: 'Guarda cosa ordinano gli altri', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora niente stasera. Gli ordini compaiono qui appena fatti.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
+    feedLink: 'Guarda cosa ordinano gli altri', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora niente stasera. Gli ordini compaiono qui appena fatti.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
     popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Consegnato', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
@@ -943,18 +953,29 @@ function renderFeed() {
   if (feedErr && !feedData) { body.append(el('p', { className: 'feedsub', textContent: t('feedErr') })); return; }
   if (!feedData) return;
   body.append(el('div', { className: 'feedlive', role: 'status' }, el('span', { className: 'ldot', 'aria-hidden': 'true' }), el('span', { textContent: t('feedLive', { n: feedData.people }) })));
-  if (!feedData.orders.length) { body.append(el('p', { className: 'feedsub', textContent: t('feedNone') })); return; }
+  if (!feedData.orders.length) { body.append(el('p', { className: 'feedsub', textContent: t('feedNone') })); body.append(feedLeaveBox()); return; }
   for (const o of feedData.orders) {
     const av = el('div', { className: 'av' });
     if (o.avatar) av.append(el('img', { src: o.avatar, alt: '' })); else av.textContent = o.init;
-    const who = el('div', { className: 'fwho' }, el('b', { textContent: o.who + (o.me ? ' · ' + t('feedYou') : '') }), document.createTextNode(' · ' + feedAgo(o.at)));
-    const add = el('button', { type: 'button', className: 'fadd', textContent: '+' });
-    add.setAttribute('aria-label', t('feedSame'));
-    add.onclick = () => { addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty }))); feedClose(); };
     const age = Date.now() - (feedNewAt[o.id] || 0), fresh = age < 12000, tagged = age < 60000;
-    if (tagged) who.append(el('span', { className: 'newtag', textContent: t('feedNew') }));
-    body.append(el('div', { className: 'feedrow' + (fresh ? ' isnew' : '') }, av, el('div', { className: 'fw' }, who, el('div', { className: 'fitems' }, ...o.items.map(drinkChip))), add));
+    const tbl = /^\d+$/.test(String(o.table)) ? t('feedTable', { n: o.table }) + ' \u00b7 ' : '';
+    const head = el('div', { className: 'fhead' }, av, el('div', {}, el('div', { className: 'fname' }, el('span', { textContent: o.who }), ...(o.me ? [el('span', { className: 'fyou', textContent: t('feedYou') })] : [])), el('div', { className: 'fsub', textContent: tbl + feedAgo(o.at) })));
+    if (tagged) head.append(el('span', { className: 'newtag', textContent: t('feedNew') }));
+    const items = el('div', { className: 'fitems' }, ...o.items.map((i) => {
+      const k = drinkKind(i.id), ic = el('i', { 'aria-hidden': 'true' });
+      ic.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + DRINK_ICONS[k] + '</svg>';
+      return el('div', { className: 'fitem' }, el('span', { className: 'dcw dc-' + k }, ic), el('span', {}, tr(i.name), ...(i.qty > 1 ? [el('span', { className: 'fq', textContent: '\u00d7' + i.qty })] : [])));
+    }));
+    const add = el('button', { type: 'button', className: 'fadd' }, el('span', { 'aria-hidden': 'true', textContent: '+' }), el('span', { textContent: o.me ? t('feedAgain') : t('feedSame') }));
+    add.onclick = () => { addToCart(o.items.map((i) => ({ id: i.id, qty: i.qty }))); feedClose(); };
+    body.append(el('div', { className: 'feedrow' + (fresh ? ' isnew' : '') }, head, items, el('div', { className: 'fact' }, add)));
   }
+  body.append(feedLeaveBox());
+}
+function feedLeaveBox() {   // opt out: stop sharing, so you drop off everyone's list (and lose the view, since the feed is shared both ways)
+  const b = el('button', { type: 'button', className: 'sm', textContent: t('feedLeave') });
+  b.onclick = async () => { b.disabled = true; const r = await pfApi('share', { on: false }); b.disabled = false; if (r.status === 200) { profile = r.json.profile; feedData = null; renderFeedLink(); renderFeed(); window.scrollTo(0, 0); } };
+  return el('div', { className: 'feedleave' }, b, el('p', { className: 'note', textContent: t('feedLeaveNote') }));
 }
 async function loadFeed() {
   if (!profile || !profile.share) return;
