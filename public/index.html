@@ -40,6 +40,9 @@
   .evrule { border: 0; border-top: 1px solid var(--line); margin: 6px 0 0; }
   .menuhead { text-align: center; margin: 14px 0 6px; }
   .popular { margin: 6px 0 10px; font-size: 15px; color: var(--muted); }
+  .popadd { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin: 2px 0; padding: 6px 12px 6px 9px; min-height: 36px; border-radius: 99px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent-strong, var(--text)); font: inherit; font-weight: 600; cursor: pointer; }
+  .popadd:active { background: var(--accent); color: var(--accent-ink); }
+  .popadd:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   .popular b { color: var(--accent-strong, var(--text)); font-weight: 600; }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
   .lang button { background: var(--panel); border: 0; padding: 8px 12px; min-width: 44px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
@@ -861,8 +864,16 @@ function renderPopular() {
   const p = $('popular'); p.textContent = '';
   p.hidden = !popularItems.length;
   if (p.hidden) return;
-  const names = popularItems.map((i) => tr(i.name));
-  p.append(t(names.length > 1 ? 'popMany' : 'popOne') + ' ', el('b', { textContent: names.join(' ' + t('and') + ' ') }));
+  p.append(t(popularItems.length > 1 ? 'popMany' : 'popOne') + ' ');
+  popularItems.forEach((i, idx) => {
+    if (idx) p.append(' ' + t('and') + ' ');
+    const name = tr(i.name);
+    const b = el('button', { type: 'button', className: 'popadd', onclick: () => change(i.id, 1) });
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    b.append(el('span', { textContent: name }));
+    b.setAttribute('aria-label', t('addOne', { name }));
+    p.append(b);
+  });
 }
 async function loadPopular() {
   try { const r = await fetch('/api/popular'); if (r.ok) { popularItems = (await r.json()).items || []; renderPopular(); } } catch {}
