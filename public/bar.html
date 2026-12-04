@@ -96,6 +96,7 @@
   .nodlg .nofoot { position: sticky; bottom: -1px; background: var(--panel); padding: 10px 0 2px; margin-top: 10px; }
   .tabav { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--line); color: var(--text); display: inline-grid; place-items: center; font-weight: 700; overflow: hidden; vertical-align: middle; margin-right: 10px; }
   .tabav img { width: 100%; height: 100%; object-fit: cover; }
+  .pdel { display: block; color: var(--bad); font-weight: 600; }
   .bic { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; margin-right: 10px; vertical-align: middle; }
   .bk-cock { background: #ed93b1; color: #4b1528; } .bk-wine { background: #afa9ec; color: #26215c; } .bk-beer { background: #ef9f27; color: #412402; }
   .bk-spirit { background: #f0997b; color: #4a1b0c; } .bk-soft { background: #5dcaa5; color: #04342c; } .bk-snack { background: #b4b2a9; color: #2c2c2a; }
@@ -968,7 +969,7 @@ function edAgo(t) {
 }
 async function openAddGuest(e, refresh) {
   let members = [];
-  try { const r = await api('/api/bar/members'); if (r.status === 200) members = r.json.members; } catch (x) {}
+  try { const r = await api('/api/bar/members'); if (r.status === 200) members = r.json.members.filter((x) => !x.pendingDeletion); } catch (x) {}
   const dlg = el('dialog', { className: 'adddlg' });
   let pick = null, force = false;
   const find = el('input', { type: 'search', placeholder: 'Search members\u2026', autocomplete: 'off' });
@@ -1546,7 +1547,7 @@ function renderMembers() {
     const head = el('button', { type: 'button', className: 'memhead', onclick: () => { memOpen = open ? null : m.id; renderMembers(); } },
       av,
       el('span', { className: 'meminfo' }, el('b', { textContent: m.name + ' ' + m.init + '.' }),
-        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + ago(m.lastSeen), title: 'Last seen ' + stamp(m.lastSeen) })),
+        el('small', { textContent: 'Joined ' + day(m.createdAt) + ' · last seen ' + ago(m.lastSeen), title: 'Last seen ' + stamp(m.lastSeen) }), ...(m.pendingDeletion ? [el('small', { className: 'pdel', textContent: 'Pending deletion · asked ' + ago(m.pendingDeletion) })] : [])),
       el('span', { className: 'memstat', textContent: m.orderCount + (m.orderCount === 1 ? ' order' : ' orders') + ' · ' + money(m.total) + ' · ' + m.events.length + (m.events.length === 1 ? ' event' : ' events') }));
     head.setAttribute('aria-expanded', String(open));
     const row = el('div', { className: 'memrow' }, head);
@@ -1565,7 +1566,8 @@ function renderMembers() {
       const shownCode = memCodeShown.has(m.id);
       body.append(el('div', { className: 'memacts' },
         el('button', { className: 'act', type: 'button', textContent: shownCode ? 'Recovery code: ' + m.code : 'Show recovery code', onclick: () => { memCodeShown.add(m.id); renderMembers(); } }),
-        el('button', { className: 'act danger', type: 'button', textContent: 'Delete member', onclick: async () => {
+        ...(m.pendingDeletion ? [el('button', { className: 'act', type: 'button', textContent: 'Keep member', onclick: async () => { const r = await api('/api/bar/members/' + m.id + '/keep', {}); if (r.status === 200) await loadMembers(); } })] : []),
+        el('button', { className: 'act danger', type: 'button', textContent: m.pendingDeletion ? 'Delete now' : 'Delete member', onclick: async () => {
           if (!await ask('Delete ' + m.name + ' ' + m.init + '.? Their profile, photo and order history are removed. This cannot be undone.')) return;
           const r = await api('/api/bar/members/' + m.id + '/delete', {});
           if (r.status === 200) { memOpen = null; await loadMembers(); } } })));

@@ -501,12 +501,14 @@ const normCode = (v) => {
   let c = raw.startsWith('SURF') ? raw.slice(4) : raw;
   return c.length === 8 ? 'SURF-' + c.slice(0, 4) + '-' + c.slice(4) : '';
 };
+// A member counts as having a history if any order (open, served or logged) is linked to them.
+const hasOrders = (p) => (p.orders || []).length > 0 || state.orders.some((o) => o.profile === p.id);
 const profileFrom = (req) => {
   const h = String(req.headers['x-profile'] || '');
   const i = h.indexOf('.');
   if (i < 1) return null;
   const p = profiles[h.slice(0, i)];
-  if (!p) return null;
+  if (!p || p.pendingDeletion) return null; // pending deletion: the phone no longer has access
   const a = keyHash(h.slice(i + 1)), b = keyHash(p.token);
   return crypto.timingSafeEqual(a, b) ? p : null;
 };
@@ -704,6 +706,7 @@ async function handleApi(req, res, url) {
         const recent = (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000); recent.push(Date.now()); codeFails.set(ip, recent);
         return send(res, 404, { error: "That code didn't match a profile." });
       }
+      if (p.pendingDeletion) return send(res, 403, { error: 'This profile is pending deletion. Ask the bar if you want to keep it.' });
       p.lastSeen = Date.now(); saveProfiles();
       return send(res, 200, { id: p.id, token: p.token, profile: profileView(p) });
     }
@@ -778,6 +781,12 @@ async function handleApi(req, res, url) {
       return send(res, 200, { profile: profileView(me) });
     }
     if (method === 'POST' && pathname === '/api/profile/delete') {
+      if (hasOrders(me)) {
+        // Orders must stay on the bar's records, so the profile is only marked. The phone loses access, sharing stops, the bar removes it later.
+        me.pendingDeletion = Date.now(); me.share = false; me.token = crypto.randomBytes(24).toString('base64url');
+        saveProfiles();
+        return send(res, 200, { ok: true, pending: true });
+      }
       dropAvatar(me); unlinkRsvps(me.id); delete profiles[me.id]; saveProfiles();
       return send(res, 200, { ok: true });
     }
@@ -815,12 +824,14 @@ async function handleApi(req, res, url) {
       const list = Object.values(profiles).map((p) => {
         const orders = p.orders || [];
         return { id: p.id, name: p.name, init: p.init, avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, createdAt: p.createdAt || 0, lastSeen: p.lastSeen || p.createdAt || 0,
-          email: p.email || '', orderCount: orders.length, total: orders.reduce((n, o) => n + (o.total || 0), 0), recent: orders.slice(-10).reverse(), events: profileRegistrations(p.id, liveMap) };
+          email: p.email || '', pendingDeletion: p.pendingDeletion || 0, orderCount: orders.length, total: orders.reduce((n, o) => n + (o.total || 0), 0), recent: orders.slice(-10).reverse(), events: profileRegistrations(p.id, liveMap) };
       }).sort((x, y) => y.lastSeen - x.lastSeen);
       return send(res, 200, { members: list });
     }
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/members\/([a-f0-9]+)\/delete$/);
       if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); dropAvatar(p); unlinkRsvps(m[1]); delete profiles[m[1]]; saveProfiles(); return send(res, 200, { ok: true }); } }
+    { const m = method === 'POST' && pathname.match(/^\/api\/bar\/members\/([a-f0-9]+)\/keep$/);
+      if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); delete p.pendingDeletion; saveProfiles(); return send(res, 200, { ok: true }); } }
     if (method === 'GET' && pathname === '/api/bar/report') {
       return send(res, 200, buildReport(url.searchParams.get('date') || ''));
     }
@@ -1189,6 +1200,7 @@ async function handleApi(req, res, url) {
       if (body.memberId) {
         const p = profiles[String(body.memberId)];
         if (!p) return send(res, 404, { error: 'Member not found.' });
+        if (p.pendingDeletion) return send(res, 409, { error: 'This member asked to be deleted.' });
         table = cleanTable(p.name + ' ' + p.init + '.'); profileId = p.id;
       } else if (body.newProfile) {
         // Walk-up without the app: give them a profile so their orders build a history. They can claim it later with the recovery code.
@@ -1196,7 +1208,7 @@ async function handleApi(req, res, url) {
         const ci = (v) => { const m = String(v || '').trim().match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
         const name = cf(body.newProfile.name), init = ci(body.newProfile.init);
         if (!name || !init) return send(res, 400, { error: 'Enter a first name and last initial.' });
-        let p = Object.values(profiles).find((x) => nameKey(x.name) === nameKey(name) && nameKey(x.init) === nameKey(init));
+        let p = Object.values(profiles).find((x) => !x.pendingDeletion && nameKey(x.name) === nameKey(name) && nameKey(x.init) === nameKey(init));
         if (p) { created = false; }
         else {
           if (Object.keys(profiles).length >= 20000) return send(res, 503, { error: 'Profiles are full right now.' });
