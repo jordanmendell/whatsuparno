@@ -222,6 +222,12 @@
   .pf .sm[disabled] { opacity: .5; cursor: default; }
   .pf .coderow { display: flex; gap: 8px; align-items: stretch; margin: 8px 0; }
   .pf .iconbtn { width: 52px; padding: 0; display: grid; place-items: center; flex: none; }
+  .pf .acct { margin-top: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px 14px; background: var(--panel); }
+  .pf .acct summary { cursor: pointer; font-weight: 700; padding: 14px 0; min-height: 44px; box-sizing: border-box; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .pf .acct summary::-webkit-details-marker { display: none; }
+  .pf .acct summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid var(--accent-strong); border-bottom: 2px solid var(--accent-strong); transform: rotate(45deg); transition: transform .2s; margin-right: 4px; }
+  .pf .acct[open] summary::after { transform: rotate(-135deg); }
+  .pf .acct h4:first-of-type { margin-top: 4px; }
   .pf .iconbtn.round { width: 44px; height: 44px; min-height: 44px; border-radius: 50%; }
   .pf .sm.danger { color: var(--warn); }
   .pf .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
@@ -359,7 +365,7 @@ const I18N = {
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', showTab: 'Show tab',
     remember: 'Remember me and keep my order history', rememberSub: 'You get a short recovery code. No password or email needed.', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
-    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile, photo and order history. Profiles unused for a year are deleted automatically.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
@@ -382,7 +388,7 @@ const I18N = {
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', showTab: 'Mostra conto',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Ricevi un breve codice di recupero. Niente password né email.', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
-    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo, foto e cronologia. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
@@ -495,7 +501,7 @@ $('nameForm').addEventListener('submit', async (e) => {
 $('codeOk').onclick = () => $('codeDlg').close();
 
 // ---------- profile ----------
-let profile = null, profEditing = false;
+let profile = null, profEditing = false, profAcctOpen = false;
 async function pfApi(path, body, raw) {
   const opts = { method: 'POST', headers: raw ? { 'content-type': raw.type } : { 'content-type': 'application/json' }, body: raw || JSON.stringify(body || {}) };
   const r = await fetch('/api/profile/' + path, opts);
@@ -686,7 +692,11 @@ function renderProf() {
     const r = await pfApi('new-code'); if (r.status === 200) { profile = r.json.profile; renderProf(); } } });
   */
   codeBox.style.flex = '1'; codeBox.style.margin = '0';
-  body.append(el('h4', { textContent: t('pfCode') }), el('div', { className: 'coderow' }, codeBox, cp), el('p', { className: 'note', textContent: t('pfCodeNote') }));
+  const acct = el('details', { className: 'acct' });
+  acct.open = profAcctOpen;
+  acct.addEventListener('toggle', () => { profAcctOpen = acct.open; });
+  acct.append(el('summary', { textContent: t('pfAcct') }));
+  acct.append(el('h4', { textContent: t('pfCode') }), el('div', { className: 'coderow' }, codeBox, cp), el('p', { className: 'note', textContent: t('pfCodeNote') }));
 
   // leave / forget
   let armed = false;
@@ -696,7 +706,8 @@ function renderProf() {
     const r = await pfApi('delete'); if (r.status === 200) { dropProfile(); profPage.close(); }
   };
   const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(); profPage.close(); } });
-  body.append(el('h4', { textContent: '' }), el('div', { className: 'btns' }, leave, forget), el('p', { className: 'note', textContent: t('pfForgetNote') }));
+  acct.append(el('div', { className: 'btns', style: 'margin-top:16px' }, leave, forget), el('p', { className: 'note', textContent: t('pfForgetNote') }));
+  body.append(acct);
 }
 const profEl = $('profPage');
 const profPage = {
@@ -706,7 +717,7 @@ const profPage = {
 };
 function syncProf() {
   const on = location.hash === '#profile';
-  if (!on) profEditing = false;
+  if (!on) { profEditing = false; profAcctOpen = false; }
   document.body.classList.toggle('onprof', on);
   profEl.hidden = !on;
   if (on) { renderProf(); window.scrollTo(0, 0); } else if (typeof updateCart === 'function') { renderMenu(); updateCart(); }
