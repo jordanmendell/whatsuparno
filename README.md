@@ -337,3 +337,7 @@ Without a profile the EN/IT switch sits at the top right of the menu. Once a pho
 ## What's being ordered (shared feed)
 
 A page at `#feed` (link under the menu header) shows tonight's drinks as they are ordered: first name, last initial, items, and a "+" to order the same. It is reciprocal: a profile must have **Share what I am ordering** on (off by default, toggle in Profile → Account options, or the "Share and look" button on the feed's first screen) before the server will answer `GET /api/profile/feed`. Only orders linked to sharing profiles appear, today's only, never prices or totals. Switching sharing off hides that person's orders immediately (the feed is computed live from orders, nothing is copied).
+
+## Taking orders at the bar
+
+The Orders tab has a **+ New order** button. The bartender searches members and open tabs, or types any name (a nickname like "Red jacket" works, no profile needed), taps drinks with +/−, optionally adds a note, and adds it. Members also get a "Same again" button that refills their last served order. The order goes into the normal queue with an "added by bar" label and lands on that person's tab; for members it is linked to their profile like an app order. Endpoint: `POST /api/bar/new-order {memberId | name, items:[{id,qty}], note}` (bar PIN required). The older per-tab "+ Add drink" dropdown still works for single drinks.

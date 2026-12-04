@@ -1158,6 +1158,33 @@ async function handleApi(req, res, url) {
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
+    if (method === 'POST' && pathname === '/api/bar/new-order') {
+      // Bartender takes an order in person: for a member, an open tab, or just a typed name (no profile needed).
+      const body = await readBody(req);
+      let table = '', profileId = '';
+      if (body.memberId) {
+        const p = profiles[String(body.memberId)];
+        if (!p) return send(res, 404, { error: 'Member not found.' });
+        table = cleanTable(p.name + ' ' + p.init + '.'); profileId = p.id;
+      } else table = cleanTable(body.name);
+      if (!table) return send(res, 400, { error: 'Enter a name.' });
+      if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Pick at least one drink.' });
+      const items = [];
+      for (const row of body.items.slice(0, 40)) {
+        const m = menu.find((x) => x.id === row.id);
+        const qty = Math.floor(Number(row.qty));
+        if (!m || !m.available) return send(res, 400, { error: 'An item is not available. Refresh and try again.' });
+        if (!(qty >= 1 && qty <= 20)) return send(res, 400, { error: 'Invalid quantity.' });
+        const ex = items.find((x) => x.id === m.id);
+        if (ex) ex.qty += qty; else items.push({ id: m.id, name: m.name, price: m.price, qty });
+      }
+      if (items.reduce((n, x) => n + x.qty, 0) > 30) return send(res, 400, { error: 'That is a lot of drinks. Split it into two orders.' });
+      const order = { id: state.nextId++, table, items, note: String(body.note || '').slice(0, 140), status: 'new', createdAt: Date.now(), byBar: true };
+      if (profileId) order.profile = profileId;
+      state.orders.push(order);
+      save(); broadcast();
+      return send(res, 201, { id: order.id, table });
+    }
     if (method === 'POST' && pathname === '/api/bar/manual-order') {
       // Bartender adds a drink to a table (e.g. someone ordered at the bar).
       const body = await readBody(req);
