@@ -809,14 +809,6 @@ async function handleApi(req, res, url) {
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
-    if (method === 'POST' && pathname === '/api/bar/menu/reset-default') {
-      // Replace the whole live menu with menu.default.json (shipped with the app).
-      const fresh = readJson(DEFAULT_MENU_FILE, []);
-      if (!Array.isArray(fresh) || !fresh.length) return send(res, 500, { error: 'The standard menu file is missing' });
-      menu = fresh;
-      save(); broadcast();
-      return send(res, 200, { ok: true, count: menu.length });
-    }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/available$/))) {
       const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
       if (!item) return send(res, 404, { error: 'No such item' });

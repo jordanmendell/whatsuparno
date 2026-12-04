@@ -44,8 +44,6 @@ Customers see English first and can switch to Italian with the EN / IT buttons a
 choice is remembered on their phone. A link can force a language: `/?lang=it`.
 The bartender screen has its own EN / IT switch for item names.
 
-To load the menu that ships with the app (`menu.default.json`) onto a running site, open **Menu Mgmt** and tap **Replace menu with the standard menu**. It removes every current item first, so it asks to confirm.
-
 Menu changes can be made on the bartender screen under **Menu Mgmt**: edit an item's name
 (English, and optional Italian) and price, mark it sold out, or delete it. Deleting removes it
 from the customer menu; orders already placed keep their original name and price.

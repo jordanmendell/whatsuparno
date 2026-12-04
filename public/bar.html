@@ -323,11 +323,6 @@
         <span class="empty" style="margin:0" id="orderingNow"></span>
         <span class="empty" style="margin:0;flex-basis:100%">Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
-        <b>Standard menu</b>
-        <button class="act danger" id="menuResetBtn" type="button">Replace menu with the standard menu</button>
-        <span class="empty" style="margin:0;flex-basis:100%">Loads the menu that ships with the app (English and Italian) and removes everything currently on the menu. Orders already placed keep their names and prices.</span>
-      </div>
       <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
       <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
       <div id="menuList"></div>
@@ -536,11 +531,6 @@ function renderOrdering() {
   $('closedBar').hidden = o.open;
   $('closedBar').textContent = o.mode === 'closed' ? 'Ordering is closed (set by hand). Customers cannot place new orders. Change it in Menu Mgmt.' : 'Ordering is closed outside opening hours (' + scheduleText(o.schedule) + '). Use Menu Mgmt to open it for tonight.';
 }
-$('menuResetBtn').onclick = async () => {
-  if (!(await ask('Replace the whole menu with the standard menu? Every current menu item, edit and sold-out mark will be removed. This cannot be undone.'))) return;
-  const r = await api('/api/bar/menu/reset-default', {});
-  if (r.status !== 200) { alert((r.json && r.json.error) || 'Could not replace the menu'); return; }
-};
 $('orderingBtn').onclick = () => { const m = ordering().mode; api('/api/bar/ordering', { mode: m === 'auto' ? 'closed' : m === 'closed' ? 'open' : 'auto' }); };
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
 $('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
