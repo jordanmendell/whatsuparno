@@ -1190,7 +1190,11 @@ const edMsgFor = (i) => document.querySelector('#edList [data-ed="' + i + '"]');
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
 document.querySelectorAll('#edSeg button').forEach((b) => { b.onclick = () => { edView = b.dataset.v; renderEdit(); }; });
 $('edAdd').onclick = () => { edPane = 'details'; edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
+const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu' };
+const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu' };
 function setTab(which) {
+  try { sessionStorage.setItem('barTab', which); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set('tab', TAB_URL[which] || which); history.replaceState(null, '', u); } catch (e) {}
   $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu';
   $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu');
   if (which === 'report') loadReport().catch(() => {});
@@ -1229,6 +1233,11 @@ async function start() {
     await load();
   } catch (e) { return; }
   $('login').hidden = true; $('app').style.display = 'flex';
+  try {
+    const fromUrl = TAB_FROM_URL[(new URLSearchParams(location.search).get('tab') || '').toLowerCase()];
+    const t = fromUrl || sessionStorage.getItem('barTab');
+    if (t === 'report' || t === 'edit' || t === 'menu') setTab(t);
+  } catch (e) {}
   loadSounds();
   if (es) es.close();
   es = new EventSource('/api/events?role=bar');

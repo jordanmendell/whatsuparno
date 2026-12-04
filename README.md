@@ -246,6 +246,10 @@ One order can hold at most 8 of any one drink and 12 drinks in total. The + butt
 
 When a new order arrives while the bartender screen is open, its card flashes a blue glow for about 10 seconds (alongside the chime). The blue stripe stays until someone taps Start making.
 
+## Bartender screen tabs in the URL
+
+The bartender screen keeps the open tab in the address, so a reload stays on it and it can be bookmarked: `/bar?tab=orders`, `/bar?tab=report`, `/bar?tab=events` (Event Mgmt) and `/bar?tab=menu` (Menu Mgmt). Opening `/bar` with no `tab` goes to the last tab used in that browser session, or Orders and tabs.
+
 ## QR-only ordering (VENUE_KEY)
 
 Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. The customer page and ordering then only work when opened with the key in the link: `https://your-site/?k=<VENUE_KEY>`. Anyone opening the plain address gets a "scan the QR code at the bar" error, and the ordering endpoints (menu, orders, tabs, cheers) refuse requests without the key. Open `/tables` on the site and enter the bartender PIN to see the exact link to turn into the QR code.
