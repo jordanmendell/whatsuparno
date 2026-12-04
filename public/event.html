@@ -7,7 +7,7 @@
 <title>%OG_TITLE%</title>
 <meta name="description" content="%OG_DESC%">
 <meta name="theme-color" content="#dbeee8">
-<link rel="icon" href="/logo.png">
+<link rel="icon" href="/logo-sm.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surf Ventura">
 <meta property="og:title" content="%OG_TITLE%">
@@ -487,7 +487,7 @@ function hero(titleText, recurringText) {
     h.append(w);
   }
   if (FX.canvas && !FX.full) { h.append(FX.canvas); requestAnimationFrame(fxSize); }
-  const bar = el('div', { className: 'bar' }, el('img', { className: 'logo', src: '/logo.png', alt: 'Surf Ventura' }));
+  const bar = el('div', { className: 'bar' }, el('img', { className: 'logo', src: '/logo-sm.png', alt: 'Surf Ventura' }));
   const lg = el('div', { className: 'lang', role: 'group', 'aria-label': 'Language' });
   for (const l of ['en', 'it']) { const b = el('button', { type: 'button', 'aria-pressed': String(l === lang), textContent: l.toUpperCase() }); b.onclick = () => { lang = l; try { localStorage.setItem('evlang', l); } catch {} render(); }; lg.append(b); }
   bar.append(lg);
@@ -688,7 +688,7 @@ function refreshSoon() {
     }).catch(() => {});
   } else load();
 }
-try { const es = new EventSource('/api/events?role=event'); es.addEventListener('changed', refreshSoon); es.addEventListener('version', (e) => window.__onBuild && window.__onBuild(e.data)); } catch {}
+try { const es = new EventSource('/api/events?role=event'); es.addEventListener('changed', (ev) => { const d = String(ev.data || '1'); if (d === '1' || /\b(events|all)\b/.test(d)) refreshSoon(); }); es.addEventListener('version', (e) => window.__onBuild && window.__onBuild(e.data)); } catch {}
 
 // ---- reload quietly after a deploy, only when idle and not mid-form ----
 (function(){

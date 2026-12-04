@@ -353,8 +353,18 @@ function buildReport(asked) {
 
 // ---------- live updates (server-sent events; clients refetch on "changed") ----------
 const clients = new Set();
-function broadcast() {
-  for (const res of clients) res.write('event: changed\ndata: 1\n\n');
+// Tell open pages something changed. Changes that arrive within a quarter of a second go out as one message, and the message says
+// what kind of change it was (menu, orders or events; no scope means everything) so customer phones refetch only that part.
+let pendingScopes = new Set(), broadcastTimer = null;
+function broadcast(scope) {
+  pendingScopes.add(scope || 'all');
+  if (broadcastTimer) return;
+  broadcastTimer = setTimeout(() => {
+    broadcastTimer = null;
+    const s = pendingScopes; pendingScopes = new Set();
+    const data = s.has('all') ? '1' : [...s].join(',');
+    for (const res of clients) res.write('event: changed\ndata: ' + data + '\n\n');
+  }, 250);
 }
 // ----- customers online: every open customer page holds one live connection (bartender screens say role=bar and event pages say role=event; neither is counted) -----
 const onlineCount = () => { let n = 0; for (const c of clients) if (!c.noCount) n++; return n; };
@@ -368,15 +378,53 @@ function onlineChanged() {
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
 // When the opening hours start or end, tell every open screen right away.
 let lastOpen = null;
-setInterval(() => { const o = orderingOpen(); if (lastOpen !== null && o !== lastOpen) broadcast(); lastOpen = o; }, 20000).unref();
+setInterval(() => { const o = orderingOpen(); if (lastOpen !== null && o !== lastOpen) broadcast('menu'); lastOpen = o; }, 20000).unref();
 
 // ---------- http ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 
+const zlib = require('zlib');
+const acceptsGzip = (req) => !!req && /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+// Text over ~1 KB goes out gzipped when the browser accepts it (pages and JSON shrink to about a quarter).
+function sendText(req, res, code, headers, data, pre) {
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  if (buf.length > 1024 && acceptsGzip(req)) {
+    const gz = pre || zlib.gzipSync(buf, { level: 5 });
+    res.writeHead(code, { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding', 'Content-Length': gz.length });
+    return res.end(gz);
+  }
+  res.writeHead(code, { ...headers, Vary: 'Accept-Encoding', 'Content-Length': buf.length });
+  res.end(buf);
+}
+// A page that rarely changes: the browser keeps an ETag and gets an empty 304 reply when nothing changed.
+const etagOf = (buf) => '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 22) + '"';
+function sendCacheable(req, res, code, type, data) {
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data), tag = etagOf(buf);
+  const h = { 'Content-Type': type, 'Cache-Control': 'no-cache', ETag: tag };
+  if (code === 200 && req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' }); return res.end(); }
+  sendText(req, res, code, h, buf);
+}
+const pageCache = new Map();   // static page -> processed body and gzipped body, rebuilt when the file or the host changes
+function sendStatic(req, res, full, origin) {
+  const st = fs.statSync(full), ext = path.extname(full), type = MIME[ext] || 'application/octet-stream';
+  const key = full + '|' + (ext === '.html' ? origin : '');
+  let c = pageCache.get(key);
+  if (!c || c.mtime !== st.mtimeMs || c.size !== st.size) {
+    let body = fs.readFileSync(full);
+    if (ext === '.html') body = Buffer.from(body.toString('utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, origin).replace(/%OG_TITLE%/g, 'Surf Ventura').replace(/%OG_DESC%/g, 'Events at Surf Ventura, Florence.').replace(/%OG_URL%/g, '').replace(/%OG_IMAGE%/g, '').replace(/%THEME%/g, ''));
+    c = { mtime: st.mtimeMs, size: st.size, body, etag: etagOf(body), gz: body.length > 1024 && ['.html', '.js', '.css', '.json', '.svg'].includes(ext) ? zlib.gzipSync(body, { level: 9 }) : null };
+    if (pageCache.size > 40) pageCache.clear();   // the Host header varies by visitor, so never let this grow without limit
+    pageCache.set(key, c);
+  }
+  const h = { 'Content-Type': type, 'Cache-Control': 'no-cache', ETag: c.etag };
+  if (req.headers['if-none-match'] === c.etag) { res.writeHead(304, { ETag: c.etag, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' }); return res.end(); }
+  if (c.gz) return sendText(req, res, 200, h, c.body, c.gz);
+  res.writeHead(200, { ...h, 'Content-Length': c.body.length }); res.end(c.body);
+}
+
 function send(res, code, body) {
   const data = typeof body === 'string' ? body : JSON.stringify(body);
-  res.writeHead(code, { 'Content-Type': typeof body === 'string' ? 'text/plain' : 'application/json', 'Cache-Control': 'no-store' });
-  res.end(data);
+  sendText(res.req, res, code, { 'Content-Type': typeof body === 'string' ? 'text/plain' : 'application/json', 'Cache-Control': 'no-store' }, data);
 }
 function readBuffer(req, limit) {
   return new Promise((resolve, reject) => {
@@ -621,7 +669,7 @@ async function handleApi(req, res, url) {
     const prof = profileFrom(req);
     const next = list.filter((r) => !((tok && r.token === tok) || (prof && r.profile === prof.id)));
     if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
-    rsvps[k] = next; saveRsvps(); broadcast();
+    rsvps[k] = next; saveRsvps(); broadcast('events');
     return send(res, 200, { ok: true });
   }
   if (method === 'POST' && pathname === '/api/rsvp') {
@@ -645,7 +693,7 @@ async function handleApi(req, res, url) {
     const entry = { name, email, guests, token, at: Date.now(), title: ev.title, time: ev.time };
     if (prof) { entry.profile = prof.id; if (!prof.email) { prof.email = email; saveProfiles(); } }
     list.push(entry);
-    saveRsvps(); broadcast();
+    saveRsvps(); broadcast('events');
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
   if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, orderingInfo());
@@ -684,7 +732,7 @@ async function handleApi(req, res, url) {
     };
     const prof = profileFrom(req); if (prof) { order.profile = prof.id; touchSeen(prof); }
     state.orders.push(order);
-    save(); broadcast();
+    save(); broadcast('orders');
     return send(res, 201, { id: order.id });
   }
 
@@ -737,7 +785,7 @@ async function handleApi(req, res, url) {
       const list = rsvps[k] || [];
       const next = list.filter((r) => r.profile !== me.id);
       if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
-      rsvps[k] = next; saveRsvps(); broadcast();
+      rsvps[k] = next; saveRsvps(); broadcast('events');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/profile/lang') {
@@ -748,7 +796,7 @@ async function handleApi(req, res, url) {
     }
     if (method === 'POST' && pathname === '/api/profile/share') {
       const body = await readBody(req);
-      me.share = body.on === true; saveProfiles(); broadcast();
+      me.share = body.on === true; saveProfiles(); broadcast('orders');
       return send(res, 200, { profile: profileView(me) });
     }
     if (method === 'GET' && pathname === '/api/profile/feed') {
@@ -902,7 +950,7 @@ async function handleApi(req, res, url) {
       out.id = id;
       if (idx >= 0) list[idx] = out; else list.push(out);
       writeJson(EVENTS_FILE, list);
-      broadcast();
+      broadcast('events');
       lumaSyncAll().catch(() => {});
       return send(res, 200, { ok: true, id });
     }
@@ -913,7 +961,7 @@ async function handleApi(req, res, url) {
       const next = list.filter((x) => !(x && x.id === id));
       if (next.length === list.length) return send(res, 404, { error: 'Event not found' });
       writeJson(EVENTS_FILE, next);
-      broadcast();
+      broadcast('events');
       return send(res, 200, { ok: true });
     }
     if (method === 'GET' && pathname === '/api/bar/events') {
@@ -949,7 +997,7 @@ async function handleApi(req, res, url) {
           if (w) w.guests = (w.guests || 0) + 1;
           else list.push({ id: crypto.randomBytes(4).toString('hex'), name: 'Walk-ins', email: '', guests: 0, token: crypto.randomBytes(16).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, byBar: true, walkin: true });
         }
-        saveRsvps(); broadcast();
+        saveRsvps(); broadcast('events');
         return send(res, 200, { ok: true });
       }
       const guests = Math.floor(Number(body.guests) || 0);
@@ -971,7 +1019,7 @@ async function handleApi(req, res, url) {
       const entry = { id: crypto.randomBytes(4).toString('hex'), name, email, guests, token: crypto.randomBytes(16).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, byBar: true };
       if (prof) entry.profile = prof.id;
       list.push(entry);
-      saveRsvps(); broadcast();
+      saveRsvps(); broadcast('events');
       return send(res, 201, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/rsvp/remove') {
@@ -981,7 +1029,7 @@ async function handleApi(req, res, url) {
       const next = id ? list.filter((r) => r.id !== String(id)) : list.filter((r) => r.email !== String(email));
       if (next.length === list.length) return send(res, 404, { error: 'No such registration' });
       rsvps[rsvpKey(String(eventId), String(date))] = next;
-      saveRsvps(); broadcast();
+      saveRsvps(); broadcast('events');
       return send(res, 200, { ok: true });
     }
     let m;
@@ -992,7 +1040,7 @@ async function handleApi(req, res, url) {
       if (!o) return send(res, 404, { error: 'No such order' });
       o.status = status;
       profileOrderStatus(o);
-      save(); broadcast();
+      save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
     // ----- day report clean-up: delete test tabs so they do not count in reports -----
@@ -1000,7 +1048,7 @@ async function handleApi(req, res, url) {
       const { mode } = await readBody(req);
       if (!['auto', 'open', 'closed'].includes(mode)) return send(res, 400, { error: 'Bad mode' });
       state.ordering = { mode };
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true, ...orderingInfo() });
     }
     if (method === 'POST' && pathname === '/api/bar/fun') {
@@ -1073,7 +1121,7 @@ async function handleApi(req, res, url) {
       keepForFeed(open);
       state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now() });
       state.orders = state.orders.filter((o) => o.table !== table);
-      save(); broadcast();
+      save(); broadcast('orders');
       return send(res, 200, { ok: true, tab });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/remove$/))) {
@@ -1087,7 +1135,7 @@ async function handleApi(req, res, url) {
       if (units === 1) order.status = 'cancelled'; // last unit: cancel the order, keep it for the record
       else { item.qty -= 1; if (item.qty === 0) order.items = order.items.filter((x) => x !== item); }
       (state.removals = state.removals || []).push({ table, id, name: item.name, price: item.price, at: Date.now() });
-      save(); broadcast();
+      save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
     // ----- menu structure: categories are the `category` label on each item; file order is display order -----
@@ -1109,7 +1157,7 @@ async function handleApi(req, res, url) {
         for (const x of menu) if (catKeyOf(x) === k && !used.has(x.id)) { used.add(x.id); out.push(x); }   // anything not mentioned keeps its place at the end
       }
       menu = out;
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/menu/category/rename') {
@@ -1122,7 +1170,7 @@ async function handleApi(req, res, url) {
       if (!group.length) return send(res, 404, { error: 'No such category' });
       if (newKey !== key && menu.some((x) => catKeyOf(x) === newKey)) return send(res, 409, { error: 'There is already a category with that name' });
       for (const x of group) x.category = name;
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/menu/category/delete') {
@@ -1130,7 +1178,7 @@ async function handleApi(req, res, url) {
       const n = menu.filter((x) => catKeyOf(x) === key).length;
       if (!n) return send(res, 404, { error: 'No such category' });
       menu = menu.filter((x) => catKeyOf(x) !== key);
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true, removed: n });
     }
     if (method === 'POST' && pathname === '/api/bar/menu/add') {
@@ -1161,7 +1209,7 @@ async function handleApi(req, res, url) {
       if (description) item.description = description;
       item.price = price; item.available = true;
       menu.push(item); regroup();
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true, id });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/move$/))) {
@@ -1174,14 +1222,14 @@ async function handleApi(req, res, url) {
       menu = menu.filter((x) => x !== item);
       const last = menu.map(catKeyOf).lastIndexOf(catKeyOf(to));
       menu.splice(last + 1, 0, item);   // end of the chosen category
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/available$/))) {
       const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
       if (!item) return send(res, 404, { error: 'No such item' });
       item.available = !!(await readBody(req)).available;
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/edit$/))) {
@@ -1193,14 +1241,14 @@ async function handleApi(req, res, url) {
       const price = Math.round(Number(body.price));
       if (!Number.isFinite(price) || price < 0 || price > 1000000) return send(res, 400, { error: 'Enter a valid price' });
       item.name = name; item.price = price;
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/delete$/))) {
       const id = decodeURIComponent(m[1]);
       if (!menu.some((x) => x.id === id)) return send(res, 404, { error: 'No such item' });
       menu = menu.filter((x) => x.id !== id);
-      save(); broadcast();
+      save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/new-order') {
@@ -1244,7 +1292,7 @@ async function handleApi(req, res, url) {
       const order = { id: state.nextId++, table, items, note: String(body.note || '').slice(0, 140), status: 'new', createdAt: Date.now(), byBar: true };
       if (profileId) order.profile = profileId;
       state.orders.push(order);
-      save(); broadcast();
+      save(); broadcast('orders');
       return send(res, 201, { id: order.id, table, createdProfile: created, code });
     }
     if (method === 'POST' && pathname === '/api/bar/manual-order') {
@@ -1257,7 +1305,7 @@ async function handleApi(req, res, url) {
         id: state.nextId++, table, note: '', status: 'served', createdAt: Date.now(),
         items: [{ id: item.id, name: item.name, price: item.price, qty: 1 }],
       });
-      save(); broadcast();
+      save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
   }
@@ -1325,19 +1373,22 @@ const requestHandler = async (req, res) => {
       const html = fs.readFileSync(path.join(PUBLIC_DIR, 'event.html'), 'utf8')
         .replace(/%OG_TITLE%/g, () => esc(title)).replace(/%OG_DESC%/g, () => esc(desc)).replace(/%OG_URL%/g, () => esc(origin + url.pathname)).replace(/%OG_IMAGE%/g, () => esc(origin + img)).replace(/%THEME%/g, () => (ev ? JSON.stringify({ theme: ev.theme, accent: ev.accent }) : ''))
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
-      res.writeHead(ev ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      return res.end(html);
+      return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
     let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : url.pathname;
     if (file === '/index.html' && !venueOk(req, url)) { res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(GATE_PAGE); }
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    if (path.extname(full) === '.html') {
+    const ext = path.extname(full);
+    if (['.html', '.js', '.css', '.json', '.svg'].includes(ext)) {
       const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
       const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
-      return res.end(fs.readFileSync(full, 'utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : '').replace(/%OG_TITLE%/g, 'Surf Ventura').replace(/%OG_DESC%/g, 'Events at Surf Ventura, Florence.').replace(/%OG_URL%/g, '').replace(/%OG_IMAGE%/g, '').replace(/%THEME%/g, ''));
+      return sendStatic(req, res, full, host ? proto + '://' + host : '');
     }
+    // Images and sounds are already compressed: just let the browser revalidate them cheaply.
+    const st = fs.statSync(full), tag = '"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"';
+    if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' }); return res.end(); }
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: tag, 'Content-Length': st.size });
     fs.createReadStream(full).pipe(res);
   } catch (e) {
     send(res, 400, { error: 'Bad request' });

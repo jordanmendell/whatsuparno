@@ -361,3 +361,13 @@ Members with a profile already get their name and email filled in. Everyone else
 ## Leaving the shared feed
 
 At the bottom of the "What's being ordered" page, **Remove me from this list** switches off sharing for that member (the same as the switch in their profile). Their orders disappear from everyone else's feed, and they stop seeing others' orders too, since the feed works both ways. They can turn it back on from the same page or from their profile.
+
+## Speed
+
+- Pages, scripts and JSON replies are sent gzip-compressed when the browser accepts it (about a quarter of the size).
+- Pages and other files carry an ETag, so a returning visitor gets an empty "not modified" reply when nothing changed. Processed pages are kept in memory and rebuilt automatically when a file changes.
+- The header logo is `public/logo-sm.png` (192 px, about 10 KB). `public/logo.png` is the full-size original, kept for anything that links to it.
+
+### Fewer refreshes on busy nights
+
+When something changes, the server now bundles changes that arrive within a quarter of a second into one notification, and says what kind of change it was (menu, orders or events). Customer phones only refetch that part: a new order refreshes their order list and popular items, not the whole menu and events. The bartender screen still refreshes everything on any change.

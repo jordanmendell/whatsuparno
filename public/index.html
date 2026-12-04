@@ -7,7 +7,7 @@
 <title>Surf Ventura</title>
 <meta name="description" content="Order drinks from your phone at Surf Ventura, Florence. Pay at the bar.">
 <meta name="theme-color" content="#dbeee8">
-<link rel="icon" href="/logo.png">
+<link rel="icon" href="/logo-sm.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surf Ventura">
 <meta property="og:title" content="Surf Ventura: order drinks from your phone">
@@ -331,7 +331,7 @@
 <body>
 <header>
   <div class="brand">
-    <img src="/logo.png" alt="Surf Ventura logo" width="80" height="80">
+    <img src="/logo-sm.png" alt="Surf Ventura logo" width="80" height="80">
     <div class="grow">
       <h1>Surf Ventura</h1>
     </div>
@@ -1572,7 +1572,12 @@ loadMenu(); refreshTable(); loadEvents(); loadPopular();
 
 const es = new EventSource('/api/events?k=' + encodeURIComponent(VKEY));
 es.addEventListener('version', e => window.__onBuild(e.data));
-es.addEventListener('changed', () => { loadMenu(); refreshTable(); loadEvents(); loadPopular(); loadFeed(); });
+es.addEventListener('changed', (e) => {   // the server says what changed, so only that part is refetched
+  const s = new Set(String(e.data || '1').split(',')), all = s.has('1') || s.has('all');
+  if (all || s.has('menu')) loadMenu();
+  if (all || s.has('orders')) { refreshTable(); loadPopular(); loadFeed(); }
+  if (all || s.has('events')) loadEvents();
+});
 setInterval(refreshTable, 15000);
 </script>
 </body>
