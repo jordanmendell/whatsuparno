@@ -60,6 +60,8 @@
   .age.late { color: var(--bad); }
   .items { margin: 8px 0; font-size: 19px; line-height: 1.5; }
   .items .iname { white-space: nowrap; }
+.qedit { margin-left: 6px; min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line, #444); background: none; color: var(--muted); font: inherit; font-size: 16px; cursor: pointer; }
+  .qedit.rm { color: #e57; }
   .rtoggle { margin-left: auto; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0 4px 14px; white-space: nowrap; }
   .rtoggle .chev { display: inline-block; transition: transform .15s; }
   .rtoggle.open .chev { transform: rotate(180deg); }
@@ -480,6 +482,11 @@ function drinkIcon(kind, px) {
 }
 const catOf = (m) => (m && m.category && typeof m.category === 'object') ? (m.category.en || m.category.it || '') : ((m && m.category) || '');
 const catIconFor = (m, px) => drinkIcon(kindOfCat(catOf(m)), px);
+const editBtns = (o, i) => {
+  const call = async (body) => { const r = await api(`/api/bar/orders/${o.id}/items`, body); if (r.status !== 200) await ask((r.json && r.json.error) || 'Could not change the order.'); };
+  const b = (txt, label, fn, cls) => el('button', { type: 'button', className: 'qedit ' + (cls || ''), textContent: txt, ariaLabel: label, onclick: fn });
+  return [b('−', 'One less ' + tr(i.name), () => call({ id: i.id, delta: -1 })), b('+', 'One more ' + tr(i.name), () => call({ id: i.id, delta: 1 })), b('✕', 'Remove ' + tr(i.name), () => call({ id: i.id, remove: true }), 'rm')];
+};
 const openRecipes = new Set();   // "orderId:itemId" of recipes the bartender has unfolded (survives refreshes)
 const recipeOf = (id) => { const m = (data.menu || []).find((x) => x.id === id); return m && m.recipe && m.recipe.lines && m.recipe.lines.length ? m.recipe : null; };
 const recipeView = (r, qty) => {
@@ -723,11 +730,13 @@ function render() {
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = o.id + ':' + i.id, open = openRecipes.has(key);
       const row = el('div', { style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
-      if (!rec) { if (ingredientsOf(i.id)) row.append(el('span', { className: 'ing', textContent: ingredientsOf(i.id) })); return [row]; }
+      if (!rec) { if (ingredientsOf(i.id)) row.append(el('span', { className: 'ing', textContent: ingredientsOf(i.id) })); row.append(...editBtns(o, i)); return [row]; }
       const tg = el('button', { className: 'rtoggle' + (open ? ' open' : ''), onclick: () => { openRecipes.has(key) ? openRecipes.delete(key) : openRecipes.add(key); render(); } }, open ? 'Hide ' : 'How to make ', el('span', { className: 'chev', textContent: '⌄' }));
       row.append(tg);
+      row.append(...editBtns(o, i));
       return open ? [row, recipeView(rec, i.qty)] : [row];
     })));
+    if (o.status === 'new' || o.status === 'making') card.append(el('button', { type: 'button', className: 'act', style: 'margin:6px 0', textContent: '+ Add drink', onclick: () => openAddDrink(o.table, o.id) }));
     if (o.note) card.append(el('div', { className: 'note', textContent: 'Note: ' + o.note }));
     const acts = el('div', { className: 'actions' });
     if (o.status === 'new') acts.append(el('button', { className: 'act', textContent: 'Start making', onclick: () => setStatus(o.id, 'making') }));
@@ -1048,7 +1057,7 @@ async function openAddGuest(e, refresh) {
 
 const byName = (a) => a.slice().sort((x, y) => tr(x.name).localeCompare(tr(y.name), undefined, { sensitivity: 'base' }));
 const drinkText = (m) => [m.name, m.category].map((v) => (v && typeof v === 'object') ? Object.values(v).join(' ') : String(v || '')).join(' ').toLowerCase();
-async function openAddDrink(table) {
+async function openAddDrink(table, orderId) {
   const dlg = el('dialog', { className: 'nodlg' });
   const added = {};
   const find = el('input', { type: 'search', placeholder: 'Search items…', autocomplete: 'off' });
@@ -1067,7 +1076,7 @@ async function openAddDrink(table) {
       grid.append(el('button', { type: 'button', className: 'notile' + (n ? ' on' : ''), style: 'width:100%;text-align:left;font:inherit;color:inherit;background:none;cursor:pointer',
         onclick: async () => {
           err.textContent = '';
-          const r = await api('/api/bar/manual-order', { table, id: m.id });
+          const r = orderId ? await api(`/api/bar/orders/${orderId}/items`, { id: m.id, delta: 1 }) : await api('/api/bar/manual-order', { table, id: m.id });
           if (r.status === 200) { added[m.id] = (added[m.id] || 0) + 1; paint(); } else err.textContent = (r.json && r.json.error) || 'Could not add.';
         } },
         el('div', { className: 'nm' }, el('div', { textContent: tr(m.name) }), el('div', { className: 'empty', style: 'font-size:12px', textContent: money(m.price) })),
@@ -1075,7 +1084,7 @@ async function openAddDrink(table) {
     }
   };
   find.addEventListener('input', paint);
-  dlg.append(el('h3', { textContent: 'Add an item to ' + table + "'s tab" }), find, err, list,
+  dlg.append(el('h3', { textContent: orderId ? 'Add a drink to this order' : 'Add an item to ' + table + "'s tab" }), find, err, list,
     el('div', { className: 'actions nofoot', style: 'display:flex;justify-content:flex-end' }, el('button', { type: 'button', className: 'act main', textContent: 'Done', onclick: () => dlg.close() })));
   dlg.addEventListener('close', () => dlg.remove());
   document.body.append(dlg); paint(); dlg.showModal(); find.focus();

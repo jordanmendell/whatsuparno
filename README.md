@@ -383,3 +383,7 @@ Each drink on an order card in the queue shows its ingredients in smaller grey t
 ## Recipes in the bar queue
 
 Each drink in a queue card has a "How to make" toggle (folded by default, and it stays open across refreshes). It shows the method, glass, ice, measured ingredients, how-to and garnish. Default specs live in `recipes.json`, keyed by menu item id, and are merged in at read time, so they apply even to an existing live `menu.json`. A menu item's own `recipe` (set through `POST /api/bar/menu/<id>/edit` with a `recipe` object; `null` clears it) overrides the default. Drinks without a recipe keep the old one-line ingredient text.
+
+## Editing a waiting order
+
+Each queue card has − / + / ✕ per drink and an "+ Add drink" button (same picker as tabs). Available while the order is new or being made. `POST /api/bar/orders/<id>/items` takes `{id, delta: 1|-1}` or `{id, remove: true}`; the tab total follows, and an order with no drinks left is cancelled. Limits: 20 of one drink, 30 per order.

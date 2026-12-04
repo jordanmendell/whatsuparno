@@ -1070,6 +1070,32 @@ async function handleApi(req, res, url) {
       save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/orders\/(\d+)\/items$/))) {
+      // Bartender changes a waiting order: delta +1/-1 for a drink, or remove:true to drop it. An emptied order is cancelled.
+      const body = await readBody(req);
+      const o = state.orders.find((x) => x.id === Number(m[1]));
+      if (!o) return send(res, 404, { error: 'No such order' });
+      if (o.status !== 'new' && o.status !== 'making') return send(res, 409, { error: 'That order is already finished.' });
+      let it = o.items.find((x) => x.id === String(body.id));
+      if (body.remove) {
+        if (!it) return send(res, 404, { error: 'That drink is not in the order.' });
+        o.items = o.items.filter((x) => x !== it);
+      } else {
+        const delta = Math.sign(Math.round(Number(body.delta)));
+        if (!delta) return send(res, 400, { error: 'Bad change' });
+        if (!it) {
+          const mi = menu.find((x) => x.id === String(body.id));
+          if (!mi || !mi.available || delta < 0) return send(res, 400, { error: 'That drink is not available.' });
+          it = { id: mi.id, name: mi.name, price: mi.price, qty: 0 }; o.items.push(it);
+        }
+        if (it.qty + delta > 20 || o.items.reduce((n, x) => n + x.qty, 0) + delta > 30) return send(res, 400, { error: 'That is a lot of drinks.' });
+        it.qty += delta;
+        if (it.qty <= 0) o.items = o.items.filter((x) => x !== it);
+      }
+      if (!o.items.length) { o.status = 'cancelled'; profileOrderStatus(o); }
+      save(); broadcast('orders');
+      return send(res, 200, { ok: true, cancelled: o.status === 'cancelled' });
+    }
     // ----- day report clean-up: delete test tabs so they do not count in reports -----
     if (method === 'POST' && pathname === '/api/bar/ordering') {
       const { mode } = await readBody(req);
