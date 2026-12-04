@@ -36,6 +36,9 @@ const storage = require('./storage').create(process.env, DATA_DIR);
 
 // ---------- persistence ----------
 const DEFAULT_MENU_FILE = path.join(__dirname, 'menu.default.json');
+const RECIPES = readJsonSafe(path.join(__dirname, 'recipes.json'));   // default bar specs by menu item id; an item's own `recipe` overrides
+function readJsonSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } }
+const withRecipe = (i) => { const r = i.recipe || RECIPES[i.id]; return r ? { ...i, recipe: r } : i; };
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
@@ -873,7 +876,7 @@ async function handleApi(req, res, url) {
           if (pr) { tb.member = true; tb.avatar = pr.avatar ? '/uploads/' + pr.avatar : ''; tb.initial = (pr.name[0] || '?').toUpperCase(); }
           return tb;
         }).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
-        menu,
+        menu: menu.map(withRecipe),
         fun: funInfo(),
         ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
@@ -1265,6 +1268,12 @@ async function handleApi(req, res, url) {
       const price = Math.round(Number(body.price));
       if (!Number.isFinite(price) || price < 0 || price > 1000000) return send(res, 400, { error: 'Enter a valid price' });
       item.name = name; item.price = price;
+      if (body.recipe !== undefined) {   // null/empty clears the override back to the default spec
+        const rc = body.recipe, cs = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+        const lines = Array.isArray(rc && rc.lines) ? rc.lines.slice(0, 20).map((l) => ({ q: cs(l && l.q, 20), n: cs(l && l.n, 60) })).filter((l) => l.n) : [];
+        if (!rc || !lines.length) delete item.recipe;
+        else item.recipe = { method: cs(rc.method, 30), glass: cs(rc.glass, 30), ice: cs(rc.ice, 40), lines, garnish: cs(rc.garnish, 100), how: cs(rc.how, 400) };
+      }
       save(); broadcast('menu');
       return send(res, 200, { ok: true });
     }

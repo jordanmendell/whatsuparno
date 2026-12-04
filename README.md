@@ -379,3 +379,7 @@ In **Event Mgmt**, open an event, go to **Details** and use **Short link**. Tap 
 ## Ingredients in the order queue
 
 Each drink on an order card in the queue shows its ingredients in smaller grey text on the right. They come from the item's menu description, in the bar screen's language, so editing a description in Menu Mgmt changes it. Drinks with no description show nothing.
+
+## Recipes in the bar queue
+
+Each drink in a queue card has a "How to make" toggle (folded by default, and it stays open across refreshes). It shows the method, glass, ice, measured ingredients, how-to and garnish. Default specs live in `recipes.json`, keyed by menu item id, and are merged in at read time, so they apply even to an existing live `menu.json`. A menu item's own `recipe` (set through `POST /api/bar/menu/<id>/edit` with a `recipe` object; `null` clears it) overrides the default. Drinks without a recipe keep the old one-line ingredient text.

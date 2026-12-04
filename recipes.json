@@ -1,0 +1,666 @@
+{
+ "cocktail-aperol-spritz": {
+  "method": "Stirred",
+  "glass": "Wine glass",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Aperol"
+   },
+   {
+    "q": "90 ml",
+    "n": "Prosecco"
+   },
+   {
+    "q": "Top",
+    "n": "Club soda"
+   }
+  ],
+  "garnish": "Orange wedge",
+  "how": "Pour the Aperol into the wine glass. Fill with ice, add Prosecco and soda, stir."
+ },
+ "cocktail-amaretto-sour": {
+  "method": "Shaken",
+  "glass": "Double rocks",
+  "ice": "1 large round ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Amaretto"
+   },
+   {
+    "q": "30 ml",
+    "n": "Lemon juice"
+   },
+   {
+    "q": "7 ml",
+    "n": "Simple syrup"
+   },
+   {
+    "q": "1 dash",
+    "n": "Angostura"
+   }
+  ],
+  "garnish": "Orange half wheel and brandied cherry on a pick",
+  "how": ""
+ },
+ "cocktail-hugo-spritz": {
+  "method": "Stirred",
+  "glass": "Wine glass",
+  "ice": "3 ice (optional, ask)",
+  "lines": [
+   {
+    "q": "15 ml",
+    "n": "St. Germain"
+   },
+   {
+    "q": "5-6",
+    "n": "Mint leaves on a sprig"
+   },
+   {
+    "q": "90 ml",
+    "n": "Prosecco"
+   },
+   {
+    "q": "Top",
+    "n": "Soda"
+   }
+  ],
+  "garnish": "Lime wheel, mint sprig",
+  "how": "Muddle the St. Germain and mint in the wine glass. Add Prosecco, soda and ice, stir, garnish."
+ },
+ "cocktail-mojito-spritz": {
+  "method": "Shaken",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Rum"
+   },
+   {
+    "q": "30 ml",
+    "n": "Simple syrup"
+   },
+   {
+    "q": "22 ml",
+    "n": "Lime juice"
+   },
+   {
+    "q": "8",
+    "n": "Mint leaves"
+   },
+   {
+    "q": "30 ml",
+    "n": "Club soda (top, if fizz only)"
+   }
+  ],
+  "garnish": "1 mint sprig",
+  "how": "Muddle the mint, add syrup, lime and rum, shake, double strain. Top with soda for the fizz."
+ },
+ "cocktail-moscow-mule": {
+  "method": "Shaken",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Vodka"
+   },
+   {
+    "q": "15 ml",
+    "n": "Lime juice"
+   },
+   {
+    "q": "22 ml",
+    "n": "Ginger beer"
+   },
+   {
+    "q": "Top",
+    "n": "Club soda"
+   }
+  ],
+  "garnish": "1 lime wheel, 1 candied ginger flag",
+  "how": "Pour soda into the Collins glass. Short shake the rest for 5 sec, strain into the glass, then add ice and garnish."
+ },
+ "cocktail-whiskey-sour": {
+  "method": "Shaken",
+  "glass": "Double rocks",
+  "ice": "No ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Bourbon"
+   },
+   {
+    "q": "22 ml",
+    "n": "Simple syrup"
+   },
+   {
+    "q": "22 ml",
+    "n": "Lemon juice"
+   },
+   {
+    "q": "15 ml",
+    "n": "Egg white"
+   }
+  ],
+  "garnish": "3-4 drops Angostura on top",
+  "how": "Dry shake first, then add ice and shake again. Strain into a rocks glass and garnish."
+ },
+ "cocktail-negroni-sbagliato": {
+  "method": "Poured",
+  "glass": "Collins",
+  "ice": "3 ice",
+  "lines": [
+   {
+    "q": "30 ml",
+    "n": "Bianco vermouth"
+   },
+   {
+    "q": "30 ml",
+    "n": "Campari"
+   },
+   {
+    "q": "30 ml",
+    "n": "Prosecco (top)"
+   }
+  ],
+  "garnish": "Orange wheel",
+  "how": "Stir the first two over ice in the glass, add the Prosecco and dip a spoon to mix a little."
+ },
+ "cocktail-negroni": {
+  "method": "Stirred",
+  "glass": "Double rocks",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "50 ml",
+    "n": "Gin"
+   },
+   {
+    "q": "35 ml",
+    "n": "Campari"
+   },
+   {
+    "q": "30 ml",
+    "n": "Sweet vermouth"
+   }
+  ],
+  "garnish": "1 orange twist",
+  "how": "Stir with ice, strain over fresh ice, garnish."
+ },
+ "special-oaxaca-old-fashioned": {
+  "method": "Stirred",
+  "glass": "Double rocks",
+  "ice": "1 large ice",
+  "lines": [
+   {
+    "q": "45 ml",
+    "n": "Tequila"
+   },
+   {
+    "q": "15 ml",
+    "n": "Mezcal"
+   },
+   {
+    "q": "5 ml",
+    "n": "Agave syrup"
+   },
+   {
+    "q": "2 dash",
+    "n": "Angostura"
+   }
+  ],
+  "garnish": "1 orange twist, flamed",
+  "how": ""
+ },
+ "cocktail-old-fashioned": {
+  "method": "Stirred",
+  "glass": "Double rocks",
+  "ice": "1 large ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Bourbon"
+   },
+   {
+    "q": "2 dash",
+    "n": "Angostura"
+   },
+   {
+    "q": "1",
+    "n": "Sugar cube"
+   }
+  ],
+  "garnish": "1 lemon twist, 1 orange twist",
+  "how": ""
+ },
+ "cocktail-sazerac": {
+  "method": "Stirred",
+  "glass": "Double rocks",
+  "ice": "1 large ice",
+  "lines": [
+   {
+    "q": "Rinse",
+    "n": "Absinthe"
+   },
+   {
+    "q": "45 ml",
+    "n": "Rye"
+   },
+   {
+    "q": "15 ml",
+    "n": "Cognac"
+   },
+   {
+    "q": "5 ml",
+    "n": "Demerara syrup"
+   },
+   {
+    "q": "4 dash",
+    "n": "Peychaud's bitters"
+   },
+   {
+    "q": "1 dash",
+    "n": "Angostura"
+   }
+  ],
+  "garnish": "1 lemon twist, then discard",
+  "how": ""
+ },
+ "cocktail-manhattan": {
+  "method": "Stirred",
+  "glass": "Coupe",
+  "ice": "No ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Rye"
+   },
+   {
+    "q": "30 ml",
+    "n": "Red vermouth"
+   },
+   {
+    "q": "2 dash",
+    "n": "Angostura"
+   }
+  ],
+  "garnish": "Brandied cherry",
+  "how": ""
+ },
+ "cocktail-gin-and-tonic": {
+  "method": "Built",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Gin"
+   },
+   {
+    "q": "Top",
+    "n": "Tonic"
+   }
+  ],
+  "garnish": "Lime",
+  "how": "Pour the gin into a Collins glass, add ice after the liquor, then top with tonic until full."
+ },
+ "cocktail-gin-lemon": {
+  "method": "Built",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Gin"
+   },
+   {
+    "q": "Top",
+    "n": "Lemon soda"
+   }
+  ],
+  "garnish": "Lemon",
+  "how": "Pour the gin into a Collins glass, add ice after the liquor, then top with lemon soda until full."
+ },
+ "cocktail-vodka-lemon": {
+  "method": "Built",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Vodka"
+   },
+   {
+    "q": "Top",
+    "n": "Lemon soda"
+   }
+  ],
+  "garnish": "Lemon",
+  "how": "Pour the vodka into a Collins glass, add ice after the liquor, then top with lemon soda until full."
+ },
+ "cocktail-cuba-libre": {
+  "method": "Built",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Rum"
+   },
+   {
+    "q": "Top",
+    "n": "Cola"
+   }
+  ],
+  "garnish": "Lemon",
+  "how": "Pour the rum into a Collins glass, add ice after the liquor, then top with cola until full."
+ },
+ "cocktail-mezcal-ginger-beer": {
+  "method": "Built",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Mezcal"
+   },
+   {
+    "q": "Top",
+    "n": "Ginger beer"
+   }
+  ],
+  "garnish": "Lime",
+  "how": "Pour the mezcal into a Collins glass, add ice after the liquor, then top with ginger beer until full."
+ },
+ "special-all-hail-the-arsenal": {
+  "method": "Stirred in glass",
+  "glass": "Collins",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "45 ml",
+    "n": "Gin"
+   },
+   {
+    "q": "30 ml",
+    "n": "Campari"
+   },
+   {
+    "q": "15 ml",
+    "n": "Triple sec"
+   },
+   {
+    "q": "15 ml",
+    "n": "Lime juice"
+   },
+   {
+    "q": "60 ml",
+    "n": "Tonic water"
+   },
+   {
+    "q": "6 drops",
+    "n": "Bitters"
+   }
+  ],
+  "garnish": "",
+  "how": "Premix: use 90 ml of the labeled premix. Add 15 ml lime juice in a Collins glass, add ice, then top with tonic."
+ },
+ "special-basil-mojito": {
+  "method": "Shaken",
+  "glass": "Double rocks",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Basil-infused gin"
+   },
+   {
+    "q": "15 ml",
+    "n": "Simple syrup"
+   },
+   {
+    "q": "30 ml",
+    "n": "Lime juice"
+   },
+   {
+    "q": "1",
+    "n": "Sugar cube"
+   },
+   {
+    "q": "optional",
+    "n": "Spritz of seltzer"
+   }
+  ],
+  "garnish": "",
+  "how": ""
+ },
+ "special-cocktail-of-the-day": {
+  "method": "Stirred",
+  "glass": "Wine glass",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "45 ml",
+    "n": "Coconut syrup"
+   },
+   {
+    "q": "45 ml",
+    "n": "Pineapple juice"
+   },
+   {
+    "q": "Top",
+    "n": "Prosecco (dry or sweet)"
+   }
+  ],
+  "garnish": "",
+  "how": ""
+ },
+ "special-cipriani": {
+  "method": "Shaken",
+  "glass": "Coupe",
+  "ice": "No ice",
+  "lines": [
+   {
+    "q": "30 ml",
+    "n": "Papaya or strawberry syrup"
+   },
+   {
+    "q": "15 ml",
+    "n": "Aperol"
+   },
+   {
+    "q": "30 ml",
+    "n": "Lemon vodka"
+   },
+   {
+    "q": "45 ml",
+    "n": "Vodka"
+   },
+   {
+    "q": "30 ml",
+    "n": "Gin"
+   },
+   {
+    "q": "15 ml",
+    "n": "Lemon juice"
+   }
+  ],
+  "garnish": "",
+  "how": ""
+ },
+ "cocktail-caipirinha": {
+  "method": "Shaken",
+  "glass": "Double rocks",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Cachaça"
+   },
+   {
+    "q": "6",
+    "n": "Lime wedges"
+   },
+   {
+    "q": "1",
+    "n": "Brown sugar cube"
+   },
+   {
+    "q": "15 ml",
+    "n": "Simple syrup"
+   }
+  ],
+  "garnish": "",
+  "how": "Muddle the lime, sugar cube and syrup, add cachaça and ice, shake."
+ },
+ "special-penicillin": {
+  "method": "Shaken",
+  "glass": "Double rocks",
+  "ice": "1 large round ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Scotch"
+   },
+   {
+    "q": "22 ml",
+    "n": "Lemon juice"
+   },
+   {
+    "q": "15 ml",
+    "n": "Honey syrup"
+   },
+   {
+    "q": "10 ml",
+    "n": "Ginger beer (shake), then top with ginger beer"
+   }
+  ],
+  "garnish": "Brandied cherry",
+  "how": ""
+ },
+ "special-sergio-leone": {
+  "method": "Stirred",
+  "glass": "Double rocks",
+  "ice": "1 large round ice",
+  "lines": [
+   {
+    "q": "30 ml",
+    "n": "Reposado tequila"
+   },
+   {
+    "q": "15 ml",
+    "n": "Mezcal"
+   },
+   {
+    "q": "22 ml",
+    "n": "Amaro Nonino"
+   },
+   {
+    "q": "2 dash",
+    "n": "Bittermens grapefruit bitters"
+   }
+  ],
+  "garnish": "",
+  "how": ""
+ },
+ "special-st-germain-redux": {
+  "method": "Stirred",
+  "glass": "Wine glass",
+  "ice": "Ice",
+  "lines": [
+   {
+    "q": "30 ml",
+    "n": "Gin"
+   },
+   {
+    "q": "30 ml",
+    "n": "Dry Prosecco"
+   },
+   {
+    "q": "30 ml",
+    "n": "St. Germain"
+   },
+   {
+    "q": "30 ml",
+    "n": "Club soda"
+   }
+  ],
+  "garnish": "1 lemon twist",
+  "how": "Stir with ice in the wine glass until cold."
+ },
+ "special-hemingway": {
+  "method": "Shaken",
+  "glass": "Coupe",
+  "ice": "No ice",
+  "lines": [
+   {
+    "q": "45 ml",
+    "n": "Rum"
+   },
+   {
+    "q": "22 ml",
+    "n": "Luxardo"
+   },
+   {
+    "q": "30 ml",
+    "n": "Grapefruit juice"
+   },
+   {
+    "q": "15 ml",
+    "n": "Lime juice"
+   }
+  ],
+  "garnish": "Lime wheel",
+  "how": ""
+ },
+ "cocktail-martini": {
+  "method": "Shaken",
+  "glass": "Coupe",
+  "ice": "No ice",
+  "lines": [
+   {
+    "q": "60 ml",
+    "n": "Vodka or gin"
+   },
+   {
+    "q": "15 ml",
+    "n": "Dry vermouth (optional)"
+   },
+   {
+    "q": "15 ml",
+    "n": "Olive juice (optional)"
+   }
+  ],
+  "garnish": "2 olives on a pick",
+  "how": ""
+ },
+ "special-homewrecker": {
+  "method": "Shaken",
+  "glass": "Coupe",
+  "ice": "No ice",
+  "lines": [
+   {
+    "q": "75 ml",
+    "n": "Pepper-infused vodka"
+   },
+   {
+    "q": "10 ml",
+    "n": "Lemon juice"
+   },
+   {
+    "q": "10 ml",
+    "n": "Carpano Dry"
+   },
+   {
+    "q": "1 pinch",
+    "n": "Salt"
+   }
+  ],
+  "garnish": "3-4 peppers",
+  "how": ""
+ }
+}
