@@ -211,7 +211,7 @@
   #nameDlg { padding-top: 20px; }
   #nameDlg .onlyrestore { display: none; }
   #nameDlg.restoring .onlyrestore { display: block; }
-  #nameDlg.restoring .namerow, #nameDlg.restoring #rememberRow, #nameDlg.restoring #nameGo, #nameDlg.restoring #haveCode, #nameDlg.restoring #namePromptP, #nameDlg.restoring #nameErr { display: none; }
+  #nameDlg.restoring .namerow, #nameDlg.restoring #nameGo, #nameDlg.restoring #haveCode, #nameDlg.restoring #namePromptP, #nameDlg.restoring #nameErr { display: none; }
   .namerow { display: flex; gap: 10px; margin: 14px 0 4px; text-align: left; }
   .namerow .nl { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
   .namerow .first { flex: 1; min-width: 0; }
@@ -388,7 +388,6 @@
       <label class="nl first"><span data-i18n="nameFirst">First name</span><input id="nameInput" type="text" maxlength="25" autocomplete="given-name" autocapitalize="words"></label>
       <label class="nl init"><span data-i18n="nameInit">Last initial</span><input id="initInput" type="text" maxlength="1" autocomplete="off" autocapitalize="characters"></label>
     </div>
-    <p class="remembernote" id="rememberRow" data-i18n="rememberSub">We save a profile so you can see your past orders. You can delete it any time.</p>
     <div id="nameErr" role="alert" style="color:var(--warn);min-height:20px;font-size:14px"></div>
     <button class="primary" type="submit" id="nameGo" data-i18n="nameGo">Continue</button>
     <button class="link" type="button" id="haveCode" data-i18n="haveCode">I have a recovery code</button>
@@ -441,7 +440,7 @@ function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile'
 const I18N = {
   en: {
     ordering: 'Ordering as',
-    nameTitle: 'Welcome!', namePrompt: 'To start your order, enter your first name and last initial', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
+    nameTitle: 'To start your order', namePrompt: 'Enter first name and last initial', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
     menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
@@ -465,7 +464,7 @@ const I18N = {
   },
   it: {
     ordering: 'Ordini come',
-    nameTitle: 'Benvenuto!', namePrompt: "Per iniziare il tuo ordine, inserisci il tuo nome e l'iniziale del cognome", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
+    nameTitle: 'Per iniziare l\'ordine', namePrompt: "Inserisci nome e iniziale del cognome", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
     menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
@@ -559,7 +558,6 @@ function askName(canCancel) {
   }
   $('nameInput').value = first; $('initInput').value = init;
   $('nameCancel').hidden = !canCancel;
-  $('rememberRow').hidden = !!profile;
   $('haveCode').hidden = !!profile; $('nameRestore').textContent = ''; $('nameDlg').classList.remove('restoring');
   dlg.dataset.cancelable = canCancel ? '1' : '';
   $('nameErr').textContent = '';
@@ -613,8 +611,9 @@ function dropProfile(forget) {
   profile = null;
   try { localStorage.removeItem('svProfile'); } catch {}
   if (forget) {   // Forget me: this phone also forgets the name it was ordering as, and the details it kept for sign-ups
-    table = '';
+    table = ''; cart = {};
     try { for (const k of ['custName', 'custFirst', 'custInit', 'svRsvpWho']) localStorage.removeItem(k); } catch {}
+    lastTable = { orders: [], tab: { items: [], total: 0 } }; try { renderTable(); updateCart(); } catch {}
   }
   renderProfBtn(); renderTableLine();
 }
@@ -864,9 +863,10 @@ function renderProf() {
     const r = await pfApi('delete');
     if (r.status === 200) {
       dropProfile(true); profPage.close();
-      if (r.json && r.json.pending) {
+      if (!(r.json && r.json.pending)) askName(false);   // nothing left on this phone: back to the welcome sign-in
+      else {
         const d = el('dialog', { className: 'popup' }, el('h3', { textContent: t('pfPendingH') }), el('p', { className: 'sub2', textContent: t('pfPendingP') }), el('button', { className: 'primary', type: 'button', textContent: t('popupOk'), onclick: () => d.close() }));
-        d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal();
+        d.addEventListener('close', () => { d.remove(); askName(false); }); document.body.append(d); d.showModal();
       }
     }
   };
