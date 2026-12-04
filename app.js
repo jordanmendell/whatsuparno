@@ -308,6 +308,13 @@ function tabFor(table) {
   return { table, items, total: sub(items) }; // prices are final; no tax is added
 }
 
+// "What's being ordered" feed: orders stay visible for FEED_HOURS after they were placed, even once the tab is closed.
+// Closing a tab keeps a slim copy of its orders in state.feedKeep until they age out.
+const FEED_HOURS = Math.max(1, Number(process.env.FEED_HOURS) || 8);
+const feedCutoff = () => Date.now() - FEED_HOURS * 3600 * 1000;
+const pruneFeedKeep = () => { const c = feedCutoff(); state.feedKeep = (state.feedKeep || []).filter((o) => o.createdAt >= c); };
+const keepForFeed = (orders) => { pruneFeedKeep(); for (const o of orders) if (o.status !== 'cancelled' && o.profile) state.feedKeep.push({ id: o.id, table: o.table, createdAt: o.createdAt, profile: o.profile, status: o.status, items: o.items }); };
+
 // Local calendar day (server clock) as YYYY-MM-DD, used by the day report.
 const dayKey = (ts) => {
   const d = new Date(ts);
@@ -747,10 +754,12 @@ async function handleApi(req, res, url) {
     if (method === 'GET' && pathname === '/api/profile/feed') {
       // Reciprocity: only people who share their own orders may see others'. No prices, ever.
       if (me.share !== true) return send(res, 403, { error: 'Share your orders to see what others are ordering.', code: 'share_off' });
-      const today = dayKey(Date.now());
+      pruneFeedKeep();
+      const cutoff = feedCutoff(), seen = new Set();
       const orders = [], people = new Set();
-      for (const o of state.orders) {
-        if (o.status === 'cancelled' || !o.profile || dayKey(o.createdAt) !== today) continue;
+      for (const o of [...state.orders, ...state.feedKeep]) {
+        if (o.status === 'cancelled' || !o.profile || o.createdAt < cutoff || seen.has(o.id)) continue;
+        seen.add(o.id);
         const p = profiles[o.profile];
         if (!p || p.share !== true) continue;
         people.add(p.id);
@@ -1061,6 +1070,7 @@ async function handleApi(req, res, url) {
       const pending = open.some((o) => o.status === 'new' || o.status === 'making');
       if (pending && !body.force) return send(res, 409, { error: 'pending' });
       const tab = tabFor(table);
+      keepForFeed(open);
       state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now() });
       state.orders = state.orders.filter((o) => o.table !== table);
       save(); broadcast();

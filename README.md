@@ -349,3 +349,7 @@ The Orders tab has a **+ New tab** button. The bartender searches members and op
 ## Game night theme
 
 A new page theme, **Game night** (deep purple with arcade yellow), and a new background effect, **Dice and cards** (dice and card suits drifting down the header), are in **Event Mgmt**. They work independently, so Dice and cards also suits other themes. In `events.json` use `"theme": "gamenight"` and `"fx": "dice"`.
+
+## How long orders stay in "What's being ordered"
+
+Orders stay in the shared feed for **8 hours** after they were placed, even after the bartender closes the tab, and across midnight. Change it with the `FEED_HOURS` environment variable (for example `FEED_HOURS=12`). Cancelled orders and deleted tabs never show. Closing a tab keeps a slim copy of its orders (who, drinks, time, no prices) in `state.json` until they age out.
