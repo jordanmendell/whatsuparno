@@ -64,6 +64,7 @@
   .runrow .act { padding: 6px 12px; min-height: 0; font-size: 14px; }
   .runform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 0; }
   .runform input, .runform select { padding: 8px; font-size: 15px; }
+  .since { margin-left: 10px; color: var(--muted); font-size: 14px; white-space: nowrap; }
   .closelbl { margin-top: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
   .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 14px; }
@@ -846,7 +847,7 @@ function render() {
     const card = el('div', { className: 'card tablecard' });
     const tav = tab.member ? el('span', { className: 'tabav' }) : null;
     if (tav) { if (tab.avatar) tav.append(el('img', { src: tab.avatar, alt: '' })); else tav.textContent = tab.initial; }
-    card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }))));
+    card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? el('span', { className: 'since', textContent: 'opened ' + new Date(tab.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), title: new Date(tab.openedAt).toLocaleString() }) : '')));
     for (const i of tab.items) {
       const rm = el('button', { type: 'button', className: 'rm', textContent: '−', 'aria-label': `Remove one ${tr(i.name)} from ${tab.table}'s tab`, title: 'Remove one from this tab',
         onclick: async () => {

@@ -322,7 +322,8 @@ function tabFor(table) {
     }
   }
   const items = [...lines.values()];
-  return { table, items, total: sub(items) }; // prices are final; no tax is added
+  const openedAt = orders.reduce((m, o) => (o.createdAt && (!m || o.createdAt < m) ? o.createdAt : m), 0) || null;
+  return { table, items, total: sub(items), openedAt }; // prices are final; no tax is added
 }
 
 // "What's being ordered" feed: orders stay visible for FEED_HOURS after they were placed, even once the tab is closed.

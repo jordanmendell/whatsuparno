@@ -443,3 +443,7 @@ Until you save a real price, each recipe ingredient uses a built-in estimate (It
 ## Paying by card or cash
 
 Each open tab has a "Close tab" row with two buttons, Card and Cash, each showing the total. Tapping one closes the tab and records how it was paid (`payMethod` on the closed tab). Day, week and month reports show Card and Cash totals next to "Paid and closed", and each closed tab in the day report is tagged. A wrong choice can be fixed there with "Switch to cash/card". Tabs closed before this feature have no method: they count in "Paid and closed" but in neither Card nor Cash until you tag them with the Card or Cash buttons in the day report.
+
+### When a tab was opened
+
+Each open tab shows "opened 9:14 PM" next to its name, the time of its first order (shown in the time zone of the device viewing the bar screen). It also works for tabs that were already open, because it comes from the orders themselves.
