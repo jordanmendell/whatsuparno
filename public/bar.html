@@ -31,11 +31,11 @@
   .costset label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .cin { display: inline-flex; align-items: center; gap: 4px; }
   .cin input, .costrow input { width: 70px; padding: 8px; font-size: 15px; text-align: right; }
-  .costrow { display: grid; grid-template-columns: minmax(120px,1.4fr) 70px 70px 70px 70px minmax(90px,1fr); gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .costrow { display: grid; grid-template-columns: minmax(120px,1.4fr) 70px 70px 70px 70px 80px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .costrow.head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 6px; }
   .costrow .r { text-align: right; font-variant-numeric: tabular-nums; }
   .costrow .sub { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: -4px; }
-  .mbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .mbar { height: 5px; width: 48px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 3px; }
   .mbar i { display: block; height: 100%; background: var(--good); }
   .mbar.low i { background: #e3a53a; }
   .costrow.low .mg { color: #e3a53a; font-weight: 700; }
@@ -1843,12 +1843,12 @@ function renderCosts() {
     if (!i.hasRecipe) {
       const slot = el('span', { className: 'sub' });
       const form = () => { const pp = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.price) : '', placeholder: '€ pack', ariaLabel: 'Pack price', style: 'width:80px' }), pn = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.portions) : '', placeholder: 'portions', ariaLabel: 'Portions per pack', style: 'width:80px' });
-        slot.replaceChildren(pp, el('span', { textContent: ' ÷ ' }), pn, el('button', { className: 'act main', type: 'button', style: 'padding:4px 10px;font-size:13px;margin-left:6px', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, price: pp.value, portions: pn.value }) })); pp.focus(); };
-      if (i.pack) slot.append(el('span', { textContent: 'Pack ' + eur(i.pack.price) + ' ÷ ' + i.pack.portions + ' portions  ' }), el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Edit pack', onclick: form }));
-      else slot.append(el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Cost from a pack', onclick: form }));
+        slot.replaceChildren(pp, el('span', { textContent: ' ÷ ' }), pn, el('button', { className: 'act main', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px;margin-left:6px', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, price: pp.value, portions: pn.value }) })); pp.focus(); };
+      if (i.pack) slot.append(el('span', { textContent: 'Pack ' + eur(i.pack.price) + ' ÷ ' + i.pack.portions + ' portions  ' }), el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Edit pack', onclick: form }));
+      else slot.append(el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Cost from a pack', onclick: form }));
       row.append(slot);
     }
-    if (i.hasRecipe && i.manual != null) { const b = el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Use recipe cost', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: null }) }); row.append(el('span', { className: 'sub' }, b)); }
+    if (i.hasRecipe && i.manual != null) { const b = el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Use recipe cost', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: null }) }); row.append(el('span', { className: 'sub' }, b)); }
     box.append(row);
   }
   renderRunning();
