@@ -1059,7 +1059,7 @@ async function handleApi(req, res, url) {
         if (!menu.some((i) => i.id === id)) return send(res, 404, { error: 'Unknown item' });
         if (b.portions !== undefined) {
           const price = num(b.price, 0, 100000), portions = num(b.portions, 1, 100000);
-          if (price == null || portions == null) return send(res, 400, { error: 'Enter the pack price and how many portions it makes.' });
+          if (price == null || portions == null) return send(res, 400, { error: 'Enter what you pay and how many servings it makes.' });
           costs.itemCosts[id] = { price, portions };
         } else if (b.cost === null || b.cost === '') delete costs.itemCosts[id];
         else { const c = num(b.cost, 0, 10000); if (c == null) return send(res, 400, { error: 'Enter a cost in euros.' }); costs.itemCosts[id] = c; }

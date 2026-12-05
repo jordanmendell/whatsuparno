@@ -31,7 +31,7 @@
   .costset label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .cin { display: inline-flex; align-items: center; gap: 4px; }
   .cin input, .costrow input { width: 70px; padding: 8px; font-size: 15px; text-align: right; }
-  .costrow { display: grid; grid-template-columns: minmax(120px,1.4fr) 70px 70px 70px 70px 80px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .costrow { display: grid; grid-template-columns: 200px 70px 70px 80px 70px 90px; max-width: 800px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .costrow.head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 6px; }
   .costrow .r { text-align: right; font-variant-numeric: tabular-nums; }
   .costrow .sub { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: -4px; }
@@ -1842,10 +1842,10 @@ function renderCosts() {
     if (i.missing.length) row.append(el('span', { className: 'sub warn', textContent: 'Missing price: ' + i.missing.join(', ') }));
     if (!i.hasRecipe) {
       const slot = el('span', { className: 'sub' });
-      const form = () => { const pp = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.price) : '', placeholder: '€ pack', ariaLabel: 'Pack price', style: 'width:80px' }), pn = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.portions) : '', placeholder: 'portions', ariaLabel: 'Portions per pack', style: 'width:80px' });
+      const form = () => { const pp = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.price) : '', placeholder: 'You pay €', ariaLabel: 'Purchase price', style: 'width:90px' }), pn = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.portions) : '', placeholder: 'Servings', ariaLabel: 'Servings per purchase', style: 'width:80px' });
         slot.replaceChildren(pp, el('span', { textContent: ' ÷ ' }), pn, el('button', { className: 'act main', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px;margin-left:6px', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, price: pp.value, portions: pn.value }) })); pp.focus(); };
-      if (i.pack) slot.append(el('span', { textContent: 'Pack ' + eur(i.pack.price) + ' ÷ ' + i.pack.portions + ' portions  ' }), el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Edit pack', onclick: form }));
-      else slot.append(el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Cost from a pack', onclick: form }));
+      if (i.pack) slot.append(el('span', { textContent: 'Paid ' + eur(i.pack.price) + ' for ' + i.pack.portions + ' servings  ' }), el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Edit', onclick: form }));
+      else slot.append(el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Work out from purchase', onclick: form }));
       row.append(slot);
     }
     if (i.hasRecipe && i.manual != null) { const b = el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Use recipe cost', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: null }) }); row.append(el('span', { className: 'sub' }, b)); }

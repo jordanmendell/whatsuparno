@@ -428,4 +428,4 @@ Regular costs such as rent, staff, electricity, water, insurance and licences. E
 
 ### Finding and costing snacks and other non-recipe items
 
-The Margins list has a search box and a category filter. Items without a recipe (wings, nuggets, fries, beer) take either a cost typed per portion, or "Cost from a pack": pack price ÷ portions it makes (for example a €42 case making 30 portions is €1.40 each). A typed cost and a pack cost replace each other. Spillage is added on top as for every item.
+The Margins list has a search box and a category filter. Items without a recipe (wings, nuggets, fries, beer) take either a cost typed per portion, or "Work out from purchase": what you pay ÷ servings it makes (for example a €9 bottle making 6 glasses, or a €42 case making 30 portions is €1.40 each). A typed cost and a pack cost replace each other. Spillage is added on top as for every item.
