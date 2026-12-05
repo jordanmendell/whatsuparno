@@ -421,3 +421,7 @@ A **Costs** tab in the bar screen, behind the `OWNER_PIN`. Five wrong owner PINs
 - **Margins**: one row per menu item with price, price without IVA, cost, profit and margin %, lowest margin first (under 70% is amber). Recipe drinks show a cost breakdown and which ingredient prices are missing. Items without a recipe (beer, soda, fries) take a cost typed straight into the row. A typed cost overrides the recipe until you tap "Use recipe cost".
 - **Settings**: IVA % on menu prices (default 10, confirm the right rate with your accountant), spillage allowance % added to every cost (default 5), and how many ml "Top" in a recipe counts as (default 100). Dashes count as 1 ml, drops as 0.05 ml, a rinse as 3 ml; pinches and optional lines are ignored.
 - Margin = (price without IVA − cost incl. spillage) ÷ price without IVA.
+
+### Running costs (Costs tab, "Running costs")
+
+Regular costs such as rent, staff, electricity, water, insurance and licences. Each has a name, a category (People, Premises, Admin and licences, Other), an amount and how often it is paid (weekly, monthly, every 2 months, quarterly, yearly). They are shown grouped by category with a monthly subtotal. Everything is converted to a per-month figure, and a per-opening-day figure using the "Days open per week" setting (default 6): per day = per month × 12 ÷ (52 × days open). Stored in `costs.json`, owner PIN only.

@@ -43,6 +43,15 @@
   .ingrow { display: grid; grid-template-columns: minmax(130px,1.4fr) 90px 90px 80px 90px auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .ingrow input, .ingrow select { width: 100%; padding: 8px; font-size: 15px; }
   @media (max-width: 720px) { .costrow, .ingrow { grid-template-columns: 1fr 1fr; } .costrow.head { display: none; } }
+  .runkpi { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
+  .runkpi > div { flex: 1; min-width: 120px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .runkpi b { display: block; font-size: 22px; font-weight: 600; }
+  .runkpi span { color: var(--muted); font-size: 13px; }
+  .runcat { margin: 16px 0 2px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .runrow { display: grid; grid-template-columns: minmax(120px,1.5fr) 90px 130px 90px auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .runrow .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .runform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 0; }
+  .runform input, .runform select { padding: 8px; font-size: 15px; }
   .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
   .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 14px; }
   .tabs button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
@@ -487,9 +496,10 @@
         <button class="act" id="costLock" type="button" style="margin-left:auto">Lock</button>
       </div>
       <p class="empty" id="costSummary"></p>
-      <div class="tabs" style="margin:8px 0 12px"><button id="csvM" aria-pressed="true">Margins</button><button id="csvI" aria-pressed="false">Ingredient prices</button></div>
+      <div class="tabs" style="margin:8px 0 12px"><button id="csvM" aria-pressed="true">Margins</button><button id="csvI" aria-pressed="false">Ingredient prices</button><button id="csvR" aria-pressed="false">Running costs</button></div>
       <div id="costMargins"></div>
       <div id="costIngs" hidden></div>
+      <div id="costRun" hidden></div>
     </div>
   </section>
 </div>
@@ -1792,8 +1802,9 @@ $('ownerPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('own
 $('costLock').onclick = () => costLocked();
 $('csvM').onclick = () => { costView = 'margins'; renderCosts(); };
 $('csvI').onclick = () => { costView = 'ings'; renderCosts(); };
+$('csvR').onclick = () => { costView = 'run'; renderCosts(); };
 $('csSave').onclick = async () => {
-  const r = await ownerApi('/api/bar/owner/costs/settings', { vat: $('csVat').value, spill: $('csSpill').value, topMl: $('csTop').value });
+  const r = await ownerApi('/api/bar/owner/costs/settings', { vat: $('csVat').value, spill: $('csSpill').value, topMl: $('csTop').value, daysPerWeek: costData.settings.daysPerWeek });
   if (r.status === 200) { costData = r.json; renderCosts(); } else alert(r.json.error || 'Could not save');
 };
 async function costPost(path, body) {
@@ -1803,8 +1814,8 @@ async function costPost(path, body) {
 function renderCosts() {
   if (!costData) return;
   const st = costData.settings; $('csVat').value = st.vat; $('csSpill').value = st.spill; $('csTop').value = st.topMl;
-  $('csvM').setAttribute('aria-pressed', costView === 'margins'); $('csvI').setAttribute('aria-pressed', costView === 'ings');
-  $('costMargins').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings';
+  $('csvM').setAttribute('aria-pressed', costView === 'margins'); $('csvI').setAttribute('aria-pressed', costView === 'ings'); $('csvR').setAttribute('aria-pressed', costView === 'run');
+  $('costMargins').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings'; $('costRun').hidden = costView !== 'run';
   const items = costData.items, known = items.filter((i) => i.margin != null), unpriced = items.length - known.length;
   const avg = known.length ? known.reduce((a, i) => a + i.margin, 0) / known.length : null;
   $('costSummary').textContent = known.length ? 'Average margin ' + avg.toFixed(0) + '% across ' + known.length + ' priced items' + (unpriced ? ' · ' + unpriced + ' still need a cost' : '') + '. Margin = (price without IVA − cost) ÷ price without IVA.' : 'Add ingredient prices (or an item cost) to see margins.';
@@ -1825,11 +1836,42 @@ function renderCosts() {
     if (i.hasRecipe && i.manual != null) { const b = el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Use recipe cost', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: null }) }); row.append(el('span', { className: 'sub' }, b)); }
     box.append(row);
   }
+  renderRunning();
   const ib = $('costIngs'); ib.textContent = '';
   ib.append(el('p', { className: 'empty', textContent: 'Enter what you pay for a bottle or pack and how much is in it (ml, or pieces for things like lime or sugar cubes). Every drink using it updates.' }));
   const add = el('button', { className: 'act main', type: 'button', textContent: '+ Add ingredient', onclick: () => ib.insertBefore(ingRow({ key: '', name: '', unit: 'ml', price: null, size: null, used: 0 }, true), ib.children[1] || null) });
   ib.append(add);
   for (const g of costData.ingredients.slice().sort((a, b) => (a.price != null) - (b.price != null) || a.name.localeCompare(b.name))) ib.append(ingRow(g, false));
+}
+const FREQS = [['weekly', 'Weekly'], ['monthly', 'Monthly'], ['bimonthly', 'Every 2 months'], ['quarterly', 'Quarterly'], ['yearly', 'Yearly']];
+function runForm(c, cats, onDone) {
+  const name = el('input', { value: c.name || '', placeholder: 'Rent', ariaLabel: 'Cost name', style: 'width:160px' });
+  const cat = el('select', { ariaLabel: 'Category' }); for (const x of cats) cat.append(el('option', { value: x, textContent: x, selected: x === (c.category || 'Other') }));
+  const amt = el('input', { inputMode: 'decimal', value: c.amount == null ? '' : String(c.amount), placeholder: '€ amount', ariaLabel: 'Amount', style: 'width:100px' });
+  const fr = el('select', { ariaLabel: 'How often' }); for (const [v, t] of FREQS) fr.append(el('option', { value: v, textContent: t, selected: v === (c.freq || 'monthly') }));
+  const f = el('div', { className: 'runform' }, name, cat, amt, fr,
+    el('button', { className: 'act main', type: 'button', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/running', { id: c.id, name: name.value, category: cat.value, amount: amt.value, freq: fr.value }) }),
+    el('button', { className: 'act', type: 'button', textContent: 'Cancel', onclick: onDone }));
+  if (c.id) f.append(el('button', { className: 'act', type: 'button', textContent: 'Delete', onclick: async () => { if (await ask('Delete ' + c.name + '?')) costPost('/api/bar/owner/costs/running/delete', { id: c.id }); } }));
+  return f;
+}
+function renderRunning() {
+  const r = costData.running, box = $('costRun'); box.textContent = '';
+  const kpi = (v, l) => el('div', {}, el('b', { textContent: v }), el('span', { textContent: l }));
+  const days = el('input', { inputMode: 'decimal', value: String(r.daysPerWeek), ariaLabel: 'Days open per week', style: 'width:56px;text-align:right' });
+  days.onchange = () => costPost('/api/bar/owner/costs/settings', { vat: costData.settings.vat, spill: costData.settings.spill, topMl: costData.settings.topMl, daysPerWeek: days.value });
+  box.append(el('div', { className: 'runkpi' }, kpi(eur(r.month), 'Per month'), kpi(eur(r.day), 'Per opening day'), el('div', {}, days, el('span', { textContent: 'Days open per week' }))));
+  if (!r.items.length) box.append(el('p', { className: 'empty', textContent: 'Add rent, staff, electricity and other regular costs. Each is spread to a monthly and per-day figure.' }));
+  for (const g of r.groups) {
+    box.append(el('div', { className: 'runcat', textContent: g.category + ' · ' + eur(g.month) + ' / month' }));
+    for (const c of g.items) {
+      const row = el('div', { className: 'runrow' }, el('span', { textContent: c.name }), el('span', { className: 'r', textContent: eur(c.amount) }), el('span', { textContent: FREQS.find((x) => x[0] === c.freq)[1] }), el('span', { className: 'r', textContent: eur(c.month) }),
+        el('button', { className: 'act', type: 'button', ariaLabel: 'Edit ' + c.name, textContent: 'Edit', onclick: () => row.replaceWith(runForm(c, r.categories, renderCosts)) }));
+      box.append(row);
+    }
+  }
+  const slot = el('div', { style: 'margin-top:12px' }, el('button', { className: 'act main', type: 'button', textContent: '+ Add running cost', onclick: () => slot.replaceChildren(runForm({}, r.categories, renderCosts)) }));
+  box.append(slot);
 }
 function ingRow(g, isNew) {
   const name = el('input', { value: g.name, placeholder: 'Ingredient', readOnly: !isNew, ariaLabel: 'Ingredient name' });

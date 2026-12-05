@@ -612,7 +612,17 @@ let costs = readJson(COSTS_FILE, {});
 if (!costs || typeof costs !== 'object' || Array.isArray(costs)) costs = {};
 if (!Array.isArray(costs.ingredients)) costs.ingredients = [];
 if (!costs.itemCosts || typeof costs.itemCosts !== 'object') costs.itemCosts = {};
-costs.settings = Object.assign({ vat: 10, spill: 5, topMl: 100 }, costs.settings || {});
+costs.settings = Object.assign({ vat: 10, spill: 5, topMl: 100, daysPerWeek: 6 }, costs.settings || {});
+if (!Array.isArray(costs.running)) costs.running = [];
+const FREQ_PER_MONTH = { weekly: 52 / 12, monthly: 1, bimonthly: 0.5, quarterly: 1 / 3, yearly: 1 / 12 };
+const RUN_CATS = ['People', 'Premises', 'Admin and licences', 'Other'];
+const r2 = (n) => Math.round(n * 100) / 100;
+function runningReport() {
+  const items = costs.running.map((c) => Object.assign({}, c, { month: r2(c.amount * (FREQ_PER_MONTH[c.freq] || 1)) }));
+  const total = items.reduce((a, c) => a + c.month, 0), days = costs.settings.daysPerWeek || 6;
+  const groups = RUN_CATS.map((cat) => { const list = items.filter((c) => c.category === cat); return { category: cat, month: r2(list.reduce((a, c) => a + c.month, 0)), items: list }; }).filter((g) => g.items.length);
+  return { items, groups, month: r2(total), day: r2(total * 12 / (52 * days)), daysPerWeek: days, categories: RUN_CATS };
+}
 const saveCosts = () => writeJson(COSTS_FILE, costs);
 const ING_ALIAS = { 'dry prosecco': 'prosecco', 'tonic water': 'tonic', 'mint leaves on a sprig': 'mint leaves', 'sugar cube': 'sugar cube', 'brown sugar cube': 'sugar cube' };
 const ingKey = (n) => { const k = String(n || '').toLowerCase().replace(/\(.*$/, '').replace(/\s+/g, ' ').trim(); return ING_ALIAS[k] || k; };
@@ -668,7 +678,7 @@ function costReport() {
       profit: withSpill == null ? null : Math.round((nt - withSpill) * 100) / 100, margin: withSpill == null || nt <= 0 ? null : Math.round((nt - withSpill) / nt * 1000) / 10,
       source, manual: Number.isFinite(manual) ? manual : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
   });
-  return { settings: st, ingredients: ingredientList(), items };
+  return { settings: st, ingredients: ingredientList(), items, running: runningReport() };
 }
 
 // ----- customer profiles (optional): name, picture, recovery code and order history; no password, no email -----
@@ -1050,10 +1060,26 @@ async function handleApi(req, res, url) {
         else { const c = num(b.cost, 0, 10000); if (c == null) return send(res, 400, { error: 'Enter a cost in euros.' }); costs.itemCosts[id] = c; }
         saveCosts(); return send(res, 200, costReport());
       }
+      if (method === 'POST' && pathname === '/api/bar/owner/costs/running') {
+        const b = await readBody(req), name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 60), amount = num(b.amount, 0, 10000000);
+        const category = RUN_CATS.includes(b.category) ? b.category : 'Other', freq = FREQ_PER_MONTH[b.freq] ? b.freq : null;
+        if (!name || amount == null || !freq) return send(res, 400, { error: 'Enter a name, an amount and how often.' });
+        const id = String(b.id || ''), i = costs.running.findIndex((x) => x.id === id);
+        if (id && i < 0) return send(res, 404, { error: 'Unknown cost' });
+        const rec = { id: id || crypto.randomBytes(5).toString('hex'), name, category, amount, freq };
+        if (i >= 0) costs.running[i] = rec; else costs.running.push(rec);
+        saveCosts(); return send(res, 200, costReport());
+      }
+      if (method === 'POST' && pathname === '/api/bar/owner/costs/running/delete') {
+        const b = await readBody(req); costs.running = costs.running.filter((x) => x.id !== String(b.id || ''));
+        saveCosts(); return send(res, 200, costReport());
+      }
       if (method === 'POST' && pathname === '/api/bar/owner/costs/settings') {
         const b = await readBody(req), vat = num(b.vat, 0, 50), spill = num(b.spill, 0, 50), topMl = num(b.topMl, 0, 500);
         if (vat == null || spill == null || topMl == null) return send(res, 400, { error: 'Check the numbers.' });
-        costs.settings = { vat, spill, topMl }; saveCosts(); return send(res, 200, costReport());
+        const dpw = b.daysPerWeek === undefined ? costs.settings.daysPerWeek : num(b.daysPerWeek, 1, 7);
+        if (dpw == null) return send(res, 400, { error: 'Days open per week must be 1 to 7.' });
+        costs.settings = { vat, spill, topMl, daysPerWeek: dpw }; saveCosts(); return send(res, 200, costReport());
       }
       return send(res, 404, { error: 'Not found' });
     }
