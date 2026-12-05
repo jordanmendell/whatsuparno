@@ -65,6 +65,9 @@
   .runform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 0; }
   .runform input, .runform select { padding: 8px; font-size: 15px; }
   .since { margin-left: 10px; color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .since .age1 { color: #BA7517; }
+  .since .age2 { color: #D85A30; }
+  .since .age3 { color: #E24B4A; font-weight: 600; }
   .closelbl { margin-top: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
   .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 14px; }
@@ -1010,14 +1013,18 @@ $('menuFind').addEventListener('input', () => { if (data) renderMenuAdmin(); });
 async function setStatus(id, status) { await api(`/api/bar/orders/${id}/status`, { status }); }
 
 function sinceEl(at) {
-  const s = el('span', { className: 'since', textContent: sinceText(at), title: new Date(at).toLocaleString() });
-  s.setAttribute('data-at', String(at)); return s;
+  const s = el('span', { className: 'since', title: new Date(at).toLocaleString() });
+  s.setAttribute('data-at', String(at)); paintSince(s, at); return s;
 }
-function sinceText(at) {
+function paintSince(s, at) {
   const m = Math.max(0, Math.floor((Date.now() - at) / 60000));
-  return 'opened ' + new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' \u00b7 ' + m + ' min';
+  const t = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  s.textContent = '';
+  s.append('opened ' + t + ' \u00b7 ');
+  const cls = m >= 120 ? 'age3' : m >= 90 ? 'age2' : m >= 60 ? 'age1' : '';
+  s.append(el('span', { className: cls, textContent: m + ' min' }));
 }
-setInterval(() => { for (const s of document.querySelectorAll('.since[data-at]')) s.textContent = sinceText(Number(s.dataset.at)); }, 30000);
+setInterval(() => { for (const s of document.querySelectorAll('.since[data-at]')) paintSince(s, Number(s.dataset.at)); }, 30000);
 async function closeTab(tab, method) {
   let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { method });
   if (r.status === 409) {
