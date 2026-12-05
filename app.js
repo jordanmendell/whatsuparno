@@ -6,7 +6,8 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const PIN = process.env.BAR_PIN || '';              // empty = bartender screen is open
+const PIN = process.env.BAR_PIN || '';
+const OWNER_PIN = process.env.OWNER_PIN || '';     // empty = Costs tab stays locked for everyone              // empty = bartender screen is open
 // Customer pages and ordering only work for people who opened the link from the QR code in the bar:
 // https://your-site/?k=<VENUE_KEY>. Event pages (/e/<id>) stay public. Empty VENUE_KEY = no restriction.
 const VENUE_KEY = String(process.env.VENUE_KEY || '').trim();
@@ -29,6 +30,7 @@ const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : pat
 const MENU_FILE = path.join(DATA_DIR, 'menu.json');
 const PROFILES_FILE = path.join(DATA_DIR, 'profiles.json');
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
+const COSTS_FILE = path.join(DATA_DIR, 'costs.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -593,6 +595,82 @@ const isBar = (req) => {
   return false;
 };
 
+// ----- owner-only costs and margins (needs OWNER_PIN; bar PIN alone never opens it) -----
+const ownerFails = new Map();
+const ownerLocked = (ip) => (ownerFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000).length >= 5;
+function ownerOk(req) {
+  if (!OWNER_PIN) return false;
+  const ip = clientIp(req);
+  if (ownerLocked(ip)) return false;
+  const a = Buffer.from(String(req.headers['x-owner-pin'] || '')), b = Buffer.from(OWNER_PIN);
+  if (a.length === b.length && crypto.timingSafeEqual(a, b)) return true;
+  const recent = (ownerFails.get(ip) || []).filter((t) => Date.now() - t < 10 * 60 * 1000);
+  recent.push(Date.now()); ownerFails.set(ip, recent);
+  return false;
+}
+let costs = readJson(COSTS_FILE, {});
+if (!costs || typeof costs !== 'object' || Array.isArray(costs)) costs = {};
+if (!Array.isArray(costs.ingredients)) costs.ingredients = [];
+if (!costs.itemCosts || typeof costs.itemCosts !== 'object') costs.itemCosts = {};
+costs.settings = Object.assign({ vat: 10, spill: 5, topMl: 100 }, costs.settings || {});
+const saveCosts = () => writeJson(COSTS_FILE, costs);
+const ING_ALIAS = { 'dry prosecco': 'prosecco', 'tonic water': 'tonic', 'mint leaves on a sprig': 'mint leaves', 'sugar cube': 'sugar cube', 'brown sugar cube': 'sugar cube' };
+const ingKey = (n) => { const k = String(n || '').toLowerCase().replace(/\(.*$/, '').replace(/\s+/g, ' ').trim(); return ING_ALIAS[k] || k; };
+const num = (v, lo, hi) => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+// Turn a recipe line quantity into { amount, unit } or null (skip). "Top" uses the top-up setting.
+function lineAmount(l) {
+  const q = String(l.q || '').toLowerCase().trim(), n = String(l.n || '').toLowerCase();
+  if (!q || q === 'optional' || /optional/.test(n)) return null;
+  if (q === 'top') return { amount: costs.settings.topMl, unit: 'ml' };
+  if (q === 'rinse') return { amount: 3, unit: 'ml' };
+  let m = q.match(/^([\d.]+)\s*ml$/); if (m) return { amount: +m[1], unit: 'ml' };
+  m = q.match(/^([\d.]+)\s*dash/); if (m) return { amount: +m[1], unit: 'ml' };
+  m = q.match(/^([\d.]+)\s*drops?/); if (m) return { amount: +m[1] * 0.05, unit: 'ml' };
+  if (/pinch/.test(q)) return null;
+  m = q.match(/^([\d.]+)(?:\s*-\s*([\d.]+))?$/); if (m) return { amount: m[2] ? (+m[1] + +m[2]) / 2 : +m[1], unit: 'pc' };
+  return null;
+}
+function ingredientList() {
+  const have = new Map(costs.ingredients.map((i) => [i.key, i]));
+  const seen = new Map();
+  for (const it of menu.map(withRecipe)) for (const l of (it.recipe && it.recipe.lines) || []) {
+    const a = lineAmount(l); if (!a) continue;
+    const k = ingKey(l.n); if (!k) continue;
+    if (!seen.has(k)) seen.set(k, { key: k, name: String(l.n).replace(/\s*\(.*$/, '').trim(), unit: a.unit, used: 0 });
+    seen.get(k).used++;
+  }
+  const out = [];
+  for (const [k, d] of seen) out.push(Object.assign({ key: k, name: d.name, unit: d.unit, size: null, price: null, used: d.used }, have.get(k) || {}, { used: d.used }));
+  for (const [k, i] of have) if (!seen.has(k)) out.push(Object.assign({ used: 0 }, i));
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+function costReport() {
+  const st = costs.settings, ings = new Map(ingredientList().map((i) => [i.key, i]));
+  const net = (c) => c / 100 / (1 + st.vat / 100);
+  const items = menu.map(withRecipe).map((it) => {
+    const manual = costs.itemCosts[it.id];
+    let cost = null, parts = [], missing = [], source = 'none';
+    if (Number.isFinite(manual)) { cost = manual; source = 'manual'; }
+    else if (it.recipe && it.recipe.lines && it.recipe.lines.length) {
+      source = 'recipe'; cost = 0;
+      for (const l of it.recipe.lines) {
+        const a = lineAmount(l); if (!a) continue;
+        const ing = ings.get(ingKey(l.n));
+        if (!ing || !(ing.price > 0) || !(ing.size > 0)) { missing.push(String(l.n).replace(/\s*\(.*$/, '').trim()); continue; }
+        const c = ing.price / ing.size * a.amount; cost += c;
+        parts.push({ n: String(l.n).replace(/\s*\(.*$/, '').trim(), q: a.unit === 'ml' ? Math.round(a.amount * 10) / 10 + ' ml' : a.amount + ' pc', c: Math.round(c * 100) / 100 });
+      }
+      if (missing.length) cost = null;
+    }
+    const price = it.price / 100, nt = net(it.price);
+    const withSpill = cost == null ? null : cost * (1 + st.spill / 100);
+    return { id: it.id, name: typeof it.name === 'string' ? it.name : ((it.name && (it.name.en || it.name.it)) || it.id), category: it.category, price, net: Math.round(nt * 100) / 100, cost: withSpill == null ? null : Math.round(withSpill * 100) / 100,
+      profit: withSpill == null ? null : Math.round((nt - withSpill) * 100) / 100, margin: withSpill == null || nt <= 0 ? null : Math.round((nt - withSpill) / nt * 1000) / 10,
+      source, manual: Number.isFinite(manual) ? manual : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
+  });
+  return { settings: st, ingredients: ingredientList(), items };
+}
+
 // ----- customer profiles (optional): name, picture, recovery code and order history; no password, no email -----
 let profiles = readJson(PROFILES_FILE, {});
 if (!profiles || typeof profiles !== 'object' || Array.isArray(profiles)) profiles = {};
@@ -948,6 +1026,37 @@ async function handleApi(req, res, url) {
       if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); dropAvatar(p); unlinkRsvps(m[1]); delete profiles[m[1]]; saveProfiles(); return send(res, 200, { ok: true }); } }
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/members\/([a-f0-9]+)\/keep$/);
       if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); delete p.pendingDeletion; saveProfiles(); return send(res, 200, { ok: true }); } }
+    if (pathname.startsWith('/api/bar/owner/')) {
+      if (!OWNER_PIN) return send(res, 403, { error: 'Owner PIN is not set on the server (OWNER_PIN).', code: 'owner_unset' });
+      if (!ownerOk(req)) return send(res, ownerLocked(clientIp(req)) ? 429 : 401, { error: ownerLocked(clientIp(req)) ? 'Too many wrong PINs. Try again in 10 minutes.' : 'Wrong owner PIN' });
+      if (method === 'GET' && pathname === '/api/bar/owner/costs') return send(res, 200, costReport());
+      if (method === 'POST' && pathname === '/api/bar/owner/costs/ingredient') {
+        const b = await readBody(req), name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const key = ingKey(b.key || name), price = num(b.price, 0, 100000), size = num(b.size, 0.001, 1000000);
+        if (!key || !name || price == null || size == null || size <= 0) return send(res, 400, { error: 'Enter a name, a price and a pack size.' });
+        const rec = { key, name, unit: b.unit === 'pc' ? 'pc' : 'ml', price, size };
+        const i = costs.ingredients.findIndex((x) => x.key === key);
+        if (i >= 0) costs.ingredients[i] = rec; else costs.ingredients.push(rec);
+        saveCosts(); return send(res, 200, costReport());
+      }
+      if (method === 'POST' && pathname === '/api/bar/owner/costs/ingredient/delete') {
+        const b = await readBody(req); costs.ingredients = costs.ingredients.filter((x) => x.key !== String(b.key || ''));
+        saveCosts(); return send(res, 200, costReport());
+      }
+      if (method === 'POST' && pathname === '/api/bar/owner/costs/item') {
+        const b = await readBody(req), id = String(b.id || '');
+        if (!menu.some((i) => i.id === id)) return send(res, 404, { error: 'Unknown item' });
+        if (b.cost === null || b.cost === '') delete costs.itemCosts[id];
+        else { const c = num(b.cost, 0, 10000); if (c == null) return send(res, 400, { error: 'Enter a cost in euros.' }); costs.itemCosts[id] = c; }
+        saveCosts(); return send(res, 200, costReport());
+      }
+      if (method === 'POST' && pathname === '/api/bar/owner/costs/settings') {
+        const b = await readBody(req), vat = num(b.vat, 0, 50), spill = num(b.spill, 0, 50), topMl = num(b.topMl, 0, 500);
+        if (vat == null || spill == null || topMl == null) return send(res, 400, { error: 'Check the numbers.' });
+        costs.settings = { vat, spill, topMl }; saveCosts(); return send(res, 200, costReport());
+      }
+      return send(res, 404, { error: 'Not found' });
+    }
     if (method === 'GET' && pathname === '/api/bar/report') {
       const rg = url.searchParams.get('range');
       if (rg === 'week' || rg === 'month') return send(res, 200, buildRangeReport(rg, url.searchParams.get('date') || ''));

@@ -8,6 +8,7 @@ No dependencies. Needs Node 18 or newer.
     BAR_PIN=1234 node server.js
 
 - `BAR_PIN`: PIN for the bartender screen. Set it. Without it, anyone on the Wi-Fi can open `/bar`.
+- `OWNER_PIN`: separate PIN for the **Costs** tab (purchase prices and margins). Set it in the DigitalOcean settings, never in the repo. The bar PIN does not open Costs, and the server refuses cost data without it. If it is not set, Costs stays locked.
 - `CURRENCY`: currency code or symbol. Default `EUR`. Amounts show as 8.00 in English and 8,00 in Italian.
 - No tax is added. Prices in the menu are the final prices, and a customer's total is the sum of their drinks.
 - `PORT`: default 3000.
@@ -411,3 +412,12 @@ Smaller logo, a smaller "Surf Ventura" title, no visible "Menu" heading (kept fo
 Experiment: the category pills sit below the Upcoming events, above the popular line, and stay pinned to the top of the screen once you scroll past the events. To go back, move the `<main class="evmain">` block (events) after the `<nav class="catnav">` in `public/index.html`.
 
 The Snacks category icon is now a box of fries (customer menu, order feed chips and the bar screen), replacing the cookie. Colors: Wine is red and Snacks is purple.
+
+## Costs and margins (owner only)
+
+A **Costs** tab in the bar screen, behind the `OWNER_PIN`. Five wrong owner PINs lock that device out for 10 minutes. The data lives in `costs.json` (backed up to Spaces like the other files).
+
+- **Ingredient prices**: enter what you pay for a bottle or pack and how much is in it (ml, or pieces for lime, sugar cubes, mint). Ingredients are listed automatically from the recipes; unpriced ones show first. Changing a price updates every drink that uses it.
+- **Margins**: one row per menu item with price, price without IVA, cost, profit and margin %, lowest margin first (under 70% is amber). Recipe drinks show a cost breakdown and which ingredient prices are missing. Items without a recipe (beer, soda, fries) take a cost typed straight into the row. A typed cost overrides the recipe until you tap "Use recipe cost".
+- **Settings**: IVA % on menu prices (default 10, confirm the right rate with your accountant), spillage allowance % added to every cost (default 5), and how many ml "Top" in a recipe counts as (default 100). Dashes count as 1 ml, drops as 0.05 ml, a rinse as 3 ml; pinches and optional lines are ignored.
+- Margin = (price without IVA − cost incl. spillage) ÷ price without IVA.

@@ -27,6 +27,22 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   h1 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; }
   .tabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .costset { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .costset label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .cin { display: inline-flex; align-items: center; gap: 4px; }
+  .cin input, .costrow input { width: 70px; padding: 8px; font-size: 15px; text-align: right; }
+  .costrow { display: grid; grid-template-columns: minmax(120px,1.4fr) 70px 70px 70px 70px minmax(90px,1fr); gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .costrow.head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 6px; }
+  .costrow .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .costrow .sub { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: -4px; }
+  .mbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .mbar i { display: block; height: 100%; background: var(--good); }
+  .mbar.low i { background: #e3a53a; }
+  .costrow.low .mg { color: #e3a53a; font-weight: 700; }
+  .costrow .warn { color: var(--bad); }
+  .ingrow { display: grid; grid-template-columns: minmax(130px,1.4fr) 90px 90px 80px 90px auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ingrow input, .ingrow select { width: 100%; padding: 8px; font-size: 15px; }
+  @media (max-width: 720px) { .costrow, .ingrow { grid-template-columns: 1fr 1fr; } .costrow.head { display: none; } }
   .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
   .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 14px; }
   .tabs button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
@@ -357,6 +373,7 @@
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
       <button id="tabMembers" aria-pressed="false">Members</button>
+      <button id="tabCosts" aria-pressed="false">Costs</button>
     </div>
     <div class="tools">
       <span class="cheerscount" id="onlineCount" title="Customer pages open right now">0 online</span>
@@ -452,6 +469,30 @@
       <div id="menuList"></div>
     </section>
   </div>
+<div class="cols" id="viewCosts" hidden style="grid-template-columns: minmax(0,1fr)">
+  <section class="col" aria-label="Costs and margins">
+    <h2>Costs and Margins</h2>
+    <div id="costGate" class="card" hidden style="max-width:340px">
+      <b>Owner PIN</b>
+      <p class="empty" id="costGateMsg" style="margin:6px 0 10px">Costs are only for the owner. The bar PIN does not open this.</p>
+      <input id="ownerPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Owner PIN" style="width:100%;margin-bottom:8px">
+      <button class="act main" id="ownerGo" type="button" style="width:100%">Unlock</button>
+    </div>
+    <div id="costBody" hidden>
+      <div class="costset">
+        <label>IVA on menu prices <span class="cin"><input id="csVat" inputmode="decimal"> %</span></label>
+        <label>Spillage allowance <span class="cin"><input id="csSpill" inputmode="decimal"> %</span></label>
+        <label>"Top" counts as <span class="cin"><input id="csTop" inputmode="decimal"> ml</span></label>
+        <button class="act" id="csSave" type="button">Save</button>
+        <button class="act" id="costLock" type="button" style="margin-left:auto">Lock</button>
+      </div>
+      <p class="empty" id="costSummary"></p>
+      <div class="tabs" style="margin:8px 0 12px"><button id="csvM" aria-pressed="true">Margins</button><button id="csvI" aria-pressed="false">Ingredient prices</button></div>
+      <div id="costMargins"></div>
+      <div id="costIngs" hidden></div>
+    </div>
+  </section>
+</div>
 <div class="cols" id="viewMembers" hidden style="grid-template-columns: minmax(0,1fr)">
   <section class="col" aria-label="Members">
     <h2>Members</h2>
@@ -1726,19 +1767,95 @@ function renderMembers() {
   }
 }
 $('memFind').addEventListener('input', renderMembers);
-const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu', members: 'members' };
-const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu', members: 'members' };
+
+// ---------- Costs (owner only) ----------
+let ownerPin = ''; try { ownerPin = sessionStorage.getItem('ownerPin') || ''; } catch (e) {}
+let costData = null, costView = 'margins';
+const eur = (n) => n == null ? '–' : '€' + Number(n).toFixed(2);
+async function ownerApi(path, body) {
+  const r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'x-bar-pin': pin, 'x-owner-pin': ownerPin, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (r.status === 401 && !(await r.clone().json().catch(() => ({}))).error.includes('owner')) { showLogin('Wrong PIN'); throw new Error('401'); }
+  return { status: r.status, json: await r.json() };
+}
+function costLocked(msg) {
+  ownerPin = ''; try { sessionStorage.removeItem('ownerPin'); } catch (e) {}
+  costData = null; $('costBody').hidden = true; $('costGate').hidden = false; $('costGateMsg').textContent = msg || 'Costs are only for the owner. The bar PIN does not open this.';
+  const unset = msg && /not set/.test(msg); $('ownerPin').disabled = $('ownerGo').disabled = !!unset;
+}
+async function loadCosts() {
+  const r = await ownerApi('/api/bar/owner/costs');
+  if (r.status !== 200) return costLocked(r.status === 401 ? (ownerPin ? 'Wrong owner PIN.' : '') : r.json.error);
+  costData = r.json; $('costGate').hidden = true; $('costBody').hidden = false; renderCosts();
+}
+$('ownerGo').onclick = () => { ownerPin = $('ownerPin').value; $('ownerPin').value = ''; try { sessionStorage.setItem('ownerPin', ownerPin); } catch (e) {} loadCosts().catch(() => {}); };
+$('ownerPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('ownerGo').click(); });
+$('costLock').onclick = () => costLocked();
+$('csvM').onclick = () => { costView = 'margins'; renderCosts(); };
+$('csvI').onclick = () => { costView = 'ings'; renderCosts(); };
+$('csSave').onclick = async () => {
+  const r = await ownerApi('/api/bar/owner/costs/settings', { vat: $('csVat').value, spill: $('csSpill').value, topMl: $('csTop').value });
+  if (r.status === 200) { costData = r.json; renderCosts(); } else alert(r.json.error || 'Could not save');
+};
+async function costPost(path, body) {
+  const r = await ownerApi(path, body);
+  if (r.status === 200) { costData = r.json; renderCosts(); } else if (r.status === 401) costLocked('Wrong owner PIN.'); else alert(r.json.error || 'Could not save');
+}
+function renderCosts() {
+  if (!costData) return;
+  const st = costData.settings; $('csVat').value = st.vat; $('csSpill').value = st.spill; $('csTop').value = st.topMl;
+  $('csvM').setAttribute('aria-pressed', costView === 'margins'); $('csvI').setAttribute('aria-pressed', costView === 'ings');
+  $('costMargins').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings';
+  const items = costData.items, known = items.filter((i) => i.margin != null), unpriced = items.length - known.length;
+  const avg = known.length ? known.reduce((a, i) => a + i.margin, 0) / known.length : null;
+  $('costSummary').textContent = known.length ? 'Average margin ' + avg.toFixed(0) + '% across ' + known.length + ' priced items' + (unpriced ? ' · ' + unpriced + ' still need a cost' : '') + '. Margin = (price without IVA − cost) ÷ price without IVA.' : 'Add ingredient prices (or an item cost) to see margins.';
+  const box = $('costMargins'); box.textContent = '';
+  box.append(el('div', { className: 'costrow head' }, el('span', { textContent: 'Item' }), el('span', { className: 'r', textContent: 'Price' }), el('span', { className: 'r', textContent: 'Ex-IVA' }), el('span', { className: 'r', textContent: 'Cost' }), el('span', { className: 'r', textContent: 'Profit' }), el('span', { textContent: 'Margin' })));
+  const sorted = items.slice().sort((a, b) => (a.margin == null) - (b.margin == null) || (a.margin ?? 0) - (b.margin ?? 0));
+  for (const i of sorted) {
+    const low = i.margin != null && i.margin < 70;
+    const row = el('div', { className: 'costrow' + (low ? ' low' : '') });
+    row.append(el('span', { textContent: i.name || i.id }), el('span', { className: 'r', textContent: eur(i.price) }), el('span', { className: 'r', textContent: eur(i.net) }));
+    if (i.hasRecipe && i.manual == null) row.append(el('span', { className: 'r' + (i.cost == null ? ' warn' : ''), textContent: eur(i.cost) }));
+    else { const inp = el('input', { inputMode: 'decimal', value: i.manual == null ? '' : String(i.manual), placeholder: '€', ariaLabel: 'Cost of ' + i.name }); inp.onchange = () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: inp.value.trim() === '' ? null : inp.value }); row.append(inp); }
+    row.append(el('span', { className: 'r', textContent: eur(i.profit) }));
+    const m = el('span', { className: 'mg' }); if (i.margin == null) m.textContent = 'needs cost'; else { m.append(el('span', { textContent: i.margin.toFixed(0) + '%' }), el('div', { className: 'mbar' + (low ? ' low' : '') }, el('i', { style: 'width:' + Math.max(0, Math.min(100, i.margin)) + '%' }))); }
+    row.append(m);
+    if (i.parts.length) row.append(el('span', { className: 'sub', textContent: i.parts.map((p) => p.n + ' ' + p.q + ' ' + p.c.toFixed(2)).join(' · ') }));
+    if (i.missing.length) row.append(el('span', { className: 'sub warn', textContent: 'Missing price: ' + i.missing.join(', ') }));
+    if (i.hasRecipe && i.manual != null) { const b = el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Use recipe cost', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: null }) }); row.append(el('span', { className: 'sub' }, b)); }
+    box.append(row);
+  }
+  const ib = $('costIngs'); ib.textContent = '';
+  ib.append(el('p', { className: 'empty', textContent: 'Enter what you pay for a bottle or pack and how much is in it (ml, or pieces for things like lime or sugar cubes). Every drink using it updates.' }));
+  const add = el('button', { className: 'act main', type: 'button', textContent: '+ Add ingredient', onclick: () => ib.insertBefore(ingRow({ key: '', name: '', unit: 'ml', price: null, size: null, used: 0 }, true), ib.children[1] || null) });
+  ib.append(add);
+  for (const g of costData.ingredients.slice().sort((a, b) => (a.price != null) - (b.price != null) || a.name.localeCompare(b.name))) ib.append(ingRow(g, false));
+}
+function ingRow(g, isNew) {
+  const name = el('input', { value: g.name, placeholder: 'Ingredient', readOnly: !isNew, ariaLabel: 'Ingredient name' });
+  const size = el('input', { inputMode: 'decimal', value: g.size == null ? '' : String(g.size), placeholder: 'Pack size', ariaLabel: 'Pack size' });
+  const unit = el('select', { ariaLabel: 'Unit', disabled: !isNew && g.used > 0 }); for (const u of ['ml', 'pc']) unit.append(el('option', { value: u, textContent: u === 'ml' ? 'ml' : 'pieces', selected: g.unit === u }));
+  const price = el('input', { inputMode: 'decimal', value: g.price == null ? '' : String(g.price), placeholder: '€ pack', ariaLabel: 'Price per pack' });
+  const per = el('span', { className: 'r', textContent: g.price > 0 && g.size > 0 ? '€' + (g.price / g.size * (g.unit === 'ml' ? 10 : 1)).toFixed(2) + (g.unit === 'ml' ? ' /10 ml' : ' /pc') : (g.used ? 'no price yet' : '') });
+  const save = el('button', { className: 'act main', type: 'button', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/ingredient', { key: g.key || undefined, name: name.value, unit: unit.value, size: size.value, price: price.value }) });
+  const row = el('div', { className: 'ingrow' }, name, size, unit, price, per, save);
+  if (g.key && g.price != null) row.append(el('button', { className: 'act', type: 'button', textContent: 'Remove', onclick: () => costPost('/api/bar/owner/costs/ingredient/delete', { key: g.key }) }));
+  return row;
+}
+const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu', members: 'members', costs: 'costs' };
+const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu', members: 'members', costs: 'costs' };
 function setTab(which) {
   try { sessionStorage.setItem('barTab', which); } catch (e) {}
   try { const u = new URL(location.href); u.searchParams.set('tab', TAB_URL[which] || which); history.replaceState(null, '', u); } catch (e) {}
-  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu'; $('viewMembers').hidden = which !== 'members';
-  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu'); $('tabMembers').setAttribute('aria-pressed', which === 'members');
+  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu'; $('viewMembers').hidden = which !== 'members'; $('viewCosts').hidden = which !== 'costs';
+  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu'); $('tabMembers').setAttribute('aria-pressed', which === 'members'); $('tabCosts').setAttribute('aria-pressed', which === 'costs');
   if (which === 'report') loadReport().catch(() => {});
   if (which === 'edit') loadEventsEdit().catch(() => {});
   if (which === 'members') loadMembers().catch(() => {});
+  if (which === 'costs') { if (ownerPin) loadCosts().catch(() => {}); else costLocked(); }
 }
 $('tabEdit').onclick = () => setTab('edit');
-$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu'); $('tabMembers').onclick = () => setTab('members');
+$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu'); $('tabMembers').onclick = () => setTab('members'); $('tabCosts').onclick = () => setTab('costs');
 
 
 
@@ -1773,7 +1890,7 @@ async function start() {
   try {
     const fromUrl = TAB_FROM_URL[(new URLSearchParams(location.search).get('tab') || '').toLowerCase()];
     const t = fromUrl || sessionStorage.getItem('barTab');
-    if (t === 'report' || t === 'edit' || t === 'menu' || t === 'members') setTab(t);
+    if (t === 'report' || t === 'edit' || t === 'menu' || t === 'members' || t === 'costs') setTab(t);
   } catch (e) {}
   loadSounds();
   if (es) es.close();
