@@ -1304,6 +1304,7 @@ async function handleApi(req, res, url) {
       if (!['new', 'making', 'served', 'cancelled'].includes(status)) return send(res, 400, { error: 'Bad status' });
       const o = state.orders.find((x) => x.id === Number(m[1]));
       if (!o) return send(res, 404, { error: 'No such order' });
+      if (status === 'making' && o.status !== 'making') o.madeAt = Date.now(); else if (status !== 'making') delete o.madeAt;   // when it went into 'being made', for the kitchen-time alert
       o.status = status;
       profileOrderStatus(o);
       save(); broadcast('orders');
