@@ -384,6 +384,8 @@ function broadcast(scope) {
 // ----- customers online: every open customer page holds one live connection (bartender screens say role=bar and event pages say role=event; neither is counted) -----
 const onlineCount = () => { let n = 0; for (const c of clients) if (!c.noCount) n++; return n; };
 let onlineTimer = null;
+let barSeenAt = 0;   // last moment a bartender screen was connected or polling
+const barOnline = () => { for (const c of clients) if (c.isBar) return true; return Date.now() - barSeenAt < 30000; };   // 30 s grace for reconnects
 function onlineChanged() {
   const n = onlineCount(), now = Date.now(), d = dayKey(now);
   if (!state.peak || state.peak.day !== d || n > state.peak.n) { if (n > 0) { state.peak = { day: d, n, at: now }; save(); } }
@@ -753,7 +755,7 @@ async function handleApi(req, res, url) {
     const prof = profileFrom(req); if (prof) { order.profile = prof.id; touchSeen(prof); }
     pushOrder(order);
     save(); broadcast('orders');
-    return send(res, 201, { id: order.id });
+    return send(res, 201, { id: order.id, barOffline: !barOnline() });
   }
 
   // ----- customer profile -----
@@ -876,6 +878,7 @@ async function handleApi(req, res, url) {
 
     if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
     if (method === 'GET' && pathname === '/api/bar/state') {
+      barSeenAt = Date.now();
       const queue = state.orders.filter((o) => o.status === 'new' || o.status === 'making');
       const tables = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))];
       return send(res, 200, {
@@ -1415,8 +1418,9 @@ const requestHandler = async (req, res) => {
       res.isBar = role === 'bar';
       res.noCount = role === 'bar' || role === 'event';
       clients.add(res);
+      if (res.isBar) barSeenAt = Date.now();
       onlineChanged();
-      req.on('close', () => { clients.delete(res); onlineChanged(); });
+      req.on('close', () => { clients.delete(res); if (res.isBar) barSeenAt = Date.now(); onlineChanged(); });
       return;
     }
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);

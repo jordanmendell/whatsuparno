@@ -391,3 +391,7 @@ Each queue card has − and + per drink (− at 1 removes it) and an "+ Add drin
 ## Food and drinks on separate cards
 
 Food (the Snacks category) takes longer than drinks, so a new order is split into a drinks card and a food card (`kind: 'food'`, shown with a Food tag), each started and served on its own. The tab and its total are unchanged. Adding a food item to a drinks card (or the reverse) with "+ Add drink" puts it on the table's matching open card, or creates one.
+
+## Bar screen offline notice
+
+The server knows when a bartender screen is connected (the bar page's live connection, or a recent `/api/bar/state` fetch). If none has been seen for 30 seconds when a customer sends an order, the order is still saved and the response carries `barOffline: true`; the "Order sent" popup then asks the customer to catch a bartender to confirm it. A hook for faster fallback alerts (light, WhatsApp) can key off the same `barOnline()` check.
