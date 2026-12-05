@@ -33,6 +33,8 @@
   .cin input, .costrow input { width: 70px; padding: 8px; font-size: 15px; text-align: right; }
   .costrow { display: grid; grid-template-columns: minmax(200px,1fr) 80px 80px 90px 80px 110px; max-width: 1024px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .costrow.head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 6px; }
+  .sorth { background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: left; }
+  .sorth.r { text-align: right; } .sorth.on { color: var(--text); }
   .costrow .r { text-align: right; font-variant-numeric: tabular-nums; }
   .costrow .sub { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: -4px; }
   .mbar { height: 5px; width: 48px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 3px; }
@@ -1783,7 +1785,7 @@ $('memFind').addEventListener('input', renderMembers);
 
 // ---------- Costs (owner only) ----------
 let ownerPin = ''; try { ownerPin = sessionStorage.getItem('ownerPin') || ''; } catch (e) {}
-let costData = null, costView = 'margins';
+let costData = null, costView = 'margins', costSort = { key: 'margin', dir: 1 };
 const eur = (n) => n == null ? '–' : '€' + Number(n).toFixed(2);
 async function ownerApi(path, body) {
   const r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'x-bar-pin': pin, 'x-owner-pin': ownerPin, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -1824,13 +1826,15 @@ function renderCosts() {
   const avg = known.length ? known.reduce((a, i) => a + i.margin, 0) / known.length : null;
   $('costSummary').textContent = known.length ? 'Average margin ' + avg.toFixed(0) + '% across ' + known.length + ' priced items' + (unpriced ? ' · ' + unpriced + ' still need a cost' : '') + '. Margin = (price without IVA − cost) ÷ price without IVA.' : 'Add ingredient prices (or an item cost) to see margins.';
   const box = $('costMargins'); box.textContent = '';
-  box.append(el('div', { className: 'costrow head' }, el('span', { textContent: 'Item' }), el('span', { className: 'r', textContent: 'Price' }), el('span', { className: 'r', textContent: 'Ex-IVA' }), el('span', { className: 'r', textContent: 'Cost' }), el('span', { className: 'r', textContent: 'Profit' }), el('span', { textContent: 'Margin' })));
+  const cols = [['name', 'Item', ''], ['price', 'Price', 'r'], ['net', 'Ex-IVA', 'r'], ['cost', 'Cost', 'r'], ['profit', 'Profit', 'r'], ['margin', 'Margin', '']];
+  box.append(el('div', { className: 'costrow head' }, ...cols.map(([k, t, c]) => el('button', { type: 'button', className: 'sorth ' + c + (costSort.key === k ? ' on' : ''), textContent: t + (costSort.key === k ? (costSort.dir === 1 ? ' ↑' : ' ↓') : ''), ariaLabel: 'Sort by ' + t, onclick: () => { costSort = costSort.key === k ? { key: k, dir: -costSort.dir } : { key: k, dir: 1 }; renderCosts(); } }))));
   const cats = [...new Set(items.map((i) => i.category && (i.category.en || i.category.it) || ''))].filter(Boolean), sel = $('costCat'), cur = sel.value;
   sel.textContent = ''; sel.append(el('option', { value: '', textContent: 'All categories' })); for (const c of cats) sel.append(el('option', { value: c, textContent: c, selected: c === cur }));
   const q = $('costFind').value.trim().toLowerCase();
   const shown = items.filter((i) => (!sel.value || (i.category.en || i.category.it) === sel.value) && (!q || i.name.toLowerCase().includes(q)));
   if (!shown.length) box.append(el('p', { className: 'empty', textContent: 'No items match.' }));
-  const sorted = shown.slice().sort((a, b) => (a.margin == null) - (b.margin == null) || (a.margin ?? 0) - (b.margin ?? 0));
+  const sk = costSort.key, sd = costSort.dir;
+  const sorted = shown.slice().sort((a, b) => sk === 'name' ? sd * String(a.name).localeCompare(String(b.name)) : ((a[sk] == null) - (b[sk] == null) || sd * ((a[sk] ?? 0) - (b[sk] ?? 0)) || String(a.name).localeCompare(String(b.name))));
   for (const i of sorted) {
     const low = i.margin != null && i.margin < 70;
     const row = el('div', { className: 'costrow' + (low ? ' low' : '') });
