@@ -191,10 +191,11 @@
   .empty { color: var(--muted); padding: 8px 0; }
   .tablink { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 99px; padding: 4px 12px; margin: 0 auto 0 10px; align-self: center; white-space: nowrap; cursor: pointer; }
   .card.tablecard.hl { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(228,30,91,.25); }
-  .calm { text-align: center; padding: 4px 0 10px; }
+  .calm { position: relative; padding: 4px 0 10px; }
   .calm svg { width: 100%; height: auto; display: block; border-radius: 12px; }
-  .calmmsg { font-size: 24px; font-weight: 500; margin-top: 12px; }
-  .calmsub { font-size: 15px; color: var(--muted); margin-top: 2px; }
+  .calmtxt { position: absolute; top: 18px; left: 0; right: 0; padding: 0 22px; text-align: center; }
+  .calmmsg { font-size: 24px; font-weight: 500; color: #fff; line-height: 1.2; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+  .calmsub { font-size: 15px; color: #c9d0f2; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
   button.board { display: block; width: 100%; text-align: left; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: transparent; color: var(--text); cursor: pointer; font: inherit; }
   .board .hd { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   .board .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 18px; }
@@ -631,7 +632,7 @@ function showLogin(msg) {
 $('loginBtn').onclick = () => { pin = $('pin').value; sessionStorage.setItem('pin', pin); start(); };
 $('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
 
-const CALM_SVG = '<svg viewBox="0 0 480 260" role="img" aria-label="Saguaro cactus under a crescent moon at night"><defs><linearGradient id="calmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f2c"/><stop offset="1" stop-color="#2c3a78"/></linearGradient></defs><rect width="480" height="260" fill="url(#calmSky)"/><g fill="#fff"><circle cx="50" cy="40" r="1.6"/><circle cx="120" cy="72" r="1.2"/><circle cx="210" cy="32" r="1.8"/><circle cx="300" cy="58" r="1.3"/><circle cx="420" cy="40" r="1.7"/><circle cx="370" cy="110" r="1.2"/><circle cx="260" cy="95" r="1.1"/><circle cx="80" cy="120" r="1.3"/><circle cx="165" cy="150" r="1.1"/></g><mask id="calmMoon"><rect width="480" height="260" fill="#fff"/><circle cx="399" cy="54" r="24" fill="#000"/></mask><circle cx="385" cy="62" r="26" fill="#f4efd8" mask="url(#calmMoon)"/><path d="M0 215 Q120 195 240 210 T480 205 V260 H0Z" fill="#1a2550"/><rect y="225" width="480" height="35" fill="#0f163a"/><g fill="#0a1030"><rect x="226" y="80" width="26" height="150" rx="13"/><path d="M226 160 H202 Q188 160 188 146 V114 Q188 102 200 102 Q212 102 212 114 V142 H226Z"/><path d="M252 135 H274 Q288 135 288 121 V96 Q288 84 276 84 Q264 84 264 96 V118 H252Z"/></g></svg>';
+const CALM_SVG = '<svg viewBox="0 0 480 260" role="img" aria-label="Saguaro cactus under a crescent moon at night"><defs><linearGradient id="calmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f2c"/><stop offset="1" stop-color="#2c3a78"/></linearGradient></defs><rect width="480" height="260" fill="url(#calmSky)"/><g fill="#fff"><circle cx="50" cy="150" r="1.4"/><circle cx="120" cy="120" r="1.2"/><circle cx="170" cy="170" r="1.4"/><circle cx="330" cy="125" r="1.2"/><circle cx="80" cy="190" r="1.3"/><circle cx="440" cy="170" r="1.2"/></g><mask id="calmMoon"><rect width="480" height="260" fill="#fff"/><circle cx="399" cy="124" r="24" fill="#000"/></mask><circle cx="385" cy="132" r="26" fill="#f4efd8" mask="url(#calmMoon)"/><path d="M0 225 Q120 210 240 222 T480 218 V260 H0Z" fill="#1a2550"/><rect y="235" width="480" height="25" fill="#0f163a"/><g fill="#0a1030"><rect x="226" y="120" width="26" height="125" rx="13"/><path d="M226 180 H202 Q188 180 188 166 V144 Q188 132 200 132 Q212 132 212 144 V162 H226Z"/><path d="M252 165 H274 Q288 165 288 151 V132 Q288 120 276 120 Q264 120 264 132 V148 H252Z"/></g></svg>';
 function ask(msg) {
   return new Promise((res) => {
     $('dlgMsg').textContent = msg;
@@ -832,7 +833,7 @@ function render() {
     if (!emptyMsg) emptyMsg = pick(listFor('empty')) || '';   // chosen once per quiet spell so it does not flicker
     const calm = el('div', { className: 'calm' });
     calm.innerHTML = CALM_SVG;
-    calm.append(el('div', { className: 'calmmsg', textContent: funOn() && emptyMsg ? emptyMsg : 'All caught up' }), el('div', { className: 'calmsub', textContent: 'No drinks waiting' }));
+    calm.append(el('div', { className: 'calmtxt' }, el('div', { className: 'calmmsg', textContent: funOn() && emptyMsg ? emptyMsg : 'All caught up' }), el('div', { className: 'calmsub', textContent: 'No drinks waiting' })));
     q.append(calm);
   } else emptyMsg = '';
   for (const o of data.queue) {
