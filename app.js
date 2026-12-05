@@ -667,10 +667,10 @@ const PURCHASE_EST = {
 // Neat and rocks items cost one pour of the named spirit; the spirit's bottle price lives in Ingredient prices.
 const withDerived = (it) => {
   const w = withRecipe(it); if (w.recipe) return w;
-  const cat = it.category && (it.category.en || it.category), nm = typeof it.name === 'string' ? it.name : (it.name && (it.name.en || it.name.it)) || '';
+  const nm = typeof it.name === 'string' ? it.name : (it.name && (it.name.en || it.name.it)) || '';
   const m = nm.match(/^(.*?)\s*\((neat|rocks)\)\s*$/i);
-  if (!m || (cat !== 'Shot / Neat' && cat !== 'On the rocks')) return w;
-  const ml = cat === 'Shot / Neat' ? costs.settings.neatMl : costs.settings.rocksMl;
+  if (!m) return w;
+  const ml = m[2].toLowerCase() === 'neat' ? costs.settings.neatMl : costs.settings.rocksMl;
   return { ...w, recipe: { lines: [{ n: m[1].trim(), q: ml + ' ml' }] } };
 };
 function ingredientList() {
