@@ -205,7 +205,7 @@ Above the menu, customers see the drink (or two tied drinks) ordered most today,
 
 ## New-order sound
 
-The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives. To change it, replace that file with another MP3 of the same name. If the file cannot be loaded, a simple beep is used. Browsers (especially iPhone and iPad) only allow sound after the page has been tapped once, so tap anywhere on the bartender screen after opening it.
+The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives. To change it, replace that file with another MP3 of the same name. If the file cannot be loaded, a simple beep is used. Browsers (especially iPhone and iPad) only allow sound after the page has been tapped once, so tap anywhere on the bartender screen after opening it. Closing a tab plays a sound: `public/sounds/kaching.mp3` (cash register "ka-ching") for cash and `public/sounds/cardpay.mp3` (card machine beep) for card. Replace a file to change it, same name.
 
 ## Cheers button
 
@@ -383,7 +383,7 @@ Each drink on an order card in the queue shows its ingredients in smaller grey t
 
 ## Recipes in the bar queue
 
-Each drink in a queue card has a "How to make" toggle (folded by default, and it stays open across refreshes). It shows the method, glass, ice, measured ingredients, how-to and garnish. Default specs live in `recipes.json`, keyed by menu item id, and are merged in at read time, so they apply even to an existing live `menu.json`. A menu item's own `recipe` (set through `POST /api/bar/menu/<id>/edit` with a `recipe` object; `null` clears it) overrides the default. Drinks without a recipe keep the old one-line ingredient text.
+Each drink in a queue card has a "How to make" toggle (folded by default, and it stays open across refreshes). It shows the method, glass, ice, measured ingredients, how-to and garnish. Default specs live in `recipes.json`, keyed by menu item id, and are merged in at read time, so they apply even to an existing live `menu.json`. A menu item's own `recipe` (set through `POST /api/bar/menu/<id>/edit` with a `recipe` object; `null` clears it) overrides the default. Drinks without a recipe keep the old one-line ingredient text. The recipe is remembered per drink on that device: once you open it for a drink, every order of that drink shows it open (also after a reload) until you fold it. Each time a recipe is opened it is counted (not when it is folded), and the Day, Week and Month reports show a "Recipe lookups" list under Drinks sold, so you can see which recipes the team has to look up most.
 
 ## Editing a waiting order
 

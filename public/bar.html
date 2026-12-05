@@ -463,7 +463,7 @@
         <div class="rbarlbl" id="rbarlbl"></div>
         <div class="repcols">
           <div><h2 id="rlistH">Days</h2><div id="rlist"></div></div>
-          <div><h2>Drinks sold</h2><div id="ritems"></div></div>
+          <div><h2>Drinks sold</h2><div id="ritems"></div><h2 style="margin-top:18px">Recipe lookups</h2><div id="rrecipes"></div></div>
         </div>
       </div>
       <div class="tiles" id="tiles"></div>
@@ -483,6 +483,8 @@
         <div>
           <h2>Drinks sold</h2>
           <div id="repItems"></div>
+          <h2 style="margin-top:18px">Recipe lookups</h2>
+          <div id="repRecipes"></div>
         </div>
       </div>
     </section>
@@ -600,7 +602,8 @@ const editBtns = (o, i) => {
   const b = (txt, label, fn, cls) => el('button', { type: 'button', className: 'qedit ' + (cls || ''), textContent: txt, ariaLabel: label, onclick: fn });
   return [b('−', 'One less ' + tr(i.name), () => call({ id: i.id, delta: -1 })), b('+', 'One more ' + tr(i.name), () => call({ id: i.id, delta: 1 }))];
 };
-const openRecipes = new Set();   // "orderId:itemId" of recipes the bartender has unfolded (survives refreshes)
+const openRecipes = (() => { try { return new Set(JSON.parse(localStorage.getItem('openRecipes') || '[]')); } catch (e) { return new Set(); } })();   // item ids whose recipe is unfolded: remembered per drink on this device
+const saveOpenRecipes = () => { try { localStorage.setItem('openRecipes', JSON.stringify([...openRecipes])); } catch (e) {} };
 const recipeOf = (id) => { const m = (data.menu || []).find((x) => x.id === id); return m && m.recipe && m.recipe.lines && m.recipe.lines.length ? m.recipe : null; };
 const recipeView = (r, qty) => {
   const v = el('div', { className: 'recipe' });
@@ -689,7 +692,27 @@ function playClink() {
     const src = ctx.createBufferSource(); src.buffer = clink; src.connect(ctx.destination); src.start();
   } catch {}
 }
-const loadSounds = () => { loadChime(); loadClink(); };
+// Payment sounds when a tab is closed: cash-register "ka-ching" for cash (public/sounds/kaching.mp3), card-machine beep for card (public/sounds/cardpay.mp3). Silent if a file cannot be loaded.
+const paySounds = { cash: { file: 'kaching.mp3', buf: null, tried: false }, card: { file: 'cardpay.mp3', buf: null, tried: false } };
+async function loadPaySounds() {
+  for (const k of Object.keys(paySounds)) {
+    const ps = paySounds[k];
+    if (ps.buf || ps.tried) continue;
+    ps.tried = true;
+    try {
+      const ab = await (await fetch('/sounds/' + ps.file)).arrayBuffer();
+      ps.buf = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
+    } catch { ps.tried = false; }
+  }
+}
+function playPay(method) {
+  try {
+    const ps = paySounds[method]; if (!ps || !ps.buf) return;
+    const ctx = getCtx(); if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(ctx.destination); src.start();
+  } catch {}
+}
+const loadSounds = () => { loadChime(); loadClink(); loadPaySounds(); };
 document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadSounds(); }, { once: true });
 
 async function load() {
@@ -846,11 +869,11 @@ function render() {
     if (fl && o.status === 'new' && Date.now() - fl < 9600) { card.classList.add('flash'); card.style.animationDelay = '-' + ((Date.now() - fl) / 1000).toFixed(2) + 's'; }
     card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', el('button', { type: 'button', className: 'tablink', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) }), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
-      const rec = recipeOf(i.id), key = o.id + ':' + i.id, open = openRecipes.has(key);
+      const rec = recipeOf(i.id), key = i.id, open = openRecipes.has(key);
       const row = el('div', { style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
       if (!rec) { if (ingredientsOf(i.id)) row.append(el('span', { className: 'ing', textContent: ingredientsOf(i.id) })); row.append(el('span', { style: 'flex:1' }), ...editBtns(o, i)); return [row]; }
       const bk = el('span', { className: 'bkic' }); bk.innerHTML = BOOK_SVG;
-      const tg = el('button', { type: 'button', className: 'rtoggle' + (open ? ' open' : ''), 'aria-expanded': open ? 'true' : 'false', onclick: () => { openRecipes.has(key) ? openRecipes.delete(key) : openRecipes.add(key); render(); } }, bk, open ? 'Hide recipe' : 'How to make', el('span', { className: 'chev', textContent: '⌄' }));
+      const tg = el('button', { type: 'button', className: 'rtoggle' + (open ? ' open' : ''), 'aria-expanded': open ? 'true' : 'false', onclick: () => { if (openRecipes.has(key)) openRecipes.delete(key); else { openRecipes.add(key); api('/api/bar/recipe-look', { id: i.id }).catch(() => {}); } saveOpenRecipes(); render(); } }, bk, open ? 'Hide recipe' : 'How to make', el('span', { className: 'chev', textContent: '⌄' }));
       row.append(tg, el('span', { style: 'flex:1' }));
       row.append(...editBtns(o, i));
       return open ? [row, recipeView(rec, i.qty)] : [row];
@@ -1088,6 +1111,7 @@ async function closeTab(tab, method) {
     const path = `/api/bar/tables/${encodeURIComponent(tab.table)}/close`;
     let r = await api(path, { force: true, method });
     if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
+    playPay(method);
     $('tabFind').value = '';   // the closed tab was probably what you searched for; show all open tabs again
     await load().catch(() => {});
   } catch (e) {
@@ -1140,6 +1164,11 @@ function stepReport(dir) {
   if (reportMode === 'day') base.setDate(base.getDate() + dir); else if (reportMode === 'week') base.setDate(base.getDate() + 7 * dir); else { base.setDate(1); base.setMonth(base.getMonth() + dir); }
   reportDate = keyOfDate(base); loadReport().catch(() => {});
 }
+function renderRecipeLooks(box, list) {
+  box.textContent = '';
+  if (!list || !list.length) box.append(el('p', { className: 'empty', textContent: 'No recipes opened.' }));
+  else for (const i of list) box.append(el('div', { className: 'reprow' }, el('span', { textContent: tr(i.name) }), el('span', { textContent: i.n + (i.n === 1 ? ' time' : ' times') })));
+}
 async function loadRangeReport() {
   const { json: r } = await api('/api/bar/report?range=' + reportMode + (reportDate ? '&date=' + reportDate : ''));
   reportDate = r.date;
@@ -1171,6 +1200,7 @@ async function loadRangeReport() {
   const it = $('ritems'); it.textContent = '';
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
+  renderRecipeLooks($('rrecipes'), r.recipes);
 }
 async function loadReport() {
   if (reportMode !== 'day') return loadRangeReport();
@@ -1221,6 +1251,7 @@ async function loadReport() {
   const it = $('repItems'); it.textContent = '';
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
+  renderRecipeLooks($('repRecipes'), r.recipes);
 }
 $('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
 $('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };

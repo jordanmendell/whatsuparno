@@ -340,6 +340,12 @@ const dayKey = (ts) => {
 };
 
 // Everything sold on one day: tabs already paid and closed, plus (for today) tabs still open. Deleted tabs are left out.
+// How often each recipe was opened on the bar screen: state.recipeLooks = { 'YYYY-MM-DD': { itemId: taps } }.
+function recipeLooksIn(from, to) {
+  const tot = {};
+  for (const [k, day] of Object.entries(state.recipeLooks || {})) if (k >= from && k <= to) for (const [id, n] of Object.entries(day)) tot[id] = (tot[id] || 0) + n;
+  return Object.entries(tot).map(([id, n]) => { const m = menu.find((x) => x.id === id); return { id, name: m ? m.name : id, n }; }).sort((a, b) => b.n - a.n).slice(0, 15);
+}
 function buildReport(asked) {
   const today = dayKey(Date.now());
   const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
@@ -367,6 +373,7 @@ function buildReport(asked) {
     date, today, closed, open, deleted, paid, card, cash, unpaid, total: paid + unpaid,
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
+    recipes: recipeLooksIn(date, date),
   };
 }
 
@@ -402,7 +409,7 @@ function buildRangeReport(range, asked) {
   const weeks = [];
   if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
   return { range, date: anchor, today, from, to, days, weeks, total, paid, card, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
-    prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15) };
+    prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15), recipes: recipeLooksIn(from, to) };
 }
 
 // ---------- live updates (server-sent events; clients refetch on "changed") ----------
@@ -1380,6 +1387,17 @@ async function handleApi(req, res, url) {
       if (!count) return send(res, 404, { error: 'Nothing to delete' });
       save(); broadcast();
       return send(res, 200, { ok: true, count });
+    }
+    if (method === 'POST' && pathname === '/api/bar/recipe-look') {
+      const b = await readBody(req), id = String(b.id || '');
+      if (!menu.some((x) => x.id === id)) return send(res, 404, { error: 'Unknown item' });
+      const day = dayKey(Date.now());
+      state.recipeLooks = state.recipeLooks || {};
+      const d = (state.recipeLooks[day] = state.recipeLooks[day] || {});
+      d[id] = (d[id] || 0) + 1;
+      for (const k of Object.keys(state.recipeLooks)) if (k < addDays(day, -400)) delete state.recipeLooks[k];
+      save();
+      return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/report/method') {
       const b = await readBody(req), t = state.closedTabs.find((x) => closedRef(x) === String(b.ref));
