@@ -37,7 +37,6 @@
   .sub { margin: 4px 0 0; color: var(--muted); }
   .cheersbtn { margin: 6px 0 16px; padding: 12px 22px; border-radius: 99px; border: 2px solid var(--accent); background: transparent; color: var(--accent-strong, var(--accent)); font-size: 18px; font-weight: 600; cursor: pointer; }
   .cheersbtn:disabled { opacity: .6; cursor: default; }
-  .evrule { border: 0; border-top: 1px solid var(--line); margin: 6px 0 0; }
   .menuhead { position: absolute; left: -9999px; }
   .popular { margin: 8px 0 6px; text-align: center; font-size: 15px; color: var(--muted); }
   .flamewrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; color: var(--accent-strong, var(--accent)); }
@@ -1277,7 +1276,6 @@ function renderEvents() {
     box.append(dots);
     list.scrollLeft = keepLeft; mark();
   }
-  box.append(el('hr', { className: 'evrule' }));   // splits the events from the menu
   if (focusId) {
     const f = box.querySelector('[data-fid="' + focusId + '"]');
     if (f) { f.focus(); try { if (caret != null) f.setSelectionRange(caret, caret); } catch {} }
