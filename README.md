@@ -403,3 +403,7 @@ The "Day Report" tab is now "Reports" with a Day / Week / Month switch and â€¹ â
 The flame on a popular drink in the customer menu now also carries a "Popular tonight" label (Italian: "Popolare stasera").
 
 Popular tonight is now the top three sellers of the day (still on the menu, each ordered at least twice, and only once 6 or more drinks have been sold with the top one at 3 or more). A tie for third place does not add a fourth.
+
+## Compact top of the customer page
+
+Smaller logo and title, no visible "Menu" heading (kept for screen readers), and the upcoming events start folded to a one-line "Next event" strip with an "All events" button that opens the full carousel (the choice is remembered on that phone). Phones that already chose to show events keep showing them.
