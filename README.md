@@ -410,4 +410,4 @@ Smaller logo, a smaller "Surf Ventura" title, no visible "Menu" heading (kept fo
 
 Experiment: the category pills sit below the Upcoming events, above the popular line, and stay pinned to the top of the screen once you scroll past the events. To go back, move the `<main class="evmain">` block (events) after the `<nav class="catnav">` in `public/index.html`.
 
-The Snacks category icon is now a box of fries (customer menu, order feed chips and the bar screen), replacing the cookie, in red instead of grey.
+The Snacks category icon is now a box of fries (customer menu, order feed chips and the bar screen), replacing the cookie. Colors: Wine is red and Snacks is purple.
