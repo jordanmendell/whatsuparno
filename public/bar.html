@@ -111,7 +111,8 @@
 .rbarlbl { margin-left: 52px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
 .tile .dlt { font-size: 12px; color: #4ade80; } .tile .dlt.neg { color: #f87171; }
 .rowbtn { cursor: pointer; }
-.foodtag { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: rgba(251,191,36,.18); color: #fbbf24; margin-left: 8px; align-self: center; }
+.foodtag { font-size: 15px; font-weight: 700; padding: 4px 14px; border-radius: 8px; background: #EF9F27; color: #412402; letter-spacing: .06em; margin: 0 auto 0 10px; align-self: center; white-space: nowrap; }
+.card.food { box-shadow: inset 9px 0 0 #EF9F27; padding-left: 22px; }
 .qedit { margin-left: 8px; min-width: 52px; height: 52px; border-radius: 12px; border: 1px solid var(--line, #444); background: none; color: var(--text, inherit); font: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
   .rtoggle { margin-left: auto; background: none; border: 0; color: var(--muted); font: inherit; font-size: 16px; cursor: pointer; padding: 12px 0 12px 14px; white-space: nowrap; }
   .rtoggle .chev { display: inline-block; transition: transform .15s; }
@@ -817,10 +818,10 @@ function render() {
   } else emptyMsg = '';
   for (const o of data.queue) {
     const a = age(o.createdAt);
-    const card = el('div', { className: 'card ' + o.status });
+    const card = el('div', { className: 'card ' + o.status + (o.kind === 'food' ? ' food' : '') });
     const fl = flashAt.get(o.id);
     if (fl && o.status === 'new' && Date.now() - fl < 9600) { card.classList.add('flash'); card.style.animationDelay = '-' + ((Date.now() - fl) / 1000).toFixed(2) + 's'; }
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.kind === 'food' ? el('span', { className: 'foodtag', textContent: 'Food' }) : '', o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = o.id + ':' + i.id, open = openRecipes.has(key);
       const row = el('div', { style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
