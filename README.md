@@ -406,4 +406,4 @@ Popular tonight is now the top three sellers of the day (still on the menu, each
 
 ## Compact top of the customer page
 
-Smaller logo and title, no visible "Menu" heading (kept for screen readers), and the upcoming events start folded to a one-line "Next event" strip with an "All events" button that opens the full carousel (the choice is remembered on that phone). Phones that already chose to show events keep showing them.
+Smaller logo, a smaller "Surf Ventura" title, no visible "Menu" heading (kept for screen readers). The Upcoming events section keeps its original look (heading with show/hide arrow and the swipeable cards).
