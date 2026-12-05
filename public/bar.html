@@ -1870,7 +1870,7 @@ function renderCosts() {
   renderRunning();
   const ib = $('costIngs'); ib.textContent = '';
   ib.append(el('p', { className: 'empty', textContent: 'Enter what you pay for a bottle or pack and how much is in it (ml, or pieces for things like lime or sugar cubes). Every drink using it updates.' }));
-  const add = el('button', { className: 'act main', type: 'button', textContent: '+ Add ingredient', onclick: () => ib.insertBefore(ingRow({ key: '', name: '', unit: 'ml', price: null, size: null, used: 0 }, true), ib.children[2] || null) });
+  const add = el('button', { className: 'act main', type: 'button', textContent: '+ Add ingredient', onclick: () => ib.insertBefore(ingRow({ key: '', name: '', unit: 'ml', price: null, size: null, used: 0 }, true), ib.children[3] || null) });
   ib.append(add);
   ib.append(el('div', { className: 'ingrow head' }, el('span', { textContent: 'Ingredient' }), el('span', { textContent: 'Size' }), el('span', { textContent: 'Unit' }), el('span', { textContent: 'You pay €' }), el('span', { className: 'r', textContent: 'Cost' }), el('span')));
   for (const g of costData.ingredients.slice().sort((a, b) => (a.price != null) - (b.price != null) || a.name.localeCompare(b.name))) ib.append(ingRow(g, false));
@@ -1912,11 +1912,11 @@ function ingRow(g, isNew) {
   const unit = el('select', { ariaLabel: 'Unit', disabled: !isNew && g.used > 0 }); for (const u of ['ml', 'pc']) unit.append(el('option', { value: u, textContent: u === 'ml' ? 'ml' : 'pieces', selected: g.unit === u }));
   const price = el('input', { inputMode: 'decimal', value: g.price == null ? '' : String(g.price), placeholder: '€', ariaLabel: 'Price per pack' });
   const per = el('span', { className: 'r', textContent: g.price > 0 && g.size > 0 ? '€' + (g.price / g.size * (g.unit === 'ml' ? 10 : 1)).toFixed(2) + (g.unit === 'ml' ? ' / 10 ml' : ' / piece') : (g.used ? 'no price yet' : '') });
-  if (g.est) per.append(' ', el('small', { textContent: 'estimate' }));
+  if (g.est) per.append(' ', el('small', { textContent: g.src || 'estimate' }));
   const save = el('button', { className: 'act', type: 'button', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/ingredient', { key: g.key || undefined, name: name.value, unit: unit.value, size: size.value, price: price.value }) });
   const acts = el('span', { className: 'acts' }, save);
   const row = el('div', { className: 'ingrow' }, name, size, unit, price, per, acts);
-  if (g.key && g.price != null && !g.est) acts.prepend(el('button', { className: 'act', type: 'button', textContent: 'Remove', onclick: () => costPost('/api/bar/owner/costs/ingredient/delete', { key: g.key }) }));
+  if (g.key && g.price != null && !g.est) acts.prepend(el('button', { className: 'act', type: 'button', textContent: g.hasEst ? 'Use estimate' : 'Remove', onclick: () => costPost('/api/bar/owner/costs/ingredient/delete', { key: g.key }) }));
   return row;
 }
 const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu', members: 'members', costs: 'costs' };

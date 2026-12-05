@@ -642,8 +642,8 @@ function lineAmount(l) {
 }
 // Starting estimates (Italian wholesale, mid-range, ex-IVA). Used only until the owner saves a real price for an ingredient.
 const EST = {
-  'vodka': [1000, 13], 'gin': [1000, 18], 'basil-infused gin': [1000, 20], 'pepper-infused vodka': [1000, 14], 'lemon vodka': [1000, 14], 'vodka or gin': [1000, 14],
-  'rum': [700, 15], 'tequila': [700, 20], 'reposado tequila': [700, 26], 'mezcal': [700, 35], 'bourbon': [700, 20], 'rye': [700, 27], 'scotch': [700, 20], 'cognac': [700, 30], 'cachaça': [700, 12],
+  'vodka': [1000, 13], 'gin': [1000, 23.7, 'Metro 5 Dec'], 'basil-infused gin': [1000, 20], 'pepper-infused vodka': [1000, 14], 'lemon vodka': [1000, 14], 'vodka or gin': [1000, 14],
+  'rum': [700, 15], 'tequila': [700, 20], 'reposado tequila': [700, 26], 'mezcal': [700, 35], 'bourbon': [1000, 19.5, 'Metro 5 Dec'], 'rye': [700, 27], 'scotch': [700, 20], 'cognac': [700, 30], 'cachaça': [700, 12],
   'aperol': [1000, 13], 'campari': [1000, 16], 'sweet vermouth': [1000, 11], 'red vermouth': [1000, 11], 'bianco vermouth': [1000, 10], 'dry vermouth': [1000, 10], 'carpano dry': [1000, 13],
   'triple sec': [700, 10], 'luxardo': [700, 26], 'amaretto': [700, 14], 'st. germain': [700, 30], 'amaro nonino': [700, 30], 'absinthe': [700, 25], 'prosecco': [750, 6],
   'angostura': [200, 15], "peychaud's bitters": [148, 16], 'bittermens grapefruit bitters': [150, 18], 'bitters': [200, 15],
@@ -657,12 +657,12 @@ const EST = {
 };
 // Starting estimates for items without a recipe: what you pay and how many servings it makes. Replaced when the owner saves a real cost.
 const PURCHASE_EST = {
-  'wine-red': [5.5, 5], 'wine-white': [5.5, 5], 'wine-prosecco': [6, 6],
-  'draft-guinness': [120, 75], 'draft-pilsner-lager-large': [36, 50], 'draft-pilsner-lager-small': [36, 100], 'draft-lagunitas-ipa-large': [70, 50], 'draft-lagunitas-ipa-small': [70, 100],
-  'bottled-imported-beers-various': [1.8, 1],
-  'soda-coca-cola': [0.6, 1], 'soda-coca-cola-zero': [0.6, 1], 'soda-limonata': [0.6, 1], 'soda-limonata-zero': [0.6, 1], 'soda-ginger-beer': [0.9, 1],
+  'wine-red': [5.5, 5], 'wine-white': [1.65, 5], 'wine-prosecco': [3.99, 6],
+  'draft-guinness': [120, 75], 'draft-pilsner-lager-large': [32.4, 50], 'draft-pilsner-lager-small': [32.4, 100], 'draft-lagunitas-ipa-large': [70, 50], 'draft-lagunitas-ipa-small': [70, 100],
+  'bottled-imported-beers-various': [1.6, 1],
+  'soda-coca-cola': [0.6, 1], 'soda-coca-cola-zero': [0.55, 1], 'soda-limonata': [0.6, 1], 'soda-limonata-zero': [0.6, 1], 'soda-ginger-beer': [0.9, 1],
   'soda-still-water': [0.25, 1], 'soda-sparkling-water': [0.25, 1], 'soda-tea': [0.15, 1], 'soda-coffee': [0.25, 1],
-  'snack-french-fries': [0.6, 1], 'snack-onion-rings': [1, 1], 'snack-chicken-wings': [1.6, 1], 'snack-chicken-nuggets-8-pcs': [1.1, 1], 'snack-extra-sauce': [0.08, 1],
+  'snack-french-fries': [6.99, 16], 'snack-onion-rings': [1, 1], 'snack-chicken-wings': [6.75, 4], 'snack-chicken-nuggets-8-pcs': [1.1, 1], 'snack-extra-sauce': [0.08, 1],
 };
 // Neat and rocks items cost one pour of the named spirit; the spirit's bottle price lives in Ingredient prices.
 const withDerived = (it) => {
@@ -684,8 +684,8 @@ function ingredientList() {
   }
   const out = [];
   for (const [k, d] of seen) { const e = EST[k], base = { key: k, name: d.name, unit: d.unit, size: null, price: null, used: d.used };
-    if (e && !have.has(k)) { base.size = e[0]; base.price = e[1]; base.est = true; }
-    out.push(Object.assign(base, have.get(k) || {}, { used: d.used })); }
+    if (e && !have.has(k)) { base.size = e[0]; base.price = e[1]; base.est = true; if (e[2]) base.src = e[2]; }
+    out.push(Object.assign(base, have.get(k) || {}, { used: d.used, hasEst: !!e })); }
   for (const [k, i] of have) if (!seen.has(k)) out.push(Object.assign({ used: 0 }, i));
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
