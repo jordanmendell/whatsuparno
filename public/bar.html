@@ -790,7 +790,7 @@ async function renderBoard() {
   const drinks = r.items.reduce((n, i) => n + i.qty, 0);
   box.hidden = !drinks; if (!drinks) return;
   box.textContent = '';
-  box.append(el('div', { className: 'hd', textContent: `Tonight so far: ${drinks} drink${drinks === 1 ? '' : 's'}` }));
+  box.append(el('div', { className: 'hd', textContent: `Tonight so far: ${drinks} item${drinks === 1 ? '' : 's'}` }));
   r.items.slice(0, 3).forEach((i, k) => box.append(el('div', { className: 'row' }, el('span', {}, el('span', { className: 'n', textContent: (k + 1) + '. ' }), tr(i.name)), el('span', { className: 'n', textContent: String(i.qty) }))));
   const lead = r.items[0], second = r.items[1];
   if (funOn() && lead && F.board && F.board.length) {
@@ -847,7 +847,7 @@ function render() {
     const card = el('div', { className: 'card tablecard' });
     const tav = tab.member ? el('span', { className: 'tabav' }) : null;
     if (tav) { if (tab.avatar) tav.append(el('img', { src: tab.avatar, alt: '' })); else tav.textContent = tab.initial; }
-    card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? el('span', { className: 'since', textContent: 'opened ' + new Date(tab.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), title: new Date(tab.openedAt).toLocaleString() }) : '')));
+    card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? sinceEl(tab.openedAt) : '')));
     for (const i of tab.items) {
       const rm = el('button', { type: 'button', className: 'rm', textContent: '−', 'aria-label': `Remove one ${tr(i.name)} from ${tab.table}'s tab`, title: 'Remove one from this tab',
         onclick: async () => {
@@ -1009,6 +1009,15 @@ $('menuFind').addEventListener('input', () => { if (data) renderMenuAdmin(); });
 
 async function setStatus(id, status) { await api(`/api/bar/orders/${id}/status`, { status }); }
 
+function sinceEl(at) {
+  const s = el('span', { className: 'since', textContent: sinceText(at), title: new Date(at).toLocaleString() });
+  s.setAttribute('data-at', String(at)); return s;
+}
+function sinceText(at) {
+  const m = Math.max(0, Math.floor((Date.now() - at) / 60000));
+  return 'opened ' + new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' \u00b7 ' + m + ' min';
+}
+setInterval(() => { for (const s of document.querySelectorAll('.since[data-at]')) s.textContent = sinceText(Number(s.dataset.at)); }, 30000);
 async function closeTab(tab, method) {
   let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { method });
   if (r.status === 409) {

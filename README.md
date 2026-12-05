@@ -446,4 +446,4 @@ Each open tab has a "Close tab" row with two buttons, Card and Cash, each showin
 
 ### When a tab was opened
 
-Each open tab shows "opened 9:14 PM" next to its name, the time of its first order (shown in the time zone of the device viewing the bar screen). It also works for tabs that were already open, because it comes from the orders themselves.
+Each open tab shows "opened 9:14 PM · 85 min" next to its name: the time of its first order and the minutes since (it refreshes every 30 seconds) (shown in the time zone of the device viewing the bar screen). It also works for tabs that were already open, because it comes from the orders themselves.
