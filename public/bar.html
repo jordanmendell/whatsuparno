@@ -219,6 +219,14 @@
   select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 15px; }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; max-width: 420px; }
   dialog::backdrop { background: rgba(0,0,0,.6); }
+  .closedlg { width: min(92vw, 380px); padding: 18px; }
+  .closedlg .ct { font-size: 13px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .closedlg .cn { font-size: 22px; font-weight: 500; margin-top: 2px; }
+  .closedlg .ca { font-size: 32px; font-weight: 600; margin: 8px 0 4px; }
+  .closedlg .chow { display: inline-block; font-size: 14px; font-weight: 600; padding: 3px 12px; border-radius: 99px; }
+  .closedlg .chow.card { background: #E6F1FB; color: #0C447C; } .closedlg .chow.cash { background: #EAF3DE; color: #27500A; }
+  .closedlg .csub { margin: 8px 0 14px; font-size: 13px; color: var(--muted); } .closedlg .csub.warn { color: #BA7517; font-weight: 600; }
+  .closedlg .actions { display: flex; gap: 10px; } .closedlg .actions .act { flex: 1; min-height: 52px; font-size: 16px; }
   .login { margin: 80px auto; max-width: 320px; padding: 16px; }
   input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 18px; margin: 12px 0; }
   .recent { color: var(--muted); font-size: 14px; }
@@ -534,6 +542,7 @@
 </div>
 </div>
 
+<dialog id="closedlg" class="closedlg"><div class="ct">Close tab</div><div class="cn" id="cdName"></div><div class="ca" id="cdAmt"></div><span class="chow" id="cdHow"></span><p class="csub" id="cdSub"></p><div class="actions"><button class="act" id="cdNo">Cancel</button><button class="act main" id="cdYes"></button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1027,15 +1036,30 @@ function paintSince(s, at) {
 }
 setInterval(() => { for (const s of document.querySelectorAll('.since[data-at]')) paintSince(s, Number(s.dataset.at)); }, 30000);
 let closing = false;
+function askClose(tab, method, waiting) {
+  return new Promise((res) => {
+    const d = $('closedlg');
+    $('cdName').textContent = tab.table; $('cdAmt').textContent = money(tab.total);
+    const how = $('cdHow'); how.textContent = method === 'card' ? 'Paid by card' : 'Paid in cash'; how.className = 'chow ' + method;
+    const n = tab.items.reduce((x, i) => x + i.qty, 0);
+    const sub = $('cdSub');
+    if (waiting) { sub.textContent = waiting + (waiting === 1 ? ' drink' : ' drinks') + ' still in the queue'; sub.className = 'csub warn'; }
+    else { sub.textContent = n + (n === 1 ? ' item' : ' items') + (tab.openedAt ? ' \u00b7 opened ' + new Date(tab.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''); sub.className = 'csub'; }
+    $('cdYes').textContent = method === 'card' ? 'Confirm card' : 'Confirm cash';
+    $('cdYes').onclick = () => { d.close(); res(true); };
+    $('cdNo').onclick = () => { d.close(); res(false); };
+    d.oncancel = () => res(false);
+    d.showModal();
+  });
+}
 async function closeTab(tab, method) {
   if (closing) return;
   closing = true;
   try {
-    let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { method });
-    if (r.status === 409) {
-      if (!(await ask(`${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
-      r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true, method });
-    }
+    const waiting = data && data.queue ? data.queue.filter((o) => o.table === tab.table && (o.status === 'new' || o.status === 'making')).reduce((x, o) => x + o.items.reduce((y, i) => y + i.qty, 0), 0) : 0;
+    if (!(await askClose(tab, method, waiting))) return;
+    const path = `/api/bar/tables/${encodeURIComponent(tab.table)}/close`;
+    let r = await api(path, { force: true, method });
     if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
     await load().catch(() => {});
   } catch (e) {
