@@ -640,6 +640,18 @@ function lineAmount(l) {
   m = q.match(/^([\d.]+)(?:\s*-\s*([\d.]+))?$/); if (m) return { amount: m[2] ? (+m[1] + +m[2]) / 2 : +m[1], unit: 'pc' };
   return null;
 }
+// Starting estimates (Italian wholesale, mid-range, ex-IVA). Used only until the owner saves a real price for an ingredient.
+const EST = {
+  'vodka': [1000, 13], 'gin': [1000, 18], 'basil-infused gin': [1000, 20], 'pepper-infused vodka': [1000, 14], 'lemon vodka': [1000, 14], 'vodka or gin': [1000, 14],
+  'rum': [700, 15], 'tequila': [700, 20], 'reposado tequila': [700, 26], 'mezcal': [700, 35], 'bourbon': [700, 20], 'rye': [700, 27], 'scotch': [700, 20], 'cognac': [700, 30], 'cachaça': [700, 12],
+  'aperol': [1000, 13], 'campari': [1000, 16], 'sweet vermouth': [1000, 11], 'red vermouth': [1000, 11], 'bianco vermouth': [1000, 10], 'dry vermouth': [1000, 10], 'carpano dry': [1000, 13],
+  'triple sec': [700, 10], 'luxardo': [700, 26], 'amaretto': [700, 14], 'st. germain': [700, 30], 'amaro nonino': [700, 30], 'absinthe': [700, 25], 'prosecco': [750, 6],
+  'angostura': [200, 15], "peychaud's bitters": [148, 16], 'bittermens grapefruit bitters': [150, 18], 'bitters': [200, 15],
+  'lemon juice': [1000, 5], 'lime juice': [1000, 5], 'pineapple juice': [1000, 2.5], 'grapefruit juice': [1000, 2.5], 'simple syrup': [1000, 1],
+  'coconut syrup': [700, 10], 'papaya or strawberry syrup': [700, 10], 'honey syrup': [700, 10], 'demerara syrup': [700, 10], 'agave syrup': [250, 4.5],
+  'ginger beer': [4800, 22], 'tonic': [4800, 16], 'club soda': [4800, 12], 'soda': [4800, 12], 'cola': [4800, 14], 'lemon soda': [4800, 14],
+  'egg white': [30, 0.3], 'lime wedges': [100, 4], 'mint leaves': [40, 1], 'sugar cube': [1000, 2.5],
+};
 function ingredientList() {
   const have = new Map(costs.ingredients.map((i) => [i.key, i]));
   const seen = new Map();
@@ -650,7 +662,9 @@ function ingredientList() {
     seen.get(k).used++;
   }
   const out = [];
-  for (const [k, d] of seen) out.push(Object.assign({ key: k, name: d.name, unit: d.unit, size: null, price: null, used: d.used }, have.get(k) || {}, { used: d.used }));
+  for (const [k, d] of seen) { const e = EST[k], base = { key: k, name: d.name, unit: d.unit, size: null, price: null, used: d.used };
+    if (e && !have.has(k)) { base.size = e[0]; base.price = e[1]; base.est = true; }
+    out.push(Object.assign(base, have.get(k) || {}, { used: d.used })); }
   for (const [k, i] of have) if (!seen.has(k)) out.push(Object.assign({ used: 0 }, i));
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -669,7 +683,7 @@ function costReport() {
         const ing = ings.get(ingKey(l.n));
         if (!ing || !(ing.price > 0) || !(ing.size > 0)) { missing.push(String(l.n).replace(/\s*\(.*$/, '').trim()); continue; }
         const c = ing.price / ing.size * a.amount; cost += c;
-        parts.push({ n: String(l.n).replace(/\s*\(.*$/, '').trim(), q: a.unit === 'ml' ? Math.round(a.amount * 10) / 10 + ' ml' : a.amount + ' pc', c: Math.round(c * 100) / 100 });
+        parts.push({ est: !!ing.est, n: String(l.n).replace(/\s*\(.*$/, '').trim(), q: a.unit === 'ml' ? Math.round(a.amount * 10) / 10 + ' ml' : a.amount + ' pc', c: Math.round(c * 100) / 100 });
       }
       if (missing.length) cost = null;
     }
@@ -677,7 +691,7 @@ function costReport() {
     const withSpill = cost == null ? null : cost * (1 + st.spill / 100);
     return { id: it.id, name: typeof it.name === 'string' ? it.name : ((it.name && (it.name.en || it.name.it)) || it.id), category: it.category, price, net: Math.round(nt * 100) / 100, cost: withSpill == null ? null : Math.round(withSpill * 100) / 100,
       profit: withSpill == null ? null : Math.round((nt - withSpill) * 100) / 100, margin: withSpill == null || nt <= 0 ? null : Math.round((nt - withSpill) / nt * 1000) / 10,
-      source, manual: Number.isFinite(manual) ? r2(manual) : null, pack: pack ? { price: pack.price, portions: pack.portions } : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
+      source, estimated: parts.some((p) => p.est), manual: Number.isFinite(manual) ? r2(manual) : null, pack: pack ? { price: pack.price, portions: pack.portions } : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
   });
   return { settings: st, ingredients: ingredientList(), items, running: runningReport() };
 }

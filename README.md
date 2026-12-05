@@ -429,3 +429,7 @@ Regular costs such as rent, staff, electricity, water, insurance and licences. E
 ### Finding and costing snacks and other non-recipe items
 
 The Margins list has a search box and a category filter. Items without a recipe (wings, nuggets, fries, beer) take either a cost typed per portion, or "Work out from purchase": what you pay ÷ servings it makes (for example a €9 bottle making 6 glasses, or a €42 case making 30 portions is €1.40 each). A typed cost and a pack cost replace each other. Spillage is added on top as for every item.
+
+### Starting estimates for ingredient prices
+
+Until you save a real price, each recipe ingredient uses a built-in estimate (Italian wholesale, mid-range brands, ex-IVA). They show "estimate" in Ingredient prices. Saving a price replaces the estimate for that ingredient. Estimates are never written to `costs.json`. Items without a recipe still need their own cost.
