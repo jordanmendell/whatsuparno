@@ -1061,6 +1061,7 @@ async function closeTab(tab, method) {
     const path = `/api/bar/tables/${encodeURIComponent(tab.table)}/close`;
     let r = await api(path, { force: true, method });
     if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
+    $('tabFind').value = '';   // the closed tab was probably what you searched for; show all open tabs again
     await load().catch(() => {});
   } catch (e) {
     if (e && e.message === '401') return;
