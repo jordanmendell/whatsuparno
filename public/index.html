@@ -1081,7 +1081,7 @@ function renderPopular() {
   if (p.hidden) return;
   const fl = el('span', { className: 'flamewrap' }); fl.innerHTML = FLAME(20); p.append(fl, t(popularItems.length > 1 ? 'popMany' : 'popOne') + ' ');
   popularItems.forEach((i, idx) => {
-    if (idx) p.append(' ' + t('and') + ' ');
+    if (idx) p.append(idx === popularItems.length - 1 ? ' ' + t('and') + ' ' : ', ');
     const name = tr(i.name);
     const b = el('button', { type: 'button', className: 'popadd', onclick: () => change(i.id, 1) });
     b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';

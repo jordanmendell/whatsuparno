@@ -680,9 +680,10 @@ async function handleApi(req, res, url) {
     const top = items.length ? items[0].qty : 0;
     const MIN_TOTAL = 6, MIN_TOP = 3;   // stay quiet until there is something real to say
     if (sold < MIN_TOTAL || top < MIN_TOP) return send(res, 200, { items: [] });
-    const out = items.filter((i) => i.qty === top)
+    // The three best sellers (still on the menu), each ordered at least twice tonight; a tie for 3rd place does not add a fourth.
+    const out = items.filter((i) => i.qty >= 2)
       .map((i) => menu.find((m) => m.id === i.id && m.available))
-      .filter(Boolean).slice(0, 2).map((m) => ({ id: m.id, name: m.name }));
+      .filter(Boolean).slice(0, 3).map((m) => ({ id: m.id, name: m.name }));
     return send(res, 200, { items: out });
   }
   if (method === 'POST' && pathname === '/api/cheers') {
