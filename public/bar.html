@@ -671,10 +671,24 @@ async function loadChime() {
     chime = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
   } catch { chimeTried = false; }
 }
-function beep() {
+// Gong for a new food order (public/sounds/gong.mp3). Falls back to the normal chime if it cannot be loaded.
+let gong = null, gongTried = false;
+async function loadGong() {
+  if (gong || gongTried) return;
+  gongTried = true;
+  try {
+    const ab = await (await fetch('/sounds/gong.mp3')).arrayBuffer();
+    gong = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
+  } catch { gongTried = false; }
+}
+function beep(food) {
   try {
     const ctx = getCtx();
     if (ctx.state === 'suspended') ctx.resume();
+    if (food && gong) {
+      const src = ctx.createBufferSource(); src.buffer = gong; src.connect(ctx.destination); src.start();
+      return;
+    }
     if (chime) {
       const src = ctx.createBufferSource(); src.buffer = chime; src.connect(ctx.destination); src.start();
       return;
@@ -723,16 +737,16 @@ function playPay(method) {
     const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(ctx.destination); src.start();
   } catch {}
 }
-const loadSounds = () => { loadChime(); loadClink(); loadPaySounds(); };
+const loadSounds = () => { loadChime(); loadClink(); loadPaySounds(); loadGong(); };
 document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadSounds(); }, { once: true });
 
 async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
-  let fresh = false;
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; flashAt.set(o.id, Date.now()); } } }
+  let fresh = false, freshFood = false;
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; if (o.kind === 'food') freshFood = true; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
-  if (fresh) beep();
+  if (fresh) beep(freshFood);
   render();
 }
 
