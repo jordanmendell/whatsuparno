@@ -360,9 +360,10 @@ function buildReport(asked) {
     }
   }
   const paid = closed.reduce((s, t) => s + t.total, 0);
+  const card = closed.filter((t) => t.payMethod === 'card').reduce((s, t) => s + t.total, 0), cash = closed.filter((t) => t.payMethod === 'cash').reduce((s, t) => s + t.total, 0);
   const unpaid = open.reduce((s, t) => s + t.total, 0);
   return {
-    date, today, closed, open, deleted, paid, unpaid, total: paid + unpaid,
+    date, today, closed, open, deleted, paid, card, cash, unpaid, total: paid + unpaid,
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
   };
@@ -386,20 +387,20 @@ function buildRangeReport(range, asked) {
   const open = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length);
   const sumRange = (f, t) => { let n = 0; for (const x of state.closedTabs) if (!x.voidedAt && x.items.length) { const k = dayKey(x.closedAt); if (k >= f && k <= t) n += x.total; } if (today >= f && today <= t) n += open.reduce((q, x) => q + x.total, 0); return n; };
   const days = [], byDay = new Map();
-  for (let k = from; k <= to; k = addDays(k, 1)) { const d = { date: k, tabs: 0, total: 0, paid: 0 }; days.push(d); byDay.set(k, d); }
+  for (let k = from; k <= to; k = addDays(k, 1)) { const d = { date: k, tabs: 0, total: 0, paid: 0, card: 0, cash: 0 }; days.push(d); byDay.set(k, d); }
   const counts = new Map();
   const add = (t, k, isOpen) => {
     const d = byDay.get(k); if (!d) return;
-    d.tabs++; d.total += t.total; if (!isOpen) d.paid += t.total;
+    d.tabs++; d.total += t.total; if (!isOpen) { d.paid += t.total; if (t.payMethod === 'card') d.card += t.total; else if (t.payMethod === 'cash') d.cash += t.total; }
     for (const i of t.items) { const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 }; c.qty += i.qty; c.revenue += i.price * i.qty; counts.set(i.id, c); }
   };
   for (const t of state.closedTabs) if (!t.voidedAt && t.items.length) add(t, dayKey(t.closedAt), false);
   if (byDay.has(today)) for (const t of open) add(t, today, true);
-  const total = days.reduce((n, d) => n + d.total, 0), paid = days.reduce((n, d) => n + d.paid, 0), tabs = days.reduce((n, d) => n + d.tabs, 0);
+  const total = days.reduce((n, d) => n + d.total, 0), paid = days.reduce((n, d) => n + d.paid, 0), tabs = days.reduce((n, d) => n + d.tabs, 0), card = days.reduce((n, d) => n + d.card, 0), cash = days.reduce((n, d) => n + d.cash, 0);
   const busiest = days.reduce((b, d) => (d.total > (b ? b.total : 0) ? d : b), null);
   const weeks = [];
   if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
-  return { range, date: anchor, today, from, to, days, weeks, total, paid, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
+  return { range, date: anchor, today, from, to, days, weeks, total, paid, card, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
     prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15) };
 }
 
@@ -1379,6 +1380,12 @@ async function handleApi(req, res, url) {
       save(); broadcast();
       return send(res, 200, { ok: true, count });
     }
+    if (method === 'POST' && pathname === '/api/bar/report/method') {
+      const b = await readBody(req), t = state.closedTabs.find((x) => closedRef(x) === String(b.ref));
+      if (!t || (b.method !== 'card' && b.method !== 'cash')) return send(res, 404, { error: 'Not found' });
+      t.payMethod = b.method; save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && pathname === '/api/bar/report/restore') {
       const { ref } = await readBody(req);
       const t = state.closedTabs.find((x) => x.voidedAt && closedRef(x) === String(ref));
@@ -1410,7 +1417,7 @@ async function handleApi(req, res, url) {
       if (pending && !body.force) return send(res, 409, { error: 'pending' });
       const tab = tabFor(table);
       keepForFeed(open);
-      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now() });
+      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
       state.orders = state.orders.filter((o) => o.table !== table);
       save(); broadcast('orders');
       return send(res, 200, { ok: true, tab });

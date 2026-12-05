@@ -439,3 +439,7 @@ Until you save a real price, each recipe ingredient uses a built-in estimate (It
 - **Neat and rocks** items are costed as one pour of the spirit named in the item (for example "Jameson"). The pour sizes are the "Neat pour" and "Rocks pour" settings (default 40 ml each). The spirit's bottle price is in Ingredient prices, so a neat and a rocks of the same whisky share one price.
 - **Wine, draft and bottled beer, soda, coffee and snacks** start with built-in purchase estimates (what you pay and how many servings it makes; draft assumes 0.4 L large and 0.2 L small glasses). Typing a cost or using "Work out from purchase" replaces the estimate for that item.
 - Estimates are in the code, not in `costs.json`.
+
+## Paying by card or cash
+
+Each open tab has a "Close tab" row with two buttons, Card and Cash, each showing the total. Tapping one closes the tab and records how it was paid (`payMethod` on the closed tab). Day, week and month reports show Card and Cash totals next to "Paid and closed", and each closed tab in the day report is tagged. A wrong choice can be fixed there with "Switch to cash/card". Tabs closed before this feature have no method: they count in "Paid and closed" but in neither Card nor Cash until you tag them with the Card or Cash buttons in the day report.

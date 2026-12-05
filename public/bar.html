@@ -64,6 +64,7 @@
   .runrow .act { padding: 6px 12px; min-height: 0; font-size: 14px; }
   .runform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 0; }
   .runform input, .runform select { padding: 8px; font-size: 15px; }
+  .closelbl { margin-top: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .tabs .sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--line); margin: 0 4px; }
   .tabs button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 99px; cursor: pointer; font-size: 14px; }
   .tabs button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
@@ -858,7 +859,9 @@ function render() {
     }
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
-    acts.append(el('button', { className: 'act main', textContent: `Paid ${money(tab.total)}, close tab`, onclick: () => closeTab(tab) }));
+    card.append(el('div', { className: 'closelbl', textContent: 'Close tab' }));
+    acts.append(el('button', { className: 'act main', textContent: `Card ${money(tab.total)}`, onclick: () => closeTab(tab, 'card') }));
+    acts.append(el('button', { className: 'act main', textContent: `Cash ${money(tab.total)}`, onclick: () => closeTab(tab, 'cash') }));
     acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add item', 'aria-label': 'Add an item to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
     card.append(acts);
     t.append(card);
@@ -1005,11 +1008,11 @@ $('menuFind').addEventListener('input', () => { if (data) renderMenuAdmin(); });
 
 async function setStatus(id, status) { await api(`/api/bar/orders/${id}/status`, { status }); }
 
-async function closeTab(tab) {
-  let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, {});
+async function closeTab(tab, method) {
+  let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { method });
   if (r.status === 409) {
     if (!(await ask(`${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
-    r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true });
+    r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true, method });
   }
 }
 
@@ -1066,7 +1069,7 @@ async function loadRangeReport() {
   const tile = (lbl, val, main, delta) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }), delta || '');
   let delta = '';
   if (r.prev.total > 0) { const p = Math.round((r.total - r.prev.total) / r.prev.total * 100); delta = el('div', { className: 'dlt' + (p < 0 ? ' neg' : ''), textContent: (p > 0 ? '+' : '') + p + '% vs ' + last }); }
-  tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
+  tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Card', money(r.card)), tile('Cash', money(r.cash)), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
   if (r.busiest) tiles.append(tile('Busiest day', longDay(r.busiest.date), false, el('div', { className: 'sm', textContent: money(r.busiest.total) })));
   if (r.unpaid > 0) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
   const rawMax = Math.max(1, ...r.days.map((d) => d.total));
@@ -1098,7 +1101,7 @@ async function loadReport() {
 
   const tiles = $('tiles'); tiles.textContent = '';
   const tile = (lbl, val, main) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }));
-  tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)));
+  tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)), tile('Card', money(r.card)), tile('Cash', money(r.cash)));
   if (r.peak) tiles.append(tile('Most customers online', `${r.peak.n} at ${clock(r.peak.at)}`));
   if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
 
@@ -1112,10 +1115,12 @@ async function loadReport() {
     const key = keyOf(x, open);
     const box = el('input', { type: 'checkbox', checked: repSel.has(key), onchange: () => { if (box.checked) repSel.add(key); else repSel.delete(key); updateBulk(); } });
     box.setAttribute('aria-label', 'Select ' + x.table);
-    const left = el('div', { className: 'who' }, box, el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) })),
+    const left = el('div', { className: 'who' }, box, el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) + (x.payMethod ? ' · ' + (x.payMethod === 'card' ? 'Card' : 'Cash') : '') })),
       el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') })));
+    const setM = (m) => el('button', { className: 'act', textContent: x.payMethod ? 'Switch to ' + m : m === 'card' ? 'Card' : 'Cash', onclick: async () => { await api('/api/bar/report/method', { ref: x.ref, method: m }); loadReport().catch(() => {}); } });
+    const methodBtns = open ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
-    t.append(el('div', { className: 'reprow' }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), del)));
+    t.append(el('div', { className: 'reprow' }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, del)));
   }
   repRows = rows;
   updateBulk();
