@@ -497,6 +497,7 @@
       </div>
       <p class="empty" id="costSummary"></p>
       <div class="tabs" style="margin:8px 0 12px"><button id="csvM" aria-pressed="true">Margins</button><button id="csvI" aria-pressed="false">Ingredient prices</button><button id="csvR" aria-pressed="false">Running costs</button></div>
+      <div id="costFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><input id="costFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="flex:1;min-width:180px"><select id="costCat" aria-label="Category"></select></div>
       <div id="costMargins"></div>
       <div id="costIngs" hidden></div>
       <div id="costRun" hidden></div>
@@ -1800,6 +1801,7 @@ async function loadCosts() {
 $('ownerGo').onclick = () => { ownerPin = $('ownerPin').value; $('ownerPin').value = ''; try { sessionStorage.setItem('ownerPin', ownerPin); } catch (e) {} loadCosts().catch(() => {}); };
 $('ownerPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('ownerGo').click(); });
 $('costLock').onclick = () => costLocked();
+$('costFind').addEventListener('input', () => renderCosts()); $('costCat').addEventListener('change', () => renderCosts());
 $('csvM').onclick = () => { costView = 'margins'; renderCosts(); };
 $('csvI').onclick = () => { costView = 'ings'; renderCosts(); };
 $('csvR').onclick = () => { costView = 'run'; renderCosts(); };
@@ -1815,24 +1817,37 @@ function renderCosts() {
   if (!costData) return;
   const st = costData.settings; $('csVat').value = st.vat; $('csSpill').value = st.spill; $('csTop').value = st.topMl;
   $('csvM').setAttribute('aria-pressed', costView === 'margins'); $('csvI').setAttribute('aria-pressed', costView === 'ings'); $('csvR').setAttribute('aria-pressed', costView === 'run');
-  $('costMargins').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings'; $('costRun').hidden = costView !== 'run';
+  $('costMargins').hidden = costView !== 'margins'; $('costFilters').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings'; $('costRun').hidden = costView !== 'run';
   const items = costData.items, known = items.filter((i) => i.margin != null), unpriced = items.length - known.length;
   const avg = known.length ? known.reduce((a, i) => a + i.margin, 0) / known.length : null;
   $('costSummary').textContent = known.length ? 'Average margin ' + avg.toFixed(0) + '% across ' + known.length + ' priced items' + (unpriced ? ' · ' + unpriced + ' still need a cost' : '') + '. Margin = (price without IVA − cost) ÷ price without IVA.' : 'Add ingredient prices (or an item cost) to see margins.';
   const box = $('costMargins'); box.textContent = '';
   box.append(el('div', { className: 'costrow head' }, el('span', { textContent: 'Item' }), el('span', { className: 'r', textContent: 'Price' }), el('span', { className: 'r', textContent: 'Ex-IVA' }), el('span', { className: 'r', textContent: 'Cost' }), el('span', { className: 'r', textContent: 'Profit' }), el('span', { textContent: 'Margin' })));
-  const sorted = items.slice().sort((a, b) => (a.margin == null) - (b.margin == null) || (a.margin ?? 0) - (b.margin ?? 0));
+  const cats = [...new Set(items.map((i) => i.category && (i.category.en || i.category.it) || ''))].filter(Boolean), sel = $('costCat'), cur = sel.value;
+  sel.textContent = ''; sel.append(el('option', { value: '', textContent: 'All categories' })); for (const c of cats) sel.append(el('option', { value: c, textContent: c, selected: c === cur }));
+  const q = $('costFind').value.trim().toLowerCase();
+  const shown = items.filter((i) => (!sel.value || (i.category.en || i.category.it) === sel.value) && (!q || i.name.toLowerCase().includes(q)));
+  if (!shown.length) box.append(el('p', { className: 'empty', textContent: 'No items match.' }));
+  const sorted = shown.slice().sort((a, b) => (a.margin == null) - (b.margin == null) || (a.margin ?? 0) - (b.margin ?? 0));
   for (const i of sorted) {
     const low = i.margin != null && i.margin < 70;
     const row = el('div', { className: 'costrow' + (low ? ' low' : '') });
     row.append(el('span', { textContent: i.name || i.id }), el('span', { className: 'r', textContent: eur(i.price) }), el('span', { className: 'r', textContent: eur(i.net) }));
     if (i.hasRecipe && i.manual == null) row.append(el('span', { className: 'r' + (i.cost == null ? ' warn' : ''), textContent: eur(i.cost) }));
-    else { const inp = el('input', { inputMode: 'decimal', value: i.manual == null ? '' : String(i.manual), placeholder: '€', ariaLabel: 'Cost of ' + i.name }); inp.onchange = () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: inp.value.trim() === '' ? null : inp.value }); row.append(inp); }
+    else { const inp = el('input', { inputMode: 'decimal', value: i.manual == null ? '' : String(i.manual), placeholder: '€ each', ariaLabel: 'Cost of ' + i.name }); inp.onchange = () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: inp.value.trim() === '' ? null : inp.value }); row.append(inp); }
     row.append(el('span', { className: 'r', textContent: eur(i.profit) }));
     const m = el('span', { className: 'mg' }); if (i.margin == null) m.textContent = 'needs cost'; else { m.append(el('span', { textContent: i.margin.toFixed(0) + '%' }), el('div', { className: 'mbar' + (low ? ' low' : '') }, el('i', { style: 'width:' + Math.max(0, Math.min(100, i.margin)) + '%' }))); }
     row.append(m);
     if (i.parts.length) row.append(el('span', { className: 'sub', textContent: i.parts.map((p) => p.n + ' ' + p.q + ' ' + p.c.toFixed(2)).join(' · ') }));
     if (i.missing.length) row.append(el('span', { className: 'sub warn', textContent: 'Missing price: ' + i.missing.join(', ') }));
+    if (!i.hasRecipe) {
+      const slot = el('span', { className: 'sub' });
+      const form = () => { const pp = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.price) : '', placeholder: '€ pack', ariaLabel: 'Pack price', style: 'width:80px' }), pn = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.portions) : '', placeholder: 'portions', ariaLabel: 'Portions per pack', style: 'width:80px' });
+        slot.replaceChildren(pp, el('span', { textContent: ' ÷ ' }), pn, el('button', { className: 'act main', type: 'button', style: 'padding:4px 10px;font-size:13px;margin-left:6px', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, price: pp.value, portions: pn.value }) })); pp.focus(); };
+      if (i.pack) slot.append(el('span', { textContent: 'Pack ' + eur(i.pack.price) + ' ÷ ' + i.pack.portions + ' portions  ' }), el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Edit pack', onclick: form }));
+      else slot.append(el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Cost from a pack', onclick: form }));
+      row.append(slot);
+    }
     if (i.hasRecipe && i.manual != null) { const b = el('button', { className: 'act', type: 'button', style: 'padding:4px 10px;font-size:13px', textContent: 'Use recipe cost', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: null }) }); row.append(el('span', { className: 'sub' }, b)); }
     box.append(row);
   }

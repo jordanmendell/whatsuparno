@@ -658,7 +658,8 @@ function costReport() {
   const st = costs.settings, ings = new Map(ingredientList().map((i) => [i.key, i]));
   const net = (c) => c / 100 / (1 + st.vat / 100);
   const items = menu.map(withRecipe).map((it) => {
-    const manual = costs.itemCosts[it.id];
+    const raw = costs.itemCosts[it.id], pack = raw && typeof raw === 'object' && raw.portions > 0 ? raw : null;
+    const manual = pack ? pack.price / pack.portions : raw;
     let cost = null, parts = [], missing = [], source = 'none';
     if (Number.isFinite(manual)) { cost = manual; source = 'manual'; }
     else if (it.recipe && it.recipe.lines && it.recipe.lines.length) {
@@ -676,7 +677,7 @@ function costReport() {
     const withSpill = cost == null ? null : cost * (1 + st.spill / 100);
     return { id: it.id, name: typeof it.name === 'string' ? it.name : ((it.name && (it.name.en || it.name.it)) || it.id), category: it.category, price, net: Math.round(nt * 100) / 100, cost: withSpill == null ? null : Math.round(withSpill * 100) / 100,
       profit: withSpill == null ? null : Math.round((nt - withSpill) * 100) / 100, margin: withSpill == null || nt <= 0 ? null : Math.round((nt - withSpill) / nt * 1000) / 10,
-      source, manual: Number.isFinite(manual) ? manual : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
+      source, manual: Number.isFinite(manual) ? r2(manual) : null, pack: pack ? { price: pack.price, portions: pack.portions } : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
   });
   return { settings: st, ingredients: ingredientList(), items, running: runningReport() };
 }
@@ -1056,7 +1057,11 @@ async function handleApi(req, res, url) {
       if (method === 'POST' && pathname === '/api/bar/owner/costs/item') {
         const b = await readBody(req), id = String(b.id || '');
         if (!menu.some((i) => i.id === id)) return send(res, 404, { error: 'Unknown item' });
-        if (b.cost === null || b.cost === '') delete costs.itemCosts[id];
+        if (b.portions !== undefined) {
+          const price = num(b.price, 0, 100000), portions = num(b.portions, 1, 100000);
+          if (price == null || portions == null) return send(res, 400, { error: 'Enter the pack price and how many portions it makes.' });
+          costs.itemCosts[id] = { price, portions };
+        } else if (b.cost === null || b.cost === '') delete costs.itemCosts[id];
         else { const c = num(b.cost, 0, 10000); if (c == null) return send(res, 400, { error: 'Enter a cost in euros.' }); costs.itemCosts[id] = c; }
         saveCosts(); return send(res, 200, costReport());
       }

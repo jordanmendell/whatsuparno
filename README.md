@@ -425,3 +425,7 @@ A **Costs** tab in the bar screen, behind the `OWNER_PIN`. Five wrong owner PINs
 ### Running costs (Costs tab, "Running costs")
 
 Regular costs such as rent, staff, electricity, water, insurance and licences. Each has a name, a category (People, Premises, Admin and licences, Other), an amount and how often it is paid (weekly, monthly, every 2 months, quarterly, yearly). They are shown grouped by category with a monthly subtotal. Everything is converted to a per-month figure, and a per-opening-day figure using the "Days open per week" setting (default 6): per day = per month × 12 ÷ (52 × days open). Stored in `costs.json`, owner PIN only.
+
+### Finding and costing snacks and other non-recipe items
+
+The Margins list has a search box and a category filter. Items without a recipe (wings, nuggets, fries, beer) take either a cost typed per portion, or "Cost from a pack": pack price ÷ portions it makes (for example a €42 case making 30 portions is €1.40 each). A typed cost and a pack cost replace each other. Spillage is added on top as for every item.
