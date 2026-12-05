@@ -1017,8 +1017,8 @@ async function loadRangeReport() {
   const list = $('rlist'); list.textContent = '';
   $('rlistH').textContent = reportMode === 'month' ? 'Weeks' : 'Days (tap one to open its day report)';
   const openDay = (k) => () => { reportDate = k; setReportMode('day'); loadReport().catch(() => {}); };
-  if (reportMode === 'month') for (const w of r.weeks.filter((x) => x.from <= r.today).reverse()) list.append(el('div', { className: 'reprow rowbtn', onclick: () => { reportDate = w.from; setReportMode('week'); loadReport().catch(() => {}); } }, el('span', { textContent: `${shortDay(w.from)} – ${shortDay(w.to)}` }), el('span', { className: 'sm', textContent: w.tabs + ' tabs' }), el('strong', { textContent: money(w.total) })));
-  else for (const d of r.days.filter((x) => x.date <= r.today).reverse()) list.append(el('div', { className: 'reprow rowbtn', onclick: openDay(d.date) }, el('span', { textContent: longDay(d.date) }), el('span', { className: 'sm', textContent: d.tabs + ' tabs' }), el('strong', { textContent: money(d.total) })));
+  if (reportMode === 'month') for (const w of r.weeks.filter((x) => x.from <= r.today)) list.append(el('div', { className: 'reprow rowbtn', onclick: () => { reportDate = w.from; setReportMode('week'); loadReport().catch(() => {}); } }, el('span', { textContent: `${shortDay(w.from)} – ${shortDay(w.to)}` }), el('span', { className: 'sm', textContent: w.tabs + ' tabs' }), el('strong', { textContent: money(w.total) })));
+  else for (const d of r.days.filter((x) => x.date <= r.today)) list.append(el('div', { className: 'reprow rowbtn', onclick: openDay(d.date) }, el('span', { textContent: longDay(d.date) }), el('span', { className: 'sm', textContent: d.tabs + ' tabs' }), el('strong', { textContent: money(d.total) })));
   const it = $('ritems'); it.textContent = '';
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
