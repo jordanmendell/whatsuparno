@@ -83,17 +83,18 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .card.new { border-left: 5px solid var(--new); }
   .card.making { border-left: 5px solid var(--accent); }
-  .card.new.flash { animation: newFlash 1.2s ease-in-out 8; }
+  .card.new.flash { animation: newFlash .9s ease-in-out infinite; }   /* until the order is started */
   @keyframes newFlash {
     0%, 100% { box-shadow: 0 0 0 0 rgba(90,176,255,0); border-color: var(--line); background: var(--panel); }
-    50% { box-shadow: 0 0 0 3px rgba(90,176,255,.95), 0 0 22px 6px rgba(90,176,255,.55); border-color: var(--new); background: rgba(90,176,255,.10); }
+    50% { box-shadow: 0 0 0 5px var(--new), 0 0 44px 14px rgba(90,176,255,.8); border-color: var(--new); background: rgba(90,176,255,.35); }
   }
+  .newtag { font-size: 12px; font-weight: 800; letter-spacing: .08em; padding: 3px 10px; border-radius: 99px; background: var(--new); color: #06263f; align-self: center; }
   .mk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 3px 10px; max-width: 100%; }
   .mk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   @media (prefers-reduced-motion: no-preference) {
-    .card.making { animation: cardPulse 1.6s ease-in-out infinite; }
+    .card.making { animation: cardPulse 1.4s ease-in-out infinite; }
     .mk::before { animation: mkDot 1.6s ease-in-out infinite; }
-    @keyframes cardPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(228,28,84,.55); } 50% { box-shadow: 0 0 0 7px rgba(228,28,84,0); } }
+    @keyframes cardPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(228,28,84,.9), 0 0 0 0 rgba(228,28,84,0); } 50% { box-shadow: 0 0 0 6px rgba(228,28,84,0), 0 0 26px 6px rgba(228,28,84,.7); } }
     @keyframes mkDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.65); } }
   }
   .card .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 8px; }
@@ -865,9 +866,8 @@ function render() {
   for (const o of data.queue) {
     const a = age(o.createdAt);
     const card = el('div', { className: 'card ' + o.status + (o.kind === 'food' ? ' food' : '') });
-    const fl = flashAt.get(o.id);
-    if (fl && o.status === 'new' && Date.now() - fl < 9600) { card.classList.add('flash'); card.style.animationDelay = '-' + ((Date.now() - fl) / 1000).toFixed(2) + 's'; }
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', el('button', { type: 'button', className: 'tablink', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) }), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    if (o.status === 'new') { card.classList.add('flash'); card.style.animationDelay = '-' + (((Date.now() - o.createdAt) / 1000) % 0.9).toFixed(2) + 's'; }   // keeps flashing, in step across refreshes, until someone starts or serves it
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), card.classList.contains('flash') ? el('span', { className: 'newtag', textContent: 'NEW' }) : '', o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', el('button', { type: 'button', className: 'tablink', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) }), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = i.id, open = openRecipes.has(key);
       const row = el('div', { style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
