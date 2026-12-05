@@ -1026,12 +1026,22 @@ function paintSince(s, at) {
   s.append(el('span', { className: cls, textContent: m + ' min' }));
 }
 setInterval(() => { for (const s of document.querySelectorAll('.since[data-at]')) paintSince(s, Number(s.dataset.at)); }, 30000);
+let closing = false;
 async function closeTab(tab, method) {
-  let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { method });
-  if (r.status === 409) {
-    if (!(await ask(`${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
-    r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true, method });
-  }
+  if (closing) return;
+  closing = true;
+  try {
+    let r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { method });
+    if (r.status === 409) {
+      if (!(await ask(`${tab.table} still has drinks in the queue. Close the tab anyway?`))) return;
+      r = await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/close`, { force: true, method });
+    }
+    if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
+    await load().catch(() => {});
+  } catch (e) {
+    if (e && e.message === '401') return;
+    alert('Could not close the tab: ' + (e && e.message ? e.message : 'no connection') + '. Try again.');
+  } finally { closing = false; }
 }
 
 let reportDate = '';
