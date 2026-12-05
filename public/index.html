@@ -50,7 +50,7 @@
   .lang { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; align-self: flex-start; flex: none; }
   .lang button { background: var(--panel); border: 0; padding: 8px 12px; min-width: 44px; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .lang button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
-  .orderingas { flex: 0 1 auto; min-width: 0; max-width: 118px; align-self: flex-start; margin: 5px 0 0 auto; text-align: right; font-size: 12px; line-height: 1.3; color: var(--muted); display: grid; }
+  .orderingas { flex: 0 1 auto; min-width: 0; max-width: 118px; align-self: center; margin: 0 0 0 auto; text-align: right; font-size: 12px; line-height: 1.3; color: var(--muted); display: grid; }
   .orderingas b { display: block; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .orderingas:empty { display: none; }
   .table-line { color: var(--muted); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -548,7 +548,7 @@ function renderTableLine() {
   const line = $('tableLine');
   line.textContent = '';
   if (!table) return;
-  line.append(el('span', { textContent: t('ordering') }), el('b', { textContent: table }));
+  line.append(el('b', { textContent: table }));
 }
 function askName(canCancel) {
   const dlg = $('nameDlg');
