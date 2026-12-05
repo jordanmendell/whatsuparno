@@ -882,8 +882,8 @@ function render() {
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
     card.append(el('div', { className: 'closelbl', textContent: 'Close tab' }));
-    acts.append(el('button', { className: 'act main', textContent: `Card ${money(tab.total)}`, onclick: () => closeTab(tab, 'card') }));
-    acts.append(el('button', { className: 'act main', textContent: `Cash ${money(tab.total)}`, onclick: () => closeTab(tab, 'cash') }));
+    acts.append(el('button', { className: 'act main', textContent: `Close w/Card ${money(tab.total)}`, onclick: () => closeTab(tab, 'card') }));
+    acts.append(el('button', { className: 'act main', textContent: `Close w/Cash ${money(tab.total)}`, onclick: () => closeTab(tab, 'cash') }));
     acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add item', 'aria-label': 'Add an item to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
     card.append(acts);
     t.append(card);
