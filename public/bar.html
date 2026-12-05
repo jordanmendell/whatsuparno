@@ -1834,7 +1834,7 @@ function renderCosts() {
   for (const i of sorted) {
     const low = i.margin != null && i.margin < 70;
     const row = el('div', { className: 'costrow' + (low ? ' low' : '') });
-    row.append(el('span', { textContent: i.name || i.id }), el('span', { className: 'r', textContent: eur(i.price) }), el('span', { className: 'r', textContent: eur(i.net) }));
+    row.append(el('span', { style: 'display:flex;align-items:center;min-width:0' }, catIconFor(i, 16) || '', el('span', { textContent: i.name || i.id })), el('span', { className: 'r', textContent: eur(i.price) }), el('span', { className: 'r', textContent: eur(i.net) }));
     if (i.hasRecipe && i.manual == null) row.append(el('span', { className: 'r' + (i.cost == null ? ' warn' : ''), textContent: eur(i.cost) }));
     else { const inp = el('input', { inputMode: 'decimal', value: i.manual == null ? '' : String(i.manual), placeholder: '€ each', ariaLabel: 'Cost of ' + i.name }); inp.onchange = () => costPost('/api/bar/owner/costs/item', { id: i.id, cost: inp.value.trim() === '' ? null : inp.value }); row.append(inp); }
     row.append(el('span', { className: 'r', textContent: eur(i.profit) }));
