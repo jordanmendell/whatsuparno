@@ -433,3 +433,9 @@ The Margins list has a search box and a category filter. Items without a recipe 
 ### Starting estimates for ingredient prices
 
 Until you save a real price, each recipe ingredient uses a built-in estimate (Italian wholesale, mid-range brands, ex-IVA). They show "estimate" in Ingredient prices. Saving a price replaces the estimate for that ingredient. Estimates are never written to `costs.json`. Items without a recipe still need their own cost.
+
+### Neat, rocks, wine, beer, soda and snacks
+
+- **Neat and rocks** items are costed as one pour of the spirit named in the item (for example "Jameson"). The pour sizes are the "Neat pour" and "Rocks pour" settings (default 40 ml each). The spirit's bottle price is in Ingredient prices, so a neat and a rocks of the same whisky share one price.
+- **Wine, draft and bottled beer, soda, coffee and snacks** start with built-in purchase estimates (what you pay and how many servings it makes; draft assumes 0.4 L large and 0.2 L small glasses). Typing a cost or using "Work out from purchase" replaces the estimate for that item.
+- Estimates are in the code, not in `costs.json`.

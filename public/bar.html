@@ -492,6 +492,8 @@
         <label>IVA on menu prices <span class="cin"><input id="csVat" inputmode="decimal"> %</span></label>
         <label>Spillage allowance <span class="cin"><input id="csSpill" inputmode="decimal"> %</span></label>
         <label>"Top" counts as <span class="cin"><input id="csTop" inputmode="decimal"> ml</span></label>
+        <label>Neat pour <span class="cin"><input id="csNeat" inputmode="decimal"> ml</span></label>
+        <label>Rocks pour <span class="cin"><input id="csRocks" inputmode="decimal"> ml</span></label>
         <button class="act" id="csSave" type="button">Save</button>
         <button class="act" id="costLock" type="button" style="margin-left:auto">Lock</button>
       </div>
@@ -1806,7 +1808,7 @@ $('csvM').onclick = () => { costView = 'margins'; renderCosts(); };
 $('csvI').onclick = () => { costView = 'ings'; renderCosts(); };
 $('csvR').onclick = () => { costView = 'run'; renderCosts(); };
 $('csSave').onclick = async () => {
-  const r = await ownerApi('/api/bar/owner/costs/settings', { vat: $('csVat').value, spill: $('csSpill').value, topMl: $('csTop').value, daysPerWeek: costData.settings.daysPerWeek });
+  const r = await ownerApi('/api/bar/owner/costs/settings', { vat: $('csVat').value, spill: $('csSpill').value, topMl: $('csTop').value, neatMl: $('csNeat').value, rocksMl: $('csRocks').value, daysPerWeek: costData.settings.daysPerWeek });
   if (r.status === 200) { costData = r.json; renderCosts(); } else alert(r.json.error || 'Could not save');
 };
 async function costPost(path, body) {
@@ -1815,7 +1817,7 @@ async function costPost(path, body) {
 }
 function renderCosts() {
   if (!costData) return;
-  const st = costData.settings; $('csVat').value = st.vat; $('csSpill').value = st.spill; $('csTop').value = st.topMl;
+  const st = costData.settings; $('csVat').value = st.vat; $('csSpill').value = st.spill; $('csTop').value = st.topMl; $('csNeat').value = st.neatMl; $('csRocks').value = st.rocksMl;
   $('csvM').setAttribute('aria-pressed', costView === 'margins'); $('csvI').setAttribute('aria-pressed', costView === 'ings'); $('csvR').setAttribute('aria-pressed', costView === 'run');
   $('costMargins').hidden = costView !== 'margins'; $('costFilters').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings'; $('costRun').hidden = costView !== 'run';
   const items = costData.items, known = items.filter((i) => i.margin != null), unpriced = items.length - known.length;
@@ -1844,7 +1846,7 @@ function renderCosts() {
       const slot = el('span', { className: 'sub' });
       const form = () => { const pp = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.price) : '', placeholder: 'You pay €', ariaLabel: 'Purchase price', style: 'width:90px' }), pn = el('input', { inputMode: 'decimal', value: i.pack ? String(i.pack.portions) : '', placeholder: 'Servings', ariaLabel: 'Servings per purchase', style: 'width:80px' });
         slot.replaceChildren(pp, el('span', { textContent: ' ÷ ' }), pn, el('button', { className: 'act main', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px;margin-left:6px', textContent: 'Save', onclick: () => costPost('/api/bar/owner/costs/item', { id: i.id, price: pp.value, portions: pn.value }) })); pp.focus(); };
-      if (i.pack) slot.append(el('span', { textContent: 'Paid ' + eur(i.pack.price) + ' for ' + i.pack.portions + ' servings  ' }), el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Edit', onclick: form }));
+      if (i.pack) slot.append(el('span', { textContent: (i.pack.portions === 1 ? 'Cost ' + eur(i.pack.price) + ' per serving  ' : 'Paid ' + eur(i.pack.price) + ' for ' + i.pack.portions + ' servings  ') }), el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Edit', onclick: form }));
       else slot.append(el('button', { className: 'act', type: 'button', style: 'padding:3px 10px;min-height:0;height:auto;font-size:13px', textContent: 'Work out from purchase', onclick: form }));
       row.append(slot);
     }
@@ -1874,7 +1876,7 @@ function renderRunning() {
   const r = costData.running, box = $('costRun'); box.textContent = '';
   const kpi = (v, l) => el('div', {}, el('b', { textContent: v }), el('span', { textContent: l }));
   const days = el('input', { inputMode: 'decimal', value: String(r.daysPerWeek), ariaLabel: 'Days open per week', style: 'width:56px;text-align:right' });
-  days.onchange = () => costPost('/api/bar/owner/costs/settings', { vat: costData.settings.vat, spill: costData.settings.spill, topMl: costData.settings.topMl, daysPerWeek: days.value });
+  days.onchange = () => costPost('/api/bar/owner/costs/settings', { vat: costData.settings.vat, spill: costData.settings.spill, topMl: costData.settings.topMl, neatMl: costData.settings.neatMl, rocksMl: costData.settings.rocksMl, daysPerWeek: days.value });
   box.append(el('div', { className: 'runkpi' }, kpi(eur(r.month), 'Per month'), kpi(eur(r.day), 'Per opening day'), el('div', {}, days, el('span', { textContent: 'Days open per week' }))));
   if (!r.items.length) box.append(el('p', { className: 'empty', textContent: 'Add rent, staff, electricity and other regular costs. Each is spread to a monthly and per-day figure.' }));
   for (const g of r.groups) {

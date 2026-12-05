@@ -612,7 +612,7 @@ let costs = readJson(COSTS_FILE, {});
 if (!costs || typeof costs !== 'object' || Array.isArray(costs)) costs = {};
 if (!Array.isArray(costs.ingredients)) costs.ingredients = [];
 if (!costs.itemCosts || typeof costs.itemCosts !== 'object') costs.itemCosts = {};
-costs.settings = Object.assign({ vat: 10, spill: 5, topMl: 100, daysPerWeek: 6 }, costs.settings || {});
+costs.settings = Object.assign({ vat: 10, spill: 5, topMl: 100, daysPerWeek: 6, neatMl: 40, rocksMl: 40 }, costs.settings || {});
 if (!Array.isArray(costs.running)) costs.running = [];
 const FREQ_PER_MONTH = { weekly: 52 / 12, monthly: 1, bimonthly: 0.5, quarterly: 1 / 3, yearly: 1 / 12 };
 const RUN_CATS = ['People', 'Premises', 'Admin and licences', 'Other'];
@@ -650,12 +650,33 @@ const EST = {
   'lemon juice': [1000, 5], 'lime juice': [1000, 5], 'pineapple juice': [1000, 2.5], 'grapefruit juice': [1000, 2.5], 'simple syrup': [1000, 1],
   'coconut syrup': [700, 10], 'papaya or strawberry syrup': [700, 10], 'honey syrup': [700, 10], 'demerara syrup': [700, 10], 'agave syrup': [250, 4.5],
   'ginger beer': [4800, 22], 'tonic': [4800, 16], 'club soda': [4800, 12], 'soda': [4800, 12], 'cola': [4800, 14], 'lemon soda': [4800, 14],
+  'jim beam rye': [700, 20], 'bulleit bourbon': [700, 28], 'jameson': [700, 20], 'akashi': [700, 35], 'nobushi': [700, 38], 'tenjaku': [700, 40], 'yamazakura': [700, 40],
+  'michel couvreur': [700, 65], 'caol ila moch': [700, 40], 'smokey joe': [700, 30], 'laphroaig': [700, 38], 'havana club esp.': [700, 16], 'courvoisier vs': [700, 28], 'stravecchio': [700, 15],
+  'casamigos': [700, 45], 'espolon reposada': [700, 28], 'patron silver': [700, 45], 'belvedere': [700, 35], 'grey goose': [700, 38],
   'egg white': [30, 0.3], 'lime wedges': [100, 4], 'mint leaves': [40, 1], 'sugar cube': [1000, 2.5],
+};
+// Starting estimates for items without a recipe: what you pay and how many servings it makes. Replaced when the owner saves a real cost.
+const PURCHASE_EST = {
+  'wine-red': [5.5, 5], 'wine-white': [5.5, 5], 'wine-prosecco': [6, 6],
+  'draft-guinness': [120, 75], 'draft-pilsner-lager-large': [36, 50], 'draft-pilsner-lager-small': [36, 100], 'draft-lagunitas-ipa-large': [70, 50], 'draft-lagunitas-ipa-small': [70, 100],
+  'bottled-imported-beers-various': [1.8, 1],
+  'soda-coca-cola': [0.6, 1], 'soda-coca-cola-zero': [0.6, 1], 'soda-limonata': [0.6, 1], 'soda-limonata-zero': [0.6, 1], 'soda-ginger-beer': [0.9, 1],
+  'soda-still-water': [0.25, 1], 'soda-sparkling-water': [0.25, 1], 'soda-tea': [0.15, 1], 'soda-coffee': [0.25, 1],
+  'snack-french-fries': [0.6, 1], 'snack-onion-rings': [1, 1], 'snack-chicken-wings': [1.6, 1], 'snack-chicken-nuggets-8-pcs': [1.1, 1], 'snack-extra-sauce': [0.08, 1],
+};
+// Neat and rocks items cost one pour of the named spirit; the spirit's bottle price lives in Ingredient prices.
+const withDerived = (it) => {
+  const w = withRecipe(it); if (w.recipe) return w;
+  const cat = it.category && (it.category.en || it.category), nm = typeof it.name === 'string' ? it.name : (it.name && (it.name.en || it.name.it)) || '';
+  const m = nm.match(/^(.*?)\s*\((neat|rocks)\)\s*$/i);
+  if (!m || (cat !== 'Shot / Neat' && cat !== 'On the rocks')) return w;
+  const ml = cat === 'Shot / Neat' ? costs.settings.neatMl : costs.settings.rocksMl;
+  return { ...w, recipe: { lines: [{ n: m[1].trim(), q: ml + ' ml' }] } };
 };
 function ingredientList() {
   const have = new Map(costs.ingredients.map((i) => [i.key, i]));
   const seen = new Map();
-  for (const it of menu.map(withRecipe)) for (const l of (it.recipe && it.recipe.lines) || []) {
+  for (const it of menu.map(withDerived)) for (const l of (it.recipe && it.recipe.lines) || []) {
     const a = lineAmount(l); if (!a) continue;
     const k = ingKey(l.n); if (!k) continue;
     if (!seen.has(k)) seen.set(k, { key: k, name: String(l.n).replace(/\s*\(.*$/, '').trim(), unit: a.unit, used: 0 });
@@ -671,8 +692,10 @@ function ingredientList() {
 function costReport() {
   const st = costs.settings, ings = new Map(ingredientList().map((i) => [i.key, i]));
   const net = (c) => c / 100 / (1 + st.vat / 100);
-  const items = menu.map(withRecipe).map((it) => {
-    const raw = costs.itemCosts[it.id], pack = raw && typeof raw === 'object' && raw.portions > 0 ? raw : null;
+  const items = menu.map(withDerived).map((it) => {
+    let raw = costs.itemCosts[it.id], pe = null;
+    if (raw === undefined && PURCHASE_EST[it.id] && !(it.recipe && it.recipe.lines && it.recipe.lines.length)) { raw = { price: PURCHASE_EST[it.id][0], portions: PURCHASE_EST[it.id][1] }; pe = true; }
+    const pack = raw && typeof raw === 'object' && raw.portions > 0 ? raw : null;
     const manual = pack ? pack.price / pack.portions : raw;
     let cost = null, parts = [], missing = [], source = 'none';
     if (Number.isFinite(manual)) { cost = manual; source = 'manual'; }
@@ -691,7 +714,7 @@ function costReport() {
     const withSpill = cost == null ? null : cost * (1 + st.spill / 100);
     return { id: it.id, name: typeof it.name === 'string' ? it.name : ((it.name && (it.name.en || it.name.it)) || it.id), category: it.category, price, net: Math.round(nt * 100) / 100, cost: withSpill == null ? null : Math.round(withSpill * 100) / 100,
       profit: withSpill == null ? null : Math.round((nt - withSpill) * 100) / 100, margin: withSpill == null || nt <= 0 ? null : Math.round((nt - withSpill) / nt * 1000) / 10,
-      source, estimated: parts.some((p) => p.est), manual: Number.isFinite(manual) ? r2(manual) : null, pack: pack ? { price: pack.price, portions: pack.portions } : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
+      source, estimated: parts.some((p) => p.est), manual: Number.isFinite(manual) ? r2(manual) : null, pack: pack ? { price: pack.price, portions: pack.portions, est: !!pe } : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
   });
   return { settings: st, ingredients: ingredientList(), items, running: runningReport() };
 }
@@ -1095,10 +1118,11 @@ async function handleApi(req, res, url) {
       }
       if (method === 'POST' && pathname === '/api/bar/owner/costs/settings') {
         const b = await readBody(req), vat = num(b.vat, 0, 50), spill = num(b.spill, 0, 50), topMl = num(b.topMl, 0, 500);
-        if (vat == null || spill == null || topMl == null) return send(res, 400, { error: 'Check the numbers.' });
+        const neatMl = b.neatMl === undefined ? costs.settings.neatMl : num(b.neatMl, 1, 500), rocksMl = b.rocksMl === undefined ? costs.settings.rocksMl : num(b.rocksMl, 1, 500);
+        if (vat == null || spill == null || topMl == null || neatMl == null || rocksMl == null) return send(res, 400, { error: 'Check the numbers.' });
         const dpw = b.daysPerWeek === undefined ? costs.settings.daysPerWeek : num(b.daysPerWeek, 1, 7);
         if (dpw == null) return send(res, 400, { error: 'Days open per week must be 1 to 7.' });
-        costs.settings = { vat, spill, topMl, daysPerWeek: dpw }; saveCosts(); return send(res, 200, costReport());
+        costs.settings = { vat, spill, topMl, daysPerWeek: dpw, neatMl, rocksMl }; saveCosts(); return send(res, 200, costReport());
       }
       return send(res, 404, { error: 'Not found' });
     }
