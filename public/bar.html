@@ -63,7 +63,10 @@
 .rbars { display: flex; align-items: flex-end; gap: 3px; height: 130px; margin: 6px 0 4px; }
 .rbars button { flex: 1; min-width: 4px; padding: 0; border: 0; border-radius: 3px 3px 0 0; background: #5ab0ff; opacity: .85; cursor: pointer; }
 .rbars button.zero { background: var(--line, #444); opacity: .5; }
-.rbarlbl { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.rchart { display: flex; gap: 8px; }
+.raxis { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; width: 44px; height: 130px; margin: 6px 0 4px; font-size: 11px; color: var(--muted); line-height: 1; }
+.rchart .rbars { flex: 1; background: linear-gradient(var(--line, #444), var(--line, #444)) top / 100% 1px no-repeat, linear-gradient(var(--line, #444), var(--line, #444)) center / 100% 1px no-repeat, linear-gradient(var(--line, #444), var(--line, #444)) bottom / 100% 1px no-repeat; }
+.rbarlbl { margin-left: 52px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
 .tile .dlt { font-size: 12px; color: #4ade80; } .tile .dlt.neg { color: #f87171; }
 .rowbtn { cursor: pointer; }
 .foodtag { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: rgba(251,191,36,.18); color: #fbbf24; margin-left: 8px; align-self: center; }
@@ -395,7 +398,7 @@
       <div id="repRangeView" hidden>
         <div class="tiles" id="rtiles"></div>
         <h2>Sales per day</h2>
-        <div class="rbars" id="rbars"></div>
+        <div class="rchart"><div class="raxis" id="raxis"></div><div class="rbars" id="rbars"></div></div>
         <div class="rbarlbl" id="rbarlbl"></div>
         <div class="repcols">
           <div><h2 id="rlistH">Days</h2><div id="rlist"></div></div>
@@ -1000,7 +1003,12 @@ async function loadRangeReport() {
   tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
   if (r.busiest) tiles.append(tile('Busiest day', longDay(r.busiest.date), false, el('div', { className: 'sm', textContent: money(r.busiest.total) })));
   if (r.unpaid > 0) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
-  const max = Math.max(1, ...r.days.map((d) => d.total));
+  const rawMax = Math.max(1, ...r.days.map((d) => d.total));
+  const mag = Math.pow(10, Math.floor(Math.log10(rawMax / 100)));   // round the top of the axis up to 1, 2, 2.5, 5 or 10 × a power of ten, in euros
+  const max = ([1, 2, 2.5, 5, 10].map((m) => m * mag).find((v) => v * 100 >= rawMax) || 10 * mag) * 100;
+  const eur = (v) => '€' + (Math.round(v / 100 * 10) / 10).toLocaleString([], { maximumFractionDigits: 1 });
+  const ax = $('raxis'); ax.textContent = '';
+  for (const f of [1, 0.5, 0]) ax.append(el('span', { textContent: eur(max * f) }));
   const bars = $('rbars'); bars.textContent = '';
   for (const d of r.days) bars.append(el('button', { type: 'button', className: d.total ? '' : 'zero', title: `${longDay(d.date)}: ${money(d.total)}`, style: `height:${d.total ? Math.max(3, Math.round(d.total / max * 100)) : 2}%`, onclick: () => { reportDate = d.date; setReportMode('day'); loadReport().catch(() => {}); } }));
   const lbl = $('rbarlbl'); lbl.textContent = '';
@@ -1009,8 +1017,8 @@ async function loadRangeReport() {
   const list = $('rlist'); list.textContent = '';
   $('rlistH').textContent = reportMode === 'month' ? 'Weeks' : 'Days (tap one to open its day report)';
   const openDay = (k) => () => { reportDate = k; setReportMode('day'); loadReport().catch(() => {}); };
-  if (reportMode === 'month') for (const w of r.weeks) list.append(el('div', { className: 'reprow rowbtn', onclick: () => { reportDate = w.from; setReportMode('week'); loadReport().catch(() => {}); } }, el('span', { textContent: `${shortDay(w.from)} – ${shortDay(w.to)}` }), el('span', { className: 'sm', textContent: w.tabs + ' tabs' }), el('strong', { textContent: money(w.total) })));
-  else for (const d of r.days) list.append(el('div', { className: 'reprow rowbtn', onclick: openDay(d.date) }, el('span', { textContent: longDay(d.date) }), el('span', { className: 'sm', textContent: d.tabs + ' tabs' }), el('strong', { textContent: money(d.total) })));
+  if (reportMode === 'month') for (const w of r.weeks.filter((x) => x.from <= r.today).reverse()) list.append(el('div', { className: 'reprow rowbtn', onclick: () => { reportDate = w.from; setReportMode('week'); loadReport().catch(() => {}); } }, el('span', { textContent: `${shortDay(w.from)} – ${shortDay(w.to)}` }), el('span', { className: 'sm', textContent: w.tabs + ' tabs' }), el('strong', { textContent: money(w.total) })));
+  else for (const d of r.days.filter((x) => x.date <= r.today).reverse()) list.append(el('div', { className: 'reprow rowbtn', onclick: openDay(d.date) }, el('span', { textContent: longDay(d.date) }), el('span', { className: 'sm', textContent: d.tabs + ' tabs' }), el('strong', { textContent: money(d.total) })));
   const it = $('ritems'); it.textContent = '';
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
