@@ -407,3 +407,5 @@ Popular tonight is now the top three sellers of the day (still on the menu, each
 ## Compact top of the customer page
 
 Smaller logo, a smaller "Surf Ventura" title, no visible "Menu" heading (kept for screen readers). The Upcoming events section keeps its original look (heading with show/hide arrow and the swipeable cards).
+
+Experiment: the category pills sit below the Upcoming events, above the popular line, and stay pinned to the top of the screen once you scroll past the events. To go back, move the `<main class="evmain">` block (events) after the `<nav class="catnav">` in `public/index.html`.
