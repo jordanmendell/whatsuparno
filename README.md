@@ -395,3 +395,7 @@ Food (the Snacks category) takes longer than drinks, so a new order is split int
 ## Bar screen offline notice
 
 The server knows when a bartender screen is connected (the bar page's live connection, or a recent `/api/bar/state` fetch). If none has been seen for 30 seconds when a customer sends an order, the order is still saved and the response carries `barOffline: true`; the "Order sent" popup then asks the customer to catch a bartender to confirm it. A hook for faster fallback alerts (light, WhatsApp) can key off the same `barOnline()` check.
+
+## Reports (day, week, month)
+
+The "Day Report" tab is now "Reports" with a Day / Week / Month switch and ‹ › arrows. Day is the original report (customers, delete/restore, drinks sold). Week (Monday to Sunday) and Month show total (with the change against the previous period), paid and closed, tabs, average per tab, busiest day, a bar chart of sales per day, the days or weeks inside the period (tap one to open it) and the top 15 drinks. They use the stored closed tabs, leave out deleted tabs, and add today's open tabs to today. API: `GET /api/bar/report?range=week|month&date=YYYY-MM-DD` (day reports keep using `?date=` alone). Day boundaries follow the server clock, as the day report always has.

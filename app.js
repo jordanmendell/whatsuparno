@@ -366,6 +366,41 @@ function buildReport(asked) {
   };
 }
 
+// Week (Monday to Sunday) or month report: sales per day, totals against the previous period, busiest day, top drinks.
+// Uses the same tabs and the same day boundaries as the day report; deleted tabs are left out, open tabs count towards today.
+const dayAt = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (key, n) => { const d = dayAt(key); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
+function buildRangeReport(range, asked) {
+  const today = dayKey(Date.now());
+  const anchor = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
+  const a = dayAt(anchor);
+  let from, to, prevFrom, prevTo;
+  if (range === 'month') {
+    from = dayKey(new Date(a.getFullYear(), a.getMonth(), 1, 12).getTime()); to = dayKey(new Date(a.getFullYear(), a.getMonth() + 1, 0, 12).getTime());
+    prevFrom = dayKey(new Date(a.getFullYear(), a.getMonth() - 1, 1, 12).getTime()); prevTo = dayKey(new Date(a.getFullYear(), a.getMonth(), 0, 12).getTime());
+  } else {
+    from = addDays(anchor, -((a.getDay() + 6) % 7)); to = addDays(from, 6); prevFrom = addDays(from, -7); prevTo = addDays(from, -1);
+  }
+  const open = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length);
+  const sumRange = (f, t) => { let n = 0; for (const x of state.closedTabs) if (!x.voidedAt && x.items.length) { const k = dayKey(x.closedAt); if (k >= f && k <= t) n += x.total; } if (today >= f && today <= t) n += open.reduce((q, x) => q + x.total, 0); return n; };
+  const days = [], byDay = new Map();
+  for (let k = from; k <= to; k = addDays(k, 1)) { const d = { date: k, tabs: 0, total: 0, paid: 0 }; days.push(d); byDay.set(k, d); }
+  const counts = new Map();
+  const add = (t, k, isOpen) => {
+    const d = byDay.get(k); if (!d) return;
+    d.tabs++; d.total += t.total; if (!isOpen) d.paid += t.total;
+    for (const i of t.items) { const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 }; c.qty += i.qty; c.revenue += i.price * i.qty; counts.set(i.id, c); }
+  };
+  for (const t of state.closedTabs) if (!t.voidedAt && t.items.length) add(t, dayKey(t.closedAt), false);
+  if (byDay.has(today)) for (const t of open) add(t, today, true);
+  const total = days.reduce((n, d) => n + d.total, 0), paid = days.reduce((n, d) => n + d.paid, 0), tabs = days.reduce((n, d) => n + d.tabs, 0);
+  const busiest = days.reduce((b, d) => (d.total > (b ? b.total : 0) ? d : b), null);
+  const weeks = [];
+  if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
+  return { range, date: anchor, today, from, to, days, weeks, total, paid, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
+    prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15) };
+}
+
 // ---------- live updates (server-sent events; clients refetch on "changed") ----------
 const clients = new Set();
 // Tell open pages something changed. Changes that arrive within a quarter of a second go out as one message, and the message says
@@ -913,6 +948,8 @@ async function handleApi(req, res, url) {
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/members\/([a-f0-9]+)\/keep$/);
       if (m) { const p = profiles[m[1]]; if (!p) return send(res, 404, { error: 'Not found' }); delete p.pendingDeletion; saveProfiles(); return send(res, 200, { ok: true }); } }
     if (method === 'GET' && pathname === '/api/bar/report') {
+      const rg = url.searchParams.get('range');
+      if (rg === 'week' || rg === 'month') return send(res, 200, buildRangeReport(rg, url.searchParams.get('date') || ''));
       return send(res, 200, buildReport(url.searchParams.get('date') || ''));
     }
     if (method === 'GET' && pathname === '/api/bar/events/edit') {
