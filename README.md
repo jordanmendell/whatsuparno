@@ -399,3 +399,5 @@ The server knows when a bartender screen is connected (the bar page's live conne
 ## Reports (day, week, month)
 
 The "Day Report" tab is now "Reports" with a Day / Week / Month switch and ‹ › arrows. Day is the original report (customers, delete/restore, drinks sold). Week (Monday to Sunday) and Month show total (with the change against the previous period), paid and closed, tabs, average per tab, busiest day, a bar chart of sales per day, the days or weeks inside the period (tap one to open it) and the top 15 drinks. They use the stored closed tabs, leave out deleted tabs, and add today's open tabs to today. API: `GET /api/bar/report?range=week|month&date=YYYY-MM-DD` (day reports keep using `?date=` alone). Day boundaries follow the server clock, as the day report always has.
+
+The flame on a popular drink in the customer menu now also carries a "Popular tonight" label (Italian: "Popolare stasera").

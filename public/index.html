@@ -41,6 +41,7 @@
   .menuhead { text-align: center; margin: 14px 0 6px; }
   .popular { margin: 6px 0 10px; font-size: 15px; color: var(--muted); }
   .flamewrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; color: var(--accent-strong, var(--accent)); }
+  .poptag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: .02em; vertical-align: 1px; white-space: nowrap; color: var(--accent-strong, var(--accent)); background: color-mix(in srgb, var(--accent-strong, var(--accent)) 14%, transparent); }
   .row .name .flamewrap { margin: 0 0 0 6px; vertical-align: -2px; }
   .popadd { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin: 2px 0; padding: 6px 12px 6px 9px; min-height: 36px; border-radius: 99px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent-strong, var(--text)); font: inherit; font-weight: 600; cursor: pointer; }
   .popadd:active { background: var(--accent); color: var(--accent-ink); }
@@ -447,7 +448,7 @@ const I18N = {
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     feedLink: 'See what everyone else is ordering', feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing yet tonight. Orders show up here as they are placed.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
-    popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
+    popTag: 'Popular tonight', popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Delivered', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
     addItems: 'Add items to your order', sendOrder: 'Send order · {n} {items} · {total}', item: 'item', items: 'items',
@@ -471,7 +472,7 @@ const I18N = {
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     feedLink: 'Guarda cosa ordinano gli altri', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora niente stasera. Gli ordini compaiono qui appena fatti.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
-    popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
+    popTag: 'Popolare stasera', popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Consegnato', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
     addItems: 'Aggiungi qualcosa al tuo ordine', sendOrder: 'Invia ordine · {n} {items} · {total}', item: 'articolo', items: 'articoli',
@@ -1035,7 +1036,7 @@ function renderMenu() {
       if (q > 0) stepper.append(minus, el('span', { className: 'qty', textContent: q }));
       stepper.append(plus);
       const nameEl = el('div', { className: 'name', textContent: name });
-      if (popularItems.some((pi) => pi.id === m.id)) { const f = el('span', { className: 'flamewrap', title: t('popOne').replace(/:$/, '') }); f.innerHTML = FLAME(17); nameEl.append(f); }
+      if (popularItems.some((pi) => pi.id === m.id)) { const f = el('span', { className: 'flamewrap', title: t('popOne').replace(/:$/, '') }); f.innerHTML = FLAME(17); nameEl.append(f, el('span', { className: 'poptag', textContent: t('popTag') })); }
       const info = el('div', { className: 'info' }, nameEl);
       const desc = tr(m.description);
       if (desc) info.append(el('div', { className: 'desc', textContent: desc }));
