@@ -350,6 +350,17 @@ function recipeLooksIn(from, to) {
   for (const [k, day] of Object.entries(state.recipeLooks || {})) if (k >= from && k <= to) for (const [id, n] of Object.entries(day)) tot[id] = (tot[id] || 0) + n;
   return Object.entries(tot).map(([id, n]) => { const m = menu.find((x) => x.id === id); return { id, name: m ? m.name : id, n }; }).sort((a, b) => b.n - a.n).slice(0, 15);
 }
+// Online-paid event tickets (money goes straight to SumUp); counted by the day the payment was confirmed.
+function paidTickets(from, to) {
+  const out = [];
+  for (const [k, list] of Object.entries(rsvps)) for (const r of list) {
+    if (!r.paid || !r.paidAmount) continue;
+    const day = dayKey(r.at); if (day < from || day > to) continue;
+    const ev = k.split('|')[0];
+    out.push({ name: r.name, event: (r.title && (r.title.en || r.title.it)) || ev, people: 1 + (r.guests || 0), amount: r.paidAmount, at: r.at, payRef: r.payRef || '', day });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
 function buildReport(asked) {
   const today = dayKey(Date.now());
   const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
@@ -375,6 +386,7 @@ function buildReport(asked) {
   const unpaid = open.reduce((s, t) => s + t.total, 0);
   return {
     date, today, closed, open, deleted, paid, card, online, cash, unpaid, total: paid + unpaid,
+    tickets: paidTickets(date, date),
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
@@ -409,10 +421,12 @@ function buildRangeReport(range, asked) {
   for (const t of state.closedTabs) if (!t.voidedAt && t.items.length) add(t, dayKey(t.closedAt), false);
   if (byDay.has(today)) for (const t of open) add(t, today, true);
   const total = days.reduce((n, d) => n + d.total, 0), paid = days.reduce((n, d) => n + d.paid, 0), tabs = days.reduce((n, d) => n + d.tabs, 0), card = days.reduce((n, d) => n + d.card, 0), online = days.reduce((n, d) => n + d.online, 0), cash = days.reduce((n, d) => n + d.cash, 0);
+  const tix = paidTickets(from, to);
+  for (const x of tix) { const d = byDay.get(x.day); if (d) d.tickets = (d.tickets || 0) + x.amount; }
   const busiest = days.reduce((b, d) => (d.total > (b ? b.total : 0) ? d : b), null);
   const weeks = [];
   if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
-  return { range, date: anchor, today, from, to, days, weeks, total, paid, card, online, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
+  return { range, date: anchor, today, from, to, days, weeks, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
     prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15), recipes: recipeLooksIn(from, to) };
 }
 

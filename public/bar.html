@@ -1373,7 +1373,7 @@ async function loadRangeReport() {
   const tile = (lbl, val, main, delta) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }), delta || '');
   let delta = '';
   if (r.prev.total > 0) { const p = Math.round((r.total - r.prev.total) / r.prev.total * 100); delta = el('div', { className: 'dlt' + (p < 0 ? ' neg' : ''), textContent: (p > 0 ? '+' : '') + p + '% vs ' + last }); }
-  tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), tile('Cash', money(r.cash)), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
+  tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), tile('Cash', money(r.cash)), ...(r.ticketTotal ? [tile('Event tickets (online)', money(r.ticketTotal), false, el('div', { className: 'sm', textContent: r.ticketCount + (r.ticketCount === 1 ? ' registration' : ' registrations') + ' \u00b7 not in the totals above' }))] : []), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
   if (r.busiest) tiles.append(tile('Busiest day', longDay(r.busiest.date), false, el('div', { className: 'sm', textContent: money(r.busiest.total) })));
   if (r.unpaid > 0) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
   const rawMax = Math.max(1, ...r.days.map((d) => d.total));
@@ -1407,6 +1407,7 @@ async function loadReport() {
   const tiles = $('tiles'); tiles.textContent = '';
   const tile = (lbl, val, main) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }));
   tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), tile('Cash', money(r.cash)));
+  if ((r.tickets || []).length) { const sum = r.tickets.reduce((n, x) => n + x.amount, 0); tiles.append(el('div', { className: 'tile' }, el('div', { className: 'lbl', textContent: 'Event tickets (online)' }), el('div', { className: 'val', textContent: money(sum) }), el('div', { className: 'sm', textContent: r.tickets.map((x) => x.name + ' \u00b7 ' + x.event + ' \u00d7' + x.people + ' \u00b7 ' + money(x.amount)).join('  |  ') + '  \u00b7 not in the totals above' }))); }
   if (r.peak) tiles.append(tile('Most customers online', `${r.peak.n} at ${clock(r.peak.at)}`));
   if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
 

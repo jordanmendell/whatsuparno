@@ -474,3 +474,6 @@ In **Event management** each event has a **Price per person (€)** field. Leave
 - The bar guest list shows "Paid €X" on online-paid guests. Guests added by the bartender (add guest / walk-ins) never go through payment.
 - If SumUp isn't configured, registering for a priced event shows "Online payment is not available right now".
 - Event ticket money is not yet counted in the reports (it lands in your SumUp account).
+
+## Event tickets in the reports
+Online-paid event registrations show up in the day, week and month reports as an **Event tickets (online)** tile (amount and number of registrations; the day report also lists who paid for what). They are counted on the day the payment was confirmed. They are kept separate from the drink totals, so "Day total", "Average per tab" and the card/cash tiles are unchanged.
