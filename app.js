@@ -932,9 +932,12 @@ async function finalizePay(p) {
     let why = '';
     if (c.checkout_reference !== p.ref || paid !== p.amount) why = 'The paid amount did not match the checkout.';
     else if (!open.length) why = 'The tab was already closed.';
-    else if (tab.total !== p.amount) why = 'The tab changed while the customer was paying.';
+    else if (tab.total !== (p.tabAmount != null ? p.tabAmount : p.amount)) why = 'The tab changed while the customer was paying.';
+    const owedNow = (p.owedIds || []).map((id) => state.owedTabs.find((o) => o.id === id)).filter(Boolean);
+    if (!why && p.owedIds && (owedNow.length !== p.owedIds.length || owedNow.reduce((n, o) => n + Math.round(o.total), 0) !== p.owedAmount)) why = 'The unpaid tabs changed while the customer was paying.';
     p.done = true;
     if (!why) {
+      for (const o of owedNow) settleOwed(o, 'card', { online: true, payRef: code });
       keepForFeed(open);
       state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, payRef: code });
       if (drinksWaiting) { for (const o of open) { o.paid = true; if (code) o.payRef = code; } }   // still in the queue: keep them there (marked PAID) so the drinks get made
@@ -1357,20 +1360,24 @@ async function handleApi(req, res, url) {
     if (!table) return send(res, 400, { error: 'Missing name' });
     const tab = tabFor(table);
     if (!(tab.total > 0)) return send(res, 404, { error: 'Nothing to pay.', code: 'empty' });
+    // A customer with a profile can pay the open tab and their unpaid tabs in one go.
+    const prof = b.withOwed ? profileFrom(req) : null;
+    const owedList = prof ? state.owedTabs.filter((o) => o.profile === prof.id) : [];
+    const owedSum = owedList.reduce((n, o) => n + Math.round(o.total), 0), grand = tab.total + owedSum, owedKey = owedList.map((o) => o.id).sort().join(',');
     prunePayChecks();
-    const again = Object.values(state.payChecks).find((x) => !x.kind && x.table === table && !x.done && x.amount === tab.total && Date.now() - x.createdAt < 10 * 60 * 1000);
+    const again = Object.values(state.payChecks).find((x) => !x.kind && x.table === table && !x.done && x.amount === grand && (x.owedKey || '') === owedKey && Date.now() - x.createdAt < 10 * 60 * 1000);
     if (again) return send(res, 200, { url: again.url });
     const ref = 'sv-' + crypto.randomBytes(8).toString('hex');
     const base = publicBase(req);
     try {
       const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
-        checkout_reference: ref, amount: Math.round(tab.total) / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
-        description: ('Surf Ventura tab - ' + table).slice(0, 100),
+        checkout_reference: ref, amount: Math.round(grand) / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
+        description: ('Surf Ventura tab - ' + table + (owedList.length ? ' + unpaid' : '')).slice(0, 100),
         redirect_url: base + '/?pay=' + ref + (VENUE_KEY ? '&k=' + encodeURIComponent(VENUE_KEY) : ''),
         return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
       const c = await r.json().catch(() => ({}));
       if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
-      state.payChecks[ref] = { ref, id: c.id, table, amount: tab.total, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+      state.payChecks[ref] = { ref, id: c.id, table, amount: grand, tabAmount: tab.total, ...(owedList.length ? { owedIds: owedList.map((o) => o.id), owedAmount: owedSum, owedKey } : {}), url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
       save();
       return send(res, 200, { url: c.hosted_checkout_url });
     } catch (e) { console.warn('SumUp checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
@@ -1379,7 +1386,7 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/owed') {
     const prof = profileFrom(req);
     if (!prof) return send(res, 200, { owed: [] });
-    return send(res, 200, { owed: state.owedTabs.filter((o) => o.profile === prof.id).map((o) => ({ id: o.id, total: Math.round(o.total), at: o.closedAt, lines: o.items.map((i) => ({ name: i.name, qty: i.qty })) })), pay: sumupOn() });
+    return send(res, 200, { owed: state.owedTabs.filter((o) => o.profile === prof.id).map((o) => ({ id: o.id, total: Math.round(o.total), at: o.closedAt, lines: o.items.map((i) => ({ name: i.name, qty: i.qty, price: i.price })) })), pay: sumupOn() });
   }
   if (method === 'POST' && pathname === '/api/owed/pay') {
     if (!sumupOn()) return send(res, 404, { error: 'Online payment is not available.', code: 'off' });
