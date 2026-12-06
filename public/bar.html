@@ -1322,7 +1322,7 @@ function askClose(tab, method, waiting) {
     const sub = $('cdSub');
     if (waiting) { sub.textContent = waiting + (waiting === 1 ? ' drink' : ' drinks') + ' still in the queue'; sub.className = 'csub warn'; }
     else { sub.textContent = n + (n === 1 ? ' item' : ' items') + (tab.openedAt ? ' \u00b7 opened ' + new Date(tab.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''); sub.className = 'csub'; }
-    $('cdYes').textContent = method === 'card' ? 'Took payment using the machine' : 'Confirm cash';
+    $('cdYes').textContent = method === 'card' ? 'Took payment using the machine' : 'Took the cash';
     $('cdYes').onclick = () => { d.close(); res(true); };
     $('cdNo').onclick = () => { d.close(); res(false); };
     d.oncancel = () => res(false);
