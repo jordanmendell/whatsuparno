@@ -625,6 +625,7 @@ const MAILT = {
     reminder: { s: 'Reminder: {t} is {day}', b: 'A quick reminder that {t} is coming up. We look forward to seeing you.' },
     changed: { s: 'Update: {t}', b: 'The details of {t} have changed. Here is the latest:' },
     cancelled: { s: 'Cancelled: {t}', b: 'We are sorry, {t} on {day} has been cancelled.' }, refund: 'The bar will refund your payment of {amt}.',
+    recovery: { s: 'Your Surf Ventura recovery code', b: 'You added this email to your Surf Ventura profile. Your recovery code is:', n: 'Keep it somewhere safe. With it you can get your profile back on a new phone. You can also sign in with a code sent to this email. If this was not you, you can ignore this message.' },
     code: { s: 'Your Surf Ventura sign-in code', b: 'Your sign-in code is:', n: 'It works for 10 minutes. If you did not ask for it, you can ignore this email.' },
   },
   it: {
@@ -633,6 +634,7 @@ const MAILT = {
     reminder: { s: 'Promemoria: {t} è {day}', b: 'Un promemoria: {t} è in arrivo. Ti aspettiamo.' },
     changed: { s: 'Aggiornamento: {t}', b: 'I dettagli di {t} sono cambiati. Ecco gli ultimi:' },
     cancelled: { s: 'Annullato: {t}', b: 'Ci dispiace, {t} del {day} è stato annullato.' }, refund: 'Il bar ti rimborserà il pagamento di {amt}.',
+    recovery: { s: 'Il tuo codice di recupero Surf Ventura', b: 'Hai aggiunto questa email al tuo profilo Surf Ventura. Il tuo codice di recupero è:', n: 'Conservalo in un posto sicuro. Con questo codice ritrovi il profilo su un nuovo telefono. Puoi anche accedere con un codice inviato a questa email. Se non sei stato tu, ignora questo messaggio.' },
     code: { s: 'Il tuo codice di accesso a Surf Ventura', b: 'Il tuo codice di accesso è:', n: 'Vale 10 minuti. Se non l\'hai richiesto, puoi ignorare questa email.' },
   },
 };
@@ -682,11 +684,11 @@ function eventMail(kind, ev, date, who, base) {
   const text = [X.label[kind].toUpperCase(), title, '', greet, msg, '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', X.view + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
   sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text, html }).catch(() => {});
 }
-function codeMail(to, code, lang) {
-  const T = MAILT[lang === 'it' ? 'it' : 'en'], l = lang === 'it' ? 'it' : 'en';
-  const m = mailShell(l, [T.code.b], '', code);
-  m.text += '\n' + T.code.n; m.html = m.html.replace('<p style="color:#556b63', '<p style="margin:0 0 12px">' + escH(T.code.n) + '</p><p style="color:#556b63');
-  return sendEmail({ to, subject: T.code.s, text: m.text, html: m.html });
+function codeMail(to, code, lang, kind) {   // kind: 'code' (sign-in) or 'recovery'
+  const k = kind === 'recovery' ? 'recovery' : 'code', l = lang === 'it' ? 'it' : 'en', T = MAILT[l];
+  const m = mailShell(l, [T[k].b], '', code);
+  m.text += '\n' + T[k].n; m.html = m.html.replace('<p style="color:#556b63', '<p style="margin:0 0 12px">' + escH(T[k].n) + '</p><p style="color:#556b63');
+  return sendEmail({ to, subject: T[k].s, text: m.text, html: m.html });
 }
 // Reminder sweep: once per registration, when the event starts within 24 hours (not for people who signed up inside that window).
 async function sendReminders() {
@@ -1323,7 +1325,13 @@ async function handleApi(req, res, url) {
       if (body.email !== undefined) {   // optional: the address for sign-in codes and event emails ('' removes it)
         const em = String(body.email || '').trim().toLowerCase().slice(0, 120);
         if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+        const changed = em && em !== me.email;
         me.email = em;
+        // a newly added or changed address gets the recovery code (at most 3 a day per profile, so it cannot be used to spam someone)
+        if (changed && emailOn()) {
+          me.codeMails = (me.codeMails || []).filter((t) => Date.now() - t < 24 * 3600 * 1000);
+          if (me.codeMails.length < 3) { me.codeMails.push(Date.now()); codeMail(em, me.code, me.lang || body.lang, 'recovery').catch(() => {}); }
+        }
       }
       saveProfiles();
       return send(res, 200, { profile: profileView(me) });

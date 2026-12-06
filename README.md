@@ -500,3 +500,6 @@ What gets sent (English or Italian, following the language the person registered
 - **Sign-in code**: on the profile screen a customer can tap "Sign in with email instead", enter the email on their profile and get a 6-digit code (valid 10 minutes, 5 tries, 3 requests per address per 15 minutes). The reply is the same whether or not the address has a profile. Recovery codes keep working. A profile gets its email from event registration, or the customer can enter it under their profile ("Email").
 - Walk-ins added by the bar never get emails. Sends are best-effort and retried once; failures are only logged.
 - Settings for tests: `RESEND_API_BASE` points at a stand-in server.
+
+### Recovery code by email
+When a customer adds or changes the email on their profile (Profile, "Email"), we email them their recovery code. It is sent only when the address is new or changed, and at most 3 times a day per profile, so the field cannot be used to spam someone else's inbox. An email picked up automatically from an event registration does not trigger it, only the profile field does. Sending needs the email settings above.
