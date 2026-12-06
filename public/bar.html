@@ -280,7 +280,12 @@
   .cheerstoast[hidden] { display: none; }
   .cheerstoast button { padding: 8px 16px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; cursor: pointer; min-height: 40px; }
   #owedBox { margin-top: 18px; }
-  #owedBox h2 { margin-bottom: 4px; }
+  .owedwrap > summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #2e4458); border-left: 4px solid #ff8a7a; background: var(--panel, #1e2a35); font-weight: 700; font-size: 16px; list-style: none; }
+  .owedwrap > summary::-webkit-details-marker { display: none; }
+  .owedwrap > summary::after { content: '\25BE'; opacity: .6; margin-left: auto; }
+  .owedwrap[open] > summary::after { content: '\25B4'; }
+  .owedwrap .owedhint { margin: 10px 0; }
+  .owedback { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,138,122,.2); color: #ffc2b8; }
   #owedBox .owedhint { font-size: 13px; opacity: .7; margin: 0 0 10px; }
   .owedcard { border: 1px solid var(--line, #2e4458); border-left: 4px solid #ff8a7a; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--panel, #1e2a35); }
   .owedcard .oh { display: flex; justify-content: space-between; gap: 10px; font-size: 18px; font-weight: 700; }
@@ -1308,20 +1313,36 @@ async function forgiveOwedTab(o) {
   if (!(await ask('Write off ' + o.table + "'s unpaid " + money(o.total) + '? It will be removed from the unpaid list.'))) return;
   await api('/api/bar/owed/' + encodeURIComponent(o.id) + '/forgive', {}); await load().catch(() => {});
 }
+let owedOpen = false, owedQ = '';   // the list stays shut by default (it can hold tabs for months); remembers if you opened it
 function renderOwed() {
   const box = $('owedBox'), list = (data && data.owed) || [];
   box.textContent = ''; box.hidden = !list.length;
   if (!list.length) return;
-  box.append(el('h2', { textContent: 'Unpaid tabs' }), el('p', { className: 'owedhint', textContent: 'Closed as card, but SumUp never got the payment. They are kept here until the person pays.' }));
-  for (const o of list) {
-    const card = el('div', { className: 'owedcard' });
-    card.append(el('div', { className: 'oh' }, el('span', { textContent: o.table }), el('span', { textContent: money(o.total) })),
-      el('div', { className: 'os', textContent: 'Tab closed ' + owedDay(o.closedAt) + ' · ' + clock(o.closedAt) }),
-      el('div', { className: 'oi', textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
-    if (o.openMatch) card.append(el('div', { className: 'oback', textContent: 'Back at the bar: open tab “' + o.openMatch + '”' }));
-    card.append(el('div', { className: 'oa' }, el('button', { type: 'button', className: 'act main', textContent: 'Paid · Card', onclick: () => settleOwedTab(o, 'card') }), el('button', { type: 'button', className: 'act main', textContent: 'Paid · Cash', onclick: () => settleOwedTab(o, 'cash') }), el('button', { type: 'button', className: 'act', textContent: 'Write off', onclick: () => forgiveOwedTab(o) })));
-    box.append(card);
-  }
+  const sum = list.reduce((n, o) => n + o.total, 0), back = list.filter((o) => o.openMatch).length;
+  const det = el('details', { className: 'owedwrap' });
+  det.open = owedOpen;
+  det.addEventListener('toggle', () => { owedOpen = det.open; });
+  det.append(el('summary', {}, el('span', { textContent: 'Unpaid tabs (' + list.length + ') · ' + money(sum) }), ...(back ? [el('span', { className: 'owedback', textContent: back + ' back at the bar' })] : [])));
+  det.append(el('p', { className: 'owedhint', textContent: 'Closed as card, but SumUp never got the payment. They are kept here until the person pays.' }));
+  const holder = el('div');
+  const draw = () => {
+    holder.textContent = '';
+    const q = owedQ.trim().toLowerCase();
+    const shown = (q ? list.filter((o) => o.table.toLowerCase().includes(q)) : list).slice().sort((x, y) => y.closedAt - x.closedAt);
+    if (!shown.length) holder.append(el('p', { className: 'empty', textContent: 'No unpaid tab matches “' + owedQ.trim() + '”.' }));
+    for (const o of shown) {
+      const card = el('div', { className: 'owedcard' });
+      card.append(el('div', { className: 'oh' }, el('span', { textContent: o.table }), el('span', { textContent: money(o.total) })),
+        el('div', { className: 'os', textContent: 'Tab closed ' + owedDay(o.closedAt) + ' · ' + clock(o.closedAt) }),
+        el('div', { className: 'oi', textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
+      if (o.openMatch) card.append(el('div', { className: 'oback', textContent: 'Back at the bar: open tab “' + o.openMatch + '”' }));
+      card.append(el('div', { className: 'oa' }, el('button', { type: 'button', className: 'act main', textContent: 'Paid card', onclick: () => settleOwedTab(o, 'card') }), el('button', { type: 'button', className: 'act main', textContent: 'Paid cash', onclick: () => settleOwedTab(o, 'cash') }), el('button', { type: 'button', className: 'act', textContent: 'Write off', onclick: () => forgiveOwedTab(o) })));
+      holder.append(card);
+    }
+  };
+  if (list.length > 5) { const f = el('input', { type: 'search', placeholder: 'Search unpaid tabs…', autocomplete: 'off', value: owedQ, style: 'margin:0 0 10px' }); f.setAttribute('aria-label', 'Search unpaid tabs'); f.oninput = () => { owedQ = f.value; draw(); }; det.append(f); }
+  det.append(holder); draw();
+  box.append(det);
 }
 const owedFor = (tab) => ((data && data.owed) || []).filter((o) => o.openMatch === tab.table);
 async function owedToUnpaid(id) { await api('/api/bar/tabs/' + encodeURIComponent(id) + '/owe', {}); await load().catch(() => {}); }
