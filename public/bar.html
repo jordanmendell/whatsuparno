@@ -397,7 +397,9 @@
   .goalbar { margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
   .goalbar .gl { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); } .goalbar .gl b { color: var(--text); font-weight: 600; }
   .goalbar .gt { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); margin-top: 8px; overflow: hidden; } .goalbar .gt i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-  .goalbar.hit .gt i { background: var(--good); }
+  .goalbar .gt { display: flex; } .goalbar .gt i.tx { background: #b79cff; border-radius: 0 99px 99px 0; }
+  .goalbar .gs { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .goalbar.hit .gt i:not(.tx) { background: var(--good); }
   button.tile { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; display: block; }
   button.tile:hover { border-color: var(--muted); }
   button.tile.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
@@ -873,10 +875,13 @@ $('cheersBack').onclick = async () => {
 function renderGoal(g) {
   const box = $('goalBar'); if (!box) return;
   if (!g || !g.needed) { box.hidden = true; return; }
-  const pct = Math.min(100, Math.round(g.sold / g.needed * 100)), hit = g.sold >= g.needed;
+  const tix = g.tickets || 0, all = g.sold + tix;
+  const pct = Math.min(100, Math.round(all / g.needed * 100)), hit = all >= g.needed;
+  const w = (v) => Math.min(100, v / g.needed * 100) + '%';
   box.hidden = false; box.classList.toggle('hit', hit); box.textContent = '';
-  box.append(el('div', { className: 'gl' }, el('span', {}, hit ? 'Goal reached tonight' : 'Tonight\u2019s goal to cover costs', ' ', el('b', { textContent: money(g.needed) })), el('span', {}, el('b', { textContent: money(g.sold) }), ' sold \u00b7 ' + pct + '%')));
-  box.append(el('div', { className: 'gt' }, el('i', { style: 'width:' + pct + '%' })));
+  box.append(el('div', { className: 'gl' }, el('span', {}, hit ? 'Goal reached tonight' : 'Tonight\u2019s goal to cover costs', ' ', el('b', { textContent: money(g.needed) })), el('span', {}, el('b', { textContent: money(all) }), ' ' + (tix ? 'in' : 'sold') + ' \u00b7 ' + pct + '%')));
+  box.append(el('div', { className: 'gt' }, el('i', { style: 'width:' + w(g.sold) }), ...(tix ? [el('i', { className: 'tx', style: 'width:' + Math.min(100 - Math.min(100, g.sold / g.needed * 100), tix / g.needed * 100) + '%' })] : [])));
+  if (tix) box.append(el('div', { className: 'gs' }, money(g.sold) + ' drinks and food \u00b7 ' + money(tix) + ' event tickets'));
 }
 const setOnline = (n) => { $('onlineCount').textContent = (Number.isFinite(n) ? n : 0) + ' online'; };
 function renderFun() {

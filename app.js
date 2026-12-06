@@ -822,7 +822,8 @@ function dayGoal() {
   let sold = 0;
   for (const t of state.closedTabs) if (!t.voidedAt && t.items.length && dayKey(t.closedAt) === today) sold += t.total;
   for (const t of [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor)) if (t.items.length) sold += t.total;
-  return { needed: goalCache.needed, sold };
+  const tickets = paidTickets(today, today).reduce((n, x) => n + x.amount, 0);
+  return { needed: goalCache.needed, sold, tickets };
 }
 function costReport() {
   const st = costs.settings, ings = new Map(ingredientList().map((i) => [i.key, i]));
