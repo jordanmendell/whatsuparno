@@ -227,6 +227,7 @@
   #nameDlg { padding-top: 20px; }
   #nameDlg .onlyrestore { display: none; }
   #nameDlg.restoring .onlyrestore { display: block; }
+  #nameDlg.mailmode .codep { display: none !important; }
   #nameDlg.restoring .namerow, #nameDlg.restoring #nameGo, #nameDlg.restoring #haveCode, #nameDlg.restoring #namePromptP, #nameDlg.restoring #nameErr { display: none; }
   .namerow { display: flex; gap: 10px; margin: 14px 0 4px; text-align: left; }
   .namerow .nl { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
@@ -406,7 +407,7 @@
     </div>
     <h3 id="nameTitle" data-i18n="nameTitle">Welcome!</h3>
     <p class="sub2" id="namePromptP" data-i18n="namePrompt">To start your order, enter your first name and last initial</p>
-    <p class="sub2 onlyrestore" data-i18n="codePrompt">Enter your recovery code to get your profile back</p>
+    <p class="sub2 onlyrestore codep" data-i18n="codePrompt">Enter your recovery code to get your profile back</p>
     <div class="namerow">
       <label class="nl first"><span data-i18n="nameFirst">First name</span><input id="nameInput" type="text" maxlength="25" autocomplete="given-name" autocapitalize="words"></label>
       <label class="nl init"><span data-i18n="nameInit">Last initial</span><input id="initInput" type="text" maxlength="1" autocomplete="off" autocapitalize="characters"></label>
@@ -486,7 +487,7 @@ const I18N = {
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', sentSubOffline: 'Order received. The bar screen looks offline, so please catch a bartender to confirm it.', showTab: 'Show tab',
     mailSignIn: 'Sign in with email instead', mailPrompt: "Enter the email on your profile and we'll send you a code.", mailSend: 'Send code', mailSent: 'If that email has a profile, a code is on its way. It works for 10 minutes.', mailCodeLbl: '6-digit code', mailGo: 'Sign in', mailBad: "That code didn't work. Ask for a new one.", mailRate: 'Too many tries. Please wait a few minutes.', mailBadEmail: 'Enter a valid email address.', pfEmail: 'Email (for sign-in codes and event emails)', pfEmailSave: 'Save email', pfEmailH: 'Email', pfEmailEdit: 'Edit', pfEmailNone: 'No email yet. Add one at the top of your profile.', pfEmailSaved: 'Saved', pfEmailCode: 'Saved. We emailed you your recovery code.',
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
-    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
+    codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreTitle: 'Welcome back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
     pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Remove from this phone', pfForget: 'Forget me', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Forget me deletes your profile and photo. If you have orders on record, your profile is marked for deletion and the bar removes it for you. Profiles unused for a year are deleted automatically.', pfPendingH: 'Deletion requested', pfPendingP: 'You have orders on record, so the bar keeps them for now. Your profile is marked for deletion and signed out of this phone.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
@@ -515,7 +516,7 @@ const I18N = {
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', sentSubOffline: 'Ordine ricevuto. Lo schermo del bar sembra offline: chiama un barman per confermarlo.', showTab: 'Mostra conto',
     mailSignIn: 'Accedi con la email', mailPrompt: "Inserisci la email del tuo profilo e ti invieremo un codice.", mailSend: 'Invia codice', mailSent: 'Se questa email ha un profilo, un codice sta arrivando. Vale 10 minuti.', mailCodeLbl: 'Codice a 6 cifre', mailGo: 'Accedi', mailBad: 'Il codice non ha funzionato. Chiedine uno nuovo.', mailRate: 'Troppi tentativi. Riprova tra qualche minuto.', mailBadEmail: 'Inserisci un indirizzo email valido.', pfEmail: 'Email (per codici di accesso ed email degli eventi)', pfEmailSave: 'Salva email', pfEmailH: 'Email', pfEmailEdit: 'Modifica', pfEmailNone: 'Nessuna email. Aggiungila in alto nel profilo.', pfEmailSaved: 'Salvato', pfEmailCode: 'Salvato. Ti abbiamo inviato il codice di recupero.',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
-    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
+    codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreTitle: 'Bentornato', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
     pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Rimuovi da questo telefono', pfForget: 'Dimenticami', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Dimenticami elimina profilo e foto. Se hai ordini registrati, il profilo viene segnato per l\'eliminazione e il bar lo rimuove per te. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPendingH: 'Eliminazione richiesta', pfPendingP: 'Hai ordini registrati, quindi il bar li conserva per ora. Il profilo è segnato per l\'eliminazione ed è stato scollegato da questo telefono.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
@@ -592,7 +593,7 @@ function askName(canCancel) {
   }
   $('nameInput').value = first; $('initInput').value = init;
   $('nameCancel').hidden = !canCancel;
-  $('haveCode').hidden = !!profile; $('nameRestore').textContent = ''; $('nameDlg').classList.remove('restoring');
+  $('haveCode').hidden = !!profile; $('nameRestore').textContent = ''; $('nameDlg').classList.remove('restoring', 'mailmode'); { const nt = $('nameTitle'); nt.dataset.i18n = 'nameTitle'; nt.textContent = t('nameTitle'); }
   dlg.dataset.cancelable = canCancel ? '1' : '';
   $('nameErr').textContent = '';
   if (!dlg.open) dlg.showModal();
@@ -678,6 +679,7 @@ const getMailOn = () => (mailOnP ||= fetch('/api/ordering').then((r) => (r.ok ? 
 // Sign in with an emailed code: step 1 asks for the address, step 2 for the 6-digit code.
 function mailRestoreForm(done, back) {
   const w = el('div', { className: 'restore' });
+  $('nameDlg').classList.add('mailmode');
   const err = el('div', { className: 'err', role: 'alert' }); err.style.cssText = 'color:var(--warn);font-size:14px;min-height:18px';
   const note = el('p', { className: 'sub2', textContent: t('mailPrompt') });
   const em = el('input', { type: 'email', maxLength: 120, autocomplete: 'email', placeholder: 'name@email.com' }); em.setAttribute('aria-label', t('yourEmail'));
@@ -734,7 +736,7 @@ function restoreForm(done) {
   getMailOn().then((on) => {
     if (!on) return;
     const sw = el('button', { type: 'button', className: 'link', textContent: t('mailSignIn') });
-    sw.onclick = () => { w.replaceWith(mailRestoreForm(done, () => { const box = $('nameRestore'); box.textContent = ''; box.append(restoreForm(done)); })); };
+    sw.onclick = () => { w.replaceWith(mailRestoreForm(done, () => { $('nameDlg').classList.remove('mailmode'); const box = $('nameRestore'); box.textContent = ''; box.append(restoreForm(done)); })); };
     w.append(sw);
   });
   setTimeout(() => inp.focus(), 0);
@@ -742,7 +744,8 @@ function restoreForm(done) {
 }
 function setRestoring(on) {
   const box = $('nameRestore');
-  $('nameDlg').classList.toggle('restoring', on);
+  $('nameDlg').classList.toggle('restoring', on); $('nameDlg').classList.remove('mailmode');
+  const nt = $('nameTitle'); nt.dataset.i18n = on ? 'restoreTitle' : 'nameTitle'; nt.textContent = t(nt.dataset.i18n);
   box.textContent = '';
   if (on) box.append(restoreForm(() => { $('nameDlg').close(); }));
   else $('nameInput').focus();
