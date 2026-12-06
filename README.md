@@ -353,9 +353,9 @@ Event Mgmt, then an event's **Guests** pane:
 
 Without a profile the EN/IT switch sits at the top right of the menu. Once a phone has a profile, the switch moves into **Account options** on the profile page. The chosen language is saved on the profile, so it follows the customer to a new phone after a recovery-code restore. A `?lang=` link still overrides it.
 
-## What's being ordered (shared feed)
+## What's being ordered (tonight's tally)
 
-A page at `#feed` (link under the menu header) shows tonight's drinks as they are ordered: first name, last initial, items, and a "+" to order the same. It is reciprocal: a profile must have **Share what I am ordering** on (off by default, toggle in Profile → Account options, or the "Share and look" button on the feed's first screen) before the server will answer `GET /api/profile/feed`. Only orders linked to sharing profiles appear, today's only, never prices or totals. Switching sharing off hides that person's orders immediately (the feed is computed live from orders, nothing is copied).
+A page at `#feed` (link under the menu header, shown to everyone, no profile needed) lists the most-ordered drinks of the last 3 hours with a count and a bar, up to 8. It is anonymous: no names, photos, tabs or prices. Cancelled orders and deleted tabs never count. Endpoint: `GET /api/feed` (venue key required like the menu). Settings: `TALLY_HOURS` (default 3, never more than `FEED_HOURS`). Closing a tab keeps a slim copy of its orders in `state.json` for `FEED_HOURS` (default 8) so the tally survives closing tabs and midnight.
 
 ### Delete account and pending deletion
 
@@ -369,17 +369,9 @@ The Orders tab has a **+ New tab** button. The bartender searches members and op
 
 A new page theme, **Game night** (deep purple with arcade yellow), and a new background effect, **Dice and cards** (dice and card suits drifting down the header), are in **Event Mgmt**. They work independently, so Dice and cards also suits other themes. In `events.json` use `"theme": "gamenight"` and `"fx": "dice"`.
 
-## How long orders stay in "What's being ordered"
-
-Orders stay in the shared feed for **8 hours** after they were placed, even after the bartender closes the tab, and across midnight. Change it with the `FEED_HOURS` environment variable (for example `FEED_HOURS=12`). Cancelled orders and deleted tabs never show. Closing a tab keeps a slim copy of its orders (who, drinks, time, no prices) in `state.json` until they age out.
-
 ## Remembered name and email on sign-up forms
 
 Members with a profile already get their name and email filled in. Everyone else gets the name and email they used for their last registration filled in too (kept only in that phone's browser storage, never sent anywhere except with a registration). They can still change both fields.
-
-## Leaving the shared feed
-
-At the bottom of the "What's being ordered" page, **Remove me from this list** switches off sharing for that member (the same as the switch in their profile). Their orders disappear from everyone else's feed, and they stop seeing others' orders too, since the feed works both ways. They can turn it back on from the same page or from their profile.
 
 ## Speed
 

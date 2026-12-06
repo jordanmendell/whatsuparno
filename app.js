@@ -17,7 +17,7 @@ const venueOk = (req, url) => {
   const given = req.headers['x-venue-key'] || (url && url.searchParams.get('k')) || '';
   return crypto.timingSafeEqual(keyHash(given), keyHash(VENUE_KEY));
 };
-const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular', '/api/pay/start']);   // /api/pay/confirm checks the key itself: event pages are public
+const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular', '/api/feed', '/api/pay/start']);   // /api/pay/confirm checks the key itself: event pages are public
 const GATE_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Surf Ventura</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101214;color:#eef1f3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}main{max-width:340px}h1{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 14px}p{color:#94a0a8;line-height:1.5;margin:6px 0}</style></head>
 <body><main><h1>Surf Ventura</h1><p><b style="color:#eef1f3">This link isn't valid.</b></p><p>Please scan the QR code at the bar to order drinks.</p><p style="margin-top:18px">Questo link non è valido.<br>Inquadra il QR code al bar per ordinare.</p></main></body></html>`;
@@ -349,9 +349,10 @@ function tabFor(table) {
 // "What's being ordered" feed: orders stay visible for FEED_HOURS after they were placed, even once the tab is closed.
 // Closing a tab keeps a slim copy of its orders in state.feedKeep until they age out.
 const FEED_HOURS = Math.max(1, Number(process.env.FEED_HOURS) || 8);
+const TALLY_HOURS = Math.max(1, Math.min(FEED_HOURS, Number(process.env.TALLY_HOURS) || 3));
 const feedCutoff = () => Date.now() - FEED_HOURS * 3600 * 1000;
 const pruneFeedKeep = () => { const c = feedCutoff(); state.feedKeep = (state.feedKeep || []).filter((o) => o.createdAt >= c); };
-const keepForFeed = (orders) => { pruneFeedKeep(); for (const o of orders) if (o.status !== 'cancelled' && o.profile) state.feedKeep.push({ id: o.id, table: o.table, createdAt: o.createdAt, profile: o.profile, status: o.status, items: o.items }); };
+const keepForFeed = (orders) => { pruneFeedKeep(); for (const o of orders) if (o.status !== 'cancelled') state.feedKeep.push({ id: o.id, table: o.table, createdAt: o.createdAt, profile: o.profile, status: o.status, items: o.items }); };
 
 // Local calendar day (server clock) as YYYY-MM-DD, used by the day report.
 const dayKey = (ts) => {
@@ -1068,6 +1069,18 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/config') {
     return send(res, 200, { currency: CURRENCY, pinRequired: !!PIN });
   }
+  if (method === 'GET' && pathname === '/api/feed') {
+    // Anonymous tally of what was ordered in the last TALLY_HOURS: drink names and counts only. No names, photos, tabs or money.
+    pruneFeedKeep();
+    const cutoff = Date.now() - TALLY_HOURS * 3600 * 1000, seen = new Set(), by = new Map();
+    for (const o of [...state.orders, ...state.feedKeep]) {
+      if (o.status === 'cancelled' || o.createdAt < cutoff || seen.has(o.id)) continue;
+      seen.add(o.id);
+      for (const i of o.items || []) { const q = Math.max(0, Math.floor(Number(i.qty) || 0)); if (!q) continue; const r = by.get(i.id) || { id: i.id, name: i.name, qty: 0 }; r.qty += q; by.set(i.id, r); }
+    }
+    const items = [...by.values()].sort((x, y) => y.qty - x.qty).slice(0, 8);
+    return send(res, 200, { hours: TALLY_HOURS, total: [...by.values()].reduce((n, r) => n + r.qty, 0), items });
+  }
   if (method === 'GET' && pathname === '/api/popular') {
     // Tonight's most-ordered drink(s) for the customer menu. Names only: no counts or money are shown publicly.
     const items = buildReport('').items;
@@ -1374,28 +1387,6 @@ async function handleApi(req, res, url) {
       me.lang = body.lang; saveProfiles();
       return send(res, 200, { profile: profileView(me) });
     }
-    if (method === 'POST' && pathname === '/api/profile/share') {
-      const body = await readBody(req);
-      me.share = body.on === true; saveProfiles(); broadcast('orders');
-      return send(res, 200, { profile: profileView(me) });
-    }
-    if (method === 'GET' && pathname === '/api/profile/feed') {
-      // Reciprocity: only people who share their own orders may see others'. No prices, ever.
-      if (me.share !== true) return send(res, 403, { error: 'Share your orders to see what others are ordering.', code: 'share_off' });
-      pruneFeedKeep();
-      const cutoff = feedCutoff(), seen = new Set();
-      const orders = [], people = new Set();
-      for (const o of [...state.orders, ...state.feedKeep]) {
-        if (o.status === 'cancelled' || !o.profile || o.createdAt < cutoff || seen.has(o.id)) continue;
-        seen.add(o.id);
-        const p = profiles[o.profile];
-        if (!p || p.share !== true) continue;
-        people.add(p.id);
-        orders.push({ id: o.id, who: p.name + ' ' + p.init + '.', init: (p.name[0] || '?').toUpperCase(), avatar: p.avatar ? '/uploads/' + p.avatar : '', me: p.id === me.id, table: o.table, at: o.createdAt, items: o.items.map((i) => ({ id: i.id, name: i.name, qty: i.qty })) });
-      }
-      orders.sort((a, b) => b.at - a.at);
-      return send(res, 200, { people: people.size, orders: orders.slice(0, 60) });
-    }
     if (method === 'POST' && pathname === '/api/profile/new-code') {
       me.code = newCode(); saveProfiles();
       return send(res, 200, { profile: profileView(me) });
@@ -1420,7 +1411,7 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/profile/delete') {
       if (hasOrders(me)) {
         // Orders must stay on the bar's records, so the profile is only marked. The phone loses access, sharing stops, the bar removes it later.
-        me.pendingDeletion = Date.now(); me.share = false; me.token = crypto.randomBytes(24).toString('base64url');
+        me.pendingDeletion = Date.now(); me.token = crypto.randomBytes(24).toString('base64url');
         saveProfiles();
         return send(res, 200, { ok: true, pending: true });
       }
