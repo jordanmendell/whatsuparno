@@ -205,7 +205,7 @@ Above the menu, customers see the drink (or two tied drinks) ordered most today,
 
 ## New-order sound
 
-The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives. To change it, replace that file with another MP3 of the same name. If the file cannot be loaded, a simple beep is used. Browsers (especially iPhone and iPad) only allow sound after the page has been tapped once, so tap anywhere on the bartender screen after opening it. Closing a tab plays a sound: `public/sounds/kaching.mp3` (cash register "ka-ching") for cash and `public/sounds/cardpay.mp3` (card machine beep) for card. Replace a file to change it, same name. A new food order plays `public/sounds/gong.mp3` (a gong) instead of the normal chime; replace the file to change it, same name.
+The bartender screen plays `public/sounds/neworder.mp3` when a new order arrives. To change it, replace that file with another MP3 of the same name. If the file cannot be loaded, a simple beep is used. Browsers (especially iPhone and iPad) only allow sound after the page has been tapped once, so tap anywhere on the bartender screen after opening it. Closing a tab plays a sound: `public/sounds/kaching.mp3` (cash register "ka-ching") for cash and `public/sounds/cardpay.mp3` (card machine beep) for card. Replace a file to change it, same name. A new food order plays `public/sounds/gong.mp3` (a gong) instead of the normal chime; replace the file to change it, same name. A new order that contains the Homewrecker plays `public/sounds/homewrecker.mp3` (about 32 seconds) instead of the normal sound; replace the file to change it, same name.
 
 ## Cheers button
 

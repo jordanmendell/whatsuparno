@@ -681,10 +681,25 @@ async function loadGong() {
     gong = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
   } catch { gongTried = false; }
 }
-function beep(food) {
+// Special sound for an order that contains the Homewrecker (public/sounds/homewrecker.mp3). A new one cuts off the one still playing.
+let hwBuf = null, hwTried = false, hwSrc = null;
+async function loadHomewrecker() {
+  if (hwBuf || hwTried) return;
+  hwTried = true;
+  try {
+    const ab = await (await fetch('/sounds/homewrecker.mp3')).arrayBuffer();
+    hwBuf = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
+  } catch { hwTried = false; }
+}
+function beep(food, homewrecker) {
   try {
     const ctx = getCtx();
     if (ctx.state === 'suspended') ctx.resume();
+    if (homewrecker && hwBuf) {
+      try { if (hwSrc) hwSrc.stop(); } catch {}
+      hwSrc = ctx.createBufferSource(); hwSrc.buffer = hwBuf; hwSrc.connect(ctx.destination); hwSrc.start();
+      return;
+    }
     if (food && gong) {
       const src = ctx.createBufferSource(); src.buffer = gong; src.connect(ctx.destination); src.start();
       return;
@@ -737,16 +752,16 @@ function playPay(method) {
     const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(ctx.destination); src.start();
   } catch {}
 }
-const loadSounds = () => { loadChime(); loadClink(); loadPaySounds(); loadGong(); };
+const loadSounds = () => { loadChime(); loadClink(); loadPaySounds(); loadGong(); loadHomewrecker(); };
 document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadSounds(); }, { once: true });
 
 async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
-  let fresh = false, freshFood = false;
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; if (o.kind === 'food') freshFood = true; flashAt.set(o.id, Date.now()); } } }
+  let fresh = false, freshFood = false, freshHW = false;
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; if (o.kind === 'food') freshFood = true; if (o.items.some((i) => i.id === 'special-homewrecker')) freshHW = true; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
-  if (fresh) beep(freshFood);
+  if (fresh) beep(freshFood, freshHW);
   render();
 }
 
