@@ -296,16 +296,17 @@ const nameKey = (v) => String(v).normalize('NFC').toLowerCase();
 // accents, spacing, repeated letters and number/symbol swaps (f*ck, sh1t, cazzzo). Long words match anywhere,
 // short ones only as a whole word, so real names (Dickens, Cockburn, Negroni) are not caught.
 const BAD_SUB = ['fuck', 'shit', 'bitch', 'nigger', 'nigga', 'faggot', 'whore', 'slut', 'wank', 'twat', 'bollock', 'cocksuck', 'motherfuck', 'retard', 'cazzo', 'merda', 'puttana', 'troia', 'stronz', 'vaffanc', 'minchia', 'pompin', 'bastard', 'coglion', 'fregna', 'zoccola', 'frocio', 'ricchion', 'sborra', 'mignotta', 'figlio di puttana', 'hitler', 'heil'];
-const BAD_WORD = ['cunt', 'cunts', 'fck', 'fuk', 'fuq', 'sht', 'ass', 'arse', 'cock', 'dick', 'prick', 'piss', 'tit', 'tits', 'boob', 'boobs', 'cum', 'anal', 'anus', 'penis', 'vagina', 'porn', 'sex', 'rape', 'nazi', 'kkk', 'negro', 'fag', 'dyke', 'spic', 'kike', 'paki', 'culo', 'figa', 'fica', 'checca', 'negra', 'bocchino', 'scopare', 'puttane', 'idiota', 'cretino', 'deficiente'];
+const BAD_WORD = ['cunt', 'cunts', 'fck', 'fuk', 'fuq', 'sht', 'ass', 'arse', 'cock', 'dick', 'prick', 'piss', 'tit', 'tits', 'boobs', 'cum', 'anal', 'anus', 'penis', 'vagina', 'porn', 'sex', 'rape', 'nazi', 'negro', 'fag', 'dyke', 'spic', 'kike', 'paki', 'culo', 'figa', 'fica', 'checca', 'negra', 'bocchino', 'scopare', 'puttane', 'idiota', 'cretino', 'deficiente'];
 const squash = (x) => x.replace(/(.)\1+/g, '$1');
 const leet = (x) => x.replace(/[@4]/g, 'a').replace(/[3]/g, 'e').replace(/[10!|]/g, (c) => (c === '0' ? 'o' : 'i')).replace(/[$5]/g, 's').replace(/7/g, 't').replace(/[*#+_.\-]/g, '');
 const normBad = (x) => squash(leet(String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[^a-z]/g, ''));
-const BAD_SUB_N = BAD_SUB.map(normBad), BAD_WORD_N = new Set(BAD_WORD.map(normBad));
+const normRaw = (x) => leet(String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[^a-z]/g, '');
+const BAD_SUB_N = BAD_SUB.map(normBad), BAD_WORD_N = new Set(BAD_WORD.map(normRaw)), BAD_WORD_SQ = new Set(BAD_WORD.map(normBad).filter((w) => w.length >= 4));
 function badName(name) {
   const full = normBad(name);
   if (!full) return false;
   if (BAD_SUB_N.some((w) => full.includes(w))) return true;
-  return String(name).toLowerCase().split(/[\s,;/]+/).some((tok) => BAD_WORD_N.has(normBad(tok)));
+  return String(name).toLowerCase().split(/[\s,;/]+/).some((tok) => BAD_WORD_N.has(normRaw(tok)) || BAD_WORD_SQ.has(normBad(tok)));
 }
 const cleanTable = (t) => {
   const typed = String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
@@ -1344,6 +1345,7 @@ async function handleApi(req, res, url) {
       if (body.email !== undefined) {   // optional: the address for sign-in codes and event emails ('' removes it)
         const em = String(body.email || '').trim().toLowerCase().slice(0, 120);
         if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+        if (em && Object.values(profiles).some((x) => x.id !== me.id && x.email === em && !x.pendingDeletion)) return send(res, 409, { error: 'That email is already used by another profile.', code: 'email_taken' });
         const changed = em && em !== me.email;
         me.email = em;
         // a newly added or changed address gets the recovery code (at most 3 a day per profile, so it cannot be used to spam someone)
