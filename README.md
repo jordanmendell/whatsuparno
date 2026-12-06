@@ -359,7 +359,7 @@ Without a profile the EN/IT switch sits at the top right of the menu. Once a pho
 
 ## What's being ordered (tonight's tally)
 
-A page at `#feed` (link under the menu header, shown to everyone, no profile needed) lists the most-ordered drinks of the last 3 hours with a count and a bar, up to 8. It is anonymous: no names, photos, tabs or prices. Cancelled orders and deleted tabs never count. Endpoint: `GET /api/feed` (venue key required like the menu). Each row has a **+** button that adds one of that drink to the customer's order and returns to the menu (hidden for drinks no longer on the menu). Settings: `TALLY_HOURS` (default 3, never more than `FEED_HOURS`). Closing a tab keeps a slim copy of its orders in `state.json` for `FEED_HOURS` (default 8) so the tally survives closing tabs and midnight.
+A page at `#feed` (link under the menu header, shown to everyone, no profile needed) is a leaderboard of the most-ordered drinks of the last 3 hours (trophy header; gold crown, silver and bronze rows for the top three; a count and a bar on each), up to 8. It is anonymous: no names, photos, tabs or prices. Cancelled orders and deleted tabs never count. Endpoint: `GET /api/feed` (venue key required like the menu). Each row has a **+** button that adds one of that drink to the customer's order and returns to the menu (hidden for drinks no longer on the menu). Settings: `TALLY_HOURS` (default 3, never more than `FEED_HOURS`). Closing a tab keeps a slim copy of its orders in `state.json` for `FEED_HOURS` (default 8) so the tally survives closing tabs and midnight.
 
 ### Delete account and pending deletion
 
