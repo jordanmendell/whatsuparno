@@ -21,6 +21,7 @@
     --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; }
   .top { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: space-between; }
   .top .logo { height: 46px; width: 46px; border-radius: 12px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 2px 10px rgba(29,43,39,.15); }
@@ -30,26 +31,32 @@
   main { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
   h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
   .sub { margin: 0 0 20px; color: var(--muted); }
-  .list { display: flex; flex-direction: column; gap: 12px; }
-  a.ev { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; color: inherit; text-decoration: none; box-shadow: 0 6px 22px rgba(29,43,39,.07); min-height: 92px; -webkit-tap-highlight-color: transparent; }
-  a.ev:active { transform: scale(.99); }
-  a.ev:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .tile { flex: none; width: 66px; border-radius: 14px; overflow: hidden; text-align: center; border: 1px solid var(--line); background: #fff; }
-  .tile .m { background: var(--ac, var(--accent)); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 0; }
-  .tile .d { font-family: var(--display); font-size: 30px; line-height: 1.1; padding: 4px 0 6px; }
-  .tile.rec .d { font-size: 15px; font-family: var(--body); font-weight: 700; padding: 11px 2px 12px; text-transform: uppercase; letter-spacing: .04em; }
-  .body { min-width: 0; flex: 1; }
-  .name { font-weight: 700; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
-  .when { margin-top: 3px; color: var(--muted); font-size: 15px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .tag { font-size: 12.5px; font-weight: 700; letter-spacing: .03em; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--line); color: var(--text); }
-  .tag.full { background: #fde8e5; border-color: #f3bcb5; color: var(--full); }
-  .tag.ok { background: var(--okbg); border-color: #b8dfc5; color: var(--good); }
-  .chev { flex: none; color: var(--accent-strong); font-size: 26px; line-height: 1; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  a.ev { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; min-height: 52px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  a.ev:active { background: var(--bg); }
+  a.ev:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .ethumb { flex: none; width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+  .etoggle { flex: 1; min-width: 0; display: grid; gap: 1px; padding: 2px 0; align-content: center; }
+  .etitle { font-family: var(--display); font-size: 17px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ewhenrow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+  .ewhen { color: var(--accent-strong); font-weight: 600; font-size: 13.5px; }
+  .emeta { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .emeta.mine { color: var(--good); font-weight: 600; }
+  .eseg { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: 1px; }
+  .eseg i { width: 8px; height: 5px; border-radius: 1px; background: var(--line); }
+  .eseg i.on { background: var(--good); }
+  .eseg.full i.on { background: #d92d20; }
+  .echev { flex: none; font-size: 26px; line-height: 1; color: var(--muted); padding: 0 2px; }
+  .evb { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 8px 3px 6px; white-space: nowrap; background: #fbeaf0; color: #72243e; }
+  .evb svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .evb.soon { background: #c4143f; color: #fff; }
+  .evb.now { background: #1d9e75; color: #fff; }
+  .evb .ldot2 { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: ldotw 1.6s infinite; }
+  @keyframes ldotw { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
   .empty, .err { padding: 22px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
-  .skel { height: 92px; border-radius: 18px; background: linear-gradient(90deg, #e9f4f0, #f6fbf9, #e9f4f0); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+  .skel { height: 64px; border-radius: 12px; background: linear-gradient(90deg, #e9f4f0, #f6fbf9, #e9f4f0); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
   @keyframes sh { to { background-position: -200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } a.ev:active { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
   .home { display: inline-block; margin-top: 26px; color: var(--muted); font-size: 15px; }
 </style>
 </head>
@@ -67,9 +74,9 @@
 <script>
 const I18N = {
   en: { title: 'Which event are you registering for?', sub: 'Tap an event to continue.', none: 'No events are open right now. Please check back soon.', err: 'Could not load the events. Check your connection and try again.', retry: 'Try again',
-    every: 'Every {day}', full: 'Full', left: '{n} spots left', spots: '{n} spots', free: 'Free', each: '{amt} per person', reg: "You're registered", home: 'Back to Surf Ventura', noreg: 'No registration needed', today: 'Today', tomorrow: 'Tomorrow', next: 'Next: {date}' },
+    every: 'Every {day}', full: 'Full', left: '{n} spots left', spots: '{n} spots', free: 'Free', each: '{amt} per person', reg: "You're registered", home: 'Back to Surf Ventura', noreg: 'No registration needed', today: 'Today', tomorrow: 'Tomorrow', next: 'Next: {date}', going: '{n} registered', ofN: '{n} of {max}', evNow: 'Happening now', evInMin: 'In {n} min', evInHr: 'In 1 hour', evInHrs: 'In {n} hours' },
   it: { title: 'Per quale evento ti stai iscrivendo?', sub: 'Tocca un evento per continuare.', none: 'Non ci sono eventi aperti al momento. Torna a trovarci presto.', err: 'Impossibile caricare gli eventi. Controlla la connessione e riprova.', retry: 'Riprova',
-    every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}' }
+    every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}', going: '{n} iscritti', ofN: '{n} su {max}', evNow: 'In corso', evInMin: 'Tra {n} min', evInHr: 'Tra 1 ora', evInHrs: 'Tra {n} ore' }
 };
 let lang = 'en';
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -85,22 +92,59 @@ const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new 
 const timeText = (hhmm) => { if (!hhmm) return ''; const [h, m] = hhmm.split(':').map(Number); return lang === 'it' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : ':00') + (h < 12 ? ' am' : ' pm'); };
 let events = null, failed = false;
 
+const calDay = (ms) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(ms); } catch { return new Date(ms).toDateString(); } };
+function badgeInfo(ev) {
+  if (ev.startsAt) {
+    const min = Math.ceil((ev.startsAt - Date.now()) / 60000);
+    if (min <= 0) return Date.now() - ev.startsAt <= 3 * 3600000 ? { cls: 'now', txt: t('evNow') } : null;
+    if (calDay(ev.startsAt) === calDay(Date.now() + 86400000)) return { cls: '', txt: t('tomorrow') };
+    if (min > 36 * 60) return null;
+    if (min < 60) return { cls: 'soon', txt: t('evInMin', { n: Math.max(1, min) }) };
+    const h = Math.round(min / 60);
+    return { cls: '', txt: h === 1 ? t('evInHr') : t('evInHrs', { n: h }) };
+  }
+  if (ev.nextDate === calDay(Date.now())) return { cls: '', txt: t('today') };
+  if (ev.nextDate === calDay(Date.now() + 86400000)) return { cls: '', txt: t('tomorrow') };
+  return null;
+}
+function paintBadge(b, ev) {
+  const info = badgeInfo(ev);
+  if (!info) { b.hidden = true; return; }
+  b.hidden = false; b.className = 'evb ' + info.cls; b.textContent = '';
+  if (info.cls === 'now') b.append(el('span', { className: 'ldot2', 'aria-hidden': 'true' }));
+  else { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'; b.append(sv); }
+  b.append(document.createTextNode(info.txt));
+}
 function card(ev) {
-  const d = day(ev.nextDate), full = ev.max > 0 && ev.count >= ev.max, mine = ev.rsvp && ev.mine > 0;
-  const tile = el('div', { className: 'tile' + (ev.recurring ? ' rec' : '') }, el('div', { className: 'm', textContent: d.toLocaleDateString(LOCALE(), { month: 'short' }).replace('.', '') }), el('div', { className: 'd', textContent: ev.recurring ? d.toLocaleDateString(LOCALE(), { weekday: 'short' }).replace('.', '') : String(d.getDate()) }));
-  if (ev.recurring) tile.append();
-  if (/^#[0-9a-f]{6}$/i.test(ev.accent || '')) tile.style.setProperty('--ac', ev.accent);
+  const d = day(ev.nextDate);
+  const weekday = d.toLocaleDateString(LOCALE(), { weekday: 'long' });
   const now = new Date(), diff = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-  const dayTxt = diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' });
-  const when = ev.recurring ? t('every', { day: d.toLocaleDateString(LOCALE(), { weekday: 'long' }) }) + (ev.time ? ' · ' + timeText(ev.time) : '') + ' · ' + t('next', { date: dayTxt })
-    : dayTxt + (ev.time ? ' · ' + timeText(ev.time) : '');
-  const tags = el('div', { className: 'tags' });
-  if (mine) tags.append(el('span', { className: 'tag ok', textContent: '✓ ' + t('reg') }));
-  if (!ev.rsvp) tags.append(el('span', { className: 'tag', textContent: t('noreg') }));
-  else if (full) tags.append(el('span', { className: 'tag full', textContent: t('full') }));
-  else if (ev.max) tags.append(el('span', { className: 'tag', textContent: t('left', { n: ev.max - ev.count }) }));
-  if (ev.rsvp) tags.append(el('span', { className: 'tag', textContent: ev.price > 0 ? t('each', { amt: money(ev.price) }) : t('free') }));
-  const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) }, tile, el('div', { className: 'body' }, el('div', { className: 'name', textContent: tr(ev.title) }), el('div', { className: 'when', textContent: when }), tags), el('span', { className: 'chev', textContent: '›', 'aria-hidden': 'true' }));
+  const dayTxt = diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'short' });
+  const at = timeText(ev.time);
+  const when = ev.recurring ? t('every', { day: weekday }) + (at ? ' · ' + at : '') : dayTxt + (at ? ' · ' + at : '');
+  const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) });
+  if (ev.image) a.append(el('img', { className: 'ethumb', src: '/uploads/' + ev.image, alt: '', loading: 'lazy' }));
+  const text = el('span', { className: 'etoggle' });
+  const eb = el('span', { className: 'evb', hidden: true });
+  text.append(el('span', { className: 'etitle', textContent: tr(ev.title) }), el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: when }), eb));
+  paintBadge(eb, ev);
+  const mine = ev.rsvp && ev.mine > 0;
+  const showCount = (ev.rsvp || ev.luma) && (ev.count > 0 || (ev.max > 0 && ev.max - ev.count <= 5));
+  if (mine || showCount) {
+    const meta = el('span', { className: 'emeta' + (mine ? ' mine' : '') });
+    if (mine) meta.append(document.createTextNode('\u2713 ' + t('reg') + (showCount ? ' \u00b7 ' : '')));
+    if (showCount) {
+      meta.append(document.createTextNode(ev.max ? t('ofN', { n: ev.count, max: ev.max }) : t('going', { n: ev.count })));
+      if (ev.max > 0) {
+        const on = ev.count >= ev.max ? 10 : Math.min(9, Math.max(ev.count > 0 ? 1 : 0, Math.round((ev.count / ev.max) * 10)));
+        const seg = el('span', { className: 'eseg' + (ev.count >= ev.max ? ' full' : ''), 'aria-hidden': 'true' });
+        for (let i = 0; i < 10; i++) seg.append(el('i', { className: i < on ? 'on' : '' }));
+        meta.append(seg);
+      }
+    }
+    text.append(meta);
+  }
+  a.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
   return a;
 }
 function render() {
