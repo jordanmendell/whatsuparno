@@ -403,10 +403,10 @@ function buildReport(asked) {
     }
   }
   const paid = closed.reduce((s, t) => s + t.total, 0);
-  const card = closed.filter((t) => t.payMethod === 'card' && !t.online).reduce((s, t) => s + t.total, 0), online = closed.filter((t) => t.payMethod === 'card' && t.online).reduce((s, t) => s + t.total, 0), cash = closed.filter((t) => t.payMethod === 'cash').reduce((s, t) => s + t.total, 0);
+  const card = closed.filter((t) => t.payMethod === 'card' && !t.online).reduce((s, t) => s + t.total, 0), online = closed.filter((t) => t.payMethod === 'card' && t.online).reduce((s, t) => s + t.total, 0), cash = closed.filter((t) => t.payMethod === 'cash').reduce((s, t) => s + t.total, 0), remote = closed.filter((t) => t.remote).reduce((s, t) => s + t.total, 0);
   const unpaid = open.reduce((s, t) => s + t.total, 0);
   return {
-    date, today, closed, open, deleted, paid, card, online, cash, unpaid, total: paid + unpaid,
+    date, today, closed, open, deleted, paid, card, online, remote, cash, unpaid, total: paid + unpaid,
     tickets: paidTickets(date, date),
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
@@ -432,22 +432,22 @@ function buildRangeReport(range, asked) {
   const open = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length);
   const sumRange = (f, t) => { let n = 0; for (const x of state.closedTabs) if (!x.voidedAt && x.items.length) { const k = dayKey(x.closedAt); if (k >= f && k <= t) n += x.total; } if (today >= f && today <= t) n += open.reduce((q, x) => q + x.total, 0); return n; };
   const days = [], byDay = new Map();
-  for (let k = from; k <= to; k = addDays(k, 1)) { const d = { date: k, tabs: 0, total: 0, paid: 0, card: 0, online: 0, cash: 0 }; days.push(d); byDay.set(k, d); }
+  for (let k = from; k <= to; k = addDays(k, 1)) { const d = { date: k, tabs: 0, total: 0, paid: 0, card: 0, online: 0, remote: 0, cash: 0 }; days.push(d); byDay.set(k, d); }
   const counts = new Map();
   const add = (t, k, isOpen) => {
     const d = byDay.get(k); if (!d) return;
-    d.tabs++; d.total += t.total; if (!isOpen) { d.paid += t.total; if (t.payMethod === 'card') { if (t.online) d.online += t.total; else d.card += t.total; } else if (t.payMethod === 'cash') d.cash += t.total; }
+    d.tabs++; d.total += t.total; if (!isOpen) { d.paid += t.total; if (t.payMethod === 'card') { if (t.online) d.online += t.total; else d.card += t.total; if (t.remote) d.remote += t.total; } else if (t.payMethod === 'cash') d.cash += t.total; }
     for (const i of t.items) { const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 }; c.qty += i.qty; c.revenue += i.price * i.qty; counts.set(i.id, c); }
   };
   for (const t of state.closedTabs) if (!t.voidedAt && t.items.length) add(t, dayKey(t.closedAt), false);
   if (byDay.has(today)) for (const t of open) add(t, today, true);
-  const total = days.reduce((n, d) => n + d.total, 0), paid = days.reduce((n, d) => n + d.paid, 0), tabs = days.reduce((n, d) => n + d.tabs, 0), card = days.reduce((n, d) => n + d.card, 0), online = days.reduce((n, d) => n + d.online, 0), cash = days.reduce((n, d) => n + d.cash, 0);
+  const total = days.reduce((n, d) => n + d.total, 0), paid = days.reduce((n, d) => n + d.paid, 0), tabs = days.reduce((n, d) => n + d.tabs, 0), card = days.reduce((n, d) => n + d.card, 0), online = days.reduce((n, d) => n + d.online, 0), remote = days.reduce((n, d) => n + d.remote, 0), cash = days.reduce((n, d) => n + d.cash, 0);
   const tix = paidTickets(from, to);
   for (const x of tix) { const d = byDay.get(x.day); if (d) d.tickets = (d.tickets || 0) + x.amount; }
   const busiest = days.reduce((b, d) => (d.total > (b ? b.total : 0) ? d : b), null);
   const weeks = [];
   if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
-  return { range, date: anchor, today, from, to, days, weeks, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
+  return { range, date: anchor, today, from, to, days, weeks, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, remote, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
     prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15), recipes: recipeLooksIn(from, to) };
 }
 
@@ -789,13 +789,13 @@ async function finalizeOrderPay(p) {
       p.result = 'review';
     } else {
       const before = state.orders.length;
-      const order = { id: state.nextId++, table: p.table, items: p.items.map((i) => ({ ...i })), note: p.note || '', status: 'new', createdAt: Date.now(), paid: true, payRef: code };
+      const order = { id: state.nextId++, table: p.table, items: p.items.map((i) => ({ ...i })), note: p.note || '', status: 'new', createdAt: Date.now(), paid: true, payRef: code, remote: true };
       if (p.profile && profiles[p.profile]) order.profile = p.profile;
       pushOrder(order);
-      for (const o of state.orders.slice(before)) { o.paid = true; o.payRef = code; }
+      for (const o of state.orders.slice(before)) { o.paid = true; o.payRef = code; o.remote = true; }
       const lines = new Map();
       for (const i of p.items) { const l = lines.get(i.id) || { id: i.id, name: i.name, price: i.price, qty: 0 }; l.qty += i.qty; lines.set(i.id, l); }
-      state.closedTabs.push({ table: p.table, items: [...lines.values()], total: p.amount, openedAt: p.createdAt, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, payRef: code });
+      state.closedTabs.push({ table: p.table, items: [...lines.values()], total: p.amount, openedAt: p.createdAt, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, remote: true, payRef: code });
       p.result = 'paid';
     }
     save(); broadcast('orders');
