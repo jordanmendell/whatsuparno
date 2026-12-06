@@ -192,6 +192,27 @@
   button.act.danger { color: var(--bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); padding: 8px 0; }
+  .movedlg { width: min(94vw, 400px); padding: 16px; }
+  .movedlg .mh { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .movedlg input { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 12px; font-size: 16px; margin-bottom: 8px; }
+  .movedlg #mdList { max-height: 40vh; overflow: auto; margin-bottom: 4px; }
+  .movedlg .dest { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 17px; padding: 12px; margin-bottom: 7px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; }
+  .movedlg .dest small { color: var(--muted); font-size: 13px; }
+  .movedlg .dest.sel { border-color: var(--accent); background: rgba(228,28,84,.12); }
+  .movedlg .dest.newd { border-style: dashed; color: var(--muted); }
+  .movedlg .mderr { color: var(--bad); margin: 4px 0; font-size: 14px; }
+  .movedlg .actions { display: flex; gap: 10px; margin-top: 10px; } .movedlg .actions .act { flex: 1; min-height: 50px; font-size: 16px; }
+  .mvbtn { margin-left: auto; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; white-space: nowrap; align-self: center; }
+  .line.sel { background: rgba(228,28,84,.12); border-radius: 10px; }
+  .cbx { width: 24px; height: 24px; flex: none; border: 2px solid #4a535b; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; margin-right: 8px; background: none; cursor: pointer; padding: 0; }
+  .cbx.on { background: var(--accent); border-color: var(--accent); }
+  .mvstep { display: inline-flex; align-items: center; gap: 6px; }
+  .mvstep button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--text); font-size: 18px; cursor: pointer; padding: 0; }
+  .movebar { display: flex; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .movebar .act { min-height: 48px; } .movebar .act.main { flex: 1; }
+  .sprow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; } .sprow input { margin: 0; flex: 1; min-width: 0; }
+  .sprow .mvstep b { min-width: 1.2em; text-align: center; } .sprow .x { width: 32px; height: 32px; border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .movednote { font-size: 11px; color: var(--muted); margin-left: 8px; }
   .foodalerts { padding: 8px 12px 0; display: grid; gap: 8px; }
   .foodalert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; background: #E24B4A; color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
   .foodalert .sm2 { display: block; font-size: 13px; font-weight: 400; opacity: .92; }
@@ -565,6 +586,8 @@
 </div>
 
 <dialog id="closedlg" class="closedlg"><div class="ct">Close tab</div><div class="cn" id="cdName"></div><div class="ca" id="cdAmt"></div><span class="chow" id="cdHow"></span><p class="csub" id="cdSub"></p><div class="actions"><button class="act" id="cdNo">Cancel</button><button class="act main" id="cdYes"></button></div></dialog>
+<dialog id="splitdlg" class="movedlg"><div class="mh" id="spHead"></div><div id="spRows"></div><button type="button" class="dest newd" id="spAdd"><span>+ Add person</span></button><datalist id="spNames"></datalist><p class="mderr" id="spErr" hidden></p><div class="actions"><button class="act" id="spNo">Cancel</button><button class="act main" id="spYes" disabled>Move</button></div></dialog>
+<dialog id="movedlg" class="movedlg"><div class="mh" id="mdHead"></div><input type="search" id="mdFind" placeholder="Search tabs…" autocomplete="off" aria-label="Search tabs" hidden><div id="mdList"></div><input type="text" id="mdNew" maxlength="40" placeholder="New tab name…" autocomplete="off" aria-label="New tab name" hidden><p class="mderr" id="mdErr" hidden></p><div class="actions"><button class="act" id="mdNo">Cancel</button><button class="act main" id="mdYes" disabled>Move</button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -759,7 +782,7 @@ async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
   let fresh = false, freshFood = false, freshHW = false;
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; if (o.kind === 'food') freshFood = true; if (o.items.some((i) => i.id === 'special-homewrecker')) freshHW = true; flashAt.set(o.id, Date.now()); } } }
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { fresh = true; if (o.kind === 'food') freshFood = true; if (o.items.some((i) => i.id === 'special-homewrecker')) freshHW = true; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
   if (fresh) beep(freshFood, freshHW);
   render();
@@ -942,16 +965,31 @@ function render() {
     if (hlTab.table === tab.table && Date.now() < hlTab.until) card.classList.add('hl');
     const tav = tab.member ? el('span', { className: 'tabav' }) : null;
     if (tav) { if (tab.avatar) tav.append(el('img', { src: tab.avatar, alt: '' })); else tav.textContent = tab.initial; }
-    card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? sinceEl(tab.openedAt) : '')));
+    card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? sinceEl(tab.openedAt) : ''), tab.items.length ? el('button', { type: 'button', className: 'mvbtn', textContent: moveSel && moveSel.table === tab.table ? 'Selecting\u2026' : '\u21c4 Move items', onclick: () => { moveSel = moveSel && moveSel.table === tab.table ? null : { table: tab.table, picks: new Map() }; render(); } }) : ''));
+    const moving = moveSel && moveSel.table === tab.table;
+    if (moving) for (const id of [...moveSel.picks.keys()]) { const l = tab.items.find((x) => x.id === id); if (!l) moveSel.picks.delete(id); else if (moveSel.picks.get(id) > l.qty) moveSel.picks.set(id, l.qty); }
     for (const i of tab.items) {
+      if (moving) {
+        const on = moveSel.picks.has(i.id), q = moveSel.picks.get(i.id) || 0;
+        const cb = el('button', { type: 'button', className: 'cbx' + (on ? ' on' : ''), textContent: on ? '\u2713' : '', 'aria-label': (on ? 'Do not move ' : 'Move ') + tr(i.name), 'aria-pressed': on ? 'true' : 'false', onclick: () => { if (on) moveSel.picks.delete(i.id); else moveSel.picks.set(i.id, i.qty > 1 ? 1 : i.qty); render(); } });
+        const stepper = on && i.qty > 1 ? el('span', { className: 'mvstep' }, el('button', { type: 'button', textContent: '\u2212', 'aria-label': 'Move fewer', onclick: () => { moveSel.picks.set(i.id, Math.max(1, q - 1)); render(); } }), el('b', { textContent: String(q) }), el('button', { type: 'button', textContent: '+', 'aria-label': 'Move more', onclick: () => { moveSel.picks.set(i.id, Math.min(i.qty, q + 1)); render(); } }), el('small', { textContent: 'of ' + i.qty, style: 'color:var(--muted)' })) : '';
+        card.append(el('div', { className: 'line' + (on ? ' sel' : '') }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, cb, itemIconFor(i.id, 16), document.createTextNode(`${i.qty} \u00d7 ${tr(i.name)}`)), el('span', { className: 'right' }, stepper, el('span', { textContent: money(i.price * (on ? q : i.qty)), style: 'min-width:3.8em;text-align:right' }))));
+        continue;
+      }
       const rm = el('button', { type: 'button', className: 'rm', textContent: '−', 'aria-label': `Remove one ${tr(i.name)} from ${tab.table}'s tab`, title: 'Remove one from this tab',
         onclick: async () => {
           if (await ask(`Remove 1 × ${tr(i.name)} (${money(i.price)}) from ${tab.table}'s tab?`)) await api(`/api/bar/tables/${encodeURIComponent(tab.table)}/remove`, { id: i.id });
         } });
       const plus = el('button', { type: 'button', className: 'addone', textContent: '+', 'aria-label': `Add one more ${tr(i.name)} to ${tab.table}'s tab`, title: 'Add one more',
         onclick: async () => { plus.disabled = true; await api('/api/bar/manual-order', { table: tab.table, id: i.id }); plus.disabled = false; } });
-      card.append(el('div', { className: 'line' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, itemIconFor(i.id, 16), document.createTextNode(`${i.qty} × ${tr(i.name)}`)),
+      card.append(el('div', { className: 'line' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, itemIconFor(i.id, 16), document.createTextNode(`${i.qty} × ${tr(i.name)}`), ...(i.moved ? [el('span', { className: 'movednote', textContent: 'moved from ' + i.moved.join(', ') })] : [])),
         el('span', { className: 'right' }, rm, el('span', { textContent: money(i.price * i.qty), style: 'min-width:3.8em;text-align:center' }), plus)));
+    }
+    if (moving) {
+      const n = [...moveSel.picks.values()].reduce((a, b) => a + b, 0), amt = [...moveSel.picks].reduce((a, [id, q]) => { const l = tab.items.find((x) => x.id === id); return a + (l ? l.price * q : 0); }, 0);
+      card.append(el('div', { className: 'movebar' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => { moveSel = null; render(); } }), moveSel.picks.size === 1 ? el('button', { type: 'button', className: 'act', textContent: 'Split\u2026', onclick: () => doSplit(tab) }) : '', el('button', { type: 'button', className: 'act main', disabled: !n, textContent: n ? `Move ${n} ${n === 1 ? 'item' : 'items'} (${money(amt)}) \u2192` : 'Tick items to move', onclick: () => doMove(tab) })));
+      t.append(card);
+      continue;
     }
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
@@ -1141,6 +1179,92 @@ function renderFoodAlerts() {
 }
 let foodSig = '';
 setInterval(() => { if (!data) return; const sig = data.queue.map((o) => o.id + ':' + Math.max(-1, foodMins(o) >= FOOD_ALERT_MIN ? foodMins(o) : -1)).join(','); if (sig !== foodSig) { foodSig = sig; render(); } }, 10000);
+let moveSel = null;   // { table, picks: Map(itemId -> qty) } while the "Move items" checkboxes are showing
+function pickMoveDestination(tab, picks) {
+  return new Promise((res) => {
+    const d = $('movedlg'), list = $('mdList'), find = $('mdFind'), nw = $('mdNew'), err = $('mdErr'), yes = $('mdYes');
+    const parts = [...picks].map(([id, q]) => { const l = tab.items.find((i) => i.id === id); return q + ' \u00d7 ' + tr(l ? l.name : id); });
+    $('mdHead').textContent = 'Move ' + parts.join(' and ') + ' from ' + tab.table + ' to';
+    let chosen = null, isNew = false;
+    const others = (data ? data.tabs : []).filter((t) => t.table !== tab.table);
+    find.hidden = others.length < 7; find.value = ''; nw.hidden = true; nw.value = ''; err.hidden = true;
+    const paint = () => {
+      list.textContent = '';
+      const q = find.value.trim().toLowerCase();
+      for (const t of others.filter((x) => !q || x.table.toLowerCase().includes(q))) {
+        const b = el('button', { type: 'button', className: 'dest' + (!isNew && chosen === t.table ? ' sel' : '') }, el('span', { textContent: t.table }), el('small', { textContent: money(t.total) + ' now' }));
+        b.onclick = () => { chosen = t.table; isNew = false; nw.hidden = true; err.hidden = true; yes.disabled = false; paint(); };
+        list.append(b);
+      }
+      const nb = el('button', { type: 'button', className: 'dest newd' + (isNew ? ' sel' : '') }, el('span', { textContent: '+ New tab\u2026' }), el('small', { textContent: 'type a name' }));
+      nb.onclick = () => { isNew = true; chosen = null; nw.hidden = false; nw.focus(); yes.disabled = !nw.value.trim(); paint(); };
+      list.append(nb);
+    };
+    find.oninput = paint; nw.oninput = () => { yes.disabled = !nw.value.trim(); err.hidden = true; };
+    yes.disabled = true; paint();
+    yes.onclick = async () => {
+      const dest = isNew ? nw.value.trim() : chosen; if (!dest) return;
+      yes.disabled = true;
+      try {
+        const r = await api('/api/bar/tables/' + encodeURIComponent(tab.table) + '/move', { to: dest, items: [...picks].map(([id, qty]) => ({ id, qty })) });
+        if (r.status === 200) { d.close(); res(true); return; }
+        err.textContent = (r.json && r.json.error) || 'Could not move. Try again.'; err.hidden = false; yes.disabled = false;
+      } catch (e) { if (!e || e.message !== '401') { err.textContent = 'No connection. Try again.'; err.hidden = false; yes.disabled = false; } }
+    };
+    $('mdNo').onclick = () => { d.close(); res(false); };
+    d.oncancel = () => res(false);
+    d.showModal();
+  });
+}
+function pickSplit(tab, id, q) {
+  return new Promise((res) => {
+    const d = $('splitdlg'), rowsEl = $('spRows'), err = $('spErr'), yes = $('spYes');
+    const line = tab.items.find((i) => i.id === id);
+    $('spHead').textContent = 'Split ' + q + ' \u00d7 ' + tr(line ? line.name : id) + ' from ' + tab.table + ' between';
+    $('spNames').replaceChildren(...(data ? data.tabs : []).filter((t) => t.table !== tab.table).map((t) => el('option', { value: t.table })));
+    let rows = Array.from({ length: Math.min(q, 8) }, () => ({ name: '', n: 1 }));
+    if (q > 8) rows[0].n = q - 7;   // keep the sum right
+    const sum = () => rows.reduce((a, r) => a + r.n, 0);
+    const names = () => rows.map((r) => r.name.trim().toLowerCase());
+    const valid = () => rows.length && sum() === q && rows.every((r) => r.name.trim()) && new Set(names()).size === rows.length && !names().includes(tab.table.toLowerCase());
+    const status = () => { yes.disabled = !valid(); const dup = rows.length > 1 && new Set(names().filter(Boolean)).size < names().filter(Boolean).length; err.hidden = sum() === q && !dup; err.textContent = dup ? 'Each person needs a different name.' : sum() + ' of ' + q + ' assigned.'; };
+    const paint = () => {
+      rowsEl.textContent = '';
+      rows.forEach((r, i) => {
+        const inp = el('input', { type: 'text', maxLength: 40, placeholder: 'Name\u2026', value: r.name, ariaLabel: 'Person ' + (i + 1) }); inp.setAttribute('list', 'spNames'); inp.setAttribute('autocomplete', 'off');
+        inp.oninput = () => { r.name = inp.value; status(); };
+        const step = el('span', { className: 'mvstep' }, el('button', { type: 'button', textContent: '\u2212', ariaLabel: 'Fewer', onclick: () => { r.n = Math.max(1, r.n - 1); paint(); } }), el('b', { textContent: String(r.n) }), el('button', { type: 'button', textContent: '+', ariaLabel: 'More', onclick: () => { r.n = Math.min(q, r.n + 1); paint(); } }));
+        const x = el('button', { type: 'button', className: 'x', textContent: '\u00d7', ariaLabel: 'Remove person', onclick: () => { rows.splice(i, 1); paint(); } });
+        rowsEl.append(el('div', { className: 'sprow' }, inp, step, rows.length > 1 ? x : ''));
+      });
+      status();
+    };
+    $('spAdd').onclick = () => { if (rows.length < 12) { rows.push({ name: '', n: 1 }); paint(); } };
+    paint();
+    yes.onclick = async () => {
+      if (!valid()) return; yes.disabled = true;
+      try {
+        const r = await api('/api/bar/tables/' + encodeURIComponent(tab.table) + '/move', { splits: rows.map((x) => ({ to: x.name.trim(), items: [{ id, qty: x.n }] })) });
+        if (r.status === 200) { d.close(); res(true); return; }
+        err.textContent = (r.json && r.json.error) || 'Could not move. Try again.'; err.hidden = false; yes.disabled = false;
+      } catch (e) { if (!e || e.message !== '401') { err.textContent = 'No connection. Try again.'; err.hidden = false; yes.disabled = false; } }
+    };
+    $('spNo').onclick = () => { d.close(); res(false); };
+    d.oncancel = () => res(false);
+    d.showModal();
+  });
+}
+async function doSplit(tab) {
+  if (!moveSel || moveSel.picks.size !== 1) return;
+  const [[id, q]] = [...moveSel.picks];
+  const ok = await pickSplit(tab, id, q);
+  if (ok) { moveSel = null; $('tabFind').value = ''; await load().catch(() => {}); }
+}
+async function doMove(tab) {
+  if (!moveSel || !moveSel.picks.size) return;
+  const ok = await pickMoveDestination(tab, new Map(moveSel.picks));
+  if (ok) { moveSel = null; $('tabFind').value = ''; await load().catch(() => {}); }
+}
 let closing = false;
 function askClose(tab, method, waiting) {
   return new Promise((res) => {

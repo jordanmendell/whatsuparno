@@ -318,6 +318,7 @@ function tabFor(table) {
     for (const i of o.items) {
       const l = lines.get(i.id) || { id: i.id, name: i.name, price: i.price, qty: 0 };
       l.qty += i.qty;
+      if (o.movedFrom) { l.moved = l.moved || []; if (!l.moved.includes(o.movedFrom)) l.moved.push(o.movedFrom); }
       lines.set(i.id, l);
     }
   }
@@ -1441,6 +1442,54 @@ async function handleApi(req, res, url) {
       state.orders = state.orders.filter((o) => o.table !== table);
       save(); broadcast('orders');
       return send(res, 200, { ok: true, tab });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/move$/))) {
+      // Move units of items from one open tab to another (or to a new name). Orders still in the queue follow to the new name.
+      const from = cleanTable(decodeURIComponent(m[1]));
+      const b = await readBody(req);
+      // One destination ({to, items}) or several at once ({splits:[{to, items}]}), all-or-nothing.
+      const rawSplits = Array.isArray(b.splits) ? b.splits.slice(0, 20) : [{ to: b.to, items: b.items }];
+      const splits = [];
+      for (const sp of rawSplits) {
+        const to = cleanTable(sp && sp.to);
+        if (!to) return send(res, 400, { error: 'Choose a tab to move to.', code: 'no_dest' });
+        if (to === from) return send(res, 400, { error: 'Choose a different tab.', code: 'same_tab' });
+        const picks = Array.isArray(sp.items) ? sp.items.slice(0, 60).map((x) => ({ id: String(x && x.id || ''), qty: Math.floor(Number(x && x.qty)) })).filter((x) => x.id && x.qty >= 1) : [];
+        if (!picks.length) return send(res, 400, { error: 'Nothing selected.', code: 'empty' });
+        splits.push({ to, picks });
+      }
+      const src = state.orders.filter((o) => o.table === from && o.status !== 'cancelled');
+      const have = new Map();
+      for (const o of src) for (const i of o.items) have.set(i.id, (have.get(i.id) || 0) + i.qty);
+      const total = new Map();
+      for (const sp of splits) for (const pk of sp.picks) total.set(pk.id, (total.get(pk.id) || 0) + pk.qty);
+      for (const [id, q] of total) if ((have.get(id) || 0) < q) return send(res, 409, { error: 'The tab changed. Refresh and try again.', code: 'changed' });
+      for (const { to, picks } of splits) {
+        const want = new Map();
+        for (const pk of picks) want.set(pk.id, (want.get(pk.id) || 0) + pk.qty);
+        const parts = new Map();   // source order id -> moved item lines
+        for (const [id, q] of want) {
+          let left = q;
+          for (const o of [...src].reverse()) {   // latest orders first, like removing an item
+            if (!left) break;
+            const line = o.items.find((i) => i.id === id && i.qty > 0); if (!line) continue;
+            const take = Math.min(left, line.qty); left -= take; line.qty -= take;
+            const arr = parts.get(o.id) || []; arr.push({ id, name: line.name, price: line.price, qty: take }); parts.set(o.id, arr);
+          }
+        }
+        for (const o of src) {
+          const moved = parts.get(o.id); if (!moved) continue;
+          const n = { id: state.nextId++, table: to, items: moved, note: '', status: o.status, createdAt: o.createdAt, movedFrom: from };
+          if (o.kind) n.kind = o.kind; if (o.madeAt) n.madeAt = o.madeAt; if (o.byBar) n.byBar = o.byBar;
+          state.orders.push(n);
+        }
+        for (const o of src) o.items = o.items.filter((i) => i.qty > 0);
+        (state.moves = state.moves || []).push({ at: Date.now(), from, to, items: picks });
+      }
+      state.orders = state.orders.filter((o) => !(o.table === from && !o.items.length));
+      if (state.moves.length > 500) state.moves = state.moves.slice(-500);
+      save(); broadcast('orders');
+      return send(res, 200, { ok: true });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/remove$/))) {
       // Take one unit of an item off a table's tab (wrong drink, customer changed their mind).
