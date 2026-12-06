@@ -314,7 +314,7 @@ function pushOrder(order) {
   return order;
 }
 function tabFor(table) {
-  const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
+  const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled' && !o.paid);   // paid-online orders are already in a closed tab
   const lines = new Map();
   for (const o of orders) {
     for (const i of o.items) {
@@ -606,19 +606,19 @@ async function finalizePay(p) {
     const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
     const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
     const paid = Math.round(Number(c.amount) * 100);
-    const open = state.orders.filter((o) => o.table === p.table);
+    const open = state.orders.filter((o) => o.table === p.table && !o.paid);
     const tab = tabFor(p.table);
     const drinksWaiting = open.some((o) => o.status === 'new' || o.status === 'making');
     let why = '';
     if (c.checkout_reference !== p.ref || paid !== p.amount) why = 'The paid amount did not match the checkout.';
     else if (!open.length) why = 'The tab was already closed.';
     else if (tab.total !== p.amount) why = 'The tab changed while the customer was paying.';
-    else if (drinksWaiting) why = 'New drinks were ordered while the customer was paying.';
     p.done = true;
     if (!why) {
       keepForFeed(open);
       state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, payRef: code });
-      state.orders = state.orders.filter((o) => o.table !== p.table);
+      if (drinksWaiting) { for (const o of open) { o.paid = true; if (code) o.payRef = code; } }   // still in the queue: keep them there (marked PAID) so the drinks get made
+      else state.orders = state.orders.filter((o) => o.table !== p.table);
       p.result = 'paid';
     } else {
       state.payAlerts.push({ id: newTabId(), table: p.table, amount: paid, at: Date.now(), tx: code, why });
@@ -628,7 +628,13 @@ async function finalizePay(p) {
     return p.result;
   } finally { payBusy.delete(p.ref); }
 }
-if (sumupOn()) setInterval(() => { for (const p of Object.values(state.payChecks)) if (!p.done && Date.now() - p.createdAt < 2 * 3600e3) finalizePay(p).catch(() => {}); }, 60000).unref();
+function prunePaidOrders() {
+  const before = state.orders.length;
+  state.orders = state.orders.filter((o) => !(o.paid && o.status === 'served' && Date.now() - o.createdAt > 3 * 3600e3));
+  if (state.orders.length !== before) save();
+}
+prunePaidOrders();
+if (sumupOn()) setInterval(() => { prunePaidOrders(); for (const p of Object.values(state.payChecks)) if (!p.done && Date.now() - p.createdAt < 2 * 3600e3) finalizePay(p).catch(() => {}); }, 60000).unref();
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let raw = '';
@@ -955,10 +961,8 @@ async function handleApi(req, res, url) {
     const b = await readBody(req);
     const table = cleanTable(b.name);
     if (!table) return send(res, 400, { error: 'Missing name' });
-    const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
     const tab = tabFor(table);
-    if (!orders.length || !(tab.total > 0)) return send(res, 404, { error: 'Nothing to pay.', code: 'empty' });
-    if (orders.some((o) => o.status === 'new' || o.status === 'making')) return send(res, 409, { error: 'Your drinks are still being made.', code: 'pending' });
+    if (!(tab.total > 0)) return send(res, 404, { error: 'Nothing to pay.', code: 'empty' });
     prunePayChecks();
     const again = Object.values(state.payChecks).find((x) => x.table === table && !x.done && x.amount === tab.total && Date.now() - x.createdAt < 10 * 60 * 1000);
     if (again) return send(res, 200, { url: again.url });
@@ -1159,8 +1163,8 @@ async function handleApi(req, res, url) {
       const tables = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))];
       return send(res, 200, {
         queue,
-        tabs: tables.map((t) => {
-          const tb = tabFor(t);
+        tabs: tables.map((t) => tabFor(t)).filter((tb) => tb.items.length).map((tb) => {
+          const t = tb.table;
           const po = [...state.orders].reverse().find((o) => o.table === t && o.profile && profiles[o.profile]);
           const pr = po && profiles[po.profile];
           if (pr) { tb.member = true; tb.avatar = pr.avatar ? '/uploads/' + pr.avatar : ''; tb.initial = (pr.name[0] || '?').toUpperCase(); }
@@ -1411,6 +1415,7 @@ async function handleApi(req, res, url) {
       const o = state.orders.find((x) => x.id === Number(m[1]));
       if (!o) return send(res, 404, { error: 'No such order' });
       if (status === 'making' && o.status !== 'making') o.madeAt = Date.now(); else if (status !== 'making') delete o.madeAt;   // when it went into 'being made', for the kitchen-time alert
+      if (status === 'cancelled' && o.paid && o.status !== 'cancelled') state.payAlerts.push({ id: newTabId(), table: o.table, amount: o.items.reduce((n, i) => n + i.price * i.qty, 0), at: Date.now(), tx: o.payRef || '', why: 'A paid order was cancelled. Refund it in the SumUp app.' });
       o.status = status;
       profileOrderStatus(o);
       save(); broadcast('orders');
@@ -1422,6 +1427,7 @@ async function handleApi(req, res, url) {
       const o = state.orders.find((x) => x.id === Number(m[1]));
       if (!o) return send(res, 404, { error: 'No such order' });
       if (o.status !== 'new' && o.status !== 'making') return send(res, 409, { error: 'That order is already finished.' });
+      if (o.paid) return send(res, 409, { error: 'This order was paid online. To change it, refund in the SumUp app and add a new order.' });
       let it = o.items.find((x) => x.id === String(body.id));
       if (body.remove) {
         if (!it) return send(res, 404, { error: 'That drink is not in the order.' });
@@ -1535,7 +1541,7 @@ async function handleApi(req, res, url) {
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/close$/))) {
       const table = cleanTable(decodeURIComponent(m[1]));
-      const open = state.orders.filter((o) => o.table === table);
+      const open = state.orders.filter((o) => o.table === table && !o.paid);
       if (!open.length) return send(res, 404, { error: 'Nothing open for that name' });
       // Refuse to close a tab that still has drinks waiting, unless forced.
       const body = await readBody(req);
@@ -1544,7 +1550,7 @@ async function handleApi(req, res, url) {
       const tab = tabFor(table);
       keepForFeed(open);
       state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
-      state.orders = state.orders.filter((o) => o.table !== table);
+      state.orders = state.orders.filter((o) => o.table !== table || o.paid);   // orders already paid online stay until served
       save(); broadcast('orders');
       return send(res, 200, { ok: true, tab });
     }
@@ -1563,7 +1569,7 @@ async function handleApi(req, res, url) {
         if (!picks.length) return send(res, 400, { error: 'Nothing selected.', code: 'empty' });
         splits.push({ to, picks });
       }
-      const src = state.orders.filter((o) => o.table === from && o.status !== 'cancelled');
+      const src = state.orders.filter((o) => o.table === from && o.status !== 'cancelled' && !o.paid);
       const have = new Map();
       for (const o of src) for (const i of o.items) have.set(i.id, (have.get(i.id) || 0) + i.qty);
       const total = new Map();
@@ -1600,7 +1606,7 @@ async function handleApi(req, res, url) {
       // Take one unit of an item off a table's tab (wrong drink, customer changed their mind).
       const table = cleanTable(decodeURIComponent(m[1]));
       const { id } = await readBody(req);
-      const order = [...state.orders].reverse().find((x) => x.table === table && x.status !== 'cancelled' && x.items.some((i) => i.id === id));
+      const order = [...state.orders].reverse().find((x) => x.table === table && x.status !== 'cancelled' && !x.paid && x.items.some((i) => i.id === id));
       if (!order) return send(res, 404, { error: 'That item is not on this tab' });
       const item = order.items.find((i) => i.id === id);
       const units = order.items.reduce((s, i) => s + i.qty, 0);

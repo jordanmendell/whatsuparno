@@ -215,6 +215,7 @@
   .sprow .mvstep b { min-width: 1.2em; text-align: center; } .sprow .x { width: 32px; height: 32px; border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
   .tabcount { margin-left: .35em; color: var(--muted); font-weight: 400; }
   .movednote { font-size: 11px; color: var(--muted); margin-left: 8px; }
+  .paidtag { background: rgba(127, 192, 138, 0.2); color: var(--good); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .foodalerts { padding: 8px 12px 0; display: grid; gap: 8px; }
   .foodalert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; background: #E24B4A; color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
   .foodalert .sm2 { display: block; font-size: 13px; font-weight: 400; opacity: .92; }
@@ -934,7 +935,7 @@ function render() {
     card.setAttribute('data-order', String(o.id));
     const fm = foodMins(o); if (fm >= FOOD_ALERT_MIN) card.classList.add('foodlate');
     if (o.status === 'new') { card.classList.add('flash'); card.style.animationDelay = '-' + (((Date.now() - o.createdAt) / 1000) % 0.9).toFixed(2) + 's'; }   // keeps flashing, in step across refreshes, until someone starts or serves it
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), card.classList.contains('flash') ? el('span', { className: 'newtag', textContent: 'NEW' }) : '', o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', el('button', { type: 'button', className: 'tablink', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) }), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), card.classList.contains('flash') ? el('span', { className: 'newtag', textContent: 'NEW' }) : '', o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', o.paid ? el('span', { className: 'paidtag', textContent: '\u2713 PAID online' }) : el('button', { type: 'button', className: 'tablink', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) }), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
     if (fm >= FOOD_ALERT_MIN) card.append(el('div', { className: 'foodstrip' }, el('span', { textContent: '\u23f1' }), el('span', { textContent: 'Food in the kitchen ' + fm + ' min' })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = i.id, open = openRecipes.has(key);
