@@ -261,7 +261,6 @@
   .tcount { color: var(--muted); font-variant-numeric: tabular-nums; }
   .tbar { height: 6px; border-radius: 3px; background: var(--line); margin: 6px 0 0 34px; overflow: hidden; }
   .tbar span { display: block; height: 100%; background: var(--accent-strong); border-radius: 3px; }
-  body.browse .cartbar, body.browse .profbtn, body.browse #tableLine { display: none !important; }
   .browsenote { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff4d6; color: #6b4a00; font-size: 14px; line-height: 1.4; }
   .feedleave { margin: 22px 0 8px; text-align: center; }
   .feedleave button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); cursor: pointer; }
@@ -487,7 +486,7 @@ const I18N = {
     payBtn: 'Pay my tab', payNoteOn: 'This is your running total. Pay here, or close out with the bartender.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
-    browseNote: "You're browsing the menu. Scan the QR code at the bar to order.", feedLink: "See what's being ordered tonight", feedSince: 'Last {n} hours', feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing ordered yet. Drinks show up here as they are ordered.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
+    browseNote: "You can build an order, but to send it, scan the QR code at the bar.", scanBtn: 'Scan the QR code at the bar to order', feedLink: "See what's being ordered tonight", feedSince: 'Last {n} hours', feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing ordered yet. Drinks show up here as they are ordered.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
     popTag: 'Popular tonight', popOne: 'Most popular tonight:', popMany: 'Most popular tonight:', and: 'and',
     st_new: 'Received', st_making: 'Being made', st_making_fun: '{name} is making it', st_served_fun: '{name} is bringing it', servedTitle: 'Coming right up!', servedSubFun: '{name} is bringing your drink.', st_served: 'Delivered', st_cancelled: 'Cancelled',
     noteLabel: 'Note for the bartender', notePh: 'Note for the bartender (optional)',
@@ -516,7 +515,7 @@ const I18N = {
     payBtn: 'Paga il mio conto', payNoteOn: 'Questo è il tuo conto finora. Paga qui, oppure salda con il barman.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
-    browseNote: 'Stai guardando il menu. Inquadra il QR code al bar per ordinare.', feedLink: 'Guarda cosa si ordina stasera', feedSince: 'Ultime {n} ore', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora nessun ordine. I drink compaiono qui appena ordinati.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
+    browseNote: "Puoi preparare un ordine, ma per inviarlo inquadra il QR code al bar.", scanBtn: 'Inquadra il QR code al bar per ordinare', feedLink: 'Guarda cosa si ordina stasera', feedSince: 'Ultime {n} ore', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora nessun ordine. I drink compaiono qui appena ordinati.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
     popTag: 'Popolare stasera', popOne: 'Il più richiesto stasera:', popMany: 'I più richiesti stasera:', and: 'e',
     st_new: 'Ricevuto', st_making: 'In preparazione', st_making_fun: '{name} lo sta preparando', st_served_fun: '{name} lo sta portando', servedTitle: 'In arrivo!', servedSubFun: '{name} sta portando il tuo drink.', st_served: 'Consegnato', st_cancelled: 'Annullato',
     noteLabel: 'Nota per il barman', notePh: 'Nota per il barman (facoltativa)',
@@ -1138,7 +1137,7 @@ function renderMenu() {
       const desc = tr(m.description);
       if (desc) info.append(el('div', { className: 'desc', textContent: desc }));
       info.append(el('div', { className: 'price', textContent: money(m.price) }));
-      root.append(el('div', { className: 'row' }, ...(canOrder ? [info, stepper] : [info])));
+      root.append(el('div', { className: 'row' }, info, stepper));
     }
   });
   updateNav();
@@ -1146,7 +1145,6 @@ function renderMenu() {
 }
 
 function change(id, d) {
-  if (!canOrder) return;
   const y = window.scrollY;
   const cur = cart[id] || 0, total = Object.values(cart).reduce((a, b) => a + b, 0);
   let next = Math.max(0, cur + d), msg = '';
@@ -1165,7 +1163,8 @@ function updateCart() {
   lastCartN = n;
   const sum = Object.entries(cart).reduce((s, [id, q]) => s + (menu.find((m) => m.id === id)?.price || 0) * q, 0);
   const b = $('send');
-  b.disabled = !n || !table || !orderingOpen;
+  b.disabled = !n || !table || !orderingOpen || !canOrder;
+  if (!canOrder) { b.textContent = t('scanBtn'); return; }
   if (!orderingOpen) { b.textContent = t('closedBtn'); return; }
   b.textContent = n ? t('sendOrder', { n, items: n > 1 ? t('items') : t('item'), total: money(sum) }) : t('addItems');
 }
@@ -1181,7 +1180,7 @@ function setCanOrder(v) {
   let n = document.getElementById('browseNote');
   if (!v && !n) { n = el('div', { id: 'browseNote', className: 'browsenote', role: 'note' }); $('popular').before(n); }
   if (n) { n.hidden = v; n.textContent = t('browseNote'); }
-  if (typeof renderMenu === 'function' && menu && menu.length) { renderMenu(); renderPopular(); }
+  if (typeof updateCart === 'function') updateCart();
 }
 const FLAME = (px) => '<svg class="flame" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/></svg>';
 function renderPopular() {
@@ -1192,7 +1191,6 @@ function renderPopular() {
   popularItems.forEach((i, idx) => {
     if (idx) p.append(idx === popularItems.length - 1 ? ' ' + t('and') + ' ' : ', ');
     const name = tr(i.name);
-    if (!canOrder) { p.append(el('b', { textContent: name })); return; }
     const b = el('button', { type: 'button', className: 'popadd', onclick: () => change(i.id, 1) });
     b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     b.append(el('span', { textContent: name }));
@@ -1747,7 +1745,7 @@ window.addEventListener('resize', fitCartbar);
 
 applyStatic(); fitCartbar();
 renderTableLine(); updateCart();
-(async () => { await loadProfile(); syncProf(); syncFeed(); renderFeedLink(); await loadOrdering(); if (!table && canOrder) askName(false); })();
+(async () => { await loadProfile(); syncProf(); syncFeed(); renderFeedLink(); await loadOrdering(); if (!table) askName(false); })();
 loadMenu(); refreshTable(); loadEvents(); loadPopular();
 
 // live updates, with a polling fallback

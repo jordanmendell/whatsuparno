@@ -272,7 +272,7 @@ The bartender screen keeps the open tab in the address, so a reload stays on it 
 
 ## QR-only ordering (VENUE_KEY)
 
-Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. Opening the plain address (no key) gives a **browse-only** page: the whole page works (menu, upcoming events, most-ordered banner, "what's being ordered" tally) but there are no "+" buttons, no cart bar, no name dialog and no profile button, and a notice says "You're browsing the menu. Scan the QR code at the bar to order." With the key in the link (`https://your-site/?k=<VENUE_KEY>`) ordering works as usual. The server enforces it: orders, tabs, cheers, online payment and profiles refuse requests without the key; the menu, ordering info, popular and tally endpoints are public. Open `/tables` on the site and enter the bartender PIN to see the exact link to turn into the QR code.
+Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. Opening the plain address (no key) works as a **look-around mode**: the whole page, the name dialog, profiles, the cart and the tally all work, but the order cannot be sent. A notice says "You can build an order, but to send it, scan the QR code at the bar." and the send button reads "Scan the QR code at the bar to order". With the key in the link (`https://your-site/?k=<VENUE_KEY>`) ordering works as usual. The server enforces it: orders, tabs (`/api/table`), cheers and online payment refuse requests without the key, so nobody can order from outside. Profiles can be created without the key (limited to 10 new profiles per hour per address). Open `/tables` on the site and enter the bartender PIN to see the exact link to turn into the QR code.
 
 Event pages (`/e/<id>`) and event registration stay public so they can be shared. If `VENUE_KEY` is empty the restriction is off. Changing the key invalidates every printed QR code, so print new ones afterwards.
 
@@ -338,7 +338,7 @@ A registration made while a phone has a profile is linked to it (new registratio
 - **Profile page, My events:** upcoming registrations with a confirmed Cancel, and the last 10 past events.
 - **Bar screen:** the Members tab lists each member's email and event registrations, and shows an event count. In an event's Guests list, profile registrations are tagged "Member".
 - **Deleting a profile** (Delete account, the 12-month purge or Delete member) keeps the registration itself but removes the link, so event headcounts do not change.
-- `/api/profile/me` works without the venue key, because event pages are opened from shared links. It still needs the profile's private token. Everything else under `/api/profile/` needs the venue key.
+- `/api/profile/me` works without the venue key, because event pages are opened from shared links. It still needs the profile's private token. Profile creation is rate-limited per address.
 
 ## Adding guests from the bar screen
 

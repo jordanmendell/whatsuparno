@@ -107,6 +107,12 @@ const slugify = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0
 
 // Light brake on sign-up spam: 10 attempts per 10 minutes per device.
 const rsvpAttempts = new Map();
+const profileMakes = new Map();   // ip -> recent profile creations (profiles can be made without the QR key, so a light brake)
+function profileMakeLimited(ip) {
+  const now = Date.now(), recent = (profileMakes.get(ip) || []).filter((t) => now - t < 3600 * 1000);
+  recent.push(now); profileMakes.set(ip, recent);
+  return recent.length > 10;
+}
 function rsvpRateLimited(ip) {
   const now = Date.now();
   const recent = (rsvpAttempts.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
@@ -1059,7 +1065,7 @@ const profileOrderStatus = (o) => {   // keep a profile's history in step with t
 
 async function handleApi(req, res, url) {
   const { pathname } = url;
-  if ((CUSTOMER_ONLY_API.has(pathname) || (pathname.startsWith('/api/profile/') && pathname !== '/api/profile/me')) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+  if (CUSTOMER_ONLY_API.has(pathname) && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
   const method = req.method;
 
   // ----- public (customers) -----
@@ -1284,6 +1290,7 @@ async function handleApi(req, res, url) {
     const cleanFirst = (v) => cleanName(String(v || '').replace(/\s+/g, ' ')).slice(0, 25);
     const cleanInit = (v) => { const m = String(v || '').trim().match(/\p{L}/u); return m ? m[0].toLocaleUpperCase() : ''; };
     if (method === 'POST' && pathname === '/api/profile/create') {
+      if (profileMakeLimited(ip)) return send(res, 429, { error: 'Too many attempts. Please wait a while.', code: 'rate' });
       const body = await readBody(req);
       const name = cleanFirst(body.name), init = cleanInit(body.init);
       if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
