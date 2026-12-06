@@ -213,7 +213,7 @@ With Fun mode on, a customer who has ordered something sees a "Cheers!" ("Cin ci
 
 ## Paying at the bar
 
-Payment is never taken in the app. Customers are told in three places (English and Italian): a line above the Send order button, a line in the "Order sent" popup, and the note under "Tab so far". The wording is in the `payHint`, `sentPayHead`, `sentPayBody` and `payNote` strings in `public/index.html`.
+Payment is never taken in the app. Customers are told in two places (English and Italian): a line above the Send order button and the note under "Tab so far" (the "Order sent" popup no longer mentions payment). The wording is in the `payHint` and `payNote` strings in `public/index.html`.
 
 ## Pay my tab (optional, SumUp)
 
