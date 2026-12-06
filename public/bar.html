@@ -275,11 +275,16 @@
   .cheerstoast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--panel, var(--bg)); color: var(--text); border: 2px solid var(--accent); padding: 10px 14px 10px 20px; border-radius: 99px; font-size: 18px; z-index: 51; max-width: 92vw; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
   .cheerstoast[hidden] { display: none; }
   .cheerstoast button { padding: 8px 16px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; cursor: pointer; min-height: 40px; }
-  .cardnote { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 18px; border-radius: 16px; font-size: 16px; z-index: 52; max-width: 92vw; background: var(--panel, #1e2a35); color: var(--text, #fff); border: 2px solid var(--line, #2e4458); box-shadow: 0 8px 28px rgba(0,0,0,.3); }
+  .cardnote { position: fixed; left: 12px; right: 12px; bottom: 12px; margin: 0 auto; max-width: 520px; z-index: 52; padding: 14px 16px; border-radius: 16px; background: var(--panel, #1e2a35); color: var(--text, #fff); border: 1px solid var(--line, #2e4458); box-shadow: 0 10px 32px rgba(0,0,0,.45); }
   .cardnote[hidden] { display: none; }
-  .cardnote.ok { border-color: #8fd19a; } .cardnote.bad { border-color: #ff8a7a; }
-  .cardnote button { padding: 8px 14px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 600; cursor: pointer; min-height: 40px; }
-  .cardnote button.quiet { background: transparent; color: inherit; border: 1px solid var(--line, #2e4458); }
+  .cardnote .cnh { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+  .cardnote .cni { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; background: rgba(255,255,255,.12); }
+  .cardnote .cnb { margin: 8px 0 0 36px; font-size: 15px; line-height: 1.4; opacity: .85; }
+  .cardnote .cna { display: flex; gap: 8px; margin-top: 12px; }
+  .cardnote .cna button { flex: 1; padding: 10px 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; cursor: pointer; min-height: 44px; }
+  .cardnote .cna button.quiet { background: rgba(255,255,255,.08); color: inherit; }
+  .cardnote.ok { border-color: #8fd19a; } .cardnote.ok .cni { background: #8fd19a; color: #0d2a14; }
+  .cardnote.bad { border-color: #ff8a7a; box-shadow: 0 10px 32px rgba(0,0,0,.45), inset 0 4px 0 #ff8a7a; } .cardnote.bad .cni { background: #ff8a7a; color: #3a0f08; }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: var(--accent); color: var(--accent-ink); padding: 12px 20px; border-radius: 99px; font-size: 18px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .25s, transform .25s; } }
@@ -1392,17 +1397,17 @@ function askClose(tab, method, waiting) {
 let cardNoteTimer = null;
 async function cardNoteRun(id, table, total) {
   const box = $('cardNote'); clearTimeout(cardNoteTimer);
-  const show = (cls, text, ...btns) => { box.className = 'cardnote ' + cls; box.textContent = ''; box.append(el('span', { textContent: text }), ...btns); box.hidden = false; };
+  const show = (cls, icon, title, body, ...btns) => { box.className = 'cardnote ' + cls; box.textContent = ''; box.append(el('div', { className: 'cnh' }, el('span', { className: 'cni', textContent: icon }), el('span', { textContent: title }))); if (body) box.append(el('div', { className: 'cnb', textContent: body })); if (btns.length) box.append(el('div', { className: 'cna' }, ...btns)); box.hidden = false; };
   const done = () => { box.hidden = true; };
-  show('', 'Checking SumUp for ' + table + '…');
+  show('', '…', 'Checking SumUp…', table + ' · ' + money(total));
   try {
     const { json: r } = await api('/api/bar/tabs/' + encodeURIComponent(id) + '/sumup-check', {});
     const again = el('button', { type: 'button', textContent: 'Check again', onclick: () => cardNoteRun(id, table, total) }), ok = el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done });
     if (r.result === 'off') return done();
-    if (r.result === 'found') { show('ok', '✓ ' + table + ': SumUp card payment of ' + money(total) + ' found'); cardNoteTimer = setTimeout(done, 4000); return; }
-    if (r.result === 'missing') return show('bad', table + ': no SumUp card payment of ' + money(total) + ' found yet. The reader can take a minute.', again, ok);
-    show('bad', 'Could not check SumUp: ' + (r.error || 'try again'), again, ok);
-  } catch (e) { if (!(e && e.message === '401')) show('bad', 'Could not check SumUp.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done })); }
+    if (r.result === 'found') { show('ok', '✓', 'Paid by card · confirmed', table + ' · ' + money(total) + ' found at SumUp'); cardNoteTimer = setTimeout(done, 4000); return; }
+    if (r.result === 'missing') return show('bad', '!', 'No card payment found at SumUp', table + ' · ' + money(total) + '. The tab is closed, but SumUp has no card payment of this amount yet. The reader can take a minute to report.', again, ok);
+    show('bad', '!', 'Could not check SumUp', (r.error || 'Please try again.') + ' The tab is closed.', again, ok);
+  } catch (e) { if (!(e && e.message === '401')) show('bad', '!', 'Could not check SumUp', 'No connection. The tab is closed.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done })); }
 }
 async function closeTab(tab, method) {
   if (closing) return;
