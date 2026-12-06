@@ -780,7 +780,7 @@ function matchCardTabs(tabs, readers) {
   let changed = false;
   for (const t of tabs) {
     if (!t.sumupCode) continue;
-    const x = readers.find((r) => !r.used && r.code === t.sumupCode);
+    const x = readers.find((r) => r.code === t.sumupCode);   // one card payment can cover several tabs (open tab plus unpaid ones paid together)
     if (x) { x.used = true; hit.set(t, x); }
   }
   for (const t of tabs) {
@@ -2132,15 +2132,19 @@ async function handleApi(req, res, url) {
       const tab = tabFor(table);
       // A card tab only closes once SumUp shows a card-reader payment of exactly this amount (and not one already used by another tab).
       // If SumUp itself cannot be asked (offline, key without permission), the tab closes as before and the bar is told.
+      // Unpaid tabs of the same person can be paid in the same go (one card payment or one lot of cash for everything).
+      const oweIds = Array.isArray(body.owed) ? body.owed.map(String) : [];
+      const owedList = state.owedTabs.filter((o) => oweIds.includes(o.id) && owedOpenMatch(o) === table);
+      const owedSum = owedList.reduce((n, o) => n + Math.round(o.total), 0), grand = tab.total + owedSum;
       let sumup = null, sumupCode = '';
       if (body.method === 'card' && tab.total > 0 && sumupOn()) {
         const got = await sumupReaders(new Date(Date.now() - 25 * 3600e3), new Date(Date.now() + 3600e3));
         if (got.error) sumup = { result: 'error', error: got.error };
         else {
-          const probe = { id: '_closing', table, total: tab.total, closedAt: Date.now() };
+          const probe = { id: '_closing', table, total: grand, closedAt: Date.now() };
           const prior = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= probe.closedAt - 24 * 3600e3).sort((a, b) => a.closedAt - b.closedAt);
           const mm = matchCardTabs([...prior, probe], got.readers).get(probe);
-          if (!mm) return send(res, 409, { error: 'No SumUp card payment of this amount found yet.', code: 'no_sumup_match', total: Math.round(tab.total) });
+          if (!mm) return send(res, 409, { error: 'No SumUp card payment of this amount found yet.', code: 'no_sumup_match', total: Math.round(grand) });
           sumup = { result: 'found', code: mm.code }; sumupCode = mm.code;
         }
       }
@@ -2149,8 +2153,9 @@ async function handleApi(req, res, url) {
       const closer = open.find((o) => o.profile && profiles[o.profile]);
       state.closedTabs.push({ ...tab, id: closedId, ...(closer ? { profile: closer.profile } : {}), ...(sumupCode ? { sumupCode } : {}), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
       state.orders = state.orders.filter((o) => o.table !== table || o.paid);   // orders already paid online stay until served
+      for (const o of owedList) settleOwed(o, body.method === 'card' ? 'card' : 'cash', sumupCode ? { sumupCode } : {});
       save(); broadcast('orders');
-      return send(res, 200, { ok: true, tab, closedId, sumup });
+      return send(res, 200, { ok: true, tab, closedId, sumup, settledOwed: owedList.length });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/move$/))) {
       // Move units of items from one open tab to another (or to a new name). Orders still in the queue follow to the new name.

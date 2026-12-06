@@ -298,6 +298,8 @@
   .line.owedall { border-top: 1px dashed #ff8a7a; margin-top: 4px; padding-top: 6px; color: #ffc2b8; }
   .owedbadge { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,138,122,.16); color: #ffc2b8; font-size: 14px; }
   .owedbadge b { color: #fff; }
+  .owedbadge .oline { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: 13px; }
+  .onlythis { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; opacity: .85; } .onlythis .act { padding: 6px 14px; min-height: 36px; font-size: 14px; }
   .owedbadge .oa { display: flex; gap: 8px; margin-top: 8px; }
   .owedbadge .oa button { flex: 1; }
   .cardnote { position: fixed; left: 12px; right: 12px; bottom: 12px; margin: 0 auto; max-width: 520px; z-index: 52; padding: 14px 16px; border-radius: 16px; background: var(--panel, #1e2a35); color: var(--text, #fff); border: 1px solid var(--line, #2e4458); box-shadow: 0 10px 32px rgba(0,0,0,.45); }
@@ -1095,7 +1097,7 @@ function render() {
     const tav = tab.member ? el('span', { className: 'tabav' }) : null;
     if (tav) { if (tab.avatar) tav.append(el('img', { src: tab.avatar, alt: '' })); else tav.textContent = tab.initial; }
     card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? sinceEl(tab.openedAt) : ''), tab.items.length ? el('button', { type: 'button', className: 'mvbtn', textContent: moveSel && moveSel.table === tab.table ? 'Selecting\u2026' : '\u21c4 Move items', onclick: () => { moveSel = moveSel && moveSel.table === tab.table ? null : { table: tab.table, picks: new Map() }; render(); } }) : ''));
-    for (const o of owedFor(tab)) card.append(el('div', { className: 'owedbadge' }, el('span', {}, 'Also owes ', el('b', { textContent: money(o.total) }), ' from ' + owedDay(o.closedAt) + ' (' + o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + ')'), el('div', { className: 'oa' }, el('button', { type: 'button', className: 'act main', textContent: 'Paid · Card', onclick: () => settleOwedTab(o, 'card') }), el('button', { type: 'button', className: 'act main', textContent: 'Paid · Cash', onclick: () => settleOwedTab(o, 'cash') }))));
+    { const ow = owedFor(tab); if (ow.length) card.append(el('div', { className: 'owedbadge' }, el('div', { textContent: 'Also owes from before:' }), ...ow.map((o) => el('div', { className: 'oline' }, el('span', { textContent: owedDay(o.closedAt) + ' \u00b7 ' + o.items.map((i) => `${i.qty} \u00d7 ${tr(i.name)}`).join(', ') }), el('b', { textContent: money(o.total) }))))); }
     const moving = moveSel && moveSel.table === tab.table;
     if (moving) for (const id of [...moveSel.picks.keys()]) { const l = tab.items.find((x) => x.id === id); if (!l) moveSel.picks.delete(id); else if (moveSel.picks.get(id) > l.qty) moveSel.picks.set(id, l.qty); }
     for (const i of tab.items) {
@@ -1125,10 +1127,19 @@ function render() {
     { const ow = owedFor(tab); if (ow.length) { const sum = ow.reduce((n, o) => n + o.total, 0); card.append(el('div', { className: 'line owedln' }, el('span', { textContent: 'Unpaid from before' }), el('span', { textContent: money(sum) })), el('div', { className: 'line total owedall' }, el('span', { textContent: 'Total owed' }), el('span', { textContent: money(tab.total + sum) }))); } }
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
     card.append(el('div', { className: 'closelbl', textContent: 'Close tab' }), el('div', { className: 'closehint', textContent: 'Tabs paid online close by themselves.' }));
+    const owAll = owedFor(tab), allSum = tab.total + owAll.reduce((n, o) => n + o.total, 0);
+    if (owAll.length) {
+      acts.append(el('button', { className: 'act main', textContent: `Mark paid \u00b7 Card ${money(allSum)}`, onclick: () => closeTab(tab, 'card', owAll) }));
+      acts.append(el('button', { className: 'act main', textContent: `Mark paid \u00b7 Cash ${money(allSum)}`, onclick: () => closeTab(tab, 'cash', owAll) }));
+      acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add item', 'aria-label': 'Add an item to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
+      card.append(el('div', { className: 'closehint', style: 'margin-top:6px', textContent: 'Pays this tab and the unpaid tabs together.' }));
+    } else {
     acts.append(el('button', { className: 'act main', textContent: `Mark paid \u00b7 Card ${money(tab.total)}`, onclick: () => closeTab(tab, 'card') }));
     acts.append(el('button', { className: 'act main', textContent: `Mark paid \u00b7 Cash ${money(tab.total)}`, onclick: () => closeTab(tab, 'cash') }));
+    }
     acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add item', 'aria-label': 'Add an item to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
     card.append(acts);
+    if (owAll.length) card.append(el('div', { className: 'onlythis' }, el('span', { textContent: 'Only this tab (' + money(tab.total) + '):' }), el('button', { type: 'button', className: 'act', textContent: 'Card', onclick: () => closeTab(tab, 'card') }), el('button', { type: 'button', className: 'act', textContent: 'Cash', onclick: () => closeTab(tab, 'cash') })));
     t.append(card);
   }
   $('recent').textContent = data.recentClosed.length ? 'Recently closed: ' + data.recentClosed.slice(0, 5).map((c) => `${c.table} ${money(c.total)}`).join(' · ') : '';
@@ -1450,7 +1461,7 @@ async function doMove(tab) {
   if (ok) { moveSel = null; $('tabFind').value = ''; await load().catch(() => {}); }
 }
 let closing = false;
-function askClose(tab, method, waiting) {
+function askClose(tab, method, waiting, note) {
   return new Promise((res) => {
     const d = $('closedlg');
     $('cdName').textContent = tab.table; $('cdAmt').textContent = money(tab.total);
@@ -1458,6 +1469,7 @@ function askClose(tab, method, waiting) {
     const n = tab.items.reduce((x, i) => x + i.qty, 0);
     const sub = $('cdSub');
     if (waiting) { sub.textContent = waiting + (waiting === 1 ? ' drink' : ' drinks') + ' still in the queue'; sub.className = 'csub warn'; }
+    else if (note) { sub.textContent = note; sub.className = 'csub'; }
     else { sub.textContent = n + (n === 1 ? ' item' : ' items') + (tab.openedAt ? ' \u00b7 opened ' + new Date(tab.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''); sub.className = 'csub'; }
     $('cdYes').textContent = method === 'card' ? 'Took payment using the machine' : 'Took the cash';
     $('cdYes').onclick = () => { d.close(); res(true); };
@@ -1489,7 +1501,7 @@ async function cardNoteRun(id, table, total) {
   } catch (e) { if (!(e && e.message === '401')) show('bad', '!', 'Could not check SumUp', 'No connection. The tab is closed.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done })); }
 }
 // "Mark paid · Card" is refused until SumUp shows the payment; the tab stays open.
-function cardBlocked(tab, path) {
+function cardBlocked(tab, path, body) {
   const d = $('nosudlg'), again = $('nsAgain');
   $('nsName').textContent = tab.table; $('nsAmt').textContent = money(tab.total);
   $('nsSub').textContent = 'SumUp has no card payment of this amount yet, so the tab is still open. The reader can take a minute to report. If the card was declined, take cash or try the card again.';
@@ -1498,7 +1510,7 @@ function cardBlocked(tab, path) {
   again.onclick = async () => {
     again.disabled = true; again.textContent = 'Checking…';
     try {
-      const r = await api(path, { force: true, method: 'card' });
+      const r = await api(path, body || { force: true, method: 'card' });
       if (r.status === 200) { d.close(); playPay('card'); cardNoteShow('ok', '✓', 'Paid by card · confirmed', tab.table + ' · ' + money(tab.total) + ' found at SumUp'); cardNoteTimer = setTimeout(cardNoteDone, 4000); $('tabFind').value = ''; await load().catch(() => {}); return; }
       if (!(r.status === 409 && r.json && r.json.code === 'no_sumup_match')) alert('Could not close the tab (error ' + r.status + ').');
     } catch (e) { if (!(e && e.message === '401')) alert('Could not check. Please try again.'); }
@@ -1506,19 +1518,21 @@ function cardBlocked(tab, path) {
   };
   if (!d.open) d.showModal();
 }
-async function closeTab(tab, method) {
+async function closeTab(tab, method, owedList) {
   if (closing) return;
   closing = true;
   try {
     const waiting = data && data.queue ? data.queue.filter((o) => o.table === tab.table && (o.status === 'new' || o.status === 'making')).reduce((x, o) => x + o.items.reduce((y, i) => y + i.qty, 0), 0) : 0;
-    if (!(await askClose(tab, method, waiting))) return;
-    const path = `/api/bar/tables/${encodeURIComponent(tab.table)}/close`;
-    let r = await api(path, { force: true, method });
-    if (r.status === 409 && r.json && r.json.code === 'no_sumup_match') { cardBlocked(tab, path); return; }
+    const ow = owedList || [], owSum = ow.reduce((n, o) => n + o.total, 0), shown = ow.length ? { ...tab, total: tab.total + owSum } : tab;
+    if (!(await askClose(shown, method, waiting, ow.length ? 'Open tab ' + money(tab.total) + ' + unpaid from before ' + money(owSum) : ''))) return;
+    const path = `/api/bar/tables/${encodeURIComponent(tab.table)}/close`, body = { force: true, method, ...(ow.length ? { owed: ow.map((o) => o.id) } : {}) };
+    let r = await api(path, body);
+    if (r.status === 409 && r.json && r.json.code === 'no_sumup_match') { cardBlocked(shown, path, body); return; }
     if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
     playPay(method);
     if (method === 'card' && r.json && r.json.closedId) {
-      if (r.json.sumup && r.json.sumup.result === 'found') { cardNoteShow('ok', '\u2713', 'Paid by card \u00b7 confirmed', tab.table + ' \u00b7 ' + money(tab.total) + ' found at SumUp'); cardNoteTimer = setTimeout(cardNoteDone, 4000); }
+      if (r.json.sumup && r.json.sumup.result === 'found') { cardNoteShow('ok', '\u2713', 'Paid by card \u00b7 confirmed', tab.table + ' \u00b7 ' + money(shown.total) + ' found at SumUp'); cardNoteTimer = setTimeout(cardNoteDone, 4000); }
+      else if (r.json.sumup && ow.length) cardNoteShow('bad', '!', 'Could not check SumUp', (r.json.sumup.error || 'Please try again.') + ' The tab is closed.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: cardNoteDone }));
       else if (r.json.sumup) cardNoteRun(r.json.closedId, tab.table, tab.total);
     }
     $('tabFind').value = '';   // the closed tab was probably what you searched for; show all open tabs again
