@@ -1373,7 +1373,7 @@ async function loadRangeReport() {
   const tile = (lbl, val, main, delta) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }), delta || '');
   let delta = '';
   if (r.prev.total > 0) { const p = Math.round((r.total - r.prev.total) / r.prev.total * 100); delta = el('div', { className: 'dlt' + (p < 0 ? ' neg' : ''), textContent: (p > 0 ? '+' : '') + p + '% vs ' + last }); }
-  tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Card', money(r.card)), tile('Cash', money(r.cash)), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
+  tiles.append(tile(label + ' total', money(r.total), true, delta), tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), tile('Cash', money(r.cash)), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
   if (r.busiest) tiles.append(tile('Busiest day', longDay(r.busiest.date), false, el('div', { className: 'sm', textContent: money(r.busiest.total) })));
   if (r.unpaid > 0) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
   const rawMax = Math.max(1, ...r.days.map((d) => d.total));
@@ -1406,7 +1406,7 @@ async function loadReport() {
 
   const tiles = $('tiles'); tiles.textContent = '';
   const tile = (lbl, val, main) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }));
-  tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)), tile('Card', money(r.card)), tile('Cash', money(r.cash)));
+  tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), tile('Cash', money(r.cash)));
   if (r.peak) tiles.append(tile('Most customers online', `${r.peak.n} at ${clock(r.peak.at)}`));
   if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
 
@@ -1420,10 +1420,10 @@ async function loadReport() {
     const key = keyOf(x, open);
     const box = el('input', { type: 'checkbox', checked: repSel.has(key), onchange: () => { if (box.checked) repSel.add(key); else repSel.delete(key); updateBulk(); } });
     box.setAttribute('aria-label', 'Select ' + x.table);
-    const left = el('div', { className: 'who' }, box, el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) + (x.payMethod ? ' · ' + (x.payMethod === 'card' ? 'Card' : 'Cash') : '') })),
-      el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') })));
+    const left = el('div', { className: 'who' }, box, el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) + (x.payMethod ? ' · ' + (x.payMethod === 'cash' ? 'Cash' : x.online ? 'Card online' : 'Card (bar)') : '') })),
+      el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') })));
     const setM = (m) => el('button', { className: 'act', textContent: x.payMethod ? 'Switch to ' + m : m === 'card' ? 'Card' : 'Cash', onclick: async () => { await api('/api/bar/report/method', { ref: x.ref, method: m }); loadReport().catch(() => {}); } });
-    const methodBtns = open ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
+    const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
     t.append(el('div', { className: 'reprow' }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, del)));
   }
