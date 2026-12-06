@@ -1587,6 +1587,47 @@ async function handleApi(req, res, url) {
       }
       return send(res, 404, { error: 'Not found' });
     }
+    if (method === 'GET' && pathname === '/api/bar/report/sumup-check') {
+      // Day check: does every tab closed as "Card (bar)" have a matching card-reader payment at SumUp (same amount, close in time)?
+      // Also lists reader payments with no tab. Read-only except that a matched tab remembers its SumUp code.
+      if (!sumupOn()) return send(res, 400, { error: 'SumUp is not set up on the server.', code: 'no_sumup' });
+      const asked = url.searchParams.get('date') || '', day = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : dayKey(Date.now());
+      const from = new Date(dayAt(day).getTime() - 12 * 3600e3 - 30 * 60e3), to = new Date(dayAt(addDays(day, 1)).getTime() + 12 * 3600e3);
+      const txns = [];
+      try {
+        let q = 'limit=100&order=ascending&oldest_time=' + encodeURIComponent(from.toISOString()) + '&newest_time=' + encodeURIComponent(to.toISOString());
+        for (let page = 0; q && page < 20; page++) {
+          const r = await sumupFetch('/v2.1/merchants/' + encodeURIComponent(SUMUP_MERCHANT) + '/transactions/history?' + q);
+          if (r.status === 401 || r.status === 403) return send(res, 502, { error: 'SumUp refused the request. The API key needs the "transactions.history" permission.', code: 'scope' });
+          if (!r.ok) return send(res, 502, { error: 'SumUp answered ' + r.status + '. Please try again.', code: 'sumup' });
+          const j = await r.json();
+          for (const t of j.items || []) txns.push(t);
+          const nx = (j.links || []).find((l) => l.rel === 'next');
+          q = nx && nx.href ? String(nx.href).replace(/^[^?]*\?/, '') : '';
+        }
+      } catch { return send(res, 502, { error: 'Could not reach SumUp. Please try again.', code: 'sumup' }); }
+      const readers = txns.filter((t) => t.type === 'PAYMENT' && t.payment_type === 'POS' && (t.status === 'SUCCESSFUL' || t.status === 'REFUNDED') && t.currency === PAY_CUR)
+        .map((t) => ({ code: t.transaction_code, cents: Math.round(Number(t.amount) * 100), at: Date.parse(t.timestamp), status: t.status, mode: t.entry_mode || '', used: false }))
+        .filter((t) => Number.isFinite(t.at) && Number.isFinite(t.cents));
+      const tabs = state.closedTabs.filter((t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote && dayKey(t.closedAt) === day).sort((a, b) => a.closedAt - b.closedAt);
+      const out = [];
+      let changed = false;
+      for (const t of tabs) {
+        const cents = Math.round(t.total);
+        let best = null;
+        for (const x of readers) {
+          if (x.used || x.cents !== cents) continue;
+          const dt = t.closedAt - x.at;                       // card is usually taken just before the tab is marked paid
+          if (dt < -15 * 60e3 || dt > 3 * 3600e3) continue;
+          if (!best || Math.abs(dt) < Math.abs(t.closedAt - best.at)) best = x;
+        }
+        if (best) { best.used = true; if (t.sumupCode !== best.code) { t.sumupCode = best.code; changed = true; } }
+        out.push({ id: t.id, table: t.table, total: cents, at: t.closedAt, match: best ? { code: best.code, at: best.at, status: best.status, mode: best.mode } : null });
+      }
+      if (changed) save();
+      const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode }));
+      return send(res, 200, { date: day, tabs: out, extra, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
+    }
     if (method === 'GET' && pathname === '/api/bar/report.csv') {
       // One row per sale (tabs and event tickets) for the chosen day, week or month, to open in Excel or Google Sheets.
       const rg = url.searchParams.get('range'), asked = url.searchParams.get('date') || '';
@@ -1604,7 +1645,7 @@ async function handleApi(req, res, url) {
         if (t.voidedAt || !t.items.length) continue;
         const d = dayKey(t.closedAt); if (d < from || d > to) continue;
         const pay = t.payMethod === 'cash' ? 'Cash' : t.payMethod === 'card' ? (t.remote ? 'Remote order (card online)' : t.online ? 'Card (online)' : 'Card (bar)') : 'Paid (type not set)';
-        rows.push({ at: t.closedAt, r: [d, clock(t.closedAt), t.table, lines(t.items), num(t.total), pay, t.payRef || '', 'Tab'] });
+        rows.push({ at: t.closedAt, r: [d, clock(t.closedAt), t.table, lines(t.items), num(t.total), pay, t.payRef || t.sumupCode || '', 'Tab'] });
       }
       if (today >= from && today <= to) {
         const open = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length);

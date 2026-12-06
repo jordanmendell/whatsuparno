@@ -226,6 +226,12 @@
   .pill.bar { background: rgba(255,255,255,.07); color: #b4c2cc; border-color: rgba(255,255,255,.14); }
   .pill.mk { background: transparent; color: var(--accent); border-color: var(--accent); white-space: normal; padding-top: 2px; padding-bottom: 2px; }
   .pill.link { background: transparent; color: var(--accent); border-color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 12.5px; cursor: pointer; }
+  .sucheck { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #2e4458); background: var(--panel, #1e2a35); font-size: 14px; }
+  .sucheck h3 { margin: 0 0 6px; font-size: 15px; }
+  .sucheck .sub { margin: 10px 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+  .sucheck .ln { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+  .sucheck .bad { color: #ffb4a8; } .sucheck .ok { color: #8fd19a; }
+  .sucheck .x { float: right; }
   .repexp { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; }
   .repexp select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; background: var(--panel, #1e2a35); color: inherit; border: 1px solid var(--line, #2e4458); }
   .paidtag { background: rgba(127, 192, 138, 0.2); color: var(--good); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -523,7 +529,7 @@
         <span id="repRange" style="font-weight:600;min-width:150px;text-align:center" hidden></span>
         <button class="act" id="repNext" aria-label="Next">›</button>
         <button class="act" id="reportToday">Today</button>
-        <span class="repexp"><select id="repFmt" aria-label="Spreadsheet format"><option value="it">Excel (Italy)</option><option value="us">Sheets or Excel (US)</option></select><button class="act" id="repExport" type="button">Export CSV</button></span>
+        <span class="repexp"><button class="act" id="repCheck" type="button">Check card payments</button><select id="repFmt" aria-label="Spreadsheet format"><option value="it">Excel (Italy)</option><option value="us">Sheets or Excel (US)</option></select><button class="act" id="repExport" type="button">Export CSV</button></span>
       </div>
       <div id="repRangeView" hidden>
         <div class="tiles" id="rtiles"></div>
@@ -535,6 +541,7 @@
           <div><h2>Drinks sold</h2><div id="ritems"></div><h2 style="margin-top:18px">Recipe lookups</h2><div id="rrecipes"></div></div>
         </div>
       </div>
+      <div class="sucheck" id="sucheck" hidden></div>
       <div class="tiles" id="tiles"></div>
       <div class="repcols" id="repDayCols">
         <div>
@@ -1408,6 +1415,7 @@ function setReportMode(m) {
   for (const b of $('repSeg').children) b.setAttribute('aria-pressed', String(b.dataset.m === m));
   $('reportDate').hidden = m !== 'day'; $('repRange').hidden = m === 'day';
   $('repTitle').textContent = m === 'day' ? 'Day report' : m === 'week' ? 'Week report' : 'Month report';
+  $('repCheck').hidden = m !== 'day'; if (m !== 'day') $('sucheck').hidden = true;
   $('tiles').hidden = m !== 'day'; $('repDayCols').hidden = m !== 'day'; $('repRangeView').hidden = m === 'day';
 }
 function stepReport(dir) {
@@ -1468,6 +1476,23 @@ const rowKind = (x, open) => (open ? 'open' : x.payMethod === 'cash' ? 'cash' : 
 let repFilter = '';   // which summary tile filters the day list ('' = everything)
 try { $('repFmt').value = localStorage.getItem('repFmt') || 'it'; } catch {}
 $('repFmt').onchange = () => { try { localStorage.setItem('repFmt', $('repFmt').value); } catch {} };
+$('repCheck').onclick = async () => {
+  const btn = $('repCheck'), box = $('sucheck'); btn.disabled = true; btn.textContent = 'Checking…';
+  try {
+    const { status, json: r } = await api('/api/bar/report/sumup-check' + (reportDate ? '?date=' + reportDate : ''));
+    box.textContent = ''; box.hidden = false;
+    const close = el('button', { className: 'act x', type: 'button', textContent: 'Close', onclick: () => { box.hidden = true; } });
+    if (status !== 200) { box.append(close, el('h3', { textContent: 'Could not check' }), el('div', { className: 'bad', textContent: (r && r.error) || 'Please try again.' })); return; }
+    const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const miss = r.tabs.filter((x) => !x.match);
+    box.append(close, el('h3', { textContent: 'Card payments at the bar' }));
+    box.append(el('div', { className: miss.length || r.extra.length ? 'bad' : 'ok', textContent: r.checked ? (r.matched + ' of ' + r.checked + ' card tabs confirmed by SumUp' + (r.extra.length ? ' · ' + r.extra.length + ' reader payment' + (r.extra.length > 1 ? 's' : '') + ' with no tab' : '')) : (r.extra.length ? r.extra.length + ' reader payment(s) with no tab' : 'No card tabs closed at the bar this day.') }));
+    if (miss.length) { box.append(el('div', { className: 'sub', textContent: 'Marked card, no SumUp payment found' })); for (const x of miss) box.append(el('div', { className: 'ln' }, el('span', { textContent: x.table + ' · ' + clock(x.at) }), el('strong', { textContent: money(x.total) }))); }
+    if (r.extra.length) { box.append(el('div', { className: 'sub', textContent: 'Reader payments with no matching tab' })); for (const x of r.extra) box.append(el('div', { className: 'ln' }, el('span', { textContent: clock(x.at) + ' · ' + x.code + (x.status === 'REFUNDED' ? ' · refunded' : '') }), el('strong', { textContent: money(x.total) }))); }
+    box.append(el('div', { style: 'margin-top:8px;font-size:12px;opacity:.65', textContent: 'Reader payments can take a few minutes to show up at SumUp. Matched codes appear in the CSV export.' }));
+  } catch (e) { alert('Could not check. Please try again.'); }
+  btn.disabled = false; btn.textContent = 'Check card payments';
+};
 $('repExport').onclick = async () => {
   const btn = $('repExport'); btn.disabled = true;
   try {
