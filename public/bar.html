@@ -691,7 +691,7 @@
 </div>
 
 <dialog id="closedlg" class="closedlg"><div class="ct">Close tab</div><div class="cn" id="cdName"></div><div class="ca" id="cdAmt"></div><span class="chow" id="cdHow"></span><p class="csub" id="cdSub"></p><div class="actions"><button class="act" id="cdNo">Cancel</button><button class="act main" id="cdYes"></button></div></dialog>
-<dialog id="nosudlg" class="closedlg"><div class="ct">Tab not closed</div><div class="cn" id="nsName"></div><div class="ca" id="nsAmt"></div><span class="chow nosu" id="nsHow">No card payment found</span><p class="csub" id="nsSub"></p><div class="actions"><button type="button" class="act" id="nsOk">OK</button><button type="button" class="act main" id="nsAgain">Check again</button></div></dialog>
+<dialog id="nosudlg" class="closedlg"><div class="ct">Not marked paid</div><div class="cn" id="nsName"></div><div class="ca" id="nsAmt"></div><span class="chow nosu" id="nsHow">No card payment found</span><p class="csub" id="nsSub"></p><div class="actions"><button type="button" class="act" id="nsOk">OK</button><button type="button" class="act main" id="nsAgain">Check again</button></div></dialog>
 <dialog id="splitdlg" class="movedlg"><div class="mh" id="spHead"></div><div id="spRows"></div><button type="button" class="dest newd" id="spAdd"><span>+ Add person</span></button><datalist id="spNames"></datalist><p class="mderr" id="spErr" hidden></p><div class="actions"><button class="act" id="spNo">Cancel</button><button class="act main" id="spYes" disabled>Move</button></div></dialog>
 <dialog id="movedlg" class="movedlg"><div class="mh" id="mdHead"></div><input type="search" id="mdFind" placeholder="Search tabs…" autocomplete="off" aria-label="Search tabs" hidden><div id="mdList"></div><input type="text" id="mdNew" maxlength="40" placeholder="New tab name…" autocomplete="off" aria-label="New tab name" hidden><p class="mderr" id="mdErr" hidden></p><div class="actions"><button class="act" id="mdNo">Cancel</button><button class="act main" id="mdYes" disabled>Move</button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
@@ -1321,9 +1321,27 @@ function renderFoodAlerts() {
 }
 // ----- unpaid ("dormant") tabs: closed as card but never paid at SumUp -----
 const owedDay = (ms) => new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' });
+// Same flow as closing a tab: confirm dialog, then (for card) SumUp must show the payment before the unpaid tab is cleared.
 async function settleOwedTab(o, method) {
-  if (!(await ask(o.table + ' pays ' + money(o.total) + ' by ' + method + '?'))) return;
-  await api('/api/bar/owed/' + encodeURIComponent(o.id) + '/settle', { method }); await load().catch(() => {});
+  if (closing) return;
+  closing = true;
+  try {
+    const view = { table: o.table, total: o.total, items: o.items, openedAt: 0 };
+    if (!(await askClose(view, method, 0, 'Unpaid tab from ' + owedDay(o.closedAt)))) return;
+    const path = '/api/bar/owed/' + encodeURIComponent(o.id) + '/settle', body = { method };
+    const r = await api(path, body);
+    if (r.status === 409 && r.json && r.json.code === 'no_sumup_match') { cardBlocked(view, path, body); return; }
+    if (r.status !== 200) { alert('Could not settle the tab (error ' + r.status + '). Try again.'); return; }
+    playPay(method);
+    if (method === 'card' && r.json && r.json.sumup) {
+      if (r.json.sumup.result === 'found') { cardNoteShow('ok', '✓', 'Paid by card · confirmed', o.table + ' · ' + money(o.total) + ' found at SumUp'); cardNoteTimer = setTimeout(cardNoteDone, 4000); }
+      else cardNoteShow('bad', '!', 'Could not check SumUp', (r.json.sumup.error || 'Please try again.') + ' The tab is settled.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: cardNoteDone }));
+    }
+    await load().catch(() => {});
+  } catch (e) {
+    if (e && e.message === '401') return;
+    alert('Could not settle the tab: ' + (e && e.message ? e.message : 'no connection') + '. Try again.');
+  } finally { closing = false; }
 }
 async function forgiveOwedTab(o) {
   if (!(await ask('Write off ' + o.table + "'s unpaid " + money(o.total) + '? It will be removed from the unpaid list.'))) return;
@@ -1504,7 +1522,7 @@ async function cardNoteRun(id, table, total) {
 function cardBlocked(tab, path, body) {
   const d = $('nosudlg'), again = $('nsAgain');
   $('nsName').textContent = tab.table; $('nsAmt').textContent = money(tab.total);
-  $('nsSub').textContent = 'SumUp has no card payment of this amount yet, so the tab is still open. The reader can take a minute to report. If the card was declined, take cash or try the card again.';
+  $('nsSub').textContent = 'SumUp has no card payment of this amount yet, so nothing was marked as paid. The reader can take a minute to report. If the card was declined, take cash or try the card again.';
   again.disabled = false; again.textContent = 'Check again';
   $('nsOk').onclick = () => d.close();
   again.onclick = async () => {

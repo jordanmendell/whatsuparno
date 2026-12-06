@@ -773,6 +773,18 @@ async function sumupReaders(from, to) {
     .filter((t) => Number.isFinite(t.at) && Number.isFinite(t.cents));
   return { readers };
 }
+// The one rule for taking card payments at the bar (closing a tab, settling an unpaid tab): SumUp must show a card-reader payment of exactly this amount,
+// not already used by another tab. If SumUp cannot be asked at all (offline, key without permission) the payment goes through and the bar is told.
+async function sumupGate(total, table) {
+  if (!(total > 0) || !sumupOn()) return { sumup: null, code: '' };
+  const got = await sumupReaders(new Date(Date.now() - 25 * 3600e3), new Date(Date.now() + 3600e3));
+  if (got.error) return { sumup: { result: 'error', error: got.error }, code: '' };
+  const probe = { id: '_closing', table, total, closedAt: Date.now() };
+  const prior = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= probe.closedAt - 24 * 3600e3).sort((a, b) => a.closedAt - b.closedAt);
+  const mm = matchCardTabs([...prior, probe], got.readers).get(probe);
+  if (!mm) return { blocked: true };
+  return { sumup: { result: 'found', code: mm.code }, code: mm.code };
+}
 // Tabs already confirmed keep their payment; the rest are matched in closing order by same amount and nearest time
 // (the card is usually taken just before the tab is marked paid, up to a day earlier if the tab is closed next morning).
 function matchCardTabs(tabs, readers) {
@@ -1748,8 +1760,15 @@ async function handleApi(req, res, url) {
         if (m[2] === 'forgive') { (state.writtenOff ||= []).push({ ...o, writtenOffAt: Date.now() }); state.owedTabs = state.owedTabs.filter((x) => x !== o); save(); broadcast('orders'); return send(res, 200, { ok: true }); }
         const b = await readBody(req);
         if (b.method !== 'card' && b.method !== 'cash') return send(res, 400, { error: 'Pick card or cash.' });
-        settleOwed(o, b.method);
-        return send(res, 200, { ok: true });
+        let sumup = null, code = '';
+        if (b.method === 'card') {
+          const g = await sumupGate(Math.round(o.total), o.table);
+          if (g.blocked) return send(res, 409, { error: 'No SumUp card payment of this amount found yet.', code: 'no_sumup_match', total: Math.round(o.total) });
+          sumup = g.sumup; code = g.code;
+        }
+        if (!state.owedTabs.includes(o)) return send(res, 404, { error: 'Not found' });
+        settleOwed(o, b.method, code ? { sumupCode: code } : {});
+        return send(res, 200, { ok: true, sumup });
       } }
     if (method === 'POST' && pathname === '/api/bar/report/sumup-ack') {
       // Acknowledge (or undo) an item on the card check page, e.g. a tab that was never actually paid.
@@ -2137,16 +2156,10 @@ async function handleApi(req, res, url) {
       const owedList = state.owedTabs.filter((o) => oweIds.includes(o.id) && owedOpenMatch(o) === table);
       const owedSum = owedList.reduce((n, o) => n + Math.round(o.total), 0), grand = tab.total + owedSum;
       let sumup = null, sumupCode = '';
-      if (body.method === 'card' && tab.total > 0 && sumupOn()) {
-        const got = await sumupReaders(new Date(Date.now() - 25 * 3600e3), new Date(Date.now() + 3600e3));
-        if (got.error) sumup = { result: 'error', error: got.error };
-        else {
-          const probe = { id: '_closing', table, total: grand, closedAt: Date.now() };
-          const prior = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= probe.closedAt - 24 * 3600e3).sort((a, b) => a.closedAt - b.closedAt);
-          const mm = matchCardTabs([...prior, probe], got.readers).get(probe);
-          if (!mm) return send(res, 409, { error: 'No SumUp card payment of this amount found yet.', code: 'no_sumup_match', total: Math.round(grand) });
-          sumup = { result: 'found', code: mm.code }; sumupCode = mm.code;
-        }
+      if (body.method === 'card') {
+        const g = await sumupGate(grand, table);
+        if (g.blocked) return send(res, 409, { error: 'No SumUp card payment of this amount found yet.', code: 'no_sumup_match', total: Math.round(grand) });
+        sumup = g.sumup; sumupCode = g.code;
       }
       keepForFeed(open);
       const closedId = newTabId();
