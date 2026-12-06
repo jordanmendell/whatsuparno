@@ -17,7 +17,7 @@ const venueOk = (req, url) => {
   const given = req.headers['x-venue-key'] || (url && url.searchParams.get('k')) || '';
   return crypto.timingSafeEqual(keyHash(given), keyHash(VENUE_KEY));
 };
-const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular']);
+const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular', '/api/pay/start', '/api/pay/confirm']);
 const GATE_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Surf Ventura</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101214;color:#eef1f3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}main{max-width:340px}h1{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 14px}p{color:#94a0a8;line-height:1.5;margin:6px 0}</style></head>
 <body><main><h1>Surf Ventura</h1><p><b style="color:#eef1f3">This link isn't valid.</b></p><p>Please scan the QR code at the bar to order drinks.</p><p style="margin-top:18px">Questo link non è valido.<br>Inquadra il QR code al bar per ordinare.</p></main></body></html>`;
@@ -55,6 +55,8 @@ function writeJson(file, obj) {
 let menu = readJson(MENU_FILE, null);
 if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu); }
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
+if (!state.payChecks || typeof state.payChecks !== 'object') state.payChecks = {};
+if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
 // Override with ORDER_DAYS="3,4,5,6" (0=Sun..6=Sat), ORDER_FROM="18:00", ORDER_TO="01:00", BAR_TZ="Europe/Rome".
 // ORDER_DAYS="" or ORDER_FROM="" turns the schedule off (always open unless closed by hand).
@@ -574,6 +576,59 @@ function sniffImage(b) {
   if (b.length > 12 && b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP') return 'webp';
   return '';
 }
+// ----- SumUp online payment helpers -----
+const SUMUP_KEY = String(process.env.SUMUP_API_KEY || '').trim();
+const SUMUP_MERCHANT = String(process.env.SUMUP_MERCHANT_CODE || '').trim();
+const SUMUP_BASE = String(process.env.SUMUP_API_BASE || 'https://api.sumup.com').replace(/\/+$/, '');
+const PUBLIC_URL = String(process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+const PAY_CUR = /^[A-Za-z]{3}$/.test(CURRENCY) ? CURRENCY.toUpperCase() : 'EUR';
+const sumupOn = () => !!(SUMUP_KEY && SUMUP_MERCHANT);
+const publicBase = (req) => PUBLIC_URL || ((String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || 'http') + '://' + (req.headers['x-forwarded-host'] || req.headers.host));
+const sumupFetch = (p, opts) => fetch(SUMUP_BASE + p, Object.assign({ headers: { Authorization: 'Bearer ' + SUMUP_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) }, opts || {}));
+function prunePayChecks() {
+  const now = Date.now();
+  for (const [k, v] of Object.entries(state.payChecks)) if ((v.done && now - v.createdAt > 3 * 86400e3) || (!v.done && now - v.createdAt > 24 * 3600e3)) delete state.payChecks[k];
+}
+// Ask SumUp for the real status and, only if it is PAID for exactly the tab total, close the tab as Card.
+// Anything odd (tab changed, drinks added, tab already closed) is NOT closed: it raises an alert for the bar instead.
+const payBusy = new Set();   // in-memory only, so a restart never leaves a payment stuck
+async function finalizePay(p) {
+  if (p.done) return p.result || 'paid';
+  if (payBusy.has(p.ref)) return 'pending';
+  payBusy.add(p.ref);
+  try {
+    const r = await sumupFetch('/v0.1/checkouts/' + encodeURIComponent(p.id));
+    if (!r.ok) return 'pending';
+    const c = await r.json();
+    if (c.status === 'FAILED') return 'failed';
+    if (c.status !== 'PAID') return 'pending';
+    if (p.done) return p.result;
+    const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
+    const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
+    const paid = Math.round(Number(c.amount) * 100);
+    const open = state.orders.filter((o) => o.table === p.table);
+    const tab = tabFor(p.table);
+    const drinksWaiting = open.some((o) => o.status === 'new' || o.status === 'making');
+    let why = '';
+    if (c.checkout_reference !== p.ref || paid !== p.amount) why = 'The paid amount did not match the checkout.';
+    else if (!open.length) why = 'The tab was already closed.';
+    else if (tab.total !== p.amount) why = 'The tab changed while the customer was paying.';
+    else if (drinksWaiting) why = 'New drinks were ordered while the customer was paying.';
+    p.done = true;
+    if (!why) {
+      keepForFeed(open);
+      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, payRef: code });
+      state.orders = state.orders.filter((o) => o.table !== p.table);
+      p.result = 'paid';
+    } else {
+      state.payAlerts.push({ id: newTabId(), table: p.table, amount: paid, at: Date.now(), tx: code, why });
+      p.result = 'review';
+    }
+    save(); broadcast('orders');
+    return p.result;
+  } finally { payBusy.delete(p.ref); }
+}
+if (sumupOn()) setInterval(() => { for (const p of Object.values(state.payChecks)) if (!p.done && Date.now() - p.createdAt < 2 * 3600e3) finalizePay(p).catch(() => {}); }, 60000).unref();
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let raw = '';
@@ -894,13 +949,56 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/menu') {
     return send(res, 200, menu.filter((m) => m.available));
   }
+  // ----- online card payment (optional): SumUp Hosted Checkout. Needs SUMUP_API_KEY and SUMUP_MERCHANT_CODE. -----
+  if (method === 'POST' && pathname === '/api/pay/start') {
+    if (!sumupOn()) return send(res, 404, { error: 'Online payment is not available.', code: 'off' });
+    const b = await readBody(req);
+    const table = cleanTable(b.name);
+    if (!table) return send(res, 400, { error: 'Missing name' });
+    const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled');
+    const tab = tabFor(table);
+    if (!orders.length || !(tab.total > 0)) return send(res, 404, { error: 'Nothing to pay.', code: 'empty' });
+    if (orders.some((o) => o.status === 'new' || o.status === 'making')) return send(res, 409, { error: 'Your drinks are still being made.', code: 'pending' });
+    prunePayChecks();
+    const again = Object.values(state.payChecks).find((x) => x.table === table && !x.done && x.amount === tab.total && Date.now() - x.createdAt < 10 * 60 * 1000);
+    if (again) return send(res, 200, { url: again.url });
+    const ref = 'sv-' + crypto.randomBytes(8).toString('hex');
+    const base = publicBase(req);
+    try {
+      const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
+        checkout_reference: ref, amount: Math.round(tab.total) / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
+        description: ('Surf Ventura tab - ' + table).slice(0, 100),
+        redirect_url: base + '/?pay=' + ref + (VENUE_KEY ? '&k=' + encodeURIComponent(VENUE_KEY) : ''),
+        return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+      const c = await r.json().catch(() => ({}));
+      if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
+      state.payChecks[ref] = { ref, id: c.id, table, amount: tab.total, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+      save();
+      return send(res, 200, { url: c.hosted_checkout_url });
+    } catch (e) { console.warn('SumUp checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
+  }
+  if (method === 'POST' && pathname === '/api/pay/confirm') {
+    const b = await readBody(req);
+    const p = state.payChecks[String(b.ref || '')];
+    if (!p) return send(res, 404, { error: 'Unknown payment.', code: 'unknown' });
+    const status = await finalizePay(p).catch(() => 'pending');
+    return send(res, 200, { status, name: p.table });
+  }
+  if (method === 'POST' && pathname === '/api/pay/webhook') {
+    // SumUp tells us a checkout changed. We never trust the body: we only use it to find our own pending checkout, then ask SumUp for the real status.
+    let b = {}; try { b = await readBody(req); } catch (e) {}
+    const id = String(b.id || b.checkout_id || (b.payload && (b.payload.checkout_id || b.payload.id)) || '');
+    const p = id && Object.values(state.payChecks).find((x) => x.id === id);
+    if (p) await finalizePay(p).catch(() => {});
+    return send(res, 200, { ok: true });
+  }
   if (method === 'GET' && pathname === '/api/table') {
     const table = cleanTable(url.searchParams.get('name') || url.searchParams.get('table'));
     if (!table) return send(res, 400, { error: 'Missing name' });
     const orders = state.orders
       .filter((o) => o.table === table)
       .map(({ id, items, status, createdAt }) => ({ id, items, status, createdAt }));
-    return send(res, 200, { orders, tab: tabFor(table), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null,
+    return send(res, 200, { orders, tab: tabFor(table), payOnline: sumupOn(), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null,
       cheersBack: (() => { pruneCheers(); const c = [...cheers].reverse().find((x) => x.table === table && x.back && Date.now() - x.backAt < 5 * 60 * 1000); return c && funOn() ? { id: c.id, from: c.from } : null; })() });
   }
   if (method === 'POST' && pathname === '/api/orders') {
@@ -1048,6 +1146,12 @@ async function handleApi(req, res, url) {
   if (pathname.startsWith('/api/bar/')) {
     if (!isBar(req)) return send(res, pinLocked(clientIp(req)) ? 429 : 401, { error: pinLocked(clientIp(req)) ? 'Too many wrong PINs. Try again in 10 minutes.' : 'Wrong PIN' });
 
+    if (method === 'POST' && pathname === '/api/bar/pay-alerts/resolve') {
+      const { id } = await readBody(req);
+      state.payAlerts = state.payAlerts.filter((a) => a.id !== String(id || ''));
+      save(); broadcast('orders');
+      return send(res, 200, { ok: true });
+    }
     if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
     if (method === 'GET' && pathname === '/api/bar/state') {
       barSeenAt = Date.now();
@@ -1068,6 +1172,7 @@ async function handleApi(req, res, url) {
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
         online: onlineCount(),
+        payAlerts: state.payAlerts,
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }

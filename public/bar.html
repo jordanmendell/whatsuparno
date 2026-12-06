@@ -461,6 +461,7 @@
     </div>
   </header>
   <div id="foodAlerts" class="foodalerts" hidden></div>
+  <div id="payAlerts" class="foodalerts" hidden></div>
   <div class="cols" id="viewOrders">
     <section class="col" aria-label="Drink queue">
       <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8M7.5 7.5h9"/></svg>Queue <span id="qCount" class="age"></span></h2>
@@ -917,7 +918,7 @@ function render() {
   setOnline(data.online);
   renderBoard().catch(() => {});
   renderFun(); renderOrdering();
-  renderToMake(); renderFoodAlerts();
+  renderToMake(); renderFoodAlerts(); renderPayAlerts();
   const q = $('queue'); q.textContent = '';
   $('qCount').textContent = data.queue.length ? `(${data.queue.length})` : '';
   if (!data.queue.length) {
@@ -1177,6 +1178,16 @@ function renderFoodAlerts() {
   for (const o of late) {
     const b = el('button', { type: 'button', className: 'foodalert', onclick: () => { setTab('orders'); const c = document.querySelector('.card[data-order="' + o.id + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
     b.append(el('span', { textContent: '\u23f1' }), el('span', {}, `${o.table}'s food has been cooking ${foodMins(o)} min`, el('span', { className: 'sm2', textContent: 'Tap to jump to the order' })));
+    box.append(b);
+  }
+}
+function renderPayAlerts() {
+  const box = $('payAlerts'); box.textContent = '';
+  const list = (data && data.payAlerts) || [];
+  box.hidden = !list.length;
+  for (const a of list) {
+    const b = el('button', { type: 'button', className: 'foodalert', ariaLabel: 'Dismiss payment alert for ' + a.table, onclick: async () => { if (await ask(a.table + ' paid ' + money(a.amount) + ' online. ' + a.why + ' Check the SumUp app' + (a.tx ? ' (transaction ' + a.tx + ')' : '') + '. Mark as handled?')) { await api('/api/bar/pay-alerts/resolve', { id: a.id }); load().catch(() => {}); } } });
+    b.append(el('span', { textContent: '\u20ac' }), el('span', {}, `${a.table} paid ${money(a.amount)} online`, el('span', { className: 'sm2', textContent: a.why + ' Tap for details.' })));
     box.append(b);
   }
 }

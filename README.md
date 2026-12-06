@@ -215,6 +215,16 @@ With Fun mode on, a customer who has ordered something sees a "Cheers!" ("Cin ci
 
 Payment is never taken in the app. Customers are told in three places (English and Italian): a line above the Send order button, a line in the "Order sent" popup, and the note under "Tab so far". The wording is in the `payHint`, `sentPayHead`, `sentPayBody` and `payNote` strings in `public/index.html`.
 
+## Pay my tab (optional, SumUp)
+
+Set `SUMUP_API_KEY` (the secret key, `sup_sk_...`) and `SUMUP_MERCHANT_CODE` in the DigitalOcean settings, never in the repo. Both are needed; without them nothing changes and customers still pay at the bar. Optional: `PUBLIC_URL` (e.g. `https://bar.surfventura.club`) if the app sits behind a proxy and the address it sees is not the public one.
+
+When on, a customer with a tab and no drinks waiting sees **Pay my tab · €X**. It creates a SumUp Hosted Checkout for exactly the tab total and sends them to SumUp's payment page (Apple Pay shows there only if SumUp enables it for your account). SumUp sends them back to the app, and also calls `/api/pay/webhook`. The server never trusts either: it asks SumUp for the checkout status and only when it is PAID, for the exact tab total, with no new drinks, does it close the tab as **Card** (recorded as an online payment with the SumUp transaction code, so reports match).
+
+If anything does not match (the tab changed while paying, drinks were added, the tab was already closed, the amount differs) the tab is left open and a red **"<name> paid €X online"** alert appears at the top of the bar screen with the reason and the SumUp transaction code. Tap it, check the SumUp app (refund or close the tab by hand), then mark it handled. Pending checkouts are re-checked every minute for 2 hours, in case the customer closed the browser.
+
+Testing: `SUMUP_API_BASE` points the app at another server (used for a fake SumUp in tests). A real test: pay a one-drink tab with your own card, check it closes as Card, then refund it in the SumUp app.
+
 ## Customers online
 
 The bartender header shows "Customers online: N", the number of customer pages open right now (each open page keeps one live connection to the server; bartender screens are not counted). It is approximate: phones that lock their screen or switch apps often drop the connection, and a person with two tabs open counts twice. The Day report also shows "Most customers online" with the time it happened (saved with the other data; only the day's peak is kept).

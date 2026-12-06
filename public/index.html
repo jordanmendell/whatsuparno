@@ -35,6 +35,10 @@
   .brand img { width: 52px; height: 52px; border-radius: 12px; display: block; flex: none; }
   .brand .grow { flex: 1; min-width: 0; }
   .sub { margin: 4px 0 0; color: var(--muted); }
+  .paybtn { display: block; width: 100%; margin: 0 0 12px; padding: 14px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 18px; font-weight: 600; cursor: pointer; }
+  .paybtn:disabled { opacity: .6; cursor: default; }
+  .paywait { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+  .paybanner { position: sticky; top: 0; z-index: 30; margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--card, #fff); border: 2px solid var(--accent); font-weight: 600; text-align: center; }
   .cheersbtn { margin: 6px 0 16px; padding: 12px 22px; border-radius: 99px; border: 2px solid var(--accent); background: transparent; color: var(--accent-strong, var(--accent)); font-size: 18px; font-weight: 600; cursor: pointer; }
   .cheersbtn:disabled { opacity: .6; cursor: default; }
   .menuhead { position: absolute; left: -9999px; }
@@ -446,6 +450,7 @@ const I18N = {
     menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
+    payBtn: 'Pay my tab', payWait: 'You can pay here once your drinks are served.', payNoteOn: 'This is your running total. Pay here, or close out with the bartender.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.", sentPayHead: 'Pay at the bar, not in this app.', sentPayBody: "When you're done, close out your tab with the bartender.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     feedLink: 'See what everyone else is ordering', feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing yet tonight. Orders show up here as they are placed.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
@@ -470,6 +475,7 @@ const I18N = {
     menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
+    payBtn: 'Paga il mio conto', payWait: 'Potrai pagare qui quando i tuoi drink saranno serviti.', payNoteOn: 'Questo è il tuo conto finora. Paga qui, oppure salda con il barman.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.', sentPayHead: 'Il pagamento si fa al bar, non in questa app.', sentPayBody: 'Quando hai finito, salda il conto direttamente con il barman.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     feedLink: 'Guarda cosa ordinano gli altri', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora niente stasera. Gli ordini compaiono qui appena fatti.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
@@ -1422,17 +1428,58 @@ function renderTable() {
       el('div', { textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }),
       el('span', { className: 'pill ' + o.status, textContent: o.status === 'making' && lastTable.fun && lastTable.fun.name ? t('st_making_fun', { name: lastTable.fun.name }) : t('st_' + o.status) })));
   }
+  $('payHint').hidden = !!lastTable.payOnline;
   const tb = $('tab'); tb.textContent = '';
   if (tab.items.length) {
     const box = el('div', { className: 'tab' });
     for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
     box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
-    tb.append(box, el('p', { style: 'font-size:15px;font-weight:600;margin:8px 0 12px', textContent: t('payNote') }));
+    tb.append(box, el('p', { style: 'font-size:15px;font-weight:600;margin:8px 0 12px', textContent: t(lastTable.payOnline ? 'payNoteOn' : 'payNote') }));
+    if (lastTable.payOnline) {
+      if (orders.some((o) => o.status === 'new' || o.status === 'making')) tb.append(el('p', { className: 'paywait', textContent: t('payWait') }));
+      else tb.append(payButton());
+    }
     if (lastTable.fun) tb.append(cheersButton());
   }
   updateNav();
 }
 
+// Online payment (only when the bar has set up SumUp): start a checkout for the whole tab and go to SumUp's payment page.
+function payButton() {
+  const b = el('button', { type: 'button', className: 'paybtn', textContent: t('payBtn') + ' · ' + money(lastTable.tab.total) });
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const r = await fetch('/api/pay/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { location.href = j.url; return; }
+      payBanner(r.status === 409 ? t('payWait') : t('payErr'));
+    } catch (e) { payBanner(t('payErr')); }
+    b.disabled = false;
+  };
+  return b;
+}
+let payBannerEl = null;
+function payBanner(msg) {
+  if (!payBannerEl) { payBannerEl = el('div', { className: 'paybanner', role: 'status' }); document.body.prepend(payBannerEl); }
+  payBannerEl.textContent = msg; payBannerEl.hidden = false;
+}
+// Coming back from SumUp: ask the server to confirm the payment (it checks with SumUp itself), retrying briefly if still pending.
+(async function payReturn() {
+  const ref = new URLSearchParams(location.search).get('pay');
+  if (!ref) return;
+  try { const u = new URL(location.href); u.searchParams.delete('pay'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+  payBanner(t('payChecking'));
+  for (let n = 0; n < 8; n++) {
+    let j = null;
+    try { const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref }) }); if (r.ok) j = await r.json(); } catch (e) {}
+    if (j && j.status === 'paid') { payBanner(t('payDone')); refreshTable(); return; }
+    if (j && j.status === 'review') { payBanner(t('payReview')); refreshTable(); return; }
+    if (j && j.status === 'failed') { payBanner(t('payFail')); return; }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  payBanner(t('payReview'));
+})();
 // "Cheers!" button (fun mode, after ordering): a small hello to the bar, limited to one every 30 seconds.
 let cheersUntil = 0, cheersTimer = null;
 function cheersButton() {
