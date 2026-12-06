@@ -87,7 +87,7 @@ function inSchedule() {
 const orderingMode = () => (state.ordering && ['open', 'closed'].includes(state.ordering.mode) ? state.ordering.mode : 'auto');
 const orderingOpen = () => { const m = orderingMode(); return m === 'open' ? true : m === 'closed' ? false : inSchedule(); };
 const MAX_PER_ITEM = Math.max(1, Number(process.env.MAX_PER_ITEM) || 8), MAX_PER_ORDER = Math.max(1, Number(process.env.MAX_PER_ORDER) || 12);   // limits per single order
-const orderingInfo = () => ({ maxItem: MAX_PER_ITEM, maxOrder: MAX_PER_ORDER, open: orderingOpen(), mode: orderingMode(), scheduled: inSchedule(), schedule: scheduleOn() ? { days: ORDER_DAYS, from: ORDER_FROM, to: ORDER_TO } : null });
+const orderingInfo = () => ({ emailOn: emailOn(), maxItem: MAX_PER_ITEM, maxOrder: MAX_PER_ORDER, open: orderingOpen(), mode: orderingMode(), scheduled: inSchedule(), schedule: scheduleOn() ? { days: ORDER_DAYS, from: ORDER_FROM, to: ORDER_TO } : null });
 const funOn = () => !(state.fun && state.fun.on === false);   // "Fun mode" switch (bartender screen); on by default
 const funInfo = () => ({ on: funOn(), name: BARTENDER_NAME, runner: RUNNER_NAME });
 // ----- cheers: a customer taps "Cheers!", the bar can cheer back (kept in memory, only the daily count is saved) -----
@@ -601,6 +601,87 @@ const SUMUP_BASE = String(process.env.SUMUP_API_BASE || 'https://api.sumup.com')
 const PUBLIC_URL = String(process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
 const PAY_CUR = /^[A-Za-z]{3}$/.test(CURRENCY) ? CURRENCY.toUpperCase() : 'EUR';
 const sumupOn = () => !!(SUMUP_KEY && SUMUP_MERCHANT);
+// ----- email (Resend). Off unless RESEND_API_KEY and EMAIL_FROM are set; every send is best-effort and never blocks a request. -----
+const RESEND_KEY = process.env.RESEND_API_KEY || '', EMAIL_FROM = process.env.EMAIL_FROM || '';
+const RESEND_BASE = (process.env.RESEND_API_BASE || 'https://api.resend.com').replace(/\/$/, '');
+const emailOn = () => !!(RESEND_KEY && EMAIL_FROM);
+const escH = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function sendEmail({ to, subject, text, html }) {
+  if (!emailOn() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(to || ''))) return false;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(RESEND_BASE + '/emails', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { Authorization: 'Bearer ' + RESEND_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, text, html }) });
+      if (r.ok) return true;
+      if (r.status < 500 && r.status !== 429) { console.warn('Email refused:', r.status, (await r.text().catch(() => '')).slice(0, 200)); return false; }
+    } catch (e) { console.warn('Email error:', e && e.message); }
+    await new Promise((ok) => setTimeout(ok, 1500));
+  }
+  return false;
+}
+const MAILT = {
+  en: {
+    hi: 'Hi {name},', link: 'Event page', foot: 'Surf Ventura',
+    confirm: { s: "You're in: {t}", b: "You're registered for {t}." }, people: 'People: {n}', paidLine: 'Paid online: {amt}. To cancel or change, please contact the bar.',
+    reminder: { s: 'Reminder: {t} is {day}', b: 'A quick reminder that {t} is coming up. We look forward to seeing you.' },
+    changed: { s: 'Update: {t}', b: 'The details of {t} have changed. Here is the latest:' },
+    cancelled: { s: 'Cancelled: {t}', b: 'We are sorry, {t} on {day} has been cancelled.' }, refund: 'The bar will refund your payment of {amt}.',
+    code: { s: 'Your Surf Ventura sign-in code', b: 'Your sign-in code is:', n: 'It works for 10 minutes. If you did not ask for it, you can ignore this email.' },
+  },
+  it: {
+    hi: 'Ciao {name},', link: "Pagina dell'evento", foot: 'Surf Ventura',
+    confirm: { s: 'Sei iscritto: {t}', b: 'Sei iscritto a {t}.' }, people: 'Persone: {n}', paidLine: 'Pagato online: {amt}. Per annullare o modificare, contatta il bar.',
+    reminder: { s: 'Promemoria: {t} è {day}', b: 'Un promemoria: {t} è in arrivo. Ti aspettiamo.' },
+    changed: { s: 'Aggiornamento: {t}', b: 'I dettagli di {t} sono cambiati. Ecco gli ultimi:' },
+    cancelled: { s: 'Annullato: {t}', b: 'Ci dispiace, {t} del {day} è stato annullato.' }, refund: 'Il bar ti rimborserà il pagamento di {amt}.',
+    code: { s: 'Il tuo codice di accesso a Surf Ventura', b: 'Il tuo codice di accesso è:', n: 'Vale 10 minuti. Se non l\'hai richiesto, puoi ignorare questa email.' },
+  },
+};
+const fillT = (str, v) => String(str).replace(/\{(\w+)\}/g, (_, k) => (v[k] !== undefined ? v[k] : ''));
+const eurTxt = (c) => '€' + (c / 100).toFixed(2).replace(/\.00$/, '');
+const pickL = (v, lang) => (v && typeof v === 'object' ? (v[lang] || v.en || v.it || '') : String(v || ''));
+const mailShell = (lang, lines, cta, big) => {
+  const T = MAILT[lang] || MAILT.en;
+  const text = lines.join('\n') + (big ? '\n\n' + big : '') + (cta ? '\n\n' + T.link + ': ' + cta : '') + '\n\n' + T.foot;
+  const html = '<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1d2b27;line-height:1.5">' + lines.map((l) => '<p style="margin:0 0 12px">' + escH(l) + '</p>').join('')
+    + (big ? '<p style="font-size:32px;letter-spacing:6px;font-weight:600;margin:16px 0">' + escH(big) + '</p>' : '')
+    + (cta ? '<p><a href="' + escH(cta) + '" style="display:inline-block;background:#e41c54;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px">' + escH(T.link) + '</a></p>' : '')
+    + '<p style="color:#556b63;font-size:13px;margin-top:24px">' + escH(T.foot) + '</p></div>';
+  return { text, html };
+};
+const whenTxt = (date, time, lang) => { try { return new Date(date + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (time ? (lang === 'it' ? ' alle ' : ' at ') + time : ''); } catch { return date + (time ? ' ' + time : ''); } };
+// kind: confirm | reminder | changed | cancelled. ev is a public event object, who the registration entry.
+function eventMail(kind, ev, date, who, base) {
+  if (!emailOn() || !who || !who.email) return;
+  const lang = who.lang === 'it' ? 'it' : 'en', T = MAILT[lang], title = pickL(ev.title, lang) || ev.id, when = whenTxt(date, ev.time, lang);
+  const first = String(who.name || '').split(' ')[0] || '';
+  const v = { name: first, t: title, day: whenTxt(date, '', lang) };
+  const lines = [fillT(T.hi, v), fillT(T[kind].b, v)];
+  if (kind !== 'cancelled') { lines.push(when); if (ev.location) lines.push(ev.location); }
+  if (kind === 'confirm') { lines.push(fillT(T.people, { n: 1 + (who.guests || 0) })); if (who.paid) lines.push(fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) })); }
+  if (kind === 'cancelled' && who.paid) lines.push(fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }));
+  const m = mailShell(lang, lines, base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) : '');
+  sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text: m.text, html: m.html }).catch(() => {});
+}
+function codeMail(to, code, lang) {
+  const T = MAILT[lang === 'it' ? 'it' : 'en'], l = lang === 'it' ? 'it' : 'en';
+  const m = mailShell(l, [T.code.b], '', code);
+  m.text += '\n' + T.code.n; m.html = m.html.replace('<p style="color:#556b63', '<p style="margin:0 0 12px">' + escH(T.code.n) + '</p><p style="color:#556b63');
+  return sendEmail({ to, subject: T.code.s, text: m.text, html: m.html });
+}
+// Reminder sweep: once per registration, when the event starts within 24 hours (not for people who signed up inside that window).
+async function sendReminders() {
+  if (!emailOn()) return;
+  const now = Date.now(); let changed = false;
+  for (const ev of upcomingEvents()) {
+    if (!ev.startsAt || ev.startsAt <= now || ev.startsAt - now > 24 * 3600 * 1000) continue;
+    for (const r of rsvps[rsvpKey(ev.id, ev.nextDate)] || []) {
+      if (r.reminded || r.walkin || !r.email || (r.at || 0) > ev.startsAt - 24 * 3600 * 1000) continue;
+      r.reminded = true; changed = true;
+      eventMail('reminder', ev, ev.nextDate, r, PUBLIC_URL);
+    }
+  }
+  if (changed) saveRsvps();
+}
 const publicBase = (req) => PUBLIC_URL || ((String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || 'http') + '://' + (req.headers['x-forwarded-host'] || req.headers.host));
 const sumupFetch = (p, opts) => fetch(SUMUP_BASE + p, Object.assign({ headers: { Authorization: 'Bearer ' + SUMUP_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) }, opts || {}));
 function prunePayChecks() {
@@ -632,9 +713,10 @@ async function finalizeEventPay(p) {
     else if (ev.max && totalCount(ev, list) + 1 + p.guests > ev.max) why = 'The event filled up before the payment completed.';
     p.done = true;
     if (!why) {
-      const entry = { name: p.name, email: p.email, guests: p.guests, token: p.token, at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code };
+      const entry = { name: p.name, email: p.email, guests: p.guests, token: p.token, at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code, lang: p.lang || 'en' };
       if (p.profile) entry.profile = p.profile;
       list.push(entry); saveRsvps(); p.result = 'paid';
+      eventMail('confirm', ev, p.date, entry, p.base || PUBLIC_URL);
     } else {
       state.payAlerts.push({ id: newTabId(), table: p.name + ' \u00b7 ' + ((ev && ev.title && (ev.title.en || ev.title.it)) || p.eventId), amount: paid, at: Date.now(), tx: code, why: why + ' Refund it in the SumUp app.' });
       p.result = 'review';
@@ -687,6 +769,7 @@ function prunePaidOrders() {
   if (state.orders.length !== before) save();
 }
 prunePaidOrders();
+if (emailOn()) { setTimeout(() => sendReminders().catch(() => {}), 20000).unref(); setInterval(() => sendReminders().catch(() => {}), 10 * 60 * 1000).unref(); }
 if (sumupOn()) setInterval(() => { prunePaidOrders(); for (const p of Object.values(state.payChecks)) if (!p.done && Date.now() - p.createdAt < 2 * 3600e3) finalizePay(p).catch(() => {}); }, 60000).unref();
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -898,7 +981,8 @@ const profileFrom = (req) => {
   return crypto.timingSafeEqual(a, b) ? p : null;
 };
 const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', lang: p.lang === 'it' ? 'it' : p.lang === 'en' ? 'en' : '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, share: p.share === true, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
-const codeFails = new Map();
+const codeFails = new Map(), mailAsks = new Map(), mailCodes = new Map();   // email sign-in: asks per address/ip, and the pending one-time codes
+setInterval(() => { const n = Date.now(); for (const [k, v] of mailCodes) if (v.exp < n) mailCodes.delete(k); for (const [k, v] of mailAsks) if (!v.some((t) => n - t < 15 * 60 * 1000)) mailAsks.delete(k); }, 5 * 60 * 1000).unref();
 const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 5;
 const dropAvatar = (p) => {
   if (!p.avatar) return;
@@ -1037,15 +1121,16 @@ async function handleApi(req, res, url) {
           redirect_url: base + '/e/' + encodeURIComponent(ev.id) + '?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
         const c = await r.json().catch(() => ({}));
         if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp event checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please try again.', code: 'rsvp_paysrv' }); }
-        state.payChecks[ref] = { ref, id: c.id, kind: 'event', eventId: ev.id, date: ev.nextDate, name, email, guests, profile: prof ? prof.id : '', token, amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+        state.payChecks[ref] = { ref, id: c.id, kind: 'event', eventId: ev.id, date: ev.nextDate, name, email, guests, profile: prof ? prof.id : '', lang: body.lang === 'it' ? 'it' : 'en', base, token, amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
         save();
         return send(res, 202, { pay: c.hosted_checkout_url });
       } catch (e) { console.warn('SumUp event checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please try again.', code: 'rsvp_paysrv' }); }
     }
-    const entry = { name, email, guests, token, at: Date.now(), title: ev.title, time: ev.time };
+    const entry = { name, email, guests, token, at: Date.now(), title: ev.title, time: ev.time, lang: body.lang === 'it' ? 'it' : 'en' };
     if (prof) { entry.profile = prof.id; if (!prof.email) { prof.email = email; saveProfiles(); } }
     list.push(entry);
     saveRsvps(); broadcast('events');
+    eventMail('confirm', ev, ev.nextDate, entry, publicBase(req));
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
   if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, orderingInfo());
@@ -1160,6 +1245,38 @@ async function handleApi(req, res, url) {
       p.lastSeen = Date.now(); saveProfiles();
       return send(res, 200, { id: p.id, token: p.token, profile: profileView(p) });
     }
+    // Sign in with an emailed one-time code. Always answers the same way, so it cannot be used to find out who has a profile.
+    if (method === 'POST' && pathname === '/api/profile/email-code') {
+      if (!emailOn()) return send(res, 503, { error: 'Email sign-in is not available.', code: 'mail_off' });
+      const body = await readBody(req);
+      const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+      const asks = (mailAsks.get(email) || []).filter((t) => Date.now() - t < 15 * 60 * 1000), ipAsks = (mailAsks.get('ip:' + ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000);
+      if (asks.length >= 3 || ipAsks.length >= 10) return send(res, 429, { error: 'Too many tries. Please wait a few minutes.', code: 'rate' });
+      asks.push(Date.now()); ipAsks.push(Date.now()); mailAsks.set(email, asks); mailAsks.set('ip:' + ip, ipAsks);
+      const p = Object.values(profiles).filter((x) => x.email === email && !x.pendingDeletion).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0))[0];
+      if (p) {
+        const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        mailCodes.set(email, { hash: keyHash(code).toString('hex'), exp: Date.now() + 10 * 60 * 1000, tries: 0, id: p.id });
+        codeMail(email, code, p.lang || body.lang).catch(() => {});
+      }
+      return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/profile/email-verify') {
+      if (codeLocked(ip)) return send(res, 429, { error: 'Too many tries. Please wait a few minutes.' });
+      const body = await readBody(req);
+      const email = String(body.email || '').trim().toLowerCase().slice(0, 120), code = String(body.code || '').replace(/\D/g, '');
+      const c = mailCodes.get(email);
+      const fail = () => { const recent = (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000); recent.push(Date.now()); codeFails.set(ip, recent); return send(res, 404, { error: "That code didn't work. Ask for a new one." }); };
+      if (!c || c.exp < Date.now() || c.tries >= 5) { mailCodes.delete(email); return fail(); }
+      c.tries++;
+      if (!crypto.timingSafeEqual(keyHash(code), Buffer.from(c.hash, 'hex'))) return fail();
+      mailCodes.delete(email);
+      const p = profiles[c.id];
+      if (!p || p.pendingDeletion) return fail();
+      p.lastSeen = Date.now(); saveProfiles();
+      return send(res, 200, { id: p.id, token: p.token, profile: profileView(p) });
+    }
     const me = profileFrom(req);
     if (!me) return send(res, 401, { error: 'No profile on this phone.', code: 'no_profile' });
     if (method === 'GET' && pathname === '/api/profile/me') {
@@ -1170,7 +1287,13 @@ async function handleApi(req, res, url) {
       const body = await readBody(req);
       const name = cleanFirst(body.name), init = cleanInit(body.init);
       if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
-      me.name = name; me.init = init; saveProfiles();
+      me.name = name; me.init = init;
+      if (body.email !== undefined) {   // optional: the address for sign-in codes and event emails ('' removes it)
+        const em = String(body.email || '').trim().toLowerCase().slice(0, 120);
+        if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+        me.email = em;
+      }
+      saveProfiles();
       return send(res, 200, { profile: profileView(me) });
     }
     if (method === 'GET' && pathname === '/api/profile/events') return send(res, 200, { events: profileRegistrations(me.id) });
@@ -1419,6 +1542,7 @@ async function handleApi(req, res, url) {
       const want = typeof ev.id === 'string' && ev.id ? ev.id : '';
       let idx = want ? list.findIndex((x) => x && x.id === want) : -1;
       if (idx < 0 && list.length >= 30) return send(res, 400, { error: 'Too many events (max 30)' });
+      const beforeEv = want ? upcomingEvents().find((e) => e.id === want) : null;
       const taken = new Set(list.filter((x, i) => i !== idx).map((x) => x && x.id));
       const base = slugify(want || (typeof title === 'string' ? title : (title.en || title.it)));
       let id = base, n = 2;
@@ -1429,6 +1553,11 @@ async function handleApi(req, res, url) {
       writeJson(EVENTS_FILE, list);
       broadcast('events');
       lumaSyncAll().catch(() => {});
+      if (beforeEv && emailOn()) {   // tell registered guests when the date, time, place or name changed
+        const afterEv = upcomingEvents().find((e) => e.id === id);
+        const key = (e) => [e.nextDate, e.time, e.location, pickL(e.title, 'en'), pickL(e.title, 'it')].join('|');
+        if (afterEv && key(beforeEv) !== key(afterEv)) for (const r of rsvps[rsvpKey(beforeEv.id, beforeEv.nextDate)] || []) if (!r.walkin) eventMail('changed', afterEv, afterEv.nextDate, r, PUBLIC_URL);
+      }
       return send(res, 200, { ok: true, id });
     }
     if (method === 'POST' && pathname === '/api/bar/events/delete') {
@@ -1437,6 +1566,15 @@ async function handleApi(req, res, url) {
       const list = readEvents();
       const next = list.filter((x) => !(x && x.id === id));
       if (next.length === list.length) return send(res, 404, { error: 'Event not found' });
+      const gone = upcomingEvents().find((e) => e.id === id);
+      if (gone) {   // cancelled: email the guests and raise a refund alert for anyone who paid
+        for (const r of rsvps[rsvpKey(gone.id, gone.nextDate)] || []) {
+          if (r.walkin) continue;
+          eventMail('cancelled', gone, gone.nextDate, r, PUBLIC_URL);
+          if (r.paid) state.payAlerts.push({ id: newTabId(), table: r.name + ' \u00b7 ' + pickL(gone.title, 'en'), amount: r.paidAmount || 0, at: Date.now(), tx: r.payRef || '', why: 'The event was deleted. Refund this ticket in the SumUp app.' });
+        }
+        save();
+      }
       writeJson(EVENTS_FILE, next);
       broadcast('events');
       return send(res, 200, { ok: true });

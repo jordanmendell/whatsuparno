@@ -486,3 +486,17 @@ The report boxes and the tab list rows share one icon per payment type (receipt,
 ### Break-even goal (Costs tab and Orders screen)
 Under "Running costs" a line shows the **sales needed per opening day to break even**: the per-opening-day running costs divided by the average gross margin, then raised by the IVA % so it matches the menu prices the till shows. The margin is weighted by what was really sold in the last 60 days (closed tabs); with no recent sales it falls back to the plain average of the menu margins. It covers the running costs only, and assumes the costs you entered are before IVA.
 The same figure appears at the top of the **Orders and Tabs** screen as tonight's goal, with a progress bar of today's sales (closed and open tabs) plus online event tickets paid today, shown as a separate purple part of the bar and counted at face value. Bartenders see only that one goal figure and the progress, not the costs behind it. If no running costs are entered, the bar is hidden.
+
+## Emails (optional, Resend)
+Set two environment variables on DigitalOcean to turn emails on; without them nothing is sent and the email options stay hidden:
+- `RESEND_API_KEY`: an API key from resend.com.
+- `EMAIL_FROM`: the sender, for example `Surf Ventura <hello@surfventura.club>`. The domain must be verified in Resend (add the DNS records Resend shows you), otherwise Resend refuses to send.
+
+What gets sent (English or Italian, following the language the person registered in):
+- **Confirmation** when someone registers for an event or when a paid registration is confirmed (date, time, place, number of people, and the paid amount).
+- **Reminder** once, when the event starts within 24 hours. Anyone who registered inside that window is not reminded (they just got a confirmation).
+- **Changes**: if you change an event's date, time, place or title in Event management, everyone registered gets an update email. Edits to the description, capacity or price send nothing.
+- **Cancellation** when you delete an event: registered guests are emailed, and every paid guest also raises a refund alert for the bar.
+- **Sign-in code**: on the profile screen a customer can tap "Sign in with email instead", enter the email on their profile and get a 6-digit code (valid 10 minutes, 5 tries, 3 requests per address per 15 minutes). The reply is the same whether or not the address has a profile. Recovery codes keep working. A profile gets its email from event registration, or the customer can enter it under their profile ("Email").
+- Walk-ins added by the bar never get emails. Sends are best-effort and retried once; failures are only logged.
+- Settings for tests: `RESEND_API_BASE` points at a stand-in server.

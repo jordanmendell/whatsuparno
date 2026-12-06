@@ -674,7 +674,7 @@ function buildForm(left) {
     if (ui.busy) return;
     ui.busy = true; ui.error = ''; submit.disabled = true;
     try {
-      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests }) });
+      const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests, lang }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 202 && j.pay) { whoSave(ui.name, ui.email); location.href = j.pay; return; }
       if (r.ok) { setToken(key(), j.token); whoSave(ui.name, ui.email); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false; await load(); requestAnimationFrame(() => { const c = $('rcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return; }
