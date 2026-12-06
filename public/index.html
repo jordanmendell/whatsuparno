@@ -44,6 +44,7 @@
   .owedbanner .ob { margin-top: 4px; font-size: 15px; }
   .owedbanner .ol { margin-top: 2px; font-size: 14px; opacity: .75; }
   .owedbanner .oall { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(224,112,95,.4); font-weight: 700; font-size: 16px; }
+  .tab .line.sub { opacity: .8; border-top: 1px solid rgba(0,0,0,.12); margin-top: 6px; padding-top: 6px; }
   .tab .line.owedhd { margin-top: 10px; font-weight: 700; color: #c9503f; }
   .tab .line.owedit { font-size: 14px; opacity: .85; }
   .tab .line.owedgrand { border-top: 2px dashed #e0705f; margin-top: 8px; padding-top: 8px; }
@@ -501,7 +502,7 @@ const I18N = {
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     payNow: 'Pay now', keepOpen: 'Keep tab open', tabTapPay: 'Tap to see or pay', tabTap: 'Tap to see your tab', tabAdded1: '+ 1 item', tabAddedN: '+ {n} items',
     yourTab: 'Your tab', tabItems1: '1 item', tabItemsN: '{n} items', tabClose: 'Close',
-    owedTitle: 'You have an unpaid tab', owedAll: 'Total owed with your current tab: {total}', owedBefore: 'Unpaid from {date}', owedGrand: 'Total owed', owedBody: '{total} from {date}', owedPay: 'Pay now', owedErr: 'Could not start the payment. Please pay at the bar.', payBtn: 'Pay my tab', payNoteOn: 'This is your running total. You can pay here.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
+    owedTitle: 'You have an unpaid tab', owedAll: 'Total owed with your current tab: {total}', owedBefore: 'Unpaid from {date}', tabOwedS: 'Includes unpaid from before \u00b7 tap to pay', owedGrand: 'Total owed', owedBody: '{total} from {date}', owedPay: 'Pay now', owedErr: 'Could not start the payment. Please pay at the bar.', payBtn: 'Pay my tab', payNoteOn: 'This is your running total. You can pay here.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total.',
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     browseNote: "You can browse our menu, but you must scan the QR code in the bar to actually order.", browseNotePay: 'Remote order', payOrder: 'Pay and order · {n} {items} · {total}', scanBtn: 'Scan the QR code at the bar to order', feedLink: "See what's being ordered tonight", feedSince: 'Last {n} hours', feedTotal: '{n} items', feedTotal1: '1 item', feedLiveNote: 'Updates live as orders come in', feedHero: "Tonight's top items", feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing ordered yet. Items show up here as they are ordered.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
@@ -530,7 +531,7 @@ const I18N = {
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     payNow: 'Paga ora', keepOpen: 'Lascia il conto aperto', tabTapPay: 'Tocca per vedere o pagare', tabTap: 'Tocca per vedere il conto', tabAdded1: '+ 1 articolo', tabAddedN: '+ {n} articoli',
     yourTab: 'Il tuo conto', tabItems1: '1 articolo', tabItemsN: '{n} articoli', tabClose: 'Chiudi',
-    owedTitle: 'Hai un conto da pagare', owedAll: 'Totale da pagare con il conto attuale: {total}', owedBefore: 'Da pagare del {date}', owedGrand: 'Totale da pagare', owedBody: '{total} del {date}', owedPay: 'Paga ora', owedErr: 'Impossibile avviare il pagamento. Paga al bar.', payBtn: 'Paga il mio conto', payNoteOn: 'Questo è il tuo conto finora. Puoi pagare qui.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
+    owedTitle: 'Hai un conto da pagare', owedAll: 'Totale da pagare con il conto attuale: {total}', owedBefore: 'Da pagare del {date}', tabOwedS: 'Include i conti da pagare \u00b7 tocca per pagare', owedGrand: 'Totale da pagare', owedBody: '{total} del {date}', owedPay: 'Paga ora', owedErr: 'Impossibile avviare il pagamento. Paga al bar.', payBtn: 'Paga il mio conto', payNoteOn: 'Questo è il tuo conto finora. Puoi pagare qui.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     browseNote: "Puoi guardare il nostro menu, ma per ordinare devi inquadrare il QR code nel bar.", browseNotePay: 'Ordine da remoto', payOrder: 'Paga e ordina · {n} {items} · {total}', scanBtn: 'Inquadra il QR code al bar per ordinare', feedLink: 'Guarda cosa si ordina stasera', feedSince: 'Ultime {n} ore', feedTotal: '{n} articoli', feedTotal1: '1 articolo', feedLiveNote: 'Si aggiorna in diretta man mano che arrivano gli ordini', feedHero: 'I più ordinati di stasera', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora nessun ordine. Gli articoli compaiono qui appena ordinati.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
@@ -1314,6 +1315,20 @@ function updateNav() {
   $('catnav').hidden = !(multi || hasTab);
   requestAnimationFrame(updateArrows);
 }
+// The running tab as a box. With unpaid tabs from earlier it ends in ONE total for everything, which is also what the Pay button charges.
+function buildTabBox(tab) {
+  const box = el('div', { className: 'tab' });
+  for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
+  if (!owedList.length) { box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) }))); return box; }
+  box.append(el('div', { className: 'line sub' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
+  for (const o of owedList) {
+    const date = new Date(o.at).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
+    box.append(el('div', { className: 'line owedhd' }, el('span', { textContent: t('owedBefore').replace('{date}', date) }), el('span', { textContent: money(o.total) })));
+    for (const l of o.lines) box.append(el('div', { className: 'line owedit' }, el('span', { textContent: `${l.qty} × ${tr(l.name)}` }), el('span', { textContent: l.price != null ? money(l.price * l.qty) : '' })));
+  }
+  box.append(el('div', { className: 'line total owedgrand' }, el('span', { textContent: t('owedGrand') }), el('span', { textContent: money(tab.total + owedSum) })));
+  return box;
+}
 let tabUnits = null, tabAddedUntil = 0, tabAddedN = 0, tabAddedTimer = null;
 function renderTabLine() {
   const tab = lastTable && lastTable.tab, has = !!(tab && tab.items.length);
@@ -1330,8 +1345,8 @@ function renderTabLine() {
   if (has) {
     const added = Date.now() < tabAddedUntil;
     $('tabLineL').textContent = t('yourTab') + ' \u00b7 ' + (added ? (tabAddedN === 1 ? t('tabAdded1') : t('tabAddedN', { n: tabAddedN })) : (n === 1 ? t('tabItems1') : t('tabItemsN', { n })));
-    $('tabLineS').textContent = t(lastTable.payOnline ? 'tabTapPay' : 'tabTap');
-    $('tabLineR').textContent = money(tab.total) + ' \u203a';
+    $('tabLineS').textContent = owedSum > 0 ? t('tabOwedS') : t(lastTable.payOnline ? 'tabTapPay' : 'tabTap');
+    $('tabLineR').textContent = money(tab.total + owedSum) + ' \u203a';
   }
   renderTabSheet();
 }
@@ -1341,9 +1356,7 @@ function renderTabSheet() {
   $('tsTitle').textContent = t('yourTab'); $('tsClose').textContent = t('tabClose') + ' \u2304';
   if (!tab || !tab.items.length) { if (dlg.open) dlg.close(); return; }
   const body = $('tsBody'); body.textContent = '';
-  const box = el('div', { className: 'tab' });
-  for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} \u00d7 ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
-  box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
+  const box = buildTabBox(tab);
   body.append(box, el('p', { style: 'font-size:15px;font-weight:600;margin:8px 0 12px', textContent: t(lastTable.payOnline ? 'payNoteOn' : 'payNote') }));
   if (lastTable.payOnline) {
     body.append(payButton());
@@ -1630,17 +1643,7 @@ function renderTable() {
   }
   const tb = $('tab'); tb.textContent = '';
   if (tab.items.length) {
-    const box = el('div', { className: 'tab' });
-    for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
-    box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
-    if (owedList.length) {
-      for (const o of owedList) {
-        const date = new Date(o.at).toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
-        box.append(el('div', { className: 'line owedhd' }, el('span', { textContent: t('owedBefore').replace('{date}', date) }), el('span', { textContent: money(o.total) })));
-        for (const l of o.lines) box.append(el('div', { className: 'line owedit' }, el('span', { textContent: `${l.qty} \u00d7 ${tr(l.name)}` }), el('span', { textContent: l.price != null ? money(l.price * l.qty) : '' })));
-      }
-      box.append(el('div', { className: 'line total owedgrand' }, el('span', { textContent: t('owedGrand') }), el('span', { textContent: money(tab.total + owedSum) })));
-    }
+    const box = buildTabBox(tab);
     tb.append(box, el('p', { style: 'font-size:15px;font-weight:600;margin:8px 0 12px', textContent: t(lastTable.payOnline ? 'payNoteOn' : 'payNote') }));
     if (lastTable.payOnline) {
       tb.append(payButton());
