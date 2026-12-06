@@ -444,7 +444,7 @@ let lastOpen = null;
 setInterval(() => { const o = orderingOpen(); if (lastOpen !== null && o !== lastOpen) broadcast('menu'); lastOpen = o; }, 20000).unref();
 
 // ---------- http ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
 
 const zlib = require('zlib');
 const acceptsGzip = (req) => !!req && /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));

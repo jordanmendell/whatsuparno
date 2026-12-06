@@ -192,6 +192,26 @@
   button.act.danger { color: var(--bad); }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .empty { color: var(--muted); padding: 8px 0; }
+  /* Homewrecker: the picture dances around the screen (and gets bigger and smaller) while the sound plays; it never blocks taps */
+  .hwdance { position: fixed; right: 12px; top: 70px; width: 120px; z-index: 9998; pointer-events: none; }
+  .hwdance img { width: 100%; display: block; border-radius: 12px; border: 3px solid #e41c54; box-shadow: 0 8px 28px rgba(0,0,0,.6); }
+  .hwstop { position: fixed; right: 12px; bottom: 12px; z-index: 9999; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: 99px; border: 1px solid #e41c54; background: #2b0a14; color: #fff; cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hwdance { left: 0; right: auto; top: 0; width: 200px; animation: hwPath 9s ease-in-out infinite; }
+    .hwdance img { animation: hwPulse 1.4s ease-in-out infinite alternate; }
+    @keyframes hwPath {
+      0%   { transform: translate(2vw, 12vh); }
+      12%  { transform: translate(calc(100vw - 220px), 4vh); }
+      25%  { transform: translate(calc(100vw - 230px), calc(100vh - 280px)); }
+      37%  { transform: translate(calc(45vw - 100px), calc(55vh - 120px)); }
+      50%  { transform: translate(4vw, calc(100vh - 270px)); }
+      62%  { transform: translate(calc(70vw - 100px), calc(30vh - 100px)); }
+      75%  { transform: translate(6vw, 2vh); }
+      88%  { transform: translate(calc(55vw - 100px), calc(100vh - 290px)); }
+      100% { transform: translate(2vw, 12vh); }
+    }
+    @keyframes hwPulse { 0% { transform: scale(.55) rotate(-9deg); } 50% { transform: scale(1.35) rotate(7deg); } 100% { transform: scale(.8) rotate(-4deg); } }
+  }
   .foodalerts { padding: 8px 12px 0; display: grid; gap: 8px; }
   .foodalert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; background: #E24B4A; color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
   .foodalert .sm2 { display: block; font-size: 13px; font-weight: 400; opacity: .92; }
@@ -691,6 +711,20 @@ async function loadHomewrecker() {
     hwBuf = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
   } catch { hwTried = false; }
 }
+let hwDance = null, hwDanceTimer = null;
+function stopHomewrecker() {
+  try { if (hwSrc) hwSrc.stop(); } catch {}
+  clearTimeout(hwDanceTimer);
+  if (hwDance) { hwDance.remove(); hwDance.stopBtn.remove(); hwDance = null; }
+}
+function startHomewrecker() {
+  stopHomewrecker();
+  const wrap = el('div', { className: 'hwdance', 'aria-hidden': 'true' }, el('img', { src: '/img/homewrecker.jpg', alt: '' }));
+  const btn = el('button', { type: 'button', className: 'hwstop', textContent: 'Stop', onclick: stopHomewrecker });
+  wrap.stopBtn = btn; hwDance = wrap;
+  document.body.append(wrap, btn);
+  hwDanceTimer = setTimeout(stopHomewrecker, ((hwBuf && hwBuf.duration) || 10) * 1000 + 500);
+}
 function beep(food, homewrecker) {
   try {
     const ctx = getCtx();
@@ -761,7 +795,7 @@ async function load() {
   let fresh = false, freshFood = false, freshHW = false;
   for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new') { fresh = true; if (o.kind === 'food') freshFood = true; if (o.items.some((i) => i.id === 'special-homewrecker')) freshHW = true; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
-  if (fresh) beep(freshFood, freshHW);
+  if (fresh) { beep(freshFood, freshHW); if (freshHW) startHomewrecker(); }
   render();
 }
 
