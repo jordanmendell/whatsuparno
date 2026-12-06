@@ -726,7 +726,7 @@ loadProf().then(load, load).then(async () => {
     if (st === 'pending') await new Promise((ok) => setTimeout(ok, 3000));
   }
   try { history.replaceState(null, '', location.pathname); } catch {}
-  if (st === 'paid') { banner.remove(); ui.justDone = true; await load(); return; }
+  if (st === 'paid') { banner.remove(); ui.justDone = true; await load(); requestAnimationFrame(() => { const c = $('rcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return; }
   banner.textContent = st === 'failed' ? t('payFail') : st === 'review' ? t('payReview') : t('payPending');
 });
 </script>
