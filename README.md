@@ -480,3 +480,5 @@ Online-paid event registrations show up in the day, week and month reports as an
 
 ## Report boxes filter the list
 On the day report, the boxes at the top are buttons. Tap **Cash**, **Card (bar)**, **Card (online)**, **Paid and closed** or **Still open** to show only those tabs in the list below; **Event tickets (online)** lists the ticket payments. Tap the highlighted box again (or **Day total**) to show everything. The week and month reports are unchanged.
+
+The report boxes and the tab list rows share one icon per payment type (receipt, check, card, phone, banknote, ticket, clock) so you can match them at a glance.

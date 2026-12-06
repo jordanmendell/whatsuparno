@@ -386,6 +386,12 @@
   .tile .lbl { color: var(--muted); font-size: 14px; }
   .tile .val { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
   .tile.main { border-color: var(--accent); }
+  .ric { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; background: rgba(255,255,255,.08); color: var(--muted); }
+  .ric.k-paid { background: rgba(127,192,138,.16); color: var(--good); } .ric.k-card { background: rgba(90,176,255,.16); color: var(--new); }
+  .ric.k-online { background: rgba(183,156,255,.16); color: #b79cff; } .ric.k-cash { background: rgba(242,184,75,.16); color: #f2b84b; }
+  .ric.k-ticket { background: rgba(228,28,84,.18); color: #ff6f98; }
+  .tile .lbl { display: flex; align-items: center; gap: 8px; }
+  .reprow .who > .ric { align-self: center; }
   button.tile { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; display: block; }
   button.tile:hover { border-color: var(--muted); }
   button.tile.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
@@ -1400,6 +1406,17 @@ async function loadRangeReport() {
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
   renderRecipeLooks($('rrecipes'), r.recipes);
 }
+const REP_SVG = {
+  all: '<path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  paid: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  online: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  cash: '<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/>',
+  ticket: '<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-6z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
+  open: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const repIcon = (kind, px) => { const w = el('span', { className: 'ric' + (kind === 'all' || kind === 'open' ? '' : ' k-' + kind), 'aria-hidden': 'true' }); w.innerHTML = '<svg viewBox="0 0 24 24" width="' + (px || 17) + '" height="' + (px || 17) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + REP_SVG[kind] + '</svg>'; return w; };
+const rowKind = (x, open) => (open ? 'open' : x.payMethod === 'cash' ? 'cash' : x.payMethod === 'card' ? (x.online ? 'online' : 'card') : 'paid');
 let repFilter = '';   // which summary tile filters the day list ('' = everything)
 async function loadReport() {
   if (reportMode !== 'day') return loadRangeReport();
@@ -1410,7 +1427,7 @@ async function loadReport() {
 
   const tiles = $('tiles'); tiles.textContent = '';
   const pick = (k) => { repFilter = repFilter === k ? '' : k; loadReport().catch(() => {}); };
-  const tile = (lbl, val, main, key) => { const on = repFilter === key || (!repFilter && key === ''); const b = el('button', { type: 'button', className: 'tile' + (main ? ' main' : '') + (on && key ? ' sel' : ''), onclick: () => pick(key) }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val })); b.setAttribute('aria-pressed', String(on && !!key)); return b; };
+  const tile = (lbl, val, main, key) => { const on = repFilter === key || (!repFilter && key === ''); const b = el('button', { type: 'button', className: 'tile' + (main ? ' main' : '') + (on && key ? ' sel' : ''), onclick: () => pick(key) }, el('div', { className: 'lbl' }, ...(key !== undefined ? [repIcon(key === '' ? 'all' : key)] : []), lbl), el('div', { className: 'val', textContent: val })); b.setAttribute('aria-pressed', String(on && !!key)); return b; };
   tiles.append(tile('Day total', money(r.total), true, ''), tile('Paid and closed', money(r.paid), false, 'paid'), tile('Card (bar)', money(r.card), false, 'card'), tile('Card (online)', money(r.online || 0), false, 'online'), tile('Cash', money(r.cash), false, 'cash'));
   if ((r.tickets || []).length) { const sum = r.tickets.reduce((n, x) => n + x.amount, 0); const tb = tile('Event tickets (online)', money(sum), false, 'tickets'); tb.append(el('div', { className: 'sm', textContent: 'not in the totals above' })); tiles.append(tb); }
   else if (repFilter === 'tickets') repFilter = '';
@@ -1422,7 +1439,7 @@ async function loadReport() {
   const allRows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
   const keep = { '': () => true, paid: ({ open }) => !open, card: ({ x, open }) => !open && x.payMethod === 'card' && !x.online, online: ({ x, open }) => !open && x.payMethod === 'card' && !!x.online, cash: ({ x, open }) => !open && x.payMethod === 'cash', open: ({ open }) => open, tickets: () => false }[repFilter] || (() => true);
   const rows = allRows.filter(keep);
-  if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, el('div', {}, el('div', {}, x.name, el('span', { className: 'badge', textContent: 'Paid ' + clock(x.at) + ' \u00b7 Event ticket' })), el('div', { className: 'sm', textContent: x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
+  if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('ticket'), el('div', {}, el('div', {}, x.name, el('span', { className: 'badge', textContent: 'Paid ' + clock(x.at) + ' \u00b7 Event ticket' })), el('div', { className: 'sm', textContent: x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
   else if (!rows.length) t.append(el('p', { className: 'empty', textContent: allRows.length ? 'Nothing matches this filter. Tap the highlighted box again to show everything.' : 'No sales on this day.' }));
   const keyOf = (x, open) => (open ? 'o:' + x.table : 'c:' + x.ref);
   const live = new Set(allRows.map(({ x, open }) => keyOf(x, open)));
@@ -1431,7 +1448,7 @@ async function loadReport() {
     const key = keyOf(x, open);
     const box = el('input', { type: 'checkbox', checked: repSel.has(key), onchange: () => { if (box.checked) repSel.add(key); else repSel.delete(key); updateBulk(); } });
     box.setAttribute('aria-label', 'Select ' + x.table);
-    const left = el('div', { className: 'who' }, box, el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) + (x.payMethod ? ' · ' + (x.payMethod === 'cash' ? 'Cash' : x.online ? 'Card online' : 'Card (bar)') : '') })),
+    const left = el('div', { className: 'who' }, box, repIcon(rowKind(x, open)), el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) + (x.payMethod ? ' · ' + (x.payMethod === 'cash' ? 'Cash' : x.online ? 'Card online' : 'Card (bar)') : '') })),
       el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') })));
     const setM = (m) => el('button', { className: 'act', textContent: x.payMethod ? 'Switch to ' + m : m === 'card' ? 'Card' : 'Cash', onclick: async () => { await api('/api/bar/report/method', { ref: x.ref, method: m }); loadReport().catch(() => {}); } });
     const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
