@@ -270,6 +270,10 @@ When a new order arrives while the bartender screen is open, its card flashes a 
 
 The bartender screen keeps the open tab in the address, so a reload stays on it and it can be bookmarked: `/bar?tab=orders`, `/bar?tab=report`, `/bar?tab=events` (Event Mgmt) and `/bar?tab=menu` (Menu Mgmt). Opening `/bar` with no `tab` goes to the last tab used in that browser session, or Orders and tabs.
 
+## Export reports (CSV for Excel and Google Sheets)
+
+On the Reports tab, **Export CSV** downloads one row per sale for the day, week or month currently shown: Date, Time, Customer, Items, Total (EUR), Payment (Cash, Card (bar), Card (online), Remote order, Open (not paid), Paid (type not set)), SumUp code and Type (Tab or Event ticket). Deleted tabs are left out, open tabs show as "Open (not paid)", and paid event tickets get their own rows. The box next to the button picks the format: **Excel (Italy)** uses `;` between columns and `,` for decimals (what Italian Excel expects), **Sheets or Excel (US)** uses `,` and `.`. The choice is remembered on that device. In Google Sheets use File, Import, Upload. Names that start with `=`, `+` or `@` are prefixed with `'` so they cannot run as formulas. Endpoint: `GET /api/bar/report.csv?range=day|week|month&date=YYYY-MM-DD&fmt=it|us` (bar PIN required).
+
 ## QR-only ordering (VENUE_KEY)
 
 Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. The page, the menu, profiles, the cart and the tally work for everyone. What differs is how an order is sent:

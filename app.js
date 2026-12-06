@@ -1587,6 +1587,36 @@ async function handleApi(req, res, url) {
       }
       return send(res, 404, { error: 'Not found' });
     }
+    if (method === 'GET' && pathname === '/api/bar/report.csv') {
+      // One row per sale (tabs and event tickets) for the chosen day, week or month, to open in Excel or Google Sheets.
+      const rg = url.searchParams.get('range'), asked = url.searchParams.get('date') || '';
+      const today = dayKey(Date.now()), anchor = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today, an = dayAt(anchor);
+      let from = anchor, to = anchor;
+      if (rg === 'month') { from = dayKey(new Date(an.getFullYear(), an.getMonth(), 1, 12).getTime()); to = dayKey(new Date(an.getFullYear(), an.getMonth() + 1, 0, 12).getTime()); }
+      else if (rg === 'week') { from = addDays(anchor, -((an.getDay() + 6) % 7)); to = addDays(from, 6); }
+      const it = url.searchParams.get('fmt') !== 'us', sep = it ? ';' : ',';
+      const num = (cents) => { const v = (cents / 100).toFixed(2); return it ? v.replace('.', ',') : v; };
+      const cell = (v) => { let x = String(v == null ? '' : v); if (/^[=+@\t\r]/.test(x)) x = "'" + x; return /[";,\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+      const clock = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+      const lines = (items) => items.map((i) => i.qty + ' x ' + ((i.name && (i.name.en || i.name.it)) || i.name || i.id)).join(', ');
+      const rows = [];
+      for (const t of state.closedTabs) {
+        if (t.voidedAt || !t.items.length) continue;
+        const d = dayKey(t.closedAt); if (d < from || d > to) continue;
+        const pay = t.payMethod === 'cash' ? 'Cash' : t.payMethod === 'card' ? (t.remote ? 'Remote order (card online)' : t.online ? 'Card (online)' : 'Card (bar)') : 'Paid (type not set)';
+        rows.push({ at: t.closedAt, r: [d, clock(t.closedAt), t.table, lines(t.items), num(t.total), pay, t.payRef || '', 'Tab'] });
+      }
+      if (today >= from && today <= to) {
+        const open = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor).filter((t) => t.items.length);
+        for (const t of open) rows.push({ at: t.openedAt || Date.now(), r: [today, t.openedAt ? clock(t.openedAt) : '', t.table, lines(t.items), num(t.total), 'Open (not paid)', '', 'Tab'] });
+      }
+      for (const x of paidTickets(from, to)) rows.push({ at: x.at, r: [x.day, clock(x.at), x.name, x.event + ' x ' + x.people, num(x.amount), 'Card (online)', x.payRef || '', 'Event ticket'] });
+      rows.sort((p, q) => p.at - q.at);
+      const head = ['Date', 'Time', 'Customer', 'Items', 'Total (EUR)', 'Payment', 'SumUp code', 'Type'];
+      const body = '\uFEFF' + [head, ...rows.map((x) => x.r)].map((r) => r.map(cell).join(sep)).join('\r\n') + '\r\n';
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="surfventura-' + (rg === 'month' || rg === 'week' ? rg : 'day') + '-' + from + '.csv"', 'Cache-Control': 'no-store' });
+      return res.end(body);
+    }
     if (method === 'GET' && pathname === '/api/bar/report') {
       const rg = url.searchParams.get('range');
       if (rg === 'week' || rg === 'month') return send(res, 200, buildRangeReport(rg, url.searchParams.get('date') || ''));
