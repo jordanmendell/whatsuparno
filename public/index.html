@@ -39,6 +39,13 @@
   .paybtn:disabled { opacity: .6; cursor: default; }
   .paywait { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
   .paybanner { position: sticky; top: 0; z-index: 30; margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--card, #fff); border: 2px solid var(--accent); font-weight: 600; text-align: center; }
+  .tabline { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 0 0 8px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+  .tabline b { font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+  dialog.tabsheet { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 640px; max-height: 80vh; overflow: auto; border: 0; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; background: var(--panel); color: var(--text); padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  dialog.tabsheet::backdrop { background: rgba(20, 40, 34, .55); }
+  .tshead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .tshead h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 24px; color: var(--accent-strong); }
+  .tshead button { border: 0; background: transparent; color: var(--muted); font-size: 15px; padding: 8px 4px; cursor: pointer; }
   .cheersbtn { margin: 6px 0 16px; padding: 12px 22px; border-radius: 99px; border: 2px solid var(--accent); background: transparent; color: var(--accent-strong, var(--accent)); font-size: 18px; font-weight: 600; cursor: pointer; }
   .cheersbtn:disabled { opacity: .6; cursor: default; }
   .menuhead { position: absolute; left: -9999px; }
@@ -375,11 +382,14 @@
     <!-- Note for the bartender: hidden for now. To bring it back, remove the comment markers around the input below.
     <input type="text" id="note" class="note" maxlength="140" data-i18n-ph="notePh" placeholder="Note for the bartender (optional)">
     -->
+    <button type="button" class="tabline" id="tabLine" hidden><span id="tabLineL"></span><b id="tabLineR"></b></button>
     <p class="error" id="error" role="alert"></p>
     <p class="payhint" id="payHint" data-i18n="payHint"></p>
     <button class="primary" id="send" disabled></button>
   </div>
 </div>
+
+<dialog class="tabsheet" id="tabSheet" aria-labelledby="tsTitle"><div class="tshead"><h3 id="tsTitle"></h3><button type="button" id="tsClose"></button></div><div id="tsBody"></div></dialog>
 
 <dialog class="popup" id="nameDlg" aria-labelledby="nameTitle">
   <form id="nameForm" novalidate>
@@ -450,6 +460,7 @@ const I18N = {
     menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
+    yourTab: 'Your tab', tabItems1: '1 item', tabItemsN: '{n} items', tabClose: 'Close',
     payBtn: 'Pay my tab', payWait: 'You can pay here once your drinks are served.', payNoteOn: 'This is your running total. Pay here, or close out with the bartender.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total. Close out with the bartender to pay.', payHint: "You'll pay at the bar when you're done. Nothing is charged in this app.",
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
@@ -475,6 +486,7 @@ const I18N = {
     menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
+    yourTab: 'Il tuo conto', tabItems1: '1 articolo', tabItemsN: '{n} articoli', tabClose: 'Chiudi',
     payBtn: 'Paga il mio conto', payWait: 'Potrai pagare qui quando i tuoi drink saranno serviti.', payNoteOn: 'Questo è il tuo conto finora. Paga qui, oppure salda con il barman.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora. Per pagare, salda con il barman.', payHint: 'Paghi al bar quando hai finito. In questa app non viene addebitato nulla.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
@@ -1149,16 +1161,40 @@ function updateNav() {
   const hasTab = !!(lastTable && lastTable.tab && lastTable.tab.items.length);
   const multi = $('chips').children.length >= 2;
   $('showTab').hidden = !hasTab;
+  renderTabLine();
   $('chipwrap').hidden = !multi;
   $('catnav').hidden = !(multi || hasTab);
   requestAnimationFrame(updateArrows);
 }
-$('showTab').onclick = () => {
-  // The menu is long: jump straight there instead of a slow, dizzying smooth scroll.
-  const box = $('tab');
-  const far = Math.abs(box.getBoundingClientRect().top) > window.innerHeight * 2;
-  box.scrollIntoView({ behavior: far ? 'auto' : 'smooth', block: 'start' });
-};
+function renderTabLine() {
+  const tab = lastTable && lastTable.tab, has = !!(tab && tab.items.length);
+  $('tabLine').hidden = !has;
+  if (has) {
+    const n = tab.items.reduce((a, x) => a + x.qty, 0);
+    $('tabLineL').textContent = t('yourTab') + ' \u00b7 ' + (n === 1 ? t('tabItems1') : t('tabItemsN', { n }));
+    $('tabLineR').textContent = money(tab.total) + ' \u203a';
+  }
+  renderTabSheet();
+}
+// Bottom sheet with the whole running tab (and the Pay button), so nobody has to scroll to the end of the menu.
+function renderTabSheet() {
+  const dlg = $('tabSheet'), tab = lastTable && lastTable.tab;
+  $('tsTitle').textContent = t('yourTab'); $('tsClose').textContent = t('tabClose') + ' \u2304';
+  if (!tab || !tab.items.length) { if (dlg.open) dlg.close(); return; }
+  const body = $('tsBody'); body.textContent = '';
+  const box = el('div', { className: 'tab' });
+  for (const i of tab.items) box.append(el('div', { className: 'line' }, el('span', { textContent: `${i.qty} \u00d7 ${tr(i.name)}` }), el('span', { textContent: money(i.price * i.qty) })));
+  box.append(el('div', { className: 'line total' }, el('span', { textContent: t('tabSoFar') }), el('span', { textContent: money(tab.total) })));
+  body.append(box, el('p', { style: 'font-size:15px;font-weight:600;margin:8px 0 12px', textContent: t(lastTable.payOnline ? 'payNoteOn' : 'payNote') }));
+  if (lastTable.payOnline) {
+    if (lastTable.orders.some((o) => o.status === 'new' || o.status === 'making')) body.append(el('p', { className: 'paywait', textContent: t('payWait') }));
+    else body.append(payButton());
+  }
+}
+const openTabSheet = () => { renderTabSheet(); const d = $('tabSheet'); if (!d.open && lastTable && lastTable.tab.items.length) { try { d.showModal(); } catch { d.setAttribute('open', ''); } } };
+$('tabLine').onclick = openTabSheet; $('showTab').onclick = openTabSheet;
+$('tsClose').onclick = () => $('tabSheet').close();
+$('tabSheet').addEventListener('click', (e) => { if (e.target === $('tabSheet')) $('tabSheet').close(); });
 
 // ---------- events ----------
 function dayLabel(iso) {

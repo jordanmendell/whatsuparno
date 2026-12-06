@@ -215,6 +215,10 @@ With Fun mode on, a customer who has ordered something sees a "Cheers!" ("Cin ci
 
 Payment is never taken in the app. Customers are told in two places (English and Italian): a line above the Send order button and the note under "Tab so far" (the "Order sent" popup no longer mentions payment). The wording is in the `payHint` and `payNote` strings in `public/index.html`.
 
+## Running tab on the customer screen
+
+Once a customer has a tab, a line above the Send order button always shows **Your tab · N items · €X ›**. Tapping it (or the "Show tab" button at the top) opens the full tab in a bottom sheet: every line, the total, and, when online payment is on, the Pay my tab button. The sheet updates live and closes itself when the tab closes. The wording is in the `yourTab`, `tabItems1`, `tabItemsN` and `tabClose` strings in `public/index.html`.
+
 ## Pay my tab (optional, SumUp)
 
 Set `SUMUP_API_KEY` (the secret key, `sup_sk_...`) and `SUMUP_MERCHANT_CODE` in the DigitalOcean settings, never in the repo. Both are needed; without them nothing changes and customers still pay at the bar. Optional: `PUBLIC_URL` (e.g. `https://bar.surfventura.club`) if the app sits behind a proxy and the address it sees is not the public one.
