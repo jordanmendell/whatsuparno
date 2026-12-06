@@ -280,7 +280,7 @@ In Reports (day view), **Check card payments** compares every tab closed as *Car
 
 If a tab was closed as card but SumUp never got the payment, move it to **Unpaid tabs**: from the card check page (**Move to unpaid**) or from the red note right after *Mark paid · Card*. The tab leaves the paid sales and waits in a collapsed *Unpaid tabs* section on the Orders screen (count and total in the heading; a search box appears once there are more than five), with **Paid card**, **Paid cash** and **Write off**. Paying it later counts as a sale on the day it is paid. Reports show it as an *Unpaid, waiting* tile on the day it was originally closed (not in the totals).
 
-When the person comes back, the bar sees "Also owes €X from Dec 6" on their open tab (matched by profile first, then by the exact name), with buttons to settle it. Customers with a profile also see an *unpaid tab* banner at the top of the menu with **Pay now** (SumUp checkout; needs SumUp set up). Customers without a profile are only matched by name at the bar.
+When the person comes back, the bar sees "Also owes €X from Dec 6" on their open tab (matched by profile first, then by the exact name), with buttons to settle it, and a **Total owed** line (open tab plus unpaid) under the tab total. The customer banner shows the same combined total once they have an open tab. Customers with a profile also see an *unpaid tab* banner at the top of the menu with **Pay now** (SumUp checkout; needs SumUp set up). Customers without a profile are only matched by name at the bar.
 
 ## Export reports (CSV for Excel and Google Sheets)
 

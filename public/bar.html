@@ -294,6 +294,8 @@
   .owedcard .oback { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: rgba(255,138,122,.16); color: #ffc2b8; font-size: 14px; font-weight: 600; }
   .owedcard .oa { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .owedcard .oa button { flex: 1; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  .line.owedln { color: #ffc2b8; }
+  .line.owedall { border-top: 1px dashed #ff8a7a; margin-top: 4px; padding-top: 6px; color: #ffc2b8; }
   .owedbadge { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,138,122,.16); color: #ffc2b8; font-size: 14px; }
   .owedbadge b { color: #fff; }
   .owedbadge .oa { display: flex; gap: 8px; margin-top: 8px; }
@@ -1120,6 +1122,7 @@ function render() {
       continue;
     }
     card.append(el('div', { className: 'line total' }, el('span', { textContent: 'Total' }), el('span', { textContent: money(tab.total) })));
+    { const ow = owedFor(tab); if (ow.length) { const sum = ow.reduce((n, o) => n + o.total, 0); card.append(el('div', { className: 'line owedln' }, el('span', { textContent: 'Unpaid from before' }), el('span', { textContent: money(sum) })), el('div', { className: 'line total owedall' }, el('span', { textContent: 'Total owed' }), el('span', { textContent: money(tab.total + sum) }))); } }
     const acts = el('div', { className: 'actions', style: 'margin-top:10px' });
     card.append(el('div', { className: 'closelbl', textContent: 'Close tab' }), el('div', { className: 'closehint', textContent: 'Tabs paid online close by themselves.' }));
     acts.append(el('button', { className: 'act main', textContent: `Mark paid \u00b7 Card ${money(tab.total)}`, onclick: () => closeTab(tab, 'card') }));
