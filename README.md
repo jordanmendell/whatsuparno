@@ -503,3 +503,7 @@ What gets sent (English or Italian, following the language the person registered
 
 ### Recovery code by email
 When a customer adds or changes the email on their profile (Profile, "Email"), we email them their recovery code. It is sent only when the address is new or changed, and at most 3 times a day per profile, so the field cannot be used to spam someone else's inbox. An email picked up automatically from an event registration does not trigger it, only the profile field does. Sending needs the email settings above. In the profile, the email field is shown on the main page only while no email is saved; once saved, it disappears and the address is edited under Account options (Email, Edit).
+
+## Name filter
+
+Rude or hateful words (English and Italian) are rejected in names: profile create/update, tab names on orders, and event sign-ups. Matching ignores accents, spacing, repeated letters and number/symbol swaps (f*ck, sh1t, cazzzo). Long words match anywhere; short ones only as a whole word, so real names like Dickens or Negroni pass. The customer sees "Please use your real name." and the name dialog stays open. Bartenders adding a tab from the bar are not filtered. The word lists are `BAD_SUB` and `BAD_WORD` in `app.js`. Profile photos are not checked automatically; a bartender can delete a member in the Members tab.

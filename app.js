@@ -292,6 +292,21 @@ function upcomingEvents() {
 const sub = (items) => items.reduce((s, i) => s + i.price * i.qty, 0);
 // Tabs are keyed by the customer's name (kept as first typed; matching ignores case and accents' composition).
 const nameKey = (v) => String(v).normalize('NFC').toLowerCase();
+// Keeps rude or hateful words out of names (profiles, tabs, event sign-ups). English + Italian, tolerant of
+// accents, spacing, repeated letters and number/symbol swaps (f*ck, sh1t, cazzzo). Long words match anywhere,
+// short ones only as a whole word, so real names (Dickens, Cockburn, Negroni) are not caught.
+const BAD_SUB = ['fuck', 'shit', 'bitch', 'nigger', 'nigga', 'faggot', 'whore', 'slut', 'wank', 'twat', 'bollock', 'cocksuck', 'motherfuck', 'retard', 'cazzo', 'merda', 'puttana', 'troia', 'stronz', 'vaffanc', 'minchia', 'pompin', 'bastard', 'coglion', 'fregna', 'zoccola', 'frocio', 'ricchion', 'sborra', 'mignotta', 'figlio di puttana', 'hitler', 'heil'];
+const BAD_WORD = ['cunt', 'cunts', 'fck', 'fuk', 'fuq', 'sht', 'ass', 'arse', 'cock', 'dick', 'prick', 'piss', 'tit', 'tits', 'boob', 'boobs', 'cum', 'anal', 'anus', 'penis', 'vagina', 'porn', 'sex', 'rape', 'nazi', 'kkk', 'negro', 'fag', 'dyke', 'spic', 'kike', 'paki', 'culo', 'figa', 'fica', 'checca', 'negra', 'bocchino', 'scopare', 'puttane', 'idiota', 'cretino', 'deficiente'];
+const squash = (x) => x.replace(/(.)\1+/g, '$1');
+const leet = (x) => x.replace(/[@4]/g, 'a').replace(/[3]/g, 'e').replace(/[10!|]/g, (c) => (c === '0' ? 'o' : 'i')).replace(/[$5]/g, 's').replace(/7/g, 't').replace(/[*#+_.\-]/g, '');
+const normBad = (x) => squash(leet(String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).replace(/[^a-z]/g, ''));
+const BAD_SUB_N = BAD_SUB.map(normBad), BAD_WORD_N = new Set(BAD_WORD.map(normBad));
+function badName(name) {
+  const full = normBad(name);
+  if (!full) return false;
+  if (BAD_SUB_N.some((w) => full.includes(w))) return true;
+  return String(name).toLowerCase().split(/[\s,;/]+/).some((tok) => BAD_WORD_N.has(normBad(tok)));
+}
 const cleanTable = (t) => {
   const typed = String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
   if (!typed) return '';
@@ -1119,6 +1134,7 @@ async function handleApi(req, res, url) {
     const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
     const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
     if (!name) return send(res, 400, { error: 'Please enter your name.', code: 'rsvp_name' });
+    if (badName(name)) return send(res, 400, { error: 'Please use your real name.', code: 'bad_name' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { error: 'Please enter a valid email address.', code: 'rsvp_email' });
     const list = (rsvps[rsvpKey(ev.id, ev.nextDate)] ||= []);
     const prof = profileFrom(req);
@@ -1228,6 +1244,7 @@ async function handleApi(req, res, url) {
     if (!orderingOpen()) return send(res, 403, { error: 'Ordering is closed right now.', code: 'closed' });
     const table = cleanTable(body.name || body.table);
     if (!table) return send(res, 400, { error: 'Enter your name.', code: 'no_name' });
+    if (badName(table)) return send(res, 400, { error: 'Please use your real name.', code: 'bad_name' });
     if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
     const items = [];
     for (const row of body.items.slice(0, 40)) {
@@ -1259,6 +1276,7 @@ async function handleApi(req, res, url) {
       const body = await readBody(req);
       const name = cleanFirst(body.name), init = cleanInit(body.init);
       if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
+      if (badName(name)) return send(res, 400, { error: 'Please use your real name.', code: 'bad_name' });
       if (Object.keys(profiles).length >= 20000) return send(res, 503, { error: 'Profiles are full right now.' });
       let id; do { id = crypto.randomBytes(8).toString('hex'); } while (profiles[id]);
       const token = crypto.randomBytes(24).toString('base64url');
@@ -1321,6 +1339,7 @@ async function handleApi(req, res, url) {
       const body = await readBody(req);
       const name = cleanFirst(body.name), init = cleanInit(body.init);
       if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
+      if (badName(name)) return send(res, 400, { error: 'Please use your real name.', code: 'bad_name' });
       me.name = name; me.init = init;
       if (body.email !== undefined) {   // optional: the address for sign-in codes and event emails ('' removes it)
         const em = String(body.email || '').trim().toLowerCase().slice(0, 120);
