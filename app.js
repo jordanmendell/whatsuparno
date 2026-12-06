@@ -352,8 +352,8 @@ function tabFor(table) {
 
 // "What's being ordered" feed: orders stay visible for FEED_HOURS after they were placed, even once the tab is closed.
 // Closing a tab keeps a slim copy of its orders in state.feedKeep until they age out.
-const FEED_HOURS = Math.max(1, Number(process.env.FEED_HOURS) || 8);
-const TALLY_HOURS = Math.max(1, Math.min(FEED_HOURS, Number(process.env.TALLY_HOURS) || 3));
+const FEED_HOURS = Math.max(1, Number(process.env.FEED_HOURS) || 18);
+const TALLY_HOURS = Math.max(1, Math.min(FEED_HOURS, Number(process.env.TALLY_HOURS) || 18));
 const feedCutoff = () => Date.now() - FEED_HOURS * 3600 * 1000;
 const pruneFeedKeep = () => { const c = feedCutoff(); state.feedKeep = (state.feedKeep || []).filter((o) => o.createdAt >= c); };
 const keepForFeed = (orders) => { pruneFeedKeep(); for (const o of orders) if (o.status !== 'cancelled') state.feedKeep.push({ id: o.id, table: o.table, createdAt: o.createdAt, profile: o.profile, status: o.status, items: o.items }); };
@@ -842,7 +842,9 @@ async function finalizePay(p) {
 }
 function prunePaidOrders() {
   const before = state.orders.length;
-  state.orders = state.orders.filter((o) => !(o.paid && o.status === 'served' && Date.now() - o.createdAt > 3 * 3600e3));
+  const gone = state.orders.filter((o) => o.paid && o.status === 'served' && Date.now() - o.createdAt > 3 * 3600e3);
+  if (gone.length) keepForFeed(gone);   // the tally still counts them
+  state.orders = state.orders.filter((o) => !gone.includes(o));
   if (state.orders.length !== before) save();
 }
 prunePaidOrders();
