@@ -17,7 +17,7 @@ const venueOk = (req, url) => {
   const given = req.headers['x-venue-key'] || (url && url.searchParams.get('k')) || '';
   return crypto.timingSafeEqual(keyHash(given), keyHash(VENUE_KEY));
 };
-const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular', '/api/pay/start', '/api/pay/confirm']);
+const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular', '/api/pay/start']);   // /api/pay/confirm checks the key itself: event pages are public
 const GATE_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Surf Ventura</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101214;color:#eef1f3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}main{max-width:340px}h1{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 14px}p{color:#94a0a8;line-height:1.5;margin:6px 0}</style></head>
 <body><main><h1>Surf Ventura</h1><p><b style="color:#eef1f3">This link isn't valid.</b></p><p>Please scan the QR code at the bar to order drinks.</p><p style="margin-top:18px">Questo link non è valido.<br>Inquadra il QR code al bar per ordinare.</p></main></body></html>`;
@@ -1059,6 +1059,7 @@ async function handleApi(req, res, url) {
     const b = await readBody(req);
     const p = state.payChecks[String(b.ref || '')];
     if (!p) return send(res, 404, { error: 'Unknown payment.', code: 'unknown' });
+    if (p.kind !== 'event' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
     const status = await finalizePay(p).catch(() => 'pending');
     if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
     return send(res, 200, { status, name: p.table });
