@@ -482,3 +482,7 @@ Online-paid event registrations show up in the day, week and month reports as an
 On the day report, the boxes at the top are buttons. Tap **Cash**, **Card (bar)**, **Card (online)**, **Paid and closed** or **Still open** to show only those tabs in the list below; **Event tickets (online)** lists the ticket payments. Tap the highlighted box again (or **Day total**) to show everything. The week and month reports are unchanged.
 
 The report boxes and the tab list rows share one icon per payment type (receipt, check, card, phone, banknote, ticket, clock) so you can match them at a glance.
+
+### Break-even goal (Costs tab and Orders screen)
+Under "Running costs" a line shows the **sales needed per opening day to break even**: the per-opening-day running costs divided by the average gross margin, then raised by the IVA % so it matches the menu prices the till shows. The margin is weighted by what was really sold in the last 60 days (closed tabs); with no recent sales it falls back to the plain average of the menu margins. It covers the running costs only, and assumes the costs you entered are before IVA.
+The same figure appears at the top of the **Orders and Tabs** screen as tonight's goal, with a progress bar of today's sales (closed and open tabs; event tickets are not counted). Bartenders see only that one goal figure and the progress, not the costs behind it. If no running costs are entered, the bar is hidden.

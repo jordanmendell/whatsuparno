@@ -813,6 +813,17 @@ function ingredientList() {
   for (const [k, i] of have) if (!seen.has(k)) out.push(Object.assign({ used: 0 }, i));
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
+// The bartenders' daily goal: break-even sales per opening day (from the owner's costs; only this one figure and today's progress leave the owner area).
+let goalCache = { at: 0, needed: 0 };
+function dayGoal() {
+  if (Date.now() - goalCache.at > 60000) { let n = 0; try { const be = costReport().breakEven; n = be ? Math.round(be.needed * 100) : 0; } catch {} goalCache = { at: Date.now(), needed: n }; }
+  if (!goalCache.needed) return null;
+  const today = dayKey(Date.now());
+  let sold = 0;
+  for (const t of state.closedTabs) if (!t.voidedAt && t.items.length && dayKey(t.closedAt) === today) sold += t.total;
+  for (const t of [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor)) if (t.items.length) sold += t.total;
+  return { needed: goalCache.needed, sold };
+}
 function costReport() {
   const st = costs.settings, ings = new Map(ingredientList().map((i) => [i.key, i]));
   const net = (c) => c / 100 / (1 + st.vat / 100);
@@ -840,7 +851,18 @@ function costReport() {
       profit: withSpill == null ? null : Math.round((nt - withSpill) * 100) / 100, margin: withSpill == null || nt <= 0 ? null : Math.round((nt - withSpill) / nt * 1000) / 10,
       source, estimated: parts.some((p) => p.est), manual: Number.isFinite(manual) ? r2(manual) : null, pack: pack ? { price: pack.price, portions: pack.portions, est: !!pe } : null, hasRecipe: !!(it.recipe && it.recipe.lines && it.recipe.lines.length), parts, missing };
   });
-  return { settings: st, ingredients: ingredientList(), items, running: runningReport() };
+  const running = runningReport();
+  // Break-even: opening-day running costs ÷ gross margin. The margin is weighted by what was really sold in the last 60 days
+  // (closed tabs); without usable sales it is the plain average of the menu margins.
+  const byId = new Map(items.map((i) => [i.id, i])), qty = new Map(), since = Date.now() - 60 * 86400000;
+  for (const t of state.closedTabs) if (!t.voidedAt && t.closedAt >= since) for (const i of t.items || []) qty.set(i.id, (qty.get(i.id) || 0) + (i.qty || 0));
+  let wNet = 0, wProfit = 0, covered = 0;
+  for (const [id, q] of qty) { const it = byId.get(id); if (it && it.margin != null && it.net > 0) { wNet += it.net * q; wProfit += it.profit * q; covered++; } }
+  let margin = null, basis = 'sales';
+  if (wNet > 0) margin = wProfit / wNet;
+  else { const m = items.filter((i) => i.margin != null); if (m.length) { margin = m.reduce((n, i) => n + i.margin, 0) / m.length / 100; basis = 'menu'; } }
+  const breakEven = margin > 0 && running.day > 0 ? { margin: Math.round(margin * 1000) / 10, basis, covered, net: r2(running.day / margin), needed: r2(running.day / margin * (1 + st.vat / 100)) } : null;
+  return { settings: st, ingredients: ingredientList(), items, running, breakEven };
 }
 
 // ----- customer profiles (optional): name, picture, recovery code and order history; no password, no email -----
@@ -1254,6 +1276,7 @@ async function handleApi(req, res, url) {
         cheersToday: cheersToday(),
         online: onlineCount(),
         payAlerts: state.payAlerts,
+        goal: dayGoal(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }

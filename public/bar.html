@@ -392,6 +392,11 @@
   .ric.k-ticket { background: rgba(228,28,84,.18); color: #ff6f98; }
   .tile .lbl { display: flex; align-items: center; gap: 8px; }
   .reprow .who > .ric { align-self: center; }
+  .runbe { margin: 6px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 14px; } .runbe b { color: var(--text); font-size: 18px; }
+  .goalbar { margin: 10px 16px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .goalbar .gl { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); } .goalbar .gl b { color: var(--text); font-weight: 600; }
+  .goalbar .gt { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); margin-top: 8px; overflow: hidden; } .goalbar .gt i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .goalbar.hit .gt i { background: var(--good); }
   button.tile { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; display: block; }
   button.tile:hover { border-color: var(--muted); }
   button.tile.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
@@ -471,6 +476,7 @@
     </div>
   </header>
   <div id="foodAlerts" class="foodalerts" hidden></div>
+  <div id="goalBar" class="goalbar" hidden></div>
   <div id="payAlerts" class="foodalerts" hidden></div>
   <div class="cols" id="viewOrders">
     <section class="col" aria-label="Drink queue">
@@ -863,6 +869,14 @@ $('cheersBack').onclick = async () => {
   try { await api('/api/bar/cheers/back', { ids, from: me() }); } catch {}
 };
 
+function renderGoal(g) {
+  const box = $('goalBar'); if (!box) return;
+  if (!g || !g.needed) { box.hidden = true; return; }
+  const pct = Math.min(100, Math.round(g.sold / g.needed * 100)), hit = g.sold >= g.needed;
+  box.hidden = false; box.classList.toggle('hit', hit); box.textContent = '';
+  box.append(el('div', { className: 'gl' }, el('span', {}, hit ? 'Goal reached tonight' : 'Tonight\u2019s goal to cover costs', ' ', el('b', { textContent: money(g.needed) })), el('span', {}, el('b', { textContent: money(g.sold) }), ' sold \u00b7 ' + pct + '%')));
+  box.append(el('div', { className: 'gt' }, el('i', { style: 'width:' + pct + '%' })));
+}
 const setOnline = (n) => { $('onlineCount').textContent = (Number.isFinite(n) ? n : 0) + ' online'; };
 function renderFun() {
   const b = $('funBtn');
@@ -926,6 +940,7 @@ $('board').onclick = () => { reportDate = ''; setReportMode('day'); setTab('repo
 function render() {
   handleCheers();
   setOnline(data.online);
+  renderGoal(data.goal);
   renderBoard().catch(() => {});
   renderFun(); renderOrdering();
   renderToMake(); renderFoodAlerts(); renderPayAlerts();
@@ -2235,6 +2250,8 @@ function renderRunning() {
   const days = el('input', { inputMode: 'decimal', value: String(r.daysPerWeek), ariaLabel: 'Days open per week' });
   days.onchange = () => costPost('/api/bar/owner/costs/settings', { vat: costData.settings.vat, spill: costData.settings.spill, topMl: costData.settings.topMl, neatMl: costData.settings.neatMl, rocksMl: costData.settings.rocksMl, daysPerWeek: days.value });
   box.append(el('div', { className: 'runkpi' }, kpi(eur(r.month), 'Per month'), kpi(eur(r.day), 'Per opening day'), el('div', {}, days, el('span', { textContent: 'Days open per week' }))));
+  const be = costData.breakEven;
+  if (be) box.append(el('div', { className: 'runbe' }, el('b', { textContent: eur(be.needed) }), el('span', { textContent: ' sales needed per opening day to break even (at menu prices, IVA included). Based on a ' + be.margin + '% average margin' + (be.basis === 'sales' ? ' of what you sold in the last 60 days.' : ' across the menu, because there are no recent sales to weigh it by.') + ' Covers running costs only.' })));
   if (!r.items.length) box.append(el('p', { className: 'empty', textContent: 'Add rent, staff, electricity and other regular costs. Each is spread to a monthly and per-day figure.' }));
   if (r.items.length) box.append(el('div', { className: 'runrow head' }, el('span', { textContent: 'Cost' }), el('span', { className: 'r', textContent: 'Amount' }), el('span', { textContent: 'How often' }), el('span', { className: 'r', textContent: 'Per month' }), el('span')));
   for (const g of r.groups) {
