@@ -319,11 +319,11 @@ Effects: Binary rain, Drifting glow, Waves, Stars, Neon sign flicker, Constellat
 
 Customers can keep a profile so they see their past orders and don't retype their name. There is no password and no email.
 
-- **Sign up:** entering a name and last initial automatically saves a profile (there is no checkbox). A short note in the dialog says so, and the next screen shows the 6-digit recovery code with a "Got it, let me order" button. The phone stores a private token, so it stays signed in. Customers can delete their profile any time under Account options, then Forget me.
+- **Sign up:** entering a name and last initial automatically saves a profile (there is no checkbox). A short note in the dialog says so, and the next screen shows the 6-digit recovery code with a "Got it, let me order" button. The phone stores a private token, so it stays signed in. Customers can delete their profile any time under Account options, then Delete account.
 - **New phone:** "I have a recovery code" in the name dialog restores the profile and name. After 5 wrong tries from one address the server pauses attempts for 15 minutes.
-- **Profile page** (person button in the header; a full page at `#profile`, with a Back to menu button and the browser back button working): photo (resized to 384px on the phone before upload), name and last initial (can only change while the tab has no orders), recovery code with Copy and New code, order history with Order again, a "Your usual" shortcut after two orders, Remove from this phone, and Forget me.
+- **Profile page** (person button in the header; a full page at `#profile`, with a Back to menu button and the browser back button working): photo (resized to 384px on the phone before upload), name and last initial (can only change while the tab has no orders), recovery code with Copy and New code, order history with Order again, a "Your usual" shortcut after two orders, Remove from this phone, and Delete account.
 - **History:** an order is logged when the bartender marks it "Done, served". It is removed again if that is undone. The last 100 orders are kept.
-- **Privacy:** stored in `profiles.json` (backed up to Spaces like the other data files). Forget me deletes the profile, photo and history. Profiles unused for 365 days are deleted automatically. Photo URLs are public but unguessable. The profile endpoints also need the venue key, like the rest of customer ordering.
+- **Privacy:** stored in `profiles.json` (backed up to Spaces like the other data files). Delete account deletes the profile, photo and history. Profiles unused for 365 days are deleted automatically. Photo URLs are public but unguessable. The profile endpoints also need the venue key, like the rest of customer ordering.
 
 ## Members tab (bar screen)
 
@@ -333,11 +333,11 @@ The **Members** tab (`/bar?tab=members`) lists everyone with a customer profile,
 
 A registration made while a phone has a profile is linked to it (new registrations only; earlier ones stay unlinked).
 
-- **Prefilled form:** the event page fills in the name and, once known, the email. The first registration saves its email on the profile. "Forget me" removes it.
+- **Prefilled form:** the event page fills in the name and, once known, the email. The first registration saves its email on the profile. "Delete account" removes it.
 - **One registration per profile per event**, as well as one per email. A restored profile on a new phone sees the event as already registered and can cancel it.
 - **Profile page, My events:** upcoming registrations with a confirmed Cancel, and the last 10 past events.
 - **Bar screen:** the Members tab lists each member's email and event registrations, and shows an event count. In an event's Guests list, profile registrations are tagged "Member".
-- **Deleting a profile** (Forget me, the 12-month purge or Delete member) keeps the registration itself but removes the link, so event headcounts do not change.
+- **Deleting a profile** (Delete account, the 12-month purge or Delete member) keeps the registration itself but removes the link, so event headcounts do not change.
 - `/api/profile/me` works without the venue key, because event pages are opened from shared links. It still needs the profile's private token. Everything else under `/api/profile/` needs the venue key.
 
 ## Adding guests from the bar screen
@@ -357,9 +357,9 @@ Without a profile the EN/IT switch sits at the top right of the menu. Once a pho
 
 A page at `#feed` (link under the menu header) shows tonight's drinks as they are ordered: first name, last initial, items, and a "+" to order the same. It is reciprocal: a profile must have **Share what I am ordering** on (off by default, toggle in Profile → Account options, or the "Share and look" button on the feed's first screen) before the server will answer `GET /api/profile/feed`. Only orders linked to sharing profiles appear, today's only, never prices or totals. Switching sharing off hides that person's orders immediately (the feed is computed live from orders, nothing is copied).
 
-### Forget me and pending deletion
+### Delete account and pending deletion
 
-If a member taps **Forget me** and has no orders on record, the profile, photo and event sign-ups are deleted immediately. If they do have orders (open or served), nothing is deleted: the profile is marked **pending deletion**, sharing is switched off, and the phone is signed out (the recovery code stops working too). The Members tab shows a red "Pending deletion" line. The bartender can then **Delete now** (permanent) or **Keep member** (clears the mark). Pending profiles can't be picked for new tabs.
+If a member taps **Delete account** and has no orders on record, the profile, photo and event sign-ups are deleted immediately. If they do have orders (open or served), nothing is deleted: the profile is marked **pending deletion**, sharing is switched off, and the phone is signed out (the recovery code stops working too). The Members tab shows a red "Pending deletion" line. The bartender can then **Delete now** (permanent) or **Keep member** (clears the mark). Pending profiles can't be picked for new tabs.
 
 ## Taking orders at the bar
 
