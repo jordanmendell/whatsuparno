@@ -275,6 +275,11 @@
   .cheerstoast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--panel, var(--bg)); color: var(--text); border: 2px solid var(--accent); padding: 10px 14px 10px 20px; border-radius: 99px; font-size: 18px; z-index: 51; max-width: 92vw; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
   .cheerstoast[hidden] { display: none; }
   .cheerstoast button { padding: 8px 16px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .cardnote { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 18px; border-radius: 16px; font-size: 16px; z-index: 52; max-width: 92vw; background: var(--panel, #1e2a35); color: var(--text, #fff); border: 2px solid var(--line, #2e4458); box-shadow: 0 8px 28px rgba(0,0,0,.3); }
+  .cardnote[hidden] { display: none; }
+  .cardnote.ok { border-color: #8fd19a; } .cardnote.bad { border-color: #ff8a7a; }
+  .cardnote button { padding: 8px 14px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  .cardnote button.quiet { background: transparent; color: inherit; border: 1px solid var(--line, #2e4458); }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: var(--accent); color: var(--accent-ink); padding: 12px 20px; border-radius: 99px; font-size: 18px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .25s, transform .25s; } }
@@ -656,6 +661,7 @@
 <dialog id="movedlg" class="movedlg"><div class="mh" id="mdHead"></div><input type="search" id="mdFind" placeholder="Search tabs…" autocomplete="off" aria-label="Search tabs" hidden><div id="mdList"></div><input type="text" id="mdNew" maxlength="40" placeholder="New tab name…" autocomplete="off" aria-label="New tab name" hidden><p class="mderr" id="mdErr" hidden></p><div class="actions"><button class="act" id="mdNo">Cancel</button><button class="act main" id="mdYes" disabled>Move</button></div></dialog>
 <dialog id="dlg"><p id="dlgMsg"></p><div class="actions" style="margin-top:12px"><button class="act" id="dlgNo">Cancel</button><button class="act main" id="dlgYes">Confirm</button></div></dialog>
 
+<div class="cardnote" id="cardNote" role="status" aria-live="polite" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="cheerstoast" id="cheersToast" role="status" aria-live="polite" hidden><span id="cheersText"></span><button type="button" id="cheersBack">Cheers back</button></div>
 <script src="/fun.js"></script>
@@ -1382,6 +1388,22 @@ function askClose(tab, method, waiting) {
     d.showModal();
   });
 }
+// After "Mark paid · Card": look for the matching card payment at SumUp and tell the bartender.
+let cardNoteTimer = null;
+async function cardNoteRun(id, table, total) {
+  const box = $('cardNote'); clearTimeout(cardNoteTimer);
+  const show = (cls, text, ...btns) => { box.className = 'cardnote ' + cls; box.textContent = ''; box.append(el('span', { textContent: text }), ...btns); box.hidden = false; };
+  const done = () => { box.hidden = true; };
+  show('', 'Checking SumUp for ' + table + '…');
+  try {
+    const { json: r } = await api('/api/bar/tabs/' + encodeURIComponent(id) + '/sumup-check', {});
+    const again = el('button', { type: 'button', textContent: 'Check again', onclick: () => cardNoteRun(id, table, total) }), ok = el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done });
+    if (r.result === 'off') return done();
+    if (r.result === 'found') { show('ok', '✓ ' + table + ': SumUp card payment of ' + money(total) + ' found'); cardNoteTimer = setTimeout(done, 4000); return; }
+    if (r.result === 'missing') return show('bad', table + ': no SumUp card payment of ' + money(total) + ' found yet. The reader can take a minute.', again, ok);
+    show('bad', 'Could not check SumUp: ' + (r.error || 'try again'), again, ok);
+  } catch (e) { if (!(e && e.message === '401')) show('bad', 'Could not check SumUp.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done })); }
+}
 async function closeTab(tab, method) {
   if (closing) return;
   closing = true;
@@ -1392,6 +1414,7 @@ async function closeTab(tab, method) {
     let r = await api(path, { force: true, method });
     if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
     playPay(method);
+    if (method === 'card' && r.json && r.json.closedId) cardNoteRun(r.json.closedId, tab.table, tab.total);
     $('tabFind').value = '';   // the closed tab was probably what you searched for; show all open tabs again
     await load().catch(() => {});
   } catch (e) {

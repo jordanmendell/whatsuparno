@@ -727,6 +727,52 @@ async function sendReminders() {
 }
 const publicBase = (req) => PUBLIC_URL || ((String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || 'http') + '://' + (req.headers['x-forwarded-host'] || req.headers.host));
 const sumupFetch = (p, opts) => fetch(SUMUP_BASE + p, Object.assign({ headers: { Authorization: 'Bearer ' + SUMUP_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) }, opts || {}));
+// ----- SumUp card-reader lookup (for the card check): list, then match to tabs closed as "Card (bar)" -----
+const isBarCardTab = (t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote;
+async function sumupReaders(from, to) {
+  const txns = [];
+  try {
+    let q = 'limit=100&order=ascending&oldest_time=' + encodeURIComponent(from.toISOString()) + '&newest_time=' + encodeURIComponent(to.toISOString());
+    for (let page = 0; q && page < 20; page++) {
+      const r = await sumupFetch('/v2.1/merchants/' + encodeURIComponent(SUMUP_MERCHANT) + '/transactions/history?' + q);
+      if (r.status === 401 || r.status === 403) return { error: 'SumUp refused the request. The API key needs the "transactions.history" permission.', code: 'scope' };
+      if (!r.ok) return { error: 'SumUp answered ' + r.status + '. Please try again.', code: 'sumup' };
+      const j = await r.json();
+      for (const t of j.items || []) txns.push(t);
+      const nx = (j.links || []).find((l) => l.rel === 'next');
+      q = nx && nx.href ? String(nx.href).replace(/^[^?]*\?/, '') : '';
+    }
+  } catch { return { error: 'Could not reach SumUp. Please try again.', code: 'sumup' }; }
+  const readers = txns.filter((t) => t.type === 'PAYMENT' && t.payment_type === 'POS' && (t.status === 'SUCCESSFUL' || t.status === 'REFUNDED') && t.currency === PAY_CUR)
+    .map((t) => ({ code: t.transaction_code, cents: Math.round(Number(t.amount) * 100), at: Date.parse(t.timestamp), status: t.status, mode: t.entry_mode || '', used: false }))
+    .filter((t) => Number.isFinite(t.at) && Number.isFinite(t.cents));
+  return { readers };
+}
+// Tabs already confirmed keep their payment; the rest are matched in closing order by same amount and nearest time
+// (the card is usually taken just before the tab is marked paid, up to a day earlier if the tab is closed next morning).
+function matchCardTabs(tabs, readers) {
+  const hit = new Map();
+  let changed = false;
+  for (const t of tabs) {
+    if (!t.sumupCode) continue;
+    const x = readers.find((r) => !r.used && r.code === t.sumupCode);
+    if (x) { x.used = true; hit.set(t, x); }
+  }
+  for (const t of tabs) {
+    if (hit.has(t)) continue;
+    const cents = Math.round(t.total);
+    let best = null;
+    for (const x of readers) {
+      if (x.used || x.cents !== cents) continue;
+      const dt = t.closedAt - x.at;
+      if (dt < -15 * 60e3 || dt > 24 * 3600e3) continue;
+      if (!best || Math.abs(dt) < Math.abs(t.closedAt - best.at)) best = x;
+    }
+    if (best) { best.used = true; hit.set(t, best); if (t.sumupCode !== best.code) { t.sumupCode = best.code; changed = true; } }
+  }
+  if (changed) save();
+  return hit;
+}
 function prunePayChecks() {
   const now = Date.now();
   for (const [k, v] of Object.entries(state.payChecks)) if ((v.done && now - v.createdAt > 3 * 86400e3) || (!v.done && now - v.createdAt > 24 * 3600e3)) delete state.payChecks[k];
@@ -1592,42 +1638,28 @@ async function handleApi(req, res, url) {
       // Also lists reader payments with no tab. Read-only except that a matched tab remembers its SumUp code.
       if (!sumupOn()) return send(res, 400, { error: 'SumUp is not set up on the server.', code: 'no_sumup' });
       const asked = url.searchParams.get('date') || '', day = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : dayKey(Date.now());
-      const from = new Date(dayAt(day).getTime() - 36 * 3600e3), to = new Date(dayAt(addDays(day, 1)).getTime() + 36 * 3600e3);   // card payments up to a day before the tab closes; tabs closed the next day still claim tonight's payments
-      const txns = [];
-      try {
-        let q = 'limit=100&order=ascending&oldest_time=' + encodeURIComponent(from.toISOString()) + '&newest_time=' + encodeURIComponent(to.toISOString());
-        for (let page = 0; q && page < 20; page++) {
-          const r = await sumupFetch('/v2.1/merchants/' + encodeURIComponent(SUMUP_MERCHANT) + '/transactions/history?' + q);
-          if (r.status === 401 || r.status === 403) return send(res, 502, { error: 'SumUp refused the request. The API key needs the "transactions.history" permission.', code: 'scope' });
-          if (!r.ok) return send(res, 502, { error: 'SumUp answered ' + r.status + '. Please try again.', code: 'sumup' });
-          const j = await r.json();
-          for (const t of j.items || []) txns.push(t);
-          const nx = (j.links || []).find((l) => l.rel === 'next');
-          q = nx && nx.href ? String(nx.href).replace(/^[^?]*\?/, '') : '';
-        }
-      } catch { return send(res, 502, { error: 'Could not reach SumUp. Please try again.', code: 'sumup' }); }
-      const readers = txns.filter((t) => t.type === 'PAYMENT' && t.payment_type === 'POS' && (t.status === 'SUCCESSFUL' || t.status === 'REFUNDED') && t.currency === PAY_CUR)
-        .map((t) => ({ code: t.transaction_code, cents: Math.round(Number(t.amount) * 100), at: Date.parse(t.timestamp), status: t.status, mode: t.entry_mode || '', used: false }))
-        .filter((t) => Number.isFinite(t.at) && Number.isFinite(t.cents));
-      const tabs = state.closedTabs.filter((t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote && dayKey(t.closedAt) >= day && dayKey(t.closedAt) <= addDays(day, 1)).sort((a, b) => a.closedAt - b.closedAt);
-      const out = [];
-      let changed = false;
-      for (const t of tabs) {
-        const cents = Math.round(t.total);
-        let best = null;
-        for (const x of readers) {
-          if (x.used || x.cents !== cents) continue;
-          const dt = t.closedAt - x.at;                       // card is usually taken just before the tab is marked paid
-          if (dt < -15 * 60e3 || dt > 24 * 3600e3) continue;
-          if (!best || Math.abs(dt) < Math.abs(t.closedAt - best.at)) best = x;
-        }
-        if (best) { best.used = true; if (t.sumupCode !== best.code) { t.sumupCode = best.code; changed = true; } }
-        if (dayKey(t.closedAt) === day) out.push({ id: t.id, table: t.table, total: cents, at: t.closedAt, match: best ? { code: best.code, at: best.at, status: best.status, mode: best.mode } : null });
-      }
-      if (changed) save();
+      // card payments up to a day before the tab closes; tabs closed the next day still claim tonight's payments
+      const got = await sumupReaders(new Date(dayAt(day).getTime() - 36 * 3600e3), new Date(dayAt(addDays(day, 1)).getTime() + 36 * 3600e3));
+      if (got.error) return send(res, 502, got);
+      const readers = got.readers;
+      const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && dayKey(t.closedAt) >= day && dayKey(t.closedAt) <= addDays(day, 1)).sort((a, b) => a.closedAt - b.closedAt);
+      const hit = matchCardTabs(tabs, readers);
+      const out = tabs.filter((t) => dayKey(t.closedAt) === day).map((t) => { const m = hit.get(t); return { id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt, match: m ? { code: m.code, at: m.at, status: m.status, mode: m.mode } : null }; });
       const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode }));
       return send(res, 200, { date: day, tabs: out, extra, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
     }
+    { const m = method === 'POST' && pathname.match(/^\/api\/bar\/tabs\/([^/]+)\/sumup-check$/);
+      if (m) {
+        // Right after "Mark paid · Card": is there a card-reader payment of exactly this amount at SumUp?
+        if (!sumupOn()) return send(res, 200, { result: 'off' });
+        const tab = state.closedTabs.find((t) => t.id === m[1]);
+        if (!tab || !isBarCardTab(tab)) return send(res, 404, { error: 'Not found' });
+        const got = await sumupReaders(new Date(tab.closedAt - 25 * 3600e3), new Date(Date.now() + 3600e3));
+        if (got.error) return send(res, 200, { result: 'error', code: got.code, error: got.error });
+        const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= tab.closedAt - 24 * 3600e3 && t.closedAt <= Date.now() + 3600e3).sort((a, b) => a.closedAt - b.closedAt);
+        const mm = matchCardTabs(tabs, got.readers).get(tab);
+        return send(res, 200, mm ? { result: 'found', code: mm.code } : { result: 'missing', total: Math.round(tab.total) });
+      } }
     if (method === 'GET' && pathname === '/api/bar/report.csv') {
       // One row per sale (tabs and event tickets) for the chosen day, week or month, to open in Excel or Google Sheets.
       const rg = url.searchParams.get('range'), asked = url.searchParams.get('date') || '';
@@ -1981,10 +2013,11 @@ async function handleApi(req, res, url) {
       if (pending && !body.force) return send(res, 409, { error: 'pending' });
       const tab = tabFor(table);
       keepForFeed(open);
-      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
+      const closedId = newTabId();
+      state.closedTabs.push({ ...tab, id: closedId, closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
       state.orders = state.orders.filter((o) => o.table !== table || o.paid);   // orders already paid online stay until served
       save(); broadcast('orders');
-      return send(res, 200, { ok: true, tab });
+      return send(res, 200, { ok: true, tab, closedId });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/move$/))) {
       // Move units of items from one open tab to another (or to a new name). Orders still in the queue follow to the new name.
