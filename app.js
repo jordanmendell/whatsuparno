@@ -2130,13 +2130,27 @@ async function handleApi(req, res, url) {
       const pending = open.some((o) => o.status === 'new' || o.status === 'making');
       if (pending && !body.force) return send(res, 409, { error: 'pending' });
       const tab = tabFor(table);
+      // A card tab only closes once SumUp shows a card-reader payment of exactly this amount (and not one already used by another tab).
+      // If SumUp itself cannot be asked (offline, key without permission), the tab closes as before and the bar is told.
+      let sumup = null, sumupCode = '';
+      if (body.method === 'card' && tab.total > 0 && sumupOn()) {
+        const got = await sumupReaders(new Date(Date.now() - 25 * 3600e3), new Date(Date.now() + 3600e3));
+        if (got.error) sumup = { result: 'error', error: got.error };
+        else {
+          const probe = { id: '_closing', table, total: tab.total, closedAt: Date.now() };
+          const prior = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= probe.closedAt - 24 * 3600e3).sort((a, b) => a.closedAt - b.closedAt);
+          const mm = matchCardTabs([...prior, probe], got.readers).get(probe);
+          if (!mm) return send(res, 409, { error: 'No SumUp card payment of this amount found yet.', code: 'no_sumup_match', total: Math.round(tab.total) });
+          sumup = { result: 'found', code: mm.code }; sumupCode = mm.code;
+        }
+      }
       keepForFeed(open);
       const closedId = newTabId();
       const closer = open.find((o) => o.profile && profiles[o.profile]);
-      state.closedTabs.push({ ...tab, id: closedId, ...(closer ? { profile: closer.profile } : {}), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
+      state.closedTabs.push({ ...tab, id: closedId, ...(closer ? { profile: closer.profile } : {}), ...(sumupCode ? { sumupCode } : {}), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
       state.orders = state.orders.filter((o) => o.table !== table || o.paid);   // orders already paid online stay until served
       save(); broadcast('orders');
-      return send(res, 200, { ok: true, tab, closedId });
+      return send(res, 200, { ok: true, tab, closedId, sumup });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/tables\/([^/]+)\/move$/))) {
       // Move units of items from one open tab to another (or to a new name). Orders still in the queue follow to the new name.

@@ -1442,10 +1442,16 @@ function askClose(tab, method, waiting) {
 }
 // After "Mark paid · Card": look for the matching card payment at SumUp and tell the bartender.
 let cardNoteTimer = null;
-async function cardNoteRun(id, table, total) {
+function cardNoteShow(cls, icon, title, body, ...btns) {
   const box = $('cardNote'); clearTimeout(cardNoteTimer);
-  const show = (cls, icon, title, body, ...btns) => { box.className = 'cardnote ' + cls; box.textContent = ''; box.append(el('div', { className: 'cnh' }, el('span', { className: 'cni', textContent: icon }), el('span', { textContent: title }))); if (body) box.append(el('div', { className: 'cnb', textContent: body })); if (btns.length) box.append(el('div', { className: 'cna' }, ...btns)); box.hidden = false; };
-  const done = () => { box.hidden = true; };
+  box.className = 'cardnote ' + cls; box.textContent = ''; box.append(el('div', { className: 'cnh' }, el('span', { className: 'cni', textContent: icon }), el('span', { textContent: title })));
+  if (body) box.append(el('div', { className: 'cnb', textContent: body }));
+  if (btns.length) box.append(el('div', { className: 'cna' }, ...btns));
+  box.hidden = false;
+}
+const cardNoteDone = () => { $('cardNote').hidden = true; };
+async function cardNoteRun(id, table, total) {
+  const show = cardNoteShow, done = cardNoteDone;
   show('', '…', 'Checking SumUp…', table + ' · ' + money(total));
   try {
     const { json: r } = await api('/api/bar/tabs/' + encodeURIComponent(id) + '/sumup-check', {});
@@ -1456,6 +1462,20 @@ async function cardNoteRun(id, table, total) {
     show('bad', '!', 'Could not check SumUp', (r.error || 'Please try again.') + ' The tab is closed.', again, ok);
   } catch (e) { if (!(e && e.message === '401')) show('bad', '!', 'Could not check SumUp', 'No connection. The tab is closed.', el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: done })); }
 }
+// "Mark paid · Card" is refused until SumUp shows the payment; the tab stays open.
+function cardBlocked(tab, path) {
+  const again = el('button', { type: 'button', textContent: 'Check again', onclick: async () => {
+    again.disabled = true;
+    try {
+      const r = await api(path, { force: true, method: 'card' });
+      if (r.status === 200) { playPay('card'); cardNoteShow('ok', '✓', 'Paid by card · confirmed', tab.table + ' · ' + money(tab.total) + ' found at SumUp'); cardNoteTimer = setTimeout(cardNoteDone, 4000); $('tabFind').value = ''; await load().catch(() => {}); return; }
+      if (r.status === 409 && r.json && r.json.code === 'no_sumup_match') { cardBlocked(tab, path); return; }
+      alert('Could not close the tab (error ' + r.status + ').');
+    } catch (e) { if (!(e && e.message === '401')) alert('Could not check. Please try again.'); }
+    again.disabled = false;
+  } });
+  cardNoteShow('bad', '!', 'Tab not closed: no card payment found', tab.table + ' · ' + money(tab.total) + '. SumUp has no card payment of this amount yet, so the tab is still open. The reader can take a minute to report. If the card was declined, take cash or try the card again.', again, el('button', { type: 'button', className: 'quiet', textContent: 'OK', onclick: cardNoteDone }));
+}
 async function closeTab(tab, method) {
   if (closing) return;
   closing = true;
@@ -1464,9 +1484,13 @@ async function closeTab(tab, method) {
     if (!(await askClose(tab, method, waiting))) return;
     const path = `/api/bar/tables/${encodeURIComponent(tab.table)}/close`;
     let r = await api(path, { force: true, method });
+    if (r.status === 409 && r.json && r.json.code === 'no_sumup_match') { cardBlocked(tab, path); return; }
     if (r.status !== 200) { alert('Could not close the tab (error ' + r.status + '). Try again.'); return; }
     playPay(method);
-    if (method === 'card' && r.json && r.json.closedId) cardNoteRun(r.json.closedId, tab.table, tab.total);
+    if (method === 'card' && r.json && r.json.closedId) {
+      if (r.json.sumup && r.json.sumup.result === 'found') { cardNoteShow('ok', '\u2713', 'Paid by card \u00b7 confirmed', tab.table + ' \u00b7 ' + money(tab.total) + ' found at SumUp'); cardNoteTimer = setTimeout(cardNoteDone, 4000); }
+      else if (r.json.sumup) cardNoteRun(r.json.closedId, tab.table, tab.total);
+    }
     $('tabFind').value = '';   // the closed tab was probably what you searched for; show all open tabs again
     await load().catch(() => {});
   } catch (e) {
