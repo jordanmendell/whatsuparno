@@ -848,7 +848,7 @@ function renderProf() {
   const emailBox = el('div', {}); body.append(emailBox);
   getMailOn().then((on) => {
     if (!on || !emailBox.isConnected) return;
-    const ei = el('input', { type: 'email', maxLength: 120, value: profile.email || '', autocomplete: 'email', placeholder: 'name@email.com' }); ei.setAttribute('aria-label', t('pfEmail'));
+    const ei = el('input', { type: 'email', className: 't', maxLength: 120, value: profile.email || '', autocomplete: 'email', placeholder: 'name@email.com' }); ei.setAttribute('aria-label', t('pfEmail'));
     const est = el('span', { className: 'ok' });
     const esave = el('button', { type: 'button', className: 'sm pri', textContent: t('pfEmailSave'), onclick: async () => {
       const r = await pfApi('update', { name: profile.name, init: profile.init, email: ei.value });
