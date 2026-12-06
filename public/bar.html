@@ -1439,7 +1439,7 @@ async function loadReport() {
   const allRows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
   const keep = { '': () => true, paid: ({ open }) => !open, card: ({ x, open }) => !open && x.payMethod === 'card' && !x.online, online: ({ x, open }) => !open && x.payMethod === 'card' && !!x.online, cash: ({ x, open }) => !open && x.payMethod === 'cash', open: ({ open }) => open, tickets: () => false }[repFilter] || (() => true);
   const rows = allRows.filter(keep);
-  if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('ticket'), el('div', {}, el('div', {}, x.name, el('span', { className: 'badge', textContent: 'Paid ' + clock(x.at) + ' \u00b7 Event ticket' })), el('div', { className: 'sm', textContent: x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
+  if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('ticket'), el('div', {}, el('div', {}, x.name), el('div', { className: 'sm', textContent: 'Event ticket \u00b7 ' + clock(x.at) + ' \u00b7 ' + x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
   else if (!rows.length) t.append(el('p', { className: 'empty', textContent: allRows.length ? 'Nothing matches this filter. Tap the highlighted box again to show everything.' : 'No sales on this day.' }));
   const keyOf = (x, open) => (open ? 'o:' + x.table : 'c:' + x.ref);
   const live = new Set(allRows.map(({ x, open }) => keyOf(x, open)));
@@ -1448,8 +1448,8 @@ async function loadReport() {
     const key = keyOf(x, open);
     const box = el('input', { type: 'checkbox', checked: repSel.has(key), onchange: () => { if (box.checked) repSel.add(key); else repSel.delete(key); updateBulk(); } });
     box.setAttribute('aria-label', 'Select ' + x.table);
-    const left = el('div', { className: 'who' }, box, repIcon(rowKind(x, open)), el('div', {}, el('div', {}, x.table, el('span', { className: 'badge' + (open ? ' open' : ''), textContent: open ? 'Open' : 'Paid ' + clock(x.closedAt) + (x.payMethod ? ' · ' + (x.payMethod === 'cash' ? 'Cash' : x.online ? 'Card online' : 'Card (bar)') : '') })),
-      el('div', { className: 'sm', textContent: x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') })));
+    const left = el('div', { className: 'who' }, box, repIcon(rowKind(x, open)), el('div', {}, el('div', {}, x.table),
+      el('div', { className: 'sm', textContent: (open ? 'Open' : (x.payMethod === 'cash' ? 'Cash' : x.payMethod === 'card' ? (x.online ? 'Card online' : 'Card (bar)') : 'Paid') + ' \u00b7 ' + clock(x.closedAt)) + ' \u00b7 ' + x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') })));
     const setM = (m) => el('button', { className: 'act', textContent: x.payMethod ? 'Switch to ' + m : m === 'card' ? 'Card' : 'Cash', onclick: async () => { await api('/api/bar/report/method', { ref: x.ref, method: m }); loadReport().catch(() => {}); } });
     const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
