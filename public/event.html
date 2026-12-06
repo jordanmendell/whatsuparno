@@ -409,7 +409,7 @@ const I18N = {
     register: 'Register', confirmReg: 'Count me in', yourIn: "You're in!", seeYou: 'See you on {day}.', youAre: 'Registered for {n} {people}.', person: 'person', people: 'people',
     cancelReg: 'Cancel my registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it',
     moreInfo: 'More info', gone: 'This event is no longer open for registration.', fullMsg: 'This event is full. Check back in case a spot opens up.',
-    addCal: 'Add to calendar', share: 'Share', copied: 'Link copied', netErr: 'Connection problem. Please try again.', genericErr: 'Something went wrong. Please try again.',
+    addCal: 'Add to calendar', share: 'Share', copied: 'Link copied', netErr: 'Connection problem. Please try again.', regPay: 'Register and pay {amt}', priceEach: '{amt} per person · guests pay too', paidNote: 'Paid online. To cancel or change, please contact the bar.', payChecking: 'Confirming your payment…', payFail: 'The payment did not go through. You are not registered.', payReview: 'Your payment arrived but we could not confirm your spot (the event may be full). The bar will refund or contact you.', payPending: 'We have not received the payment yet. Refresh in a minute.', err_rsvp_nopay: 'Online payment is not available right now. Please ask the bar.', err_rsvp_paysrv: 'Could not start the payment. Please try again.', err_rsvp_paid: 'This registration was paid online. Please contact the bar to cancel.', genericErr: 'Something went wrong. Please try again.',
     footer: 'Surf Ventura · Florence, Italy',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.',
     err_rsvp_full: 'Sorry, this event is full.', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.',
@@ -424,7 +424,7 @@ const I18N = {
     register: 'Iscriviti', confirmReg: 'Ci sono!', yourIn: 'Sei dentro!', seeYou: 'Ci vediamo {day}.', youAre: 'Iscrizione per {n} {people}.', person: 'persona', people: 'persone',
     cancelReg: 'Annulla la mia iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni',
     moreInfo: 'Maggiori info', gone: 'Questo evento non è più aperto alle iscrizioni.', fullMsg: "L'evento è al completo. Ricontrolla se si libera un posto.",
-    addCal: 'Aggiungi al calendario', share: 'Condividi', copied: 'Link copiato', netErr: 'Problema di connessione. Riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
+    addCal: 'Aggiungi al calendario', share: 'Condividi', copied: 'Link copiato', netErr: 'Problema di connessione. Riprova.', regPay: 'Iscriviti e paga {amt}', priceEach: '{amt} a persona · anche gli ospiti pagano', paidNote: 'Pagato online. Per annullare o modificare, contatta il bar.', payChecking: 'Conferma del pagamento…', payFail: 'Il pagamento non è andato a buon fine. Non sei iscritto.', payReview: 'Il pagamento è arrivato ma non abbiamo potuto confermare il posto (l\'evento potrebbe essere al completo). Il bar ti rimborserà o ti contatterà.', payPending: 'Pagamento non ancora ricevuto. Aggiorna tra un minuto.', err_rsvp_nopay: 'Il pagamento online non è disponibile al momento. Chiedi al bar.', err_rsvp_paysrv: 'Impossibile avviare il pagamento. Riprova.', err_rsvp_paid: 'Iscrizione pagata online. Contatta il bar per annullare.', genericErr: 'Qualcosa è andato storto. Riprova.',
     footer: 'Surf Ventura · Firenze, Italia',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.',
     err_rsvp_full: "Spiacenti, l'evento è al completo.", err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.',
@@ -571,7 +571,9 @@ function render() {
       const cal = el('button', { type: 'button', className: 'cta' }, svg(ICON.cal), t('addCal')); cal.onclick = downloadIcs; row.append(cal);
       box.append(row);
       const row2 = el('div', { className: 'btnrow' });
-      if (!ui.confirmCancel) {
+      if (ev.minePaid) {
+        row2.append(el('span', { className: 'edesc', textContent: t('paidNote') }));
+      } else if (!ui.confirmCancel) {
         const c = el('button', { type: 'button', className: 'link', textContent: t('cancelReg') }); c.onclick = () => { ui.confirmCancel = true; render(); }; row2.append(c);
       } else {
         row2.append(el('span', { className: 'rerr', textContent: t('sure') }));
@@ -642,6 +644,7 @@ function avColor(s) { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt
 
 const whoGet = () => { try { const j = JSON.parse(localStorage.getItem('svRsvpWho') || 'null'); return j && typeof j === 'object' ? j : {}; } catch { return {}; } };
 const whoSave = (name, email) => { try { localStorage.setItem('svRsvpWho', JSON.stringify({ name: String(name || '').slice(0, 80), email: String(email || '').slice(0, 120) })); } catch {} };
+const eur = (c) => '\u20ac' + (c / 100).toFixed(2).replace(/\.00$/, '');
 function buildForm(left) {
   const maxGuests = Math.max(0, Math.min(5, left - 1));
   if (ui.guests > maxGuests) ui.guests = maxGuests;
@@ -657,11 +660,13 @@ function buildForm(left) {
   if (maxGuests > 0) {
     const sel = el('select');
     for (let i = 0; i <= maxGuests; i++) { const o = el('option', { value: String(i), textContent: i === 0 ? '0' : t('guestsOpt', { n: i }) }); if (i === ui.guests) o.selected = true; sel.append(o); }
-    sel.addEventListener('change', () => { ui.guests = Number(sel.value); });
+    sel.addEventListener('change', () => { ui.guests = Number(sel.value); submit.textContent = label(); });
     form.append(el('label', { textContent: t('guestsLbl') }, sel));
   }
+  if (ev.price > 0) form.append(el('p', { className: 'edesc', textContent: t('priceEach', { amt: eur(ev.price) }) }));
   if (ui.error) form.append(el('div', { className: 'rerr', role: 'alert', textContent: ui.error }));
-  const submit = el('button', { type: 'submit', className: 'cta block', textContent: t('confirmReg') }); submit.disabled = ui.busy;
+  const label = () => (ev.price > 0 ? t('regPay', { amt: eur(ev.price * (1 + ui.guests)) }) : t('confirmReg'));
+  const submit = el('button', { type: 'submit', className: 'cta block', textContent: label() }); submit.disabled = ui.busy;
   form.append(submit);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -670,6 +675,7 @@ function buildForm(left) {
     try {
       const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, date: ev.nextDate, name: ui.name, email: ui.email, guests: ui.guests }) });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 202 && j.pay) { whoSave(ui.name, ui.email); location.href = j.pay; return; }
       if (r.ok) { setToken(key(), j.token); whoSave(ui.name, ui.email); ui.justDone = true; ui.name = ''; ui.email = ''; ui.guests = 0; ui.busy = false; await load(); requestAnimationFrame(() => { const c = $('rcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return; }
       ui.error = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.left }) : t('genericErr');
     } catch { ui.error = t('netErr'); }
@@ -704,7 +710,25 @@ try { const es = new EventSource('/api/events?role=event'); es.addEventListener(
 })();
 
 render();
-loadProf().then(load, load);
+loadProf().then(load, load).then(async () => {
+  const ref = new URLSearchParams(location.search).get('pay');
+  if (!ref) return;
+  const banner = el('div', { className: 'card rise', role: 'status', textContent: t('payChecking') });
+  const root = $('rcard') || document.body; root.parentNode.insertBefore(banner, root);
+  let st = 'pending';
+  for (let i = 0; i < 8 && st === 'pending'; i++) {
+    try {
+      const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref }) });
+      const j = await r.json().catch(() => ({}));
+      st = j.status || 'pending';
+      if (st === 'paid' && j.token && j.event && j.date) setToken(j.event + '|' + j.date, j.token);
+    } catch {}
+    if (st === 'pending') await new Promise((ok) => setTimeout(ok, 3000));
+  }
+  try { history.replaceState(null, '', location.pathname); } catch {}
+  if (st === 'paid') { banner.remove(); ui.justDone = true; await load(); return; }
+  banner.textContent = st === 'failed' ? t('payFail') : st === 'review' ? t('payReview') : t('payPending');
+});
 </script>
 </body>
 </html>

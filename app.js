@@ -282,6 +282,7 @@ function upcomingEvents() {
       location: typeof ev.location === 'string' ? ev.location.trim().slice(0, 120) : '',
       lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
       max: max > 0 ? max : 0,
+      price: Math.max(0, Math.min(50000, Math.round(Number(ev.price)) || 0)),   // cents per person; 0 = free
     });
   }
   return out.sort((a, b) => a.nextDate.localeCompare(b.nextDate));
@@ -552,6 +553,9 @@ function cleanEvent(ev, label) {
     const max = Math.floor(Number(ev.maxAttendees)) || 0;
     if (max < 0 || max > 5000) return { error: label + ': invalid capacity' };
     if (max > 0) out.maxAttendees = max;
+    const price = Math.round(Number(ev.price) || 0);
+    if (price < 0 || price > 50000) return { error: label + ': the price must be between 0 and 500 euros' };
+    if (price > 0) out.price = price;
     if (ev.rsvp === false) out.rsvp = false;
     if (ev.showGuests === false) out.showGuests = false;
     const loc = typeof ev.location === 'string' ? ev.location.trim().replace(/\s+/g, ' ').slice(0, 120) : '';
@@ -591,9 +595,44 @@ function prunePayChecks() {
 }
 // Ask SumUp for the real status and, only if it is PAID for exactly the tab total, close the tab as Card.
 // Anything odd (tab changed, drinks added, tab already closed) is NOT closed: it raises an alert for the bar instead.
+// Paid event registration: confirm with SumUp, then (and only then) add the person to the guest list.
+async function finalizeEventPay(p) {
+  if (payBusy.has(p.ref)) return 'pending';
+  payBusy.add(p.ref);
+  try {
+    const r = await sumupFetch('/v0.1/checkouts/' + encodeURIComponent(p.id));
+    if (!r.ok) return 'pending';
+    const c = await r.json();
+    if (c.status === 'FAILED') return 'failed';
+    if (c.status !== 'PAID') return 'pending';
+    if (p.done) return p.result;
+    const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
+    const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
+    const paid = Math.round(Number(c.amount) * 100);
+    const ev = upcomingEvents().find((e) => e.id === p.eventId && e.nextDate === p.date);
+    const k = rsvpKey(p.eventId, p.date), list = (rsvps[k] ||= []);
+    let why = '';
+    if (c.checkout_reference !== p.ref || paid !== p.amount) why = 'The paid amount did not match the checkout.';
+    else if (!ev) why = 'The event is no longer open.';
+    else if (list.some((x) => x.email === p.email || (p.profile && x.profile === p.profile))) why = 'This person was already registered.';
+    else if (ev.max && totalCount(ev, list) + 1 + p.guests > ev.max) why = 'The event filled up before the payment completed.';
+    p.done = true;
+    if (!why) {
+      const entry = { name: p.name, email: p.email, guests: p.guests, token: p.token, at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code };
+      if (p.profile) entry.profile = p.profile;
+      list.push(entry); saveRsvps(); p.result = 'paid';
+    } else {
+      state.payAlerts.push({ id: newTabId(), table: p.name + ' \u00b7 ' + ((ev && ev.title && (ev.title.en || ev.title.it)) || p.eventId), amount: paid, at: Date.now(), tx: code, why: why + ' Refund it in the SumUp app.' });
+      p.result = 'review';
+    }
+    save(); broadcast('events'); broadcast('orders');
+    return p.result;
+  } finally { payBusy.delete(p.ref); }
+}
 const payBusy = new Set();   // in-memory only, so a restart never leaves a payment stuck
 async function finalizePay(p) {
   if (p.done) return p.result || 'paid';
+  if (p.kind === 'event') return finalizeEventPay(p);
   if (payBusy.has(p.ref)) return 'pending';
   payBusy.add(p.ref);
   try {
@@ -913,7 +952,7 @@ async function handleApi(req, res, url) {
         ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !r.walkin && !String(r.name).includes('@')).slice(0, 8).map((r) => publicName(r.name))
         : [];
       const { showGuests, ...pub2 } = pub;
-      return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, guests };
+      return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, minePaid: mine && mine.paid ? 1 : 0, guests };
     }));
   }
   if (method === 'POST' && pathname === '/api/rsvp/cancel') {
@@ -922,7 +961,9 @@ async function handleApi(req, res, url) {
     const list = rsvps[k] || [];
     const tok = String(body.token || '');
     const prof = profileFrom(req);
-    const next = list.filter((r) => !((tok && r.token === tok) || (prof && r.profile === prof.id)));
+    const isMine = (r) => (tok && r.token === tok) || (prof && r.profile === prof.id);
+    if (list.some((r) => isMine(r) && r.paid)) return send(res, 409, { error: 'This registration was paid online, so it cannot be cancelled here. Please contact the bar.', code: 'rsvp_paid' });
+    const next = list.filter((r) => !isMine(r));
     if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
     rsvps[k] = next; saveRsvps(); broadcast('events');
     return send(res, 200, { ok: true });
@@ -945,6 +986,25 @@ async function handleApi(req, res, url) {
     if (ev.max && used >= ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'rsvp_full' });
     if (ev.max && used + 1 + guests > ev.max) return send(res, 409, { error: 'Not enough spots left.', code: 'rsvp_room', left: ev.max - used });
     const token = crypto.randomBytes(16).toString('hex');
+    if (ev.price > 0) {   // paid event: nothing is registered until SumUp reports the payment
+      if (!sumupOn()) return send(res, 503, { error: 'Online payment is not available right now. Please ask the bar.', code: 'rsvp_nopay' });
+      prunePayChecks();
+      const amount = ev.price * (1 + guests);
+      const again = Object.values(state.payChecks).find((x) => x.kind === 'event' && !x.done && x.eventId === ev.id && x.date === ev.nextDate && x.email === email && x.guests === guests && Date.now() - x.createdAt < 10 * 60 * 1000);
+      if (again) return send(res, 202, { pay: again.url });
+      const ref = 'sv-' + crypto.randomBytes(8).toString('hex'), base = publicBase(req);
+      try {
+        const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
+          checkout_reference: ref, amount: amount / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
+          description: ('Event: ' + ((ev.title && (ev.title.en || ev.title.it)) || ev.id) + ' x' + (1 + guests)).slice(0, 100),
+          redirect_url: base + '/e/' + encodeURIComponent(ev.id) + '?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+        const c = await r.json().catch(() => ({}));
+        if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp event checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please try again.', code: 'rsvp_paysrv' }); }
+        state.payChecks[ref] = { ref, id: c.id, kind: 'event', eventId: ev.id, date: ev.nextDate, name, email, guests, profile: prof ? prof.id : '', token, amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+        save();
+        return send(res, 202, { pay: c.hosted_checkout_url });
+      } catch (e) { console.warn('SumUp event checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please try again.', code: 'rsvp_paysrv' }); }
+    }
     const entry = { name, email, guests, token, at: Date.now(), title: ev.title, time: ev.time };
     if (prof) { entry.profile = prof.id; if (!prof.email) { prof.email = email; saveProfiles(); } }
     list.push(entry);
@@ -986,6 +1046,7 @@ async function handleApi(req, res, url) {
     const p = state.payChecks[String(b.ref || '')];
     if (!p) return send(res, 404, { error: 'Unknown payment.', code: 'unknown' });
     const status = await finalizePay(p).catch(() => 'pending');
+    if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
     return send(res, 200, { status, name: p.table });
   }
   if (method === 'POST' && pathname === '/api/pay/webhook') {
@@ -1079,6 +1140,7 @@ async function handleApi(req, res, url) {
       const body = await readBody(req);
       const k = rsvpKey(String(body.eventId), String(body.date));
       const list = rsvps[k] || [];
+      if (list.some((r) => r.profile === me.id && r.paid)) return send(res, 409, { error: 'This registration was paid online, so it cannot be cancelled here. Please contact the bar.', code: 'rsvp_paid' });
       const next = list.filter((r) => r.profile !== me.id);
       if (next.length === list.length) return send(res, 404, { error: 'Registration not found.', code: 'rsvp_notfound' });
       rsvps[k] = next; saveRsvps(); broadcast('events');
@@ -1265,7 +1327,7 @@ async function handleApi(req, res, url) {
           id, short: cleanShort(ev.short), title, description: bilingual(ev.description, 1000), time: /^\d{1,2}:\d{2}$/.test(ev.time || '') ? ev.time : '',
           weekday: Number.isInteger(wd) && wd >= 0 && wd <= 6 ? WEEKDAYS[wd] : '',
           date: /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') ? ev.date : '',
-          maxAttendees: Math.max(0, Math.floor(Number(ev.maxAttendees)) || 0), rsvp: ev.rsvp !== false,
+          maxAttendees: Math.max(0, Math.floor(Number(ev.maxAttendees)) || 0), price: Math.max(0, Math.round(Number(ev.price)) || 0), rsvp: ev.rsvp !== false,
           link: typeof ev.link === 'string' ? ev.link : '', linkLabel: bilingual(ev.linkLabel, 30),
           lumaUrl: lumaUrlOk(ev.lumaUrl) ? ev.lumaUrl.trim() : '',
           image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
@@ -1402,8 +1464,11 @@ async function handleApi(req, res, url) {
       const { eventId, date, email, id } = await readBody(req);
       const list = rsvps[rsvpKey(String(eventId), String(date))];
       if (!list) return send(res, 404, { error: 'No such registration' });
+      const gone = id ? list.filter((r) => r.id === String(id)) : list.filter((r) => r.email === String(email));
       const next = id ? list.filter((r) => r.id !== String(id)) : list.filter((r) => r.email !== String(email));
       if (next.length === list.length) return send(res, 404, { error: 'No such registration' });
+      for (const r of gone) if (r.paid) state.payAlerts.push({ id: newTabId(), table: r.name + ' \u00b7 ' + (r.title && (r.title.en || r.title.it || r.title) || 'event'), amount: r.paidAmount || 0, at: Date.now(), tx: r.payRef || '', why: 'A paid registration was removed. Refund it in the SumUp app if needed.' });
+      if (gone.some((r) => r.paid)) save();
       rsvps[rsvpKey(String(eventId), String(date))] = next;
       saveRsvps(); broadcast('events');
       return send(res, 200, { ok: true });

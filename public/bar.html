@@ -1726,7 +1726,7 @@ function guestsPanel(e, refresh) {
         hd.append(
           el('span', { className: 'gav', style: 'background:' + edAvColor(g.name || g.email), textContent: (g.name || g.email || '?').trim().charAt(0).toUpperCase() }),
           el('span', { className: 'gwho' }, el('b', { textContent: g.name + g.extra }), el('span', { className: 'gmail', textContent: g.email || 'No email' })),
-          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : (g.local && g.local.byBar ? (g.local.member ? 'Member \u00b7 bar' : 'Added by bar') : (g.local && g.local.member ? 'Member' : 'Going')) }),
+          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : g.local && g.local.paid ? 'Paid \u20ac' + ((g.local.paidAmount || 0) / 100).toFixed(2).replace(/\.00$/, '') : (g.local && g.local.byBar ? (g.local.member ? 'Member \u00b7 bar' : 'Added by bar') : (g.local && g.local.member ? 'Member' : 'Going')) }),
           el('span', { className: 'gwhen', textContent: g.at ? edAgo(g.at) : '' }),
         );
         hd.addEventListener('click', () => { if (g.local) { evaRev[rk] = !shown; renderGuests(); } });
@@ -1773,6 +1773,7 @@ function edSummary(e) {
   const when = (e.weekday ? 'Every ' + edDayName(e.weekday) : e.date ? new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date set') + (tm ? ', ' + clock(Number(tm[1]) * 60 + Number(tm[2])) : '');
   const tags = [e.rsvp === false ? 'No registration' : 'Registration on'];
   if (Number(e.maxAttendees) > 0) tags.push('Max ' + Number(e.maxAttendees));
+  { const eur = e.priceEur !== undefined ? Number(e.priceEur) || 0 : (Number(e.price) || 0) / 100; if (eur > 0) tags.push('\u20ac' + eur.toFixed(2).replace(/\.00$/, '') + ' pp'); }
   if ((e.lumaUrl || '').trim()) tags.push('Luma');
   return { title, when, tags: tags.join(' · ') };
 }
@@ -1903,6 +1904,8 @@ function renderEdit() {
     const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday; f.append(dateL);
     f.append(text('Time', 'time', { type: 'time' }));
     f.append(text('Max people (0 = no limit)', 'maxAttendees', { type: 'number', min: 0 }));
+    if (e.priceEur === undefined) e.priceEur = e.price ? e.price / 100 : '';
+    { const pl = text('Price per person in \u20ac (empty or 0 = free; guests pay too)', 'priceEur', { type: 'number', min: 0 }); pl.querySelector('input').step = '0.5'; f.append(pl); }
     const chk = el('input', { type: 'checkbox', checked: e.rsvp !== false });
     chk.addEventListener('change', () => { e.rsvp = chk.checked; markEdDirty(); upd(); });
     f.append(el('label', { className: 'chk full' }, chk, 'Let customers register for this event'));
@@ -2025,7 +2028,7 @@ function renderEdit() {
       saveBtn.disabled = true; saveMsg.textContent = 'Saving\u2026';
       const { status, json } = await api('/api/bar/events/save-one', { event: {
         id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-        weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(), location: (e.location || '').trim(),
+        weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, price: e.priceEur !== undefined ? Math.round((Number(e.priceEur) || 0) * 100) : (Number(e.price) || 0), rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(), location: (e.location || '').trim(),
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;
