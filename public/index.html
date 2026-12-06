@@ -858,6 +858,7 @@ function renderProf() {
   const emailBox = el('div', {}); body.append(emailBox);
   const saveEmail = async (value) => {
     const was = (profile.email || '').toLowerCase(), now = value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value.trim())) return { err: t('mailBadEmail') };   // empty or malformed: show an error, never save
     const r = await pfApi('update', { name: profile.name, init: profile.init, email: value });
     if (r.status !== 200) return { err: r.status === 400 ? t('mailBadEmail') : (r.json && r.json.code === 'email_taken') ? t('pfEmailTaken') : t('pfSaveErr') };
     profile = r.json.profile;
