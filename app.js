@@ -17,7 +17,7 @@ const venueOk = (req, url) => {
   const given = req.headers['x-venue-key'] || (url && url.searchParams.get('k')) || '';
   return crypto.timingSafeEqual(keyHash(given), keyHash(VENUE_KEY));
 };
-const CUSTOMER_ONLY_API = new Set(['/api/orders', '/api/table', '/api/cheers', '/api/pay/start']);   // the page, menu, popular, tally and ordering info are public (browse-only without the key)   // /api/pay/confirm checks the key itself: event pages are public
+const CUSTOMER_ONLY_API = new Set(['/api/table', '/api/cheers', '/api/pay/start']);   // the page, menu, popular, tally and ordering info are public (browse-only without the key)   // /api/pay/confirm checks the key itself: event pages are public
 const CURRENCY = process.env.CURRENCY || 'EUR'; // ISO code (EUR) or a symbol
 const cleanName = (v) => String(v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);
 const BARTENDER_NAME = cleanName(process.env.BARTENDER_NAME === undefined ? 'Hannah' : process.env.BARTENDER_NAME); // makes the drinks (light-hearted touches)
@@ -107,6 +107,7 @@ const slugify = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0
 
 // Light brake on sign-up spam: 10 attempts per 10 minutes per device.
 const rsvpAttempts = new Map();
+const payMakes = new Map();   // ip -> recent pay-first checkouts started without the QR key
 const profileMakes = new Map();   // ip -> recent profile creations (profiles can be made without the QR key, so a light brake)
 function profileMakeLimited(ip) {
   const now = Date.now(), recent = (profileMakes.get(ip) || []).filter((t) => now - t < 3600 * 1000);
@@ -768,9 +769,43 @@ async function finalizeEventPay(p) {
   } finally { payBusy.delete(p.ref); }
 }
 const payBusy = new Set();   // in-memory only, so a restart never leaves a payment stuck
+// Pay-first order (customer without the QR key): the order only reaches the bar screen once SumUp says it is paid.
+async function finalizeOrderPay(p) {
+  if (payBusy.has(p.ref)) return 'pending';
+  payBusy.add(p.ref);
+  try {
+    const r = await sumupFetch('/v0.1/checkouts/' + encodeURIComponent(p.id));
+    if (!r.ok) return 'pending';
+    const c = await r.json();
+    if (c.status === 'FAILED') return 'failed';
+    if (c.status !== 'PAID') return 'pending';
+    if (p.done) return p.result;
+    const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
+    const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
+    const paid = Math.round(Number(c.amount) * 100);
+    p.done = true;
+    if (c.checkout_reference !== p.ref || paid !== p.amount) {
+      state.payAlerts.push({ id: newTabId(), table: p.table, amount: paid, at: Date.now(), tx: code, why: 'The paid amount did not match the order. Refund it in the SumUp app.' });
+      p.result = 'review';
+    } else {
+      const before = state.orders.length;
+      const order = { id: state.nextId++, table: p.table, items: p.items.map((i) => ({ ...i })), note: p.note || '', status: 'new', createdAt: Date.now(), paid: true, payRef: code };
+      if (p.profile && profiles[p.profile]) order.profile = p.profile;
+      pushOrder(order);
+      for (const o of state.orders.slice(before)) { o.paid = true; o.payRef = code; }
+      const lines = new Map();
+      for (const i of p.items) { const l = lines.get(i.id) || { id: i.id, name: i.name, price: i.price, qty: 0 }; l.qty += i.qty; lines.set(i.id, l); }
+      state.closedTabs.push({ table: p.table, items: [...lines.values()], total: p.amount, openedAt: p.createdAt, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, payRef: code });
+      p.result = 'paid';
+    }
+    save(); broadcast('orders');
+    return p.result;
+  } finally { payBusy.delete(p.ref); }
+}
 async function finalizePay(p) {
   if (p.done) return p.result || 'paid';
   if (p.kind === 'event') return finalizeEventPay(p);
+  if (p.kind === 'order') return finalizeOrderPay(p);
   if (payBusy.has(p.ref)) return 'pending';
   payBusy.add(p.ref);
   try {
@@ -1200,7 +1235,7 @@ async function handleApi(req, res, url) {
     res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + ev.id + '.ics"' });
     return res.end(body);
   }
-  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { ...orderingInfo(), canOrder: venueOk(req, url) });
+  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { ...orderingInfo(), canOrder: venueOk(req, url), payFirst: !venueOk(req, url) && sumupOn() });
   if (method === 'GET' && pathname === '/api/menu') {
     return send(res, 200, menu.filter((m) => m.available));
   }
@@ -1213,7 +1248,7 @@ async function handleApi(req, res, url) {
     const tab = tabFor(table);
     if (!(tab.total > 0)) return send(res, 404, { error: 'Nothing to pay.', code: 'empty' });
     prunePayChecks();
-    const again = Object.values(state.payChecks).find((x) => x.table === table && !x.done && x.amount === tab.total && Date.now() - x.createdAt < 10 * 60 * 1000);
+    const again = Object.values(state.payChecks).find((x) => !x.kind && x.table === table && !x.done && x.amount === tab.total && Date.now() - x.createdAt < 10 * 60 * 1000);
     if (again) return send(res, 200, { url: again.url });
     const ref = 'sv-' + crypto.randomBytes(8).toString('hex');
     const base = publicBase(req);
@@ -1234,9 +1269,10 @@ async function handleApi(req, res, url) {
     const b = await readBody(req);
     const p = state.payChecks[String(b.ref || '')];
     if (!p) return send(res, 404, { error: 'Unknown payment.', code: 'unknown' });
-    if (p.kind !== 'event' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+    if (p.kind !== 'event' && p.kind !== 'order' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
     const status = await finalizePay(p).catch(() => 'pending');
     if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
+    if (p.kind === 'order') return send(res, 200, { status, kind: 'order', name: p.table, lines: status === 'paid' ? p.items.map((i) => ({ name: i.name, qty: i.qty })) : undefined });
     return send(res, 200, { status, name: p.table });
   }
   if (method === 'POST' && pathname === '/api/pay/webhook') {
@@ -1273,6 +1309,30 @@ async function handleApi(req, res, url) {
       items.push({ id: m.id, name: m.name, price: m.price, qty });
     }
     if (items.reduce((n, x) => n + x.qty, 0) > MAX_PER_ORDER) return send(res, 400, { error: `At most ${MAX_PER_ORDER} drinks per order.`, code: 'too_many_order', n: MAX_PER_ORDER });
+    if (!venueOk(req, url)) {
+      // No QR key: the order is paid online first, and only then sent to the bar (see finalizeOrderPay).
+      if (!sumupOn()) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+      const total = sub(items);
+      if (!(total > 0)) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
+      const ipk = clientIp(req), nowT = Date.now(), recentP = (payMakes.get(ipk) || []).filter((t) => nowT - t < 10 * 60 * 1000);
+      if (recentP.length >= 6) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+      recentP.push(nowT); payMakes.set(ipk, recentP);
+      prunePayChecks();
+      const ref = 'sv-' + crypto.randomBytes(8).toString('hex');
+      const base = publicBase(req), noteTxt = String(body.note || '').slice(0, 140);
+      try {
+        const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
+          checkout_reference: ref, amount: Math.round(total) / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
+          description: ('Surf Ventura order - ' + table).slice(0, 100),
+          redirect_url: base + '/?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+        const c = await r.json().catch(() => ({}));
+        if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment.', code: 'sumup' }); }
+        const prof = profileFrom(req);
+        state.payChecks[ref] = { ref, id: c.id, kind: 'order', table, items, note: noteTxt, amount: total, profile: prof ? prof.id : '', url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+        save();
+        return send(res, 202, { pay: c.hosted_checkout_url });
+      } catch (e) { console.warn('SumUp checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment.', code: 'sumup' }); }
+    }
     const order = {
       id: state.nextId++, table, items,
       note: String(body.note || '').slice(0, 140),

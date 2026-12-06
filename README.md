@@ -272,8 +272,12 @@ The bartender screen keeps the open tab in the address, so a reload stays on it 
 
 ## QR-only ordering (VENUE_KEY)
 
-Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. Opening the plain address (no key) works as a **look-around mode**: the whole page, the name dialog, profiles, the cart and the tally all work, but the order cannot be sent. A notice says "You can browse our menu, but you must scan the QR code in the bar to actually order." and the send button reads "Scan the QR code at the bar to order". With the key in the link (`https://your-site/?k=<VENUE_KEY>`) ordering works as usual. The server enforces it: orders, tabs (`/api/table`), cheers and online payment refuse requests without the key, so nobody can order from outside. Profiles can be created without the key (limited to 10 new profiles per hour per address). Open `/tables` on the site and enter the bartender PIN to see the exact link to turn into the QR code.
+Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. The page, the menu, profiles, the cart and the tally work for everyone. What differs is how an order is sent:
 
+- **Opened from the QR code (`?k=<VENUE_KEY>`):** the order goes straight to the bar screen and is paid at the bar, as before.
+- **Opened without the key:** a yellow notice says the order is paid online first, and the send button reads "Pay and order · N items · €X". It starts a SumUp checkout (`POST /api/orders` answers `202 {pay: url}`), and **the order only reaches the bar screen after SumUp confirms the payment** (checked with SumUp directly, never trusted from the browser; the 60-second sweep also catches customers who close the page after paying). The order shows on the bar screen already marked PAID and is recorded as a card sale in the reports. If the amount paid does not match, no order is created and a payment alert appears so you can refund it in the SumUp app. This needs SumUp set up (below); without it, ordering without the key is refused and the send button reads "Scan the QR code at the bar to order". A customer without the key cannot see their tab or order status in the page (those need the key), only the "Order sent!" confirmation after paying. Limits: 6 checkouts per 10 minutes per address, and 10 new profiles per hour per address.
+
+Orders (with the key), tabs (`/api/table`), cheers and tab payment still require the key. 
 Event pages (`/e/<id>`) and event registration stay public so they can be shared. If `VENUE_KEY` is empty the restriction is off. Changing the key invalidates every printed QR code, so print new ones afterwards.
 
 ## Event Mgmt tab (timeline, Guests and Details)
