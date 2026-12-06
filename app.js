@@ -753,6 +753,8 @@ function settleOwed(o, method, extra) {
   save(); broadcast('orders');
 }
 // ----- SumUp card-reader lookup (for the card check): list, then match to tabs closed as "Card (bar)" -----
+// A reader payment can belong to a tab only if it was taken at most an hour before the tab was marked paid (or a few minutes after).
+const CARD_BEFORE_MS = 60 * 60e3, CARD_AFTER_MS = 15 * 60e3;
 const isBarCardTab = (t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote;
 async function sumupReaders(from, to) {
   const txns = [];
@@ -777,10 +779,10 @@ async function sumupReaders(from, to) {
 // not already used by another tab. If SumUp cannot be asked at all (offline, key without permission) the payment goes through and the bar is told.
 async function sumupGate(total, table) {
   if (!(total > 0) || !sumupOn()) return { sumup: null, code: '' };
-  const got = await sumupReaders(new Date(Date.now() - 25 * 3600e3), new Date(Date.now() + 3600e3));
+  const got = await sumupReaders(new Date(Date.now() - CARD_BEFORE_MS - 3600e3), new Date(Date.now() + 3600e3));
   if (got.error) return { sumup: { result: 'error', error: got.error }, code: '' };
   const probe = { id: '_closing', table, total, closedAt: Date.now() };
-  const prior = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= probe.closedAt - 24 * 3600e3).sort((a, b) => a.closedAt - b.closedAt);
+  const prior = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= probe.closedAt - CARD_BEFORE_MS - 3600e3).sort((a, b) => a.closedAt - b.closedAt);
   const mm = matchCardTabs([...prior, probe], got.readers).get(probe);
   if (!mm) return { blocked: true };
   return { sumup: { result: 'found', code: mm.code }, code: mm.code };
@@ -803,7 +805,7 @@ function matchCardTabs(tabs, readers) {
     for (const x of readers) {
       if (x.used || x.cents !== cents) continue;
       const dt = t.closedAt - x.at;
-      if (dt < -15 * 60e3 || dt > 24 * 3600e3) continue;
+      if (dt < -CARD_AFTER_MS || dt > CARD_BEFORE_MS) continue;
       // Same amount and time window: a payment whose SumUp description names this tab wins; otherwise the nearest in time.
       const named = (r) => !!(r.desc && t.table && nameIn(r.desc, t.table));
       if (!best || (named(x) && !named(best)) || (named(x) === named(best) && Math.abs(dt) < Math.abs(t.closedAt - best.at))) best = x;
@@ -1740,8 +1742,8 @@ async function handleApi(req, res, url) {
       // Also lists reader payments with no tab. Read-only except that a matched tab remembers its SumUp code.
       if (!sumupOn()) return send(res, 400, { error: 'SumUp is not set up on the server.', code: 'no_sumup' });
       const asked = url.searchParams.get('date') || '', day = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : dayKey(Date.now());
-      // card payments up to a day before the tab closes; tabs closed the next day still claim tonight's payments
-      const got = await sumupReaders(new Date(dayAt(day).getTime() - 36 * 3600e3), new Date(dayAt(addDays(day, 1)).getTime() + 36 * 3600e3));
+      // tabs closed just after midnight can still claim a payment from the evening before (an hour at most)
+      const got = await sumupReaders(new Date(dayAt(day).getTime() - 12 * 3600e3 - 2 * 3600e3), new Date(dayAt(day).getTime() + 12 * 3600e3 + 2 * 3600e3));
       if (got.error) return send(res, 502, got);
       const readers = got.readers;
       const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && dayKey(t.closedAt) >= day && dayKey(t.closedAt) <= addDays(day, 1)).sort((a, b) => a.closedAt - b.closedAt);
@@ -1801,9 +1803,9 @@ async function handleApi(req, res, url) {
         if (!sumupOn()) return send(res, 200, { result: 'off' });
         const tab = state.closedTabs.find((t) => t.id === m[1]);
         if (!tab || !isBarCardTab(tab)) return send(res, 404, { error: 'Not found' });
-        const got = await sumupReaders(new Date(tab.closedAt - 25 * 3600e3), new Date(Date.now() + 3600e3));
+        const got = await sumupReaders(new Date(tab.closedAt - CARD_BEFORE_MS - 3600e3), new Date(Date.now() + 3600e3));
         if (got.error) return send(res, 200, { result: 'error', code: got.code, error: got.error });
-        const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= tab.closedAt - 24 * 3600e3 && t.closedAt <= Date.now() + 3600e3).sort((a, b) => a.closedAt - b.closedAt);
+        const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && t.closedAt >= tab.closedAt - CARD_BEFORE_MS - 3600e3 && t.closedAt <= Date.now() + 3600e3).sort((a, b) => a.closedAt - b.closedAt);
         const mm = matchCardTabs(tabs, got.readers).get(tab);
         return send(res, 200, mm ? { result: 'found', code: mm.code } : { result: 'missing', total: Math.round(tab.total) });
       } }
