@@ -235,6 +235,8 @@
   .cchead.none { background: rgba(255,255,255,.06); }
   .cchint { font-size: 13px; opacity: .7; margin: 0 0 6px; }
   .ccrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: rgba(255,255,255,.04); font-variant-numeric: tabular-nums; }
+  .ccbtn.warnbtn { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .ccrow { flex-wrap: wrap; }
   .ccbtn { flex: none; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line, #2e4458); background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 38px; }
   .ccdis { margin-top: 14px; } .ccdis summary { cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
   .ccrow .sm { font-size: 13px; opacity: .7; }
@@ -277,6 +279,20 @@
   .cheerstoast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--panel, var(--bg)); color: var(--text); border: 2px solid var(--accent); padding: 10px 14px 10px 20px; border-radius: 99px; font-size: 18px; z-index: 51; max-width: 92vw; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
   .cheerstoast[hidden] { display: none; }
   .cheerstoast button { padding: 8px 16px; border-radius: 99px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; cursor: pointer; min-height: 40px; }
+  #owedBox { margin-top: 18px; }
+  #owedBox h2 { margin-bottom: 4px; }
+  #owedBox .owedhint { font-size: 13px; opacity: .7; margin: 0 0 10px; }
+  .owedcard { border: 1px solid var(--line, #2e4458); border-left: 4px solid #ff8a7a; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--panel, #1e2a35); }
+  .owedcard .oh { display: flex; justify-content: space-between; gap: 10px; font-size: 18px; font-weight: 700; }
+  .owedcard .os { font-size: 13px; opacity: .7; margin-top: 2px; }
+  .owedcard .oi { font-size: 14px; margin: 8px 0; }
+  .owedcard .oback { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: rgba(255,138,122,.16); color: #ffc2b8; font-size: 14px; font-weight: 600; }
+  .owedcard .oa { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .owedcard .oa button { flex: 1; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+  .owedbadge { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255,138,122,.16); color: #ffc2b8; font-size: 14px; }
+  .owedbadge b { color: #fff; }
+  .owedbadge .oa { display: flex; gap: 8px; margin-top: 8px; }
+  .owedbadge .oa button { flex: 1; }
   .cardnote { position: fixed; left: 12px; right: 12px; bottom: 12px; margin: 0 auto; max-width: 520px; z-index: 52; padding: 14px 16px; border-radius: 16px; background: var(--panel, #1e2a35); color: var(--text, #fff); border: 1px solid var(--line, #2e4458); box-shadow: 0 10px 32px rgba(0,0,0,.45); }
   .cardnote[hidden] { display: none; }
   .cardnote .cnh { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
@@ -540,6 +556,7 @@
       <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Tabs<span id="tabCount" class="tabcount"></span></h2>
       <input type="search" id="tabFind" placeholder="Search open tabs…" autocomplete="off" aria-label="Search open tabs" hidden style="margin:0 0 10px">
       <div id="tabsList"></div>
+      <div id="owedBox" hidden></div>
       <p class="recent" id="recent"></p>
     </section>
   </div>
@@ -1007,7 +1024,7 @@ function render() {
   renderGoal(data.goal);
   renderBoard().catch(() => {});
   renderFun(); renderOrdering();
-  renderToMake(); renderFoodAlerts(); renderPayAlerts();
+  renderToMake(); renderFoodAlerts(); renderPayAlerts(); renderOwed();
   const q = $('queue'); q.textContent = '';
   $('qCount').textContent = data.queue.length ? `(${data.queue.length})` : '';
   if (!data.queue.length) {
@@ -1069,6 +1086,7 @@ function render() {
     const tav = tab.member ? el('span', { className: 'tabav' }) : null;
     if (tav) { if (tab.avatar) tav.append(el('img', { src: tab.avatar, alt: '' })); else tav.textContent = tab.initial; }
     card.append(el('div', { className: 'top' }, el('span', { style: 'display:flex;align-items:center;min-width:0' }, ...(tav ? [tav] : []), el('span', { className: 'big', textContent: tab.table }), tab.openedAt ? sinceEl(tab.openedAt) : ''), tab.items.length ? el('button', { type: 'button', className: 'mvbtn', textContent: moveSel && moveSel.table === tab.table ? 'Selecting\u2026' : '\u21c4 Move items', onclick: () => { moveSel = moveSel && moveSel.table === tab.table ? null : { table: tab.table, picks: new Map() }; render(); } }) : ''));
+    for (const o of owedFor(tab)) card.append(el('div', { className: 'owedbadge' }, el('span', {}, 'Also owes ', el('b', { textContent: money(o.total) }), ' from ' + owedDay(o.closedAt) + ' (' + o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + ')'), el('div', { className: 'oa' }, el('button', { type: 'button', className: 'act main', textContent: 'Paid · Card', onclick: () => settleOwedTab(o, 'card') }), el('button', { type: 'button', className: 'act main', textContent: 'Paid · Cash', onclick: () => settleOwedTab(o, 'cash') }))));
     const moving = moveSel && moveSel.table === tab.table;
     if (moving) for (const id of [...moveSel.picks.keys()]) { const l = tab.items.find((x) => x.id === id); if (!l) moveSel.picks.delete(id); else if (moveSel.picks.get(id) > l.qty) moveSel.picks.set(id, l.qty); }
     for (const i of tab.items) {
@@ -1280,6 +1298,33 @@ function renderFoodAlerts() {
     box.append(b);
   }
 }
+// ----- unpaid ("dormant") tabs: closed as card but never paid at SumUp -----
+const owedDay = (ms) => new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' });
+async function settleOwedTab(o, method) {
+  if (!(await ask(o.table + ' pays ' + money(o.total) + ' by ' + method + '?'))) return;
+  await api('/api/bar/owed/' + encodeURIComponent(o.id) + '/settle', { method }); await load().catch(() => {});
+}
+async function forgiveOwedTab(o) {
+  if (!(await ask('Write off ' + o.table + "'s unpaid " + money(o.total) + '? It will be removed from the unpaid list.'))) return;
+  await api('/api/bar/owed/' + encodeURIComponent(o.id) + '/forgive', {}); await load().catch(() => {});
+}
+function renderOwed() {
+  const box = $('owedBox'), list = (data && data.owed) || [];
+  box.textContent = ''; box.hidden = !list.length;
+  if (!list.length) return;
+  box.append(el('h2', { textContent: 'Unpaid tabs' }), el('p', { className: 'owedhint', textContent: 'Closed as card, but SumUp never got the payment. They are kept here until the person pays.' }));
+  for (const o of list) {
+    const card = el('div', { className: 'owedcard' });
+    card.append(el('div', { className: 'oh' }, el('span', { textContent: o.table }), el('span', { textContent: money(o.total) })),
+      el('div', { className: 'os', textContent: 'Tab closed ' + owedDay(o.closedAt) + ' · ' + clock(o.closedAt) }),
+      el('div', { className: 'oi', textContent: o.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') }));
+    if (o.openMatch) card.append(el('div', { className: 'oback', textContent: 'Back at the bar: open tab “' + o.openMatch + '”' }));
+    card.append(el('div', { className: 'oa' }, el('button', { type: 'button', className: 'act main', textContent: 'Paid · Card', onclick: () => settleOwedTab(o, 'card') }), el('button', { type: 'button', className: 'act main', textContent: 'Paid · Cash', onclick: () => settleOwedTab(o, 'cash') }), el('button', { type: 'button', className: 'act', textContent: 'Write off', onclick: () => forgiveOwedTab(o) })));
+    box.append(card);
+  }
+}
+const owedFor = (tab) => ((data && data.owed) || []).filter((o) => o.openMatch === tab.table);
+async function owedToUnpaid(id) { await api('/api/bar/tabs/' + encodeURIComponent(id) + '/owe', {}); await load().catch(() => {}); }
 function renderPayAlerts() {
   const box = $('payAlerts'); box.textContent = '';
   const list = (data && data.payAlerts) || [];
@@ -1523,6 +1568,7 @@ const REP_SVG = {
   ticket: '<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-6z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
   open: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 };
+REP_SVG.owed = REP_SVG.open;
 const repIcon = (kind, px) => { const w = el('span', { className: 'ric' + (kind === 'all' || kind === 'open' ? '' : ' k-' + kind), 'aria-hidden': 'true' }); w.innerHTML = '<svg viewBox="0 0 24 24" width="' + (px || 17) + '" height="' + (px || 17) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + REP_SVG[kind] + '</svg>'; return w; };
 const rowKind = (x, open) => (open ? 'open' : x.payMethod === 'cash' ? 'cash' : x.payMethod === 'card' ? (x.remote ? 'remote' : x.online ? 'online' : 'card') : 'paid');
 let cardCheck = null;   // last "Check card payments" result for one day: { date, miss:Set(tab ids), ok:Map(tab id -> SumUp code) }
@@ -1550,8 +1596,8 @@ async function runCardCheck() {
       el('div', { className: 'big', textContent: !r.checked && !r.extra.length ? 'No card payments to check' : n ? (n === 1 ? '1 payment needs a look' : n + ' payments need a look') : 'All card payments match' }),
       el('div', { className: 'small', textContent: r.checked ? r.matched + ' of ' + r.checked + ' card tabs found at SumUp' + (dismissed.length ? ' · ' + dismissed.length + ' dismissed' : '') : 'No tabs were closed with card at the bar on this day.' })));
     const ack = (it, undo) => api('/api/bar/report/sumup-ack', { kind: it.kind, id: it.id, code: it.code, undo }).then(() => runCardCheck()).catch(() => {});
-    const sect = (title, hint, rows, cls, undo) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), ...(row.it ? [el('button', { type: 'button', className: 'ccbtn', textContent: undo ? 'Undo' : 'Dismiss', onclick: () => ack(row.it, undo) })] : []))); };
-    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment. Dismiss a tab if it was never paid.', miss.map((x) => ({ a: x.table, b: 'Closed at ' + clock(x.at), amt: x.total, it: { kind: 'tab', id: x.id } })), 'bad');
+    const sect = (title, hint, rows, cls, undo) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), ...(row.it && row.it.kind === 'tab' && !undo ? [el('button', { type: 'button', className: 'ccbtn warnbtn', textContent: 'Move to unpaid', onclick: () => owedToUnpaid(row.it.id).then(() => runCardCheck()).catch(() => {}) })] : []), ...(row.it ? [el('button', { type: 'button', className: 'ccbtn', textContent: undo ? 'Undo' : 'Dismiss', onclick: () => ack(row.it, undo) })] : []))); };
+    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment. If the tab was never paid, move it to Unpaid tabs so it is remembered for when the person comes back.', miss.map((x) => ({ a: x.table, b: 'Closed at ' + clock(x.at), amt: x.total, it: { kind: 'tab', id: x.id } })), 'bad');
     sect('Not on any tab', 'SumUp took these card payments at the bar, but no tab matches.', extra.map((x) => ({ a: 'Card payment at ' + clock(x.at), b: 'SumUp ' + x.code + (x.status === 'REFUNDED' ? ' · refunded' : ''), amt: x.total, it: { kind: 'payment', code: x.code } })), 'bad');
     sect('Confirmed', 'These tabs match a payment at SumUp.', ok.map((x) => ({ a: x.table, b: clock(x.at) + ' · SumUp ' + x.match.code, amt: x.total })), 'okrow');
     if (dismissed.length) { const d = el('details', { className: 'ccdis' }, el('summary', { textContent: 'Dismissed (' + dismissed.length + ')' })); const hold = el('div'); d.append(hold); for (const row of dismissed) hold.append(el('div', { className: 'ccrow' }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), el('button', { type: 'button', className: 'ccbtn', textContent: 'Undo', onclick: () => ack(row, true) }))); box.append(d); }
@@ -1587,14 +1633,16 @@ async function loadReport() {
   if ((r.tickets || []).length) { const sum = r.tickets.reduce((n, x) => n + x.amount, 0); const tb = tile('Event tickets (online)', money(sum), false, 'tickets'); tb.append(el('div', { className: 'sm', textContent: 'not in the totals above' })); tiles.append(tb); }
   else if (repFilter === 'tickets') repFilter = '';
   if (r.peak) tiles.append(el('div', { className: 'tile' }, el('div', { className: 'lbl', textContent: 'Most customers online' }), el('div', { className: 'val', textContent: `${r.peak.n} at ${clock(r.peak.at)}` })));
+  if ((r.owed || []).length) { const ob = tile('Unpaid, waiting', money(r.owedTotal), false, 'owed'); ob.append(el('div', { className: 'sm', textContent: 'not in the totals above' })); tiles.append(ob); } else if (repFilter === 'owed') repFilter = '';
   if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid), false, 'open'));
   if (repFilter === 'open' && r.date !== r.today) repFilter = '';
 
   const t = $('repTables'); t.textContent = '';
   const allRows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
-  const keep = { '': () => true, paid: ({ open }) => !open, card: ({ x, open }) => !open && x.payMethod === 'card' && !x.online, online: ({ x, open }) => !open && x.payMethod === 'card' && !!x.online, remote: ({ x, open }) => !open && !!x.remote, cash: ({ x, open }) => !open && x.payMethod === 'cash', open: ({ open }) => open, tickets: () => false }[repFilter] || (() => true);
+  const keep = { '': () => true, paid: ({ open }) => !open, card: ({ x, open }) => !open && x.payMethod === 'card' && !x.online, online: ({ x, open }) => !open && x.payMethod === 'card' && !!x.online, remote: ({ x, open }) => !open && !!x.remote, cash: ({ x, open }) => !open && x.payMethod === 'cash', open: ({ open }) => open, tickets: () => false, owed: () => false }[repFilter] || (() => true);
   const rows = allRows.filter(keep);
-  if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('ticket'), el('div', {}, el('div', {}, x.name), el('div', { className: 'sm', textContent: 'Event ticket \u00b7 ' + clock(x.at) + ' \u00b7 ' + x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
+  if (repFilter === 'owed') for (const x of r.owed) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('open'), el('div', {}, el('div', {}, x.table), el('div', { className: 'sm', textContent: 'Unpaid \u00b7 closed ' + clock(x.closedAt) + ' \u00b7 ' + x.items.map((i) => `${i.qty} \u00d7 ${tr(i.name)}`).join(', ') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }))));
+  else if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('ticket'), el('div', {}, el('div', {}, x.name), el('div', { className: 'sm', textContent: 'Event ticket \u00b7 ' + clock(x.at) + ' \u00b7 ' + x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
   else if (!rows.length) t.append(el('p', { className: 'empty', textContent: allRows.length ? 'Nothing matches this filter. Tap the highlighted box again to show everything.' : 'No sales on this day.' }));
   const keyOf = (x, open) => (open ? 'o:' + x.table : 'c:' + x.ref);
   const live = new Set(allRows.map(({ x, open }) => keyOf(x, open)));

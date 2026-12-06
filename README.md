@@ -276,6 +276,12 @@ In Reports (day view), **Check card payments** compares every tab closed as *Car
 
 **Live check:** right after a bartender taps *Mark paid · Card*, the bar screen looks for a card-reader payment of exactly that amount at SumUp. It shows a green "found" note, or a red "no SumUp card payment found yet" note with *Check again* (the tab is closed either way; the reader can take a minute to report). Payments already matched to another tab are not reused.
 
+## Unpaid tabs (dormant)
+
+If a tab was closed as card but SumUp never got the payment, move it to **Unpaid tabs**: from the card check page (**Move to unpaid**) or from the red note right after *Mark paid · Card*. The tab leaves the paid sales and waits in an *Unpaid tabs* list on the Orders screen, with **Paid card**, **Paid cash** and **Write off**. Paying it later counts as a sale on the day it is paid. Reports show it as an *Unpaid, waiting* tile on the day it was originally closed (not in the totals).
+
+When the person comes back, the bar sees "Also owes €X from Dec 6" on their open tab (matched by profile first, then by the exact name), with buttons to settle it. Customers with a profile also see an *unpaid tab* banner at the top of the menu with **Pay now** (SumUp checkout; needs SumUp set up). Customers without a profile are only matched by name at the bar.
+
 ## Export reports (CSV for Excel and Google Sheets)
 
 On the Reports tab, **Export CSV** downloads one row per sale for the day, week or month currently shown: Date, Time, Customer, Items, Total (EUR), Payment (Cash, Card (bar), Card (online), Remote order, Open (not paid), Paid (type not set)), SumUp code and Type (Tab or Event ticket). Deleted tabs are left out, open tabs show as "Open (not paid)", and paid event tickets get their own rows. The box next to the button picks the format: **Excel (Italy)** uses `;` between columns and `,` for decimals (what Italian Excel expects), **Sheets or Excel (US)** uses `,` and `.`. The choice is remembered on that device. In Google Sheets use File, Import, Upload. Names that start with `=`, `+` or `@` are prefixed with `'` so they cannot run as formulas. Endpoint: `GET /api/bar/report.csv?range=day|week|month&date=YYYY-MM-DD&fmt=it|us` (bar PIN required).

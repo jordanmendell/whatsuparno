@@ -54,6 +54,7 @@ if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu);
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
 if (!state.payChecks || typeof state.payChecks !== 'object') state.payChecks = {};
 if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
+if (!Array.isArray(state.owedTabs)) state.owedTabs = [];   // tabs closed as card at the bar but never paid: dormant until the person comes back
 if (!state.sumupAcks || typeof state.sumupAcks !== 'object') state.sumupAcks = {};   // reader payments the bar has acknowledged (code -> time)
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
 // Override with ORDER_DAYS="3,4,5,6" (0=Sun..6=Sat), ORDER_FROM="18:00", ORDER_TO="01:00", BAR_TZ="Europe/Rome".
@@ -109,6 +110,12 @@ const slugify = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0
 // Light brake on sign-up spam: 10 attempts per 10 minutes per device.
 const rsvpAttempts = new Map();
 const payMakes = new Map();   // ip -> recent pay-first checkouts started without the QR key
+const owedPays = new Map();   // ip -> recent unpaid-tab checkouts
+function payMakeLimited(req) {
+  const ip = clientIp(req), now = Date.now(), recent = (owedPays.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (recent.length >= 6) return true;
+  recent.push(now); owedPays.set(ip, recent); return false;
+}
 const profileMakes = new Map();   // ip -> recent profile creations (profiles can be made without the QR key, so a light brake)
 function profileMakeLimited(ip) {
   const now = Date.now(), recent = (profileMakes.get(ip) || []).filter((t) => now - t < 3600 * 1000);
@@ -406,8 +413,9 @@ function buildReport(asked) {
   const paid = closed.reduce((s, t) => s + t.total, 0);
   const card = closed.filter((t) => t.payMethod === 'card' && !t.online).reduce((s, t) => s + t.total, 0), online = closed.filter((t) => t.payMethod === 'card' && t.online).reduce((s, t) => s + t.total, 0), cash = closed.filter((t) => t.payMethod === 'cash').reduce((s, t) => s + t.total, 0), remote = closed.filter((t) => t.remote).reduce((s, t) => s + t.total, 0);
   const unpaid = open.reduce((s, t) => s + t.total, 0);
+  const owed = state.owedTabs.filter((t) => dayKey(t.closedAt) === date).map((t) => ({ ...t, ref: 'o:' + t.id, orders: undefined })), owedTotal = owed.reduce((n, t) => n + t.total, 0);
   return {
-    date, today, closed, open, deleted, paid, card, online, remote, cash, unpaid, total: paid + unpaid,
+    date, today, closed, open, deleted, owed, owedTotal, paid, card, online, remote, cash, unpaid, total: paid + unpaid,
     tickets: paidTickets(date, date),
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
@@ -728,6 +736,22 @@ async function sendReminders() {
 }
 const publicBase = (req) => PUBLIC_URL || ((String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || 'http') + '://' + (req.headers['x-forwarded-host'] || req.headers.host));
 const sumupFetch = (p, opts) => fetch(SUMUP_BASE + p, Object.assign({ headers: { Authorization: 'Bearer ' + SUMUP_KEY, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) }, opts || {}));
+// ----- unpaid ("dormant") tabs: closed as card at the bar but SumUp never got the payment -----
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+// Which open tab (if any) belongs to the person who owes this? Profile first, then the exact name.
+function owedOpenMatch(o) {
+  const names = [...new Set(state.orders.filter((x) => x.status !== 'cancelled' && !x.paid).map((x) => x.table))].filter((t) => tabFor(t).items.length);
+  for (const t of names) if (o.profile && state.orders.some((x) => x.table === t && !x.paid && x.status !== 'cancelled' && x.profile === o.profile)) return t;
+  for (const t of names) if (sameName(t, o.table)) return t;
+  return null;
+}
+const owedView = () => state.owedTabs.map((o) => ({ ...o, orders: undefined, openMatch: owedOpenMatch(o) }));
+function settleOwed(o, method, extra) {
+  state.owedTabs = state.owedTabs.filter((x) => x !== o);
+  const { owedAt, ...rest } = o;
+  state.closedTabs.push({ ...rest, ...(extra || {}), closedAt: Date.now(), payMethod: method, owedFrom: { closedAt: o.closedAt, owedAt } });
+  save(); broadcast('orders');
+}
 // ----- SumUp card-reader lookup (for the card check): list, then match to tabs closed as "Card (bar)" -----
 const isBarCardTab = (t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote;
 async function sumupReaders(from, to) {
@@ -849,10 +873,35 @@ async function finalizeOrderPay(p) {
     return p.result;
   } finally { payBusy.delete(p.ref); }
 }
+async function finalizeOwedPay(p) {
+  if (payBusy.has(p.ref)) return 'pending';
+  payBusy.add(p.ref);
+  try {
+    const r = await sumupFetch('/v0.1/checkouts/' + encodeURIComponent(p.id));
+    if (!r.ok) return 'pending';
+    const c = await r.json();
+    if (c.status === 'FAILED') return 'failed';
+    if (c.status !== 'PAID') return 'pending';
+    if (p.done) return p.result;
+    const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
+    const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
+    const paid = Math.round(Number(c.amount) * 100);
+    const o = state.owedTabs.find((x) => x.id === p.owedId);
+    p.done = true;
+    if (o && c.checkout_reference === p.ref && paid === Math.round(o.total) && paid === p.amount) { settleOwed(o, 'card', { online: true, payRef: code }); p.result = 'paid'; }
+    else {
+      state.payAlerts.push({ id: newTabId(), table: p.name, amount: paid, at: Date.now(), tx: code, why: (o ? 'The paid amount did not match the unpaid tab.' : 'This unpaid tab was already settled.') + ' Refund it in the SumUp app if needed.' });
+      p.result = 'review';
+    }
+    save(); broadcast('orders');
+    return p.result;
+  } finally { payBusy.delete(p.ref); }
+}
 async function finalizePay(p) {
   if (p.done) return p.result || 'paid';
   if (p.kind === 'event') return finalizeEventPay(p);
   if (p.kind === 'order') return finalizeOrderPay(p);
+  if (p.kind === 'owed') return finalizeOwedPay(p);
   if (payBusy.has(p.ref)) return 'pending';
   payBusy.add(p.ref);
   try {
@@ -1314,13 +1363,42 @@ async function handleApi(req, res, url) {
       return send(res, 200, { url: c.hosted_checkout_url });
     } catch (e) { console.warn('SumUp checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
   }
+  // ----- an unpaid tab, seen and paid by the person who owes it (profile customers only) -----
+  if (method === 'GET' && pathname === '/api/owed') {
+    const prof = profileFrom(req);
+    if (!prof) return send(res, 200, { owed: [] });
+    return send(res, 200, { owed: state.owedTabs.filter((o) => o.profile === prof.id).map((o) => ({ id: o.id, total: Math.round(o.total), at: o.closedAt, lines: o.items.map((i) => ({ name: i.name, qty: i.qty })) })), pay: sumupOn() });
+  }
+  if (method === 'POST' && pathname === '/api/owed/pay') {
+    if (!sumupOn()) return send(res, 404, { error: 'Online payment is not available.', code: 'off' });
+    const prof = profileFrom(req), b = await readBody(req);
+    const o = prof && state.owedTabs.find((x) => x.id === String(b.id || '') && x.profile === prof.id);
+    if (!o) return send(res, 404, { error: 'Nothing to pay.', code: 'empty' });
+    if (payMakeLimited(req)) return send(res, 429, { error: 'Too many attempts. Please try again later.', code: 'rate' });
+    prunePayChecks();
+    const again = Object.values(state.payChecks).find((x) => x.kind === 'owed' && !x.done && x.owedId === o.id && Date.now() - x.createdAt < 10 * 60 * 1000);
+    if (again) return send(res, 200, { url: again.url });
+    const ref = 'sv-' + crypto.randomBytes(8).toString('hex'), base = publicBase(req);
+    try {
+      const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
+        checkout_reference: ref, amount: Math.round(o.total) / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
+        description: ('Surf Ventura unpaid tab - ' + o.table).slice(0, 100),
+        redirect_url: base + '/?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+      const c = await r.json().catch(() => ({}));
+      if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp owed checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
+      state.payChecks[ref] = { ref, id: c.id, kind: 'owed', owedId: o.id, name: o.table, amount: Math.round(o.total), profile: prof.id, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+      save();
+      return send(res, 200, { url: c.hosted_checkout_url });
+    } catch (e) { console.warn('SumUp owed checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
+  }
   if (method === 'POST' && pathname === '/api/pay/confirm') {
     const b = await readBody(req);
     const p = state.payChecks[String(b.ref || '')];
     if (!p) return send(res, 404, { error: 'Unknown payment.', code: 'unknown' });
-    if (p.kind !== 'event' && p.kind !== 'order' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+    if (p.kind !== 'event' && p.kind !== 'order' && p.kind !== 'owed' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
     const status = await finalizePay(p).catch(() => 'pending');
     if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
+    if (p.kind === 'owed') return send(res, 200, { status, kind: 'owed', name: p.name });
     if (p.kind === 'order') return send(res, 200, { status, kind: 'order', name: p.table, lines: status === 'paid' ? p.items.map((i) => ({ name: i.name, qty: i.qty })) : undefined });
     return send(res, 200, { status, name: p.table });
   }
@@ -1565,6 +1643,7 @@ async function handleApi(req, res, url) {
         cheersToday: cheersToday(),
         online: onlineCount(),
         payAlerts: state.payAlerts,
+        owed: owedView(),
         goal: dayGoal(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
@@ -1649,6 +1728,29 @@ async function handleApi(req, res, url) {
       const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode, ack: !!state.sumupAcks[x.code] }));
       return send(res, 200, { date: day, tabs: out, extra, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
     }
+    { const m = method === 'POST' && pathname.match(/^\/api\/bar\/tabs\/([^/]+)\/owe$/);
+      if (m) {
+        // The tab was closed as card but SumUp never got the payment: take it back out of the paid sales and keep it as an unpaid tab.
+        const t = state.closedTabs.find((x) => x.id === m[1]);
+        if (!t || t.voidedAt || t.payMethod !== 'card' || t.online) return send(res, 404, { error: 'Not found' });
+        let profile = t.profile && profiles[t.profile] ? t.profile : '';
+        if (!profile) { const f = (state.feedKeep || []).find((o) => o.profile && profiles[o.profile] && sameName(o.table, t.table) && o.createdAt >= (t.openedAt || t.closedAt - 24 * 3600e3) - 60e3 && o.createdAt <= t.closedAt); if (f) profile = f.profile; }
+        state.closedTabs = state.closedTabs.filter((x) => x !== t);
+        const { payMethod, sumupCode, sumupAck, ...rest } = t;
+        state.owedTabs.push({ ...rest, ...(profile ? { profile } : {}), owedAt: Date.now() });
+        save(); broadcast('orders');
+        return send(res, 200, { ok: true });
+      } }
+    { const m = method === 'POST' && pathname.match(/^\/api\/bar\/owed\/([^/]+)\/(settle|forgive)$/);
+      if (m) {
+        const o = state.owedTabs.find((x) => x.id === m[1]);
+        if (!o) return send(res, 404, { error: 'Not found' });
+        if (m[2] === 'forgive') { (state.writtenOff ||= []).push({ ...o, writtenOffAt: Date.now() }); state.owedTabs = state.owedTabs.filter((x) => x !== o); save(); broadcast('orders'); return send(res, 200, { ok: true }); }
+        const b = await readBody(req);
+        if (b.method !== 'card' && b.method !== 'cash') return send(res, 400, { error: 'Pick card or cash.' });
+        settleOwed(o, b.method);
+        return send(res, 200, { ok: true });
+      } }
     if (method === 'POST' && pathname === '/api/bar/report/sumup-ack') {
       // Acknowledge (or undo) an item on the card check page, e.g. a tab that was never actually paid.
       const b = await readBody(req), undo = !!b.undo;
@@ -2030,7 +2132,8 @@ async function handleApi(req, res, url) {
       const tab = tabFor(table);
       keepForFeed(open);
       const closedId = newTabId();
-      state.closedTabs.push({ ...tab, id: closedId, closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
+      const closer = open.find((o) => o.profile && profiles[o.profile]);
+      state.closedTabs.push({ ...tab, id: closedId, ...(closer ? { profile: closer.profile } : {}), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
       state.orders = state.orders.filter((o) => o.table !== table || o.paid);   // orders already paid online stay until served
       save(); broadcast('orders');
       return send(res, 200, { ok: true, tab, closedId });
