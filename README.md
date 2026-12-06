@@ -217,7 +217,7 @@ Payment is never taken in the app. Customers are told in two places (English and
 
 ## Running tab on the customer screen
 
-Once a customer has a tab, a line above the Send order button always shows **Your tab · N items · €X ›**. Tapping it (or the "Show tab" button at the top) opens the full tab in a bottom sheet: every line, the total, and, when online payment is on, the Pay my tab button. The sheet updates live and closes itself when the tab closes. The wording is in the `yourTab`, `tabItems1`, `tabItemsN` and `tabClose` strings in `public/index.html`.
+Once a customer has a tab, a line above the Send order button always shows **Your tab · N items · €X ›**. Tapping it (or the "Show tab" button at the top) opens the full tab in a bottom sheet: every line, the total, and, when online payment is on, the Pay my tab button. The sheet updates live and closes itself when the tab closes. The line is a solid pink bar with a large total. When the tab grows after an order it glows briefly and shows "+ N items" for a few seconds (the glow is skipped on devices set to reduce motion). The wording is in the `yourTab`, `tabItems1`, `tabItemsN` and `tabClose` strings in `public/index.html`.
 
 ## Payment types in the reports
 
