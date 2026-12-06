@@ -2493,7 +2493,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);

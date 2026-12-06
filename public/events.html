@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__BUILD__='%BUILD%';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Ventura · Events</title>
+<meta name="description" content="Pick the event you are registering for at Surf Ventura, Florence.">
+<meta name="theme-color" content="#dbeee8">
+<link rel="icon" href="/logo-sm.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Ventura">
+<meta property="og:title" content="Surf Ventura · Events">
+<meta property="og:description" content="Pick the event you are registering for at Surf Ventura, Florence.">
+<meta property="og:url" content="%ORIGIN%/events">
+<meta property="og:image" content="%ORIGIN%/og.png">
+<style>
+  :root {
+    --bg: #dbeee8; --panel: #f6fbf9; --line: #b4d4c9; --text: #1d2b27; --muted: #556b63;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --full: #d92d20; --okbg: #e1f3e8;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+  .top { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+  .top .logo { height: 46px; width: 46px; border-radius: 12px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 2px 10px rgba(29,43,39,.15); }
+  .lang { display: flex; gap: 4px; }
+  .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--text); color: #fff; border-color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
+  .sub { margin: 0 0 20px; color: var(--muted); }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  a.ev { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; color: inherit; text-decoration: none; box-shadow: 0 6px 22px rgba(29,43,39,.07); min-height: 92px; -webkit-tap-highlight-color: transparent; }
+  a.ev:active { transform: scale(.99); }
+  a.ev:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tile { flex: none; width: 66px; border-radius: 14px; overflow: hidden; text-align: center; border: 1px solid var(--line); background: #fff; }
+  .tile .m { background: var(--ac, var(--accent)); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 0; }
+  .tile .d { font-family: var(--display); font-size: 30px; line-height: 1.1; padding: 4px 0 6px; }
+  .tile.rec .d { font-size: 15px; font-family: var(--body); font-weight: 700; padding: 11px 2px 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .body { min-width: 0; flex: 1; }
+  .name { font-weight: 700; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+  .when { margin-top: 3px; color: var(--muted); font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { font-size: 12.5px; font-weight: 700; letter-spacing: .03em; padding: 3px 10px; border-radius: 99px; background: #fff; border: 1px solid var(--line); color: var(--text); }
+  .tag.full { background: #fde8e5; border-color: #f3bcb5; color: var(--full); }
+  .tag.ok { background: var(--okbg); border-color: #b8dfc5; color: var(--good); }
+  .chev { flex: none; color: var(--accent-strong); font-size: 26px; line-height: 1; }
+  .empty, .err { padding: 22px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+  .skel { height: 92px; border-radius: 18px; background: linear-gradient(90deg, #e9f4f0, #f6fbf9, #e9f4f0); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } a.ev:active { transform: none; } }
+  .home { display: inline-block; margin-top: 26px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/" aria-label="Surf Ventura"><img class="logo" src="/logo-sm.png" alt="Surf Ventura"></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
+</div>
+<main>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="list" id="list" aria-live="polite"></div>
+  <a class="home" id="home" href="/"></a>
+</main>
+<script>
+const I18N = {
+  en: { title: 'Which event are you registering for?', sub: 'Tap an event to continue.', none: 'No events are open right now. Please check back soon.', err: 'Could not load the events. Check your connection and try again.', retry: 'Try again',
+    every: 'Every {day}', full: 'Full', left: '{n} spots left', spots: '{n} spots', free: 'Free', each: '{amt} per person', reg: "You're registered", home: 'Back to Surf Ventura', noreg: 'No registration needed', today: 'Today', tomorrow: 'Tomorrow', next: 'Next: {date}' },
+  it: { title: 'Per quale evento ti stai iscrivendo?', sub: 'Tocca un evento per continuare.', none: 'Non ci sono eventi aperti al momento. Torna a trovarci presto.', err: 'Impossibile caricare gli eventi. Controlla la connessione e riprova.', retry: 'Riprova',
+    every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}' }
+};
+let lang = 'en';
+try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
+const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
+const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
+const LOCALE = () => (lang === 'it' ? 'it-IT' : 'en-GB');
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'style') e.style.cssText = v; else e[k] = v; } for (const x of kids) e.append(x); return e; }
+const money = (c) => (c / 100).toLocaleString(LOCALE(), { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 });
+function getTokens() { try { const o = JSON.parse(localStorage.getItem('rsvpTokens') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } }
+function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j : null; } catch { return null; } }
+const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const timeText = (hhmm) => { if (!hhmm) return ''; const [h, m] = hhmm.split(':').map(Number); return lang === 'it' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : ':00') + (h < 12 ? ' am' : ' pm'); };
+let events = null, failed = false;
+
+function card(ev) {
+  const d = day(ev.nextDate), full = ev.max > 0 && ev.count >= ev.max, mine = ev.rsvp && ev.mine > 0;
+  const tile = el('div', { className: 'tile' + (ev.recurring ? ' rec' : '') }, el('div', { className: 'm', textContent: d.toLocaleDateString(LOCALE(), { month: 'short' }).replace('.', '') }), el('div', { className: 'd', textContent: ev.recurring ? d.toLocaleDateString(LOCALE(), { weekday: 'short' }).replace('.', '') : String(d.getDate()) }));
+  if (ev.recurring) tile.append();
+  if (/^#[0-9a-f]{6}$/i.test(ev.accent || '')) tile.style.setProperty('--ac', ev.accent);
+  const now = new Date(), diff = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const dayTxt = diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const when = ev.recurring ? t('every', { day: d.toLocaleDateString(LOCALE(), { weekday: 'long' }) }) + (ev.time ? ' · ' + timeText(ev.time) : '') + ' · ' + t('next', { date: dayTxt })
+    : dayTxt + (ev.time ? ' · ' + timeText(ev.time) : '');
+  const tags = el('div', { className: 'tags' });
+  if (mine) tags.append(el('span', { className: 'tag ok', textContent: '✓ ' + t('reg') }));
+  if (!ev.rsvp) tags.append(el('span', { className: 'tag', textContent: t('noreg') }));
+  else if (full) tags.append(el('span', { className: 'tag full', textContent: t('full') }));
+  else if (ev.max) tags.append(el('span', { className: 'tag', textContent: t('left', { n: ev.max - ev.count }) }));
+  if (ev.rsvp) tags.append(el('span', { className: 'tag', textContent: ev.price > 0 ? t('each', { amt: money(ev.price) }) : t('free') }));
+  const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) }, tile, el('div', { className: 'body' }, el('div', { className: 'name', textContent: tr(ev.title) }), el('div', { className: 'when', textContent: when }), tags), el('span', { className: 'chev', textContent: '›', 'aria-hidden': 'true' }));
+  return a;
+}
+function render() {
+  document.documentElement.lang = lang;
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('home').textContent = t('home');
+  $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
+  const box = $('list'); box.textContent = '';
+  if (failed) { box.append(el('div', { className: 'err' }, el('div', { textContent: t('err') }), el('button', { type: 'button', textContent: t('retry'), style: 'margin-top:12px;padding:10px 18px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer', onclick: load }))); return; }
+  if (events === null) { box.append(el('div', { className: 'skel' }), el('div', { className: 'skel' })); return; }
+  if (!events.length) { box.append(el('div', { className: 'empty', textContent: t('none') })); return; }
+  for (const ev of events) box.append(card(ev));
+}
+async function load() {
+  failed = false;
+  try {
+    const h = { 'x-rsvp-tokens': Object.values(getTokens()).join(',') }, pf = pfStore(); if (pf) h['x-profile'] = pf.id + '.' + pf.token;
+    const r = await fetch('/api/upcoming', { headers: h, cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    events = await r.json();
+  } catch { failed = true; }
+  render();
+}
+function setLang(l) { lang = l; try { localStorage.setItem('lang', l); } catch {} render(); }
+$('lEn').onclick = () => setLang('en'); $('lIt').onclick = () => setLang('it');
+render(); load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

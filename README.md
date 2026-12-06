@@ -270,6 +270,10 @@ When a new order arrives while the bartender screen is open, its card flashes a 
 
 The bartender screen keeps the open tab in the address, so a reload stays on it and it can be bookmarked: `/bar?tab=orders`, `/bar?tab=report`, `/bar?tab=events` (Event Mgmt) and `/bar?tab=menu` (Menu Mgmt). Opening `/bar` with no `tab` goes to the last tab used in that browser session, or Orders and tabs.
 
+## Events list page (/events)
+
+`/events` is a public page titled "Which event are you registering for?" that lists every upcoming event (name, date or weekly day, time, spots left, price, and a "You're registered" tag for people already signed up). Tapping an event opens its own page at `/e/<id>` to register. English and Italian, like the other pages. Good for a QR code at the bar or a link in a bio when there is more than one event.
+
 ## Check card payments against SumUp
 
 In Reports (day view), **Check card payments** compares every tab closed as *Card (bar)* with the card-reader payments SumUp has for that day (same amount, taken up to an hour before the tab was marked paid or up to 15 minutes after; each payment is used by only one tab, except one payment that covered an open tab plus unpaid tabs). It lists tabs marked Card with no SumUp payment, and reader payments with no tab. Each unmatched item has a **Dismiss** button (for example a tab that was never paid); dismissed items move to a collapsed *Dismissed* list with **Undo** and stop counting as needing a look. When SumUp's description for a reader payment contains the tab's name, that payment is preferred over others of the same amount, and the description is shown next to each payment on the page. Matched SumUp codes are saved on the tab and appear in the CSV export. Needs the SumUp API key to have the `transactions.history` permission; reader payments can take a few minutes to appear at SumUp.
