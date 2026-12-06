@@ -989,7 +989,7 @@ function renderProf() {
       }
     }
   };
-  const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(); profPage.close(); } });
+  const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(true); profPage.close(); askName(false); } });
   acct.append(el('div', { className: 'btns', style: 'margin-top:16px' }, leave, forget), el('p', { className: 'note', textContent: t('pfForgetNote') }));
   body.append(acct);
 }
