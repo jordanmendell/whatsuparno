@@ -227,6 +227,17 @@
   .pill.mk { background: transparent; color: var(--accent); border-color: var(--accent); white-space: normal; padding-top: 2px; padding-bottom: 2px; }
   .pill.link { background: transparent; color: var(--accent); border-color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 12.5px; cursor: pointer; }
   .sucheck { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #2e4458); background: var(--panel, #1e2a35); font-size: 14px; }
+  .cchead { padding: 16px; border-radius: 12px; margin-bottom: 8px; }
+  .cchead .big { font-size: 20px; font-weight: 700; }
+  .cchead .small { margin-top: 4px; opacity: .85; }
+  .cchead.good { background: rgba(127,192,138,.18); color: #b6e6bd; }
+  .cchead.warn { background: rgba(255,120,100,.16); color: #ffc2b8; }
+  .cchead.none { background: rgba(255,255,255,.06); }
+  .cchint { font-size: 13px; opacity: .7; margin: 0 0 6px; }
+  .ccrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: rgba(255,255,255,.04); font-variant-numeric: tabular-nums; }
+  .ccrow .sm { font-size: 13px; opacity: .7; }
+  .ccrow.bad { background: rgba(255,120,100,.1); box-shadow: inset 3px 0 0 #ff8a7a; }
+  .ccrow.okrow { box-shadow: inset 3px 0 0 #8fd19a; }
   .sucheck h3 { margin: 0 0 6px; font-size: 15px; }
   .sucheck .sub { margin: 10px 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
   .sucheck .ln { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
@@ -520,6 +531,16 @@
       <p class="recent" id="recent"></p>
     </section>
   </div>
+  <div class="cols" id="viewCardCheck" hidden style="grid-template-columns: minmax(0,1fr)">
+    <section class="col" aria-label="Card payment check">
+      <div class="repbar">
+        <button class="act" id="ccBack" type="button">‹ Reports</button>
+        <h2 style="margin:0" id="ccTitle">Card payments</h2>
+        <button class="act" id="ccAgain" type="button" style="margin-left:auto">Check again</button>
+      </div>
+      <div class="sucheck" id="ccBody"></div>
+    </section>
+  </div>
   <div class="cols" id="viewReport" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Reports">
       <div class="repbar">
@@ -543,7 +564,6 @@
           <div><h2>Drinks sold</h2><div id="ritems"></div><h2 style="margin-top:18px">Recipe lookups</h2><div id="rrecipes"></div></div>
         </div>
       </div>
-      <div class="sucheck" id="sucheck" hidden></div>
       <div class="tiles" id="tiles"></div>
       <div class="repcols" id="repDayCols">
         <div>
@@ -1417,7 +1437,7 @@ function setReportMode(m) {
   for (const b of $('repSeg').children) b.setAttribute('aria-pressed', String(b.dataset.m === m));
   $('reportDate').hidden = m !== 'day'; $('repRange').hidden = m === 'day';
   $('repTitle').textContent = m === 'day' ? 'Day report' : m === 'week' ? 'Week report' : 'Month report';
-  $('repCheck').hidden = m !== 'day'; if (m !== 'day') $('sucheck').hidden = true;
+  $('repCheck').hidden = m !== 'day';
   $('tiles').hidden = m !== 'day'; $('repDayCols').hidden = m !== 'day'; $('repRangeView').hidden = m === 'day';
 }
 function stepReport(dir) {
@@ -1479,25 +1499,34 @@ let cardCheck = null;   // last "Check card payments" result for one day: { date
 let repFilter = '';   // which summary tile filters the day list ('' = everything)
 try { $('repFmt').value = localStorage.getItem('repFmt') || 'it'; } catch {}
 $('repFmt').onchange = () => { try { localStorage.setItem('repFmt', $('repFmt').value); } catch {} };
-$('repCheck').onclick = async () => {
-  const btn = $('repCheck'), box = $('sucheck'); btn.disabled = true; btn.textContent = 'Checking…';
+const ccShow = (on) => { $('viewCardCheck').hidden = !on; $('viewReport').hidden = on; };
+$('repCheck').onclick = () => { ccShow(true); runCardCheck().catch(() => {}); };
+$('ccBack').onclick = () => { ccShow(false); loadReport().catch(() => {}); };
+$('ccAgain').onclick = () => runCardCheck().catch(() => {});
+async function runCardCheck() {
+  const box = $('ccBody'), btn = $('ccAgain'); btn.disabled = true; btn.textContent = 'Checking…';
+  box.textContent = ''; box.append(el('div', { textContent: 'Asking SumUp…' }));
   try {
     const { status, json: r } = await api('/api/bar/report/sumup-check' + (reportDate ? '?date=' + reportDate : ''));
-    box.textContent = ''; box.hidden = false;
-    const close = el('button', { className: 'act x', type: 'button', textContent: 'Close', onclick: () => { box.hidden = true; } });
-    if (status !== 200) { box.append(close, el('h3', { textContent: 'Could not check' }), el('div', { className: 'bad', textContent: (r && r.error) || 'Please try again.' })); return; }
+    box.textContent = '';
+    if (status !== 200) { box.append(el('h3', { textContent: 'Could not check' }), el('div', { className: 'bad', textContent: (r && r.error) || 'Please try again.' })); return; }
     const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const miss = r.tabs.filter((x) => !x.match);
-    cardCheck = { date: r.date, miss: new Set(miss.map((x) => x.id)), ok: new Map(r.tabs.filter((x) => x.match).map((x) => [x.id, x.match.code])) };
-    loadReport().catch(() => {});
-    box.append(close, el('h3', { textContent: 'Card payments at the bar' }));
-    box.append(el('div', { className: miss.length || r.extra.length ? 'bad' : 'ok', textContent: r.checked ? (r.matched + ' of ' + r.checked + ' card tabs confirmed by SumUp' + (r.extra.length ? ' · ' + r.extra.length + ' reader payment' + (r.extra.length > 1 ? 's' : '') + ' with no tab' : '')) : (r.extra.length ? r.extra.length + ' reader payment(s) with no tab' : 'No card tabs closed at the bar this day.') }));
-    if (miss.length) { box.append(el('div', { className: 'sub', textContent: 'Marked card, no SumUp payment found' })); for (const x of miss) box.append(el('div', { className: 'ln' }, el('span', { textContent: x.table + ' · ' + clock(x.at) }), el('strong', { textContent: money(x.total) }))); }
-    if (r.extra.length) { box.append(el('div', { className: 'sub', textContent: 'Reader payments with no matching tab' })); for (const x of r.extra) box.append(el('div', { className: 'ln' }, el('span', { textContent: clock(x.at) + ' · ' + x.code + (x.status === 'REFUNDED' ? ' · refunded' : '') }), el('strong', { textContent: money(x.total) }))); }
-    box.append(el('div', { style: 'margin-top:8px;font-size:12px;opacity:.65', textContent: 'Reader payments can take a few minutes to show up at SumUp. Matched codes appear in the CSV export.' }));
-  } catch (e) { alert('Could not check. Please try again.'); }
-  btn.disabled = false; btn.textContent = 'Check card payments';
-};
+    const miss = r.tabs.filter((x) => !x.match), ok = r.tabs.filter((x) => x.match);
+    cardCheck = { date: r.date, miss: new Set(miss.map((x) => x.id)), ok: new Map(ok.map((x) => [x.id, x.match.code])) };
+    $('ccTitle').textContent = 'Card payments · ' + r.date;
+    const line = (l, r2) => el('div', { className: 'ln' }, el('span', { textContent: l }), el('strong', { textContent: r2 }));
+    const n = miss.length + r.extra.length;
+    box.append(el('div', { className: 'cchead ' + (!r.checked && !r.extra.length ? 'none' : n ? 'warn' : 'good') },
+      el('div', { className: 'big', textContent: !r.checked && !r.extra.length ? 'No card payments to check' : n ? (n === 1 ? '1 payment needs a look' : n + ' payments need a look') : 'All card payments match' }),
+      el('div', { className: 'small', textContent: r.checked ? r.matched + ' of ' + r.checked + ' card tabs found at SumUp' : 'No tabs were closed with card at the bar on this day.' })));
+    const sect = (title, hint, rows, cls) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', {}, el('div', { textContent: row[0] }), el('div', { className: 'sm', textContent: row[1] })), el('strong', { textContent: row[2] }))); };
+    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment.', miss.map((x) => [x.table, 'Closed at ' + clock(x.at), money(x.total)]), 'bad');
+    sect('Not on any tab', 'SumUp took these card payments at the bar, but no tab matches.', r.extra.map((x) => ['Card payment at ' + clock(x.at), 'SumUp ' + x.code + (x.status === 'REFUNDED' ? ' · refunded' : ''), money(x.total)]), 'bad');
+    sect('Confirmed', 'These tabs match a payment at SumUp.', ok.map((x) => [x.table, clock(x.at) + ' · SumUp ' + x.match.code, money(x.total)]), 'okrow');
+    box.append(el('div', { className: 'cchint', style: 'margin-top:14px', textContent: 'A card payment can take a few minutes to show up at SumUp. If something is missing, try again in a little while.' }));
+  } catch (e) { box.textContent = ''; box.append(el('div', { className: 'bad', textContent: 'Could not check. Please try again.' })); }
+  btn.disabled = false; btn.textContent = 'Check again';
+}
 $('repExport').onclick = async () => {
   const btn = $('repExport'); btn.disabled = true;
   try {
@@ -2363,6 +2392,7 @@ const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit:
 function setTab(which) {
   try { sessionStorage.setItem('barTab', which); } catch (e) {}
   try { const u = new URL(location.href); u.searchParams.set('tab', TAB_URL[which] || which); history.replaceState(null, '', u); } catch (e) {}
+  $('viewCardCheck').hidden = true;
   $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu'; $('viewMembers').hidden = which !== 'members'; $('viewCosts').hidden = which !== 'costs';
   $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu'); $('tabMembers').setAttribute('aria-pressed', which === 'members'); $('tabCosts').setAttribute('aria-pressed', which === 'costs');
   if (which === 'report') loadReport().catch(() => {});
