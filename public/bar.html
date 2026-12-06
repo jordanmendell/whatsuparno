@@ -217,6 +217,15 @@
   .tabcount { margin-left: .35em; color: var(--muted); font-weight: 400; }
   .movednote { font-size: 11px; color: var(--muted); margin-left: 8px; }
   .remotetag { background: rgba(183,156,255,.18); color: #b79cff; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: 99px; font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; border: 1px solid transparent; line-height: 1.2; }
+  .pill.new { background: var(--new); color: #06263f; }
+  .pill.paid { background: rgba(127,192,138,.2); color: #8fd19a; border-color: rgba(127,192,138,.35); }
+  .pill.rem { background: rgba(183,156,255,.18); color: #c3adff; border-color: rgba(183,156,255,.35); }
+  .pill.food { background: rgba(242,184,75,.16); color: #f2b84b; border-color: rgba(242,184,75,.35); }
+  .pill.bar { background: rgba(255,255,255,.07); color: #b4c2cc; border-color: rgba(255,255,255,.14); }
+  .pill.mk { background: transparent; color: var(--accent); border-color: var(--accent); white-space: normal; padding-top: 2px; padding-bottom: 2px; }
+  .pill.link { background: transparent; color: var(--accent); border-color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 12.5px; cursor: pointer; }
   .paidtag { background: rgba(127, 192, 138, 0.2); color: var(--good); border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .foodalerts { padding: 8px 12px 0; display: grid; gap: 8px; }
   .foodalert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; background: #E24B4A; color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
@@ -969,7 +978,17 @@ function render() {
     card.setAttribute('data-order', String(o.id));
     const fm = foodMins(o); if (fm >= FOOD_ALERT_MIN) card.classList.add('foodlate');
     if (o.status === 'new') { card.classList.add('flash'); card.style.animationDelay = '-' + (((Date.now() - o.createdAt) / 1000) % 0.9).toFixed(2) + 's'; }   // keeps flashing, in step across refreshes, until someone starts or serves it
-    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), card.classList.contains('flash') ? el('span', { className: 'newtag', textContent: 'NEW' }) : '', o.kind === 'food' ? el('span', { className: 'foodtag', textContent: '\ud83c\udf74 FOOD' }) : '', ...(o.paid ? [el('span', { className: 'paidtag', textContent: '\u2713 PAID online' }), ...(o.remote ? [el('span', { className: 'remotetag', textContent: 'REMOTE ORDER' })] : [])] : [el('button', { type: 'button', className: 'tablink', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) })]), o.byBar ? el('span', { className: 'bytag', textContent: 'added by bar' }) : '', o.status === 'making' ? el('span', { className: 'mk', textContent: makingLabel(o) }) : '', el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    const pill = (cls, text) => el('span', { className: 'pill ' + cls, textContent: text });
+    const tags = [];
+    if (card.classList.contains('flash')) tags.push(pill('new', 'New'));
+    if (o.kind === 'food') tags.push(pill('food', 'Food'));
+    if (o.paid) tags.push(pill('paid', '\u2713 Paid online'));
+    if (o.remote) tags.push(pill('rem', 'Remote order'));
+    if (o.byBar) tags.push(pill('bar', 'Added by bar'));
+    if (o.status === 'making') tags.push(pill('mk', makingLabel(o)));
+    if (!o.paid) tags.push(el('button', { type: 'button', className: 'pill link', textContent: 'View complete tab \u203a', 'aria-label': 'Show the complete tab for ' + o.table, onclick: () => jumpToTab(o.table) }));
+    card.append(el('div', { className: 'top' }, el('span', { className: 'big', textContent: o.table }), el('span', { className: 'age' + (a.late ? ' late' : ''), textContent: a.text })));
+    if (tags.length) card.append(el('div', { className: 'tags' }, ...tags));
     if (fm >= FOOD_ALERT_MIN) card.append(el('div', { className: 'foodstrip' }, el('span', { textContent: '\u23f1' }), el('span', { textContent: 'Food in the kitchen ' + fm + ' min' })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = i.id, open = openRecipes.has(key);
