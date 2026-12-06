@@ -41,6 +41,7 @@
   .paywait { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
   .paybanner { position: sticky; top: 0; z-index: 30; margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--card, #fff); border: 2px solid var(--accent); font-weight: 600; text-align: center; }
   .tabline { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 11px 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink, #fff); font: inherit; cursor: pointer; text-align: left; transition: box-shadow .3s; }
+  .tabline .tlwrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .tabline .tl { display: block; font-size: 15px; font-weight: 600; }
   .tabline .ts { display: block; font-size: 12px; opacity: .88; margin-top: 1px; }
   .tabline b { font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -386,7 +387,7 @@
     <!-- Note for the bartender: hidden for now. To bring it back, remove the comment markers around the input below.
     <input type="text" id="note" class="note" maxlength="140" data-i18n-ph="notePh" placeholder="Note for the bartender (optional)">
     -->
-    <button type="button" class="tabline" id="tabLine" hidden><span><span class="tl" id="tabLineL"></span><span class="ts" id="tabLineS"></span></span><b id="tabLineR"></b></button>
+    <button type="button" class="tabline" id="tabLine" hidden><span class="tlwrap"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span><span class="tl" id="tabLineL"></span><span class="ts" id="tabLineS"></span></span></span><b id="tabLineR"></b></button>
     <p class="error" id="error" role="alert"></p>
     <p class="payhint" id="payHint" data-i18n="payHint"></p>
     <button class="primary" id="send" disabled></button>
