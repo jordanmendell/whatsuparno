@@ -54,6 +54,7 @@ if (!menu) { menu = readJson(DEFAULT_MENU_FILE, []); writeJson(MENU_FILE, menu);
 let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
 if (!state.payChecks || typeof state.payChecks !== 'object') state.payChecks = {};
 if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
+if (!state.sumupAcks || typeof state.sumupAcks !== 'object') state.sumupAcks = {};   // reader payments the bar has acknowledged (code -> time)
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
 // Override with ORDER_DAYS="3,4,5,6" (0=Sun..6=Sat), ORDER_FROM="18:00", ORDER_TO="01:00", BAR_TZ="Europe/Rome".
 // ORDER_DAYS="" or ORDER_FROM="" turns the schedule off (always open unless closed by hand).
@@ -1644,9 +1645,24 @@ async function handleApi(req, res, url) {
       const readers = got.readers;
       const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && dayKey(t.closedAt) >= day && dayKey(t.closedAt) <= addDays(day, 1)).sort((a, b) => a.closedAt - b.closedAt);
       const hit = matchCardTabs(tabs, readers);
-      const out = tabs.filter((t) => dayKey(t.closedAt) === day).map((t) => { const m = hit.get(t); return { id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt, match: m ? { code: m.code, at: m.at, status: m.status, mode: m.mode } : null }; });
-      const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode }));
+      const out = tabs.filter((t) => dayKey(t.closedAt) === day).map((t) => { const m = hit.get(t); return { id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt, ack: !m && !!t.sumupAck, match: m ? { code: m.code, at: m.at, status: m.status, mode: m.mode } : null }; });
+      const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode, ack: !!state.sumupAcks[x.code] }));
       return send(res, 200, { date: day, tabs: out, extra, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
+    }
+    if (method === 'POST' && pathname === '/api/bar/report/sumup-ack') {
+      // Acknowledge (or undo) an item on the card check page, e.g. a tab that was never actually paid.
+      const b = await readBody(req), undo = !!b.undo;
+      if (b.kind === 'tab') {
+        const t = state.closedTabs.find((x) => x.id === String(b.id || ''));
+        if (!t) return send(res, 404, { error: 'Not found' });
+        if (undo) delete t.sumupAck; else t.sumupAck = Date.now();
+      } else if (b.kind === 'payment') {
+        const code = String(b.code || '').slice(0, 40);
+        if (!code) return send(res, 400, { error: 'Missing code' });
+        if (undo) delete state.sumupAcks[code]; else state.sumupAcks[code] = Date.now();
+      } else return send(res, 400, { error: 'Bad request' });
+      save();
+      return send(res, 200, { ok: true });
     }
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/tabs\/([^/]+)\/sumup-check$/);
       if (m) {

@@ -235,6 +235,8 @@
   .cchead.none { background: rgba(255,255,255,.06); }
   .cchint { font-size: 13px; opacity: .7; margin: 0 0 6px; }
   .ccrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: rgba(255,255,255,.04); font-variant-numeric: tabular-nums; }
+  .ccbtn { flex: none; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line, #2e4458); background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 38px; }
+  .ccdis { margin-top: 14px; } .ccdis summary { cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .7; margin-bottom: 8px; }
   .ccrow .sm { font-size: 13px; opacity: .7; }
   .ccrow.bad { background: rgba(255,120,100,.1); box-shadow: inset 3px 0 0 #ff8a7a; }
   .ccrow.okrow { box-shadow: inset 3px 0 0 #8fd19a; }
@@ -1539,18 +1541,20 @@ async function runCardCheck() {
     box.textContent = '';
     if (status !== 200) { box.append(el('h3', { textContent: 'Could not check' }), el('div', { className: 'bad', textContent: (r && r.error) || 'Please try again.' })); return; }
     const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const miss = r.tabs.filter((x) => !x.match), ok = r.tabs.filter((x) => x.match);
+    const missAll = r.tabs.filter((x) => !x.match), ok = r.tabs.filter((x) => x.match);
+    const miss = missAll.filter((x) => !x.ack), extra = r.extra.filter((x) => !x.ack), dismissed = [...missAll.filter((x) => x.ack).map((x) => ({ kind: 'tab', id: x.id, a: x.table, b: 'Marked card at ' + clock(x.at) + ', no SumUp payment', amt: x.total })), ...r.extra.filter((x) => x.ack).map((x) => ({ kind: 'payment', code: x.code, a: 'Card payment at ' + clock(x.at), b: 'SumUp ' + x.code + ', no tab', amt: x.total }))];
     cardCheck = { date: r.date, miss: new Set(miss.map((x) => x.id)), ok: new Map(ok.map((x) => [x.id, x.match.code])) };
     $('ccTitle').textContent = 'Card payments · ' + r.date;
-    const line = (l, r2) => el('div', { className: 'ln' }, el('span', { textContent: l }), el('strong', { textContent: r2 }));
-    const n = miss.length + r.extra.length;
+    const n = miss.length + extra.length;
     box.append(el('div', { className: 'cchead ' + (!r.checked && !r.extra.length ? 'none' : n ? 'warn' : 'good') },
       el('div', { className: 'big', textContent: !r.checked && !r.extra.length ? 'No card payments to check' : n ? (n === 1 ? '1 payment needs a look' : n + ' payments need a look') : 'All card payments match' }),
-      el('div', { className: 'small', textContent: r.checked ? r.matched + ' of ' + r.checked + ' card tabs found at SumUp' : 'No tabs were closed with card at the bar on this day.' })));
-    const sect = (title, hint, rows, cls) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', {}, el('div', { textContent: row[0] }), el('div', { className: 'sm', textContent: row[1] })), el('strong', { textContent: row[2] }))); };
-    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment.', miss.map((x) => [x.table, 'Closed at ' + clock(x.at), money(x.total)]), 'bad');
-    sect('Not on any tab', 'SumUp took these card payments at the bar, but no tab matches.', r.extra.map((x) => ['Card payment at ' + clock(x.at), 'SumUp ' + x.code + (x.status === 'REFUNDED' ? ' · refunded' : ''), money(x.total)]), 'bad');
-    sect('Confirmed', 'These tabs match a payment at SumUp.', ok.map((x) => [x.table, clock(x.at) + ' · SumUp ' + x.match.code, money(x.total)]), 'okrow');
+      el('div', { className: 'small', textContent: r.checked ? r.matched + ' of ' + r.checked + ' card tabs found at SumUp' + (dismissed.length ? ' · ' + dismissed.length + ' dismissed' : '') : 'No tabs were closed with card at the bar on this day.' })));
+    const ack = (it, undo) => api('/api/bar/report/sumup-ack', { kind: it.kind, id: it.id, code: it.code, undo }).then(() => runCardCheck()).catch(() => {});
+    const sect = (title, hint, rows, cls, undo) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), ...(row.it ? [el('button', { type: 'button', className: 'ccbtn', textContent: undo ? 'Undo' : 'Dismiss', onclick: () => ack(row.it, undo) })] : []))); };
+    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment. Dismiss a tab if it was never paid.', miss.map((x) => ({ a: x.table, b: 'Closed at ' + clock(x.at), amt: x.total, it: { kind: 'tab', id: x.id } })), 'bad');
+    sect('Not on any tab', 'SumUp took these card payments at the bar, but no tab matches.', extra.map((x) => ({ a: 'Card payment at ' + clock(x.at), b: 'SumUp ' + x.code + (x.status === 'REFUNDED' ? ' · refunded' : ''), amt: x.total, it: { kind: 'payment', code: x.code } })), 'bad');
+    sect('Confirmed', 'These tabs match a payment at SumUp.', ok.map((x) => ({ a: x.table, b: clock(x.at) + ' · SumUp ' + x.match.code, amt: x.total })), 'okrow');
+    if (dismissed.length) { const d = el('details', { className: 'ccdis' }, el('summary', { textContent: 'Dismissed (' + dismissed.length + ')' })); const hold = el('div'); d.append(hold); for (const row of dismissed) hold.append(el('div', { className: 'ccrow' }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), el('button', { type: 'button', className: 'ccbtn', textContent: 'Undo', onclick: () => ack(row, true) }))); box.append(d); }
     box.append(el('div', { className: 'cchint', style: 'margin-top:14px', textContent: 'A card payment can take a few minutes to show up at SumUp. If something is missing, try again in a little while.' }));
   } catch (e) { box.textContent = ''; box.append(el('div', { className: 'bad', textContent: 'Could not check. Please try again.' })); }
   btn.disabled = false; btn.textContent = 'Check again';
