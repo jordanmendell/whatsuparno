@@ -454,6 +454,8 @@
   .evamail { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; user-select: all; }
   button.act.small { padding: 8px 14px; min-height: 40px; font-size: 14px; justify-self: start; }
   .reprow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .reprow.nomatch { background: rgba(255,120,100,.1); box-shadow: inset 3px 0 0 #ff8a7a; padding-left: 10px; }
+  .pill.nosu { background: rgba(255,120,100,.18); color: #ffb4a8; border-color: rgba(255,120,100,.4); }
   .reprow .sm { color: var(--muted); font-size: 14px; }
   .reprow .who { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
   .reprow .who input[type=checkbox] { width: 22px; height: 22px; margin-top: 2px; flex: none; }
@@ -1473,6 +1475,7 @@ const REP_SVG = {
 };
 const repIcon = (kind, px) => { const w = el('span', { className: 'ric' + (kind === 'all' || kind === 'open' ? '' : ' k-' + kind), 'aria-hidden': 'true' }); w.innerHTML = '<svg viewBox="0 0 24 24" width="' + (px || 17) + '" height="' + (px || 17) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + REP_SVG[kind] + '</svg>'; return w; };
 const rowKind = (x, open) => (open ? 'open' : x.payMethod === 'cash' ? 'cash' : x.payMethod === 'card' ? (x.remote ? 'remote' : x.online ? 'online' : 'card') : 'paid');
+let cardCheck = null;   // last "Check card payments" result for one day: { date, miss:Set(tab ids), ok:Map(tab id -> SumUp code) }
 let repFilter = '';   // which summary tile filters the day list ('' = everything)
 try { $('repFmt').value = localStorage.getItem('repFmt') || 'it'; } catch {}
 $('repFmt').onchange = () => { try { localStorage.setItem('repFmt', $('repFmt').value); } catch {} };
@@ -1485,6 +1488,8 @@ $('repCheck').onclick = async () => {
     if (status !== 200) { box.append(close, el('h3', { textContent: 'Could not check' }), el('div', { className: 'bad', textContent: (r && r.error) || 'Please try again.' })); return; }
     const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const miss = r.tabs.filter((x) => !x.match);
+    cardCheck = { date: r.date, miss: new Set(miss.map((x) => x.id)), ok: new Map(r.tabs.filter((x) => x.match).map((x) => [x.id, x.match.code])) };
+    loadReport().catch(() => {});
     box.append(close, el('h3', { textContent: 'Card payments at the bar' }));
     box.append(el('div', { className: miss.length || r.extra.length ? 'bad' : 'ok', textContent: r.checked ? (r.matched + ' of ' + r.checked + ' card tabs confirmed by SumUp' + (r.extra.length ? ' · ' + r.extra.length + ' reader payment' + (r.extra.length > 1 ? 's' : '') + ' with no tab' : '')) : (r.extra.length ? r.extra.length + ' reader payment(s) with no tab' : 'No card tabs closed at the bar this day.') }));
     if (miss.length) { box.append(el('div', { className: 'sub', textContent: 'Marked card, no SumUp payment found' })); for (const x of miss) box.append(el('div', { className: 'ln' }, el('span', { textContent: x.table + ' · ' + clock(x.at) }), el('strong', { textContent: money(x.total) }))); }
@@ -1537,12 +1542,13 @@ async function loadReport() {
     const key = keyOf(x, open);
     const box = el('input', { type: 'checkbox', checked: repSel.has(key), onchange: () => { if (box.checked) repSel.add(key); else repSel.delete(key); updateBulk(); } });
     box.setAttribute('aria-label', 'Select ' + x.table);
-    const left = el('div', { className: 'who' }, box, repIcon(rowKind(x, open)), el('div', {}, el('div', {}, x.table),
-      el('div', { className: 'sm', textContent: (open ? 'Open' : (x.payMethod === 'cash' ? 'Cash' : x.payMethod === 'card' ? (x.remote ? 'Remote order' : x.online ? 'Card online' : 'Card (bar)') : 'Paid') + ' \u00b7 ' + clock(x.closedAt)) + ' \u00b7 ' + x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') })));
+    const cc = cardCheck && cardCheck.date === r.date ? cardCheck : null, nomatch = !!(cc && !open && cc.miss.has(x.id));
+    const left = el('div', { className: 'who' }, box, repIcon(rowKind(x, open)), el('div', {}, el('div', {}, x.table, ...(nomatch ? [el('span', { className: 'pill nosu', textContent: 'No SumUp payment', style: 'margin-left:8px' })] : [])),
+      el('div', { className: 'sm', textContent: (open ? 'Open' : (x.payMethod === 'cash' ? 'Cash' : x.payMethod === 'card' ? (x.remote ? 'Remote order' : x.online ? 'Card online' : 'Card (bar)') : 'Paid') + ' \u00b7 ' + clock(x.closedAt)) + ' \u00b7 ' + x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') + (cc && cc.ok.has(x.id) ? '  \u00b7  SumUp ' + cc.ok.get(x.id) : '') })));
     const setM = (m) => el('button', { className: 'act', textContent: x.payMethod ? 'Switch to ' + m : m === 'card' ? 'Card' : 'Cash', onclick: async () => { await api('/api/bar/report/method', { ref: x.ref, method: m }); loadReport().catch(() => {}); } });
     const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
-    t.append(el('div', { className: 'reprow' }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, del)));
+    t.append(el('div', { className: 'reprow' + (nomatch ? ' nomatch' : '') }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, del)));
   }
   repRows = rows;
   updateBulk();
