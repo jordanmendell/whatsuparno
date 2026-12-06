@@ -1592,7 +1592,7 @@ async function handleApi(req, res, url) {
       // Also lists reader payments with no tab. Read-only except that a matched tab remembers its SumUp code.
       if (!sumupOn()) return send(res, 400, { error: 'SumUp is not set up on the server.', code: 'no_sumup' });
       const asked = url.searchParams.get('date') || '', day = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : dayKey(Date.now());
-      const from = new Date(dayAt(day).getTime() - 12 * 3600e3 - 30 * 60e3), to = new Date(dayAt(addDays(day, 1)).getTime() + 12 * 3600e3);
+      const from = new Date(dayAt(day).getTime() - 36 * 3600e3), to = new Date(dayAt(addDays(day, 1)).getTime() + 36 * 3600e3);   // card payments up to a day before the tab closes; tabs closed the next day still claim tonight's payments
       const txns = [];
       try {
         let q = 'limit=100&order=ascending&oldest_time=' + encodeURIComponent(from.toISOString()) + '&newest_time=' + encodeURIComponent(to.toISOString());
@@ -1609,7 +1609,7 @@ async function handleApi(req, res, url) {
       const readers = txns.filter((t) => t.type === 'PAYMENT' && t.payment_type === 'POS' && (t.status === 'SUCCESSFUL' || t.status === 'REFUNDED') && t.currency === PAY_CUR)
         .map((t) => ({ code: t.transaction_code, cents: Math.round(Number(t.amount) * 100), at: Date.parse(t.timestamp), status: t.status, mode: t.entry_mode || '', used: false }))
         .filter((t) => Number.isFinite(t.at) && Number.isFinite(t.cents));
-      const tabs = state.closedTabs.filter((t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote && dayKey(t.closedAt) === day).sort((a, b) => a.closedAt - b.closedAt);
+      const tabs = state.closedTabs.filter((t) => !t.voidedAt && t.items.length && t.payMethod === 'card' && !t.online && !t.remote && dayKey(t.closedAt) >= day && dayKey(t.closedAt) <= addDays(day, 1)).sort((a, b) => a.closedAt - b.closedAt);
       const out = [];
       let changed = false;
       for (const t of tabs) {
@@ -1618,11 +1618,11 @@ async function handleApi(req, res, url) {
         for (const x of readers) {
           if (x.used || x.cents !== cents) continue;
           const dt = t.closedAt - x.at;                       // card is usually taken just before the tab is marked paid
-          if (dt < -15 * 60e3 || dt > 3 * 3600e3) continue;
+          if (dt < -15 * 60e3 || dt > 24 * 3600e3) continue;
           if (!best || Math.abs(dt) < Math.abs(t.closedAt - best.at)) best = x;
         }
         if (best) { best.used = true; if (t.sumupCode !== best.code) { t.sumupCode = best.code; changed = true; } }
-        out.push({ id: t.id, table: t.table, total: cents, at: t.closedAt, match: best ? { code: best.code, at: best.at, status: best.status, mode: best.mode } : null });
+        if (dayKey(t.closedAt) === day) out.push({ id: t.id, table: t.table, total: cents, at: t.closedAt, match: best ? { code: best.code, at: best.at, status: best.status, mode: best.mode } : null });
       }
       if (changed) save();
       const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode }));

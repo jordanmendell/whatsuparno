@@ -272,7 +272,7 @@ The bartender screen keeps the open tab in the address, so a reload stays on it 
 
 ## Check card payments against SumUp
 
-In Reports (day view), **Check card payments** compares every tab closed as *Card (bar)* with the card-reader payments SumUp has for that day (same amount, within about 15 minutes before to 3 hours after the tab was closed). It lists tabs marked Card with no SumUp payment, and reader payments with no tab. Matched SumUp codes are saved on the tab and appear in the CSV export. Needs the SumUp API key to have the `transactions.history` permission; reader payments can take a few minutes to appear at SumUp.
+In Reports (day view), **Check card payments** compares every tab closed as *Card (bar)* with the card-reader payments SumUp has for that day (same amount, card payment taken up to 24 hours before the tab was closed, so tabs closed the next morning still match). It lists tabs marked Card with no SumUp payment, and reader payments with no tab. Matched SumUp codes are saved on the tab and appear in the CSV export. Needs the SumUp API key to have the `transactions.history` permission; reader payments can take a few minutes to appear at SumUp.
 
 ## Export reports (CSV for Excel and Google Sheets)
 
