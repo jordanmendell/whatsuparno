@@ -340,6 +340,7 @@
   .pf .ok { color: var(--good); font-size: 14px; }
   .restore { margin-top: 10px; text-align: left; }
   .restore .nrow { display: flex; gap: 8px; }
+  .emailrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; } .emailrow .emailval { font-weight: 600; overflow-wrap: anywhere; } .emailrow > div { width: 100%; }
   .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); letter-spacing: .15em; text-align: center; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 .pricebox { text-align: center; margin: 10px 0 12px; } .pricebox b { display: block; font-size: 20px; } .pricebox span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
@@ -483,7 +484,7 @@ const I18N = {
     err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.', err_too_many_item: 'Max {n} of one drink per order. Need more? Ask at the bar.', err_too_many_order: 'Max {n} drinks per order. Send this one, then start another.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
     sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', sentSubOffline: 'Order received. The bar screen looks offline, so please catch a bartender to confirm it.', showTab: 'Show tab',
-    mailSignIn: 'Sign in with email instead', mailPrompt: "Enter the email on your profile and we'll send you a code.", mailSend: 'Send code', mailSent: 'If that email has a profile, a code is on its way. It works for 10 minutes.', mailCodeLbl: '6-digit code', mailGo: 'Sign in', mailBad: "That code didn't work. Ask for a new one.", mailRate: 'Too many tries. Please wait a few minutes.', mailBadEmail: 'Enter a valid email address.', pfEmail: 'Email (for sign-in codes and event emails)', pfEmailSave: 'Save email', pfEmailSaved: 'Saved', pfEmailCode: 'Saved. We emailed you your recovery code.',
+    mailSignIn: 'Sign in with email instead', mailPrompt: "Enter the email on your profile and we'll send you a code.", mailSend: 'Send code', mailSent: 'If that email has a profile, a code is on its way. It works for 10 minutes.', mailCodeLbl: '6-digit code', mailGo: 'Sign in', mailBad: "That code didn't work. Ask for a new one.", mailRate: 'Too many tries. Please wait a few minutes.', mailBadEmail: 'Enter a valid email address.', pfEmail: 'Email (for sign-in codes and event emails)', pfEmailSave: 'Save email', pfEmailH: 'Email', pfEmailEdit: 'Edit', pfEmailNone: 'No email yet. Add one at the top of your profile.', pfEmailSaved: 'Saved', pfEmailCode: 'Saved. We emailed you your recovery code.',
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
     codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
@@ -512,7 +513,7 @@ const I18N = {
     err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.', err_too_many_item: 'Massimo {n} dello stesso drink per ordine. Ne servono di più? Chiedi al bar.', err_too_many_order: 'Massimo {n} drink per ordine. Invia questo, poi fai un altro ordine.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
     sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', sentSubOffline: 'Ordine ricevuto. Lo schermo del bar sembra offline: chiama un barman per confermarlo.', showTab: 'Mostra conto',
-    mailSignIn: 'Accedi con la email', mailPrompt: "Inserisci la email del tuo profilo e ti invieremo un codice.", mailSend: 'Invia codice', mailSent: 'Se questa email ha un profilo, un codice sta arrivando. Vale 10 minuti.', mailCodeLbl: 'Codice a 6 cifre', mailGo: 'Accedi', mailBad: 'Il codice non ha funzionato. Chiedine uno nuovo.', mailRate: 'Troppi tentativi. Riprova tra qualche minuto.', mailBadEmail: 'Inserisci un indirizzo email valido.', pfEmail: 'Email (per codici di accesso ed email degli eventi)', pfEmailSave: 'Salva email', pfEmailSaved: 'Salvato', pfEmailCode: 'Salvato. Ti abbiamo inviato il codice di recupero.',
+    mailSignIn: 'Accedi con la email', mailPrompt: "Inserisci la email del tuo profilo e ti invieremo un codice.", mailSend: 'Invia codice', mailSent: 'Se questa email ha un profilo, un codice sta arrivando. Vale 10 minuti.', mailCodeLbl: 'Codice a 6 cifre', mailGo: 'Accedi', mailBad: 'Il codice non ha funzionato. Chiedine uno nuovo.', mailRate: 'Troppi tentativi. Riprova tra qualche minuto.', mailBadEmail: 'Inserisci un indirizzo email valido.', pfEmail: 'Email (per codici di accesso ed email degli eventi)', pfEmailSave: 'Salva email', pfEmailH: 'Email', pfEmailEdit: 'Modifica', pfEmailNone: 'Nessuna email. Aggiungila in alto nel profilo.', pfEmailSaved: 'Salvato', pfEmailCode: 'Salvato. Ti abbiamo inviato il codice di recupero.',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
     codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
@@ -672,7 +673,7 @@ function renderProfBtn() {
   else b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>';
 }
 // Is email sending set up on the server? Asked once.
-let mailOnP = null;
+let mailOnP = null, profEmailNote = '';
 const getMailOn = () => (mailOnP ||= fetch('/api/ordering').then((r) => (r.ok ? r.json() : {})).then((j) => !!j.emailOn).catch(() => false));
 // Sign in with an emailed code: step 1 asks for the address, step 2 for the 6-digit code.
 function mailRestoreForm(done, back) {
@@ -844,21 +845,24 @@ function renderProf() {
     if (locked) body.append(el('p', { className: 'note', textContent: t('pfRenameLocked') }));
   }
 
-  // email (optional): sign-in codes and event emails
+  // email (optional): asked for here only while there is none; after that it lives under Account options
   const emailBox = el('div', {}); body.append(emailBox);
-  getMailOn().then((on) => {
-    if (!on || !emailBox.isConnected) return;
-    const ei = el('input', { type: 'email', className: 't', maxLength: 120, value: profile.email || '', autocomplete: 'email', placeholder: 'name@email.com' }); ei.setAttribute('aria-label', t('pfEmail'));
-    const est = el('span', { className: 'ok' });
-    const esave = el('button', { type: 'button', className: 'sm pri', textContent: t('pfEmailSave'), onclick: async () => {
-      const was = (profile.email || '').toLowerCase(), now = ei.value.trim().toLowerCase();
-      const r = await pfApi('update', { name: profile.name, init: profile.init, email: ei.value });
-      if (r.status !== 200) { est.className = 'err'; est.textContent = r.status === 400 ? t('mailBadEmail') : t('pfSaveErr'); return; }
-      profile = r.json.profile; est.className = 'ok'; est.textContent = now && now !== was ? t('pfEmailCode') : t('pfEmailSaved');
-    } });
-    emailBox.append(el('h4', { textContent: t('pfEmail') }), el('div', { className: 'nrow' }, ei), el('div', { className: 'btns' }, esave, est));
-  });
-
+  const saveEmail = async (value) => {
+    const was = (profile.email || '').toLowerCase(), now = value.trim().toLowerCase();
+    const r = await pfApi('update', { name: profile.name, init: profile.init, email: value });
+    if (r.status !== 200) return { err: r.status === 400 ? t('mailBadEmail') : t('pfSaveErr') };
+    profile = r.json.profile;
+    return { msg: now && now !== was ? t('pfEmailCode') : t('pfEmailSaved') };
+  };
+  const emailField = (initial, onDone, onCancel) => {
+    const ei = el('input', { type: 'email', className: 't', maxLength: 120, value: initial || '', autocomplete: 'email', placeholder: 'name@email.com' }); ei.setAttribute('aria-label', t('pfEmail'));
+    const est = el('span', { className: 'err' });
+    const go = async () => { est.textContent = ''; const r = await saveEmail(ei.value); if (r.err) { est.className = 'err'; est.textContent = r.err; return; } profEmailNote = r.msg; onDone(); };
+    const save = el('button', { type: 'button', className: 'sm pri', textContent: t('pfEmailSave'), onclick: go });
+    ei.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    const btns = [save]; if (onCancel) btns.push(el('button', { type: 'button', className: 'sm', textContent: t('cancel'), onclick: onCancel }));
+    return el('div', {}, el('div', { className: 'nrow' }, ei), el('div', { className: 'btns' }, ...btns, est));
+  };
   // usual + history
   const orders = profile.orders || [];
   const tally = new Map();
@@ -935,6 +939,19 @@ function renderProf() {
   acct.open = profAcctOpen;
   acct.addEventListener('toggle', () => { profAcctOpen = acct.open; });
   acct.append(el('summary', { textContent: t('pfAcct') }));
+  const acctEmail = el('div', {}); acct.append(acctEmail);
+  getMailOn().then((on) => {
+    if (!on || !emailBox.isConnected) return;
+    if (profEmailNote) { emailBox.append(el('div', { className: 'ok', role: 'status', textContent: profEmailNote })); profEmailNote = ''; }
+    if (!profile.email) emailBox.append(el('h4', { textContent: t('pfEmail') }), emailField('', () => renderProf()));
+    acctEmail.append(el('h4', { textContent: t('pfEmailH') }));
+    if (!profile.email) { acctEmail.append(el('p', { className: 'note', textContent: t('pfEmailNone') })); return; }
+    const row = el('div', { className: 'emailrow' });
+    const show = () => { row.textContent = ''; row.append(el('span', { className: 'emailval', textContent: profile.email }), el('button', { type: 'button', className: 'sm', textContent: t('pfEmailEdit'), onclick: edit })); };
+    const edit = () => { row.textContent = ''; row.append(emailField(profile.email, () => renderProf(), show)); };
+    show(); acctEmail.append(row);
+  });
+
   const lg = el('div', { className: 'lang', role: 'group', style: 'width:max-content;margin:4px 0 8px' });
   lg.setAttribute('aria-label', t('pfLang'));
   for (const [code, label, name] of [['en', 'EN', 'English'], ['it', 'IT', 'Italiano']]) {
