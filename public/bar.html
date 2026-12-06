@@ -386,6 +386,9 @@
   .tile .lbl { color: var(--muted); font-size: 14px; }
   .tile .val { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
   .tile.main { border-color: var(--accent); }
+  button.tile { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; display: block; }
+  button.tile:hover { border-color: var(--muted); }
+  button.tile.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
   .repcols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
   .evacard { padding: 0; overflow: hidden; }
   .evahead { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 12px 14px; cursor: pointer; min-height: 56px; }
@@ -1397,6 +1400,7 @@ async function loadRangeReport() {
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
   renderRecipeLooks($('rrecipes'), r.recipes);
 }
+let repFilter = '';   // which summary tile filters the day list ('' = everything)
 async function loadReport() {
   if (reportMode !== 'day') return loadRangeReport();
   const { json: r } = await api('/api/bar/report' + (reportDate ? '?date=' + reportDate : ''));
@@ -1405,17 +1409,23 @@ async function loadReport() {
   const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   const tiles = $('tiles'); tiles.textContent = '';
-  const tile = (lbl, val, main) => el('div', { className: 'tile' + (main ? ' main' : '') }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val }));
-  tiles.append(tile('Day total', money(r.total), true), tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), tile('Cash', money(r.cash)));
-  if ((r.tickets || []).length) { const sum = r.tickets.reduce((n, x) => n + x.amount, 0); tiles.append(el('div', { className: 'tile' }, el('div', { className: 'lbl', textContent: 'Event tickets (online)' }), el('div', { className: 'val', textContent: money(sum) }), el('div', { className: 'sm', textContent: r.tickets.map((x) => x.name + ' \u00b7 ' + x.event + ' \u00d7' + x.people + ' \u00b7 ' + money(x.amount)).join('  |  ') + '  \u00b7 not in the totals above' }))); }
-  if (r.peak) tiles.append(tile('Most customers online', `${r.peak.n} at ${clock(r.peak.at)}`));
-  if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
+  const pick = (k) => { repFilter = repFilter === k ? '' : k; loadReport().catch(() => {}); };
+  const tile = (lbl, val, main, key) => { const on = repFilter === key || (!repFilter && key === ''); const b = el('button', { type: 'button', className: 'tile' + (main ? ' main' : '') + (on && key ? ' sel' : ''), onclick: () => pick(key) }, el('div', { className: 'lbl', textContent: lbl }), el('div', { className: 'val', textContent: val })); b.setAttribute('aria-pressed', String(on && !!key)); return b; };
+  tiles.append(tile('Day total', money(r.total), true, ''), tile('Paid and closed', money(r.paid), false, 'paid'), tile('Card (bar)', money(r.card), false, 'card'), tile('Card (online)', money(r.online || 0), false, 'online'), tile('Cash', money(r.cash), false, 'cash'));
+  if ((r.tickets || []).length) { const sum = r.tickets.reduce((n, x) => n + x.amount, 0); const tb = tile('Event tickets (online)', money(sum), false, 'tickets'); tb.append(el('div', { className: 'sm', textContent: 'not in the totals above' })); tiles.append(tb); }
+  else if (repFilter === 'tickets') repFilter = '';
+  if (r.peak) tiles.append(el('div', { className: 'tile' }, el('div', { className: 'lbl', textContent: 'Most customers online' }), el('div', { className: 'val', textContent: `${r.peak.n} at ${clock(r.peak.at)}` })));
+  if (r.date === r.today) tiles.append(tile('Still open (not paid yet)', money(r.unpaid), false, 'open'));
+  if (repFilter === 'open' && r.date !== r.today) repFilter = '';
 
   const t = $('repTables'); t.textContent = '';
-  const rows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
-  if (!rows.length) t.append(el('p', { className: 'empty', textContent: 'No sales on this day.' }));
+  const allRows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
+  const keep = { '': () => true, paid: ({ open }) => !open, card: ({ x, open }) => !open && x.payMethod === 'card' && !x.online, online: ({ x, open }) => !open && x.payMethod === 'card' && !!x.online, cash: ({ x, open }) => !open && x.payMethod === 'cash', open: ({ open }) => open, tickets: () => false }[repFilter] || (() => true);
+  const rows = allRows.filter(keep);
+  if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, el('div', {}, el('div', {}, x.name, el('span', { className: 'badge', textContent: 'Paid ' + clock(x.at) + ' \u00b7 Event ticket' })), el('div', { className: 'sm', textContent: x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
+  else if (!rows.length) t.append(el('p', { className: 'empty', textContent: allRows.length ? 'Nothing matches this filter. Tap the highlighted box again to show everything.' : 'No sales on this day.' }));
   const keyOf = (x, open) => (open ? 'o:' + x.table : 'c:' + x.ref);
-  const live = new Set(rows.map(({ x, open }) => keyOf(x, open)));
+  const live = new Set(allRows.map(({ x, open }) => keyOf(x, open)));
   for (const k of [...repSel]) if (!live.has(k)) repSel.delete(k);
   for (const { x, open } of rows) {
     const key = keyOf(x, open);

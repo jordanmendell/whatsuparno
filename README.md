@@ -477,3 +477,6 @@ In **Event management** each event has a **Price per person (€)** field. Leave
 
 ## Event tickets in the reports
 Online-paid event registrations show up in the day, week and month reports as an **Event tickets (online)** tile (amount and number of registrations; the day report also lists who paid for what). They are counted on the day the payment was confirmed. They are kept separate from the drink totals, so "Day total", "Average per tab" and the card/cash tiles are unchanged.
+
+## Report boxes filter the list
+On the day report, the boxes at the top are buttons. Tap **Cash**, **Card (bar)**, **Card (online)**, **Paid and closed** or **Still open** to show only those tabs in the list below; **Event tickets (online)** lists the ticket payments. Tap the highlighted box again (or **Day total**) to show everything. The week and month reports are unchanged.
