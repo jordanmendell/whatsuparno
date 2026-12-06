@@ -266,6 +266,8 @@
   .tnm span { font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
   .tbar { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
   .tbar span { display: block; height: 100%; background: var(--accent-strong); border-radius: 4px; }
+  .tadd { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--accent-strong); background: transparent; color: var(--accent-strong); font: inherit; font-size: 22px; line-height: 1; display: grid; place-items: center; padding: 0; cursor: pointer; }
+  .tadd.gone { border-color: transparent; cursor: default; }
   .tfoot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 14px 0 0; }
   .browsenote { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px; background: #fff4d6; border: 1px solid #f0d68a; color: #5c3f00; font-size: 14px; line-height: 1.4; }
   .browsenote[hidden] { display: none; }
@@ -1088,7 +1090,10 @@ function renderFeed() {
     const k = drinkKind(i.id), ic = el('i', { 'aria-hidden': 'true' });
     ic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + DRINK_ICONS[k] + '</svg>';
     const bar = el('div', { className: 'tbar' }, el('span', {})); bar.firstChild.style.width = Math.max(6, Math.round(i.qty / top * 100)) + '%';
-    card.append(el('div', { className: 'trow' }, el('span', { className: 'trk', textContent: String(idx + 1) }), el('span', { className: 'tic dc-' + k }, ic), el('div', { className: 'tmid' }, el('div', { className: 'tnm' }, el('b', { textContent: tr(i.name) }), el('span', { textContent: String(i.qty) })), bar)));
+    const m = menu.find((x) => x.id === i.id && x.available), name = tr(i.name);
+    const add = m ? el('button', { type: 'button', className: 'tadd', textContent: '+', 'aria-label': t('addOne', { name }) }) : el('span', { className: 'tadd gone', 'aria-hidden': 'true' });
+    if (m) add.onclick = () => { addToCart([{ id: i.id, qty: 1 }]); feedClose(); };
+    card.append(el('div', { className: 'trow' }, el('span', { className: 'trk', textContent: String(idx + 1) }), el('span', { className: 'tic dc-' + k }, ic), el('div', { className: 'tmid' }, el('div', { className: 'tnm' }, el('b', { textContent: name }), el('span', { textContent: String(i.qty) })), bar), add));
   });
   body.append(card, el('p', { className: 'tfoot', textContent: t('feedLiveNote') }));
 }
