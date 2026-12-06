@@ -212,6 +212,7 @@
   .movebar .act { min-height: 48px; } .movebar .act.main { flex: 1; }
   .sprow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; } .sprow input { margin: 0; flex: 1; min-width: 0; }
   .sprow .mvstep b { min-width: 1.2em; text-align: center; } .sprow .x { width: 32px; height: 32px; border: none; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .tabcount { margin-left: .35em; color: var(--muted); font-weight: 400; }
   .movednote { font-size: 11px; color: var(--muted); margin-left: 8px; }
   .foodalerts { padding: 8px 12px 0; display: grid; gap: 8px; }
   .foodalert { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; background: #E24B4A; color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
@@ -470,7 +471,7 @@
       <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
     </section>
     <section class="col" aria-label="Customer tabs">
-      <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Tabs</h2>
+      <h2><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Tabs<span id="tabCount" class="tabcount"></span></h2>
       <input type="search" id="tabFind" placeholder="Search open tabs…" autocomplete="off" aria-label="Search open tabs" hidden style="margin:0 0 10px">
       <div id="tabsList"></div>
       <p class="recent" id="recent"></p>
@@ -954,6 +955,7 @@ function render() {
   }
 
   const t = $('tabsList'); t.textContent = '';
+  $('tabCount').textContent = data.tabs.length ? ' (' + data.tabs.length + ')' : '';
   const tf = $('tabFind'); tf.hidden = !data.tabs.length;
   const tq = tf.value.trim().toLowerCase();
   const tabsShown = tq ? data.tabs.filter((x) => x.table.toLowerCase().includes(tq)) : data.tabs;
