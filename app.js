@@ -650,17 +650,37 @@ const mailShell = (lang, lines, cta, big) => {
 };
 const whenTxt = (date, time, lang) => { try { return new Date(date + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (time ? (lang === 'it' ? ' alle ' : ' at ') + time : ''); } catch { return date + (time ? ' ' + time : ''); } };
 // kind: confirm | reminder | changed | cancelled. ev is a public event object, who the registration entry.
+const MAILX = {
+  en: { label: { confirm: "You're in", reminder: 'Reminder', changed: 'Update', cancelled: 'Cancelled' }, when: 'When', where: 'Where', people: 'People', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
+  it: { label: { confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', cancelled: 'Annullato' }, when: 'Quando', where: 'Dove', people: 'Persone', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
+};
 function eventMail(kind, ev, date, who, base) {
   if (!emailOn() || !who || !who.email) return;
-  const lang = who.lang === 'it' ? 'it' : 'en', T = MAILT[lang], title = pickL(ev.title, lang) || ev.id, when = whenTxt(date, ev.time, lang);
+  const lang = who.lang === 'it' ? 'it' : 'en', T = MAILT[lang], X = MAILX[lang], title = pickL(ev.title, lang) || ev.id, when = whenTxt(date, ev.time, lang);
   const first = String(who.name || '').split(' ')[0] || '';
   const v = { name: first, t: title, day: whenTxt(date, '', lang) };
-  const lines = [fillT(T.hi, v), fillT(T[kind].b, v)];
-  if (kind !== 'cancelled') { lines.push(when); if (ev.location) lines.push(ev.location); }
-  if (kind === 'confirm') { lines.push(fillT(T.people, { n: 1 + (who.guests || 0) })); if (who.paid) lines.push(fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) })); }
-  if (kind === 'cancelled' && who.paid) lines.push(fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }));
-  const m = mailShell(lang, lines, base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) : '');
-  sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text: m.text, html: m.html }).catch(() => {});
+  const greet = fillT(X.hi, v), msg = fillT(T[kind].b, v);
+  const accent = kind === 'cancelled' ? '#6b7280' : (/^#[0-9a-f]{6}$/i.test(ev.accent || '') ? ev.accent : '#e41c54');
+  const rows = [];
+  if (kind !== 'cancelled') { rows.push([X.when, when]); if (ev.location) rows.push([X.where, ev.location]); }
+  if (kind === 'confirm') rows.push([X.people, String(1 + (who.guests || 0))]);
+  const note = kind === 'confirm' && who.paid ? fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) }) : kind === 'cancelled' && who.paid ? fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }) : '';
+  const evUrl = base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) : '';
+  const icsUrl = base && kind !== 'cancelled' ? base + '/api/event.ics?id=' + encodeURIComponent(ev.id) + '&date=' + date : '';
+  const img = base && ev.image ? base + '/uploads/' + encodeURIComponent(ev.image) : '';
+  const hero = img ? '<img src="' + escH(img) + '" alt="" width="480" style="display:block;width:100%;max-width:480px;height:auto;border:0">' : '<div style="height:14px;background:' + accent + '"></div>';
+  const tr = (l, val) => '<tr><td style="padding:11px 14px;border-top:1px solid #e6ece9;color:#6b7b75;font-size:14px;width:70px;vertical-align:top">' + escH(l) + '</td><td style="padding:11px 14px;border-top:1px solid #e6ece9;font-size:14px;font-weight:600;color:#1d2b27">' + escH(val) + '</td></tr>';
+  const html = '<!doctype html><html><body style="margin:0;padding:0;background:#eef3f1"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f1"><tr><td align="center" style="padding:20px 12px">'
+    + '<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="width:100%;max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d2b27"><tr><td>' + hero + '</td></tr>'
+    + '<tr><td style="padding:22px 24px 8px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + accent + ';font-weight:700;margin:0 0 6px">' + escH(X.label[kind]) + '</div>'
+    + '<div style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px">' + escH(title) + '</div><div style="font-size:15px;line-height:1.5;color:#46564f;margin:0 0 18px">' + escH(greet) + '<br>' + escH(msg) + '</div>'
+    + (rows.length ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6ece9;border-radius:12px;margin:0 0 18px;border-collapse:separate;overflow:hidden">' + rows.map(([l, val], i) => i === 0 ? tr(l, val).replace(/border-top:1px solid #e6ece9;/g, '') : tr(l, val)).join('') + '</table>' : '')
+    + (note ? '<div style="background:#e8f5ec;color:#1f6b3a;font-size:13px;line-height:1.5;padding:10px 14px;border-radius:8px;margin:0 0 18px">' + escH(note) + '</div>' : '')
+    + (evUrl ? '<a href="' + escH(evUrl) + '" style="display:block;text-align:center;background:' + accent + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:999px;margin:0 0 12px">' + escH(X.view) + '</a>' : '')
+    + (icsUrl ? '<a href="' + escH(icsUrl) + '" style="display:block;text-align:center;color:#46564f;font-size:14px;text-decoration:underline;margin:0 0 10px">' + escH(X.cal) + '</a>' : '')
+    + '</td></tr><tr><td style="border-top:1px solid #e6ece9;padding:14px 24px;font-size:12px;color:#6b7b75;text-align:center">' + escH(T.foot) + (base ? ' · ' + escH(base.replace(/^https?:\/\//, '')) : '') + '</td></tr></table></td></tr></table></body></html>';
+  const text = [X.label[kind].toUpperCase(), title, '', greet, msg, '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', X.view + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
+  sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text, html }).catch(() => {});
 }
 function codeMail(to, code, lang) {
   const T = MAILT[lang === 'it' ? 'it' : 'en'], l = lang === 'it' ? 'it' : 'en';
@@ -1132,6 +1152,18 @@ async function handleApi(req, res, url) {
     saveRsvps(); broadcast('events');
     eventMail('confirm', ev, ev.nextDate, entry, publicBase(req));
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
+  }
+  if (method === 'GET' && pathname === '/api/event.ics') {   // "Add to calendar" link used in emails (public, like the event page)
+    const ev = upcomingEvents().find((e) => e.id === url.searchParams.get('id') && e.nextDate === url.searchParams.get('date'));
+    if (!ev) return send(res, 404, { error: 'Event not found' });
+    const esc = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (c) => '\\' + c), ymd = ev.nextDate.replace(/-/g, '');
+    let start, end;
+    if (ev.time) { const [h, mi] = ev.time.split(':').map(Number), e2 = new Date(Date.UTC(1970, 0, 1, h + 2, mi)), z = (n) => String(n).padStart(2, '0'); const nextDay = h + 2 >= 24; const d2 = nextDay ? addDays(ev.nextDate, 1).replace(/-/g, '') : ymd; start = 'DTSTART:' + ymd + 'T' + z(h) + z(mi) + '00'; end = 'DTEND:' + d2 + 'T' + z(e2.getUTCHours()) + z(e2.getUTCMinutes()) + '00'; }
+    else { start = 'DTSTART;VALUE=DATE:' + ymd; end = 'DTEND;VALUE=DATE:' + addDays(ev.nextDate, 1).replace(/-/g, ''); }
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Surf Ventura//Events//EN', 'BEGIN:VEVENT', 'UID:' + ev.id + '-' + ev.nextDate + '@surfventura', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), start, end,
+      'SUMMARY:' + esc(pickL(ev.title, 'en')), 'LOCATION:' + esc(ev.location), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + ev.id + '.ics"' });
+    return res.end(body);
   }
   if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, orderingInfo());
   if (method === 'GET' && pathname === '/api/menu') {
