@@ -272,7 +272,7 @@ The bartender screen keeps the open tab in the address, so a reload stays on it 
 
 ## QR-only ordering (VENUE_KEY)
 
-Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. The customer page and ordering then only work when opened with the key in the link: `https://your-site/?k=<VENUE_KEY>`. Anyone opening the plain address gets a "scan the QR code at the bar" error, and the ordering endpoints (menu, orders, tabs, cheers) refuse requests without the key. Open `/tables` on the site and enter the bartender PIN to see the exact link to turn into the QR code.
+Set the environment variable `VENUE_KEY` (a long random string, e.g. 16+ letters and digits) on the server. Opening the plain address (no key) gives a **browse-only** page: the whole page works (menu, upcoming events, most-ordered banner, "what's being ordered" tally) but there are no "+" buttons, no cart bar, no name dialog and no profile button, and a notice says "You're browsing the menu. Scan the QR code at the bar to order." With the key in the link (`https://your-site/?k=<VENUE_KEY>`) ordering works as usual. The server enforces it: orders, tabs, cheers, online payment and profiles refuse requests without the key; the menu, ordering info, popular and tally endpoints are public. Open `/tables` on the site and enter the bartender PIN to see the exact link to turn into the QR code.
 
 Event pages (`/e/<id>`) and event registration stay public so they can be shared. If `VENUE_KEY` is empty the restriction is off. Changing the key invalidates every printed QR code, so print new ones afterwards.
 

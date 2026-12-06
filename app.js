@@ -17,10 +17,7 @@ const venueOk = (req, url) => {
   const given = req.headers['x-venue-key'] || (url && url.searchParams.get('k')) || '';
   return crypto.timingSafeEqual(keyHash(given), keyHash(VENUE_KEY));
 };
-const CUSTOMER_ONLY_API = new Set(['/api/menu', '/api/ordering', '/api/orders', '/api/table', '/api/cheers', '/api/popular', '/api/feed', '/api/pay/start']);   // /api/pay/confirm checks the key itself: event pages are public
-const GATE_PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Surf Ventura</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101214;color:#eef1f3;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}main{max-width:340px}h1{font-family:Georgia,serif;font-weight:400;font-size:26px;margin:0 0 14px}p{color:#94a0a8;line-height:1.5;margin:6px 0}</style></head>
-<body><main><h1>Surf Ventura</h1><p><b style="color:#eef1f3">This link isn't valid.</b></p><p>Please scan the QR code at the bar to order drinks.</p><p style="margin-top:18px">Questo link non è valido.<br>Inquadra il QR code al bar per ordinare.</p></main></body></html>`;
+const CUSTOMER_ONLY_API = new Set(['/api/orders', '/api/table', '/api/cheers', '/api/pay/start']);   // the page, menu, popular, tally and ordering info are public (browse-only without the key)   // /api/pay/confirm checks the key itself: event pages are public
 const CURRENCY = process.env.CURRENCY || 'EUR'; // ISO code (EUR) or a symbol
 const cleanName = (v) => String(v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);
 const BARTENDER_NAME = cleanName(process.env.BARTENDER_NAME === undefined ? 'Hannah' : process.env.BARTENDER_NAME); // makes the drinks (light-hearted touches)
@@ -1197,7 +1194,7 @@ async function handleApi(req, res, url) {
     res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + ev.id + '.ics"' });
     return res.end(body);
   }
-  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, orderingInfo());
+  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { ...orderingInfo(), canOrder: venueOk(req, url) });
   if (method === 'GET' && pathname === '/api/menu') {
     return send(res, 200, menu.filter((m) => m.available));
   }
@@ -2108,7 +2105,6 @@ const requestHandler = async (req, res) => {
     if (url.pathname === '/api/version') return send(res, 200, { build: BUILD_ID });
     if (url.pathname === '/api/events') {
       const evRole = url.searchParams.get('role');
-      if (evRole !== 'bar' && evRole !== 'event' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
       res.write('event: version\ndata: ' + BUILD_ID + '\n\n');
@@ -2162,7 +2158,6 @@ const requestHandler = async (req, res) => {
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
     let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : url.pathname;
-    if (file === '/index.html' && !venueOk(req, url)) { res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(GATE_PAGE); }
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);
