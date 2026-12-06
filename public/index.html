@@ -268,6 +268,9 @@
   .tbar { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
   .tbar span { display: block; height: 100%; background: var(--accent-strong); border-radius: 4px; }
   .tfoot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 14px 0 0; }
+  .browsenote { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px; background: #fff4d6; border: 1px solid #f0d68a; color: #5c3f00; font-size: 14px; line-height: 1.4; }
+  .browsenote[hidden] { display: none; }
+  .browsenote svg { flex: none; width: 26px; height: 26px; }
   .feedleave { margin: 22px 0 8px; text-align: center; }
   .feedleave button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); cursor: pointer; }
   .feedleave .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
@@ -1185,7 +1188,7 @@ function setCanOrder(v) {
   document.body.classList.toggle('browse', !v);
   let n = document.getElementById('browseNote');
   if (!v && !n) { n = el('div', { id: 'browseNote', className: 'browsenote', role: 'note' }); $('popular').before(n); }
-  if (n) { n.hidden = v; n.textContent = t('browseNote'); }
+  if (n) { n.hidden = v; n.textContent = ''; const ic = el('span', { 'aria-hidden': 'true' }); ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4h-2"/></svg>'; n.append(ic, el('span', { textContent: t('browseNote') })); }
   if (typeof updateCart === 'function') updateCart();
 }
 const FLAME = (px) => '<svg class="flame" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/></svg>';
