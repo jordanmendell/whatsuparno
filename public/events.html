@@ -69,7 +69,6 @@
   <h1 id="h1"></h1>
   <p class="sub" id="sub"></p>
   <div class="list" id="list" aria-live="polite"></div>
-  <a class="home" id="home" href="/"></a>
 </main>
 <script>
 const I18N = {
@@ -149,7 +148,7 @@ function card(ev) {
 }
 function render() {
   document.documentElement.lang = lang;
-  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('home').textContent = t('home');
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub');
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
   const box = $('list'); box.textContent = '';
   if (failed) { box.append(el('div', { className: 'err' }, el('div', { textContent: t('err') }), el('button', { type: 'button', textContent: t('retry'), style: 'margin-top:12px;padding:10px 18px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer', onclick: load }))); return; }
