@@ -1181,7 +1181,7 @@ function renderTabLine() {
   const n = has ? tab.items.reduce((a, x) => a + x.qty, 0) : 0;
   if (lastTable) {
     if (tabUnits !== null && n > tabUnits) {   // the tab grew: glow briefly and say by how much
-      tabAddedN = n - tabUnits; tabAddedUntil = Date.now() + 4000;
+      tabAddedN = n - tabUnits; tabAddedUntil = Date.now() + 4000; hidePayBanner();
       const l = $('tabLine'); l.classList.remove('pulse'); void l.offsetWidth; l.classList.add('pulse');
       clearTimeout(tabAddedTimer); tabAddedTimer = setTimeout(renderTabLine, 4100);
     }
@@ -1513,17 +1513,21 @@ function payButton() {
   b.onclick = () => startPay(b);
   return b;
 }
-let payBannerEl = null;
-function payBanner(msg) {
+let payBannerEl = null, payBannerTimer = null;
+const PAY_BANNER_SECS = 15;   // result messages (paid, failed, ...) disappear on their own after this long
+function hidePayBanner() { clearTimeout(payBannerTimer); if (payBannerEl) payBannerEl.hidden = true; }   // e.g. when a new order makes "Paid" no longer the whole story
+function payBanner(msg, keep) {
   if (!payBannerEl) { payBannerEl = el('div', { className: 'paybanner', role: 'status' }); document.body.prepend(payBannerEl); }
   payBannerEl.textContent = msg; payBannerEl.hidden = false;
+  clearTimeout(payBannerTimer);
+  if (!keep) payBannerTimer = setTimeout(() => { payBannerEl.hidden = true; }, PAY_BANNER_SECS * 1000);
 }
 // Coming back from SumUp: ask the server to confirm the payment (it checks with SumUp itself), retrying briefly if still pending.
 (async function payReturn() {
   const ref = new URLSearchParams(location.search).get('pay');
   if (!ref) return;
   try { const u = new URL(location.href); u.searchParams.delete('pay'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
-  payBanner(t('payChecking'));
+  payBanner(t('payChecking'), true);
   for (let n = 0; n < 8; n++) {
     let j = null;
     try { const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref }) }); if (r.ok) j = await r.json(); } catch (e) {}
@@ -1631,6 +1635,7 @@ $('send').onclick = async () => {
   try {
     const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, items, note: $('note') ? $('note').value : '' }) });
     const j = await r.json();
+    if (r.ok) hidePayBanner();
     if (!r.ok) {
       if (j.code === 'closed') { orderingOpen = false; loadOrdering(); }
       $('error').textContent = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code, { n: j.n }) : t('genericErr');
