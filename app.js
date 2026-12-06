@@ -769,7 +769,7 @@ async function sumupReaders(from, to) {
     }
   } catch { return { error: 'Could not reach SumUp. Please try again.', code: 'sumup' }; }
   const readers = txns.filter((t) => t.type === 'PAYMENT' && t.payment_type === 'POS' && (t.status === 'SUCCESSFUL' || t.status === 'REFUNDED') && t.currency === PAY_CUR)
-    .map((t) => ({ code: t.transaction_code, cents: Math.round(Number(t.amount) * 100), at: Date.parse(t.timestamp), status: t.status, mode: t.entry_mode || '', used: false }))
+    .map((t) => ({ code: t.transaction_code, cents: Math.round(Number(t.amount) * 100), at: Date.parse(t.timestamp), status: t.status, mode: t.entry_mode || '', desc: String(t.product_summary || '').slice(0, 120), used: false }))
     .filter((t) => Number.isFinite(t.at) && Number.isFinite(t.cents));
   return { readers };
 }
@@ -787,6 +787,7 @@ async function sumupGate(total, table) {
 }
 // Tabs already confirmed keep their payment; the rest are matched in closing order by same amount and nearest time
 // (the card is usually taken just before the tab is marked paid, up to a day earlier if the tab is closed next morning).
+const nameIn = (text, name) => { const n = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); const a = n(text), b = n(name); return !!b && (' ' + a + ' ').includes(' ' + b + ' '); };
 function matchCardTabs(tabs, readers) {
   const hit = new Map();
   let changed = false;
@@ -803,7 +804,9 @@ function matchCardTabs(tabs, readers) {
       if (x.used || x.cents !== cents) continue;
       const dt = t.closedAt - x.at;
       if (dt < -15 * 60e3 || dt > 24 * 3600e3) continue;
-      if (!best || Math.abs(dt) < Math.abs(t.closedAt - best.at)) best = x;
+      // Same amount and time window: a payment whose SumUp description names this tab wins; otherwise the nearest in time.
+      const named = (r) => !!(r.desc && t.table && nameIn(r.desc, t.table));
+      if (!best || (named(x) && !named(best)) || (named(x) === named(best) && Math.abs(dt) < Math.abs(t.closedAt - best.at))) best = x;
     }
     if (best) { best.used = true; hit.set(t, best); if (t.sumupCode !== best.code) { t.sumupCode = best.code; changed = true; } }
   }
@@ -1743,8 +1746,8 @@ async function handleApi(req, res, url) {
       const readers = got.readers;
       const tabs = state.closedTabs.filter((t) => isBarCardTab(t) && dayKey(t.closedAt) >= day && dayKey(t.closedAt) <= addDays(day, 1)).sort((a, b) => a.closedAt - b.closedAt);
       const hit = matchCardTabs(tabs, readers);
-      const out = tabs.filter((t) => dayKey(t.closedAt) === day).map((t) => { const m = hit.get(t); return { id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt, ack: !m && !!t.sumupAck, match: m ? { code: m.code, at: m.at, status: m.status, mode: m.mode } : null }; });
-      const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode, ack: !!state.sumupAcks[x.code] }));
+      const out = tabs.filter((t) => dayKey(t.closedAt) === day).map((t) => { const m = hit.get(t); return { id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt, ack: !m && !!t.sumupAck, match: m ? { code: m.code, at: m.at, status: m.status, mode: m.mode, desc: m.desc } : null }; });
+      const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode, desc: x.desc, ack: !!state.sumupAcks[x.code] }));
       return send(res, 200, { date: day, tabs: out, extra, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
     }
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/tabs\/([^/]+)\/owe$/);
