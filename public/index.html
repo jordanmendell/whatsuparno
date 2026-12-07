@@ -366,6 +366,7 @@
   /* one icon style for every category, instead of a different colour each */
   #menu h2 .hicw i, .catnav .chip .hicw i { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
   .evhead { margin-top: 8px; }
+  #tonightBox { margin-top: 4px; }
   .feedlink { margin: 2px 0 0; }
   .hicw { background: none !important; display: inline-flex; flex: none; }
   .chip { display: inline-flex; align-items: center; gap: 8px; }
@@ -759,7 +760,7 @@ function renderTonight() {
   let box = document.getElementById('tonightBox');
   const list = ((tonightData && tonightData.payOn && tonightData.events) || []).filter((e) => !e.paid && !tonightPaidHere(e));
   if (!list.length) { if (box) box.remove(); return; }
-  if (!box) { box = el('div', { id: 'tonightBox' }); $('menuHead').before(box); }
+  if (!box) { box = el('div', { id: 'tonightBox' }); $('events').after(box); }
   box.textContent = '';
   for (const e of list) {
     const eur = (e.price / 100).toFixed(2).replace(/\.00$/, '');
