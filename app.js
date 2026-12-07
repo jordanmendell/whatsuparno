@@ -2690,7 +2690,7 @@ const requestHandler = async (req, res) => {
       const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
       const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
       const origin = host ? proto + '://' + host : '';
-      let title = 'Surf Ventura', desc = 'Events at Surf Ventura, Florence.', img = '/og.png';
+      let title = 'Surf Ventura', desc = 'Events at Surf Ventura, Florence.', img = '/og.jpg';
       if (ev) {
         const tt = typeof ev.title === 'string' ? ev.title : (ev.title.en || ev.title.it);
         const dd = typeof ev.description === 'string' ? ev.description : (ev.description && (ev.description.en || ev.description.it)) || '';
