@@ -565,6 +565,11 @@
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--good); color: var(--good); margin-left: 8px; }
   .badge.open { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 800px) { .repcols { grid-template-columns: 1fr; } }
+  /* Event and menu management: a centered, narrower column on desktop. The page scrolls at the screen edge. */
+  @media (min-width: 801px) {
+    #viewEdit, #viewMenu { overflow-y: auto; padding: 28px 16px 48px; }
+    #viewEdit > .col, #viewMenu > .col { width: 100%; max-width: 880px; margin: 0 auto; overflow: visible; }
+  }
   @media (max-width: 800px) { .cols { grid-template-columns: 1fr; overflow-y: auto; } .col { overflow: visible; } html, body { height: auto; } }
 </style>
 </head>
