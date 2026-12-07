@@ -425,22 +425,22 @@
   .catedit { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; margin-bottom: 2px; }
   .catedit input { margin: 0; padding: 8px 10px; font-size: 16px; flex: 1 1 130px; min-width: 0; }
   .catitems { padding: 2px 4px 6px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; }
-  .menurow.edit { grid-template-columns: auto minmax(110px,1.3fr) minmax(110px,1.3fr) 84px auto; }
-  .menurow.edit .mvs { display: inline-flex; flex-direction: column; gap: 2px; }
-  .menurow.edit .mvs button.act { min-height: 30px; padding: 2px 8px; }
-  .menurow.edit select { margin: 0; padding: 8px; font-size: 14px; max-width: 170px; }
+  .menurow.edit { grid-template-columns: minmax(110px,1.3fr) minmax(110px,1.3fr) 84px auto; row-gap: 6px; padding: 8px 0; }
+  .menurow.edit .msub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+  .menurow.edit .mvs { display: inline-flex; flex-direction: row; gap: 4px; }
+  .menurow.edit .mvs button.act { min-height: 28px; width: 34px; padding: 0; font-size: 12px; }
+  .menurow.edit .msub label { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .menurow.edit select { margin: 0; padding: 5px 8px; font-size: 13px; max-width: 170px; }
   .addform { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin: 0 0 12px; }
   .addform input, .addform select { margin: 0; padding: 9px 10px; font-size: 16px; width: 100%; box-sizing: border-box; }
   .addform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .menurow.edit button.act { padding: 8px 12px; min-height: 40px; font-size: 14px; }
+  .menurow.edit button.act { padding: 6px 12px; min-height: 36px; font-size: 14px; }
   @media (max-width: 800px) {
-    .menurow.edit { grid-template-columns: 40px minmax(0,1fr) 84px; }
-    .menurow.edit .mvs { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; justify-content: center; }
-    .menurow.edit .mvs button.act { width: 40px; padding: 0; min-height: 36px; }
-    .menurow.edit input:nth-of-type(1) { grid-column: 2; grid-row: 1; }
-    .menurow.edit input:nth-of-type(3) { grid-column: 3; grid-row: 1; }
-    .menurow.edit input:nth-of-type(2) { grid-column: 2 / -1; grid-row: 2; }
-    .menurow.edit .btns, .menurow.edit .catsel { grid-column: 1 / -1; }
+    .menurow.edit { grid-template-columns: minmax(0,1fr) 84px; }
+    .menurow.edit input:nth-of-type(1) { grid-column: 1; grid-row: 1; }
+    .menurow.edit input:nth-of-type(3) { grid-column: 2; grid-row: 1; }
+    .menurow.edit input:nth-of-type(2) { grid-column: 1 / -1; grid-row: 2; }
+    .menurow.edit .btns { grid-column: 1 / -1; }
   }
   .rm { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--bad); font-size: 28px; line-height: 1; cursor: pointer; flex: none; }
   .addone { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--good); font-size: 30px; line-height: 1; cursor: pointer; flex: none; }
@@ -1251,7 +1251,7 @@ function renderMenuAdmin() {
       const sndsel = el('select', { className: 'catsel', 'aria-label': 'Sound for ' + tr(m.name) }, ...soundList().map((x) => el('option', { value: x.id, textContent: x.label || x.id })));
       sndsel.value = m.sound || 'chime';
       sndsel.onchange = async () => { loadOrderSounds(); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: sndsel.value }); if (status === 200) { m.sound = sndsel.value; playSound(sndsel.value); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
-      row.append(mvs, nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Category', catsel), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Sound', sndsel));
+      row.append(nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('div', { className: 'msub' }, mvs, el('label', {}, 'Category', catsel), el('label', {}, 'Sound', sndsel)));
       wrap.append(row);
     }
     if (!q) {
