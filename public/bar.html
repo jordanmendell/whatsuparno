@@ -545,6 +545,7 @@
       <span class="cheerscount" id="onlineCount" title="Customer pages open right now">0 online</span>
       <span class="cheerscount" id="cheersCount" title="Cheers from customers tonight" hidden></span>
       <button class="funbtn" id="whoBtn" type="button" hidden></button>
+      <button class="funbtn" id="muteTag" type="button" hidden title="Sounds are muted on this device. Tap to turn them back on.">Muted</button>
       <button class="funbtn" id="funBtn" type="button" aria-pressed="true" title="Turn the light-hearted touches on or off">Fun: on</button>
       <div class="status" id="status" role="status" title="Connecting…">Connecting…</div>
     </div>
@@ -645,6 +646,11 @@
         <button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: Auto</button>
         <span class="empty" style="margin:0" id="orderingNow"></span>
         <span class="empty" style="margin:0;flex-basis:100%">Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+        <b>Sounds</b>
+        <button class="act" id="muteBtn" type="button" aria-pressed="false">Sounds: On</button>
+        <span class="empty" style="margin:0;flex-basis:100%" id="muteNote">Mutes every sound on this screen: new orders, cheers and payments. Only this device is affected. Orders still arrive and flash as usual.</span>
       </div>
       <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
       <div id="menuAdd" style="margin:0 0 8px"></div>
@@ -792,6 +798,8 @@ function ask(msg) {
 // New-order sounds: each menu item picks one (Menu > edit item > Sound; the list comes from the server, files in public/sounds).
 // Decoded once so they play instantly (and on iPhone/iPad after the first tap). If the chime file cannot be loaded, a simple beep is used.
 const getCtx = () => (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)());
+let soundMuted = false;
+try { soundMuted = localStorage.getItem('muteSounds') === '1'; } catch {}
 const soundBufs = {}, soundTried = {}, soundPlaying = {};
 const SOUND_FALLBACK = [{ id: 'chime', file: 'neworder.mp3' }, { id: 'gong', file: 'gong.mp3' }, { id: 'homewrecker', file: 'homewrecker.mp3', cut: true }];
 const soundList = () => (data && data.sounds && data.sounds.length ? data.sounds : SOUND_FALLBACK);
@@ -804,7 +812,8 @@ async function loadOneSound(sd) {
   } catch { soundTried[sd.id] = false; }
 }
 const loadOrderSounds = () => soundList().forEach(loadOneSound);
-function playSound(id) {
+function playSound(id, force) {
+  if (soundMuted && !force) return;
   try {
     const ctx = getCtx();
     if (ctx.state === 'suspended') ctx.resume();
@@ -841,7 +850,7 @@ async function loadClink() {
 }
 function playClink() {
   try {
-    if (!clink) return;
+    if (!clink || soundMuted) return;
     const ctx = getCtx(); if (ctx.state === 'suspended') ctx.resume();
     const src = ctx.createBufferSource(); src.buffer = clink; src.connect(ctx.destination); src.start();
   } catch {}
@@ -861,7 +870,7 @@ async function loadPaySounds() {
 }
 function playPay(method) {
   try {
-    const ps = paySounds[method]; if (!ps || !ps.buf) return;
+    const ps = paySounds[method]; if (!ps || !ps.buf || soundMuted) return;
     const ctx = getCtx(); if (ctx.state === 'suspended') ctx.resume();
     const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(ctx.destination); src.start();
   } catch {}
@@ -989,6 +998,15 @@ function renderOrdering() {
   $('closedBar').textContent = o.mode === 'closed' ? 'Ordering is closed (set by hand). Customers cannot place new orders. Change it in Menu Mgmt.' : 'Ordering is closed outside opening hours (' + scheduleText(o.schedule) + '). Use Menu Mgmt to open it for tonight.';
 }
 $('orderingBtn').onclick = () => { const m = ordering().mode; api('/api/bar/ordering', { mode: m === 'auto' ? 'closed' : m === 'closed' ? 'open' : 'auto' }); };
+function renderMute() {
+  const b = $('muteBtn'); if (!b) return;
+  b.textContent = soundMuted ? 'Sounds: Muted' : 'Sounds: On';
+  b.setAttribute('aria-pressed', String(soundMuted)); b.classList.toggle('main', soundMuted);
+  const tg = $('muteTag'); if (tg) tg.hidden = !soundMuted;
+}
+$('muteBtn').onclick = () => { soundMuted = !soundMuted; try { localStorage.setItem('muteSounds', soundMuted ? '1' : '0'); } catch {} renderMute(); if (!soundMuted) playSound('chime'); };
+$('muteTag').onclick = () => $('muteBtn').click();
+renderMute();
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
 $('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
 
@@ -1250,7 +1268,7 @@ function renderMenuAdmin() {
       catsel.onchange = async () => { const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/move`, { category: catsel.value }); if (status === 200) { await load().catch(() => {}); } else { alert('Could not move the item'); catsel.value = g.key; } };
       const sndsel = el('select', { className: 'catsel', 'aria-label': 'Sound for ' + tr(m.name) }, ...soundList().map((x) => el('option', { value: x.id, textContent: x.label || x.id })));
       sndsel.value = m.sound || 'chime';
-      sndsel.onchange = async () => { loadOrderSounds(); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: sndsel.value }); if (status === 200) { m.sound = sndsel.value; playSound(sndsel.value); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
+      sndsel.onchange = async () => { loadOrderSounds(); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: sndsel.value }); if (status === 200) { m.sound = sndsel.value; playSound(sndsel.value, true); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
       row.append(nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('div', { className: 'msub' }, mvs, el('label', {}, 'Category', catsel), el('label', {}, 'Sound', sndsel)));
       wrap.append(row);
     }
