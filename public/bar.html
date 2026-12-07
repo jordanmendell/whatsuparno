@@ -222,6 +222,7 @@
   .pill.new { background: var(--new); color: #06263f; }
   .pill.paid { background: rgba(127,192,138,.2); color: #8fd19a; border-color: rgba(127,192,138,.35); }
   .pill.rem { background: rgba(183,156,255,.18); color: #c3adff; border-color: rgba(183,156,255,.35); }
+  .pill.free { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .pill.food { background: rgba(242,184,75,.16); color: #f2b84b; border-color: rgba(242,184,75,.35); }
   .pill.bar { background: rgba(255,255,255,.07); color: #b4c2cc; border-color: rgba(255,255,255,.14); }
   .pill.mk { background: transparent; color: var(--accent); border-color: var(--accent); white-space: normal; padding-top: 2px; padding-bottom: 2px; }
@@ -810,6 +811,7 @@ const catIconFor = (m, px) => drinkIcon(kindOfCat(catOf(m)), px);
 const editBtns = (o, i) => {
   const call = async (body) => { const r = await api(`/api/bar/orders/${o.id}/items`, body); if (r.status !== 200) await ask((r.json && r.json.error) || 'Could not change the order.'); };
   const b = (txt, label, fn, cls) => el('button', { type: 'button', className: 'qedit ' + (cls || ''), textContent: txt, ariaLabel: label, onclick: fn });
+  if (i.free) return [b('\u2715', 'Remove the free drink ' + tr(i.name) + ' (gives the reward back)', () => call({ id: i.id, remove: true, free: true }))];   // a loyalty drink is fixed: it can only be removed
   return [b('−', 'One less ' + tr(i.name), () => call({ id: i.id, delta: -1 })), b('+', 'One more ' + tr(i.name), () => call({ id: i.id, delta: 1 }))];
 };
 const openRecipes = (() => { try { return new Set(JSON.parse(localStorage.getItem('openRecipes') || '[]')); } catch (e) { return new Set(); } })();   // item ids whose recipe is unfolded: remembered per drink on this device
@@ -1173,6 +1175,7 @@ function render() {
     const tags = [];
     if (card.classList.contains('flash')) tags.push(pill('new', 'New'));
     if (o.kind === 'food') tags.push(pill('food', 'Food'));
+    if (o.items.some((i) => i.free)) tags.push(pill('free', 'FREE \u00b7 loyalty'));
     if (o.paid) tags.push(pill('paid', '\u2713 Paid online'));
     if (o.remote) tags.push(pill('rem', 'Remote order'));
     if (o.byBar) tags.push(pill('bar', 'Added by bar'));
@@ -1183,7 +1186,7 @@ function render() {
     if (fm >= FOOD_ALERT_MIN) card.append(el('div', { className: 'foodstrip' }, el('span', { textContent: '\u23f1' }), el('span', { textContent: 'Food in the kitchen ' + fm + ' min' })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = i.id, open = openRecipes.has(key);
-      const row = el('div', { className: 'qrow', style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
+      const row = el('div', { className: 'qrow', style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` + (i.free ? ' \u00b7 FREE' : '') }));
       if (!rec) { if (ingredientsOf(i.id)) row.append(el('span', { className: 'ing', textContent: ingredientsOf(i.id) })); row.append(el('span', { style: 'flex:1' }), ...editBtns(o, i)); return [row]; }
       const bk = el('span', { className: 'bkic' }); bk.innerHTML = BOOK_SVG;
       const tg = el('button', { type: 'button', className: 'rtoggle' + (open ? ' open' : ''), 'aria-expanded': open ? 'true' : 'false', onclick: () => { if (openRecipes.has(key)) openRecipes.delete(key); else { openRecipes.add(key); api('/api/bar/recipe-look', { id: i.id }).catch(() => {}); } saveOpenRecipes(); render(); } }, bk, open ? 'Hide recipe' : 'How to make', el('span', { className: 'chev', textContent: '⌄' }));

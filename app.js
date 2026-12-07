@@ -387,12 +387,21 @@ const newTabId = () => 'c' + Date.now().toString(36) + crypto.randomBytes(3).toS
 // Food (the Snacks category) takes longer than drinks, so an order is split into a drinks card and a food card; each is served on its own.
 const FOOD_CAT = /snack|food|bite|cibo|spuntin/i;   // the category name decides what is food: "Snacks", "Food", "Bar bites", ...
 const isFoodItem = (id) => { const m = menu.find((x) => x.id === id); if (!m) return false; const c = m.category; return FOOD_CAT.test(String(c && typeof c === 'object' ? (c.en || '') + ' ' + (c.it || '') : c || '')); };
+// Loyalty: every LOYALTY_EVERY-th drink is free. Drinks count when an order is marked served, for people with a profile.
+const LOYALTY_EVERY = Math.max(2, Math.floor(Number(process.env.LOYALTY_EVERY)) || 10);
+const LOYALTY_MAX = Math.max(0, Math.floor(Number(process.env.LOYALTY_MAX_PRICE)) || 1000);   // price cap of the free drink, in cents
+const loyal = (p) => (p.loyalty = p.loyalty || { drinks: 0, redeemed: 0, orders: {} });
+const drinksIn = (o) => (o.kind === 'food' ? 0 : o.items.filter((i) => !i.free && i.price > 0 && !isFoodItem(i.id)).reduce((n, i) => n + i.qty, 0));
+const loyaltyView = (p) => {
+  const l = p.loyalty || { drinks: 0, redeemed: 0 };
+  return { every: LOYALTY_EVERY, drinks: l.drinks, progress: l.drinks % LOYALTY_EVERY, earned: Math.max(0, Math.floor(l.drinks / LOYALTY_EVERY) - l.redeemed), max: LOYALTY_MAX };
+};
 function pushOrder(order) {
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
   if (!food.length) { state.orders.push(order); return order; }
   if (!drinks.length) { order.kind = 'food'; state.orders.push(order); return order; }
   order.items = drinks; state.orders.push(order);
-  const f = { ...order, id: state.nextId++, items: food, kind: 'food' };
+  const f = { ...order, id: state.nextId++, items: food, kind: 'food' }; delete f.loyaltyFree;
   state.orders.push(f);
   return order;
 }
@@ -401,10 +410,11 @@ function tabFor(table) {
   const lines = new Map();
   for (const o of orders) {
     for (const i of o.items) {
-      const l = lines.get(i.id) || { id: i.id, name: i.name, price: i.price, qty: 0 };
+      const lk = i.free ? i.id + ':free' : i.id;
+      const l = lines.get(lk) || { id: i.id, name: i.name, price: i.price, qty: 0, ...(i.free ? { free: true } : {}) };
       l.qty += i.qty;
       if (o.movedFrom) { l.moved = l.moved || []; if (!l.moved.includes(o.movedFrom)) l.moved.push(o.movedFrom); }
-      lines.set(i.id, l);
+      lines.set(lk, l);
     }
   }
   const items = [...lines.values()];
@@ -1294,7 +1304,7 @@ const profileFrom = (req) => {
   const a = keyHash(h.slice(i + 1)), b = keyHash(p.token);
   return crypto.timingSafeEqual(a, b) ? p : null;
 };
-const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', lang: p.lang === 'it' ? 'it' : p.lang === 'en' ? 'en' : '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, share: p.share === true, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse() });
+const profileView = (p) => ({ name: p.name, init: p.init, email: p.email || '', lang: p.lang === 'it' ? 'it' : p.lang === 'en' ? 'en' : '', avatar: p.avatar ? '/uploads/' + p.avatar : '', code: p.code, share: p.share === true, createdAt: p.createdAt, orders: (p.orders || []).slice().reverse(), loyalty: loyaltyView(p) });
 const codeFails = new Map(), mailAsks = new Map(), mailCodes = new Map();   // email sign-in: asks per address/ip, and the pending one-time codes
 setInterval(() => { const n = Date.now(); for (const [k, v] of mailCodes) if (v.exp < n) mailCodes.delete(k); for (const [k, v] of mailAsks) if (!v.some((t) => n - t < 15 * 60 * 1000)) mailAsks.delete(k); }, 5 * 60 * 1000).unref();
 const codeLocked = (ip) => (codeFails.get(ip) || []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 5;
@@ -1331,8 +1341,18 @@ const profileOrderStatus = (o) => {   // keep a profile's history in step with t
   const p = o.profile && profiles[o.profile];
   if (!p) return;
   p.orders = p.orders || [];
-  if (o.status === 'served' && !p.orders.some((e) => e.oid === o.id)) { p.orders.push(profileEntryFor(o)); if (p.orders.length > 100) p.orders = p.orders.slice(-100); saveProfiles(); }
-  else if (o.status !== 'served' && p.orders.some((e) => e.oid === o.id)) { p.orders = p.orders.filter((e) => e.oid !== o.id); saveProfiles(); }
+  let dirty = false;
+  if (o.status === 'served' && !p.orders.some((e) => e.oid === o.id)) { p.orders.push(profileEntryFor(o)); if (p.orders.length > 100) p.orders = p.orders.slice(-100); dirty = true; }
+  else if (o.status !== 'served' && p.orders.some((e) => e.oid === o.id)) { p.orders = p.orders.filter((e) => e.oid !== o.id); dirty = true; }
+  const l = loyal(p);
+  if (o.status === 'served' && l.orders[o.id] === undefined) {   // count the drinks once
+    const n = drinksIn(o); l.orders[o.id] = n; l.drinks += n; dirty = true;
+    const ks = Object.keys(l.orders); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) delete l.orders[k];
+  } else if (o.status !== 'served' && l.orders[o.id] !== undefined) { l.drinks = Math.max(0, l.drinks - l.orders[o.id]); delete l.orders[o.id]; dirty = true; }
+  if (o.loyaltyFree && !o.freeRefunded && (o.status === 'cancelled' || !o.items.some((i) => i.free))) {   // the free drink was cancelled: give the reward back
+    l.redeemed = Math.max(0, l.redeemed - 1); o.freeRefunded = true; dirty = true;
+  }
+  if (dirty) saveProfiles();
 };
 
 async function handleApi(req, res, url) {
@@ -1621,7 +1641,7 @@ async function handleApi(req, res, url) {
     const table = cleanTable(body.name || body.table);
     if (!table) return send(res, 400, { error: 'Enter your name.', code: 'no_name' });
     if (badName(table)) return send(res, 400, { error: 'Please use your real name.', code: 'bad_name' });
-    if (!Array.isArray(body.items) || !body.items.length) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
+    if (!Array.isArray(body.items) || (!body.items.length && !body.free)) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
     const items = [];
     for (const row of body.items.slice(0, 40)) {
       const m = menu.find((x) => x.id === row.id);
@@ -1633,6 +1653,7 @@ async function handleApi(req, res, url) {
     }
     if (items.reduce((n, x) => n + x.qty, 0) > MAX_PER_ORDER) return send(res, 400, { error: `At most ${MAX_PER_ORDER} drinks per order.`, code: 'too_many_order', n: MAX_PER_ORDER });
     if (!venueOk(req, url)) {
+      if (body.free) return send(res, 403, { error: 'Free drinks can only be used at the bar.', code: 'free_at_bar' });
       // No QR key: the order is paid online first, and only then sent to the bar (see finalizeOrderPay).
       if (!sumupOn()) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
       const total = sub(items);
@@ -1662,6 +1683,13 @@ async function handleApi(req, res, url) {
       status: 'new', createdAt: Date.now(),
     };
     const prof = profileFrom(req); if (prof) { order.profile = prof.id; touchSeen(prof); }
+    if (body.free) {   // redeem a loyalty reward: one drink up to the price cap, at no charge
+      const fm = menu.find((x) => x.id === String(body.free));
+      if (!prof || loyaltyView(prof).earned < 1) return send(res, 409, { error: 'No free drink to use right now.', code: 'no_reward' });
+      if (!fm || !fm.available || isFoodItem(fm.id) || fm.price > LOYALTY_MAX) return send(res, 400, { error: 'That drink cannot be the free one.', code: 'bad_free' });
+      items.push({ id: fm.id, name: fm.name, price: 0, qty: 1, free: true });
+      order.loyaltyFree = true; loyal(prof).redeemed += 1; saveProfiles();
+    }
     pushOrder(order);
     save(); broadcast('orders');
     return send(res, 201, { id: order.id, barOffline: !barOnline() });
@@ -2232,7 +2260,9 @@ async function handleApi(req, res, url) {
       if (!o) return send(res, 404, { error: 'No such order' });
       if (o.status !== 'new' && o.status !== 'making') return send(res, 409, { error: 'That order is already finished.' });
       if (o.paid) return send(res, 409, { error: 'This order was paid online. To change it, refund in the SumUp app and add a new order.' });
-      let it = o.items.find((x) => x.id === String(body.id));
+      const wantFree = !!body.free;
+      let it = o.items.find((x) => x.id === String(body.id) && !!x.free === wantFree);
+      if (wantFree && !body.remove) return send(res, 400, { error: 'The free drink cannot be changed. Remove it instead.' });
       if (body.remove) {
         if (!it) return send(res, 404, { error: 'That drink is not in the order.' });
         o.items = o.items.filter((x) => x !== it);
@@ -2245,7 +2275,7 @@ async function handleApi(req, res, url) {
           if (isFoodItem(mi.id) !== (o.kind === 'food')) {   // food on a drinks card (or the reverse) goes on its own card
             const kind = o.kind === 'food' ? undefined : 'food';
             let sib = state.orders.find((x) => x.table === o.table && (x.kind === 'food') === (kind === 'food') && (x.status === 'new' || x.status === 'making') && x.profile === o.profile);
-            if (!sib) { sib = { ...o, id: state.nextId++, items: [], status: 'new', createdAt: Date.now() }; if (kind) sib.kind = kind; else delete sib.kind; state.orders.push(sib); }
+            if (!sib) { sib = { ...o, id: state.nextId++, items: [], status: 'new', createdAt: Date.now() }; delete sib.loyaltyFree; delete sib.freeRefunded; if (kind) sib.kind = kind; else delete sib.kind; state.orders.push(sib); }
             sib.items.push({ id: mi.id, name: mi.name, price: mi.price, qty: 1 });
             save(); broadcast('orders');
             return send(res, 200, { ok: true, cancelled: false });
@@ -2256,7 +2286,8 @@ async function handleApi(req, res, url) {
         it.qty += delta;
         if (it.qty <= 0) o.items = o.items.filter((x) => x !== it);
       }
-      if (!o.items.length) { o.status = 'cancelled'; profileOrderStatus(o); }
+      if (!o.items.length) o.status = 'cancelled';
+      profileOrderStatus(o);
       save(); broadcast('orders');
       return send(res, 200, { ok: true, cancelled: o.status === 'cancelled' });
     }
@@ -2721,6 +2752,7 @@ const requestHandler = async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: tag, 'Content-Length': st.size });
     fs.createReadStream(full).pipe(res);
   } catch (e) {
+    console.warn('Request error:', e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e);
     send(res, 400, { error: 'Bad request' });
   }
 };
