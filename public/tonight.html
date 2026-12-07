@@ -160,7 +160,7 @@ async function drawReturn() {
 (async () => {
   document.documentElement.lang = lang; $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
   if (ref) { draw(); return; }
-  try { const r = await fetch('/api/tonight', { headers: K ? { 'x-venue-key': K } : {} }); if (!r.ok) throw 0; data = await r.json(); } catch { $('h1').textContent = t('title'); $('view').append(el('div', { className: 'err', textContent: t('err') })); return; }
+  try { const hh = hdrs(); try { const tk = Object.values(JSON.parse(localStorage.getItem('rsvpTokens') || '{}')); if (tk.length) hh['x-rsvp-tokens'] = tk.join(','); } catch {} const r = await fetch('/api/tonight', { headers: hh }); if (!r.ok) throw 0; data = await r.json(); if (data.me) { if (!nameVal) nameVal = String(data.me.name || ''); if (!emailVal) emailVal = String(data.me.email || ''); } } catch { $('h1').textContent = t('title'); $('view').append(el('div', { className: 'err', textContent: t('err') })); return; }
   draw();
 })();
 </script>

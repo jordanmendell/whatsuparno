@@ -1467,7 +1467,13 @@ async function handleApi(req, res, url) {
     const fn = prof ? normPerson(prof.name) : '', ini = prof ? normPerson(prof.init).slice(0, 1) : '';
     const isMe = (r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id) || (prof && fn && ini && (() => { const w = normPerson(r.name).split(' '); return w[0] === fn && w.slice(1).some((x) => x[0] === ini); })());
     const evs = upcomingEvents().filter((e) => e.nextDate === today && e.price > 0).map((e) => ({ id: e.id, title: e.title, time: e.time, price: e.price, image: e.image, paid: (rsvps[rsvpKey(e.id, e.nextDate)] || []).some((r) => r.paid && isMe(r)) }));
-    return send(res, 200, { events: evs, payOn: sumupOn(), bar: venueOk(req, url) });
+    // Fill the form in for someone we recognise: this phone's registration for tonight (full name, email), else its profile
+    let me = null;
+    const tonightList = upcomingEvents().filter((e) => e.nextDate === today && e.price > 0).flatMap((e) => rsvps[rsvpKey(e.id, e.nextDate)] || []);
+    const mine = tonightList.find((r) => !r.walkin && ((r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id)));
+    if (mine) me = { name: mine.name || '', email: mine.email || (prof && prof.email) || '' };
+    else if (prof) me = { name: prof.name + ' ' + prof.init + '.', email: prof.email || '' };
+    return send(res, 200, { events: evs, payOn: sumupOn(), bar: venueOk(req, url), me });
   }
   if (method === 'POST' && pathname === '/api/tonight/pay') {
     if (!sumupOn()) return send(res, 404, { error: 'Online payment is not available.', code: 'off' });
