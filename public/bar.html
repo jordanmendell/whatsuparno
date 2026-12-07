@@ -383,6 +383,12 @@
   .edcard .edw { font-size: 14px; color: var(--text); }
   .edcard .edg { font-size: 12px; color: var(--muted); margin-left: auto; }
 
+  dialog.qrdlg { width: min(94vw, 460px); max-width: 94vw; max-height: 92vh; overflow: auto; }
+  dialog.qrdlg label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+  dialog.qrdlg select, dialog.qrdlg input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 4px; font-size: 16px; font-family: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  dialog.qrdlg canvas { display: block; width: 100%; height: auto; margin: 14px 0 10px; border-radius: 10px; background: #fff; }
+  dialog.qrdlg .qract { display: flex; gap: 8px; flex-wrap: wrap; }
+
   .ov { margin-top: 4px; }
   .ovflash { background: rgba(127,192,138,.14); color: var(--good); border-radius: 10px; padding: 9px 12px; margin: 0 0 10px; font-size: 14px; }
   .ovtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
@@ -677,6 +683,7 @@
       <div id="edList"></div>
       <div class="actions edbar" style="margin-top:12px">
         <button class="act" id="edAdd">+ Add event</button>
+        <button class="act" id="edQr">QR code maker</button>
       </div>
     </section>
   </div>
@@ -754,6 +761,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="cheerstoast" id="cheersToast" role="status" aria-live="polite" hidden><span id="cheersText"></span><button type="button" id="cheersBack">Cheers back</button></div>
 <script src="/fun.js"></script>
+<script src="/qrcode.js"></script>
 <script>
 let pin = sessionStorage.getItem('pin') || '';
 const barLang = 'en'; // bartender screen is English-only; Italian item names show on the customer screen
@@ -2269,6 +2277,66 @@ function renderEdTimeline(box) {
   }
 }
 
+
+function qrCanvas(url, title) {
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), quiet = 4, cell = Math.max(5, Math.floor(760 / (n + quiet * 2))), qs = cell * (n + quiet * 2);
+  const W = qs + 120, tH = title ? 170 : 50, H = tH + qs + 130;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (title) {
+    let fs = 78; const t = title.toUpperCase();
+    do { c.font = '700 ' + fs + 'px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; fs -= 4; } while (c.measureText(t).width > W - 80 && fs > 24);
+    c.fillStyle = '#111'; c.fillText(t, W / 2, tH / 2 + 10);
+  }
+  const ox = (W - qs) / 2 + cell * quiet, oy = tH + cell * quiet;
+  c.fillStyle = '#111';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) c.fillRect(ox + k * cell, oy + r * cell, cell, cell);
+  c.fillStyle = '#555'; c.font = '30px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  let u = url.replace(/^https?:\/\//, ''); while (c.measureText(u).width > W - 60 && u.length > 12) u = u.slice(0, -2);
+  c.fillText(u === url.replace(/^https?:\/\//, '') ? u : u + '…', W / 2, tH + qs + 55);
+  c.fillStyle = '#999'; c.font = '24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; c.fillText('Surf Ventura', W / 2, tH + qs + 100);
+  return cv;
+}
+function openQrMaker(ev) {
+  const origin = location.origin;
+  const presets = [
+    ...(ev && ev.id ? [{ id: 'event', label: 'This event: ' + (ev.titleEn || ev.titleIt || 'event'), url: origin + '/e/' + ev.id, title: 'Event registration' }] : []),
+    ...(ev && ev.id && Number(ev.price) > 0 ? [{ id: 'evpay', label: 'Pay for this event', url: origin + '/tonight?e=' + encodeURIComponent(ev.id), title: 'Pay for tonight' }] : []),
+    { id: 'events', label: 'All events (registration)', url: origin + '/events', title: 'Event registration' },
+    { id: 'pay', label: 'Pay for tonight’s event', url: origin + '/tonight', title: 'Pay for tonight' },
+    { id: 'menu', label: 'Order from the menu', url: origin + '/', title: 'Scan to order' },
+    { id: 'custom', label: 'Anything else…', url: '', title: '' },
+  ];
+  const dlg = el('dialog', { className: 'qrdlg' });
+  const sel = el('select'); for (const p of presets) sel.append(el('option', { value: p.id, textContent: p.label }));
+  const urlIn = el('input', { type: 'url', placeholder: 'https://…', autocapitalize: 'none', autocomplete: 'off', maxLength: 500 });
+  const titleIn = el('input', { type: 'text', maxLength: 40, placeholder: 'Shown above the code (optional)' });
+  const urlL = el('label', { textContent: 'Link' }, urlIn), msg = el('div', { className: 'sm', style: 'color:var(--bad);min-height:1em;margin-top:6px' });
+  const holder = el('div');
+  let cv = null;
+  const draw = () => {
+    holder.textContent = ''; msg.textContent = ''; cv = null;
+    const u = urlIn.value.trim();
+    if (!/^https?:\/\/\S+$/i.test(u)) { msg.textContent = u ? 'Enter a full link starting with https://' : ''; return; }
+    try { cv = qrCanvas(u, titleIn.value.trim()); holder.append(cv); } catch { msg.textContent = 'That link is too long for a QR code.'; }
+  };
+  const pick = () => { const p = presets.find((x) => x.id === sel.value); urlIn.value = p.url; titleIn.value = p.title; urlL.hidden = p.id !== 'custom'; draw(); if (p.id === 'custom') urlIn.focus(); };
+  sel.onchange = pick; urlIn.oninput = draw; titleIn.oninput = draw;
+  const fileName = () => ((titleIn.value || 'qr').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qr') + '.png';
+  const dl = el('button', { type: 'button', className: 'act', textContent: 'Download PNG', style: 'background:var(--accent);color:#fff;border-color:var(--accent)', onclick: () => { if (!cv) return; const a = document.createElement('a'); a.download = fileName(); a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove(); } });
+  const pr = el('button', { type: 'button', className: 'act', textContent: 'Print', onclick: () => {
+    if (!cv) return; const w = window.open('', '_blank'); if (!w) { msg.textContent = 'Allow pop-ups to print, or download the PNG.'; return; }
+    const img = w.document.createElement('img'); img.src = cv.toDataURL('image/png'); img.style.cssText = 'display:block;max-width:100%;margin:0 auto';
+    w.document.body.style.margin = '0'; w.document.body.append(img); img.onload = () => { w.focus(); w.print(); };
+  } });
+  const cp = el('button', { type: 'button', className: 'act', textContent: 'Copy link', onclick: async (e2) => { const u = urlIn.value.trim(); if (!u) return; try { await navigator.clipboard.writeText(u); e2.target.textContent = 'Copied ✓'; setTimeout(() => { e2.target.textContent = 'Copy link'; }, 1500); } catch { window.prompt('Copy this link:', u); } } });
+  const done = el('button', { type: 'button', className: 'act', textContent: 'Close', onclick: () => dlg.close() });
+  dlg.append(el('h3', { textContent: 'QR code', style: 'margin:0 0 4px' }), el('label', { textContent: 'What should it open?' }, sel), urlL, el('label', { textContent: 'Title above the code' }, titleIn), msg, holder, el('div', { className: 'qract' }, dl, pr, cp, done));
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg); pick(); dlg.showModal();
+}
 const edBadge = (a) => a.paid ? (a.door ? 'Paid at door' : a.cash ? 'Paid at bar' : 'Paid') + ' ' + money(a.paidAmount || 0) : a.walkin ? 'Walk-in' : (a.byBar ? (a.member ? 'Member · bar' : 'Added by bar') : (a.member ? 'Member' : 'Going'));
 const SVG = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
 const ICON_LINK = SVG('<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.7-1.7"/>');
@@ -2289,6 +2357,7 @@ function overviewPanel(cur, info) {
   const tiles = el('div', { className: 'ovtiles' });
   tiles.append(tile(ICON_LINK, 'Copy link', (b, l) => edCopy(b, location.origin + '/e/' + info.id, l)));
   if (price > 0) tiles.append(tile(ICON_CARD, 'Copy pay link', (b, l) => edCopy(b, location.origin + '/tonight?e=' + encodeURIComponent(info.id), l)));
+  tiles.append(tile(SVG('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17 17h3v3"/>'), 'QR code', () => openQrMaker(cur)));
   if (info.rsvp !== false) tiles.append(tile(ICON_ADD, 'Add guest', () => openAddGuest(info, refresh)));
   wrap.append(tiles);
 
@@ -2554,6 +2623,7 @@ function renderEdit() {
 const edMsgFor = (i) => document.querySelector('#edList [data-ed="' + i + '"]');
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
 document.querySelectorAll('#edSeg button').forEach((b) => { b.onclick = () => { edView = b.dataset.v; renderEdit(); }; });
+$('edQr').onclick = () => openQrMaker(null);
 $('edAdd').onclick = () => { edPane = 'overview'; edDrawer = true; edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); };
 
 // ---- Members ----
