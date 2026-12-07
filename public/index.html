@@ -7,6 +7,7 @@
 <title>Surf Ventura</title>
 <meta name="description" content="Order drinks from your phone at Surf Ventura, Florence. Pay at the bar.">
 <meta name="theme-color" content="#dbeee8">
+<script src="/theme.js"></script>
 <link rel="icon" href="/logo-sm.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surf Ventura">
@@ -21,10 +22,29 @@
   :root {
     /* Surf Ventura: mint background, pink-red accent sampled from the logo */
     --bg: #dbeee8; --panel: #f1faf6; --line: #b4d4c9; --text: #1d2b27; --muted: #556b63;
-    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --field: #ffffff;
     --good: #2b7a4b; --warn: #c2123f; --making: #1d6f8a; --bad: #b00d34;
     --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+  /* ---------- dark theme (data-theme set by /theme.js) ---------- */
+  html[data-theme=dark] { color-scheme: dark; --bg: #151515; --panel: #1e1e1e; --card: #1e1e1e; --line: #2a2a2a; --text: #f3f3f3; --muted: #9b9b9b; --accent: #73c358; --accent-strong: #8fd673; --accent-ink: #10200a; --field: #151515; --good: #73c358; --warn: #ff8a8a; --making: #5cc0e0; --bad: #ff7b8b; }
+  html[data-theme=dark] .tonight { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+  html[data-theme=dark] .tonight::before, html[data-theme=dark] .tonight::after { display: none; }
+  html[data-theme=dark] .tonight .ttag { background: none; padding: 0; color: var(--accent); }
+  html[data-theme=dark] .tonight .tgo { background: var(--accent); color: var(--accent-ink); }
+  html[data-theme=dark] .feedrow .av { background: var(--accent); color: var(--accent-ink); }
+  html[data-theme=dark] .browsenote { background: #2a2515; border-color: #4a4020; color: #e6d49a; }
+  html[data-theme=dark] .owedbanner { background: rgba(224,112,95,.14); }
+  html[data-theme=dark] .evb { background: #2a2a2a; color: #ececec; } html[data-theme=dark] .evb.now { background: #73c358; color: #10200a; } html[data-theme=dark] .evb.now .ldot2 { background: #10200a; } html[data-theme=dark] .evb.soon { background: #3c3418; color: #f0d27a; }
+  html[data-theme=dark] .dc-cock { background: #3a2230; color: #f3b6d0; } html[data-theme=dark] .dc-wine { background: #3a2022; color: #f6b3b3; }
+  html[data-theme=dark] .dc-beer { background: #3a3020; color: #f3d6a0; } html[data-theme=dark] .dc-spirit { background: #3a2a22; color: #f3c3ae; }
+  html[data-theme=dark] .trow.r1 { background: #2d2813; border-color: #4a4020; } html[data-theme=dark] .trow.r2 { background: #232628; border-color: #3a3f43; } html[data-theme=dark] .trow.r3 { background: #2d2318; border-color: #4a3a28; }
+  html[data-theme=dark] .thero .tro { background: #3a3014; color: #f0c04a; }
+  html[data-theme=dark] dialog.tabsheet::backdrop, html[data-theme=dark] dialog.popup::backdrop { background: rgba(0,0,0,.65); }
+  /* appearance switch in the profile */
+  .themeseg { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .themeseg button { background: var(--panel); border: 0; padding: 8px 16px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .themeseg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); }
@@ -39,10 +59,10 @@
   .browsenote { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px; background: #fff4d6; border: 1px solid #f0d68a; color: #5c3f00; font-size: 14px; line-height: 1.4; }
   .browsenote[hidden] { display: none; }
   .browsenote svg { flex: none; width: 26px; height: 26px; }
-  .paybtn { display: block; width: 100%; margin: 0 0 12px; padding: 14px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 18px; font-weight: 600; cursor: pointer; }
+  .paybtn { display: block; width: 100%; margin: 0 0 12px; padding: 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 600; cursor: pointer; }
   .paybtn:disabled { opacity: .6; cursor: default; }
   .paywait { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
-  .tonight { position: relative; margin: 0 0 16px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, var(--accent-strong, #c2123f), var(--accent, #e41c54)); box-shadow: 0 6px 18px rgba(194,18,63,.28); overflow: hidden; display: flex; align-items: stretch; }
+  .tonight { position: relative; margin: 0 0 16px; border-radius: 16px; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent-strong, #c2123f), var(--accent, #e41c54)); box-shadow: 0 6px 18px rgba(194,18,63,.28); overflow: hidden; display: flex; align-items: stretch; }
   .tonight .tmain { flex: 1; min-width: 0; padding: 14px 16px; }
   .tonight .ttag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.22); border-radius: 99px; padding: 3px 10px; }
   .tonight .tt { font-family: var(--display, Georgia, serif); font-size: 24px; line-height: 1.15; margin: 8px 0 2px; }
@@ -174,7 +194,7 @@
   dialog.rsvpdlg .sub { text-align: center; color: var(--muted); margin: 0 0 8px; }
   .rsvpform { display: grid; gap: 10px; margin-top: 10px; }
   .rsvpform label { font-size: 13px; color: var(--muted); display: grid; gap: 3px; }
-  .rsvpform input, .rsvpform select { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
+  .rsvpform input, .rsvpform select { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); }
   .rsvpform .btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
   .rsvpform .cta { margin-top: 0; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   .rsvpform .rerr { color: var(--warn); font-size: 14px; }
@@ -261,9 +281,9 @@
   .namerow .init { width: 96px; }
   .emrow { display: grid; gap: 4px; font-size: 13px; color: var(--muted); text-align: left; margin: 8px 0 4px; }
   .emrow i { font-style: normal; opacity: .85; }
-  .emrow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
+  .emrow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); }
   .emrow[hidden] { display: none; }
-  .namerow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); }
+  .namerow input { width: 100%; box-sizing: border-box; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); }
   .namerow .init input { text-align: center; text-transform: uppercase; }
   dialog.popup .sub2 { color: var(--muted); margin: 0; }
   body.has-profile .brand .lang, body.has-profile .proftop .lang { display: none; }
@@ -317,7 +337,7 @@
   .evb .ldot2 { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: ldotw 1.6s infinite; }
   @keyframes ldotw { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
   .feedsub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
-  .feedrow { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .feedrow { background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
   .feedrow .fhead { display: flex; gap: 10px; align-items: center; }
   .feedrow .av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-strong); color: #fff; display: grid; place-items: center; font-weight: 700; overflow: hidden; }
   .feedrow .av img { width: 100%; height: 100%; object-fit: cover; }
@@ -378,7 +398,7 @@
   .pf .sm.danger { color: var(--warn); }
   .pf .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
   .pf .code { font-family: ui-monospace, Menlo, monospace; font-size: 32px; font-weight: 700; letter-spacing: .2em; text-indent: .2em; text-align: center; padding: 12px; border: 2px dashed var(--accent); border-radius: 12px; margin: 8px 0; user-select: all; }
-  .pf input.t { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); width: 100%; box-sizing: border-box; }
+  .pf input.t { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); width: 100%; box-sizing: border-box; }
   .pf .nrow { display: flex; gap: 8px; }
   .pf .nrow input:first-child { flex: 1; min-width: 0; }
   .pf .nrow input.i { width: 64px; text-align: center; text-transform: uppercase; }
@@ -389,8 +409,8 @@
   .pf .ok { color: var(--good); font-size: 14px; }
   .restore { margin-top: 10px; text-align: left; }
   .restore .nrow { display: flex; gap: 8px; }
-  .emailrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; } .emailrow .emailval { font-weight: 600; overflow-wrap: anywhere; } .emailrow > div { width: 100%; }
-  .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--text); letter-spacing: .15em; text-align: center; }
+  .emailrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; } .emailrow .emailval { font-weight: 600; overflow-wrap: anywhere; } .emailrow > div { width: 100%; }
+  .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); letter-spacing: .15em; text-align: center; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 .pricebox { text-align: center; margin: 10px 0 12px; } .pricebox b { display: block; font-size: 20px; } .pricebox span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
 </style>
@@ -537,7 +557,7 @@ const I18N = {
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
     codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreTitle: 'Welcome back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
-    pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
+    pfTheme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Sign out', pfForget: 'Delete account', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Delete account deletes your profile and photo. If you have orders on record, your profile is marked for deletion and the bar removes it for you. Profiles unused for a year are deleted automatically.', pfPendingH: 'Deletion requested', pfPendingP: 'You have orders on record, so the bar keeps them for now. Your profile is marked for deletion and signed out of this phone.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
   },
   it: {
@@ -566,7 +586,7 @@ const I18N = {
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
     codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreTitle: 'Bentornato', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
-    pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
+    pfTheme: 'Aspetto', themeAuto: 'Auto', themeLight: 'Chiaro', themeDark: 'Scuro', pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Esci', pfForget: 'Elimina account', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Elimina account elimina profilo e foto. Se hai ordini registrati, il profilo viene segnato per l\'eliminazione e il bar lo rimuove per te. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPendingH: 'Eliminazione richiesta', pfPendingP: 'Hai ordini registrati, quindi il bar li conserva per ora. Il profilo è segnato per l\'eliminazione ed è stato scollegato da questo telefono.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
   },
 };
@@ -1093,6 +1113,10 @@ function renderProf() {
   };
   const leave = el('button', { type: 'button', className: 'sm', textContent: t('pfLeave'), onclick: () => { dropProfile(true); profPage.close(); askName(false); } });
   acct.append(el('div', { className: 'btns', style: 'margin-top:16px' }, leave, forget), el('p', { className: 'note', textContent: t('pfForgetNote') }));
+  body.append(el('h4', { textContent: t('pfTheme') }));
+  const tseg = el('div', { className: 'themeseg', role: 'group', 'aria-label': t('pfTheme') });
+  for (const [k, lbl] of [['auto', 'themeAuto'], ['light', 'themeLight'], ['dark', 'themeDark']]) tseg.append(el('button', { type: 'button', textContent: t(lbl), 'aria-pressed': String(window.svTheme.get() === k), onclick: (ev) => { window.svTheme.set(k); for (const b of tseg.children) b.setAttribute('aria-pressed', String(b === ev.currentTarget)); } }));
+  body.append(tseg);
   body.append(acct);
 }
 const profEl = $('profPage');
