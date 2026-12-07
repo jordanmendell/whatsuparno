@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__BUILD__='%BUILD%';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Ventura · Pay for tonight</title>
+<meta name="description" content="Pay for tonight's event at Surf Ventura, Florence.">
+<meta name="theme-color" content="#dbeee8">
+<link rel="icon" href="/logo-sm.png">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #dbeee8; --panel: #f6fbf9; --line: #b4d4c9; --text: #1d2b27; --muted: #556b63;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --full: #d92d20; --okbg: #e1f3e8;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+  .top { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+  .top .logo { height: 46px; width: 46px; border-radius: 12px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 2px 10px rgba(29,43,39,.15); }
+  .lang { display: flex; gap: 4px; }
+  .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--text); color: #fff; border-color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
+  .sub { margin: 0 0 20px; color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .ev { display: flex; align-items: center; gap: 12px; }
+  .ev img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; }
+  .ev .t { font-family: var(--display); font-size: 21px; line-height: 1.2; }
+  .ev .w { color: var(--accent-strong); font-weight: 600; font-size: 14px; }
+  .pick { display: grid; gap: 8px; margin-bottom: 14px; }
+  .pick button { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+  .pick button[aria-pressed=true] { border-color: var(--accent-strong); }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--text); }
+  input[type=text]:focus { outline: none; border-color: var(--accent-strong); }
+  .field { margin-bottom: 16px; }
+  .step { display: flex; align-items: center; gap: 14px; }
+  .step button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: #fff; font-size: 26px; line-height: 1; cursor: pointer; color: var(--text); }
+  .step button:disabled { opacity: .35; cursor: default; }
+  .step output { min-width: 56px; text-align: center; font-size: 22px; font-weight: 600; }
+  .sum { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 18px; }
+  .sum b { font-family: var(--display); font-weight: 400; font-size: 30px; color: var(--accent-strong); }
+  .pay { display: block; width: 100%; padding: 16px; font: inherit; font-size: 20px; font-weight: 600; border: 0; border-radius: 14px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .pay:disabled { opacity: .55; cursor: default; }
+  .msg { color: var(--accent-strong); min-height: 22px; margin: 10px 0 0; text-align: center; }
+  .note { color: var(--muted); font-size: 14px; text-align: center; margin: 12px 0 0; }
+  .empty, .err { padding: 22px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+  .done { text-align: center; padding: 26px 16px; }
+  .done .tick { width: 76px; height: 76px; border-radius: 50%; background: var(--good); color: #fff; font-size: 44px; line-height: 76px; margin: 0 auto 14px; }
+  .done h2 { font-family: var(--display); font-weight: 400; font-size: 32px; margin: 0 0 6px; }
+  .done p { margin: 4px 0; color: var(--muted); }
+  .spin { width: 34px; height: 34px; border: 4px solid var(--line); border-top-color: var(--accent-strong); border-radius: 50%; animation: sp 1s linear infinite; margin: 0 auto 12px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/" aria-label="Surf Ventura"><img class="logo" src="/logo-sm.png" alt="Surf Ventura"></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
+</div>
+<main>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div id="view" aria-live="polite"></div>
+</main>
+<script>
+const I18N = {
+  en: { title: 'Pay for tonight', sub: 'Pay for tonight\u2019s event by card. It takes a minute.', name: 'Your name', namePh: 'First and last name', people: 'How many people?', total: 'Total', pay: 'Pay', each: '\u20ac{p} per person', none: 'There is no paid event tonight.', noneSub: 'If you think this is wrong, ask at the bar.', off: 'Online payment is not available right now. Please pay at the bar.', err: 'Could not load tonight\u2019s event. Check your connection and try again.', needName: 'Please enter your name.', going: 'Opening the payment page\u2026', checking: 'Checking your payment\u2026', doneH: 'You\u2019re in!', doneP: 'Payment received for {n}.', doneWho: '{name} \u00b7 {people} {ppl}', person: 'person', persons: 'people', review: 'We received your payment but need to check something. Please talk to the bar.', failed: 'The payment did not go through. You have not been charged.', again: 'Try again', note: 'You pay securely with SumUp. Your name is only used for the guest list.', pending: 'Still waiting for the payment\u2026 this can take a moment.', which: 'Which event?' },
+  it: { title: 'Paga per stasera', sub: 'Paga l\u2019evento di stasera con la carta. Ci vuole un minuto.', name: 'Il tuo nome', namePh: 'Nome e cognome', people: 'Quante persone?', total: 'Totale', pay: 'Paga', each: '\u20ac{p} a persona', none: 'Stasera non c\u2019\u00e8 nessun evento a pagamento.', noneSub: 'Se pensi sia un errore, chiedi al bar.', off: 'Il pagamento online non \u00e8 disponibile ora. Per favore paga al bar.', err: 'Impossibile caricare l\u2019evento di stasera. Controlla la connessione e riprova.', needName: 'Inserisci il tuo nome.', going: 'Apro la pagina di pagamento\u2026', checking: 'Controllo il pagamento\u2026', doneH: 'Sei dentro!', doneP: 'Pagamento ricevuto per {n}.', doneWho: '{name} \u00b7 {people} {ppl}', person: 'persona', persons: 'persone', review: 'Abbiamo ricevuto il pagamento ma dobbiamo controllare una cosa. Parla con il bar.', failed: 'Il pagamento non \u00e8 andato a buon fine. Non hai pagato nulla.', again: 'Riprova', note: 'Paghi in modo sicuro con SumUp. Il nome serve solo per la lista ospiti.', pending: 'Aspetto ancora il pagamento\u2026 pu\u00f2 volerci un momento.', which: 'Quale evento?' }
+};
+let lang = 'en'; try { const s = localStorage.getItem('lang'); lang = s === 'it' || s === 'en' ? s : (navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en'; } catch {}
+const t = (k, v) => String(I18N[lang][k] || '').replace(/\{(\w+)\}/g, (_, x) => (v && v[x] !== undefined ? v[x] : ''));
+const $ = (id) => document.getElementById(id);
+const eur = (c) => (c / 100).toFixed(2).replace(/\.00$/, '');
+const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || v.it || '') : String(v || '');
+const el = (tag, props, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (k === 'className') n.className = v; else if (k === 'textContent') n.textContent = v; else if (k.startsWith('on')) n[k] = v; else n.setAttribute(k, v); } n.append(...kids); return n; };
+let data = null, chosen = null, people = 1, nameVal = '';
+function setLang(l) { lang = l; try { localStorage.setItem('lang', l); } catch {} document.documentElement.lang = l; $('lEn').setAttribute('aria-pressed', String(l === 'en')); $('lIt').setAttribute('aria-pressed', String(l === 'it')); draw(); }
+$('lEn').onclick = () => setLang('en'); $('lIt').onclick = () => setLang('it');
+const ref = new URLSearchParams(location.search).get('pay');
+function whenText(ev) { return ev.time || ''; }
+function draw() {
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub');
+  const v = $('view'); v.textContent = '';
+  if (ref) return drawReturn();
+  if (!data) return;
+  if (!data.events.length) { v.append(el('div', { className: 'empty' }, el('div', { textContent: t('none') }), el('div', { textContent: t('noneSub'), style: 'margin-top:6px;font-size:14px' }))); return; }
+  if (!data.payOn) { v.append(el('div', { className: 'err', textContent: t('off') })); return; }
+  if (!chosen) chosen = data.events[0];
+  if (data.events.length > 1) {
+    const pick = el('div', { className: 'pick', role: 'group', 'aria-label': t('which') });
+    for (const e of data.events) pick.append(el('button', { type: 'button', 'aria-pressed': String(e.id === chosen.id), onclick: () => { chosen = e; draw(); } }, ...(e.image ? [el('img', { src: '/uploads/' + e.image, alt: '', style: 'width:44px;height:44px;border-radius:10px;object-fit:cover' })] : []), el('span', {}, el('b', { textContent: tr(e.title) }), el('br'), el('small', { textContent: [whenText(e), t('each', { p: eur(e.price) })].filter(Boolean).join(' \u00b7 ') }))));
+    v.append(pick);
+  }
+  const card = el('div', { className: 'card' });
+  card.append(el('div', { className: 'ev' }, ...(chosen.image ? [el('img', { src: '/uploads/' + chosen.image, alt: '' })] : []), el('div', {}, el('div', { className: 't', textContent: tr(chosen.title) }), el('div', { className: 'w', textContent: [whenText(chosen), t('each', { p: eur(chosen.price) })].filter(Boolean).join(' \u00b7 ') }))));
+  v.append(card);
+  const form = el('div', { className: 'card' });
+  const inp = el('input', { type: 'text', id: 'nm', autocomplete: 'name', maxlength: '30', placeholder: t('namePh'), value: nameVal });
+  inp.oninput = () => { nameVal = inp.value; };
+  form.append(el('div', { className: 'field' }, el('label', { for: 'nm', textContent: t('name') }), inp));
+  const out = el('output', { textContent: String(people) });
+  const minus = el('button', { type: 'button', 'aria-label': '-', textContent: '\u2212' }), plus = el('button', { type: 'button', 'aria-label': '+', textContent: '+' });
+  const sumv = el('b', { textContent: '\u20ac' + eur(chosen.price * people) });
+  const upd = () => { out.textContent = String(people); minus.disabled = people <= 1; plus.disabled = people >= 10; sumv.textContent = '\u20ac' + eur(chosen.price * people); };
+  minus.onclick = () => { if (people > 1) { people--; upd(); } }; plus.onclick = () => { if (people < 10) { people++; upd(); } };
+  form.append(el('div', { className: 'field' }, el('label', { textContent: t('people') }), el('div', { className: 'step' }, minus, out, plus)));
+  form.append(el('div', { className: 'sum' }, el('span', { textContent: t('total') }), sumv));
+  const msg = el('p', { className: 'msg', id: 'msg' });
+  const btn = el('button', { type: 'button', className: 'pay', textContent: t('pay') });
+  btn.onclick = async () => {
+    msg.textContent = '';
+    if (!nameVal.trim()) { msg.textContent = t('needName'); inp.focus(); return; }
+    btn.disabled = true; btn.textContent = t('going');
+    try {
+      const r = await fetch('/api/tonight/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: chosen.id, name: nameVal.trim(), people, lang }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { location.href = j.url; return; }
+      msg.textContent = j.error || t('err');
+    } catch { msg.textContent = t('err'); }
+    btn.disabled = false; btn.textContent = t('pay');
+  };
+  form.append(btn, msg, el('p', { className: 'note', textContent: t('note') }));
+  v.append(form); upd();
+}
+let tries = 0;
+async function drawReturn() {
+  const v = $('view'); v.textContent = '';
+  $('h1').textContent = t('title'); $('sub').textContent = '';
+  v.append(el('div', { className: 'card done' }, el('div', { className: 'spin' }), el('p', { textContent: t('checking') })));
+  try {
+    const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.status === 'paid') {
+      v.textContent = ''; $('h1').textContent = t('doneH');
+      v.append(el('div', { className: 'card done' }, el('div', { className: 'tick', textContent: '\u2713' }), el('p', { textContent: t('doneP', { n: tr(j.title) || '' }), style: 'font-size:19px;color:var(--text)' }), el('p', { textContent: t('doneWho', { name: j.name, people: j.people, ppl: j.people === 1 ? t('person') : t('persons') }) + ' \u00b7 \u20ac' + eur(j.amount) })));
+      return;
+    }
+    if (j.status === 'review') { v.textContent = ''; v.append(el('div', { className: 'err', textContent: t('review') })); return; }
+    if (j.status === 'failed') { v.textContent = ''; v.append(el('div', { className: 'err' }, el('div', { textContent: t('failed') }), el('p', {}, el('a', { href: '/tonight', textContent: t('again') })))); return; }
+  } catch {}
+  if (++tries < 40) { setTimeout(drawReturn, 2500); const p = $('view').querySelector('p'); if (p && tries > 2) p.textContent = t('pending'); }
+}
+(async () => {
+  document.documentElement.lang = lang; $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
+  if (ref) { draw(); return; }
+  try { const r = await fetch('/api/tonight'); if (!r.ok) throw 0; data = await r.json(); } catch { $('h1').textContent = t('title'); $('view').append(el('div', { className: 'err', textContent: t('err') })); return; }
+  draw();
+})();
+</script>
+</body>
+</html>

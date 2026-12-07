@@ -909,6 +909,44 @@ async function finalizeEventPay(p) {
     return p.result;
   } finally { payBusy.delete(p.ref); }
 }
+// Pay for tonight's event (QR page /tonight): confirm with SumUp, then mark the person paid on the guest list.
+// A guest who registered earlier without paying (same name) is marked paid; anyone else is added as a new paid guest.
+const normPerson = (v) => String(v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function finalizeDoorPay(p) {
+  if (payBusy.has(p.ref)) return 'pending';
+  payBusy.add(p.ref);
+  try {
+    const r = await sumupFetch('/v0.1/checkouts/' + encodeURIComponent(p.id));
+    if (!r.ok) return 'pending';
+    const c = await r.json();
+    if (c.status === 'FAILED') return 'failed';
+    if (c.status !== 'PAID') return 'pending';
+    if (p.done) return p.result;
+    const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
+    const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
+    const paid = Math.round(Number(c.amount) * 100);
+    const ev = upcomingEvents().find((e) => e.id === p.eventId && e.nextDate === p.date);
+    const k = rsvpKey(p.eventId, p.date), list = (rsvps[k] ||= []);
+    const same = list.filter((x) => normPerson(x.name) === normPerson(p.name));
+    const open = same.find((x) => !x.paid);
+    let why = '';
+    if (c.checkout_reference !== p.ref || paid !== p.amount) why = 'The paid amount did not match the checkout.';
+    else if (!ev) why = 'The event is no longer open.';
+    else if (!open && same.length) why = 'This name was already paid.';
+    else if (!open && ev.max && totalCount(ev, list) + p.people > ev.max) why = 'The event filled up before the payment completed.';
+    p.done = true;
+    if (!why) {
+      if (open) { open.paid = true; open.paidAmount = paid; open.payRef = code; open.door = true; open.guests = Math.max(open.guests || 0, p.people - 1); }
+      else list.push({ name: p.name, email: '', guests: p.people - 1, token: crypto.randomBytes(12).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code, door: true, lang: p.lang || 'en' });
+      saveRsvps(); p.result = 'paid';
+    } else {
+      state.payAlerts.push({ id: newTabId(), table: p.name + ' \u00b7 ' + ((ev && ev.title && (ev.title.en || ev.title.it)) || p.eventId), amount: paid, at: Date.now(), tx: code, why: why + ' Refund it in the SumUp app.' });
+      p.result = 'review';
+    }
+    save(); broadcast('events'); broadcast('orders');
+    return p.result;
+  } finally { payBusy.delete(p.ref); }
+}
 const payBusy = new Set();   // in-memory only, so a restart never leaves a payment stuck
 // Pay-first order (customer without the QR key): the order only reaches the bar screen once SumUp says it is paid.
 async function finalizeOrderPay(p) {
@@ -970,6 +1008,7 @@ async function finalizeOwedPay(p) {
 async function finalizePay(p) {
   if (p.done) return p.result || 'paid';
   if (p.kind === 'event') return finalizeEventPay(p);
+  if (p.kind === 'door') return finalizeDoorPay(p);
   if (p.kind === 'order') return finalizeOrderPay(p);
   if (p.kind === 'owed') return finalizeOwedPay(p);
   if (payBusy.has(p.ref)) return 'pending';
@@ -1394,6 +1433,42 @@ async function handleApi(req, res, url) {
     eventMail('confirm', ev, ev.nextDate, entry, publicBase(req));
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
+  // ----- pay for tonight's event (QR code page /tonight) -----
+  if (method === 'GET' && pathname === '/api/tonight') {
+    const today = dayKey(Date.now());
+    const evs = upcomingEvents().filter((e) => e.nextDate === today && e.price > 0).map((e) => ({ id: e.id, title: e.title, time: e.time, price: e.price, image: e.image }));
+    return send(res, 200, { events: evs, payOn: sumupOn() });
+  }
+  if (method === 'POST' && pathname === '/api/tonight/pay') {
+    if (!sumupOn()) return send(res, 404, { error: 'Online payment is not available.', code: 'off' });
+    const b = await readBody(req);
+    const ev = upcomingEvents().find((e) => e.id === String(b.eventId || '') && e.nextDate === dayKey(Date.now()) && e.price > 0);
+    if (!ev) return send(res, 404, { error: 'There is no paid event tonight.', code: 'noevent' });
+    const name = cleanName(b.name || '');
+    if (!name) return send(res, 400, { error: 'Please enter your name.', code: 'name' });
+    const people = Math.floor(Number(b.people));
+    if (!(people >= 1 && people <= 10)) return send(res, 400, { error: 'Choose 1 to 10 people.', code: 'people' });
+    const list = rsvps[rsvpKey(ev.id, ev.nextDate)] || [];
+    const same = list.filter((x) => normPerson(x.name) === normPerson(name));
+    if (same.length && same.every((x) => x.paid)) return send(res, 409, { error: 'This name has already paid. Please ask the bar.', code: 'already' });
+    if (!same.length && ev.max && totalCount(ev, list) + people > ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'full' });
+    const amount = ev.price * people;
+    prunePayChecks();
+    const again = Object.values(state.payChecks).find((x) => x.kind === 'door' && !x.done && x.eventId === ev.id && x.date === ev.nextDate && normPerson(x.name) === normPerson(name) && x.people === people && Date.now() - x.createdAt < 10 * 60 * 1000);
+    if (again) return send(res, 200, { url: again.url });
+    const ref = 'sv-' + crypto.randomBytes(8).toString('hex'), base = publicBase(req);
+    try {
+      const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
+        checkout_reference: ref, amount: amount / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
+        description: ('Event: ' + ((ev.title && (ev.title.en || ev.title.it)) || ev.id) + ' x' + people + ' - ' + name).slice(0, 100),
+        redirect_url: base + '/tonight?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+      const c = await r.json().catch(() => ({}));
+      if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp tonight checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
+      state.payChecks[ref] = { ref, id: c.id, kind: 'door', eventId: ev.id, date: ev.nextDate, name, people, lang: b.lang === 'it' ? 'it' : 'en', amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+      save();
+      return send(res, 200, { url: c.hosted_checkout_url });
+    } catch (e) { console.warn('SumUp tonight checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
+  }
   if (method === 'GET' && pathname === '/api/event.ics') {   // "Add to calendar" link used in emails (public, like the event page)
     const ev = upcomingEvents().find((e) => e.id === url.searchParams.get('id') && e.nextDate === url.searchParams.get('date'));
     if (!ev) return send(res, 404, { error: 'Event not found' });
@@ -1472,10 +1547,11 @@ async function handleApi(req, res, url) {
     const b = await readBody(req);
     const p = state.payChecks[String(b.ref || '')];
     if (!p) return send(res, 404, { error: 'Unknown payment.', code: 'unknown' });
-    if (p.kind !== 'event' && p.kind !== 'order' && p.kind !== 'owed' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
+    if (p.kind !== 'event' && p.kind !== 'order' && p.kind !== 'owed' && p.kind !== 'door' && !venueOk(req, url)) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
     const status = await finalizePay(p).catch(() => 'pending');
     if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
     if (p.kind === 'owed') return send(res, 200, { status, kind: 'owed', name: p.name });
+    if (p.kind === 'door') return send(res, 200, { status, kind: 'door', name: p.name, people: p.people, amount: p.amount, event: p.eventId, title: (upcomingEvents().find((e) => e.id === p.eventId) || {}).title });
     if (p.kind === 'order') return send(res, 200, { status, kind: 'order', name: p.table, lines: status === 'paid' ? p.items.map((i) => ({ name: i.name, qty: i.qty })) : undefined });
     return send(res, 200, { status, name: p.table });
   }
@@ -2570,7 +2646,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);
