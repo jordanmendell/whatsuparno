@@ -1673,6 +1673,7 @@ async function handleApi(req, res, url) {
         menu: menu.map((i) => ({ ...withRecipe(i), sound: soundOf(i) })),
         sounds: SOUNDS,
         fun: funInfo(),
+        soundsMuted: !!state.soundsMuted,
         ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
@@ -2092,6 +2093,11 @@ async function handleApi(req, res, url) {
       state.fun = { on: !!on };
       save(); broadcast();
       return send(res, 200, { ok: true, fun: funInfo() });
+    }
+    if (method === 'POST' && pathname === '/api/bar/sounds') {
+      state.soundsMuted = !!(await readBody(req)).muted;   // one switch for every bar screen
+      save(); broadcast();
+      return send(res, 200, { ok: true, muted: state.soundsMuted });
     }
     if (method === 'POST' && pathname === '/api/bar/cheers/back') {
       const { ids, from } = await readBody(req);
