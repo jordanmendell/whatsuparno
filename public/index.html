@@ -131,12 +131,14 @@
   .arrow.right { right: 0; justify-content: flex-end; padding-right: 8px; background: linear-gradient(to left, var(--bg) 55%, transparent); }
   .chip { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; min-height: 40px; font-size: 14px; color: var(--text); cursor: pointer; white-space: nowrap; }
   main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
-  h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 24px 0 8px; color: var(--accent-strong); scroll-margin-top: 64px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 28px 0 6px; color: var(--accent-strong); scroll-margin-top: 64px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; min-height: 72px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .row .info { min-width: 0; }
-  .row .name { font-size: 17px; }
-  .row .desc { color: var(--muted); font-size: 14px; margin-top: 2px; line-height: 1.35; }
-  .row .price { color: var(--text); font-variant-numeric: tabular-nums; margin-top: 4px; font-weight: 600; }
+  .row .name { font-size: 17px; line-height: 1.25; }
+  .row .desc { color: var(--muted); font-size: 14px; margin-top: 3px; line-height: 1.35; }
+  .row .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .row .price { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+  .row .stepper { justify-content: flex-end; min-width: 44px; }
   .stepper { display: flex; align-items: center; gap: 4px; flex: none; }
   .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 22px; cursor: pointer; }
   .stepper button.add { border-color: var(--accent); color: var(--accent); }
@@ -359,6 +361,10 @@
   .feedrow .fact { margin: 10px 0 0 50px; padding-top: 8px; border-top: 1px solid var(--line); }
   .feedrow .fadd { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent-strong); background: none; border: 0; padding: 0; min-height: 36px; cursor: pointer; }
   #menu h2 { display: flex; align-items: center; gap: 10px; }
+  /* one icon style for every category, instead of a different colour each */
+  #menu h2 .hicw i, .catnav .chip .hicw i { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
+  .evhead { margin-top: 8px; }
+  .feedlink { margin: 2px 0 0; }
   .hicw { background: none !important; display: inline-flex; flex: none; }
   .chip { display: inline-flex; align-items: center; gap: 8px; }
   .chip:has(.hicw) { padding-left: 8px; }
@@ -1267,10 +1273,10 @@ function renderMenu() {
       stepper.append(plus);
       const nameEl = el('div', { className: 'name', textContent: name });
       if (popularItems.some((pi) => pi.id === m.id)) { const f = el('span', { className: 'flamewrap', title: t('popOne').replace(/:$/, '') }); f.innerHTML = FLAME(17); nameEl.append(f, el('span', { className: 'poptag', textContent: t('popTag') })); }
-      const info = el('div', { className: 'info' }, nameEl);
+      const price = el('div', { className: 'price', textContent: money(m.price) });
+      const info = el('div', { className: 'info' }, el('div', { className: 'top' }, nameEl, price));
       const desc = tr(m.description);
       if (desc) info.append(el('div', { className: 'desc', textContent: desc }));
-      info.append(el('div', { className: 'price', textContent: money(m.price) }));
       root.append(el('div', { className: 'row' }, info, stepper));
     }
   });
