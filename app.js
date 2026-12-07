@@ -108,6 +108,7 @@ let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
 if (!state.payChecks || typeof state.payChecks !== 'object') state.payChecks = {};
 if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
 if (!Array.isArray(state.owedTabs)) state.owedTabs = [];   // tabs closed as card at the bar but never paid: dormant until the person comes back
+if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
 if (!state.sumupAcks || typeof state.sumupAcks !== 'object') state.sumupAcks = {};   // reader payments the bar has acknowledged (code -> time)
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
 // Override with ORDER_DAYS="3,4,5,6" (0=Sun..6=Sat), ORDER_FROM="18:00", ORDER_TO="01:00", BAR_TZ="Europe/Rome".
@@ -454,6 +455,15 @@ function paidTickets(from, to) {
   }
   return out.sort((a, b) => a.at - b.at);
 }
+// Speed of service for one day: only orders marked served that day. Orders keyed in at the bar (byBar) are left out of the averages.
+function speedIn(day) {
+  const list = (state.timings || []).filter((t) => t.day === day && !t.bar);
+  const avg = (a) => (a.length ? Math.round(a.reduce((n, x) => n + x, 0) / a.length) : null);
+  const sum = (rows) => ({ n: rows.length, total: avg(rows.map((r) => r.total)), wait: avg(rows.filter((r) => r.wait != null).map((r) => r.wait)), make: avg(rows.filter((r) => r.make != null).map((r) => r.make)), slowest: rows.reduce((m, r) => Math.max(m, r.total), 0) });
+  const hours = {};
+  for (const r of list) { const h = new Date(r.placed).getHours(); (hours[h] = hours[h] || []).push(r.total); }
+  return { drinks: sum(list.filter((r) => r.kind !== 'food')), food: sum(list.filter((r) => r.kind === 'food')), byHour: Object.entries(hours).map(([h, a]) => ({ h: Number(h), n: a.length, total: avg(a) })).sort((a, b) => a.h - b.h) };
+}
 function buildReport(asked) {
   const today = dayKey(Date.now());
   const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
@@ -484,6 +494,7 @@ function buildReport(asked) {
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
+    speed: speedIn(date),
   };
 }
 
@@ -2246,8 +2257,14 @@ async function handleApi(req, res, url) {
       if (!['new', 'making', 'served', 'cancelled'].includes(status)) return send(res, 400, { error: 'Bad status' });
       const o = state.orders.find((x) => x.id === Number(m[1]));
       if (!o) return send(res, 404, { error: 'No such order' });
+      const madeBefore = o.madeAt || null;
       if (status === 'making' && o.status !== 'making') o.madeAt = Date.now(); else if (status !== 'making') delete o.madeAt;   // when it went into 'being made', for the kitchen-time alert
       if (status === 'cancelled' && o.paid && o.status !== 'cancelled') state.payAlerts.push({ id: newTabId(), table: o.table, amount: o.items.reduce((n, i) => n + i.price * i.qty, 0), at: Date.now(), tx: o.payRef || '', why: 'A paid order was cancelled. Refund it in the SumUp app.' });
+      if (status === 'served' && o.status !== 'served') {   // log how long it took (the 'making' time is only known if the bartender tapped Start making)
+        const now = Date.now(), made = madeBefore;
+        state.timings = (state.timings || []).filter((t) => t.id !== o.id && now - t.at < 120 * 86400e3);
+        state.timings.push({ id: o.id, at: now, day: dayKey(now), placed: o.createdAt, kind: o.kind === 'food' ? 'food' : 'drink', bar: !!o.byBar, wait: made ? made - o.createdAt : null, make: made ? now - made : null, total: now - o.createdAt });
+      } else if (status !== 'served' && o.status === 'served') state.timings = (state.timings || []).filter((t) => t.id !== o.id);   // un-served: forget it
       o.status = status;
       profileOrderStatus(o);
       save(); broadcast('orders');
