@@ -707,9 +707,10 @@ function renderOwedAll() {
 }
 // Event nights: an obvious ticket card at the top of the menu that opens the pay page (/tonight).
 let tonightData = null;
+function tonightPaidHere(e) { try { return localStorage.getItem('svPaid:' + e.id) === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }); } catch { return false; } }
 function renderTonight() {
   let box = document.getElementById('tonightBox');
-  const list = (tonightData && tonightData.payOn && tonightData.events) || [];
+  const list = ((tonightData && tonightData.payOn && tonightData.events) || []).filter((e) => !e.paid && !tonightPaidHere(e));
   if (!list.length) { if (box) box.remove(); return; }
   if (!box) { box = el('div', { id: 'tonightBox' }); $('menuHead').before(box); }
   box.textContent = '';
@@ -721,7 +722,7 @@ function renderTonight() {
   }
 }
 async function loadTonight() {
-  try { const r = await fetch('/api/tonight'); if (r.ok) tonightData = await r.json(); } catch { return; }
+  try { const r = await fetch('/api/tonight', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') } }); if (r.ok) tonightData = await r.json(); } catch { return; }
   renderTonight();
 }
 async function loadOwed() {

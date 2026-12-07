@@ -137,6 +137,7 @@ async function drawReturn() {
     const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref }) });
     const j = await r.json().catch(() => ({}));
     if (j.status === 'paid') {
+      try { if (j.event) localStorage.setItem('svPaid:' + j.event, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' })); } catch {}
       v.textContent = ''; $('h1').textContent = t('doneH');
       v.append(el('div', { className: 'card done' }, el('div', { className: 'tick', textContent: '\u2713' }), el('p', { textContent: t('doneP', { n: tr(j.title) || '' }), style: 'font-size:19px;color:var(--text)' }), el('p', { textContent: t('doneWho', { name: j.name, people: j.people, ppl: j.people === 1 ? t('person') : t('persons') }) + ' \u00b7 \u20ac' + eur(j.amount) })));
       return;

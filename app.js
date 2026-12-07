@@ -1436,7 +1436,11 @@ async function handleApi(req, res, url) {
   // ----- pay for tonight's event (QR code page /tonight) -----
   if (method === 'GET' && pathname === '/api/tonight') {
     const today = dayKey(Date.now());
-    const evs = upcomingEvents().filter((e) => e.nextDate === today && e.price > 0).map((e) => ({ id: e.id, title: e.title, time: e.time, price: e.price, image: e.image }));
+    const prof = profileFrom(req);
+    const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
+    const fn = prof ? normPerson(prof.name) : '', ini = prof ? normPerson(prof.init).slice(0, 1) : '';
+    const isMe = (r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id) || (prof && fn && ini && (() => { const w = normPerson(r.name).split(' '); return w[0] === fn && w.slice(1).some((x) => x[0] === ini); })());
+    const evs = upcomingEvents().filter((e) => e.nextDate === today && e.price > 0).map((e) => ({ id: e.id, title: e.title, time: e.time, price: e.price, image: e.image, paid: (rsvps[rsvpKey(e.id, e.nextDate)] || []).some((r) => r.paid && isMe(r)) }));
     return send(res, 200, { events: evs, payOn: sumupOn() });
   }
   if (method === 'POST' && pathname === '/api/tonight/pay') {
