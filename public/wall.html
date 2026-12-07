@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Ventura · Wall</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13110f">
+<link rel="icon" href="/icon-porthole.png">
+<style>
+  :root { --bg: #13110f; --panel: #1c1916; --line: #2e2923; --text: #efe8dc; --muted: #9a8f7e; --gold: #d9a45a; --port: #e06a5f; --star: #7fc08a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: none; }
+  [hidden] { display: none !important; }
+  .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 4vh 5vw; }
+  h1 { margin: 0; text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 6vh; color: var(--gold); }
+  .row { display: flex; align-items: center; gap: 3vw; }
+  .side { width: 22vw; }
+  .side.r { text-align: right; }
+  .name { font-size: 4vh; font-weight: 500; }
+  .port .name { color: var(--port); } .star .name { color: var(--star); }
+  .big { font-family: Georgia, "Times New Roman", serif; font-size: 16vh; line-height: 1; }
+  .sub { font-size: 2.6vh; color: var(--muted); }
+  .rope { flex: 1; position: relative; height: 12vh; }
+  .rope .track { position: absolute; left: 0; right: 0; top: 5vh; height: 2vh; border-radius: 1vh; background: var(--line); }
+  .rope .p, .rope .s { position: absolute; top: 5vh; height: 2vh; transition: width 1.2s ease, left 1.2s ease; }
+  .rope .p { left: 0; background: var(--port); border-radius: 1vh 0 0 1vh; }
+  .rope .s { right: 0; background: var(--star); border-radius: 0 1vh 1vh 0; }
+  .rope .mid { position: absolute; left: 50%; top: 1vh; width: 2px; height: 10vh; background: #5c5446; }
+  .anchor { position: absolute; top: 0; width: 12vh; height: 12vh; margin-left: -6vh; border-radius: 50%; background: var(--gold); color: #13110f; display: flex; align-items: center; justify-content: center; transition: left 1.2s ease; }
+  .anchor svg { width: 7vh; height: 7vh; }
+  .foot { display: flex; justify-content: space-between; font-size: 2.6vh; color: var(--muted); }
+  .center { text-align: center; }
+  .win { font-family: Georgia, "Times New Roman", serif; font-size: 12vh; margin: 0 0 2vh; }
+  .logo { width: 22vh; height: 22vh; border-radius: 50%; margin: 0 auto 4vh; display: block; }
+  .idle { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .idle h1 { font-size: 7vh; } .idle p { font-size: 3vh; color: var(--muted); margin: 1.5vh 0 0; }
+</style>
+</head>
+<body>
+<div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p id="idleMsg">Florence</p></div>
+<div class="stage" id="stage" hidden>
+  <h1 id="title">Port vs Starboard</h1>
+  <div id="play">
+    <div class="row">
+      <div class="side port"><div class="name">Port</div><div class="big" id="pPer">0</div><div class="sub">points per person</div><div class="sub" id="pN"></div></div>
+      <div class="rope">
+        <div class="track"></div><div class="p" id="ropeP"></div><div class="s" id="ropeS"></div><div class="mid"></div>
+        <div class="anchor" id="anchor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div>
+      </div>
+      <div class="side star r"><div class="name">Starboard</div><div class="big" id="sPer">0</div><div class="sub">points per person</div><div class="sub" id="sN"></div></div>
+    </div>
+  </div>
+  <div class="center" id="end" hidden><div class="win" id="winTxt"></div><div class="sub" id="endSub"></div></div>
+  <div class="foot"><span id="footL">Drinks, snacks and zero-proof drinks all count</span><span id="footR">Pick your side in the Surf Ventura app</span></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1);
+const people = (n) => n + (n === 1 ? ' person' : ' people');
+async function tick() {
+  let g;
+  try { g = await (await fetch('/api/game', { cache: 'no-store' })).json(); } catch { return; }
+  if (!g.on) { $('idle').hidden = false; $('stage').hidden = true; $('idleMsg').textContent = 'No game on right now'; return; }
+  $('idle').hidden = true; $('stage').hidden = false;
+  const p = g.sides.port, s = g.sides.star;
+  $('pPer').textContent = fmt(p.per); $('sPer').textContent = fmt(s.per);
+  $('pN').textContent = people(p.n) + ' on board'; $('sN').textContent = people(s.n) + ' on board';
+  const tot = p.per + s.per, share = tot ? s.per / tot : 0.5;   // 0 = all Port, 1 = all Starboard
+  const pos = Math.round(share * 1000) / 10;
+  $('anchor').style.left = pos + '%'; $('ropeP').style.width = pos + '%'; $('ropeS').style.width = (100 - pos) + '%';
+  $('play').hidden = g.ended; $('end').hidden = !g.ended;
+  if (g.ended) {
+    $('winTxt').textContent = g.winner === 'tie' ? 'A tie' : g.winner === 'port' ? 'Port wins' : g.winner === 'star' ? 'Starboard wins' : 'Game over';
+    $('winTxt').style.color = g.winner === 'port' ? 'var(--port)' : g.winner === 'star' ? 'var(--star)' : 'var(--gold)';
+    $('endSub').textContent = 'Port ' + fmt(p.per) + ' · Starboard ' + fmt(s.per) + ' points per person. Everyone who played got a stamp, and the winners got a second one.';
+    $('footR').textContent = 'Thanks for playing';
+  } else {
+    $('footR').textContent = g.locked ? 'Sides are locked' : g.lockAt ? 'Switch sides until ' + new Date(g.lockAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pick your side in the Surf Ventura app';
+  }
+}
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>
