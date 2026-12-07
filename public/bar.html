@@ -382,6 +382,48 @@
   .edcard .edt { font-size: 16px; }
   .edcard .edw { font-size: 14px; color: var(--text); }
   .edcard .edg { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .ov { margin-top: 4px; }
+  .ovflash { background: rgba(127,192,138,.14); color: var(--good); border-radius: 10px; padding: 9px 12px; margin: 0 0 10px; font-size: 14px; }
+  .ovtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .ovtile { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+  .ovtile:hover { border-color: #4a525a; }
+  .ovic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #262b30; flex: none; }
+  .ovic svg { width: 17px; height: 17px; }
+  .ovwhen { display: grid; grid-template-columns: 140px 1fr; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0 0 12px; }
+  .ovpic { width: 140px; height: 140px; border-radius: 10px; object-fit: cover; background: #22272b; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; }
+  .ovwhen h3 { margin: 0 0 8px; font-size: 16px; }
+  .ovline { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px; font-size: 15px; }
+  .ovline small { display: block; color: var(--muted); font-size: 13px; }
+  .ovline .ovic { width: 28px; height: 28px; }
+  .ovstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .ovstat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .ovstat span { color: var(--muted); font-size: 13px; }
+  .ovstat b { display: block; font-size: 24px; font-weight: 600; margin: 2px 0; }
+  .ovstat b i { font-style: normal; color: var(--muted); font-size: 14px; font-weight: 400; }
+  .ovstat small { color: var(--muted); font-size: 13px; }
+  .ovbar { height: 5px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .ovbar i { display: block; height: 5px; background: var(--good); }
+  .ovbar.full i { background: #e5484d; }
+  .ovrecent { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .ovrecent h3 { margin: 0; font-size: 16px; }
+  .ovrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .ovrow .gwho { flex: 1 1 180px; min-width: 0; }
+  .ovrow .gwho b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .ovrow .gmail { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .gbadge.unpaid { background: rgba(240,180,90,.16); color: #f0b45a; }
+  .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); display: flex; justify-content: flex-end; }
+  .dpanel { width: min(560px, 100%); height: 100%; background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+  .dhead { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 17px; }
+  .dhead .sp { flex: 1; }
+  .dbody { flex: 1; overflow-y: auto; padding: 4px 16px 20px; -webkit-overflow-scrolling: touch; }
+  .dsec { margin: 0 0 6px; }
+  .dsec h3 { font-size: 15px; margin: 18px 0 8px; }
+  .dfoot { display: flex; align-items: center; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+  .dbody .edf { display: block; }
+  .dbody .edf .twoc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .dbody details.edmore { border-top: 1px solid var(--line); margin: 6px 0 0; padding-top: 4px; }
+  @media (max-width: 560px) { .ovwhen { grid-template-columns: 1fr; } .ovpic { width: 100%; height: 150px; } }
   .edcard[open] > summary { border-bottom: 1px solid var(--line); }
   .edbody { padding: 12px 14px 14px; }
   .edlink { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin-bottom: 12px; }
@@ -2079,12 +2121,6 @@ function guestsPanel(e, refresh) {
       el('span', { className: 'walkin' }, 'Walk-ins', minus, el('b', { textContent: String(wn) }), plus)));
   }
     const body = wrap;
-    if (e.luma) {
-      const at = e.luma.at ? new Date(e.luma.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-      const st = !e.luma.configured ? 'Luma: not connected (LUMA_API_KEY is not set on the server)' : e.luma.error ? 'Luma: ' + e.luma.error + (at ? ' (last good sync ' + at + ')' : '') : at ? 'Luma: synced at ' + at + ' \u00b7 ' + e.luma.guests.length + ' guests' : 'Luma: waiting for the first sync';
-      body.append(el('div', { className: 'sm', style: e.luma.error || !e.luma.configured ? 'color:var(--bad)' : '', textContent: st }));
-      body.append(el('button', { className: 'act small', textContent: 'Refresh from Luma', onclick: async (ev) => { ev.target.textContent = 'Refreshing\u2026'; await api('/api/bar/luma/refresh', {}); refresh(); } }));
-    }
     const guests = [
       ...e.attendees.filter((a) => !a.walkin).map((a) => ({ name: a.name, extra: a.guests ? ' +' + a.guests : '', email: a.email, local: a, at: a.at || 0 })),
       ...(e.luma ? e.luma.guests.map((g) => ({ name: g.name, extra: g.tickets > 1 ? ' \u00d7' + g.tickets : '', email: g.email, luma: true, at: g.registeredAt ? Date.parse(g.registeredAt) || 0 : 0 })) : []),
@@ -2108,7 +2144,7 @@ function guestsPanel(e, refresh) {
         hd.append(
           el('span', { className: 'gav', style: 'background:' + edAvColor(g.name || g.email), textContent: (g.name || g.email || '?').trim().charAt(0).toUpperCase() }),
           el('span', { className: 'gwho' }, el('b', { textContent: g.name + g.extra }), el('span', { className: 'gmail', textContent: g.email || 'No email' })),
-          el('span', { className: 'gbadge', textContent: g.luma ? 'Luma' : g.local && g.local.paid ? 'Paid \u20ac' + ((g.local.paidAmount || 0) / 100).toFixed(2).replace(/\.00$/, '') : (g.local && g.local.byBar ? (g.local.member ? 'Member \u00b7 bar' : 'Added by bar') : (g.local && g.local.member ? 'Member' : 'Going')) }),
+          el('span', { className: 'gbadge' + (g.local && Number(e.price) > 0 && !g.local.paid ? ' unpaid' : ''), textContent: g.luma ? 'Luma' : g.local && Number(e.price) > 0 && !g.local.paid ? 'Unpaid' : edBadge(g.local || {}) }),
           el('span', { className: 'gwhen', textContent: g.at ? edAgo(g.at) : '' }),
         );
         hd.addEventListener('click', () => { if (g.local) { evaRev[rk] = !shown; renderGuests(); } });
@@ -2117,7 +2153,8 @@ function guestsPanel(e, refresh) {
           const rm = el('button', { type: 'button', className: 'act small danger', textContent: 'Remove from event', onclick: async () => {
             if (await ask('Remove ' + g.name + (g.email ? ' (' + g.email + ')' : '') + ' from ' + tr(e.title) + '?')) { await api('/api/bar/rsvp/remove', { eventId: e.id, date: e.nextDate, ...(g.local.id ? { id: g.local.id } : { email: g.email }) }); refresh(); }
           } });
-          row.append(el('div', { className: 'gdet' }, g.at ? el('span', { className: 'sm', textContent: 'Registered ' + new Date(g.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', rm));
+          const mp = Number(e.price) > 0 && !g.local.paid ? el('button', { type: 'button', className: 'act small', textContent: 'Mark paid', onclick: async () => { await api('/api/bar/rsvp/markpaid', { eventId: e.id, date: e.nextDate, ...(g.local.id ? { id: g.local.id } : { email: g.email }) }); refresh(); } }) : '';
+          row.append(el('div', { className: 'gdet' }, g.at ? el('span', { className: 'sm', textContent: 'Registered ' + new Date(g.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', el('span', { style: 'display:flex;gap:8px' }, mp, rm)));
         }
         gl.append(row);
       }
@@ -2142,7 +2179,7 @@ async function loadEventsEdit() {
   await loadEdInfo();
   renderEdit();
 }
-let edInfo = {}, edView = 'upcoming', edPane = 'guests';
+let edInfo = {}, edView = 'upcoming', edPane = 'overview', edDrawer = false, edFlash = '', edFlashAt = 0;
 async function loadEdInfo() {
   try { const { json: list } = await api('/api/bar/events'); edInfo = {}; for (const x of list || []) edInfo[x.id] = x; } catch { edInfo = {}; }
 }
@@ -2156,7 +2193,6 @@ function edSummary(e) {
   const tags = [e.rsvp === false ? 'No registration' : 'Registration on'];
   if (Number(e.maxAttendees) > 0) tags.push('Max ' + Number(e.maxAttendees));
   { const eur = e.priceEur !== undefined ? Number(e.priceEur) || 0 : (Number(e.price) || 0) / 100; if (eur > 0) tags.push('\u20ac' + eur.toFixed(2).replace(/\.00$/, '') + ' pp'); }
-  if ((e.lumaUrl || '').trim()) tags.push('Luma');
   return { title, when, tags: tags.join(' · ') };
 }
 const EDAV = ['#e4572e', '#17a398', '#8e6bbf', '#d98324', '#3d7fd9', '#c2417a', '#5c9c3a', '#7a7f87'];
@@ -2225,12 +2261,82 @@ function renderEdTimeline(box) {
       body.append(); const top = el('div', { className: 'evtop' }, body);
       if (e.image) top.append(el('img', { className: 'evthumb', src: '/uploads/' + e.image, alt: '', loading: 'lazy' }));
       card.append(top, foot);
-      const open = () => { edCur = idx; edPane = e.id && edInfo[e.id] ? 'guests' : 'details'; renderEdit(); window.scrollTo(0, 0); };
+      const open = () => { edCur = idx; edPane = 'overview'; edDrawer = !e.id; renderEdit(); window.scrollTo(0, 0); };
       card.addEventListener('click', open); card.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); open(); } });
       cards.append(card);
     }
     tl.append(row);
   }
+}
+
+const edBadge = (a) => a.paid ? (a.door ? 'Paid at door' : a.cash ? 'Paid at bar' : 'Paid') + ' ' + money(a.paidAmount || 0) : a.walkin ? 'Walk-in' : (a.byBar ? (a.member ? 'Member · bar' : 'Added by bar') : (a.member ? 'Member' : 'Going'));
+const SVG = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const ICON_LINK = SVG('<path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.7-1.7"/>');
+const ICON_CARD = SVG('<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>');
+const ICON_ADD = SVG('<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>');
+const ICON_CAL = SVG('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>');
+async function edCopy(btn, text, label) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { try { window.prompt('Copy this:', text); } catch {} return; }
+  const s = btn.querySelector('span:last-child'); if (s) { s.textContent = ok ? 'Copied ✓' : label; setTimeout(() => { s.textContent = label; }, 1600); }
+}
+function overviewPanel(cur, info) {
+  const refresh = async () => { await loadEdInfo(); renderEdit(); };
+  const wrap = el('div', { className: 'ov' });
+  if (edFlash && Date.now() - edFlashAt < 8000) wrap.append(el('div', { className: 'ovflash', role: 'status', textContent: edFlash })); else edFlash = '';
+  const price = Number(info.price) || 0, att = info.attendees || [];
+  const tile = (icon, label, fn) => { const b = el('button', { type: 'button', className: 'ovtile' }, el('span', { className: 'ovic' }), el('span', { textContent: label })); b.firstChild.innerHTML = icon; b.onclick = () => fn(b, label); return b; };
+  const tiles = el('div', { className: 'ovtiles' });
+  tiles.append(tile(ICON_LINK, 'Copy link', (b, l) => edCopy(b, location.origin + '/e/' + info.id, l)));
+  if (price > 0) tiles.append(tile(ICON_CARD, 'Copy pay link', (b, l) => edCopy(b, location.origin + '/tonight?e=' + encodeURIComponent(info.id), l)));
+  if (info.rsvp !== false) tiles.append(tile(ICON_ADD, 'Add guest', () => openAddGuest(info, refresh)));
+  wrap.append(tiles);
+
+  const d = edDateOf(cur), dd = d ? new Date(d + 'T12:00:00') : null, tm = /^(\d{1,2}):(\d{2})$/.exec(cur.time || '');
+  const left = cur.image ? el('img', { className: 'ovpic', src: '/uploads/' + cur.image, alt: '' }) : el('div', { className: 'ovpic', textContent: 'No picture yet' });
+  const when = el('div', {}, el('h3', { textContent: 'When and where' }));
+  const l1 = el('div', { className: 'ovline' }, el('span', { className: 'ovic' }), el('div', {}, dd ? dd.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) : 'No date set', el('small', { textContent: (tm ? clock(Number(tm[1]) * 60 + Number(tm[2])) : '') + (cur.weekday ? (tm ? ' · ' : '') + 'Repeats every ' + edDayName(cur.weekday) : '') })));
+  l1.firstChild.innerHTML = ICON_CAL;
+  const l2 = el('div', { className: 'ovline' }, el('span', { className: 'ovic' }), el('div', {}, (cur.location || '').trim() || 'Surf Ventura', el('small', { textContent: price > 0 ? '€' + (price / 100).toFixed(2).replace(/\.00$/, '') + ' per person' : 'Free' })));
+  l2.firstChild.innerHTML = ICON_PIN;
+  const editBtn = el('button', { type: 'button', className: 'act', textContent: 'Edit event', style: 'background:var(--accent);color:#fff;border-color:var(--accent)' });
+  editBtn.onclick = () => { edDrawer = true; renderEdit(); };
+  when.append(l1, l2, editBtn);
+  wrap.append(el('div', { className: 'ovwhen' }, left, when));
+
+  const luma = info.luma ? info.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
+  const going = att.reduce((n, a) => n + 1 + (a.guests || 0), 0) + luma;
+  const paidL = att.filter((a) => a.paid), revenue = paidL.reduce((n, a) => n + (a.paidAmount || 0), 0);
+  const owing = price > 0 ? att.filter((a) => !a.paid && !a.walkin).length : 0;
+  const stats = el('div', { className: 'ovstats' });
+  const s1 = el('div', { className: 'ovstat' }, el('span', { textContent: 'Going' }));
+  const b1 = el('b', { textContent: String(going) }); if (info.max > 0) b1.append(el('i', { textContent: ' of ' + info.max })); s1.append(b1);
+  if (info.max > 0) { const bar = el('div', { className: 'ovbar' + (going >= info.max ? ' full' : '') }, el('i')); bar.firstChild.style.width = Math.min(100, Math.round(going / info.max * 100)) + '%'; s1.append(bar); }
+  stats.append(s1);
+  if (price > 0) {
+    stats.append(el('div', { className: 'ovstat' }, el('span', { textContent: 'Paid' }), el('b', { textContent: money(revenue) }), el('small', { textContent: paidL.length + ' paid' + (owing ? ', ' + owing + ' to collect' : '') })));
+    stats.append(el('div', { className: 'ovstat' }, el('span', { textContent: 'Paid at the door' }), el('b', { textContent: String(att.filter((a) => a.door).length) }), el('small', { textContent: 'with the pay link or QR' })));
+  } else {
+    const w = att.find((a) => a.walkin);
+    stats.append(el('div', { className: 'ovstat' }, el('span', { textContent: 'Walk-ins' }), el('b', { textContent: String(w ? 1 + (w.guests || 0) : 0) }), el('small', { textContent: 'added at the bar' })));
+  }
+  wrap.append(stats);
+
+  const rec = el('div', { className: 'ovrecent' });
+  rec.append(el('div', { style: 'display:flex;align-items:center;gap:10px' }, el('h3', { textContent: 'Recent registrations' }), el('span', { style: 'flex:1' }), el('button', { type: 'button', className: 'act small', textContent: 'All guests →', onclick: () => { edPane = 'guests'; renderEdit(); } })));
+  const recent = att.filter((a) => !a.walkin).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
+  if (!recent.length) rec.append(el('p', { className: 'sm', textContent: info.rsvp === false ? 'Registration is off for this event.' : 'No registrations yet.' }));
+  for (const a of recent) {
+    const row = el('div', { className: 'ovrow' });
+    row.append(el('span', { className: 'gav', style: 'background:' + edAvColor(a.name || a.email), textContent: (a.name || a.email || '?').trim().charAt(0).toUpperCase() }),
+      el('span', { className: 'gwho' }, el('b', { textContent: a.name + (a.guests ? ' +' + a.guests : '') }), el('span', { className: 'gmail', textContent: a.email || 'No email' })),
+      el('span', { className: 'gbadge' + (price > 0 && !a.paid ? ' unpaid' : ''), textContent: price > 0 && !a.paid ? 'Unpaid' : edBadge(a) }));
+    if (price > 0 && !a.paid) row.append(el('button', { type: 'button', className: 'act small', textContent: 'Mark paid', onclick: async (ev) => { ev.target.disabled = true; await api('/api/bar/rsvp/markpaid', { eventId: info.id, date: info.nextDate, ...(a.id ? { id: a.id } : { email: a.email }) }); refresh(); } }));
+    else row.append(el('span', { className: 'gwhen', textContent: a.at ? edAgo(a.at) : '' }));
+    rec.append(row);
+  }
+  wrap.append(rec);
+  return wrap;
 }
 function renderEdit() {
   const box = $('edList'); box.textContent = '';
@@ -2238,15 +2344,15 @@ function renderEdit() {
   $('edAdd').parentElement.hidden = !!editing; $('edIntro').hidden = !!editing; $('edSeg').hidden = !!editing; $('edH').hidden = !!editing;
   if (!editing) { edCur = -1; renderEdTimeline(box); return; }
   const back = el('button', { type: 'button', className: 'act edback', textContent: '\u2190 All events' });
-  back.onclick = async () => { edCur = -1; await loadEdInfo(); renderEdit(); };
+  back.onclick = async () => { edCur = -1; edDrawer = false; await loadEdInfo(); renderEdit(); };
   box.append(back);
   const cur = edEvents[edCur], curInfo = cur.id ? edInfo[cur.id] : null;
-  if (!curInfo) edPane = 'details';
+  if (!curInfo) { edDrawer = true; edPane = 'overview'; } else if (edPane !== 'guests') edPane = 'overview';
   const hd = edSummary(cur);
-  box.append(el('div', { className: 'edtop' }, el('h2', { textContent: hd.title })));
+  box.append(el('div', { className: 'edtop' }, el('h2', { textContent: hd.title }), ...(curInfo ? [el('a', { className: 'link', href: '/e/' + cur.id, target: '_blank', rel: 'noopener', textContent: 'Event page ↗', style: 'color:var(--muted);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap' })] : [])));
   if (curInfo) {
     const seg = el('div', { className: 'edseg', role: 'group', style: 'margin:6px 0 12px' }); seg.setAttribute('aria-label', 'Event sections');
-    for (const [v, label] of [['guests', 'Guests'], ['details', 'Details']]) {
+    for (const [v, label] of [['overview', 'Overview'], ['guests', 'Guests']]) {
       const b = el('button', { type: 'button', textContent: label }); b.setAttribute('aria-pressed', String(edPane === v));
       b.onclick = () => { edPane = v; renderEdit(); };
       seg.append(b);
@@ -2254,18 +2360,15 @@ function renderEdit() {
     box.append(seg);
   }
   if (edPane === 'guests' && curInfo) { box.append(guestsPanel(curInfo, async () => { await loadEdInfo(); renderEdit(); })); return; }
+  if (curInfo) box.append(overviewPanel(cur, curInfo));
+  if (!edDrawer) return;
   edEvents.forEach((e, idx) => {
     if (idx !== edCur) return;
-    const det = el('details', { className: 'card edcard' }); det.open = idx === edCur;
-    const saveBtn = el('button', { type: 'button', className: 'act', textContent: e.id ? 'Save this event' : 'Save & publish this event', style: 'background:var(--accent);color:#fff;border-color:var(--accent)' });
-    const saveMsg = el('span', { className: 'sm', role: 'status', style: 'margin-left:10px' });
-    const dot = el('span', { className: 'eddot', title: 'Unsaved changes', textContent: ' \u25CF', hidden: !e._dirty, style: 'color:var(--accent)' });
+    const saveBtn = el('button', { type: 'button', className: 'act', textContent: e.id ? 'Update event' : 'Publish event', style: 'background:var(--accent);color:#fff;border-color:var(--accent)' });
+    const saveMsg = el('span', { className: 'sm', role: 'status' });
+    const dot = el('span', { className: 'eddot', title: 'Unsaved changes', textContent: '\u25CF', hidden: !e._dirty, style: 'color:var(--accent)' });
     const markEdDirty = () => { e._dirty = true; dot.hidden = false; saveMsg.textContent = 'Unsaved changes'; };
-    const sumTitle = el('b', { className: 'edt' }), sumWhen = el('span', { className: 'edw' }), sumTags = el('span', { className: 'edg' });
-    const upd = () => { const s = edSummary(e); sumTitle.textContent = s.title; sumWhen.textContent = s.when; sumTags.textContent = s.tags; };
-    upd();
-    det.append(el('summary', {}, sumTitle, dot, sumWhen, sumTags));
-    det.classList.add('edcur');
+    const upd = () => {};
     const f = el('div', { className: 'edf' }), more = el('div', { className: 'edf' });
     const text = (label, key, opts = {}) => {
       const inp = el(opts.area ? 'textarea' : 'input', { value: e[key] || '', maxLength: opts.max || 80 });
@@ -2277,34 +2380,37 @@ function renderEdit() {
       if (opts.full) l.className = 'full';
       return l;
     };
-    f.append(text('Title (English)', 'titleEn'));
+    const tEn = text('Title', 'titleEn'), tIt = text('Title (Italian)', 'titleIt'), dEn = text('Description', 'descEn', { area: true, max: 1000, full: true }), dIt = text('Description (Italian)', 'descIt', { area: true, max: 1000, full: true });
+    dEn.querySelector('textarea').rows = 5; dIt.querySelector('textarea').rows = 5;
+    const langSeg = el('div', { className: 'edseg', role: 'group', style: 'margin:0 0 10px' }); langSeg.setAttribute('aria-label', 'Language');
+    const paintLang = (l) => { tEn.hidden = dEn.hidden = l !== 'en'; tIt.hidden = dIt.hidden = l !== 'it'; for (const b of langSeg.children) b.setAttribute('aria-pressed', String(b.dataset.l === l)); };
+    for (const [l, n] of [['en', 'English'], ['it', 'Italiano']]) { const b = el('button', { type: 'button', textContent: n }); b.dataset.l = l; b.onclick = () => paintLang(l); langSeg.append(b); }
+    paintLang('en');
     const rep = el('select');
     rep.append(el('option', { value: '', textContent: 'One-time (pick a date)' }));
     for (const d of edWeekdays.slice(1).concat(edWeekdays[0])) rep.append(el('option', { value: d, textContent: 'Every ' + edDayName(d), selected: e.weekday === d }));
-    rep.addEventListener('change', () => { e.weekday = rep.value; markEdDirty(); dateL.hidden = !!rep.value; upd(); });
-    f.append(el('label', { textContent: 'Repeats' }, rep));
-    const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday; f.append(dateL);
-    f.append(text('Time', 'time', { type: 'time' }));
-    f.append(text('Max people (0 = no limit)', 'maxAttendees', { type: 'number', min: 0 }));
+    rep.addEventListener('change', () => { e.weekday = rep.value; markEdDirty(); dateL.hidden = !!rep.value; });
+    const repL = el('label', { textContent: 'Repeats' }, rep);
+    const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday;
+    const timeL = text('Time', 'time', { type: 'time' });
     if (e.priceEur === undefined) e.priceEur = e.price ? e.price / 100 : '';
-    { const pl = text('Price per person in \u20ac (empty or 0 = free; guests pay too)', 'priceEur', { type: 'number', min: 0 }); pl.querySelector('input').step = '0.5'; f.append(pl); }
+    const priceL = text('Price per person in \u20ac (empty or 0 = free)', 'priceEur', { type: 'number', min: 0 }); priceL.querySelector('input').step = '0.5';
+    const maxL = text('Max people (0 = no limit)', 'maxAttendees', { type: 'number', min: 0 });
     const chk = el('input', { type: 'checkbox', checked: e.rsvp !== false });
-    chk.addEventListener('change', () => { e.rsvp = chk.checked; markEdDirty(); upd(); });
-    f.append(el('label', { className: 'chk full' }, chk, 'Let customers register for this event'));
+    chk.addEventListener('change', () => { e.rsvp = chk.checked; markEdDirty(); });
     const gchk = el('input', { type: 'checkbox', checked: e.showGuests !== false });
     gchk.addEventListener('change', () => { e.showGuests = gchk.checked; markEdDirty(); });
-    f.append(el('label', { className: 'chk full' }, gchk, 'Show who is going on the event page (first name + initial, only for guests who agree)'));
-    f.append(text('Description (English, optional)', 'descEn', { area: true, max: 1000, full: true }), text('Description (Italian, optional)', 'descIt', { area: true, max: 1000, full: true }));
-    f.append(text('Location (blank = Surf Ventura, Florence). Add a street address to link it to Google Maps.', 'location', { max: 120, full: true, ph: 'Surf Ventura, Via …, Florence' }));
-    f.append(text('Luma event link (optional) – counts Luma registrations too', 'lumaUrl', { max: 200, full: true, ph: 'https://luma.com/…' }));
-    more.append(text('Title (Italian, optional)', 'titleIt', { full: true }));
+    const locL = text('Location (blank = Surf Ventura, Florence). Add a street address to link it to Google Maps.', 'location', { max: 120, full: true, ph: 'Surf Ventura, Via \u2026, Florence' });
     more.append(text('Hosted by (blank = Jordan)', 'host', { max: 40, full: true }));
-    more.append(text('Link (optional, https://…)', 'link', { max: 500, full: true, ph: 'https://' }), text('Link button text (English)', 'llEn', { max: 30, ph: 'More info' }), text('Link button text (Italian)', 'llIt', { max: 30, ph: 'Maggiori info' }));
-    const moreD = el('details', { className: 'edmore' }, el('summary', { textContent: 'More options (Italian title, host, link button)' }), more);
+    more.append(text('Link (optional, https://\u2026)', 'link', { max: 500, full: true, ph: 'https://' }), text('Link button text (English)', 'llEn', { max: 30, ph: 'More info' }), text('Link button text (Italian)', 'llIt', { max: 30, ph: 'Maggiori info' }));
+    const lumaRow = el('div', { className: 'sm', style: 'margin:6px 0 10px' });
+    const paintLuma = () => { lumaRow.textContent = ''; if (!(e.lumaUrl || '').trim()) return; const rmL = el('button', { type: 'button', className: 'act small', textContent: 'Stop importing guests from Luma', onclick: () => { e.lumaUrl = ''; markEdDirty(); paintLuma(); } }); lumaRow.append('This event still imports guests from Luma. ', rmL); };
+    paintLuma(); more.append(lumaRow);
+    const moreD = el('details', { className: 'edmore' }, el('summary', { textContent: 'More options (host, link button)' }), more);
     const del = el('button', { className: 'act danger', textContent: 'Delete event', onclick: async () => {
       if (!(await ask('Delete "' + (e.titleEn || e.titleIt || 'this event') + '"?' + (e.id ? ' It disappears from the customer page right away.' : '')))) return;
       if (e.id) { const { status, json } = await api('/api/bar/events/delete', { id: e.id }); if (status !== 200) { saveMsg.textContent = 'Not deleted: ' + (json.error || 'error'); return; } }
-      edEvents.splice(idx, 1); edCur = -1; renderEdit();
+      edEvents.splice(idx, 1); edCur = -1; edDrawer = false; renderEdit();
     } });
     const linkBox = el('div', { className: 'edlink' });
     if (e.id) {
@@ -2414,18 +2520,41 @@ function renderEdit() {
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;
-      if (status === 200) { e.id = json.id; e._dirty = false; edCur = idx; renderEdit(); const m = edMsgFor(idx); if (m) m.textContent = 'Saved \u2713 Live on the customer page now.'; }
+      if (status === 200) { e.id = json.id; e._dirty = false; edCur = idx; await loadEdInfo(); edDrawer = false; edFlash = 'Saved \u2713 Live on the customer page now.'; edFlashAt = Date.now(); renderEdit(); }
       else saveMsg.textContent = 'Not saved: ' + (json.error || 'error');
     };
-    det.append(el('div', { className: 'edbody' }, linkBox, shortBox, picBox, themeBox, f, moreD, el('div', { className: 'actions', style: 'margin-top:10px;align-items:center' }, saveBtn, saveMsg, del)));
+    const sec = (title, ...kids) => el('section', { className: 'dsec' }, el('h3', { textContent: title }), ...kids);
+    const row2 = (...k) => el('div', { className: 'edf' }, el('div', { className: 'twoc' }, ...k));
+    const ticketBox = el('div', { className: 'edf' }, el('div', { className: 'twoc' }, priceL, maxL), el('label', { className: 'chk' }, chk, 'Let customers register for this event'), el('label', { className: 'chk' }, gchk, 'Show who is going on the event page (first name + initial, only for guests who agree)'));
+    const lookD = el('details', { className: 'edmore' }, el('summary', { textContent: 'Picture and page look' }), picBox, themeBox);
+    const closeDrawer = async () => {
+      if (e._dirty && !(await ask('Discard your changes to this event?'))) return;
+      const idv = e.id; await loadEventsEdit();
+      edCur = idv ? edEvents.findIndex((x) => x.id === idv) : -1; edDrawer = false; renderEdit();
+    };
+    const closeBtn = el('button', { type: 'button', className: 'act', textContent: '\u2715', onclick: closeDrawer }); closeBtn.setAttribute('aria-label', 'Close');
+    const dbody = el('div', { className: 'dbody' },
+      sec('Basics', langSeg, el('div', { className: 'edf' }, tEn, tIt, dEn, dIt)),
+      sec('When', el('div', { className: 'edf' }, repL, dateL, timeL)),
+      sec('Where', el('div', { className: 'edf' }, locL)),
+      sec('Registration and tickets', ticketBox),
+      ...(e.id ? [sec('Sharing', linkBox, shortBox)] : []),
+      lookD, moreD, el('div', { style: 'margin-top:14px' }, del));
+    const dpanel = el('div', { className: 'dpanel', role: 'dialog' }, el('div', { className: 'dhead' }, el('b', { textContent: e.id ? 'Edit event' : 'New event' }), dot, el('span', { className: 'sp' }), closeBtn), dbody, el('div', { className: 'dfoot' }, saveBtn, saveMsg));
+    dpanel.setAttribute('aria-label', 'Edit event'); dpanel.setAttribute('aria-modal', 'true');
+    const drawer = el('div', { className: 'drawer' }, dpanel);
+    drawer.addEventListener('mousedown', (ev) => { if (ev.target === drawer) closeDrawer(); });
+    drawer.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeDrawer(); });
     saveMsg.dataset.ed = idx;
-    box.append(det);
+    box.append(drawer);
+    dpanel.tabIndex = -1;
+    setTimeout(() => { const i = !e.id && !e.titleEn ? tEn.querySelector('input') : null; (i || dpanel).focus({ preventScroll: true }); }, 0);
   });
 }
 const edMsgFor = (i) => document.querySelector('#edList [data-ed="' + i + '"]');
 const biOut = (en, it) => { en = (en || '').trim(); it = (it || '').trim(); return en && it ? { en, it } : (en || it ? (en || it) : ''); };
 document.querySelectorAll('#edSeg button').forEach((b) => { b.onclick = () => { edView = b.dataset.v; renderEdit(); }; });
-$('edAdd').onclick = () => { edPane = 'details'; edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); $('edList').lastElementChild.scrollIntoView({ block: 'center' }); };
+$('edAdd').onclick = () => { edPane = 'overview'; edDrawer = true; edCur = edEvents.length; edEvents.push({ id: '', titleEn: '', titleIt: '', descEn: '', descIt: '', llEn: '', llIt: '', weekday: 'thursday', date: '', time: '19:00', maxAttendees: 0, rsvp: true, link: '' }); edEvents[edEvents.length - 1]._dirty = true; renderEdit(); };
 
 // ---- Members ----
 let members = [], memOpen = null, memCodeShown = new Set();
@@ -2673,7 +2802,7 @@ async function start() {
   es = new EventSource('/api/events?role=bar');
   es.addEventListener('version', e => window.__onBuild(e.data));
   es.addEventListener('online', (e) => { setOnline(Number(e.data)); });
-  es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEdit').hidden && (edCur < 0 || edPane === 'guests') && !(document.activeElement && document.activeElement.classList.contains('evafilter'))) loadEdInfo().then(() => { if (edCur < 0 || edPane === 'guests') renderEdit(); }).catch(() => {}); });
+  es.addEventListener('changed', () => { load().catch(() => {}); if (!$('viewReport').hidden) loadReport().catch(() => {}); if (!$('viewEdit').hidden && (edCur < 0 || !edDrawer) && !(document.activeElement && document.activeElement.classList.contains('evafilter'))) loadEdInfo().then(() => { if (edCur < 0 || !edDrawer) renderEdit(); }).catch(() => {}); });
   es.onopen = () => { $('status').textContent = 'Live'; $('status').title = 'Live'; $('status').className = 'status'; };
   es.onerror = () => { $('status').textContent = 'Reconnecting…'; $('status').title = 'Reconnecting…'; $('status').className = 'status off'; };
 }

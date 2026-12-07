@@ -2104,7 +2104,7 @@ async function handleApi(req, res, url) {
         for (const r of rsvps[rsvpKey(gone.id, gone.nextDate)] || []) {
           if (r.walkin) continue;
           eventMail('cancelled', gone, gone.nextDate, r, PUBLIC_URL);
-          if (r.paid) state.payAlerts.push({ id: newTabId(), table: r.name + ' \u00b7 ' + pickL(gone.title, 'en'), amount: r.paidAmount || 0, at: Date.now(), tx: r.payRef || '', why: 'The event was deleted. Refund this ticket in the SumUp app.' });
+          if (r.paid && !r.cash) state.payAlerts.push({ id: newTabId(), table: r.name + ' \u00b7 ' + pickL(gone.title, 'en'), amount: r.paidAmount || 0, at: Date.now(), tx: r.payRef || '', why: 'The event was deleted. Refund this ticket in the SumUp app.' });
         }
         save();
       }
@@ -2170,6 +2170,18 @@ async function handleApi(req, res, url) {
       saveRsvps(); broadcast('events');
       return send(res, 201, { ok: true });
     }
+    if (method === 'POST' && pathname === '/api/bar/rsvp/markpaid') {   // the guest paid the bar directly (cash or card machine)
+      const { eventId, date, email, id } = await readBody(req);
+      const ev = upcomingEvents().find((e) => e.id === String(eventId) && e.nextDate === String(date));
+      if (!ev || !(ev.price > 0)) return send(res, 404, { error: 'This event has no ticket price.' });
+      const list = rsvps[rsvpKey(ev.id, ev.nextDate)] || [];
+      const r = id ? list.find((x) => x.id === String(id)) : list.find((x) => x.email === String(email));
+      if (!r || r.walkin) return send(res, 404, { error: 'No such registration' });
+      if (r.paid) return send(res, 409, { error: 'Already marked as paid.' });
+      r.paid = true; r.paidAmount = ev.price * (1 + (r.guests || 0)); r.cash = true; r.payRef = 'bar';
+      saveRsvps(); broadcast('events');
+      return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && pathname === '/api/bar/rsvp/remove') {
       const { eventId, date, email, id } = await readBody(req);
       const list = rsvps[rsvpKey(String(eventId), String(date))];
@@ -2177,8 +2189,8 @@ async function handleApi(req, res, url) {
       const gone = id ? list.filter((r) => r.id === String(id)) : list.filter((r) => r.email === String(email));
       const next = id ? list.filter((r) => r.id !== String(id)) : list.filter((r) => r.email !== String(email));
       if (next.length === list.length) return send(res, 404, { error: 'No such registration' });
-      for (const r of gone) if (r.paid) state.payAlerts.push({ id: newTabId(), table: r.name + ' \u00b7 ' + (r.title && (r.title.en || r.title.it || r.title) || 'event'), amount: r.paidAmount || 0, at: Date.now(), tx: r.payRef || '', why: 'A paid registration was removed. Refund it in the SumUp app if needed.' });
-      if (gone.some((r) => r.paid)) save();
+      for (const r of gone) if (r.paid && !r.cash) state.payAlerts.push({ id: newTabId(), table: r.name + ' \u00b7 ' + (r.title && (r.title.en || r.title.it || r.title) || 'event'), amount: r.paidAmount || 0, at: Date.now(), tx: r.payRef || '', why: 'A paid registration was removed. Refund it in the SumUp app if needed.' });
+      if (gone.some((r) => r.paid && !r.cash)) save();
       rsvps[rsvpKey(String(eventId), String(date))] = next;
       saveRsvps(); broadcast('events');
       return send(res, 200, { ok: true });
