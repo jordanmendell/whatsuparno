@@ -1213,7 +1213,10 @@ function dayGoal() {
   if (!goalCache.needed) return null;
   const today = dayKey(Date.now());
   let sold = 0;
-  for (const t of state.closedTabs) if (!t.voidedAt && t.items.length && dayKey(t.closedAt) === today) sold += t.total;
+  // Orders paid online sit in a closed tab; if the bar cancels them (refund), take them back out of the goal.
+  const cancelledPaid = new Map();
+  for (const o of state.orders) if (o.paid && o.payRef && o.status === 'cancelled') cancelledPaid.set(o.payRef, (cancelledPaid.get(o.payRef) || 0) + sub(o.items));
+  for (const t of state.closedTabs) if (!t.voidedAt && t.items.length && dayKey(t.closedAt) === today) sold += Math.max(0, t.total - (t.payRef ? cancelledPaid.get(t.payRef) || 0 : 0));
   for (const t of [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))].map(tabFor)) if (t.items.length) sold += t.total;
   const tickets = paidTickets(today, today).reduce((n, x) => n + x.amount, 0);
   return { needed: goalCache.needed, sold, tickets };
