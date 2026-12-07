@@ -84,6 +84,7 @@ const SOUNDS = [
   { id: 'classical-music', label: "Classical music", file: 'classical-music.mp3' },
   { id: 'tecnologia', label: "Tecnologia", file: 'tecnologia.mp3' },
   { id: 'emotional-damage', label: "Emotional damage", file: 'emotional-damage.mp3' },
+  { id: 'bagpipe-victory', label: "Bagpipe victory", file: 'bagpipe-victory.mp3' },
   { id: 'pirates', label: "Pirates of the Caribbean theme", file: 'pirates.mp3' },
   { id: 'wo-men-jin', label: "Wo men jin (Chinese song)", file: 'wo-men-jin.mp3' },
 ];
