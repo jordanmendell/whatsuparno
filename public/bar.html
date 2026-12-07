@@ -27,11 +27,10 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   h1 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; }
   .tabs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .costset { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .costset { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
   .costset label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
   .cin { display: inline-flex; align-items: center; gap: 4px; }
   .cin input { width: 62px; padding: 8px; font-size: 15px; text-align: right; }
-  #costBody { max-width: 1024px; }
   .costrow input { width: 100%; padding: 6px 8px; font-size: 15px; text-align: right; }
   .costrow { display: grid; grid-template-columns: minmax(200px,1fr) 80px 80px 90px 80px 110px; gap: 3px 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .costrow.head { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 6px; }
@@ -454,7 +453,7 @@
   .edcustom input[type=color].on { opacity: 1; }
   .edmore { margin: 2px 0 12px; }
   .edmore > summary { cursor: pointer; font-size: 14px; color: var(--accent-strong, var(--text)); padding: 6px 0 10px; }
-  .edtools { margin: 4px 0 16px; }
+  .edtools { margin: 0 0 16px; }
   .edf { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
   .edf label { font-size: 13px; color: var(--muted); display: block; }
   .edf input, .edf select, .edf textarea { width: 100%; padding: 10px; margin: 4px 0 10px; font-size: 16px; font-family: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
@@ -565,10 +564,24 @@
   .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--good); color: var(--good); margin-left: 8px; }
   .badge.open { border-color: var(--accent); color: var(--accent); }
   @media (max-width: 800px) { .repcols { grid-template-columns: 1fr; } }
+  /* Shared look for the management pages: one header, one toggle, one card style */
+  .pghead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .pghead h2 { font-size: 24px; margin: 0; }
+  .pgsub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .pgact { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .seclabel { margin: 20px 0 8px; color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .setcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 2px 14px; }
+  .setrow { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+  .setrow:first-child { border-top: 0; }
+  .setrow .sl { flex: 1; min-width: 220px; }
+  .setrow .sl b { display: block; }
+  .setrow .sl span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .setrow .sb { display: flex; gap: 8px; flex-wrap: wrap; }
+  #viewCosts:has(#costBody[hidden]) #costLock { display: none; }
   /* Event and menu management: a centered, narrower column on desktop. The page scrolls at the screen edge. */
   @media (min-width: 801px) {
-    #viewEdit, #viewMenu, #viewMembers { overflow-y: auto; padding: 28px 16px 48px; }
-    #viewEdit > .col, #viewMenu > .col, #viewMembers > .col { width: 100%; max-width: 880px; margin: 0 auto; overflow: visible; }
+    #viewEdit, #viewMenu, #viewMembers, #viewCosts { overflow-y: auto; padding: 28px 16px 48px; }
+    #viewEdit > .col, #viewMenu > .col, #viewMembers > .col, #viewCosts > .col { width: 100%; max-width: 880px; margin: 0 auto; overflow: visible; }
   }
   @media (max-width: 800px) { .cols { grid-template-columns: 1fr; overflow-y: auto; } .col { overflow: visible; } html, body { height: auto; } }
 </style>
@@ -682,9 +695,9 @@
   </div>
   <div class="cols" id="viewEdit" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Edit events">
-      <div class="edtop"><h2 id="edH">Events</h2>
+      <div class="pghead" id="edHead"><div><h2 id="edH">Events</h2>
+      <p class="pgsub" id="edIntro">Tap an event to see who is coming and edit it. Each event saves on its own.</p></div>
         <div class="edseg" id="edSeg" role="group" aria-label="Show events"><button type="button" data-v="upcoming" aria-pressed="true">Upcoming</button><button type="button" data-v="past" aria-pressed="false">Past</button></div></div>
-      <p class="sm" id="edIntro">Tap an event to see who is coming and to edit it. Each event has its own Save button and only publishes that event.</p>
       <div class="actions edtools">
         <button class="act main" id="edAdd">+ Add event</button>
         <button class="act" id="edQr">QR code maker</button>
@@ -694,25 +707,15 @@
   </div>
   <div class="cols" id="viewMenu" hidden style="grid-template-columns: minmax(0,1fr)">
     <section class="col" aria-label="Menu availability">
-      <h2>Menu Management</h2>
-      <div class="orderswitch" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
-        <b>Ordering</b>
-        <button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: Auto</button>
-        <span class="empty" style="margin:0" id="orderingNow"></span>
-        <span class="empty" style="margin:0;flex-basis:100%">Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span>
+      <div class="pghead"><div><h2>Menu</h2><p class="pgsub">Ordering, sounds, and what is on the menu.</p></div></div>
+      <div class="seclabel" style="margin-top:0">Settings</div>
+      <div class="setcard">
+        <div class="setrow"><div class="sl"><b>Ordering</b><span id="orderingNow"></span><span>Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span></div><div class="sb"><button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: Auto</button></div></div>
+        <div class="setrow"><div class="sl"><b>Sounds</b><span id="muteNote">Mutes every sound on every bar screen: new orders, cheers and payments. Orders still arrive and flash as usual.</span></div><div class="sb"><button class="act" id="muteBtn" type="button" aria-pressed="false">Sounds: On</button></div></div>
+        <div class="setrow"><div class="sl"><b>Name announcement</b><span>Says the customer's name out loud when a new order arrives, on every bar screen. Tap the first button to switch: Off, after the order sound, or instead of it. Muting sounds also mutes this. The voice comes from the device, so it can sound different on each one.</span></div><div class="sb"><button class="act" id="announceBtn" type="button">Announce name: Off</button><button class="act" id="announceTest" type="button">Test voice</button></div></div>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
-        <b>Sounds</b>
-        <button class="act" id="muteBtn" type="button" aria-pressed="false">Sounds: On</button>
-        <span class="empty" style="margin:0;flex-basis:100%" id="muteNote">Mutes every sound on every bar screen: new orders, cheers and payments. Orders still arrive and flash as usual.</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
-        <b>Name announcement</b>
-        <button class="act" id="announceBtn" type="button">Announce name: Off</button>
-        <button class="act" id="announceTest" type="button">Test voice</button>
-        <span class="empty" style="margin:0;flex-basis:100%">Says the customer's name out loud when a new order arrives, on every bar screen. Tap the first button to switch: Off, after the order sound, or instead of it. Muting sounds also mutes this. The voice comes from the device, so it can sound different on each one.</span>
-      </div>
-      <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
+      <div class="seclabel">Items</div>
+      <p class="pgsub" style="margin:-4px 0 10px">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
       <div id="menuAdd" style="margin:0 0 8px"></div>
       <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
       <div id="menuList"></div>
@@ -720,7 +723,7 @@
   </div>
 <div class="cols" id="viewCosts" hidden style="grid-template-columns: minmax(0,1fr)">
   <section class="col" aria-label="Costs and margins">
-    <h2>Costs and Margins</h2>
+    <div class="pghead"><div><h2>Costs and margins</h2><p class="pgsub" id="costSummary"></p></div><div class="pgact"><button class="act" id="costLock" type="button">Lock</button></div></div>
     <div id="costGate" class="card" hidden style="max-width:340px">
       <b>Owner PIN</b>
       <p class="empty" id="costGateMsg" style="margin:6px 0 10px">Costs are only for the owner. The bar PIN does not open this.</p>
@@ -735,10 +738,8 @@
         <label>Neat pour <span class="cin"><input id="csNeat" inputmode="decimal"> ml</span></label>
         <label>Rocks pour <span class="cin"><input id="csRocks" inputmode="decimal"> ml</span></label>
         <button class="act" id="csSave" type="button">Save</button>
-        <button class="act" id="costLock" type="button" style="margin-left:auto">Lock</button>
       </div>
-      <p class="empty" id="costSummary"></p>
-      <div class="tabs" style="margin:8px 0 12px"><button id="csvM" aria-pressed="true">Margins</button><button id="csvI" aria-pressed="false">Ingredient prices</button><button id="csvR" aria-pressed="false">Running costs</button></div>
+      <div class="edseg" style="margin:8px 0 12px"><button id="csvM" aria-pressed="true">Margins</button><button id="csvI" aria-pressed="false">Ingredient prices</button><button id="csvR" aria-pressed="false">Running costs</button></div>
       <div id="costFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><input id="costFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="flex:1;min-width:180px"><select id="costCat" aria-label="Category"></select></div>
       <div id="costMargins"></div>
       <div id="costIngs" hidden></div>
@@ -748,8 +749,7 @@
 </div>
 <div class="cols" id="viewMembers" hidden style="grid-template-columns: minmax(0,1fr)">
   <section class="col" aria-label="Members">
-    <h2>Members</h2>
-    <p class="empty" id="memSummary"></p>
+    <div class="pghead"><div><h2>Members</h2><p class="pgsub" id="memSummary"></p></div></div>
     <input id="memFind" type="search" placeholder="Find a member…" aria-label="Find a member" style="margin:4px 0 8px">
     <div id="memList"></div>
   </section>
@@ -2223,7 +2223,7 @@ function edDateOf(e) {
   return e.date || '';
 }
 function renderEdTimeline(box) {
-  $('edSeg').hidden = false; $('edH').hidden = false;
+  $('edSeg').hidden = false; $('edH').hidden = false; $('edHead').hidden = false;
   document.querySelectorAll('#edSeg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === edView)));
   const now = new Date(), today = dayKeyLocal(now), tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1), tomorrow = dayKeyLocal(tom);
   let rows = edEvents.map((e, idx) => ({ e, idx, date: edDateOf(e) }));
@@ -2417,7 +2417,7 @@ function overviewPanel(cur, info) {
 function renderEdit() {
   const box = $('edList'); box.textContent = '';
   const editing = edCur >= 0 && edEvents[edCur];
-  $('edAdd').parentElement.hidden = !!editing; $('edIntro').hidden = !!editing; $('edSeg').hidden = !!editing; $('edH').hidden = !!editing;
+  $('edAdd').parentElement.hidden = !!editing; $('edIntro').hidden = !!editing; $('edSeg').hidden = !!editing; $('edH').hidden = !!editing; $('edHead').hidden = !!editing;
   if (!editing) { edCur = -1; renderEdTimeline(box); return; }
   const back = el('button', { type: 'button', className: 'act edback', textContent: '\u2190 All events' });
   back.onclick = async () => { edCur = -1; edDrawer = false; await loadEdInfo(); renderEdit(); };
@@ -2736,7 +2736,7 @@ function renderCosts() {
   $('costMargins').hidden = costView !== 'margins'; $('costFilters').hidden = costView !== 'margins'; $('costIngs').hidden = costView !== 'ings'; $('costRun').hidden = costView !== 'run';
   const items = costData.items, known = items.filter((i) => i.margin != null), unpriced = items.length - known.length;
   const avg = known.length ? known.reduce((a, i) => a + i.margin, 0) / known.length : null;
-  $('costSummary').textContent = known.length ? 'Average margin ' + avg.toFixed(0) + '% across ' + known.length + ' priced items' + (unpriced ? ' · ' + unpriced + ' still need a cost' : '') + '. Margin = (price without IVA − cost) ÷ price without IVA.' : 'Add ingredient prices (or an item cost) to see margins.';
+  $('costSummary').textContent = known.length ? 'Average margin ' + avg.toFixed(0) + '% across ' + known.length + ' priced items' + (unpriced ? ' · ' + unpriced + ' still need a cost' : '') + '' : 'Add ingredient prices (or an item cost) to see margins.'; $('costSummary').title = 'Margin = (price without IVA − cost) ÷ price without IVA';
   const box = $('costMargins'); box.textContent = '';
   const cols = [['name', 'Item', ''], ['price', 'Price', 'r'], ['net', 'Ex-IVA', 'r'], ['cost', 'Cost', 'r'], ['profit', 'Profit', 'r'], ['margin', 'Margin', '']];
   box.append(el('div', { className: 'costrow head' }, ...cols.map(([k, t, c]) => el('button', { type: 'button', className: 'sorth ' + c + (costSort.key === k ? ' on' : ''), textContent: t + (costSort.key === k ? (costSort.dir === 1 ? ' ↑' : ' ↓') : ''), ariaLabel: 'Sort by ' + t, onclick: () => { costSort = costSort.key === k ? { key: k, dir: -costSort.dir } : { key: k, dir: 1 }; renderCosts(); } }))));
