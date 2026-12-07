@@ -27,7 +27,7 @@
     --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   /* ---------- dark theme (data-theme set by /theme.js) ---------- */
-  html[data-theme=dark] { color-scheme: dark; --bg: #151515; --panel: #1e1e1e; --card: #1e1e1e; --line: #2a2a2a; --text: #f3f3f3; --muted: #9b9b9b; --accent: #73c358; --accent-strong: #8fd673; --accent-ink: #10200a; --field: #151515; --good: #73c358; --warn: #ff8a8a; --making: #5cc0e0; --bad: #ff7b8b; }
+  html[data-theme=dark] { color-scheme: dark; --bg: #13110f; --panel: #1c1916; --card: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --field: #13110f; --good: #9bbf8f; --warn: #ff8a8a; --making: #7fb8c9; --bad: #ff7b8b; }
   html[data-theme=dark] .tonight { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
   html[data-theme=dark] .tonight::before, html[data-theme=dark] .tonight::after { display: none; }
   html[data-theme=dark] .tonight .ttag { background: none; padding: 0; color: var(--accent); }
@@ -35,7 +35,7 @@
   html[data-theme=dark] .feedrow .av { background: var(--accent); color: var(--accent-ink); }
   html[data-theme=dark] .browsenote { background: #2a2515; border-color: #4a4020; color: #e6d49a; }
   html[data-theme=dark] .owedbanner { background: rgba(224,112,95,.14); }
-  html[data-theme=dark] .evb { background: #2a2a2a; color: #ececec; } html[data-theme=dark] .evb.now { background: #73c358; color: #10200a; } html[data-theme=dark] .evb.now .ldot2 { background: #10200a; } html[data-theme=dark] .evb.soon { background: #3c3418; color: #f0d27a; }
+  html[data-theme=dark] .evb { background: #2d2924; color: #ececec; } html[data-theme=dark] .evb.now { background: #d9a45a; color: #1a1205; } html[data-theme=dark] .evb.now .ldot2 { background: #1a1205; } html[data-theme=dark] .evb.soon { background: #3c3418; color: #f0d27a; }
   html[data-theme=dark] .dc-cock { background: #3a2230; color: #f3b6d0; } html[data-theme=dark] .dc-wine { background: #3a2022; color: #f6b3b3; }
   html[data-theme=dark] .dc-beer { background: #3a3020; color: #f3d6a0; } html[data-theme=dark] .dc-spirit { background: #3a2a22; color: #f3c3ae; }
   html[data-theme=dark] .trow.r1 { background: #2d2813; border-color: #4a4020; } html[data-theme=dark] .trow.r2 { background: #232628; border-color: #3a3f43; } html[data-theme=dark] .trow.r3 { background: #2d2318; border-color: #4a3a28; }
@@ -47,9 +47,15 @@
   .themeseg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); }
+  html { background: var(--bg); }
+  html, body { margin: 0; color: var(--text); font-family: var(--body); }
   body { padding-bottom: calc(var(--cartbar-h, 200px) + 32px); }
-  header { padding: 12px 16px 4px; max-width: 640px; margin: 0 auto; }
+  header { padding: 14px 16px 4px; max-width: 640px; margin: 0 auto; position: relative; }
+  /* the bar photo behind the top of the page (dark mode only), fading into the page colour */
+  .hero { display: none; }
+  html[data-theme=dark] .hero { display: block; position: absolute; top: 0; left: 0; right: 0; height: 130px; background: #1c1916 url(/bar-photo.jpg) center 35% / cover no-repeat; z-index: -1; pointer-events: none; }
+  html[data-theme=dark] .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,17,15,.35), rgba(19,17,15,.6) 55%, var(--bg) 100%); }
+  html[data-theme=dark] header h1, html[data-theme=dark] header .orderingas { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
   h1 { font-family: var(--display); font-weight: 400; font-size: 17px; margin: 0; white-space: nowrap; }
   .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
   .brand img { width: 52px; height: 52px; border-radius: 12px; display: block; flex: none; }
@@ -416,6 +422,7 @@
 </style>
 </head>
 <body>
+<div class="hero" aria-hidden="true"></div>
 <header>
   <div class="brand">
     <img src="/logo-sm.png" alt="Surf Ventura logo" width="80" height="80">

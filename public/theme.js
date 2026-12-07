@@ -7,7 +7,7 @@
     var dark = mode === 'dark' || (mode === 'auto' && mq && mq.matches);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var tc = document.querySelector('meta[name=theme-color]');
-    if (tc) tc.setAttribute('content', dark ? '#151515' : '#dbeee8');
+    if (tc) tc.setAttribute('content', dark ? '#13110f' : '#dbeee8');
   }
   apply();
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply); }
