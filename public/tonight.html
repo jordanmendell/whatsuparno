@@ -127,12 +127,18 @@ function draw() {
     try {
       const r = await fetch('/api/tonight/pay', { method: 'POST', headers: hdrs(), body: JSON.stringify({ eventId: chosen.id, name: nameVal.trim(), email: emailVal.trim(), people, lang }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.url) { location.href = j.url; return; }
+      if (r.ok && j.url) {
+        // the profile was made just now, before payment: keep it on this phone and remember to tell them on the way back
+        try { if (j.newProfile && !localStorage.getItem('svProfile')) { localStorage.setItem('svProfile', JSON.stringify({ id: j.newProfile.id, token: j.newProfile.token })); localStorage.setItem('svMadeProfile', j.newProfile.name + ' ' + j.newProfile.init + '.'); } } catch {}
+        location.href = j.url; return;
+      }
       msg.textContent = j.error || t('err');
     } catch { msg.textContent = t('err'); }
     btn.disabled = false; btn.textContent = t('pay');
   };
   form.append(btn, msg, el('p', { className: 'note', textContent: t('note') }));
+  // coming back from the payment page with the Back button restores this page as it was left, so the button must be usable again
+  window.addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = t('pay'); upd(); });
   v.append(form); upd();
 }
 let tries = 0;
@@ -145,6 +151,7 @@ async function drawReturn() {
     const j = await r.json().catch(() => ({}));
     if (j.status === 'paid') {
       let made = '';
+      try { made = localStorage.getItem('svMadeProfile') || ''; localStorage.removeItem('svMadeProfile'); } catch {}
       try { if (j.newProfile && !localStorage.getItem('svProfile')) { localStorage.setItem('svProfile', JSON.stringify({ id: j.newProfile.id, token: j.newProfile.token })); made = j.newProfile.name + ' ' + j.newProfile.init + '.'; } } catch {}
       try { if (j.event) localStorage.setItem('svPaid:' + j.event, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' })); } catch {}
       v.textContent = ''; $('h1').textContent = t('doneH');

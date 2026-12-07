@@ -1491,7 +1491,9 @@ async function handleApi(req, res, url) {
     const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
     if (!email) return send(res, 400, { error: 'Please enter your email for your receipt.', code: 'email' });
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
-    const prof = profileFrom(req);
+    let prof = profileFrom(req), made = null;
+    // someone with no profile gets one now, before they go to the payment page (same name and email they just gave)
+    if (!prof) { const np = profileFromPay({ name, email, lang: b.lang }); if (np) { prof = np; made = { id: np.id, token: np.token, name: np.name, init: np.init }; } }
     const amount = ev.price * people;
     prunePayChecks();
     const again = Object.values(state.payChecks).find((x) => x.kind === 'door' && !x.done && x.eventId === ev.id && x.date === ev.nextDate && normPerson(x.name) === normPerson(name) && x.people === people && Date.now() - x.createdAt < 10 * 60 * 1000);
@@ -1506,7 +1508,7 @@ async function handleApi(req, res, url) {
       if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp tonight checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
       state.payChecks[ref] = { ref, id: c.id, kind: 'door', eventId: ev.id, date: ev.nextDate, name, email, profile: prof ? prof.id : '', people, lang: b.lang === 'it' ? 'it' : 'en', amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
       save();
-      return send(res, 200, { url: c.hosted_checkout_url });
+      return send(res, 200, { url: c.hosted_checkout_url, ...(made ? { newProfile: made } : {}) });
     } catch (e) { console.warn('SumUp tonight checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
   }
   if (method === 'GET' && pathname === '/api/event.ics') {   // "Add to calendar" link used in emails (public, like the event page)
