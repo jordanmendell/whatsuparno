@@ -385,7 +385,8 @@ const closedRef = (t) => t.id || (t.table + '@' + t.closedAt);
 const newTabId = () => 'c' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
 
 // Food (the Snacks category) takes longer than drinks, so an order is split into a drinks card and a food card; each is served on its own.
-const isFoodItem = (id) => { const m = menu.find((x) => x.id === id); return !!m && /^snacks?$/i.test(String((m.category && (m.category.en || m.category.it)) || m.category || '')); };
+const FOOD_CAT = /snack|food|bite|cibo|spuntin/i;   // the category name decides what is food: "Snacks", "Food", "Bar bites", ...
+const isFoodItem = (id) => { const m = menu.find((x) => x.id === id); if (!m) return false; const c = m.category; return FOOD_CAT.test(String(c && typeof c === 'object' ? (c.en || '') + ' ' + (c.it || '') : c || '')); };
 function pushOrder(order) {
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
   if (!food.length) { state.orders.push(order); return order; }
