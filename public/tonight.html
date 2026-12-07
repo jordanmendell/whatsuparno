@@ -35,8 +35,8 @@
   .pick button { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
   .pick button[aria-pressed=true] { border-color: var(--accent-strong); }
   label { display: block; font-weight: 600; margin: 0 0 6px; }
-  input[type=text] { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--text); }
-  input[type=text]:focus { outline: none; border-color: var(--accent-strong); }
+  input[type=text], input[type=email] { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--text); }
+  input[type=text]:focus, input[type=email]:focus { outline: none; border-color: var(--accent-strong); }
   .field { margin-bottom: 16px; }
   .step { display: flex; align-items: center; gap: 14px; }
   .step button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: #fff; font-size: 26px; line-height: 1; cursor: pointer; color: var(--text); }
@@ -70,8 +70,8 @@
 </main>
 <script>
 const I18N = {
-  en: { title: 'Pay for tonight', sub: 'Pay for tonight\u2019s event by card. It takes a minute.', name: 'Your name', namePh: 'First and last name', people: 'How many people?', total: 'Total', pay: 'Pay', each: '\u20ac{p} per person', none: 'There is no paid event tonight.', noneSub: 'If you think this is wrong, ask at the bar.', off: 'Online payment is not available right now. Please pay at the bar.', err: 'Could not load tonight\u2019s event. Check your connection and try again.', needName: 'Please enter your name.', going: 'Opening the payment page\u2026', checking: 'Checking your payment\u2026', doneH: 'You\u2019re in!', doneP: 'Payment received for {n}.', doneWho: '{name} \u00b7 {people} {ppl}', person: 'person', persons: 'people', review: 'We received your payment but need to check something. Please talk to the bar.', failed: 'The payment did not go through. You have not been charged.', again: 'Try again', note: 'You pay securely with SumUp. Your name is only used for the guest list.', pending: 'Still waiting for the payment\u2026 this can take a moment.', which: 'Which event?' },
-  it: { title: 'Paga per stasera', sub: 'Paga l\u2019evento di stasera con la carta. Ci vuole un minuto.', name: 'Il tuo nome', namePh: 'Nome e cognome', people: 'Quante persone?', total: 'Totale', pay: 'Paga', each: '\u20ac{p} a persona', none: 'Stasera non c\u2019\u00e8 nessun evento a pagamento.', noneSub: 'Se pensi sia un errore, chiedi al bar.', off: 'Il pagamento online non \u00e8 disponibile ora. Per favore paga al bar.', err: 'Impossibile caricare l\u2019evento di stasera. Controlla la connessione e riprova.', needName: 'Inserisci il tuo nome.', going: 'Apro la pagina di pagamento\u2026', checking: 'Controllo il pagamento\u2026', doneH: 'Sei dentro!', doneP: 'Pagamento ricevuto per {n}.', doneWho: '{name} \u00b7 {people} {ppl}', person: 'persona', persons: 'persone', review: 'Abbiamo ricevuto il pagamento ma dobbiamo controllare una cosa. Parla con il bar.', failed: 'Il pagamento non \u00e8 andato a buon fine. Non hai pagato nulla.', again: 'Riprova', note: 'Paghi in modo sicuro con SumUp. Il nome serve solo per la lista ospiti.', pending: 'Aspetto ancora il pagamento\u2026 pu\u00f2 volerci un momento.', which: 'Quale evento?' }
+  en: { title: 'Pay for tonight', sub: 'Pay for tonight\u2019s event by card. It takes a minute.', name: 'Your name', namePh: 'First and last name', madeProfile: 'We also made you a profile, {n}, so you can order from your phone.', email: 'Email (optional)', emailPh: 'you@example.com', badEmail: 'That email address does not look right.', people: 'How many people?', total: 'Total', pay: 'Pay', each: '\u20ac{p} per person', none: 'There is no paid event tonight.', noneSub: 'If you think this is wrong, ask at the bar.', off: 'Online payment is not available right now. Please pay at the bar.', err: 'Could not load tonight\u2019s event. Check your connection and try again.', needName: 'Please enter your name.', going: 'Opening the payment page\u2026', checking: 'Checking your payment\u2026', doneH: 'You\u2019re in!', doneP: 'Payment received for {n}.', doneWho: '{name} \u00b7 {people} {ppl}', person: 'person', persons: 'people', review: 'We received your payment but need to check something. Please talk to the bar.', failed: 'The payment did not go through. You have not been charged.', again: 'Try again', note: 'You pay securely with SumUp. Your name is only used for the guest list, and your email only for event updates.', pending: 'Still waiting for the payment\u2026 this can take a moment.', which: 'Which event?' },
+  it: { title: 'Paga per stasera', sub: 'Paga l\u2019evento di stasera con la carta. Ci vuole un minuto.', name: 'Il tuo nome', namePh: 'Nome e cognome', madeProfile: 'Ti abbiamo anche creato un profilo, {n}, per ordinare dal telefono.', email: 'Email (facoltativa)', emailPh: 'tu@esempio.it', badEmail: 'Questo indirizzo email non sembra corretto.', people: 'Quante persone?', total: 'Totale', pay: 'Paga', each: '\u20ac{p} a persona', none: 'Stasera non c\u2019\u00e8 nessun evento a pagamento.', noneSub: 'Se pensi sia un errore, chiedi al bar.', off: 'Il pagamento online non \u00e8 disponibile ora. Per favore paga al bar.', err: 'Impossibile caricare l\u2019evento di stasera. Controlla la connessione e riprova.', needName: 'Inserisci il tuo nome.', going: 'Apro la pagina di pagamento\u2026', checking: 'Controllo il pagamento\u2026', doneH: 'Sei dentro!', doneP: 'Pagamento ricevuto per {n}.', doneWho: '{name} \u00b7 {people} {ppl}', person: 'persona', persons: 'persone', review: 'Abbiamo ricevuto il pagamento ma dobbiamo controllare una cosa. Parla con il bar.', failed: 'Il pagamento non \u00e8 andato a buon fine. Non hai pagato nulla.', again: 'Riprova', note: 'Paghi in modo sicuro con SumUp. Il nome serve solo per la lista ospiti e l\u2019email solo per gli aggiornamenti sull\u2019evento.', pending: 'Aspetto ancora il pagamento\u2026 pu\u00f2 volerci un momento.', which: 'Quale evento?' }
 };
 let lang = 'en'; try { const s = localStorage.getItem('lang'); lang = s === 'it' || s === 'en' ? s : (navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en'; } catch {}
 const t = (k, v) => String(I18N[lang][k] || '').replace(/\{(\w+)\}/g, (_, x) => (v && v[x] !== undefined ? v[x] : ''));
@@ -79,7 +79,8 @@ const $ = (id) => document.getElementById(id);
 const eur = (c) => (c / 100).toFixed(2).replace(/\.00$/, '');
 const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || v.it || '') : String(v || '');
 const el = (tag, props, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (k === 'className') n.className = v; else if (k === 'textContent') n.textContent = v; else if (k.startsWith('on')) n[k] = v; else n.setAttribute(k, v); } n.append(...kids); return n; };
-let data = null, chosen = null, people = 1, nameVal = '';
+function hdrs() { const h = { 'Content-Type': 'application/json' }; try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); if (j && j.id && j.token) h['x-profile'] = j.id + '.' + j.token; } catch {} return h; }
+let data = null, chosen = null, people = 1, nameVal = '', emailVal = '';
 function setLang(l) { lang = l; try { localStorage.setItem('lang', l); } catch {} document.documentElement.lang = l; $('lEn').setAttribute('aria-pressed', String(l === 'en')); $('lIt').setAttribute('aria-pressed', String(l === 'it')); draw(); }
 $('lEn').onclick = () => setLang('en'); $('lIt').onclick = () => setLang('it');
 const ref = new URLSearchParams(location.search).get('pay');
@@ -104,6 +105,9 @@ function draw() {
   const inp = el('input', { type: 'text', id: 'nm', autocomplete: 'name', maxlength: '30', placeholder: t('namePh'), value: nameVal });
   inp.oninput = () => { nameVal = inp.value; };
   form.append(el('div', { className: 'field' }, el('label', { for: 'nm', textContent: t('name') }), inp));
+  const em = el('input', { type: 'email', id: 'em', autocomplete: 'email', maxlength: '120', placeholder: t('emailPh'), value: emailVal });
+  em.oninput = () => { emailVal = em.value; };
+  form.append(el('div', { className: 'field' }, el('label', { for: 'em', textContent: t('email') }), em));
   const out = el('output', { textContent: String(people) });
   const minus = el('button', { type: 'button', 'aria-label': '-', textContent: '\u2212' }), plus = el('button', { type: 'button', 'aria-label': '+', textContent: '+' });
   const sumv = el('b', { textContent: '\u20ac' + eur(chosen.price * people) });
@@ -116,9 +120,10 @@ function draw() {
   btn.onclick = async () => {
     msg.textContent = '';
     if (!nameVal.trim()) { msg.textContent = t('needName'); inp.focus(); return; }
+    if (emailVal.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailVal.trim())) { msg.textContent = t('badEmail'); em.focus(); return; }
     btn.disabled = true; btn.textContent = t('going');
     try {
-      const r = await fetch('/api/tonight/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eventId: chosen.id, name: nameVal.trim(), people, lang }) });
+      const r = await fetch('/api/tonight/pay', { method: 'POST', headers: hdrs(), body: JSON.stringify({ eventId: chosen.id, name: nameVal.trim(), email: emailVal.trim(), people, lang }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { location.href = j.url; return; }
       msg.textContent = j.error || t('err');
@@ -137,9 +142,11 @@ async function drawReturn() {
     const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref }) });
     const j = await r.json().catch(() => ({}));
     if (j.status === 'paid') {
+      let made = '';
+      try { if (j.newProfile && !localStorage.getItem('svProfile')) { localStorage.setItem('svProfile', JSON.stringify({ id: j.newProfile.id, token: j.newProfile.token })); made = j.newProfile.name + ' ' + j.newProfile.init + '.'; } } catch {}
       try { if (j.event) localStorage.setItem('svPaid:' + j.event, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' })); } catch {}
       v.textContent = ''; $('h1').textContent = t('doneH');
-      v.append(el('div', { className: 'card done' }, el('div', { className: 'tick', textContent: '\u2713' }), el('p', { textContent: t('doneP', { n: tr(j.title) || '' }), style: 'font-size:19px;color:var(--text)' }), el('p', { textContent: t('doneWho', { name: j.name, people: j.people, ppl: j.people === 1 ? t('person') : t('persons') }) + ' \u00b7 \u20ac' + eur(j.amount) })));
+      v.append(el('div', { className: 'card done' }, el('div', { className: 'tick', textContent: '\u2713' }), el('p', { textContent: t('doneP', { n: tr(j.title) || '' }), style: 'font-size:19px;color:var(--text)' }), el('p', { textContent: t('doneWho', { name: j.name, people: j.people, ppl: j.people === 1 ? t('person') : t('persons') }) + ' \u00b7 \u20ac' + eur(j.amount) }), ...(made ? [el('p', { className: 'note', textContent: t('madeProfile', { n: made }) })] : [])));
       return;
     }
     if (j.status === 'review') { v.textContent = ''; v.append(el('div', { className: 'err', textContent: t('review') })); return; }

@@ -936,9 +936,16 @@ async function finalizeDoorPay(p) {
     else if (!open && ev.max && totalCount(ev, list) + p.people > ev.max) why = 'The event filled up before the payment completed.';
     p.done = true;
     if (!why) {
-      if (open) { open.paid = true; open.paidAmount = paid; open.payRef = code; open.door = true; open.guests = Math.max(open.guests || 0, p.people - 1); }
-      else list.push({ name: p.name, email: '', guests: p.people - 1, token: crypto.randomBytes(12).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code, door: true, lang: p.lang || 'en' });
+      if (open) { open.paid = true; open.paidAmount = paid; open.payRef = code; open.door = true; open.guests = Math.max(open.guests || 0, p.people - 1); if (p.email && !open.email) open.email = p.email; if (p.profile && !open.profile) open.profile = p.profile; }
+      else list.push({ name: p.name, email: p.email || '', ...(p.profile ? { profile: p.profile } : {}), guests: p.people - 1, token: crypto.randomBytes(12).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code, door: true, lang: p.lang || 'en' });
       saveRsvps(); p.result = 'paid';
+      // a signed-in customer who gave an email: keep it on their profile (never overwrite one, never reuse another profile's address)
+      if (!p.profile && p.email && !profiles[p.profile]) {
+        const np = profileFromPay(p);
+        if (np) { p.profile = np.id; p.newProfile = { id: np.id, token: np.token, name: np.name, init: np.init }; for (const x of rsvps[k] || []) if (x.payRef === code && !x.profile) x.profile = np.id; saveRsvps(); }
+      }
+      const pr = p.profile && profiles[p.profile];
+      if (pr && p.email && !pr.email && !Object.values(profiles).some((x) => x.id !== pr.id && x.email === p.email && !x.pendingDeletion)) { pr.email = p.email; saveProfiles(); }
     } else {
       state.payAlerts.push({ id: newTabId(), table: p.name + ' \u00b7 ' + ((ev && ev.title && (ev.title.en || ev.title.it)) || p.eventId), amount: paid, at: Date.now(), tx: code, why: why + ' Refund it in the SumUp app.' });
       p.result = 'review';
@@ -946,6 +953,18 @@ async function finalizeDoorPay(p) {
     save(); broadcast('events'); broadcast('orders');
     return p.result;
   } finally { payBusy.delete(p.ref); }
+}
+// A guest who paid at /tonight with an email and no profile gets one (first word = first name, last word's first letter = initial).
+function profileFromPay(p) {
+  const words = cleanName(p.name).replace(/\s+/g, ' ').split(' ').filter(Boolean);
+  const first = (words[0] || '').slice(0, 25), m = words.length > 1 ? words[words.length - 1].match(/\p{L}/u) : null;
+  if (!first || !m || badName(first) || Object.keys(profiles).length >= 20000) return null;
+  if (Object.values(profiles).some((x) => x.email === p.email && !x.pendingDeletion)) return null;
+  let id; do { id = crypto.randomBytes(8).toString('hex'); } while (profiles[id]);
+  const pr = { id, token: crypto.randomBytes(24).toString('base64url'), code: newCode(), name: first, init: m[0].toLocaleUpperCase(), email: p.email, avatar: '', createdAt: Date.now(), lastSeen: Date.now(), orders: [], lang: p.lang === 'it' ? 'it' : 'en' };
+  profiles[id] = pr; saveProfiles();
+  if (emailOn()) { pr.codeMails = [Date.now()]; codeMail(pr.email, pr.code, pr.lang, 'recovery').catch(() => {}); }
+  return pr;
 }
 const payBusy = new Set();   // in-memory only, so a restart never leaves a payment stuck
 // Pay-first order (customer without the QR key): the order only reaches the bar screen once SumUp says it is paid.
@@ -1456,6 +1475,9 @@ async function handleApi(req, res, url) {
     const same = list.filter((x) => normPerson(x.name) === normPerson(name));
     if (same.length && same.every((x) => x.paid)) return send(res, 409, { error: 'This name has already paid. Please ask the bar.', code: 'already' });
     if (!same.length && ev.max && totalCount(ev, list) + people > ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'full' });
+    const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+    const prof = profileFrom(req);
     const amount = ev.price * people;
     prunePayChecks();
     const again = Object.values(state.payChecks).find((x) => x.kind === 'door' && !x.done && x.eventId === ev.id && x.date === ev.nextDate && normPerson(x.name) === normPerson(name) && x.people === people && Date.now() - x.createdAt < 10 * 60 * 1000);
@@ -1468,7 +1490,7 @@ async function handleApi(req, res, url) {
         redirect_url: base + '/tonight?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
       const c = await r.json().catch(() => ({}));
       if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp tonight checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
-      state.payChecks[ref] = { ref, id: c.id, kind: 'door', eventId: ev.id, date: ev.nextDate, name, people, lang: b.lang === 'it' ? 'it' : 'en', amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+      state.payChecks[ref] = { ref, id: c.id, kind: 'door', eventId: ev.id, date: ev.nextDate, name, email, profile: prof ? prof.id : '', people, lang: b.lang === 'it' ? 'it' : 'en', amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
       save();
       return send(res, 200, { url: c.hosted_checkout_url });
     } catch (e) { console.warn('SumUp tonight checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
@@ -1555,7 +1577,7 @@ async function handleApi(req, res, url) {
     const status = await finalizePay(p).catch(() => 'pending');
     if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
     if (p.kind === 'owed') return send(res, 200, { status, kind: 'owed', name: p.name });
-    if (p.kind === 'door') return send(res, 200, { status, kind: 'door', name: p.name, people: p.people, amount: p.amount, event: p.eventId, title: (upcomingEvents().find((e) => e.id === p.eventId) || {}).title });
+    if (p.kind === 'door') return send(res, 200, { status, kind: 'door', ...(status === 'paid' && p.newProfile ? { newProfile: p.newProfile } : {}), name: p.name, people: p.people, amount: p.amount, event: p.eventId, title: (upcomingEvents().find((e) => e.id === p.eventId) || {}).title });
     if (p.kind === 'order') return send(res, 200, { status, kind: 'order', name: p.table, lines: status === 'paid' ? p.items.map((i) => ({ name: i.name, qty: i.qty })) : undefined });
     return send(res, 200, { status, name: p.table });
   }
