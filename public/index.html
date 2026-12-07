@@ -700,6 +700,9 @@ function dropProfile(forget) {
   if (forget) {   // Forget me: this phone also forgets the name it was ordering as, and the details it kept for sign-ups
     table = ''; cart = {};
     try { for (const k of ['custName', 'custFirst', 'custInit', 'svRsvpWho']) localStorage.removeItem(k); } catch {}
+    // and the notes that hid the pay-for-tonight card (paid on this phone, sign-up tokens), so the card shows again
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('svPaid:') || k === 'rsvpTokens') localStorage.removeItem(k); } catch {}
+    if (typeof loadTonight === 'function') loadTonight(); if (typeof loadEvents === 'function') loadEvents();
     lastTable = { orders: [], tab: { items: [], total: 0 } }; try { renderTable(); updateCart(); } catch {}
   }
   renderProfBtn(); renderTableLine();
