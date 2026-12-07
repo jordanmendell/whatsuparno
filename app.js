@@ -706,6 +706,7 @@ const MAILT = {
     hi: 'Hi {name},', link: 'Event page', foot: 'Surf Ventura',
     confirm: { s: "You're in: {t}", b: "You're registered for {t}." }, people: 'People: {n}', paidLine: 'Paid online: {amt}. To cancel or change, please contact the bar.',
     reminder: { s: 'Reminder: {t} is {day}', b: 'A quick reminder that {t} is coming up. We look forward to seeing you.' },
+    receipt: { s: 'Your receipt: {t}', b: 'Thank you! Here is your receipt for {t}.' },
     changed: { s: 'Update: {t}', b: 'The details of {t} have changed. Here is the latest:' },
     cancelled: { s: 'Cancelled: {t}', b: 'We are sorry, {t} on {day} has been cancelled.' }, refund: 'The bar will refund your payment of {amt}.',
     recovery: { s: 'Your Surf Ventura recovery code', b: 'You added this email to your Surf Ventura profile. Your recovery code is:', n: 'Keep it somewhere safe. With it you can get your profile back on a new phone. You can also sign in with a code sent to this email. If this was not you, you can ignore this message.' },
@@ -715,6 +716,7 @@ const MAILT = {
     hi: 'Ciao {name},', link: "Pagina dell'evento", foot: 'Surf Ventura',
     confirm: { s: 'Sei iscritto: {t}', b: 'Sei iscritto a {t}.' }, people: 'Persone: {n}', paidLine: 'Pagato online: {amt}. Per annullare o modificare, contatta il bar.',
     reminder: { s: 'Promemoria: {t} è {day}', b: 'Un promemoria: {t} è in arrivo. Ti aspettiamo.' },
+    receipt: { s: 'La tua ricevuta: {t}', b: 'Grazie! Ecco la ricevuta per {t}.' },
     changed: { s: 'Aggiornamento: {t}', b: 'I dettagli di {t} sono cambiati. Ecco gli ultimi:' },
     cancelled: { s: 'Annullato: {t}', b: 'Ci dispiace, {t} del {day} è stato annullato.' }, refund: 'Il bar ti rimborserà il pagamento di {amt}.',
     recovery: { s: 'Il tuo codice di recupero Surf Ventura', b: 'Hai aggiunto questa email al tuo profilo Surf Ventura. Il tuo codice di recupero è:', n: 'Conservalo in un posto sicuro. Con questo codice ritrovi il profilo su un nuovo telefono. Puoi anche accedere con un codice inviato a questa email. Se non sei stato tu, ignora questo messaggio.' },
@@ -736,8 +738,8 @@ const mailShell = (lang, lines, cta, big) => {
 const whenTxt = (date, time, lang) => { try { return new Date(date + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (time ? (lang === 'it' ? ' alle ' : ' at ') + time : ''); } catch { return date + (time ? ' ' + time : ''); } };
 // kind: confirm | reminder | changed | cancelled. ev is a public event object, who the registration entry.
 const MAILX = {
-  en: { label: { confirm: "You're in", reminder: 'Reminder', changed: 'Update', cancelled: 'Cancelled' }, when: 'When', where: 'Where', people: 'People', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
-  it: { label: { confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', cancelled: 'Annullato' }, when: 'Quando', where: 'Dove', people: 'Persone', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
+  en: { label: { receipt: 'Receipt', confirm: "You're in", reminder: 'Reminder', changed: 'Update', cancelled: 'Cancelled' }, when: 'When', where: 'Where', people: 'People', paid: 'Paid', ref: 'Reference', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
+  it: { label: { receipt: 'Ricevuta', confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', cancelled: 'Annullato' }, when: 'Quando', where: 'Dove', people: 'Persone', paid: 'Pagato', ref: 'Riferimento', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
 };
 function eventMail(kind, ev, date, who, base) {
   if (!emailOn() || !who || !who.email) return;
@@ -748,7 +750,8 @@ function eventMail(kind, ev, date, who, base) {
   const accent = kind === 'cancelled' ? '#6b7280' : (/^#[0-9a-f]{6}$/i.test(ev.accent || '') ? ev.accent : '#e41c54');
   const rows = [];
   if (kind !== 'cancelled') { rows.push([X.when, when]); if (ev.location) rows.push([X.where, ev.location]); }
-  if (kind === 'confirm') rows.push([X.people, String(1 + (who.guests || 0))]);
+  if (kind === 'confirm' || kind === 'receipt') rows.push([X.people, String(1 + (who.guests || 0))]);
+  if (kind === 'receipt') { rows.push([X.paid, eurTxt(who.paidAmount || 0)]); if (who.payRef) rows.push([X.ref, String(who.payRef)]); }
   const note = kind === 'confirm' && who.paid ? fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) }) : kind === 'cancelled' && who.paid ? fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }) : '';
   const evUrl = base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) : '';
   const icsUrl = base && kind !== 'cancelled' ? base + '/api/event.ics?id=' + encodeURIComponent(ev.id) + '&date=' + date : '';
@@ -939,6 +942,7 @@ async function finalizeDoorPay(p) {
       if (open) { open.paid = true; open.paidAmount = paid; open.payRef = code; open.door = true; open.guests = Math.max(open.guests || 0, p.people - 1); if (p.email && !open.email) open.email = p.email; if (p.profile && !open.profile) open.profile = p.profile; }
       else list.push({ name: p.name, email: p.email || '', ...(p.profile ? { profile: p.profile } : {}), guests: p.people - 1, token: crypto.randomBytes(12).toString('hex'), at: Date.now(), title: ev.title, time: ev.time, paid: true, paidAmount: paid, payRef: code, door: true, lang: p.lang || 'en' });
       saveRsvps(); p.result = 'paid';
+      if (p.email) eventMail('receipt', ev, p.date, { name: p.name, email: p.email, lang: p.lang, guests: p.people - 1, paid: true, paidAmount: paid, payRef: code }, PUBLIC_URL);
       // a signed-in customer who gave an email: keep it on their profile (never overwrite one, never reuse another profile's address)
       if (!p.profile && p.email && !profiles[p.profile]) {
         const np = profileFromPay(p);
