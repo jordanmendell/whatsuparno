@@ -1308,7 +1308,7 @@ function renderMenuAdmin() {
       const catsel = el('select', { className: 'catsel', 'aria-label': 'Category for ' + tr(m.name) }, ...allCats.map((c) => el('option', { value: c.key, textContent: c.title })));
       catsel.value = g.key;
       catsel.onchange = async () => { const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/move`, { category: catsel.value }); if (status === 200) { await load().catch(() => {}); } else { alert('Could not move the item'); catsel.value = g.key; } };
-      const sndsel = el('select', { className: 'catsel', 'aria-label': 'Sound for ' + tr(m.name) }, ...soundList().map((x) => el('option', { value: x.id, textContent: x.label || x.id })));
+      const sndsel = el('select', { className: 'catsel', 'aria-label': 'Sound for ' + tr(m.name) }, ...[...soundList()].sort((x, y) => String(x.label || x.id).localeCompare(String(y.label || y.id), undefined, { sensitivity: 'base', numeric: true })).map((x) => el('option', { value: x.id, textContent: x.label || x.id })));
       sndsel.value = m.sound || 'chime';
       sndsel.onchange = async () => { stopAllSounds(); const pick = sndsel.value; await loadOneSound(soundList().find((x) => x.id === pick) || soundList()[0]); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: pick }); if (status === 200) { m.sound = pick; if (sndsel.value === pick) playSound(pick, true); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
       row.append(nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('div', { className: 'msub' }, mvs, el('label', {}, 'Category', catsel), el('label', {}, 'Sound', sndsel)));
