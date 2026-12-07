@@ -91,7 +91,7 @@ function draw() {
   if (!data) return;
   if (!data.events.length) { v.append(el('div', { className: 'empty' }, el('div', { textContent: t('none') }), el('div', { textContent: t('noneSub'), style: 'margin-top:6px;font-size:14px' }))); return; }
   if (!data.payOn) { v.append(el('div', { className: 'err', textContent: t('off') })); return; }
-  if (!chosen) chosen = data.events[0];
+  if (!chosen) { const want = new URLSearchParams(location.search).get('e'); chosen = data.events.find((x) => x.id === want) || data.events[0]; }
   if (data.events.length > 1) {
     const pick = el('div', { className: 'pick', role: 'group', 'aria-label': t('which') });
     for (const e of data.events) pick.append(el('button', { type: 'button', 'aria-pressed': String(e.id === chosen.id), onclick: () => { chosen = e; draw(); } }, ...(e.image ? [el('img', { src: '/uploads/' + e.image, alt: '', style: 'width:44px;height:44px;border-radius:10px;object-fit:cover' })] : []), el('span', {}, el('b', { textContent: tr(e.title) }), el('br'), el('small', { textContent: [whenText(e), t('each', { p: eur(e.price) })].filter(Boolean).join(' \u00b7 ') }))));

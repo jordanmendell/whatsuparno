@@ -42,6 +42,15 @@
   .paybtn { display: block; width: 100%; margin: 0 0 12px; padding: 14px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 18px; font-weight: 600; cursor: pointer; }
   .paybtn:disabled { opacity: .6; cursor: default; }
   .paywait { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+  .tonight { position: relative; margin: 0 0 16px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, var(--accent-strong, #c2123f), var(--accent, #e41c54)); box-shadow: 0 6px 18px rgba(194,18,63,.28); overflow: hidden; display: flex; align-items: stretch; }
+  .tonight .tmain { flex: 1; min-width: 0; padding: 14px 16px; }
+  .tonight .ttag { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.22); border-radius: 99px; padding: 3px 10px; }
+  .tonight .tt { font-family: var(--display, Georgia, serif); font-size: 24px; line-height: 1.15; margin: 8px 0 2px; }
+  .tonight .tw { font-size: 15px; opacity: .95; }
+  .tonight .tgo { display: flex; align-items: center; justify-content: center; text-align: center; flex: none; width: 112px; padding: 10px; color: var(--accent-strong, #c2123f); background: #fff; margin: 10px 10px 10px 0; border-radius: 12px; font-weight: 800; font-size: 15px; line-height: 1.2; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tonight .tgo:active { opacity: .85; }
+  .tonight::before, .tonight::after { content: ''; position: absolute; right: 124px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg, #fff); }
+  .tonight::before { top: -8px; } .tonight::after { bottom: -8px; }
   .owedbanner { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; border: 2px solid #e0705f; background: rgba(224,112,95,.1); }
   .owedbanner .ot { font-weight: 700; font-size: 17px; }
   .owedbanner .ob { margin-top: 4px; font-size: 15px; }
@@ -500,7 +509,7 @@ const I18N = {
   en: {
     ordering: 'Ordering as',
     nameTitle: 'To start your order', namePrompt: 'Enter first name and last initial', nameFirst: 'First name', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
-    menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
+    tonightTag: 'Tonight', tonightEach: '\u20ac{p} per person', tonightGo: 'Pay for the event', menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     payNow: 'Pay now', keepOpen: 'Keep tab open', tabTapPay: 'Tap to see or pay', tabTap: 'Tap to see your tab', tabAdded1: '+ 1 item', tabAddedN: '+ {n} items',
@@ -529,7 +538,7 @@ const I18N = {
   it: {
     ordering: 'Ordini come',
     nameTitle: 'Per iniziare l\'ordine', namePrompt: "Inserisci nome e iniziale del cognome", nameFirst: 'Nome', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
-    menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
+    tonightTag: 'Stasera', tonightEach: '\u20ac{p} a persona', tonightGo: 'Paga l\u2019evento', menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     payNow: 'Paga ora', keepOpen: 'Lascia il conto aperto', tabTapPay: 'Tocca per vedere o pagare', tabTap: 'Tocca per vedere il conto', tabAdded1: '+ 1 articolo', tabAddedN: '+ {n} articoli',
@@ -607,7 +616,7 @@ function setLang(l, fromProfile) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch {}
   if (!fromProfile && typeof profile !== 'undefined' && profile && pfStore()) { profile.lang = l; pfApi('lang', { lang: l }).catch(() => {}); }
-  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderProfBtn(); renderFeedLink(); if (feedOpen()) renderFeed(); if (profPage.open) renderProf();
+  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderTonight(); renderProfBtn(); renderFeedLink(); if (feedOpen()) renderFeed(); if (profPage.open) renderProf();
 }
 for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
 
@@ -695,6 +704,25 @@ function renderOwedAll() {
   const cur = lastTable && lastTable.tab ? lastTable.tab.total : 0;
   e.hidden = !(cur > 0 && owedSum > 0);
   e.textContent = e.hidden ? '' : t('owedAll').replace('{total}', money(cur + owedSum));
+}
+// Event nights: an obvious ticket card at the top of the menu that opens the pay page (/tonight).
+let tonightData = null;
+function renderTonight() {
+  let box = document.getElementById('tonightBox');
+  const list = (tonightData && tonightData.payOn && tonightData.events) || [];
+  if (!list.length) { if (box) box.remove(); return; }
+  if (!box) { box = el('div', { id: 'tonightBox' }); $('menuHead').before(box); }
+  box.textContent = '';
+  for (const e of list) {
+    const eur = (e.price / 100).toFixed(2).replace(/\.00$/, '');
+    box.append(el('div', { className: 'tonight', role: 'group', 'aria-label': t('tonightTag') + ': ' + tr(e.title) },
+      el('div', { className: 'tmain' }, el('span', { className: 'ttag', textContent: t('tonightTag') + (e.time ? ' \u00b7 ' + e.time : '') }), el('div', { className: 'tt', textContent: tr(e.title) }), el('div', { className: 'tw', textContent: t('tonightEach', { p: eur }) })),
+      el('a', { className: 'tgo', href: '/tonight' + (list.length > 1 ? '?e=' + encodeURIComponent(e.id) : ''), textContent: t('tonightGo') + ' \u203a' })));
+  }
+}
+async function loadTonight() {
+  try { const r = await fetch('/api/tonight'); if (r.ok) tonightData = await r.json(); } catch { return; }
+  renderTonight();
 }
 async function loadOwed() {
   let list = [], canPay = false;
@@ -1380,6 +1408,7 @@ function dayLabel(iso) {
   return dt.toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'short' });
 }
 async function loadEvents() {
+  loadTonight();
   try { eventsData = await fetch('/api/upcoming', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') } }).then((r) => r.json()); } catch { return; }
   renderEvents();
   if (rsvpDlg && rsvpDlg.open && rsvpCur) { const n = eventsData.find((x) => rsvpKey(x) === rsvpKey(rsvpCur)); if (n) { rsvpCur = n; const a = document.activeElement; if (!(a && rsvpDlg.contains(a) && a.tagName === 'INPUT')) buildRsvpDialog(); } }
