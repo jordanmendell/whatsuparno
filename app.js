@@ -38,6 +38,16 @@ const DEFAULT_MENU_FILE = path.join(__dirname, 'menu.default.json');
 const RECIPES = readJsonSafe(path.join(__dirname, 'recipes.json'));   // default bar specs by menu item id; an item's own `recipe` overrides
 function readJsonSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } }
 const withRecipe = (i) => { const r = i.recipe || RECIPES[i.id]; return r ? { ...i, recipe: r } : i; };
+// New-order sounds a menu item can use (files in public/sounds). To add one: drop the MP3 there and add a line here.
+// `cut`: a new one stops the same sound if it is still playing (for long sounds).
+const SOUNDS = [
+  { id: 'chime', label: 'New order chime', file: 'neworder.mp3' },
+  { id: 'gong', label: 'Gong', file: 'gong.mp3' },
+  { id: 'homewrecker', label: 'Homewrecker', file: 'homewrecker.mp3', cut: true },
+];
+// An item with no sound of its own keeps the old behaviour: the Homewrecker has its own, snacks get the gong, everything else the chime.
+const defaultSoundOf = (i) => i.id === 'special-homewrecker' ? 'homewrecker' : /^snacks?$/i.test(String((i.category && (i.category.en || i.category.it)) || i.category || '')) ? 'gong' : 'chime';
+const soundOf = (i) => SOUNDS.some((x) => x.id === i.sound) ? i.sound : defaultSoundOf(i);
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
@@ -1660,7 +1670,8 @@ async function handleApi(req, res, url) {
           if (pr) { tb.member = true; tb.avatar = pr.avatar ? '/uploads/' + pr.avatar : ''; tb.initial = (pr.name[0] || '?').toUpperCase(); }
           return tb;
         }).sort((a, b) => a.table.localeCompare(b.table, undefined, { numeric: true })),
-        menu: menu.map(withRecipe),
+        menu: menu.map((i) => ({ ...withRecipe(i), sound: soundOf(i) })),
+        sounds: SOUNDS,
         fun: funInfo(),
         ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
@@ -2355,6 +2366,15 @@ async function handleApi(req, res, url) {
       }
       save(); broadcast('menu');
       return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/sound$/))) {
+      const item = menu.find((x) => x.id === decodeURIComponent(m[1]));
+      if (!item) return send(res, 404, { error: 'No such item' });
+      const sound = String((await readBody(req)).sound || '');
+      if (!SOUNDS.some((x) => x.id === sound)) return send(res, 400, { error: 'Unknown sound' });
+      item.sound = sound;
+      save(); broadcast('menu');
+      return send(res, 200, { ok: true, sound });
     }
     if (method === 'POST' && (m = pathname.match(/^\/api\/bar\/menu\/([^/]+)\/delete$/))) {
       const id = decodeURIComponent(m[1]);

@@ -789,53 +789,31 @@ function ask(msg) {
   });
 }
 
-// New-order sound: public/sounds/neworder.mp3, decoded once so it plays instantly (and on iPhone/iPad after the first tap).
-// If the file cannot be loaded, the old simple beep is used instead.
-let chime = null, chimeTried = false;
+// New-order sounds: each menu item picks one (Menu > edit item > Sound; the list comes from the server, files in public/sounds).
+// Decoded once so they play instantly (and on iPhone/iPad after the first tap). If the chime file cannot be loaded, a simple beep is used.
 const getCtx = () => (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)());
-async function loadChime() {
-  if (chime || chimeTried) return;
-  chimeTried = true;
+const soundBufs = {}, soundTried = {}, soundPlaying = {};
+const SOUND_FALLBACK = [{ id: 'chime', file: 'neworder.mp3' }, { id: 'gong', file: 'gong.mp3' }, { id: 'homewrecker', file: 'homewrecker.mp3', cut: true }];
+const soundList = () => (data && data.sounds && data.sounds.length ? data.sounds : SOUND_FALLBACK);
+async function loadOneSound(sd) {
+  if (soundBufs[sd.id] || soundTried[sd.id]) return;
+  soundTried[sd.id] = true;
   try {
-    const ab = await (await fetch('/sounds/neworder.mp3')).arrayBuffer();
-    chime = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
-  } catch { chimeTried = false; }
+    const ab = await (await fetch('/sounds/' + sd.file)).arrayBuffer();
+    soundBufs[sd.id] = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
+  } catch { soundTried[sd.id] = false; }
 }
-// Gong for a new food order (public/sounds/gong.mp3). Falls back to the normal chime if it cannot be loaded.
-let gong = null, gongTried = false;
-async function loadGong() {
-  if (gong || gongTried) return;
-  gongTried = true;
-  try {
-    const ab = await (await fetch('/sounds/gong.mp3')).arrayBuffer();
-    gong = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
-  } catch { gongTried = false; }
-}
-// Special sound for an order that contains the Homewrecker (public/sounds/homewrecker.mp3). A new one cuts off the one still playing.
-let hwBuf = null, hwTried = false, hwSrc = null;
-async function loadHomewrecker() {
-  if (hwBuf || hwTried) return;
-  hwTried = true;
-  try {
-    const ab = await (await fetch('/sounds/homewrecker.mp3')).arrayBuffer();
-    hwBuf = await new Promise((ok, bad) => getCtx().decodeAudioData(ab, ok, bad));
-  } catch { hwTried = false; }
-}
-function beep(food, homewrecker) {
+const loadOrderSounds = () => soundList().forEach(loadOneSound);
+function playSound(id) {
   try {
     const ctx = getCtx();
     if (ctx.state === 'suspended') ctx.resume();
-    if (homewrecker && hwBuf) {
-      try { if (hwSrc) hwSrc.stop(); } catch {}
-      hwSrc = ctx.createBufferSource(); hwSrc.buffer = hwBuf; hwSrc.connect(ctx.destination); hwSrc.start();
-      return;
-    }
-    if (food && gong) {
-      const src = ctx.createBufferSource(); src.buffer = gong; src.connect(ctx.destination); src.start();
-      return;
-    }
-    if (chime) {
-      const src = ctx.createBufferSource(); src.buffer = chime; src.connect(ctx.destination); src.start();
+    const sd = soundList().find((x) => x.id === id) || soundList()[0];
+    const buf = soundBufs[sd.id] || soundBufs.chime;
+    if (buf) {
+      if (sd.cut) { try { if (soundPlaying[sd.id]) soundPlaying[sd.id].stop(); } catch {} }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+      if (sd.cut) soundPlaying[sd.id] = src;
       return;
     }
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -844,6 +822,12 @@ function beep(food, homewrecker) {
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
     o.start(); o.stop(ctx.currentTime + 0.4);
   } catch {}
+}
+// Which sound a new order plays: the first item whose sound is not the plain chime, otherwise the chime.
+// An item that is no longer on the menu falls back to the gong for a food card and the chime for a drinks card.
+function orderSoundId(o) {
+  const ids = o.items.map((i) => { const m = (data.menu || []).find((x) => x.id === i.id); return m ? m.sound : (o.kind === 'food' ? 'gong' : 'chime'); });
+  return ids.find((x) => x && x !== 'chime') || 'chime';
 }
 // Glass-clink for a customer's "Cheers!" (public/sounds/glassclink.mp3). Silent if the file cannot be loaded.
 let clink = null, clinkTried = false;
@@ -882,16 +866,16 @@ function playPay(method) {
     const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(ctx.destination); src.start();
   } catch {}
 }
-const loadSounds = () => { loadChime(); loadClink(); loadPaySounds(); loadGong(); loadHomewrecker(); };
+const loadSounds = () => { loadOrderSounds(); loadClink(); loadPaySounds(); };
 document.addEventListener('click', () => { try { getCtx().resume(); } catch {} loadSounds(); }, { once: true });
 
 async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
-  let fresh = false, freshFood = false, freshHW = false;
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { fresh = true; if (o.kind === 'food') freshFood = true; if (o.items.some((i) => i.id === 'special-homewrecker')) freshHW = true; flashAt.set(o.id, Date.now()); } } }
+  let freshSound = null;
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { const sid = orderSoundId(o); if (!freshSound || (freshSound === 'chime' && sid !== 'chime')) freshSound = sid; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
-  if (fresh) beep(freshFood, freshHW);
+  if (freshSound) { loadOrderSounds(); playSound(freshSound); }
   render();
 }
 
@@ -1264,7 +1248,10 @@ function renderMenuAdmin() {
       const catsel = el('select', { className: 'catsel', 'aria-label': 'Category for ' + tr(m.name) }, ...allCats.map((c) => el('option', { value: c.key, textContent: c.title })));
       catsel.value = g.key;
       catsel.onchange = async () => { const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/move`, { category: catsel.value }); if (status === 200) { await load().catch(() => {}); } else { alert('Could not move the item'); catsel.value = g.key; } };
-      row.append(mvs, nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Category', catsel));
+      const sndsel = el('select', { className: 'catsel', 'aria-label': 'Sound for ' + tr(m.name) }, ...soundList().map((x) => el('option', { value: x.id, textContent: x.label || x.id })));
+      sndsel.value = m.sound || 'chime';
+      sndsel.onchange = async () => { loadOrderSounds(); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: sndsel.value }); if (status === 200) { m.sound = sndsel.value; playSound(sndsel.value); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
+      row.append(mvs, nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Category', catsel), el('label', { className: 'catsel', style: 'display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)' }, 'Sound', sndsel));
       wrap.append(row);
     }
     if (!q) {
