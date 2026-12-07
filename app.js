@@ -72,6 +72,7 @@ const SOUNDS = [
   { id: 'elevator-music', label: "Elevator music", file: 'elevator-music.mp3' },
   { id: 'napoleon', label: "Napoleon song", file: 'napoleon.mp3' },
   { id: 'hello-darkness', label: "Hello darkness, my old friend", file: 'hello-darkness.mp3' },
+  { id: 'hello-darkness-pipe', label: "Hello darkness worst day", file: 'hello-darkness-pipe.mp3' },
   { id: 'pirates', label: "Pirates of the Caribbean theme", file: 'pirates.mp3' },
   { id: 'wo-men-jin', label: "Wo men jin (Chinese song)", file: 'wo-men-jin.mp3' },
 ];
