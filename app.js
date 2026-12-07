@@ -1476,7 +1476,8 @@ async function handleApi(req, res, url) {
     if (same.length && same.every((x) => x.paid)) return send(res, 409, { error: 'This name has already paid. Please ask the bar.', code: 'already' });
     if (!same.length && ev.max && totalCount(ev, list) + people > ev.max) return send(res, 409, { error: 'Sorry, this event is full.', code: 'full' });
     const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+    if (!email) return send(res, 400, { error: 'Please enter your email for your receipt.', code: 'email' });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
     const prof = profileFrom(req);
     const amount = ev.price * people;
     prunePayChecks();
