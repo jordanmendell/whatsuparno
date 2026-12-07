@@ -108,6 +108,8 @@ let state = readJson(STATE_FILE, { nextId: 1, orders: [], closedTabs: [] });
 if (!state.payChecks || typeof state.payChecks !== 'object') state.payChecks = {};
 if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
 if (!Array.isArray(state.owedTabs)) state.owedTabs = [];   // tabs closed as card at the bar but never paid: dormant until the person comes back
+if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, orders: {}, startedAt: Date.now() };   // the long game: every served drink or snack sails the ship further
+if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
 if (!state.sumupAcks || typeof state.sumupAcks !== 'object') state.sumupAcks = {};   // reader payments the bar has acknowledged (code -> time)
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
@@ -1381,6 +1383,87 @@ const gameEnd = () => {   // close the game: everyone on a side who scored gets 
   }
   g.ended = true; g.endedAt = Date.now(); saveProfiles(); save(); broadcast('game');
 };
+// ----- Voyage to Ventura (the long game) and the crew's requests (tonight's game). Every served paid item adds VOYAGE_KM to the voyage; a night's crew
+// board is eight requests the whole room fills by ordering. Clearing all eight is a tailwind: +50% of the night's distance now, and 1.5x for the rest of the night.
+const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
+const VOYAGE_PORTS = [['Florence', 0], ['Gibraltar', 1900], ['Panama', 10600], ['Acapulco', 13800], ['Ventura', 16500]];
+const ZERO_CAT = /soda|zero|analc|mocktail|non.?alc|virgin|water/i;
+const nameEn = (m) => (m && m.name && typeof m.name === 'object' ? m.name.en || m.name.it || m.id : (m && m.name) || (m && m.id) || '');
+const isZeroProof = (m) => { const c = m && m.category; return ZERO_CAT.test(String(c && typeof c === 'object' ? (c.en || '') + ' ' + (c.it || '') : c || '')); };
+const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
+const crewLabel = (c) => {
+  if (c.kind === 'snacks') return c.n + ' snacks';
+  if (c.kind === 'round') return 'A round of ' + c.n + '+';
+  if (c.kind === 'distinct') return c.n + ' different drinks';
+  if (c.kind === 'total') return c.n + ' drinks in total';
+  if (c.kind === 'zero') return 'A zero-proof drink';
+  const m = menu.find((x) => x.id === c.item); return m ? nameEn(m) : 'A drink';
+};
+const crewNew = () => {   // eight requests drawn from the live menu, so each one can actually be filled tonight
+  const avail = menu.filter((m) => m.available !== false && m.price > 0);
+  const drinks = avail.filter((m) => !isFoodItem(m.id) && !isZeroProof(m)), zero = avail.filter(isZeroProof), food = avail.filter((m) => isFoodItem(m.id));
+  const pick = (a) => a.splice(Math.floor(Math.random() * a.length), 1)[0];
+  const pool = [...drinks];
+  const cells = [];
+  if (food.length) cells.push({ role: 'Cook', kind: 'snacks', n: 3 });
+  cells.push({ role: 'Engineer', kind: 'round', n: 4 }, { role: 'Deckhand', kind: 'distinct', n: 5 }, { role: 'Purser', kind: 'total', n: 20 });
+  if (zero.length) cells.push({ role: 'Parrot', kind: 'zero', ids: zero.map((m) => m.id) });
+  for (const role of ['Navigator', 'Captain', 'Lookout', 'Parrot', 'Cook']) { if (cells.length >= 8 || !pool.length) break; if (cells.some((c) => c.role === role)) continue; cells.push({ role, kind: 'item', item: pick(pool).id }); }
+  return cells.slice(0, 8).map((c, i) => ({ id: i, ...c }));
+};
+const crewHave = (c) => {
+  const recs = Object.values(state.crew.served || {});
+  if (c.kind === 'snacks') return recs.reduce((t, r) => t + r.sn, 0);
+  if (c.kind === 'total') return recs.reduce((t, r) => t + r.n, 0);
+  if (c.kind === 'round') return recs.reduce((t, r) => Math.max(t, r.n), 0);
+  if (c.kind === 'distinct') { const s = new Set(); for (const r of recs) for (const [id] of Object.entries(r.ids)) if (!isFoodItem(id)) s.add(id); return s.size; }
+  if (c.kind === 'zero') return recs.reduce((t, r) => t + (c.ids || []).reduce((u, id) => u + (r.ids[id] || 0), 0), 0);
+  return recs.reduce((t, r) => t + (r.ids[c.item] || 0), 0);
+};
+const crewNeed = (c) => (c.kind === 'item' || c.kind === 'zero' ? 1 : c.n);
+const crewView = () => {
+  const c = state.crew;
+  if (!c || !c.on) return { on: false };
+  const cells = (c.cells || []).map((x) => { const have = crewHave(x), need = crewNeed(x); return { role: x.role, kind: x.kind, n: x.n || 0, item: x.item || '', label: crewLabel(x), have: Math.min(have, need), need, done: have >= need }; });
+  return { on: true, live: crewLive(), ended: !!c.ended || !crewLive(), cells, done: cells.filter((x) => x.done).length, total: cells.length, tailwind: !!c.tailwind, bonus: c.bonus || 0, km: Math.round(c.km || 0), last: c.last || null };
+};
+const voyageView = () => {
+  const v = state.voyage, km = Math.floor(v.km), end = VOYAGE_PORTS[VOYAGE_PORTS.length - 1][1];
+  const next = VOYAGE_PORTS.find((p) => p[1] > km) || null, prev = [...VOYAGE_PORTS].reverse().find((p) => p[1] <= km);
+  return { km, total: end, per: VOYAGE_KM, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, tailwind: crewLive() && !!state.crew.tailwind };
+};
+const roomOrder = (o) => {   // keep the voyage and the crew board in step with a served order (called whenever an order's status changes)
+  const v = state.voyage; v.orders = v.orders || {};
+  let dirty = false;
+  const paid = o.items.filter((i) => !i.free && i.price > 0);
+  const n = paid.reduce((t, i) => t + i.qty, 0);
+  const live = crewLive();
+  if (o.status === 'served' && v.orders[o.id] === undefined && n > 0) {
+    const km = n * VOYAGE_KM * (live && state.crew.tailwind ? 1.5 : 1);
+    v.orders[o.id] = km; v.km += km; dirty = true;
+    const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];
+    if (live) state.crew.km = (state.crew.km || 0) + km;
+  } else if (o.status !== 'served' && v.orders[o.id] !== undefined) {
+    v.km = Math.max(0, v.km - v.orders[o.id]); if (live) state.crew.km = Math.max(0, (state.crew.km || 0) - v.orders[o.id]); delete v.orders[o.id]; dirty = true;
+  }
+  if (live) {
+    const c = state.crew; c.served = c.served || {};
+    const before = new Set(crewView().cells.filter((x) => x.done).map((x) => x.role + x.kind));
+    if (o.status === 'served' && !c.served[o.id] && n > 0) {
+      const ids = {}; for (const i of paid) ids[i.id] = (ids[i.id] || 0) + i.qty;
+      c.served[o.id] = { ids, n: paid.filter((i) => !isFoodItem(i.id)).reduce((t, i) => t + i.qty, 0), sn: paid.filter((i) => isFoodItem(i.id)).reduce((t, i) => t + i.qty, 0) }; dirty = true;
+    } else if (o.status !== 'served' && c.served[o.id]) { delete c.served[o.id]; dirty = true; }
+    if (dirty) {
+      const now = crewView();
+      const fresh = now.cells.filter((x) => x.done && !before.has(x.role + x.kind));
+      if (fresh.length) c.last = { type: 'cleared', role: fresh[0].role, label: fresh[0].label, at: Date.now() };
+      if (now.total && now.done === now.total && !c.tailwind) {   // the whole board is cleared: tailwind
+        c.tailwind = true; c.bonus = Math.round((c.km || 0) * 0.5); v.km += c.bonus; c.last = { type: 'tailwind', at: Date.now() };
+      }
+    }
+  }
+  if (dirty) { save(); broadcast('game'); }
+};
 const profileEntryFor = (o) => ({ oid: o.id, at: Date.now(), items: o.items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })), total: o.items.reduce((n, i) => n + i.price * i.qty, 0) });
 const profileOrderStatus = (o) => {   // keep a profile's history in step with the order: logged when served, removed if that is undone
   const p = o.profile && profiles[o.profile];
@@ -1527,6 +1610,7 @@ async function handleApi(req, res, url) {
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
   // ----- pay for tonight's event (QR code page /tonight) -----
+  if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView() });
   if (method === 'GET' && pathname === '/api/game') return send(res, 200, gameView(profileFrom(req)));
   if (method === 'POST' && pathname === '/api/game/join') {
     const prof = profileFrom(req);
@@ -1910,6 +1994,18 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true });
     }
     if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
+    if (method === 'POST' && pathname === '/api/bar/crew') {
+      const b = await readBody(req);
+      if (b.action === 'start' || b.action === 'reshuffle') {
+        if (b.action === 'reshuffle' && !crewLive()) return send(res, 409, { error: 'No crew night running.' });
+        const keep = b.action === 'reshuffle' ? state.crew : null;
+        state.crew = { on: true, startedAt: keep ? keep.startedAt : Date.now(), cells: crewNew(), served: keep ? keep.served : {}, km: keep ? keep.km : 0, tailwind: keep ? keep.tailwind : false, bonus: keep ? keep.bonus : 0, ended: false };
+      } else if (b.action === 'end') { if (state.crew && state.crew.on) state.crew.ended = true; }
+      else if (b.action === 'off') state.crew = { on: false };
+      else return send(res, 400, { error: 'Bad action' });
+      save(); broadcast('game');
+      return send(res, 200, { crew: crewView(), voyage: voyageView() });
+    }
     if (method === 'POST' && pathname === '/api/bar/game') {
       const b = await readBody(req);
       if (b.action === 'start') {
@@ -1947,6 +2043,8 @@ async function handleApi(req, res, url) {
         owed: owedView(),
         goal: dayGoal(),
         game: gameView(null),
+        crew: crewView(),
+        voyage: voyageView(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),
       });
     }
@@ -2325,7 +2423,7 @@ async function handleApi(req, res, url) {
         state.timings.push({ id: o.id, at: now, day: dayKey(now), placed: o.createdAt, kind: o.kind === 'food' ? 'food' : 'drink', bar: !!o.byBar, wait: made ? made - o.createdAt : null, make: made ? now - made : null, total: now - o.createdAt });
       } else if (status !== 'served' && o.status === 'served') state.timings = (state.timings || []).filter((t) => t.id !== o.id);   // un-served: forget it
       o.status = status;
-      profileOrderStatus(o);
+      profileOrderStatus(o); roomOrder(o);
       save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
@@ -2363,7 +2461,7 @@ async function handleApi(req, res, url) {
         if (it.qty <= 0) o.items = o.items.filter((x) => x !== it);
       }
       if (!o.items.length) o.status = 'cancelled';
-      profileOrderStatus(o);
+      profileOrderStatus(o); roomOrder(o);
       save(); broadcast('orders');
       return send(res, 200, { ok: true, cancelled: o.status === 'cancelled' });
     }

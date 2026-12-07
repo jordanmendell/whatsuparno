@@ -634,6 +634,7 @@
       <p class="greet" id="greet" hidden></p>
       <p class="closedbar" id="closedBar" hidden style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600">Ordering is closed. Customers cannot place new orders. Reopen it in Menu Mgmt.</p>
       <button type="button" class="act main newbtn" id="newOrderBtn">+ New tab</button>
+      <div class="gamectl" id="crewCtl"></div>
       <div class="gamectl" id="gameCtl"></div>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
@@ -1168,11 +1169,24 @@ function renderGameCtl(g) {
     ...(done ? [] : [el('button', { type: 'button', className: 'act main', textContent: 'End game, give stamps', onclick: () => { if (confirm('End the game now? Everyone who played gets a stamp and the winning side gets one more.')) gameDo('end'); } })]),
     el('button', { type: 'button', className: 'act', textContent: done ? 'Clear' : 'Cancel game', onclick: () => { if (done || confirm('Cancel the game without giving stamps?')) gameDo('off'); } }))));
 }
+async function crewDo(action) { try { const { json } = await api('/api/bar/crew', { action }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
+function renderCrewCtl() {
+  const box = $('crewCtl'); box.textContent = '';
+  const c = data.crew, v = data.voyage || {};
+  const vtxt = v.total ? `Voyage: ${v.km.toLocaleString()} of ${v.total.toLocaleString()} km` + (v.next ? ` \u00b7 ${v.next.name} in ${v.next.left.toLocaleString()} km` : ' \u00b7 arrived') : '';
+  if (!c || !c.on || c.ended) {
+    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c && c.ended ? 'ended' : 'not running' })), el('div', { className: 'gmn', textContent: 'Eight crew requests the room fills by ordering. Clear them all for a tailwind. ' + vtxt }), el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start') }))));
+    return;
+  }
+  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c.tailwind ? 'tailwind!' : `${c.done} of ${c.total}` })), el('div', { className: 'gmn', textContent: 'Open: ' + (c.cells.filter((x) => !x.done).map((x) => x.role + ' ' + x.label).join(' \u00b7 ') || 'none') + '. ' + vtxt }), el('div', { className: 'gmr' },
+    el('button', { type: 'button', className: 'act', textContent: 'New requests', onclick: () => { if (confirm('Draw a new set of requests? Everything served tonight still counts towards them.')) crewDo('reshuffle'); } }),
+    el('button', { type: 'button', className: 'act main', textContent: 'End crew night', onclick: () => { if (confirm('End the crew night?')) crewDo('end'); } }))));
+}
 function render() {
   handleCheers();
   setOnline(data.online);
   renderGoal(data.goal);
-  renderGameCtl(data.game);
+  renderGameCtl(data.game); renderCrewCtl();
   renderBoard().catch(() => {});
   renderFun(); renderOrdering();
   renderToMake(); renderFoodAlerts(); renderPayAlerts(); renderOwed();

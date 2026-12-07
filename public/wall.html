@@ -12,20 +12,18 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: none; }
   [hidden] { display: none !important; }
-  .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 4vh 5vw; }
+  .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 4vh 5vw; gap: 2vh; }
   h1 { margin: 0; text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 6vh; color: var(--gold); }
+  .hd { display: flex; justify-content: space-between; align-items: baseline; } .hd h1 { text-align: left; } .hd span { font-size: 3vh; color: #c9bfae; }
   .row { display: flex; align-items: center; gap: 3vw; }
-  .side { width: 22vw; }
-  .side.r { text-align: right; }
-  .name { font-size: 4vh; font-weight: 500; }
-  .port .name { color: var(--port); } .star .name { color: var(--star); }
+  .side { width: 22vw; } .side.r { text-align: right; }
+  .name { font-size: 4vh; font-weight: 500; } .port .name { color: var(--port); } .star .name { color: var(--star); }
   .big { font-family: Georgia, "Times New Roman", serif; font-size: 16vh; line-height: 1; }
   .sub { font-size: 2.6vh; color: var(--muted); }
   .rope { flex: 1; position: relative; height: 12vh; }
   .rope .track { position: absolute; left: 0; right: 0; top: 5vh; height: 2vh; border-radius: 1vh; background: var(--line); }
-  .rope .p, .rope .s { position: absolute; top: 5vh; height: 2vh; transition: width 1.2s ease, left 1.2s ease; }
-  .rope .p { left: 0; background: var(--port); border-radius: 1vh 0 0 1vh; }
-  .rope .s { right: 0; background: var(--star); border-radius: 0 1vh 1vh 0; }
+  .rope .p, .rope .s { position: absolute; top: 5vh; height: 2vh; transition: width 1.2s ease; }
+  .rope .p { left: 0; background: var(--port); border-radius: 1vh 0 0 1vh; } .rope .s { right: 0; background: var(--star); border-radius: 0 1vh 1vh 0; }
   .rope .mid { position: absolute; left: 50%; top: 1vh; width: 2px; height: 10vh; background: #5c5446; }
   .anchor { position: absolute; top: 0; width: 12vh; height: 12vh; margin-left: -6vh; border-radius: 50%; background: var(--gold); color: #13110f; display: flex; align-items: center; justify-content: center; transition: left 1.2s ease; }
   .anchor svg { width: 7vh; height: 7vh; }
@@ -35,39 +33,141 @@
   .logo { width: 22vh; height: 22vh; border-radius: 50%; margin: 0 auto 4vh; display: block; }
   .idle { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .idle h1 { font-size: 7vh; } .idle p { font-size: 3vh; color: var(--muted); margin: 1.5vh 0 0; }
+  .crew { flex: 1; display: flex; gap: 3vw; min-height: 0; }
+  .cap { width: 26vw; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bub { background: var(--text); color: #13110f; border-radius: 2.4vh; padding: 2vh 1.8vw; font-size: 3.2vh; line-height: 1.3; position: relative; margin-bottom: 2vh; min-height: 15vh; }
+  .bub:after { content: ""; position: absolute; left: 5vw; bottom: -1.7vh; border: 1.7vh solid transparent; border-top-color: var(--text); border-bottom: 0; }
+  .cap svg { width: 100%; max-height: 40vh; }
+  .cname { font: 400 3vh Georgia, serif; color: var(--gold); text-align: center; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
+  .c { border-radius: 2vh; padding: 2vh 1.2vw; display: flex; flex-direction: column; justify-content: space-between; background: var(--panel); border: 1px solid #3a342c; }
+  .c .r { font-size: 2.6vh; color: var(--muted); } .c .q { font-size: 3.6vh; line-height: 1.2; } .c .pg { font-size: 2.6vh; color: var(--muted); }
+  .c.ok { background: var(--gold); border-color: var(--gold); color: #13110f; } .c.ok .r, .c.ok .pg { color: #5a4220; } .c.ok .q { font-weight: 600; }
+  .mood { width: 22vw; } .mood .bar { height: 1.6vh; border-radius: 1vh; background: #2a251f; margin-top: 1vh; } .mood .bar i { display: block; height: 100%; border-radius: 1vh; background: var(--gold); transition: width 1s ease; }
+  .cf { display: flex; align-items: center; gap: 3vw; font-size: 3vh; color: #c9bfae; min-height: 9vh; }
+  .cf .rt { flex: 1; } .cf .rt svg { width: 100%; height: 11vh; }
+  .vsvg { flex: 1; min-height: 0; width: 100%; }
 </style>
 </head>
 <body>
-<div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p id="idleMsg">Florence</p></div>
-<div class="stage" id="stage" hidden>
-  <h1 id="title">Port vs Starboard</h1>
+<div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
+
+<div class="stage" id="sCrew" hidden>
+  <div class="hd"><h1>The crew's requests</h1><span id="cCount"></span></div>
+  <div class="crew">
+    <div class="cap">
+      <div class="bub" id="bub"></div>
+      <svg viewBox="0 0 200 250" aria-hidden="true">
+        <path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#1f3a4d"/><path d="M78 164 L100 196 L122 164 Z" fill="#efe8dc"/>
+        <circle cx="100" cy="212" r="5" fill="#d9a45a"/><circle cx="100" cy="232" r="5" fill="#d9a45a"/>
+        <rect x="89" y="146" width="22" height="24" fill="#d9a06f"/>
+        <ellipse cx="64" cy="126" rx="13" ry="22" fill="#3b2a20"/><ellipse cx="136" cy="126" rx="13" ry="22" fill="#3b2a20"/>
+        <circle cx="100" cy="122" r="37" fill="#e2b58c"/>
+        <path d="M60 104 Q100 56 140 104 L140 108 H60 Z" fill="#1f3a4d"/><rect x="60" y="100" width="80" height="9" fill="#d9a45a"/>
+        <ellipse cx="100" cy="110" rx="50" ry="7" fill="#14263a"/><circle cx="100" cy="86" r="9" fill="#d9a45a"/><circle cx="100" cy="86" r="4" fill="#1f3a4d"/>
+        <circle cx="87" cy="126" r="3.5" fill="#2b1d14"/><circle cx="113" cy="126" r="3.5" fill="#2b1d14"/>
+        <path id="mouth" d="M87 141 Q100 152 113 141" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="80" cy="136" r="5" fill="#e59a7e" opacity=".6"/><circle cx="120" cy="136" r="5" fill="#e59a7e" opacity=".6"/>
+      </svg>
+      <div class="cname">Captain Rosa</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="cf">
+    <div class="mood"><div id="moodTxt"></div><div class="bar"><i id="moodBar"></i></div></div>
+    <div class="rt"><svg viewBox="0 0 340 100" preserveAspectRatio="xMidYMid meet" id="miniRoute"></svg></div>
+    <div style="text-align:right" id="cNext"></div>
+  </div>
+</div>
+
+<div class="stage" id="sTeam" hidden>
+  <h1>Port vs Starboard</h1>
   <div id="play">
     <div class="row">
       <div class="side port"><div class="name">Port</div><div class="big" id="pPer">0</div><div class="sub">points per person</div><div class="sub" id="pN"></div></div>
-      <div class="rope">
-        <div class="track"></div><div class="p" id="ropeP"></div><div class="s" id="ropeS"></div><div class="mid"></div>
-        <div class="anchor" id="anchor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div>
-      </div>
+      <div class="rope"><div class="track"></div><div class="p" id="ropeP"></div><div class="s" id="ropeS"></div><div class="mid"></div>
+        <div class="anchor" id="anchor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div></div>
       <div class="side star r"><div class="name">Starboard</div><div class="big" id="sPer">0</div><div class="sub">points per person</div><div class="sub" id="sN"></div></div>
     </div>
   </div>
   <div class="center" id="end" hidden><div class="win" id="winTxt"></div><div class="sub" id="endSub"></div></div>
-  <div class="foot"><span id="footL">Drinks, snacks and zero-proof drinks all count</span><span id="footR">Pick your side in the Surf Ventura app</span></div>
+  <div class="foot"><span>Drinks, snacks and zero-proof drinks all count</span><span id="footR">Pick your side in the Surf Ventura app</span></div>
 </div>
+
+<div class="stage" id="sVoy" hidden>
+  <div class="hd"><h1>Voyage to Ventura</h1><span id="vKm"></span></div>
+  <svg class="vsvg" id="vSvg" viewBox="0 0 340 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="foot"><span id="vPer"></span><span id="vNext"></span></div>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
+const ns = 'http://www.w3.org/2000/svg';
+const mk = (p, t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; };
 const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1);
+const num = (n) => Math.round(n).toLocaleString('en-GB');
 const people = (n) => n + (n === 1 ? ' person' : ' people');
-async function tick() {
-  let g;
-  try { g = await (await fetch('/api/game', { cache: 'no-store' })).json(); } catch { return; }
-  if (!g.on) { $('idle').hidden = false; $('stage').hidden = true; $('idleMsg').textContent = 'No game on right now'; return; }
-  $('idle').hidden = true; $('stage').hidden = false;
-  const p = g.sides.port, s = g.sides.star;
+let G = { on: false }, C = { on: false }, V = null, rot = 0, tickN = 0;
+
+// the route: ports are fixed points; the ship sits between two of them according to the distance sailed
+const PTS = [[24, 42], [96, 70], [190, 46], [262, 76], [318, 40]];
+function shipAt(v) {
+  const km = v.km; let i = 0;
+  for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) i = k;
+  const a = v.ports[i], b = v.ports[Math.min(i + 1, v.ports.length - 1)];
+  const t = b.km > a.km ? Math.min(1, Math.max(0, (km - a.km) / (b.km - a.km))) : 1;
+  return { i, x: PTS[i][0] + (PTS[Math.min(i + 1, PTS.length - 1)][0] - PTS[i][0]) * t, y: PTS[i][1] + (PTS[Math.min(i + 1, PTS.length - 1)][1] - PTS[i][1]) * t };
+}
+function drawRoute(svg, v, big) {
+  svg.textContent = '';
+  const s = shipAt(v), d = (pts) => 'M' + pts.map((p) => p[0] + ' ' + p[1]).join(' L');
+  if (big) mk(svg, 'rect', { width: 340, height: 110, rx: 4, fill: '#0f2a33' });
+  mk(svg, 'path', { d: d(PTS), fill: 'none', stroke: '#4a5a60', 'stroke-width': big ? 2 : 1.5, 'stroke-dasharray': '4 4', 'stroke-linejoin': 'round' });
+  mk(svg, 'path', { d: d([...PTS.slice(0, s.i + 1), [s.x, s.y]]), fill: 'none', stroke: '#d9a45a', 'stroke-width': big ? 3 : 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  PTS.forEach((p, i) => { const done = v.km >= v.ports[i].km; mk(svg, 'circle', { cx: p[0], cy: p[1], r: big ? 4 : 3, fill: done ? '#d9a45a' : '#0f2a33', stroke: done ? 'none' : '#9a8f7e', 'stroke-width': 1.5 });
+    if (big) mk(svg, 'text', { x: p[0], y: p[1] + (i % 2 ? 16 : -9), 'text-anchor': 'middle', 'font-size': 8, fill: done ? '#efe8dc' : '#9a8f7e' }, v.ports[i].name); });
+  const g = mk(svg, 'g', { transform: 'translate(' + s.x + ' ' + s.y + ')' });
+  mk(g, 'path', { d: 'M-8 0 h16 l-3.5 5 h-9 z', fill: '#d9a45a' }); mk(g, 'path', { d: 'M1 -1 V-12 L8 -1 z', fill: '#efe8dc' });
+}
+
+// Captain Rosa: a line for what just happened
+const hash = (n) => { n = Math.floor(n) % 2147483647; return (n * 1103515245 + 12345) & 0x7fffffff; };
+const pickLine = (list, seed) => list[hash(seed) % list.length];
+function captainLine(c) {
+  const age = c.last ? (Date.now() - c.last.at) / 1000 : 1e9, seed = c.last ? c.last.at : Math.floor(Date.now() / 30000);
+  if (c.last && c.last.type === 'tailwind' && age < 120) return pickLine(['Tailwind! Every sail is full. +' + num(c.bonus) + ' km for the log.', 'The whole crew is fed. The wind is ours, +' + num(c.bonus) + ' km!'], seed);
+  if (c.last && c.last.type === 'cleared' && age < 25) return pickLine(['Grazie! ' + c.last.role + ' is happy.', c.last.role + ' says thanks. Next!', 'One off the list. Bravo!', 'Perfetto. ' + c.last.role + ' approves.'], seed);
+  if (c.done === c.total && c.total) return 'The crew is delighted. Smooth sailing tonight!';
+  const cook = c.cells.find((x) => x.role === 'Cook' && !x.done);
+  if (cook && c.done >= 2) return pickLine(['The cook says the crew is still hungry. Send snacks to the galley.', 'Snacks! The galley is running low.'], Math.floor(Date.now() / 60000));
+  if (c.done === 0) return pickLine(['Welcome aboard! The crew has ' + c.total + ' requests tonight.', 'Buonasera! ' + c.total + ' crew members, ' + c.total + ' wishes.'], c.total);
+  if (c.done >= c.total - 2) return 'Almost there. The wind is rising.';
+  return pickLine(['The crew is in good spirits. Keep them coming.', 'Smooth water so far. Who wants to help the crew?', 'Good progress, friends. The ship is steady.'], Math.floor(Date.now() / 45000));
+}
+function drawCrew() {
+  const c = C;
+  $('cCount').textContent = c.done + ' of ' + c.total + ' fulfilled';
+  $('bub').textContent = captainLine(c);
+  const g = $('grid'); g.textContent = '';
+  const nextOpen = c.cells.find((x) => !x.done && x.role === 'Cook') || c.cells.find((x) => !x.done);
+  for (const x of c.cells) {
+    const d = document.createElement('div'); d.className = 'c' + (x.done ? ' ok' : '');
+    d.innerHTML = '<div class="r"></div><div class="q"></div><div class="pg"></div>';
+    d.children[0].textContent = x.role + (x.done ? ' · done' : ''); d.children[1].textContent = x.label;
+    d.children[2].textContent = !x.done && x.need > 1 ? x.have + ' of ' + x.need : '';
+    if (!x.done && nextOpen && x === nextOpen && c.done >= 2) d.style.borderColor = '#d9a45a', d.style.borderWidth = '3px';
+    g.appendChild(d);
+  }
+  const r = c.total ? c.done / c.total : 0;
+  $('moodTxt').textContent = 'Crew mood: ' + (r === 1 ? 'delighted' : r >= 0.6 ? 'well fed' : r >= 0.25 ? 'peckish' : 'hungry');
+  $('moodBar').style.width = Math.round(r * 100) + '%';
+  if (V) { drawRoute($('miniRoute'), V, false); $('cNext').innerHTML = (c.tailwind ? 'Tailwind tonight<br>' : 'Clear all ' + c.total + ': tailwind<br>') + '<span style="color:#9a8f7e;font-size:2.4vh">' + (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'We made it to Ventura') + '</span>'; }
+}
+function drawTeam() {
+  const g = G, p = g.sides.port, s = g.sides.star;
   $('pPer').textContent = fmt(p.per); $('sPer').textContent = fmt(s.per);
   $('pN').textContent = people(p.n) + ' on board'; $('sN').textContent = people(s.n) + ' on board';
-  const tot = p.per + s.per, share = tot ? s.per / tot : 0.5;   // 0 = all Port, 1 = all Starboard
-  const pos = Math.round(share * 1000) / 10;
+  const tot = p.per + s.per, share = tot ? s.per / tot : 0.5, pos = Math.round(share * 1000) / 10;
   $('anchor').style.left = pos + '%'; $('ropeP').style.width = pos + '%'; $('ropeS').style.width = (100 - pos) + '%';
   $('play').hidden = g.ended; $('end').hidden = !g.ended;
   if (g.ended) {
@@ -75,9 +175,27 @@ async function tick() {
     $('winTxt').style.color = g.winner === 'port' ? 'var(--port)' : g.winner === 'star' ? 'var(--star)' : 'var(--gold)';
     $('endSub').textContent = 'Port ' + fmt(p.per) + ' · Starboard ' + fmt(s.per) + ' points per person. Everyone who played got a stamp, and the winners got a second one.';
     $('footR').textContent = 'Thanks for playing';
-  } else {
-    $('footR').textContent = g.locked ? 'Sides are locked' : g.lockAt ? 'Switch sides until ' + new Date(g.lockAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pick your side in the Surf Ventura app';
-  }
+  } else $('footR').textContent = g.locked ? 'Sides are locked' : g.lockAt ? 'Switch sides until ' + new Date(g.lockAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pick your side in the Surf Ventura app';
+}
+function drawVoyage() {
+  const v = V; drawRoute($('vSvg'), v, true);
+  $('vKm').textContent = v.arrived ? 'Arrived in Ventura!' : num(v.km) + ' of ' + num(v.total) + ' km';
+  $('vPer').textContent = '1 drink or snack = ' + v.per + ' km' + (v.tailwind ? ' · tailwind tonight' : '');
+  $('vNext').textContent = v.next ? 'Next port: ' + v.next.name + ', ' + num(v.next.left) + ' km' : 'Time to celebrate';
+}
+async function tick() {
+  try { G = await (await fetch('/api/game', { cache: 'no-store' })).json(); const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
+  const screens = [];
+  if (C.on && !C.ended) screens.push('sCrew');
+  if (G.on) screens.push('sTeam');
+  if (V && V.km > 0) screens.push('sVoy');
+  const fresh = C.on && !C.ended && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
+  let show = screens.length ? screens[Math.floor(rot / 7) % screens.length] : '';   // 7 ticks of 3 s = about 20 s per screen
+  if (fresh) show = 'sCrew';
+  for (const id of ['sCrew', 'sTeam', 'sVoy']) $(id).hidden = id !== show;
+  $('idle').hidden = !!show;
+  if (show === 'sCrew') drawCrew(); else if (show === 'sTeam') drawTeam(); else if (show === 'sVoy') drawVoyage();
+  if (!fresh) rot++;
 }
 tick(); setInterval(tick, 3000);
 </script>
