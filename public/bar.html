@@ -583,7 +583,8 @@
     #viewEdit, #viewMenu, #viewMembers, #viewCosts { overflow-y: auto; padding: 28px 16px 48px; }
     #viewEdit > .col, #viewMenu > .col, #viewMembers > .col, #viewCosts > .col { width: 100%; max-width: 880px; margin: 0 auto; overflow: visible; }
   }
-  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; overflow-y: auto; } .col { overflow: visible; } html, body { height: auto; } }
+  @media (max-width: 800px) { .items .qrow { flex-wrap: wrap; row-gap: 6px; } .items .qrow .iname { flex: 1 1 150px; min-width: 0; } .items .qrow .rtoggle { margin-left: 8px; } }
+  @media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .col { overflow: visible; min-width: 0; } html, body { height: auto; } }
 </style>
 </head>
 <body>
@@ -1181,7 +1182,7 @@ function render() {
     if (fm >= FOOD_ALERT_MIN) card.append(el('div', { className: 'foodstrip' }, el('span', { textContent: '\u23f1' }), el('span', { textContent: 'Food in the kitchen ' + fm + ' min' })));
     card.append(el('div', { className: 'items' }, ...o.items.flatMap((i) => {
       const rec = recipeOf(i.id), key = i.id, open = openRecipes.has(key);
-      const row = el('div', { style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
+      const row = el('div', { className: 'qrow', style: 'display:flex;align-items:center;margin:3px 0;gap:0' }, itemIconFor(i.id, 16), el('span', { className: 'iname', textContent: `${i.qty} × ${tr(i.name)}` }));
       if (!rec) { if (ingredientsOf(i.id)) row.append(el('span', { className: 'ing', textContent: ingredientsOf(i.id) })); row.append(el('span', { style: 'flex:1' }), ...editBtns(o, i)); return [row]; }
       const bk = el('span', { className: 'bkic' }); bk.innerHTML = BOOK_SVG;
       const tg = el('button', { type: 'button', className: 'rtoggle' + (open ? ' open' : ''), 'aria-expanded': open ? 'true' : 'false', onclick: () => { if (openRecipes.has(key)) openRecipes.delete(key); else { openRecipes.add(key); api('/api/bar/recipe-look', { id: i.id }).catch(() => {}); } saveOpenRecipes(); render(); } }, bk, open ? 'Hide recipe' : 'How to make', el('span', { className: 'chev', textContent: '⌄' }));
