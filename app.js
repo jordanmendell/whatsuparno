@@ -1676,10 +1676,15 @@ async function handleApi(req, res, url) {
       if (!name || !init) return send(res, 400, { error: 'Enter your first name and last initial.' });
       if (badName(name)) return send(res, 400, { error: 'Please use your real name.', code: 'bad_name' });
       if (Object.keys(profiles).length >= 20000) return send(res, 503, { error: 'Profiles are full right now.' });
+      const em = String(body.email || '').trim().toLowerCase().slice(0, 120);   // optional, for event updates
+      if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return send(res, 400, { error: 'Enter a valid email address.', code: 'bad_email' });
+      if (em && Object.values(profiles).some((x) => x.email === em && !x.pendingDeletion)) return send(res, 409, { error: 'That email is already used by another profile.', code: 'email_taken' });
       let id; do { id = crypto.randomBytes(8).toString('hex'); } while (profiles[id]);
       const token = crypto.randomBytes(24).toString('base64url');
       const p = { id, token, code: newCode(), name, init, avatar: '', createdAt: Date.now(), lastSeen: Date.now(), orders: [] };
+      if (em) p.email = em;
       if (body.lang === 'it' || body.lang === 'en') p.lang = body.lang;
+      if (em && emailOn()) { p.codeMails = [Date.now()]; codeMail(em, p.code, p.lang, 'recovery').catch(() => {}); }
       profiles[id] = p; saveProfiles();
       return send(res, 201, { id, token, profile: profileView(p) });
     }
