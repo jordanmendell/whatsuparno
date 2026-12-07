@@ -652,6 +652,12 @@
         <button class="act" id="muteBtn" type="button" aria-pressed="false">Sounds: On</button>
         <span class="empty" style="margin:0;flex-basis:100%" id="muteNote">Mutes every sound on every bar screen: new orders, cheers and payments. Orders still arrive and flash as usual.</span>
       </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+        <b>Name announcement</b>
+        <button class="act" id="announceBtn" type="button">Announce name: Off</button>
+        <button class="act" id="announceTest" type="button">Test voice</button>
+        <span class="empty" style="margin:0;flex-basis:100%">Says the customer's name out loud when a new order arrives, on every bar screen. Tap the first button to switch: Off, after the order sound, or instead of it. Muting sounds also mutes this. The voice comes from the device, so it can sound different on each one.</span>
+      </div>
       <p class="empty">Edit a name or price and tap Save. Mark an item sold out when you run out, or delete it to remove it from the menu entirely. Orders already placed keep the name and price they were ordered at.</p>
       <div id="menuAdd" style="margin:0 0 8px"></div>
       <input id="menuFind" type="search" placeholder="Find an item…" aria-label="Find an item" style="margin:4px 0 8px">
@@ -811,7 +817,18 @@ async function loadOneSound(sd) {
   } catch { soundTried[sd.id] = false; }
 }
 const loadOrderSounds = () => soundList().forEach(loadOneSound);
-function stopAllSounds() { for (const x of [...activeSrcs]) { try { x.stop(); } catch {} } activeSrcs.clear(); }
+// Name announcement: the device's own speech voice. Modes: off / after (once the order sound has played) / instead (of the sound).
+let announceMode = 'off', speakTimer = null;
+function stopSpeaking() { clearTimeout(speakTimer); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} }
+function speak(text, force) {
+  if ((soundMuted && !force) || !text || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch {}
+}
+function announceText(list) {   // list of { name, food }
+  const names = list.map((x) => (x.food ? 'Food order, ' : 'New order, ') + x.name);
+  return names.join('. ');
+}
+function stopAllSounds() { stopSpeaking(); for (const x of [...activeSrcs]) { try { x.stop(); } catch {} } activeSrcs.clear(); }
 function playSound(id, force) {
   if (soundMuted && !force) return;
   try {
@@ -884,10 +901,21 @@ async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
   if (soundMuted !== !!data.soundsMuted) { soundMuted = !!data.soundsMuted; renderMute(); }
-  let freshSound = null;
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { const sid = orderSoundId(o); if (!freshSound || (freshSound === 'chime' && sid !== 'chime')) freshSound = sid; flashAt.set(o.id, Date.now()); } } }
+  if (announceMode !== (data.announce || 'off')) { announceMode = data.announce || 'off'; renderAnnounce(); }
+  let freshSound = null; const freshNames = [];
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { freshNames.push({ name: o.table, food: o.kind === 'food' }); const sid = orderSoundId(o); if (!freshSound || (freshSound === 'chime' && sid !== 'chime')) freshSound = sid; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
-  if (freshSound) { loadOrderSounds(); playSound(freshSound); }
+  if (freshSound) {
+    loadOrderSounds();
+    if (announceMode === 'instead' && !soundMuted) speak(announceText(freshNames));
+    else {
+      playSound(freshSound);
+      if (announceMode === 'after' && !soundMuted) {   // wait for the sound to finish (at most 5 s), then say the name
+        const sd = soundList().find((x) => x.id === freshSound), buf = soundBufs[freshSound];
+        stopSpeaking(); speakTimer = setTimeout(() => speak(announceText(freshNames)), Math.min(5000, ((buf && buf.duration) || 1) * 1000) + 150);
+      }
+    }
+  }
   render();
 }
 
@@ -1001,13 +1029,20 @@ function renderOrdering() {
   $('closedBar').textContent = o.mode === 'closed' ? 'Ordering is closed (set by hand). Customers cannot place new orders. Change it in Menu Mgmt.' : 'Ordering is closed outside opening hours (' + scheduleText(o.schedule) + '). Use Menu Mgmt to open it for tonight.';
 }
 $('orderingBtn').onclick = () => { const m = ordering().mode; api('/api/bar/ordering', { mode: m === 'auto' ? 'closed' : m === 'closed' ? 'open' : 'auto' }); };
+function renderAnnounce() {
+  const b = $('announceBtn'); if (!b) return;
+  b.textContent = 'Announce name: ' + (announceMode === 'after' ? 'After sound' : announceMode === 'instead' ? 'Instead of sound' : 'Off');
+  b.classList.toggle('main', announceMode !== 'off');
+}
+$('announceBtn').onclick = async () => { const next = announceMode === 'off' ? 'after' : announceMode === 'after' ? 'instead' : 'off'; const { status } = await api('/api/bar/announce', { mode: next }); if (status === 200) { announceMode = next; renderAnnounce(); } };
+$('announceTest').onclick = () => speak(announceText([{ name: 'Jordan M.', food: false }]), true);
 function renderMute() {
   const b = $('muteBtn'); if (!b) return;
   b.textContent = soundMuted ? 'Sounds: Muted' : 'Sounds: On';
   b.setAttribute('aria-pressed', String(soundMuted)); b.classList.toggle('main', soundMuted);
   const tg = $('muteTag'); if (tg) tg.hidden = !soundMuted;
 }
-$('muteBtn').onclick = async () => { const want = !soundMuted; const { status } = await api('/api/bar/sounds', { muted: want }); if (status === 200) { soundMuted = want; renderMute(); if (!want) playSound('chime'); } };
+$('muteBtn').onclick = async () => { stopSpeaking(); const want = !soundMuted; const { status } = await api('/api/bar/sounds', { muted: want }); if (status === 200) { soundMuted = want; renderMute(); if (!want) playSound('chime'); } };
 $('muteTag').onclick = () => $('muteBtn').click();
 renderMute();
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });

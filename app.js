@@ -1716,6 +1716,7 @@ async function handleApi(req, res, url) {
         sounds: SOUNDS,
         fun: funInfo(),
         soundsMuted: !!state.soundsMuted,
+        announce: state.announce || 'off',
         ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
@@ -2135,6 +2136,13 @@ async function handleApi(req, res, url) {
       state.fun = { on: !!on };
       save(); broadcast();
       return send(res, 200, { ok: true, fun: funInfo() });
+    }
+    if (method === 'POST' && pathname === '/api/bar/announce') {
+      const mode = String((await readBody(req)).mode || '');
+      if (!['off', 'after', 'instead'].includes(mode)) return send(res, 400, { error: 'Unknown mode' });
+      state.announce = mode;   // speak the customer's name when a new order arrives (off by default)
+      save(); broadcast();
+      return send(res, 200, { ok: true, announce: mode });
     }
     if (method === 'POST' && pathname === '/api/bar/sounds') {
       state.soundsMuted = !!(await readBody(req)).muted;   // one switch for every bar screen
