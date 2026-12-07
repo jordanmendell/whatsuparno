@@ -407,7 +407,7 @@ const I18N = {
     yourName: 'Your name', yourEmail: 'Email address', guestsLbl: 'Bringing friends? Additional people (optional)', guestsOpt: '+{n}',
     hostedBy: 'Hosted by', showName: 'Show my name on the guest list', andOthers: '{names} and {n} others', andOne: '{names} and 1 other',
     about: 'About this event', joinUs: 'Join us', beFirst: 'Be the first to register!',
-    register: 'Register', confirmReg: 'Count me in', yourIn: "You're in!", seeYou: 'See you on {day}.', youAre: 'Registered for {n} {people}.', person: 'person', people: 'people',
+    register: 'Register', confirmReg: 'Count me in', yourIn: "You're in!", menuMsg: 'Thirsty? Scan the menu QR code at your table, or open the menu here and order drinks right on your phone.', menuBtn: 'Open the menu', seeYou: 'See you on {day}.', youAre: 'Registered for {n} {people}.', person: 'person', people: 'people',
     cancelReg: 'Cancel my registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it',
     moreInfo: 'More info', gone: 'This event is no longer open for registration.', fullMsg: 'This event is full. Check back in case a spot opens up.',
     addCal: 'Add to calendar', share: 'Share', copied: 'Link copied', netErr: 'Connection problem. Please try again.', regPay: 'Register and pay {amt}', priceEach: '{amt} per person', paidNote: 'Paid online. To cancel or change, please contact the bar.', payChecking: 'Confirming your payment…', payFail: 'The payment did not go through. You are not registered.', payReview: 'Your payment arrived but we could not confirm your spot (the event may be full). The bar will refund or contact you.', payPending: 'We have not received the payment yet. Refresh in a minute.', err_rsvp_nopay: 'Online payment is not available right now. Please ask the bar.', err_rsvp_paysrv: 'Could not start the payment. Please try again.', err_rsvp_paid: 'This registration was paid online. Please contact the bar to cancel.', genericErr: 'Something went wrong. Please try again.',
@@ -422,7 +422,7 @@ const I18N = {
     yourName: 'Il tuo nome', yourEmail: 'Indirizzo email', guestsLbl: 'Vieni con amici? Persone in più (facoltativo)', guestsOpt: '+{n}',
     hostedBy: 'Organizzato da', showName: "Mostra il mio nome nell'elenco ospiti", andOthers: '{names} e altri {n}', andOne: '{names} e un altro',
     about: "Informazioni sull'evento", joinUs: 'Unisciti a noi', beFirst: 'Sii il primo a iscriverti!',
-    register: 'Iscriviti', confirmReg: 'Ci sono!', yourIn: 'Sei dentro!', seeYou: 'Ci vediamo {day}.', youAre: 'Iscrizione per {n} {people}.', person: 'persona', people: 'persone',
+    register: 'Iscriviti', confirmReg: 'Ci sono!', yourIn: 'Sei dentro!', menuMsg: 'Hai sete? Scansiona il QR del menu sul tavolo, oppure apri il menu qui e ordina i drink direttamente dal telefono.', menuBtn: 'Apri il menu', seeYou: 'Ci vediamo {day}.', youAre: 'Iscrizione per {n} {people}.', person: 'persona', people: 'persone',
     cancelReg: 'Annulla la mia iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni',
     moreInfo: 'Maggiori info', gone: 'Questo evento non è più aperto alle iscrizioni.', fullMsg: "L'evento è al completo. Ricontrolla se si libera un posto.",
     addCal: 'Aggiungi al calendario', share: 'Condividi', copied: 'Link copiato', netErr: 'Problema di connessione. Riprova.', regPay: 'Iscriviti e paga {amt}', priceEach: '{amt} a persona', paidNote: 'Pagato online. Per annullare o modificare, contatta il bar.', payChecking: 'Conferma del pagamento…', payFail: 'Il pagamento non è andato a buon fine. Non sei iscritto.', payReview: 'Il pagamento è arrivato ma non abbiamo potuto confermare il posto (l\'evento potrebbe essere al completo). Il bar ti rimborserà o ti contatterà.', payPending: 'Pagamento non ancora ricevuto. Aggiorna tra un minuto.', err_rsvp_nopay: 'Il pagamento online non è disponibile al momento. Chiedi al bar.', err_rsvp_paysrv: 'Impossibile avviare il pagamento. Riprova.', err_rsvp_paid: 'Iscrizione pagata online. Contatta il bar per annullare.', genericErr: 'Qualcosa è andato storto. Riprova.',
@@ -573,6 +573,7 @@ function render() {
       box.append(row);
       const row2 = el('div', { className: 'btnrow' });
       if (ev.minePaid) {
+        box.append(el('p', { className: 'edesc', textContent: t('menuMsg'), style: 'margin:14px 0 8px' }), el('div', { className: 'btnrow' }, el('a', { className: 'cta ghost', href: '/', textContent: t('menuBtn') })));
         row2.append(el('span', { className: 'edesc', textContent: t('paidNote') }));
       } else if (!ui.confirmCancel) {
         const c = el('button', { type: 'button', className: 'link', textContent: t('cancelReg') }); c.onclick = () => { ui.confirmCancel = true; render(); }; row2.append(c);

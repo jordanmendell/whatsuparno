@@ -2299,14 +2299,16 @@ function qrCanvas(url, title) {
   c.fillStyle = '#999'; c.font = '24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; c.fillText('Surf Ventura', W / 2, tH + qs + 100);
   return cv;
 }
-function openQrMaker(ev) {
+async function openQrMaker(ev) {
   const origin = location.origin;
+  let vk = ''; try { const r = await api('/api/bar/venue-link'); if (r.status === 200 && r.json.required && r.json.key) vk = r.json.key; } catch {}
+  const kq = (u) => vk ? u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(vk) : u;
   const presets = [
     ...(ev && ev.id ? [{ id: 'event', label: 'This event: ' + (ev.titleEn || ev.titleIt || 'event'), url: origin + '/e/' + ev.id, title: 'Event registration' }] : []),
-    ...(ev && ev.id && Number(ev.price) > 0 ? [{ id: 'evpay', label: 'Pay for this event', url: origin + '/tonight?e=' + encodeURIComponent(ev.id), title: 'Pay for tonight' }] : []),
+    ...(ev && ev.id && Number(ev.price) > 0 ? [{ id: 'evpay', label: 'Pay for this event', url: kq(origin + '/tonight?e=' + encodeURIComponent(ev.id)), title: 'Pay for tonight' }] : []),
     { id: 'events', label: 'All events (registration)', url: origin + '/events', title: 'Event registration' },
-    { id: 'pay', label: 'Pay for tonight’s event', url: origin + '/tonight', title: 'Pay for tonight' },
-    { id: 'menu', label: 'Order from the menu', url: origin + '/', title: 'Scan to order' },
+    { id: 'pay', label: 'Pay for tonight’s event', url: kq(origin + '/tonight'), title: 'Pay for tonight' },
+    { id: 'menu', label: 'Order from the menu', url: kq(origin + '/'), title: 'Scan to order' },
     { id: 'custom', label: 'Anything else…', url: '', title: '' },
   ];
   const dlg = el('dialog', { className: 'qrdlg' });

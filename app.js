@@ -1464,7 +1464,7 @@ async function handleApi(req, res, url) {
     const fn = prof ? normPerson(prof.name) : '', ini = prof ? normPerson(prof.init).slice(0, 1) : '';
     const isMe = (r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id) || (prof && fn && ini && (() => { const w = normPerson(r.name).split(' '); return w[0] === fn && w.slice(1).some((x) => x[0] === ini); })());
     const evs = upcomingEvents().filter((e) => e.nextDate === today && e.price > 0).map((e) => ({ id: e.id, title: e.title, time: e.time, price: e.price, image: e.image, paid: (rsvps[rsvpKey(e.id, e.nextDate)] || []).some((r) => r.paid && isMe(r)) }));
-    return send(res, 200, { events: evs, payOn: sumupOn() });
+    return send(res, 200, { events: evs, payOn: sumupOn(), bar: venueOk(req, url) });
   }
   if (method === 'POST' && pathname === '/api/tonight/pay') {
     if (!sumupOn()) return send(res, 404, { error: 'Online payment is not available.', code: 'off' });
@@ -1492,7 +1492,7 @@ async function handleApi(req, res, url) {
       const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
         checkout_reference: ref, amount: amount / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
         description: ('Event: ' + ((ev.title && (ev.title.en || ev.title.it)) || ev.id) + ' x' + people + ' - ' + name).slice(0, 100),
-        redirect_url: base + '/tonight?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+        redirect_url: base + '/tonight?pay=' + ref + (VENUE_KEY && venueOk(req, url) ? '&k=' + encodeURIComponent(VENUE_KEY) : ''), return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
       const c = await r.json().catch(() => ({}));
       if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp tonight checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
       state.payChecks[ref] = { ref, id: c.id, kind: 'door', eventId: ev.id, date: ev.nextDate, name, email, profile: prof ? prof.id : '', people, lang: b.lang === 'it' ? 'it' : 'en', amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
@@ -1582,7 +1582,7 @@ async function handleApi(req, res, url) {
     const status = await finalizePay(p).catch(() => 'pending');
     if (p.kind === 'event') return send(res, 200, { status, event: p.eventId, date: p.date, token: status === 'paid' ? p.token : undefined });
     if (p.kind === 'owed') return send(res, 200, { status, kind: 'owed', name: p.name });
-    if (p.kind === 'door') return send(res, 200, { status, kind: 'door', ...(status === 'paid' && p.newProfile ? { newProfile: p.newProfile } : {}), name: p.name, people: p.people, amount: p.amount, event: p.eventId, title: (upcomingEvents().find((e) => e.id === p.eventId) || {}).title });
+    if (p.kind === 'door') return send(res, 200, { status, kind: 'door', bar: venueOk(req, url), ...(status === 'paid' && p.newProfile ? { newProfile: p.newProfile } : {}), name: p.name, people: p.people, amount: p.amount, event: p.eventId, title: (upcomingEvents().find((e) => e.id === p.eventId) || {}).title });
     if (p.kind === 'order') return send(res, 200, { status, kind: 'order', name: p.table, lines: status === 'paid' ? p.items.map((i) => ({ name: i.name, qty: i.qty })) : undefined });
     return send(res, 200, { status, name: p.table });
   }
