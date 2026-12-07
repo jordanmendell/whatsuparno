@@ -824,9 +824,13 @@ function speak(text, force) {
   if ((soundMuted && !force) || !text || !('speechSynthesis' in window)) return;
   try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch {}
 }
-function announceText(list) {   // list of { name, food }
-  const names = list.map((x) => (x.food ? 'Food order, ' : 'New order, ') + x.name);
-  return names.join('. ');
+function announceText(list) {   // list of { name, food, items:[{name, qty}] }: "New order, Jordan M., 3 Guinness, 1 Hemingway"
+  return list.map((x) => {
+    const lines = (x.items || []).map((i) => ({ q: i.qty, n: String(tr(i.name) || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim() })).filter((l) => l.n);
+    const said = lines.slice(0, 4).map((l) => l.q + ' ' + l.n);
+    if (lines.length > 4) said.push('and ' + (lines.length - 4) + ' more');
+    return [x.food ? 'Food order' : 'New order', x.name, ...said].join(', ');
+  }).join('. ');
 }
 function stopAllSounds() { stopSpeaking(); for (const x of [...activeSrcs]) { try { x.stop(); } catch {} } activeSrcs.clear(); }
 function playSound(id, force) {
@@ -903,7 +907,7 @@ async function load() {
   if (soundMuted !== !!data.soundsMuted) { soundMuted = !!data.soundsMuted; renderMute(); }
   if (announceMode !== (data.announce || 'off')) { announceMode = data.announce || 'off'; renderAnnounce(); }
   let freshSound = null; const freshNames = [];
-  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { freshNames.push({ name: o.table, food: o.kind === 'food' }); const sid = orderSoundId(o); if (!freshSound || (freshSound === 'chime' && sid !== 'chime')) freshSound = sid; flashAt.set(o.id, Date.now()); } } }
+  for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { freshNames.push({ name: o.table, food: o.kind === 'food', items: o.items }); const sid = orderSoundId(o); if (!freshSound || (freshSound === 'chime' && sid !== 'chime')) freshSound = sid; flashAt.set(o.id, Date.now()); } } }
   firstLoad = false;
   if (freshSound) {
     loadOrderSounds();
@@ -1035,7 +1039,7 @@ function renderAnnounce() {
   b.classList.toggle('main', announceMode !== 'off');
 }
 $('announceBtn').onclick = async () => { const next = announceMode === 'off' ? 'after' : announceMode === 'after' ? 'instead' : 'off'; const { status } = await api('/api/bar/announce', { mode: next }); if (status === 200) { announceMode = next; renderAnnounce(); } };
-$('announceTest').onclick = () => speak(announceText([{ name: 'Jordan M.', food: false }]), true);
+$('announceTest').onclick = () => speak(announceText([{ name: 'Jordan M.', food: false, items: [{ name: 'Guinness', qty: 3 }, { name: 'Hemingway', qty: 1 }] }]), true);
 function renderMute() {
   const b = $('muteBtn'); if (!b) return;
   b.textContent = soundMuted ? 'Sounds: Muted' : 'Sounds: On';
