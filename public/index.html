@@ -82,16 +82,12 @@
   .loy .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .loy h3 { margin: 0; font: 400 18px var(--display); color: var(--accent-strong); }
   .loy .cnt { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .loy .pips { display: flex; gap: 6px; margin: 10px 0 6px; }
-  .loy .pips i { flex: 1; height: 8px; border-radius: 99px; background: var(--line); }
-  .loy .pips i.on { background: var(--accent); }
+  .loy svg.stamps { display: block; width: 100%; margin: 10px 0 4px; color: var(--accent); overflow: visible; }
+  .loy.earned { border-color: var(--accent); }
+  .loy.earned .cnt { color: var(--accent-strong); }
+  .loy .redeem { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: 500 15px var(--body); cursor: pointer; }
+  .loy .redeem:disabled { opacity: .6; cursor: default; }
   .loy .sub { font-size: 13.5px; color: var(--muted); }
-  .loy.earned { background: linear-gradient(135deg, var(--accent-strong), var(--accent)); border: 0; color: var(--accent-ink); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .loy.earned h3 { color: var(--accent-ink); font-size: 20px; }
-  .loy.earned .sub { color: var(--accent-ink); opacity: .9; }
-  .loy.earned button { flex: none; min-height: 44px; border-radius: 99px; border: 0; padding: 0 18px; background: #fff; color: var(--accent-strong); font: 700 15px var(--body); cursor: pointer; }
-  .loy.earned button:disabled { opacity: .6; cursor: default; }
-  html[data-theme=dark] .loy.earned button { background: var(--accent-ink); color: var(--accent); }
   .fr { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 8px 8px 12px; border-radius: 14px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
   .fr[hidden] { display: none; }
   .fr .t { flex: 1; min-width: 0; font-size: 15px; }
@@ -633,7 +629,7 @@ const I18N = {
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
     codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreTitle: 'Welcome back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
     pfIntro: 'Save your profile to keep your order history and order your favourites again. No password needed.', pfSave: 'Save my profile', pfPhoto: 'Change photo', pfPhotoAdd: 'Add photo', pfPhotoDel: 'Remove photo', pfName: 'Name', pfSaveName: 'Save', pfSaved: 'Saved', pfRenameLocked: 'You can change your name once your current tab is closed.',
-    tagline: 'Florence', loyTitle: 'Your drink card', loyCount: '{n} of {m}', loySub: '{n} more drinks and the next one is on us.', loySub1: '1 more drink and the next one is on us.', loyNote: 'Drinks count once they are served.', loyEarned: 'Free drink earned', loyEarnedMany: '{n} free drinks earned', loyEarnedSub: 'Pick any drink up to {max}.', loyRedeem: 'Redeem', loyAtBar: 'Use it when you order at the bar.', loyPickTitle: 'Pick your free drink', loyPickSub: 'Any drink up to {max}. Snacks are not included.', freeTag: 'Free \u00b7 loyalty', freeWord: 'free', removeFree: 'Remove the free drink', err_no_reward: 'You have no free drink to use right now.', err_bad_free: 'That drink cannot be the free one.', err_free_at_bar: 'Free drinks can only be used at the bar.', snackQ: 'Your stomach is filing a complaint.', snackSub: 'Add a snack?', snackThx: 'Good call.', snackMore: 'Tap again to remove it.', snackAdded: 'Added', pfTheme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
+    tagline: 'Florence', loyTitle: 'Your drink card', loyCount: '{n} of {m}', loySub: '{n} more drinks and the next one is on us.', loySub1: '1 more drink and the next one is on us.', loyNote: 'Drinks count once they are served.', loyEarned: 'Free drink earned', loyEarnedMany: '{n} free drinks earned', loyEarnedSub: 'Pick any drink up to {max}.', loyFreeSpot: 'Free', loyFull: 'Full', loyNext: 'Next card: {n} of {m}', loyRedeem: 'Redeem', loyAtBar: 'Use it when you order at the bar.', loyPickTitle: 'Pick your free drink', loyPickSub: 'Any drink up to {max}. Snacks are not included.', freeTag: 'Free \u00b7 loyalty', freeWord: 'free', removeFree: 'Remove the free drink', err_no_reward: 'You have no free drink to use right now.', err_bad_free: 'That drink cannot be the free one.', err_free_at_bar: 'Free drinks can only be used at the bar.', snackQ: 'Your stomach is filing a complaint.', snackSub: 'Add a snack?', snackThx: 'Good call.', snackMore: 'Tap again to remove it.', snackAdded: 'Added', pfTheme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', pfCode: 'Recovery code', pfCodeNote: 'Keep this somewhere safe. Anyone with it can open your profile.', pfCopy: 'Copy', pfCopied: 'Copied', pfNewCode: 'New code', pfUsual: 'Your usual', pfUsualBtn: 'Add {name}', pfOrders: 'My orders', pfNoOrders: 'No orders yet. Drinks show up here once they have been served.', pfAgain: 'Order again', pfAdded: 'Added to your order', pfSome: 'Some items are no longer on the menu.',
     pfLeave: 'Sign out', pfForget: 'Delete account', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Delete account deletes your profile and photo. If you have orders on record, your profile is marked for deletion and the bar removes it for you. Profiles unused for a year are deleted automatically.', pfPendingH: 'Deletion requested', pfPendingP: 'You have orders on record, so the bar keeps them for now. Your profile is marked for deletion and signed out of this phone.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
   },
   it: {
@@ -663,7 +659,7 @@ const I18N = {
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
     codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreTitle: 'Bentornato', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
     pfIntro: 'Salva il tuo profilo per tenere la cronologia e riordinare i tuoi preferiti. Nessuna password.', pfSave: 'Salva il mio profilo', pfPhoto: 'Cambia foto', pfPhotoAdd: 'Aggiungi foto', pfPhotoDel: 'Rimuovi foto', pfName: 'Nome', pfSaveName: 'Salva', pfSaved: 'Salvato', pfRenameLocked: 'Puoi cambiare nome quando il tuo conto è chiuso.',
-    tagline: 'Firenze', loyTitle: 'La tua carta drink', loyCount: '{n} su {m}', loySub: 'Ancora {n} drink e il prossimo \u00e8 offerto da noi.', loySub1: 'Ancora 1 drink e il prossimo \u00e8 offerto da noi.', loyNote: 'I drink contano quando vengono serviti.', loyEarned: 'Drink gratis guadagnato', loyEarnedMany: '{n} drink gratis guadagnati', loyEarnedSub: 'Scegli un drink fino a {max}.', loyRedeem: 'Riscatta', loyAtBar: 'Usalo quando ordini al bar.', loyPickTitle: 'Scegli il tuo drink gratis', loyPickSub: 'Un drink qualsiasi fino a {max}. Gli snack non sono inclusi.', freeTag: 'Gratis \u00b7 fedelt\u00e0', freeWord: 'gratis', removeFree: 'Rimuovi il drink gratis', err_no_reward: 'Non hai un drink gratis da usare adesso.', err_bad_free: 'Quel drink non pu\u00f2 essere quello gratis.', err_free_at_bar: 'I drink gratis si usano solo al bar.', snackQ: 'Il tuo stomaco sta presentando un reclamo.', snackSub: 'Aggiungi uno snack?', snackThx: 'Ottima scelta.', snackMore: 'Tocca di nuovo per rimuoverlo.', snackAdded: 'Aggiunto', pfTheme: 'Aspetto', themeAuto: 'Auto', themeLight: 'Chiaro', themeDark: 'Scuro', pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
+    tagline: 'Firenze', loyTitle: 'La tua carta drink', loyCount: '{n} su {m}', loySub: 'Ancora {n} drink e il prossimo \u00e8 offerto da noi.', loySub1: 'Ancora 1 drink e il prossimo \u00e8 offerto da noi.', loyNote: 'I drink contano quando vengono serviti.', loyEarned: 'Drink gratis guadagnato', loyEarnedMany: '{n} drink gratis guadagnati', loyEarnedSub: 'Scegli un drink fino a {max}.', loyFreeSpot: 'Gratis', loyFull: 'Piena', loyNext: 'Prossima tessera: {n} di {m}', loyRedeem: 'Riscatta', loyAtBar: 'Usalo quando ordini al bar.', loyPickTitle: 'Scegli il tuo drink gratis', loyPickSub: 'Un drink qualsiasi fino a {max}. Gli snack non sono inclusi.', freeTag: 'Gratis \u00b7 fedelt\u00e0', freeWord: 'gratis', removeFree: 'Rimuovi il drink gratis', err_no_reward: 'Non hai un drink gratis da usare adesso.', err_bad_free: 'Quel drink non pu\u00f2 essere quello gratis.', err_free_at_bar: 'I drink gratis si usano solo al bar.', snackQ: 'Il tuo stomaco sta presentando un reclamo.', snackSub: 'Aggiungi uno snack?', snackThx: 'Ottima scelta.', snackMore: 'Tocca di nuovo per rimuoverlo.', snackAdded: 'Aggiunto', pfTheme: 'Aspetto', themeAuto: 'Auto', themeLight: 'Chiaro', themeDark: 'Scuro', pfCode: 'Codice di recupero', pfCodeNote: 'Conservalo con cura. Chiunque lo abbia può aprire il tuo profilo.', pfCopy: 'Copia', pfCopied: 'Copiato', pfNewCode: 'Nuovo codice', pfUsual: 'Il solito', pfUsualBtn: 'Aggiungi {name}', pfOrders: 'I miei ordini', pfNoOrders: 'Ancora nessun ordine. Le bevande compaiono qui dopo la consegna.', pfAgain: 'Ordina di nuovo', pfAdded: 'Aggiunto al tuo ordine', pfSome: 'Alcuni articoli non sono più nel menu.',
     pfLeave: 'Esci', pfForget: 'Elimina account', pfForgetSure: 'Tocca di nuovo per cancellare tutto', pfForgetNote: 'Elimina account elimina profilo e foto. Se hai ordini registrati, il profilo viene segnato per l\'eliminazione e il bar lo rimuove per te. I profili inutilizzati per un anno vengono eliminati in automatico.', pfPendingH: 'Eliminazione richiesta', pfPendingP: 'Hai ordini registrati, quindi il bar li conserva per ora. Il profilo è segnato per l\'eliminazione ed è stato scollegato da questo telefono.', pfPhotoErr: 'Impossibile usare questa foto. Provane un\'altra.', pfSaveErr: 'Impossibile salvare. Riprova.',
   },
 };
@@ -1024,21 +1020,43 @@ function addToCart(items) {
 }
 
 // Loyalty card on the profile page, and the picker for the free drink.
+function stampSvg(spots, stamped) {   // a punch card: stamped spots carry a porthole stamp at a slightly different angle, the rest are dashed, the last says Free
+  const ns = 'http://www.w3.org/2000/svg', cols = Math.min(5, spots), rows = Math.ceil(spots / 5), rots = [-7, 5, -3, 8, -6, 4, -9, 6, -4, 7];
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'stamps'); svg.setAttribute('viewBox', '0 0 330 ' + (rows * 68 + 12)); svg.setAttribute('aria-hidden', 'true');
+  const mk = (p, tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const x0 = (330 - cols * 66) / 2 + 33;
+  for (let i = 0; i < spots; i++) {
+    const cx = x0 + (i % 5) * 66, cy = 40 + Math.floor(i / 5) * 68, last = i === spots - 1;
+    if (i < stamped) {
+      const g = mk(svg, 'g', { transform: 'translate(' + cx + ' ' + cy + ') rotate(' + rots[i % 10] + ')', fill: 'none', stroke: 'currentColor', opacity: '0.92' });
+      mk(g, 'circle', { r: 26, 'stroke-width': 3 }); mk(g, 'circle', { r: 20, 'stroke-width': 1.5 });
+      mk(g, 'path', { d: 'M-13 2 q6.5 -6 13 0 t13 0', 'stroke-width': 2, 'stroke-linecap': 'round' });
+      mk(g, 'circle', { cx: 6, cy: -7, r: 3, fill: 'currentColor', stroke: 'none' });
+      for (const [x, y] of [[23, 0], [-23, 0], [0, 23], [0, -23]]) mk(g, 'circle', { cx: x, cy: y, r: 1.4, fill: 'currentColor', stroke: 'none' });
+    } else {
+      mk(svg, 'circle', { cx, cy, r: 26, fill: 'none', stroke: last ? 'currentColor' : 'var(--line)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+      const tx = mk(svg, 'text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': last ? 13 : 15, 'font-weight': last ? 500 : 400, fill: last ? 'currentColor' : 'var(--muted)' });
+      tx.textContent = last ? t('loyFreeSpot') : String(i + 1);
+    }
+  }
+  return svg;
+}
 function loyaltyCard() {
   const L = profile.loyalty; if (!L) return null;
   const maxTxt = money(L.max);
   if (L.earned > 0) {
     const can = canOrder && orderingOpen;
-    const btn = el('button', { type: 'button', textContent: t('loyRedeem'), disabled: !can, onclick: openFreePicker });
+    const btn = el('button', { type: 'button', className: 'redeem', textContent: t('loyRedeem'), disabled: !can, onclick: openFreePicker });
     const sub = can ? t('loyEarnedSub', { max: maxTxt }) : t('loyAtBar');
-    return el('div', { className: 'loy earned', role: 'group' }, el('div', {}, el('h3', { textContent: L.earned > 1 ? t('loyEarnedMany', { n: L.earned }) : t('loyEarned') }), el('div', { className: 'sub', textContent: sub })), btn);
+    return el('div', { className: 'loy earned', role: 'group' },
+      el('div', { className: 'lh' }, el('h3', { textContent: L.earned > 1 ? t('loyEarnedMany', { n: L.earned }) : t('loyEarned') }), el('span', { className: 'cnt', textContent: t('loyFull') })),
+      stampSvg(L.every, L.every), el('div', { className: 'sub', textContent: sub }),
+      ...(L.progress > 0 ? [el('div', { className: 'sub', style: 'font-size:12px;margin-top:2px', textContent: t('loyNext', { n: L.progress, m: L.every }) })] : []), btn);
   }
   const left = L.every - L.progress;
-  const pips = el('div', { className: 'pips', 'aria-hidden': 'true' });
-  for (let i = 0; i < L.every; i++) pips.append(el('i', { className: i < L.progress ? 'on' : '' }));
   return el('div', { className: 'loy', role: 'group' },
     el('div', { className: 'lh' }, el('h3', { textContent: t('loyTitle') }), el('span', { className: 'cnt', textContent: t('loyCount', { n: L.progress, m: L.every }) })),
-    pips, el('div', { className: 'sub', textContent: left === 1 ? t('loySub1') : t('loySub', { n: left }) }), el('div', { className: 'sub', style: 'font-size:12px;margin-top:2px;opacity:.8', textContent: t('loyNote') }));
+    stampSvg(L.every, L.progress), el('div', { className: 'sub', textContent: left === 1 ? t('loySub1') : t('loySub', { n: left }) }), el('div', { className: 'sub', style: 'font-size:12px;margin-top:2px;opacity:.8', textContent: t('loyNote') }));
 }
 function openFreePicker() {
   const L = profile && profile.loyalty; if (!L) return;
