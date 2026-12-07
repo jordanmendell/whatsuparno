@@ -401,7 +401,7 @@ Members with a profile already get their name and email filled in. Everyone else
 
 - Pages, scripts and JSON replies are sent gzip-compressed when the browser accepts it (about a quarter of the size).
 - Pages and other files carry an ETag, so a returning visitor gets an empty "not modified" reply when nothing changed. Processed pages are kept in memory and rebuilt automatically when a file changes.
-- The header logo is `public/logo-sm.png` (192 px, about 10 KB). `public/logo.png` is the full-size original, kept for anything that links to it.
+- The logo is the porthole: `public/logo-porthole.png` (header), `public/icon-porthole.png` (tab and home-screen icon), `public/og.jpg` and `public/og-bar.jpg` (share previews). The old `logo.png` and `logo-sm.png` are no longer used, but are kept in case anything links to them.
 
 ### Fewer refreshes on busy nights
 
