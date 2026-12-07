@@ -799,7 +799,7 @@ function ask(msg) {
 // Decoded once so they play instantly (and on iPhone/iPad after the first tap). If the chime file cannot be loaded, a simple beep is used.
 const getCtx = () => (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)());
 let soundMuted = false;   // set by the server, so it is the same on every bar screen
-const soundBufs = {}, soundTried = {}, soundPlaying = {};
+const soundBufs = {}, soundTried = {}, soundPlaying = {}, activeSrcs = new Set();
 const SOUND_FALLBACK = [{ id: 'chime', file: 'neworder.mp3' }, { id: 'gong', file: 'gong.mp3' }, { id: 'homewrecker', file: 'homewrecker.mp3', cut: true }];
 const soundList = () => (data && data.sounds && data.sounds.length ? data.sounds : SOUND_FALLBACK);
 async function loadOneSound(sd) {
@@ -811,6 +811,7 @@ async function loadOneSound(sd) {
   } catch { soundTried[sd.id] = false; }
 }
 const loadOrderSounds = () => soundList().forEach(loadOneSound);
+function stopAllSounds() { for (const x of [...activeSrcs]) { try { x.stop(); } catch {} } activeSrcs.clear(); }
 function playSound(id, force) {
   if (soundMuted && !force) return;
   try {
@@ -818,9 +819,11 @@ function playSound(id, force) {
     if (ctx.state === 'suspended') ctx.resume();
     const sd = soundList().find((x) => x.id === id) || soundList()[0];
     const buf = soundBufs[sd.id] || soundBufs.chime;
+    if (force) stopAllSounds();   // a preview replaces whatever is still playing
     if (buf) {
       if (sd.cut) { try { if (soundPlaying[sd.id]) soundPlaying[sd.id].stop(); } catch {} }
       const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+      activeSrcs.add(src); src.onended = () => activeSrcs.delete(src);
       if (sd.cut) soundPlaying[sd.id] = src;
       return;
     }
@@ -1268,7 +1271,7 @@ function renderMenuAdmin() {
       catsel.onchange = async () => { const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/move`, { category: catsel.value }); if (status === 200) { await load().catch(() => {}); } else { alert('Could not move the item'); catsel.value = g.key; } };
       const sndsel = el('select', { className: 'catsel', 'aria-label': 'Sound for ' + tr(m.name) }, ...soundList().map((x) => el('option', { value: x.id, textContent: x.label || x.id })));
       sndsel.value = m.sound || 'chime';
-      sndsel.onchange = async () => { loadOrderSounds(); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: sndsel.value }); if (status === 200) { m.sound = sndsel.value; playSound(sndsel.value, true); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
+      sndsel.onchange = async () => { stopAllSounds(); const pick = sndsel.value; await loadOneSound(soundList().find((x) => x.id === pick) || soundList()[0]); const { status } = await api(`/api/bar/menu/${encodeURIComponent(m.id)}/sound`, { sound: pick }); if (status === 200) { m.sound = pick; if (sndsel.value === pick) playSound(pick, true); } else { alert('Could not save the sound'); sndsel.value = m.sound || 'chime'; } };
       row.append(nEn, nIt, price, el('div', { className: 'btns' }, save, sold, del), el('div', { className: 'msub' }, mvs, el('label', {}, 'Category', catsel), el('label', {}, 'Sound', sndsel)));
       wrap.append(row);
     }

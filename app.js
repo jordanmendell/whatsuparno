@@ -66,6 +66,14 @@ const SOUNDS = [
   { id: 'du-bist-gut-genug', label: "Du bist gut genug", file: 'du-bist-gut-genug.mp3' },
   { id: 'rapapa-pew', label: "Rapapa pew", file: 'rapapa-pew.mp3' },
   { id: 'indian-christmas', label: "Indian Christmas music", file: 'indian-christmas.mp3' },
+  { id: 'bad-to-the-bone', label: "Bad to the bone", file: 'bad-to-the-bone.mp3' },
+  { id: 'happy-happy-happy', label: "Happy happy happy song", file: 'happy-happy-happy.mp3' },
+  { id: 'omg-bruh', label: "OMG bruh, oh hell nah", file: 'omg-bruh.mp3' },
+  { id: 'elevator-music', label: "Elevator music", file: 'elevator-music.mp3' },
+  { id: 'napoleon', label: "Napoleon song", file: 'napoleon.mp3' },
+  { id: 'hello-darkness', label: "Hello darkness, my old friend", file: 'hello-darkness.mp3' },
+  { id: 'pirates', label: "Pirates of the Caribbean theme", file: 'pirates.mp3' },
+  { id: 'wo-men-jin', label: "Wo men jin (Chinese song)", file: 'wo-men-jin.mp3' },
 ];
 // An item with no sound of its own keeps the old behaviour: the Homewrecker has its own, snacks get the gong, everything else the chime.
 const defaultSoundOf = (i) => i.id === 'special-homewrecker' ? 'homewrecker' : /^snacks?$/i.test(String((i.category && (i.category.en || i.category.it)) || i.category || '')) ? 'gong' : 'chime';
