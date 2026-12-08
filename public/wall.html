@@ -234,13 +234,26 @@ function captainLine(c) {
   const who = c.last && c.last.who ? c.last.who : '';
   const age = c.last ? (Date.now() - c.last.at) / 1000 : 1e9, seed = c.last ? c.last.at : Math.floor(Date.now() / 30000);
   const more = c.next ? c.next.left + ' more and the ' + c.next.role + ' gets fed.' : '';
-  if (c.cleared && c.last && c.last.type === 'allclear' && age < 120) return who ? pickLine(['Grazie, ' + who + '! That was the last one. A bonus stamp for everyone!', who + ' fed the whole crew! Bonus stamps for all!'], seed) : 'The whole crew is fed! A bonus loyalty stamp for everyone.';
-  if (c.last && c.last.type === 'fed' && age < 25) return who ? pickLine(['Grazie, ' + who + '! The ' + c.last.role + ' is fed. ' + more, 'Bravo, ' + who + '! The ' + c.last.role + ' says thanks. ' + more], seed).trim() : ('The ' + c.last.role + ' is fed! ' + more).trim();
-  if (c.last && c.last.who && age < 25) return 'Grazie, ' + c.last.who + '! ' + more;
-  if (c.cleared) return 'The crew is full and happy. Smooth sailing tonight!';
-  if (c.count === 0) return 'Grazie, friends! Every drink and snack feeds my crew.';
-  if (c.next && c.next.left <= 2) return 'Almost there. ' + more;
-  return pickLine(['The crew is in good spirits. ' + more, 'Smooth water so far. ' + more, 'Good progress, friends. ' + more], Math.floor(Date.now() / 45000));
+  if (c.cleared && c.last && c.last.type === 'allclear' && age < 120) return who ? pickLine(['Arr, ' + who + ' fed the whole crew! Bonus stamps for everyone, me hearties!', 'Shiver me timbers, ' + who + '! That was the last one. A bonus stamp for all hands!'], seed) : 'Arr, the whole crew is fed! A bonus loyalty stamp for every pirate!';
+  if (c.last && c.last.type === 'fed' && age < 25) return who ? pickLine(['Grazie, ' + who + '! The ' + c.last.role + ' is fed and Vinny sails on. ' + more, 'Arr, bravo ' + who + '! The ' + c.last.role + ' says thanks. ' + more], seed).trim() : ('Arr, the ' + c.last.role + ' is fed! ' + more).trim();
+  if (c.last && c.last.who && age < 25) return pickLine(['Grazie, ' + c.last.who + '! Vinny sails closer. ' + more, 'Arr, ' + c.last.who + '! Every sip pushes Vinny closer to Florence. ' + more], seed).trim();
+  if (c.cleared) return 'The crew be fed and happy! Vinny sails on, and the rum is still flowing.';
+  const tick = Math.floor(Date.now() / 20000);
+  if (c.count === 0) return pickLine(['Ahoy, friends! Me cousin Vinny be stuck at sea. Order a drink and give his sails a push!', 'Arr! Vinny will not sail on wind alone. He runs on your drinks and snacks!'], tick);
+  if (c.next && c.next.left <= 2) return pickLine(['Almost there, me hearties! ' + more, 'Just ' + c.next.left + ' more! The ' + c.next.role + ' be droolin\' on the deck.'], tick);
+  return pickLine([
+    'Vinny sails on drinks. The more ye order, the closer he gets to Florence!',
+    'A hungry crew be a grumpy crew. Feed them a snack and Vinny sails faster!',
+    'Arr, a drink in yer hand be a push on Vinny\u2019s sails. Order up!',
+    'Me cousin Vinny be lost without ye. Every order brings him closer to Florence!',
+    'Order at the bar or in the app. Every drink and snack counts toward Vinny\u2019s voyage!',
+    'The cook says no snacks, no sailing. Help us out, friends!',
+    'Vinny has no map, only thirst for Florence. Keep the orders comin\'!',
+    'Even a pirate needs a snack. Feed the crew and Vinny gets closer to Florence!',
+    'Yo ho ho and a round for the room! Vinny gets 4 km closer with every one.',
+    'Do not let Vinny walk the plank. Order a drink and keep him afloat!',
+    more ? 'Next up: ' + more : 'Keep them comin\', me hearties!'
+  ], tick);
 }
 // our own little wooden sailing ship, drawn around (0,0) at the waterline
 function drawShip(g) {
