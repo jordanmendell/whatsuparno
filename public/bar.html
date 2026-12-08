@@ -1158,10 +1158,10 @@ function renderCrewCtl() {
   const c = data.crew, v = data.voyage || {};
   const vtxt = v.total ? `Voyage: ${v.km.toLocaleString()} of ${v.total.toLocaleString()} km` + (v.next ? ` \u00b7 ${v.next.name} in ${v.next.left.toLocaleString()} km` : ' \u00b7 arrived') : '';
   if (!c || !c.on || c.ended) {
-    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c && c.ended ? 'ended' : 'not running' })), el('div', { className: 'gmn', textContent: 'Eight crew requests the room fills by ordering. Clear them all for a tailwind. ' + vtxt }), el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start') }))));
+    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c && c.ended ? 'ended' : 'not running' })), el('div', { className: 'gmn', textContent: 'Eight crew requests the room fills by ordering. Clear them all and everyone who ordered gets a bonus loyalty stamp. ' + vtxt }), el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start') }))));
     return;
   }
-  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c.tailwind ? 'tailwind!' : `${c.done} of ${c.total}` })), el('div', { className: 'gmn', textContent: 'Open: ' + (c.cells.filter((x) => !x.done).map((x) => x.role + ' ' + x.label).join(' \u00b7 ') || 'none') + '. ' + vtxt }), el('div', { className: 'gmr' },
+  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c.cleared ? `cleared, ${c.stamps} stamps given` : `${c.done} of ${c.total}` })), el('div', { className: 'gmn', textContent: 'Open: ' + (c.cells.filter((x) => !x.done).map((x) => x.role + ' ' + x.label).join(' \u00b7 ') || 'none') + '. ' + vtxt }), el('div', { className: 'gmr' },
     el('button', { type: 'button', className: 'act', textContent: 'New requests', onclick: () => { if (confirm('Draw a new set of requests? Everything served tonight still counts towards them.')) crewDo('reshuffle'); } }),
     el('button', { type: 'button', className: 'act main', textContent: 'End crew night', onclick: () => { if (confirm('End the crew night?')) crewDo('end'); } }))));
 }

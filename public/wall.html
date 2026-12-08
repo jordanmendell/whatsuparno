@@ -148,9 +148,10 @@ function drawVoyageMap(svg, v) {
 const hash = (n) => { n = Math.floor(n) % 2147483647; return (n * 1103515245 + 12345) & 0x7fffffff; };
 const pickLine = (list, seed) => list[hash(seed) % list.length];
 function captainLine(c) {
+  const who = c.last && c.last.who ? c.last.who : '';
   const age = c.last ? (Date.now() - c.last.at) / 1000 : 1e9, seed = c.last ? c.last.at : Math.floor(Date.now() / 30000);
-  if (c.last && c.last.type === 'tailwind' && age < 120) return pickLine(['Tailwind! Every sail is full. +' + num(c.bonus) + ' km for the log.', 'The whole crew is fed. The wind is ours, +' + num(c.bonus) + ' km!'], seed);
-  if (c.last && c.last.type === 'cleared' && age < 25) return pickLine(['Grazie! ' + c.last.role + ' is happy.', c.last.role + ' says thanks. Next!', 'One off the list. Bravo!', 'Perfetto. ' + c.last.role + ' approves.'], seed);
+  if (c.last && c.last.type === 'allclear' && age < 120) return (who ? pickLine([who + ' filled the last wish! Everyone gets a bonus stamp!', 'Grazie, ' + who + '! That was the last one. A bonus stamp for everyone!'], seed) : pickLine(['Every wish is filled! A bonus loyalty stamp for everyone.', 'The whole crew is happy. Bonus stamps for all!'], seed));
+  if (c.last && c.last.type === 'cleared' && age < 25) return (who ? pickLine(['Grazie, ' + who + '! The ' + c.last.role + ' is happy.', 'Bravo, ' + who + '! The ' + c.last.role + ' says thanks.', who + ', you made the ' + c.last.role + ' very happy. Grazie!', 'Perfetto, ' + who + '! One off the list.'], seed) : pickLine(['Grazie! ' + c.last.role + ' is happy.', c.last.role + ' says thanks. Next!', 'One off the list. Bravo!', 'Perfetto. ' + c.last.role + ' approves.'], seed));
   if (c.done === c.total && c.total) return 'The crew is delighted. Smooth sailing tonight!';
   const cook = c.cells.find((x) => x.role === 'Cook' && !x.done);
   if (cook && c.done >= 2) return pickLine(['The cook says the crew is still hungry. Send snacks to the galley.', 'Snacks! The galley is running low.'], Math.floor(Date.now() / 60000));
@@ -176,7 +177,7 @@ function drawCrew() {
     g.appendChild(d);
   }
   const r = c.total ? c.done / c.total : 0;
-  $('twTxt').textContent = c.tailwind ? 'Tailwind tonight: bonus km added!' : 'Fill all ' + c.total + ' for a tailwind: extra km to Ventura';
+  $('twTxt').textContent = c.cleared ? 'Done! Everyone who ordered gets a bonus loyalty stamp.' : 'Fill all ' + c.total + ': everyone gets a bonus loyalty stamp';
   $('twBar').style.width = Math.round(r * 100) + '%';
   $('twNext').textContent = V ? (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'We made it to Ventura') : '';
 }
@@ -190,7 +191,7 @@ function drawVoyage() {
   $('vFinB').textContent = 'Ventura' + (fin.eta && !v.arrived ? ' · ' + etaTxt(fin.eta) : '');
   $('vFinS').textContent = v.arrived ? 'We made it' : num(v.total - v.km) + ' km to go' + (fin.eta ? '' : ' · ETA after 3 nights');
   $('vTonB').textContent = '+' + num(v.tonight || 0) + ' km';
-  $('vTonS').textContent = v.tailwind ? 'Tailwind tonight' : 'sailed today';
+  $('vTonS').textContent = 'sailed today';
 }
 async function tick() {
   try { const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
