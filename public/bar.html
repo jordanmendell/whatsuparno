@@ -1152,18 +1152,20 @@ async function renderBoard() {
 $('board').onclick = () => { reportDate = ''; setReportMode('day'); setTab('report'); };
 { const gb = $('goalBar'), go = () => { reportDate = ''; setReportMode('day'); setTab('report'); }; gb.setAttribute('role', 'button'); gb.tabIndex = 0; gb.setAttribute('aria-label', 'Tonight\u2019s goal. Open today\u2019s report'); gb.onclick = go; gb.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
 
-async function crewDo(action) { try { const { json } = await api('/api/bar/crew', { action }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
+async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
   const box = $('crewCtl'); box.textContent = '';
   const c = data.crew, v = data.voyage || {};
   const vtxt = v.total ? `Voyage: ${v.km.toLocaleString()} of ${v.total.toLocaleString()} km` + (v.next ? ` \u00b7 ${v.next.name} in ${v.next.left.toLocaleString()} km` : ' \u00b7 arrived') : '';
+  const test = el('button', { type: 'button', className: 'act', textContent: 'Test wall animation', onclick: () => crewDo('demo') });
   if (!c || !c.on || c.ended) {
-    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c && c.ended ? 'ended' : 'not running' })), el('div', { className: 'gmn', textContent: 'Eight crew requests the room fills by ordering. Clear them all and everyone who ordered gets a bonus loyalty stamp. ' + vtxt }), el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act', textContent: 'Test wall animation', onclick: () => crewDo('demo') }), el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start') }))));
+    const inp = el('input', { type: 'number', min: 8, max: 400, value: 40, inputMode: 'numeric', style: 'width:80px;min-height:44px;font:inherit;padding:0 8px;margin-right:8px', 'aria-label': 'Target for tonight' });
+    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c && c.ended ? 'ended' : 'not running' })), el('div', { className: 'gmn', textContent: 'The whole room feeds the crew by ordering. Hit the target and everyone who ordered gets a bonus loyalty stamp. ' + vtxt }), el('div', { className: 'gmr' }, test, el('label', { textContent: 'Drinks and snacks tonight: ', style: 'display:flex;align-items:center' }, inp), el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start', { target: Number(inp.value) || 40 }) }))));
     return;
   }
-  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c.cleared ? `cleared, ${c.stamps} stamps given` : `${c.done} of ${c.total}` })), el('div', { className: 'gmn', textContent: 'Open: ' + (c.cells.filter((x) => !x.done).map((x) => x.role + ' ' + x.label).join(' \u00b7 ') || 'none') + '. ' + vtxt }), el('div', { className: 'gmr' },
-    el('button', { type: 'button', className: 'act', textContent: 'Test wall animation', onclick: () => crewDo('demo') }),
-    el('button', { type: 'button', className: 'act', textContent: 'New requests', onclick: () => { if (confirm('Draw a new set of requests? Everything served tonight still counts towards them.')) crewDo('reshuffle'); } }),
+  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c.cleared ? `goal reached, ${c.stamps} stamps given` : `${c.count} of ${c.target}` })), el('div', { className: 'gmn', textContent: `${c.fed} of 8 crew fed` + (c.next ? `, ${c.next.role} in ${c.next.left} more` : '') + '. ' + vtxt }), el('div', { className: 'gmr' },
+    test,
+    el('button', { type: 'button', className: 'act', textContent: 'Change target', onclick: () => { const t = Number(prompt('Target for tonight (8 to 400)', c.target)); if (t >= 8 && t <= 400) crewDo('target', { target: t }); } }),
     el('button', { type: 'button', className: 'act main', textContent: 'End crew night', onclick: () => { if (confirm('End the crew night?')) crewDo('end'); } }))));
 }
 function render() {

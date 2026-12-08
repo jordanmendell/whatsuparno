@@ -21,10 +21,24 @@
   .idle h1 { font-size: 7vh; } .idle p { font-size: 3vh; color: var(--muted); margin: 1.5vh 0 0; }
   .tag { font-size: 1.9vh; letter-spacing: .16em; color: var(--gold); text-transform: uppercase; font-weight: 600; }
   .job { display: flex; justify-content: space-between; align-items: baseline; } .job h2 { margin: .2vh 0 0; font: 400 4.6vh Georgia, serif; color: var(--text); } .job .n { font-size: 3vh; color: #c9bfae; }
+  .row { flex: 1; display: flex; gap: 1.6vw; min-height: 0; }
+  .cap { width: 17vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; }
+  .cap .bub { font-size: 2.6vh; width: 100%; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
+  .cap .jav { width: 15vh; height: 15vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
+  .shared { flex: 1; border: 1px solid #3a342c; background: var(--panel); border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 12vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
+  .track { height: 3.2vh; border-radius: 2vh; background: #2a251f; overflow: hidden; } .fill { height: 100%; width: 0; background: linear-gradient(90deg, #b9803a, #d9a45a); transition: width .8s; }
+  .ms { display: grid; grid-template-columns: repeat(8, 1fr); gap: .8vw; }
+  .m { display: flex; flex-direction: column; align-items: center; gap: .6vh; text-align: center; min-width: 0; }
+  .m .av { position: relative; width: 9vh; height: 9vh; border-radius: 50%; background: #2a251f; border: .5vh solid #3a342c; overflow: visible; display: flex; align-items: flex-end; justify-content: center; filter: grayscale(1) opacity(.45); } .m .av svg { width: 100%; height: 100%; border-radius: 50%; }
+  .m .rn { font-size: 2.2vh; color: var(--muted); } .m .at { font-size: 2.1vh; color: var(--muted); }
+  .m.ok .av { filter: none; border-color: var(--gold); } .m.ok .rn { color: var(--text); } .m.ok .at { color: var(--gold); }
+  .m.ok .av:after { content: "\2713"; position: absolute; right: -.4vh; bottom: -.4vh; width: 3.2vh; height: 3.2vh; border-radius: 50%; background: var(--gold); color: #13110f; font-size: 2.2vh; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .m.nx .av { filter: none; border-color: #fff; } .m.nx .rn { color: var(--text); } .m.nx .at { color: var(--gold); font-weight: 600; }
   .foot2 { display: flex; align-items: center; gap: 1.2vw; } .jav { width: 8vh; height: 8vh; border-radius: 50%; background: #2a251f; overflow: hidden; flex: none; display: flex; align-items: flex-end; } .jav svg { width: 100%; height: auto; }
   .bub { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; position: relative; }
   .bub:before { content: ""; position: absolute; left: -1.2vh; top: 50%; margin-top: -1.2vh; border: 1.2vh solid transparent; border-right-color: var(--text); border-left: 0; }
-  .prize { margin-left: auto; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.6vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
+  .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
   .c { border-radius: 1.8vh; padding: 1.2vh .9vw; display: flex; flex-direction: column; background: var(--panel); border: 1px solid #3a342c; min-height: 0; overflow: hidden; }
   .c .top { display: flex; align-items: center; gap: .8vw; margin-bottom: .8vh; }
@@ -69,9 +83,9 @@
 <div class="stage" id="sCrew" hidden>
   <div class="hd"><div class="grow"><div class="tag">The goal</div><h1>Get Vinny to Florence</h1><div class="sub">Captain Josh&rsquo;s cousin is sailing from San Diego to Surf Ventura. Your orders push him closer.</div></div><div class="stat"><b id="mDays"></b><span id="mKm"></span></div></div>
   <svg class="mini" id="miniSvg" viewBox="0 0 1184 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-  <div class="job"><div><div class="tag">Tonight&rsquo;s job</div><h2>Keep the boat going. The crew needs your help:</h2></div><div class="n" id="cCount"></div></div>
-  <div class="grid" id="grid"></div>
-  <div class="foot2"><div class="jav"><svg viewBox="0 0 200 250" aria-hidden="true">
+  <div class="job"><div><div class="tag">Tonight&rsquo;s job</div><h2>Keep the boat going: feed the crew together.</h2></div></div>
+  <div class="row">
+    <div class="cap"><div class="bub" id="bub"></div><div class="jav"><svg viewBox="0 0 200 250" aria-hidden="true">
         <defs><clipPath id="bodyClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath></defs>
         <rect x="89" y="146" width="22" height="26" fill="#d39a72"/>
         <path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#244a6d"/>
@@ -87,7 +101,15 @@
         <ellipse cx="88" cy="127" rx="3.6" ry="3" fill="#2b1d14"/><ellipse cx="112" cy="127" rx="3.6" ry="3" fill="#2b1d14"/>
         <path d="M100 130 Q96 141 102 143" fill="none" stroke="#b9805a" stroke-width="2" stroke-linecap="round"/>
         <path id="mouth" d="M90 151 Q100 158 110 151" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
-      </svg></div><div class="bub" id="bub"></div><div class="prize" id="prize"></div></div>
+      </svg></div><div class="cn">Captain Josh</div></div>
+    <div class="shared">
+      <div class="big"><b id="sCnt">0</b><span id="sOf"></span></div>
+      <div class="track"><div class="fill" id="sFill"></div></div>
+      <div class="ms" id="ms"></div>
+    </div>
+  </div>
+  <div class="prize" id="prize"></div>
+
 </div>
 
 <div class="stage" id="sVoy" hidden>
@@ -121,7 +143,6 @@ const CHARS = {
   Captain: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#34628f"/><rect x="28" y="44" width="8" height="8" fill="#e0a97c"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#e0a97c"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M19 30Q19 14 32 14Q45 14 45 30Z" fill="#23405f"/><rect x="17" y="27" width="30" height="4" rx="2" fill="#111c2b"/><circle cx="32" cy="21" r="3" fill="#d9a45a"/><path d="M21 33l-1 4M43 33l1 4" stroke="#a8a8a8" stroke-width="2"/><path d="M24 31.5Q27 29.5 30 31" stroke="#2a1d14" stroke-width="2.2" fill="none"/><path d="M34 31Q37 29.5 40 31.5" stroke="#2a1d14" stroke-width="2.2" fill="none"/></svg>',
   Lookout: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#2f5d8a"/><rect x="28" y="44" width="8" height="8" fill="#f0c8a0"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#f0c8a0"/><path d="M19 31Q19 18 32 18Q45 18 45 31Q32 26 19 31Z" fill="#e9e3d6"/><rect x="18" y="29" width="28" height="3" fill="#2f5d8a"/><rect x="19" y="32" width="11" height="9" rx="4" fill="#2a251f"/><rect x="34" y="32" width="11" height="9" rx="4" fill="#2a251f"/><rect x="29" y="35" width="6" height="3" fill="#2a251f"/><rect x="21" y="34" width="7" height="5" rx="2" fill="#6fa8c9"/><rect x="36" y="34" width="7" height="5" rx="2" fill="#6fa8c9"/></svg>'
 };
-const VERB = { snacks: 'Hungry for', round: 'Needs', total: 'Needs', distinct: 'Wants', zero: 'Wants', item: 'Thirsty for' };
 let C = { on: false }, V = null, rot = 0, tickN = 0;
 
 // the voyage map: one curved route, ports spaced along it, the ship placed by distance sailed
@@ -177,14 +198,14 @@ const pickLine = (list, seed) => list[hash(seed) % list.length];
 function captainLine(c) {
   const who = c.last && c.last.who ? c.last.who : '';
   const age = c.last ? (Date.now() - c.last.at) / 1000 : 1e9, seed = c.last ? c.last.at : Math.floor(Date.now() / 30000);
-  if (c.last && c.last.type === 'allclear' && age < 120) return (who ? pickLine([who + ' filled the last wish! Everyone gets a bonus stamp!', 'Grazie, ' + who + '! That was the last one. A bonus stamp for everyone!'], seed) : pickLine(['Every wish is filled! A bonus loyalty stamp for everyone.', 'The whole crew is happy. Bonus stamps for all!'], seed));
-  if (c.last && c.last.type === 'cleared' && age < 25) return (who ? pickLine(['Grazie, ' + who + '! The ' + c.last.role + ' is happy.', 'Bravo, ' + who + '! The ' + c.last.role + ' says thanks.', who + ', you made the ' + c.last.role + ' very happy. Grazie!', 'Perfetto, ' + who + '! One off the list.'], seed) : pickLine(['Grazie! ' + c.last.role + ' is happy.', c.last.role + ' says thanks. Next!', 'One off the list. Bravo!', 'Perfetto. ' + c.last.role + ' approves.'], seed));
-  if (c.done === c.total && c.total) return 'The crew is delighted. Smooth sailing tonight!';
-  const cook = c.cells.find((x) => x.role === 'Cook' && !x.done);
-  if (cook && c.done >= 2) return pickLine(['The cook says the crew is still hungry. Send snacks to the galley.', 'Snacks! The galley is running low.'], Math.floor(Date.now() / 60000));
-  if (c.done === 0) return 'Grazie, friends! Order what my crew needs, in the app or at the bar.';
-  if (c.done >= c.total - 2) return 'Almost there. The wind is rising.';
-  return pickLine(['The crew is in good spirits. Keep them coming.', 'Smooth water so far. Who wants to help the crew?', 'Good progress, friends. The ship is steady.'], Math.floor(Date.now() / 45000));
+  const more = c.next ? c.next.left + ' more and the ' + c.next.role + ' gets fed.' : '';
+  if (c.cleared && c.last && c.last.type === 'allclear' && age < 120) return who ? pickLine(['Grazie, ' + who + '! That was the last one. A bonus stamp for everyone!', who + ' fed the whole crew! Bonus stamps for all!'], seed) : 'The whole crew is fed! A bonus loyalty stamp for everyone.';
+  if (c.last && c.last.type === 'fed' && age < 25) return who ? pickLine(['Grazie, ' + who + '! The ' + c.last.role + ' is fed. ' + more, 'Bravo, ' + who + '! The ' + c.last.role + ' says thanks. ' + more], seed).trim() : ('The ' + c.last.role + ' is fed! ' + more).trim();
+  if (c.last && c.last.who && age < 25) return 'Grazie, ' + c.last.who + '! ' + more;
+  if (c.cleared) return 'The crew is full and happy. Smooth sailing tonight!';
+  if (c.count === 0) return 'Grazie, friends! Every drink and snack feeds my crew.';
+  if (c.next && c.next.left <= 2) return 'Almost there. ' + more;
+  return pickLine(['The crew is in good spirits. ' + more, 'Smooth water so far. ' + more, 'Good progress, friends. ' + more], Math.floor(Date.now() / 45000));
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
   svg.textContent = '';
@@ -210,21 +231,19 @@ function drawCrew() {
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; drawMini($('miniSvg'), V); }
   $('bub').textContent = captainLine(c);
-  const g = $('grid'); g.textContent = '';
-  const nextOpen = c.cells.find((x) => !x.done && x.role === 'Cook') || c.cells.find((x) => !x.done);
-  for (const x of c.cells) {
-    const d = document.createElement('div'); d.className = 'c' + (x.done ? ' ok' : '');
-    d.innerHTML = '<div class="top"><span class="ic"></span><div><div class="r"></div><div class="v"></div></div></div><div class="q"></div><div class="pg"></div>';
-    d.querySelector('.ic').innerHTML = CHARS[x.role] || '';
-    d.querySelector('.r').textContent = x.role;
-    d.querySelector('.v').textContent = VERB[x.kind] || 'Wants';
-    d.querySelector('.q').textContent = x.label;
-    d.querySelector('.pg').textContent = x.done ? 'Thank you!' : (x.need > 1 ? x.have + ' of ' + x.need : '');
-    if (!x.done && nextOpen && x === nextOpen && c.done >= 2) d.style.borderColor = '#d9a45a', d.style.borderWidth = '3px';
-    g.appendChild(d);
+  $('sCnt').textContent = c.count; $('sOf').textContent = 'of ' + c.target + ' drinks and snacks tonight';
+  $('sFill').style.width = Math.min(100, Math.round(100 * c.count / c.target)) + '%';
+  const ms = $('ms'); ms.textContent = '';
+  const nextR = c.next && c.next.role;
+  for (const x of c.crew) {
+    const d = document.createElement('div'), nx = x.role === nextR; d.className = 'm' + (x.fed ? ' ok' : nx ? ' nx' : '');
+    d.innerHTML = '<div class="av"></div><div class="rn"></div><div class="at"></div>';
+    d.querySelector('.av').innerHTML = CHARS[x.role] || '';
+    d.querySelector('.rn').textContent = x.role;
+    d.querySelector('.at').textContent = x.fed ? 'fed' : nx ? 'next: ' + c.next.left + ' more' : x.at;
+    ms.appendChild(d);
   }
-  $('cCount').textContent = c.done + ' of ' + c.total + ' done';
-  $('prize').innerHTML = c.cleared ? '<b>Done!</b> Everyone who ordered gets a bonus loyalty stamp.' : 'Order what the crew needs. Fill all ' + c.total + ' and <b>everyone gets a bonus loyalty stamp</b>.';
+  $('prize').innerHTML = c.cleared ? '<b>Goal reached!</b> Everyone who ordered tonight gets a bonus loyalty stamp.' : 'Every order feeds the crew. Reach ' + c.target + ' and <b>everyone gets a bonus loyalty stamp</b>.';
 }
 function vinnyLine(v) {
   if (v.arrived) return 'Florence at last! Cousin Josh, the first round is on me!';
