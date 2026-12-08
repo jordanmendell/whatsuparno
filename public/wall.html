@@ -232,6 +232,13 @@ function drawVoyageMap(svg, v, zoom, lead) {
         mk(svg, 'text', { x: f.x + 18, y: f.y - 92, 'text-anchor': 'end', 'font-size': 26, 'font-weight': 600, fill: '#d9a45a' }, part + ' ' + d.toLocaleString('en-GB', { month: 'long' })); }
     }
   }
+  if (!zoom && C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
+    const gp = pos(shipL + 66), gx = gp.x, gy = gp.y;
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#d9a45a', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#d9a45a' });
+    mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#0f2a33', stroke: '#d9a45a', 'stroke-width': 4 });
+    mk(svg, 'text', { x: gx - 4, y: gy - 54, 'text-anchor': 'start', 'font-size': 20, fill: '#d9a45a' }, 'Tonight\u2019s goal');
+  }
   // ship, with Vinny aboard when zoomed in, or the "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 10) + ')' });
   drawShip(mk(g, 'g', { transform: 'scale(1.4)' }));
