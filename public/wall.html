@@ -315,17 +315,20 @@ function drawVoyageMap(svg, v, zoom, lead) {
   let i = 0; for (let k = 0; k < v.ports.length - 1; k++) if (v.km >= v.ports[k].km) i = k;
   const a = v.ports[i], b = v.ports[Math.min(i + 1, v.ports.length - 1)];
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1;
-  const shipL = Math.min(len, (PORT_AT[i] + (PORT_AT[Math.min(i + 1, PORT_AT.length - 1)] - PORT_AT[i]) * t) * len + (lead || 0));
   const lAtKm = (km) => { let q = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) q = k; const pa = v.ports[q], pb = v.ports[Math.min(q + 1, v.ports.length - 1)], tt = pb.km > pa.km ? Math.min(1, Math.max(0, (km - pa.km) / (pb.km - pa.km))) : 1; return Math.min(len, (PORT_AT[q] + (PORT_AT[Math.min(q + 1, PORT_AT.length - 1)] - PORT_AT[q]) * tt) * len); };
-  const flagBase = v.flagKm != null ? lAtKm(v.flagKm) : shipL;   // while the ship sails the flag stays planted where the trip is heading, only the ship moves
+  // tonight: the green dashes and the flag are tonight's stretch (not to scale, so each order is visible); the boat creeps along them toward the flag as the orders come in
+  const night = !!(C && C.on && !C.ended && C.goalKm > 0 && V), n0 = night ? Math.max(0, V.km - C.km) : 0;
+  const dispL = (km) => night ? Math.min(len, lAtKm(n0) + Math.max(0, Math.min(1, (km - n0) / C.goalKm)) * 66) : lAtKm(km);
+  const shipL = Math.min(len, dispL(v.km) + (lead || 0));
+  const flagBase = night ? lAtKm(n0) : shipL;
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // the green dashes to tonight's goal sit underneath the solid line and the port circles
-    const dashStart = v.mark != null ? lAtKm(v.mark) : shipL, gp = pos(flagBase + 66), gx = gp.x, gy = gp.y;
+    const dashStart = v.mark != null ? dispL(v.mark) : shipL, gp = pos(flagBase + 66), gx = gp.x, gy = gp.y;
     { const pts = []; for (let L = dashStart; L < flagBase + 66; L += 3) { const q = pos(L); pts.push(q.x + ' ' + q.y); } pts.push(gx + ' ' + gy); mk(svg, 'path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: AHEAD, 'stroke-width': 6, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round' }); }   // dashes from Vinny to tonight's goal
   }
   mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#d9a45a', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': shipL + ' ' + len });
   if (zoom && v.mark != null) {   // the zoom-in: where Vinny was before this order, and the stretch he sailed since
     const lenAt = (km) => { let j = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) j = k; const A = v.ports[j], B = v.ports[Math.min(j + 1, v.ports.length - 1)], tt = B.km > A.km ? Math.min(1, Math.max(0, (km - A.km) / (B.km - A.km))) : 1; return Math.min(len, (PORT_AT[j] + (PORT_AT[Math.min(j + 1, PORT_AT.length - 1)] - PORT_AT[j]) * tt) * len); };
-    const L0 = lenAt(v.mark), tp = []; for (let L = L0; L < shipL; L += 3) { const q = pos(L); tp.push(q.x + ' ' + q.y); } const qe = pos(shipL); tp.push(qe.x + ' ' + qe.y);
+    const L0 = night ? dispL(v.mark) : lenAt(v.mark), tp = []; for (let L = L0; L < shipL; L += 3) { const q = pos(L); tp.push(q.x + ' ' + q.y); } const qe = pos(shipL); tp.push(qe.x + ' ' + qe.y);
     if (tp.length > 1) mk(svg, 'path', { d: 'M' + tp.join(' L'), fill: 'none', stroke: '#ffe2a8', 'stroke-width': 12, 'stroke-linecap': 'round', opacity: .95 });
   }
   const last = v.ports.length - 1, sNow = pos(shipL), boxes = [];
