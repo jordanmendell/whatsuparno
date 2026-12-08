@@ -12,44 +12,61 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: none; }
   [hidden] { display: none !important; }
-  .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 4vh 5vw; gap: 2vh; }
+  .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 3vh 3.2vw; gap: 1.6vh; }
   h1 { margin: 0; text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 6vh; color: var(--gold); }
-  .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw; } .hd h1 { text-align: left; font-size: 7vh; line-height: 1.05; } .hd > span { font-size: 3vh; color: #c9bfae; white-space: nowrap; }
+  .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw; } .hd h1 { text-align: left; font-size: 6.4vh; line-height: 1.05; } .hd > span { font-size: 3vh; color: #c9bfae; white-space: nowrap; }
   .foot { display: flex; justify-content: space-between; font-size: 2.6vh; color: var(--muted); }
   .logo { width: 22vh; height: 22vh; border-radius: 50%; margin: 0 auto 4vh; display: block; }
   .idle { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .idle h1 { font-size: 7vh; } .idle p { font-size: 3vh; color: var(--muted); margin: 1.5vh 0 0; }
   .crew { flex: 1; display: flex; gap: 3vw; min-height: 0; }
-  .cap { width: 26vw; display: flex; flex-direction: column; justify-content: flex-end; }
-  .bub { background: var(--text); color: #13110f; border-radius: 2.4vh; padding: 2vh 1.8vw; font-size: 3.2vh; line-height: 1.3; position: relative; margin-bottom: 2vh; min-height: 15vh; }
-  .bub:after { content: ""; position: absolute; left: 5vw; bottom: -1.7vh; border: 1.7vh solid transparent; border-top-color: var(--text); border-bottom: 0; }
-  .cap svg { width: 100%; max-height: 40vh; }
-  .cname { font: 400 3vh Georgia, serif; color: var(--gold); text-align: center; }
+  .cap { width: 18vw; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bub { background: var(--text); color: #13110f; border-radius: 2.2vh; padding: 1.4vh 1.1vw; font-size: 2.7vh; line-height: 1.25; position: relative; margin-bottom: 1.6vh; }
+  .bub:after { content: ""; position: absolute; left: 3.5vw; bottom: -1.7vh; border: 1.7vh solid transparent; border-top-color: var(--text); border-bottom: 0; }
+  .cap svg { width: 100%; max-height: 26vh; }
+  .cname { font: 400 2.6vh Georgia, serif; color: var(--gold); text-align: center; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
-  .c { border-radius: 2vh; padding: 1.6vh 1.1vw; display: flex; flex-direction: column; background: var(--panel); border: 1px solid #3a342c; min-height: 0; overflow: hidden; }
+  .c { border-radius: 1.8vh; padding: 1.2vh .9vw; display: flex; flex-direction: column; background: var(--panel); border: 1px solid #3a342c; min-height: 0; overflow: hidden; }
   .c .top { display: flex; align-items: center; gap: .8vw; margin-bottom: .8vh; }
-  .c .ic { width: 8vh; height: 8vh; border-radius: 50%; background: #2a251f; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; flex: none; } .c .ic svg { width: 100%; height: 100%; }
-  .c .r { font-size: 2.8vh; color: #c9bfae; } .c .v { font-size: 2.4vh; color: var(--muted); } .c .q { font-size: 3.6vh; line-height: 1.15; margin-top: .2vh; } .c .pg { margin-top: auto; font-size: 2.6vh; color: var(--muted); }
+  .c .ic { width: 7.2vh; height: 7.2vh; border-radius: 50%; background: #2a251f; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; flex: none; } .c .ic svg { width: 100%; height: 100%; }
+  .c .r { font-size: 2.7vh; color: #c9bfae; } .c .v { font-size: 2.2vh; color: var(--muted); } .c .q { font-size: 3.3vh; line-height: 1.15; margin-top: .2vh; } .c .pg { margin-top: auto; font-size: 2.6vh; color: var(--muted); }
   .c.ok { background: var(--gold); border-color: var(--gold); color: #13110f; } .c.ok .ic { background: #13110f; } .c.ok .r, .c.ok .v, .c.ok .pg { color: #5a4220; } .c.ok .q { font-weight: 600; }
   .sub { font-size: 3vh; color: #c9bfae; margin-top: .6vh; }
   .how { display: flex; gap: 1.2vw; }
-  .st { flex: 1; background: var(--panel); border: 1px solid #3a342c; border-radius: 1.8vh; padding: 1.4vh 1.1vw; display: flex; gap: .9vw; align-items: center; font-size: 2.6vh; line-height: 1.25; }
-  .st i { font: 400 4.4vh Georgia, serif; color: var(--gold); font-style: normal; } .st.tw { border-color: var(--gold); }
+  .st { flex: 1; background: var(--panel); border: 1px solid #3a342c; border-radius: 1.6vh; padding: 1.1vh .9vw; display: flex; gap: .9vw; align-items: center; font-size: 2.4vh; line-height: 1.2; }
+  .st i { font: 400 4vh Georgia, serif; color: var(--gold); font-style: normal; } .st.tw { border-color: var(--gold); }
   .st .bar { height: 1.4vh; border-radius: 1vh; background: #2a251f; margin-top: 1vh; width: 100%; } .st .bar b { display: block; height: 100%; border-radius: 1vh; background: var(--gold); transition: width 1s ease; }
   .st small { display: block; font-size: 2.2vh; color: var(--muted); margin-top: .6vh; }
   .vin { display: flex; align-items: flex-end; gap: 1vw; flex: none; } .vin svg { height: 19vh; width: auto; } .vin .vb { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.4vh 1.2vw; font-size: 2.8vh; line-height: 1.25; max-width: 24vw; margin-bottom: 4vh; position: relative; }
   .vin .vb:after { content: ""; position: absolute; right: -1.2vh; bottom: 2vh; border: 1.2vh solid transparent; border-left-color: var(--text); border-right: 0; }
   .hd .grow { flex: 1; min-width: 0; }
+  .stat { text-align: right; white-space: nowrap; flex: none; color: #c9bfae; font-size: 2.8vh; } .stat b { display: block; font: 400 4vh Georgia, serif; color: var(--text); font-weight: 400; } .stat span { display: block; }
+  .mini { width: 100%; height: 17vh; flex: none; background: #0f2a33; border-radius: 2vh; }
   .vsvg { flex: 1; min-height: 0; width: 100%; background: #0f2a33; border-radius: 2vh; }
   .vc { display: flex; gap: 1.2vw; } .vc .card { flex: 1; background: var(--panel); border: 1px solid #3a342c; border-radius: 1.8vh; padding: 1.3vh 1.1vw; min-width: 0; }
   .vc .card.fin { border-color: var(--gold); } .vc small { display: block; font-size: 2.3vh; color: var(--muted); } .vc b { display: block; font: 400 3.6vh Georgia, serif; color: var(--text); margin-top: .3vh; white-space: nowrap; } .vc span { font-size: 2.5vh; color: var(--gold); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="vinClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath><symbol id="vinSym" viewBox="30 40 140 170">
+<rect x="89" y="146" width="22" height="26" fill="#c98a5e"/>
+<path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#1f8a8a"/>
+<g clip-path="url(#vinClip)" fill="#f4efe4"><circle cx="60" cy="195" r="7"/><circle cx="85" cy="222" r="7"/><circle cx="130" cy="200" r="7"/><circle cx="150" cy="235" r="7"/><circle cx="105" cy="245" r="7"/><circle cx="45" cy="238" r="6"/></g>
+<g clip-path="url(#vinClip)" fill="#e8657a"><circle cx="75" cy="208" r="4"/><circle cx="118" cy="226" r="4"/><circle cx="140" cy="182" r="4"/><circle cx="62" cy="230" r="4"/></g>
+<path d="M82 164 L100 196 L118 164 Z" fill="#c98a5e"/><path d="M70 168 L88 161 L100 194 L83 182 Z" fill="#17706f"/><path d="M130 168 L112 161 L100 194 L117 182 Z" fill="#17706f"/>
+<circle cx="100" cy="186" r="2.5" fill="#d9a45a"/><path d="M90 168 Q100 188 110 168" stroke="#d9a45a" stroke-width="2.5" fill="none"/>
+<ellipse cx="66" cy="124" rx="5" ry="9" fill="#c98a5e"/><ellipse cx="134" cy="124" rx="5" ry="9" fill="#c98a5e"/>
+<ellipse cx="100" cy="122" rx="35" ry="40" fill="#d89466"/>
+<path d="M64 112 Q60 70 100 66 Q150 64 138 112 Q130 90 108 88 Q84 86 64 112Z" fill="#17120e"/><path d="M84 74 Q100 54 128 70 Q108 62 84 74Z" fill="#17120e"/>
+<path d="M66 132 Q70 160 100 164 Q130 160 134 132 Q128 150 100 150 Q72 150 66 132Z" fill="#3a2a20" opacity=".55"/>
+<g fill="#13110f"><rect x="72" y="113" width="25" height="19" rx="8"/><rect x="103" y="113" width="25" height="19" rx="8"/><rect x="95" y="118" width="10" height="4"/></g><g fill="#3f6f8a" opacity=".85"><rect x="75" y="116" width="19" height="9" rx="4"/><rect x="106" y="116" width="19" height="9" rx="4"/></g>
+<path d="M100 132 Q96 142 102 144" fill="none" stroke="#a96d46" stroke-width="2" stroke-linecap="round"/>
+<path d="M82 150 Q100 166 118 150 Z" fill="#fff" stroke="#8a3b2e" stroke-width="2.5" stroke-linejoin="round"/></symbol></defs></svg>
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sCrew" hidden>
-  <div class="hd"><div><h1>Help the crew!</h1><div class="sub">Vinny&rsquo;s crew needs your orders. Fill their requests and the ship sails on.</div></div><span id="cCount"></span></div>
+  <div class="hd"><div class="grow"><h1>Help Vinny reach Florence!</h1><div class="sub">Captain Josh&rsquo;s cousin is sailing from San Diego to Surf Ventura. Your orders fill his crew&rsquo;s requests and push him closer.</div></div><div class="stat"><b id="mDays"></b><span id="mKm"></span></div></div>
+  <svg class="mini" id="miniSvg" viewBox="0 0 1184 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="crew">
     <div class="cap">
       <div class="bub" id="bub"></div>
@@ -76,26 +93,13 @@
   </div>
   <div class="how">
     <div class="st"><i>1</i><span>Order a drink or a snack</span></div>
-    <div class="st"><i>2</i><span>Orders fill the crew's requests</span></div>
+    <div class="st"><i>2</i><span>Each order fills a crew request and sails Vinny 4 km</span></div>
     <div class="st tw"><i>3</i><div style="flex:1"><span id="twTxt"></span><div class="bar"><b id="twBar"></b></div><small id="twNext"></small></div></div>
   </div>
 </div>
 
 <div class="stage" id="sVoy" hidden>
-  <div class="hd"><div class="grow"><h1>Voyage to Surf Ventura</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 200 250" aria-hidden="true"><defs><clipPath id="vinClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath></defs>
-<rect x="89" y="146" width="22" height="26" fill="#c98a5e"/>
-<path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#1f8a8a"/>
-<g clip-path="url(#vinClip)" fill="#f4efe4"><circle cx="60" cy="195" r="7"/><circle cx="85" cy="222" r="7"/><circle cx="130" cy="200" r="7"/><circle cx="150" cy="235" r="7"/><circle cx="105" cy="245" r="7"/><circle cx="45" cy="238" r="6"/></g>
-<g clip-path="url(#vinClip)" fill="#e8657a"><circle cx="75" cy="208" r="4"/><circle cx="118" cy="226" r="4"/><circle cx="140" cy="182" r="4"/><circle cx="62" cy="230" r="4"/></g>
-<path d="M82 164 L100 196 L118 164 Z" fill="#c98a5e"/><path d="M70 168 L88 161 L100 194 L83 182 Z" fill="#17706f"/><path d="M130 168 L112 161 L100 194 L117 182 Z" fill="#17706f"/>
-<circle cx="100" cy="186" r="2.5" fill="#d9a45a"/><path d="M90 168 Q100 188 110 168" stroke="#d9a45a" stroke-width="2.5" fill="none"/>
-<ellipse cx="66" cy="124" rx="5" ry="9" fill="#c98a5e"/><ellipse cx="134" cy="124" rx="5" ry="9" fill="#c98a5e"/>
-<ellipse cx="100" cy="122" rx="35" ry="40" fill="#d89466"/>
-<path d="M64 112 Q60 70 100 66 Q150 64 138 112 Q130 90 108 88 Q84 86 64 112Z" fill="#17120e"/><path d="M84 74 Q100 54 128 70 Q108 62 84 74Z" fill="#17120e"/>
-<path d="M66 132 Q70 160 100 164 Q130 160 134 132 Q128 150 100 150 Q72 150 66 132Z" fill="#3a2a20" opacity=".55"/>
-<g fill="#13110f"><rect x="72" y="113" width="25" height="19" rx="8"/><rect x="103" y="113" width="25" height="19" rx="8"/><rect x="95" y="118" width="10" height="4"/></g><g fill="#3f6f8a" opacity=".85"><rect x="75" y="116" width="19" height="9" rx="4"/><rect x="106" y="116" width="19" height="9" rx="4"/></g>
-<path d="M100 132 Q96 142 102 144" fill="none" stroke="#a96d46" stroke-width="2" stroke-linecap="round"/>
-<path d="M82 150 Q100 166 118 150 Z" fill="#fff" stroke="#8a3b2e" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
+  <div class="hd"><div class="grow"><h1>Voyage to Surf Ventura</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
   <svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="vc">
     <div class="card"><small>Vinny has been at sea</small><b id="vHow"></b><span id="vHowS"></span></div>
@@ -175,15 +179,35 @@ function captainLine(c) {
   if (c.done >= c.total - 2) return 'Almost there. The wind is rising.';
   return pickLine(['The crew is in good spirits. Keep them coming.', 'Smooth water so far. Who wants to help the crew?', 'Good progress, friends. The ship is steady.'], Math.floor(Date.now() / 45000));
 }
+function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
+  svg.textContent = '';
+  const n = v.ports.length, X = (i) => 60 + i * (1064 / (n - 1)), Y = (i) => [78, 66, 80, 62, 76, 60, 74, 56][i % 8];
+  let i = 0; for (let k = 0; k < n - 1; k++) if (v.km >= v.ports[k].km) i = k;
+  const a = v.ports[i], b = v.ports[Math.min(i + 1, n - 1)];
+  const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1, j = Math.min(i + 1, n - 1);
+  const sx = X(i) + (X(j) - X(i)) * t, sy = Y(i) + (Y(j) - Y(i)) * t;
+  const all = v.ports.map((p, k) => X(k) + ' ' + Y(k)), d = 'M' + all.join(' L');
+  mk(svg, 'path', { d, fill: 'none', stroke: '#4a5a60', 'stroke-width': 3, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });
+  mk(svg, 'path', { d: 'M' + all.slice(0, i + 1).concat([sx + ' ' + sy]).join(' L'), fill: 'none', stroke: '#d9a45a', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  const nextName = v.next && v.next.name;
+  v.ports.forEach((p, k) => {
+    const done = v.km >= p.km, fin = k === n - 1, eta = !done && p.eta && (p.name === nextName || fin);
+    mk(svg, 'circle', { cx: X(k), cy: Y(k), r: 8, fill: done ? '#d9a45a' : '#0f2a33', stroke: done ? 'none' : '#efe8dc', 'stroke-width': 3 });
+    mk(svg, 'text', { x: X(k), y: Y(k) + 28, 'text-anchor': k === n - 1 ? 'end' : 'middle', 'font-size': 16, fill: eta ? '#d9a45a' : (done ? '#efe8dc' : '#9a8f7e') }, (fin ? 'Florence' : p.name) + (eta ? ' \u00b7 ' + etaTxt(p.eta) : ''));
+  });
+  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy - 34) + ')' });
+  mk(g, 'circle', { r: 25, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
+  const av = mk(g, 'svg', { x: -22, y: -25, width: 44, height: 53, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
+}
 function drawCrew() {
   const c = C;
-  $('cCount').textContent = c.done + ' of ' + c.total + ' filled';
+  if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; drawMini($('miniSvg'), V); }
   $('bub').textContent = captainLine(c);
   const g = $('grid'); g.textContent = '';
   const nextOpen = c.cells.find((x) => !x.done && x.role === 'Cook') || c.cells.find((x) => !x.done);
   for (const x of c.cells) {
     const d = document.createElement('div'); d.className = 'c' + (x.done ? ' ok' : '');
-    d.innerHTML = '<div class="top"><span class="ic"></span><span class="r"></span></div><div class="v"></div><div class="q"></div><div class="pg"></div>';
+    d.innerHTML = '<div class="top"><span class="ic"></span><div><div class="r"></div><div class="v"></div></div></div><div class="q"></div><div class="pg"></div>';
     d.querySelector('.ic').innerHTML = CHARS[x.role] || '';
     d.querySelector('.r').textContent = x.role;
     d.querySelector('.v').textContent = VERB[x.kind] || 'Wants';
@@ -195,7 +219,7 @@ function drawCrew() {
   const r = c.total ? c.done / c.total : 0;
   $('twTxt').textContent = c.cleared ? 'Done! Everyone who ordered gets a bonus loyalty stamp.' : 'Fill all ' + c.total + ': everyone gets a bonus loyalty stamp';
   $('twBar').style.width = Math.round(r * 100) + '%';
-  $('twNext').textContent = V ? (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'Vinny made it to Florence') : '';
+  $('twNext').textContent = c.done + ' of ' + c.total + ' filled';
 }
 function vinnyLine(v) {
   if (v.arrived) return 'Florence at last! Cousin Josh, the first round is on me!';
@@ -219,15 +243,14 @@ function drawVoyage() {
 }
 async function tick() {
   try { const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
-  const screens = [];
-  if (C.on && !C.ended) screens.push('sCrew');
-  if (V && V.km > 0) screens.push('sVoy');
-  const fresh = C.on && !C.ended && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
-  let show = screens.length ? screens[Math.floor(rot / 7) % screens.length] : '';   // 7 ticks of 3 s = about 20 s per screen
+  const crewOn = C.on && !C.ended;
+  const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
+  let show = 'sVoy';
+  if (crewOn) { const p = rot % 18; show = p < 14 ? 'sCrew' : 'sVoy'; }   // 3 s ticks: about 40 s on the board, 12 s on the full map
   if (fresh) show = 'sCrew';
   for (const id of ['sCrew', 'sVoy']) $(id).hidden = id !== show;
   $('idle').hidden = !!show;
-  if (show === 'sCrew') drawCrew(); else if (show === 'sVoy') drawVoyage();
+  if (show === 'sCrew') drawCrew(); else drawVoyage();
   if (!fresh) rot++;
 }
 tick(); setInterval(tick, 3000);
