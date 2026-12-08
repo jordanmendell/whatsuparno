@@ -50,7 +50,8 @@
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #5d6d73 .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
   .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: var(--panel); border: .4vh solid #efe8dc; box-sizing: border-box; }
-  .pd.big:last-child { border-color: #d9a45a; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
+  .pd.big:last-child { border-color: #e5483b; } .pd.big:last-child.done { background: #e5483b; }
+  .gflag { position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
@@ -165,7 +166,7 @@
       </svg></div><div class="cn">Captain Josh</div></div>
     <div class="shared">
       <div class="big"><b id="sCnt">0</b><span id="sOf"></span><div class="note" id="sNote"></div></div>
-      <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
+      <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span id="sStart">0 km</span><span id="sEnd"></span></div>
     </div>
   </div>
@@ -372,6 +373,7 @@ function drawCrew() {
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
   const sv = $('sVb'), flip = bp > 58; sv.textContent = vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
+  $('gFlag').style.display = c.cleared ? 'none' : '';
   $('sEnd').innerHTML = '<b>Tonight\u2019s goal</b>' + num(c.goalKm) + ' km';
   $('sNote').textContent = c.count + (c.count === 1 ? ' order' : ' orders') + ' so far';
   drawFooter($('fCrew'));
