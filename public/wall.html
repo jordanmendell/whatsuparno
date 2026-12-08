@@ -327,7 +327,7 @@ function drawCrew() {
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; drawMini($('miniSvg'), V); }
   joshSay(captainLine(c));
-  if (V) { $('cVb').textContent = vinnyLine(V); $('cSub').textContent = whereLine(V) + ' Captain Josh\u2019s cousin is sailing to Florence. Your orders push him closer.'; }
+  if (V) { $('cVb').textContent = vinnyLine(V); $('cSub').textContent = 'Captain Josh\u2019s cousin is sailing to Florence. Your orders push him closer.'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
   $('cJob').textContent = 'Tonight: sail Vinny ' + num(c.goalKm) + ' km';
   $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight';
