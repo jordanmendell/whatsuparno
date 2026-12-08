@@ -240,9 +240,10 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     mk(svg, 'circle', { cx: X(k), cy: Y(k), r: 8, fill: done ? '#d9a45a' : '#0f2a33', stroke: done ? 'none' : '#efe8dc', 'stroke-width': 3 });
     mk(svg, 'text', { x: X(k), y: Y(k) + 28, 'text-anchor': k === n - 1 ? 'end' : 'middle', 'font-size': 16, fill: eta ? '#d9a45a' : (done ? '#efe8dc' : '#9a8f7e') }, (fin ? 'Florence' : p.name) + (eta ? ' \u00b7 ' + etaTxt(p.eta) : ''));
   });
-  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy - 34) + ')' });
-  mk(g, 'circle', { r: 25, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
-  const av = mk(g, 'svg', { x: -22, y: -25, width: 44, height: 53, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
+  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy + 4) + ')' });
+  drawShip(g);
+  const vg = mk(g, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
+  const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
 }
 function drawCrew() {
   const c = C;
