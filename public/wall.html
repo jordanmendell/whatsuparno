@@ -307,7 +307,7 @@ function drawVoyage() {
   $('vNextB').textContent = nx ? nx.name + (nx.eta ? ' \u00b7 ' + etaTxt(nx.eta) : '') : 'Arrived!';
   $('vNextS').textContent = nx ? num(v.next.left) + ' km to go' : 'Time to celebrate';
   $('vFinB').textContent = 'Florence' + (fin.eta && !v.arrived ? ' \u00b7 ' + etaTxt(fin.eta) : '');
-  $('vFinS').textContent = v.arrived ? 'Vinny made it' : num(v.total - v.km) + ' km to go' + (fin.eta ? '' : ' \u00b7 ETA after 3 nights');
+  $('vFinS').textContent = v.arrived ? 'Vinny made it' : num(v.total - v.km) + ' km to go';
   $('vTonB').textContent = '+' + num(v.tonight || 0) + ' km';
   $('vTonS').textContent = 'sailed today';
 }
