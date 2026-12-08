@@ -47,15 +47,16 @@
         <path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#1f3a4d"/><path d="M78 164 L100 196 L122 164 Z" fill="#efe8dc"/>
         <circle cx="100" cy="212" r="5" fill="#d9a45a"/><circle cx="100" cy="232" r="5" fill="#d9a45a"/>
         <rect x="89" y="146" width="22" height="24" fill="#d9a06f"/>
-        <ellipse cx="64" cy="126" rx="13" ry="22" fill="#3b2a20"/><ellipse cx="136" cy="126" rx="13" ry="22" fill="#3b2a20"/>
+        <ellipse cx="65" cy="120" rx="7" ry="13" fill="#3b2a20"/><ellipse cx="135" cy="120" rx="7" ry="13" fill="#3b2a20"/>
         <circle cx="100" cy="122" r="37" fill="#e2b58c"/>
+        <path d="M65 132 Q66 170 100 170 Q134 170 135 132 Q124 150 100 150 Q76 150 65 132 Z" fill="#3b2a20"/>
         <path d="M60 104 Q100 56 140 104 L140 108 H60 Z" fill="#1f3a4d"/><rect x="60" y="100" width="80" height="9" fill="#d9a45a"/>
         <ellipse cx="100" cy="110" rx="50" ry="7" fill="#14263a"/><circle cx="100" cy="86" r="9" fill="#d9a45a"/><circle cx="100" cy="86" r="4" fill="#1f3a4d"/>
         <circle cx="87" cy="126" r="3.5" fill="#2b1d14"/><circle cx="113" cy="126" r="3.5" fill="#2b1d14"/>
         <path id="mouth" d="M87 141 Q100 152 113 141" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
         <circle cx="80" cy="136" r="5" fill="#e59a7e" opacity=".6"/><circle cx="120" cy="136" r="5" fill="#e59a7e" opacity=".6"/>
       </svg>
-      <div class="cname">Captain Rosa</div>
+      <div class="cname">Captain Josh</div>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -102,7 +103,7 @@ function drawRoute(svg, v, big) {
   mk(g, 'path', { d: 'M-8 0 h16 l-3.5 5 h-9 z', fill: '#d9a45a' }); mk(g, 'path', { d: 'M1 -1 V-12 L8 -1 z', fill: '#efe8dc' });
 }
 
-// Captain Rosa: a line for what just happened
+// Captain Josh: a line for what just happened
 const hash = (n) => { n = Math.floor(n) % 2147483647; return (n * 1103515245 + 12345) & 0x7fffffff; };
 const pickLine = (list, seed) => list[hash(seed) % list.length];
 function captainLine(c) {
