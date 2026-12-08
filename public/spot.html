@@ -23,29 +23,42 @@
   .done { display: none; text-align: center; background: var(--card); border: 1px solid #2e2820; border-radius: 14px; padding: 16px; margin-top: 10px; } .done.on { display: block; }
   .done h2 { margin: 0 0 4px; font: 400 24px Georgia, serif; color: var(--gold); } .prize { margin-top: 8px; font-weight: 600; } .prize.ok { color: var(--green); } .prize.no { color: var(--muted); font-weight: 400; font-size: 14px; }
   button { font: 600 16px system-ui, sans-serif; background: var(--gold); color: #1a120a; border: 0; border-radius: 12px; padding: 12px 18px; margin-top: 10px; cursor: pointer; } button.ghost { background: transparent; color: var(--muted); border: 1px solid #3a3228; }
+  .live .solo { display: none !important; } .lstat { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0; color: var(--muted); font-size: 15px; } .lstat b { font: 400 26px Georgia, serif; color: var(--gold); }
+  .lblock { text-align: center; background: var(--card); border: 1px solid #2e2820; border-radius: 14px; padding: 18px 14px; margin: 10px 0; } .lblock h2 { margin: 0 0 6px; font: 400 28px Georgia, serif; color: var(--gold); } .lblock .big { font: 400 64px Georgia, serif; color: var(--text); line-height: 1; margin: 6px 0; } .lblock p { margin: 6px 0; color: var(--muted); } .lblock .ok { color: var(--green); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; } .chips span { background: #2a251f; border-radius: 99px; padding: 4px 12px; font-size: 14px; } .chips b { color: var(--green); margin-left: 6px; }
+  .lblock .qr { width: 150px; height: 150px; background: #fff; border-radius: 12px; padding: 8px; margin: 10px auto 0; display: block; } .lblock.wide { display: grid; }
+  .fname { font: 700 11px system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: #000a; stroke-width: 3px; text-anchor: middle; }
   .row { display: flex; gap: 8px; justify-content: center; }
   @media (min-width: 900px) {   /* the projector: everything scales with the screen, the two pictures as large as fit */
     .wrap { max-width: none; padding: 5.5vh 1.2vw 2vh; }
     h1 { font-size: 5.2vh; margin: 0; display: inline-block; } h1 .it { display: inline; margin-left: 1.2vw; font-size: 2.8vh; }
     .sub { font-size: 2.4vh; margin: .8vh 0 1vh; } .lv { width: 34vw; } .lv button { font-size: 2.2vh; padding: 1vh 0; } .lv small { font-size: 1.5vh; } .bar { font-size: 2.4vh; margin: .8vh 0; } .bar b { font-size: 4.6vh; } .dots i { width: 2.2vh; height: 2.2vh; } .dots { gap: 1vh; }
     .panes { display: grid; grid-template-columns: repeat(2, min(48.8vw, calc((100vh - 31vh) * 1.5385))); gap: 1.2vw; justify-content: center; } .pane { margin: .6vh 0; border-radius: 1.6vh; } .tag { font-size: 1.6vh; padding: .5vh 1.2vh; left: 1vh; top: 1vh; }
+    .lstat { font-size: 2.4vh; } .lstat b { font-size: 4.6vh; } .lblock { padding: 2.4vh 2vw; margin: 1vh auto; width: 62vw; border-radius: 2vh; } .lblock h2 { font-size: 6vh; } .lblock .big { font-size: 16vh; } .lblock p { font-size: 2.6vh; } .chips span { font-size: 2.4vh; padding: .6vh 1.4vw; } .lblock .qr { width: 26vh; height: 26vh; padding: 1.2vh; } .fname { font-size: 12px; }
+    .live.wallmode .lblock.hold { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; box-shadow: 0 1vh 5vh #000d; }
+    .live.wallmode.playing .lblock { display: none; }
     button { font-size: 2.4vh; padding: 1.4vh 2.4vw; margin-top: 1vh; border-radius: 1.6vh; } .lv button { margin: 0; padding: 1vh 0; } .row { gap: 1vw; } .done h2 { font-size: 4vh; } .done { font-size: 2.4vh; padding: 2vh; position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); width: 50vw; z-index: 5; box-shadow: 0 1vh 4vh #000c; }
   }
+#lrow[hidden],#lstat[hidden],#lblock[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Spot the difference <span class="it" lang="it">Trova le differenze</span></h1>
-  <div class="sub" id="sub"></div>
-  <div class="lv" id="lv"></div>
-  <div class="bar"><div class="dots" id="dots"></div><b id="cnt">0 / 6</b><span class="t"><span id="clock">0:00</span><small id="best"></small></span></div>
-  <div class="panes">
+  <div class="sub solo" id="sub"></div>
+  <div class="lv solo" id="lv"></div>
+  <div class="lstat" id="lstat" hidden></div>
+  <div class="lblock" id="lblock" hidden></div>
+  <div class="bar" id="bar"><div class="dots" id="dots"></div><b id="cnt">0 / 6</b><span class="t"><span id="clock">0:00</span><small id="best"></small></span></div>
+  <div class="panes" id="panes">
     <div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
     <div class="pane"><span class="tag">Changed · Cambiata</span><svg id="B" viewBox="0 0 400 260" role="img" aria-label="Changed picture"></svg></div>
   </div>
-  <div class="row"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button></div>
-  <div class="done" id="done"><h2 id="dT">All found!</h2><div id="dS" style="color:var(--muted)"></div><div class="prize" id="dP"></div><button id="again">Play again · Gioca ancora</button></div>
+  <div class="row solo" id="srow"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button><button class="ghost" id="together">Play together · Insieme</button></div>
+  <div class="row" id="lrow" hidden><button class="ghost" id="leave">Leave · Esci</button></div>
+  <div class="done solo" id="done"><h2 id="dT">All found!</h2><div id="dS" style="color:var(--muted)"></div><div class="prize" id="dP"></div><button id="again">Play again · Gioca ancora</button></div>
 </div>
+<script src="/qrcode.js"></script>
 <script>
 const NS = 'http://www.w3.org/2000/svg', $ = (id) => document.getElementById(id);
 const mk = (p, t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
@@ -122,7 +135,7 @@ const LEVELS = { easy: { n: 5, tol: 12, limit: 60, name: 'Easy', it: 'Facile' },
 let level = 'medium', scene = SCENES[0], diffs = [], found = new Set(), t0 = 0, timer = 0, over = false, misses = 0, lastScene = -1;
 const best = () => { try { return JSON.parse(localStorage.getItem('spotBest') || '{}'); } catch { return {}; } };
 const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-const venueKey = new URLSearchParams(location.search).get('k') || '', wall = new URLSearchParams(location.search).get('wall') === '1';
+const venueKey = new URLSearchParams(location.search).get('k') || '', wall = new URLSearchParams(location.search).get('wall') === '1', LIVE = wall || new URLSearchParams(location.search).get('live') === '1';
 function profileHdr() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j.id + '.' + j.token : ''; } catch { return ''; } }
 
 function draw(svg, changed) {
@@ -130,9 +143,9 @@ function draw(svg, changed) {
   const g = mk(svg, 'g', {});
   scene.props.forEach((p) => { g.insertAdjacentHTML('beforeend', changed && diffs.includes(p) ? p.b : p.a); });
   const top = mk(svg, 'g', { class: 'marks' });
-  found.forEach((id) => { const p = scene.props.find((q) => q.id === id); mk(top, 'circle', { cx: p.x, cy: p.y, r: p.r, class: 'ring' }); });
+  found.forEach((id) => { const p = scene.props.find((q) => q.id === id); mk(top, 'circle', { cx: p.x, cy: p.y, r: p.r, class: 'ring' }); if (LIVE && liveNames[id]) { const t = mk(top, 'text', { x: p.x, y: Math.max(11, p.y - p.r - 4), class: 'fname' }); t.textContent = liveNames[id]; } });
 }
-function render() { draw($('A'), false); draw($('B'), true); const N = LEVELS[level].n; $('cnt').textContent = found.size + ' / ' + N; [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < found.size)); }
+function render() { draw($('A'), false); draw($('B'), true); const N = LIVE ? liveN : LEVELS[level].n; $('cnt').textContent = found.size + ' / ' + N; [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < found.size)); }
 function head() {
   const L = LEVELS[level], b = best()[level];
   $('sub').innerHTML = 'The bottom picture has ' + L.n + ' changes. Tap them on either picture. <span lang="it">Nell’immagine sotto ci sono ' + L.n + ' differenze.</span>' + (wall ? '' : ' Finish in under ' + L.limit + ' s at the bar for a bonus stamp. <span lang="it">Finisci in meno di ' + L.limit + ' s al bancone: timbro bonus!</span>');
@@ -147,10 +160,11 @@ function start(keepScene) {
 }
 function tick() { $('clock').textContent = fmt(Math.floor((Date.now() - t0) / 1000)); }
 function tap(svg, ev) {
-  if (over) return;
-  const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 400, y = (ev.clientY - r.top) / r.height * 260, tol = LEVELS[level].tol;
+  if (over || wall || (LIVE && !(lv && lv.phase === 'play'))) return;
+  const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 400, y = (ev.clientY - r.top) / r.height * 260, tol = LIVE ? 6 : LEVELS[level].tol;
   const hit = diffs.find((p) => !found.has(p.id) && [[p.x, p.y, p.r]].concat(p.more || []).some((q) => Math.hypot(q[0] - x, q[1] - y) <= q[2] + tol));
-  if (hit) { found.add(hit.id); render(); if (navigator.vibrate) navigator.vibrate(30); if (found.size === LEVELS[level].n) finish(); }
+  if (hit && LIVE) { found.add(hit.id); render(); if (navigator.vibrate) navigator.vibrate(30); fetch('/api/spot/live/found', { method: 'POST', headers: hdrs(), body: JSON.stringify({ pid, id: hit.id }) }).then((r) => r.json()).then((v) => { lv = v; off = v.now - Date.now(); liveRender(); }).catch(() => {}); }
+  else if (hit) { found.add(hit.id); render(); if (navigator.vibrate) navigator.vibrate(30); if (found.size === LEVELS[level].n) finish(); }
   else { misses++; for (const s of [$('A'), $('B')]) { const g = s.querySelector('.marks'); const q = mk(g, 'path', { d: 'M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14', class: 'miss' }); setTimeout(() => q.remove(), 800); } }
 }
 async function finish() {
@@ -171,7 +185,55 @@ async function finish() {
 $('A').addEventListener('pointerdown', (e) => tap($('A'), e)); $('B').addEventListener('pointerdown', (e) => tap($('B'), e));
 $('hint').onclick = () => { if (over) return; const p = diffs.find((q) => !found.has(q.id)); if (!p) return; for (const s of [$('A'), $('B')]) { const c = mk(s.querySelector('.marks'), 'circle', { cx: p.x, cy: p.y, r: p.r + 8, fill: 'none', stroke: '#ffd36b', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', class: 'miss' }); setTimeout(() => c.remove(), 800); } };
 $('skip').onclick = () => start(false); $('again').onclick = () => start(false);
-start(false);
+$('together').onclick = () => { location.href = '/spot?live=1' + (venueKey ? '&k=' + encodeURIComponent(venueKey) : ''); };
+$('leave').onclick = () => { location.href = '/spot' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''); };
+
+// ---- together on the wall: one shared co-op round. Phones join and tap; the wall (?wall=1) only shows the round
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let lv = null, off = 0, liveN = 6, liveRound = '', liveNames = {}, qrCache = '';
+const pid = (() => { try { let v = sessionStorage.getItem('spotPid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('spotPid', v); } return v; } catch { return Math.random().toString(36).slice(2, 14) + 'xx'; } })();
+function hdrs() { const h = { 'content-type': 'application/json', 'x-venue-key': venueKey }, pf = profileHdr(); if (pf) h['x-profile'] = pf; return h; }
+const left = (t) => Math.max(0, Math.ceil((t - (Date.now() + off)) / 1000));
+function qrSvg() {
+  if (qrCache) return qrCache;
+  try { const q = qrcode(0, 'M'); q.addData(location.origin + '/spot?live=1' + (venueKey ? '&k=' + encodeURIComponent(venueKey) : '')); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z'; qrCache = '<svg class="qr" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="' + d + '" fill="#13110f"/></svg>'; } catch { qrCache = ''; }
+  return qrCache;
+}
+const chipsOf = () => (lv.players.length ? '<div class="chips">' + lv.players.map((p) => '<span>' + esc(p.name) + (p.found ? '<b>' + p.found + '</b>' : '') + '</span>').join('') + '</div>' : '');
+async function poll() {
+  try {
+    const r = wall ? await fetch('/api/spot/live', { cache: 'no-store' }) : await fetch('/api/spot/live/join', { method: 'POST', headers: hdrs(), body: JSON.stringify({ pid }) });
+    lv = await r.json(); off = lv.now - Date.now(); liveRender();
+  } catch {}
+}
+function liveRender() {
+  const ph = lv.phase, B = $('lblock'), st = $('lstat');
+  document.body.classList.add('live'); document.body.classList.toggle('wallmode', wall); document.body.classList.toggle('playing', ph === 'play');
+  $('panes').hidden = ph !== 'play'; $('bar').hidden = ph !== 'play'; st.hidden = ph !== 'play'; $('lrow').hidden = wall;
+  if (ph === 'play') {
+    const R = lv.round;
+    if (R.id !== liveRound) { liveRound = R.id; scene = SCENES.find((x) => x.id === R.scene); liveN = R.n; diffs = scene.props.filter((q) => R.ids.includes(q.id)); $('dots').innerHTML = '<i></i>'.repeat(R.n); }
+    found = new Set(Object.keys(R.found)); liveNames = {}; for (const [id, f] of Object.entries(R.found)) liveNames[id] = f.name;
+    render(); B.hidden = true;
+    const t = left(R.endsAt); $('clock').textContent = fmt(t); $('best').textContent = 'left · rimasti';
+    const mine = lv.players.find((q) => false); st.innerHTML = '<span>The whole bar, together · Tutti insieme</span><span>' + lv.players.length + ' playing · in gioco</span>';
+    return;
+  }
+  B.hidden = false; B.className = 'lblock' + (wall ? ' hold' : '');
+  const qr = wall ? qrSvg() : '';
+  if (ph === 'idle') B.innerHTML = '<h2>Spot the difference · Trova le differenze</h2><p>Play together, the whole bar against the clock.<br><span lang="it">Giocate insieme, tutto il bar contro il tempo.</span></p>' + qr + '<p>Scan to join · Inquadra per giocare</p>';
+  else if (ph === 'lobby') B.innerHTML = '<h2>Get ready! · Pronti!</h2><div class="big">' + left(lv.round.startsAt) + '</div><p>The round starts soon. · Si parte tra poco.</p>' + chipsOf() + (wall ? qr + '<p>Scan to join · Inquadra per giocare</p>' : '');
+  else if (ph === 'result') {
+    const R = lv.result; let h = R.win ? '<h2>The bar did it! · Ce l’avete fatta!</h2>' : '<h2>Time’s up · Tempo scaduto</h2>';
+    h += '<p>Found ' + R.found + ' of ' + R.n + ' together · Trovate ' + R.found + ' su ' + R.n + '</p>' + chipsOf();
+    if (R.win && R.km) h += '<p class="ok">+' + R.km + ' km for Vinny · Vinny avanza di ' + R.km + ' km</p>';
+    if (wall) { if (R.win && R.stamps) h += '<p class="ok">' + R.stamps + ' bonus stamp' + (R.stamps > 1 ? 's' : '') + ' given · timbri bonus assegnati</p>'; }
+    else if (R.mine) h += '<p class="ok">Bonus loyalty stamp added! · Timbro bonus aggiunto!</p>';
+    else if (R.win) h += '<p>Bonus stamps go to players with a profile who play at the bar, once a day. · I timbri vanno a chi ha un profilo e gioca al bar, una volta al giorno.</p>';
+    h += '<p>Next round in ' + left(R.until) + ' s · Prossimo round tra ' + left(R.until) + ' s</p>'; B.innerHTML = h;
+  }
+}
+if (LIVE) { document.body.classList.add('live'); document.body.classList.toggle('wallmode', wall); $('panes').hidden = true; $('bar').hidden = true; $('lstat').hidden = true; $('lrow').hidden = wall; poll(); setInterval(poll, 1000); } else start(false);
 </script>
 </body>
 </html>

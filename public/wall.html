@@ -687,10 +687,10 @@ async function tick() {
     const w = $('vWrap'); if (!w.dataset.placed && V) { w.dataset.placed = 1; try { const p = drawProbe(V, V.km, 0); w.scrollLeft = Math.max(0, (p.x / 1184) * 900 - w.clientWidth / 2); } catch {} }
     return;
   }
-  const pinned = pin && Date.now() < pinUntil ? pin : (pin = null);   // the corner tabs pin a screen for a while, otherwise the wall rotates by itself
+  const pinned = pin && Date.now() < pinUntil ? pin : (pin = null, spotLiveOn ? 'spot' : null);   // the corner tabs pin a screen for a while, otherwise the wall rotates by itself
   if (pinned === 'crew' && crewOn) show = 'sCrew'; else if (pinned === 'voy') show = 'sVoy';
   document.querySelectorAll('#wnav a').forEach((a) => a.classList.toggle('on', pinned ? a.dataset.s === pinned : a.dataset.s === (show === 'sCrew' ? 'crew' : 'voy')));
-  const sf = $('spotF'); sf.hidden = pinned !== 'spot'; if (pinned === 'spot') { if (!sf.src) sf.src = '/spot?wall=1'; for (const id of ['sCrew', 'sVoy']) $(id).hidden = true; $('idle').hidden = true; return; }
+  const sf = $('spotF'); sf.hidden = pinned !== 'spot'; if (pinned === 'spot') { if (!sf.src) sf.src = '/spot?wall=1' + (venueKey() ? '&k=' + encodeURIComponent(venueKey()) : ''); for (const id of ['sCrew', 'sVoy']) $(id).hidden = true; $('idle').hidden = true; return; }
   for (const id of ['sCrew', 'sVoy']) $(id).hidden = id !== show;
   $('idle').hidden = !!show;
   // redraw only when something changed (data, screen, window size, or the 45 s quote rotation): saves work on the TV and avoids restarting animations
@@ -698,6 +698,7 @@ async function tick() {
   if (sig !== lastSig) { lastSig = sig; if (show === 'sCrew') drawCrew(); else drawVoyage(); }
   if (!fresh) rot++;
 }
+let spotLiveOn = false; async function spotPoll() { try { const v = await (await fetch('/api/spot/live', { cache: 'no-store' })).json(); const on = v.phase !== 'idle'; if (on !== spotLiveOn) { spotLiveOn = on; lastSig = ''; tick(); } } catch {} } setInterval(spotPoll, 2000); spotPoll();
 let pin = null, pinUntil = 0; $('wnav').addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; pin = a.dataset.s; pinUntil = Date.now() + (pin === 'spot' ? 15 : 5) * 60000; lastSig = ''; tick(); });
 let curT; const hideCur = () => document.body.classList.add('nocur'); hideCur();
 document.addEventListener('mousemove', () => { document.body.classList.remove('nocur'); clearTimeout(curT); curT = setTimeout(hideCur, 3000); });   // the pointer shows while you move it, and hides after 3 s so it never sits on the projector

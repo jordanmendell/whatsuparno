@@ -1431,6 +1431,54 @@ const roomOrder = (o) => {
   }
   if (dirty) { save(); broadcast('game'); }
 };
+
+// ---- Spot the difference, live on the wall: one shared co-op round. Phones join, the wall shows the round, the whole bar finds the differences together. Not saved (a restart just starts afresh).
+const SPOT_SCENES = {
+  harbor: ['moon', 'gull', 'stars', 'lamp', 'stripe', 'buoy', 'fish', 'bottle', 'sail', 'cloud', 'porthole', 'rope'],
+  bar: ['neon', 'clock', 'lampL', 'plant', 'board', 'taps', 'cocktail', 'cat', 'greenBottle', 'stool', 'candle', 'frame'],
+  florence: ['sun', 'birds', 'cross', 'windows', 'boat', 'clockT', 'cypress', 'cloudF', 'lampF', 'balloon', 'flagT', 'ribs']
+};
+const SPOT = { n: 6, lobbyMs: 12000, playMs: 100000, resultMs: 14000, kmItems: 2, kmPerDay: 3 };
+let spotLive = { phase: 'idle', round: null, players: {}, result: null, lastScene: '', kmToday: { day: '', n: 0 } };
+const spotActive = (now) => Object.values(spotLive.players).filter((p) => now - p.last < 9000);
+function spotNewRound(now) {
+  const names = Object.keys(SPOT_SCENES).filter((k) => k !== spotLive.lastScene), scene = names[Math.floor(Math.random() * names.length)];
+  const ids = [...SPOT_SCENES[scene]].sort(() => Math.random() - .5).slice(0, SPOT.n);
+  spotLive.lastScene = scene; spotLive.phase = 'lobby'; spotLive.result = null;
+  spotLive.round = { id: now.toString(36), scene, ids, n: SPOT.n, startsAt: now + SPOT.lobbyMs, endsAt: now + SPOT.lobbyMs + SPOT.playMs, found: {} };
+  for (const p of Object.values(spotLive.players)) p.found = 0;
+}
+function spotFinish(now, win) {
+  const r = spotLive.round, res = { win, at: now, until: now + SPOT.resultMs, found: Object.keys(r.found).length, n: r.n, stamped: {}, km: 0, who: {} };
+  for (const f of Object.values(r.found)) res.who[f.name] = (res.who[f.name] || 0) + 1;
+  if (win) {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: BAR_TZ }).format(new Date());
+    for (const [pid, pl] of Object.entries(spotLive.players)) {
+      if (!pl.found || !pl.inVenue || !pl.profile || !profiles[pl.profile] || profiles[pl.profile].spotDay === day) continue;
+      const me = profiles[pl.profile]; me.spotDay = day; const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + now + pid.slice(0, 4)] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = now; res.stamped[pid] = 1;
+    }
+    if (Object.keys(res.stamped).length) saveProfiles();
+    if (spotLive.kmToday.day !== day) spotLive.kmToday = { day, n: 0 };
+    if (spotLive.kmToday.n < SPOT.kmPerDay) {   // a won round sails Vinny a little further, once like a served order (a few times a night at most)
+      spotLive.kmToday.n++; res.km = SPOT.kmItems * VOYAGE_KM;
+      roomOrder({ id: 'spot-' + r.id, items: [{ id: 'spot', qty: SPOT.kmItems, price: 1, free: false }], status: 'served' });
+    }
+  }
+  spotLive.phase = 'result'; spotLive.result = res;
+}
+setInterval(() => {
+  const now = Date.now(), r = spotLive.round;
+  for (const [k, p] of Object.entries(spotLive.players)) if (now - p.last > 120000) delete spotLive.players[k];
+  if (spotLive.phase === 'lobby') { if (!spotActive(now).length) { spotLive.phase = 'idle'; spotLive.round = null; } else if (now >= r.startsAt) spotLive.phase = 'play'; }
+  else if (spotLive.phase === 'play') { if (Object.keys(r.found).length >= r.n) spotFinish(now, true); else if (now >= r.endsAt) spotFinish(now, false); }
+  else if (spotLive.phase === 'result' && now >= spotLive.result.until) { if (spotActive(now).length) spotNewRound(now); else { spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; } }
+}, 500).unref();
+const spotView = (pid) => {
+  const now = Date.now(), r = spotLive.round, res = spotLive.result;
+  return { phase: spotLive.phase, now, round: r ? { id: r.id, scene: r.scene, ids: r.ids, n: r.n, startsAt: r.startsAt, endsAt: r.endsAt, found: r.found } : null,
+    players: spotActive(now).map((p) => ({ name: p.name, found: p.found })),
+    result: res ? { win: res.win, until: res.until, found: res.found, n: res.n, km: res.km, who: res.who, stamps: Object.keys(res.stamped).length, mine: !!(pid && res.stamped[pid]) } : null };
+};
 const voyageIdsOf = (t) => t.oids || (state.feedKeep || []).filter((f) => f.table === t.table && f.createdAt >= (t.openedAt || 0) - 1000 && f.createdAt <= (t.closedAt || Date.now())).map((f) => f.id);   // the orders a closed tab was made of (older tabs: matched through the kept order feed)
 const voyageTakeOff = (t) => {   // a deleted closed tab: its drinks leave the voyage, remembered so Restore can put them back
   const ids = voyageIdsOf(t), v = state.voyage; t.voyKm = {};
@@ -1587,6 +1635,21 @@ async function handleApi(req, res, url) {
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
   // ----- pay for tonight's event (QR code page /tonight) -----
+  if (pathname === '/api/spot/live' && method === 'GET') return send(res, 200, spotView(''));
+  if (pathname === '/api/spot/live/join' && method === 'POST') {   // join (and keep alive: phones call this every couple of seconds); the first player wakes the wall
+    const b = await readBody(req), pid = String(b.pid || '').replace(/[^a-z0-9]/gi, '').slice(0, 24); if (pid.length < 8) return send(res, 400, { error: 'Bad id.' });
+    const me = profileFrom(req), now = Date.now(); let pl = spotLive.players[pid];
+    if (!pl) { pl = spotLive.players[pid] = { name: '', found: 0, last: now, profile: '', inVenue: false }; }
+    pl.last = now; pl.profile = me ? me.id : ''; pl.inVenue = venueOk(req, url);
+    if (!pl.name) pl.name = (me && me.name ? String(me.name).split(/\s+/)[0] : 'Guest ' + Object.keys(spotLive.players).length).slice(0, 14);
+    if (spotLive.phase === 'idle') spotNewRound(now);
+    return send(res, 200, spotView(pid));
+  }
+  if (pathname === '/api/spot/live/found' && method === 'POST') {
+    const b = await readBody(req), pid = String(b.pid || ''), pl = spotLive.players[pid], r = spotLive.round, id = String(b.id || '');
+    if (pl && r && spotLive.phase === 'play' && r.ids.includes(id) && !r.found[id]) { r.found[id] = { name: pl.name, pid }; pl.found++; pl.last = Date.now(); }
+    return send(res, 200, spotView(pid));
+  }
   if (method === 'POST' && pathname === '/api/spot/finish') {   // spot-the-difference prize: one bonus loyalty stamp per customer per day, for a round finished at the bar inside the level's time limit
     const SPOT = { easy: [5000, 60000], medium: [8000, 90000], hard: [11000, 120000] }, b = await readBody(req), lim = SPOT[b.level], ms = Number(b.ms);
     if (!lim || !Number.isFinite(ms)) return send(res, 400, { error: 'Bad round.' });
