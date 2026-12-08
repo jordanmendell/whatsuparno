@@ -1358,15 +1358,13 @@ setInterval(purgeProfiles, 24 * 3600 * 1000).unref();
 const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
-const CREW_ROLES = ['Cook', 'Engineer', 'Deckhand', 'Purser', 'Parrot', 'Navigator', 'Captain', 'Lookout'];
-const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // drinks and snacks the room serves tonight to feed the whole crew
+const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
-const crewFed = (c) => { const target = Math.max(8, Math.floor(c.target) || CREW_TARGET), count = crewCount(c); return CREW_ROLES.map((role, i) => ({ role, at: Math.max(i + 1, Math.round(((i + 1) * target) / 8)), fed: count >= Math.max(i + 1, Math.round(((i + 1) * target) / 8)) })); };
 const crewView = () => {
   const c = state.crew;
   if (!c || !c.on) return { on: false };
-  const target = Math.max(8, Math.floor(c.target) || CREW_TARGET), count = crewCount(c), crew = crewFed(c), next = crew.find((x) => !x.fed) || null;
-  return { on: true, live: crewLive(), ended: !!c.ended || !crewLive(), target, count, crew, fed: crew.filter((x) => x.fed).length, next: next ? { role: next.role, left: next.at - count } : null, cleared: !!c.cleared, stamps: Object.keys(c.stamped || {}).length, km: Math.round(c.km || 0), last: c.last || null };
+  const target = Math.max(8, Math.floor(c.target) || CREW_TARGET), count = crewCount(c);
+  return { on: true, live: crewLive(), ended: !!c.ended || !crewLive(), target, count, km: count * VOYAGE_KM, goalKm: target * VOYAGE_KM, left: Math.max(0, target - count), cleared: !!c.cleared, stamps: Object.keys(c.stamped || {}).length, last: c.last || null };
 };
 const voyageEta = (v) => {   // pace over the last 28 days: km per night the bar sails, and how many nights a day it sails
   const today = dayKey(Date.now()), from = dayKey(Date.now() - 27 * 86400e3);
@@ -1413,12 +1411,9 @@ const roomOrder = (o) => {
   }
   if (live) {
     const c = state.crew; c.served = c.served || {};
-    const before = new Set(crewFed(c).filter((x) => x.fed).map((x) => x.role));
-    if (o.status === 'served' && !c.served[o.id] && n > 0) { c.served[o.id] = { k: n, pr: o.profile || '' }; dirty = true; }
+    if (o.status === 'served' && !c.served[o.id] && n > 0) { c.served[o.id] = { k: n, pr: o.profile || '' }; dirty = true; c.last = { type: 'order', at: Date.now(), ...(who ? { who } : {}) }; }
     else if (o.status !== 'served' && c.served[o.id]) { delete c.served[o.id]; dirty = true; }
     if (dirty) {
-      const fresh = crewFed(c).filter((x) => x.fed && !before.has(x.role));
-      if (fresh.length) c.last = { type: 'fed', role: fresh[fresh.length - 1].role, at: Date.now(), ...(who ? { who } : {}) };
       if (!c.cleared && crewCount(c) >= Math.max(8, Math.floor(c.target) || CREW_TARGET)) {   // the target is reached: a bonus stamp for everyone who ordered tonight
         c.cleared = true; c.last = { type: 'allclear', at: Date.now(), ...(who ? { who } : {}) };
       }
