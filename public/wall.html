@@ -56,6 +56,17 @@
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg) } 25% { transform: translateY(-2.2px) rotate(-1.4deg) } 50% { transform: translateY(.6px) rotate(0deg) } 75% { transform: translateY(-1.6px) rotate(1.4deg) } }
   .bob { animation: bob 5.5s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .bob { animation: none } }
   .drift { animation: drift linear infinite; will-change: transform; } @media (prefers-reduced-motion: reduce) { .drift { animation: none } }
+  @keyframes bobS { 0%, 100% { transform: translateY(0) rotate(-3deg) } 25% { transform: translateY(-6px) rotate(2deg) } 50% { transform: translateY(3px) rotate(4deg) } 75% { transform: translateY(-4px) rotate(-2deg) } }
+  @keyframes rain { from { transform: translate(0, 0) } to { transform: translate(-60px, 170px) } }
+  @keyframes flash { 0%, 90%, 93%, 100% { opacity: 0 } 91% { opacity: .5 } 92% { opacity: .08 } 94% { opacity: .28 } }
+  .shared[data-mood=becalmed] .drift, .shared[data-mood=becalmed] .bob { animation-play-state: paused; animation: none; }
+  .shared[data-mood=storm] .bob { animation-name: bobS; animation-duration: 2.8s !important; } .shared[data-mood=storm] .drift { animation-duration: 28s !important; }
+  @keyframes swell { from { transform: translateX(0) } to { transform: translateX(var(--wl)) } }
+  @keyframes glint { 0%, 100% { opacity: .1; transform: translateX(-3px) } 50% { opacity: .55; transform: translateX(3px) } }
+  .wv { animation: swell var(--d) linear infinite; will-change: transform; } .gl { animation: glint var(--d) ease-in-out infinite; }
+  .shared[data-mood=storm] .wv { animation-duration: calc(var(--d) * .45); } .shared[data-mood=becalmed] .wv { animation-duration: calc(var(--d) * 2.2); }
+  @media (prefers-reduced-motion: reduce) { .wv, .gl { animation: none } }
+  .rain { animation: rain .7s linear infinite; } .flash { animation: flash 7s linear infinite; }
   .track { z-index: 1; } .gflag { z-index: 0; position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
@@ -229,14 +240,51 @@ function drawSky(svg, h, slow, zs, ym) {   // slow stretches the drift times: th
   });
 }
 // night sky for the tonight panel: a slightly different sky above a horizon, stars, and a crescent moon that stays put
-function drawNight(svg, hz) {
+function drawNight(svg, hz, mood) {
   const df = mk(svg, 'defs', {}), gr = mk(df, 'linearGradient', { id: 'nsky', x1: 0, y1: 0, x2: 0, y2: 1 });
   [['0', '#091a2b'], ['.75', '#0e2b43'], ['1', '#15405a']].forEach(([o, c]) => mk(gr, 'stop', { offset: o, 'stop-color': c }));
+  const gl = mk(df, 'linearGradient', { id: 'glass', x1: 0, y1: 0, x2: 0, y2: 1 }); mk(gl, 'stop', { offset: 0, 'stop-color': '#cfe0e6', 'stop-opacity': .16 }); mk(gl, 'stop', { offset: .35, 'stop-color': '#cfe0e6', 'stop-opacity': 0 });
   mk(svg, 'rect', { x: -300, y: -100, width: 1800, height: hz + 100, fill: 'url(#nsky)' });
   mk(svg, 'rect', { x: -300, y: hz, width: 1800, height: 2, fill: '#2c5b6c' });
   [[90, 52, 1.4], [170, 88, 1], [250, 60, 1.2], [330, 100, .9], [420, 48, 1.1], [520, 82, 1], [610, 56, 1.3], [690, 104, .9], [905, 54, 1.2], [980, 96, 1], [1060, 50, 1.1], [1130, 90, .9], [40, 100, .9], [1000, 70, .8]].forEach(([x, y, r]) => mk(svg, 'circle', { cx: x, cy: y, r, fill: '#e8f4f3', opacity: .55 }));
   mk(svg, 'circle', { cx: 700, cy: 80, r: 46, fill: '#efe6cf', opacity: .07 }); mk(svg, 'circle', { cx: 700, cy: 80, r: 34, fill: '#efe6cf', opacity: .09 });
   mk(svg, 'path', { d: 'M700 57A23 23 0 0 0 700 103A34 34 0 0 1 700 57Z', fill: '#f1e8d0', transform: 'rotate(-22 700 80)' });
+  // the ocean: layered swells, far ones small and slow, near ones big and quick, all sliding one wavelength per loop so they never jump
+  const amp = mood === 'storm' ? 2.4 : mood === 'becalmed' ? .35 : 1;
+  [[hz + 8, 1.6, 150, 34, .07], [hz + 30, 2.6, 230, 26, .08], [hz + 62, 3.8, 340, 20, .09], [hz + 100, 5.2, 470, 15, .11], [hz + 138, 6.8, 620, 11, .13]].forEach(([y, a0, wl, d, op]) => {
+    const a = a0 * amp, g = mk(svg, 'g', {}), w = mk(g, 'g', { class: 'wv' }); w.style.setProperty('--wl', wl + 'px'); w.style.setProperty('--d', d + 's');
+    let dd = 'M-' + (300 + wl) + ' ' + y + ' Q-' + (300 + wl - wl / 4) + ' ' + (y - 2 * a) + ' -' + (300 + wl - wl / 2) + ' ' + y;
+    for (let x = -(300 + wl) + wl / 2; x < 1500 + wl; x += wl / 2) dd += ' T' + (x + wl / 2) + ' ' + y;
+    mk(w, 'path', { d: dd + ' V520 H-' + (300 + wl) + 'Z', fill: '#7fb6c8', opacity: op });
+    mk(w, 'path', { d: dd, fill: 'none', stroke: '#cfe6ee', 'stroke-width': 1.3, opacity: op * 2.4 });
+  });
+  if (mood !== 'storm') {   // the moon's glitter on the water
+    [[hz + 6, 40], [hz + 16, 62], [hz + 28, 84], [hz + 42, 104], [hz + 60, 124], [hz + 80, 140], [hz + 104, 150]].forEach(([y, w], i) => {
+      const e = mk(svg, 'rect', { x: 700 - w / 2, y, width: w, height: 2.4, rx: 1.2, fill: '#f1e8d0', class: 'gl' }); e.style.setProperty('--d', (mood === 'becalmed' ? 9 : 2.6 + i * .5) + 's'); e.style.animationDelay = '-' + (i * .9).toFixed(1) + 's';
+      if (mood === 'becalmed') e.setAttribute('opacity', .4);
+    });
+  }
+}
+// problems at sea, shown on the tonight panel: 'becalmed' (no orders for a while) and 'storm'
+function drawMood(svg, mood) {
+  const g = mk(svg, 'g', {});
+  if (mood === 'becalmed') {
+    mk(g, 'rect', { x: -300, y: -100, width: 1800, height: 700, fill: '#b9c9cf', opacity: .07 });   // flat, hazy air
+    mk(g, 'rect', { x: -300, y: 211, width: 1800, height: 260, fill: 'url(#glass)', opacity: 1 });
+    return;
+  }
+  if (mood !== 'storm') return;
+  mk(g, 'rect', { x: -300, y: -100, width: 1800, height: 311, fill: '#04101a', opacity: .55 });
+  mk(g, 'rect', { x: -300, y: 211, width: 1800, height: 300, fill: '#04101a', opacity: .22 });
+  [[300, 60, 1.5], [560, 44, 1.9], [760, 92, 1.7], [980, 50, 1.6], [120, 90, 1.3]].forEach(([x, y, sc]) => {   // heavy dark cloud banks, one over the moon
+    const c = mk(g, 'g', { transform: 'translate(' + x + ' ' + y + ') scale(' + sc + ')', fill: '#1b2a36', opacity: .8 });
+    [[0, 0, 46, 15], [-34, 7, 30, 11], [36, 6, 34, 12], [8, -9, 28, 13]].forEach(([cx, cy, rx, ry]) => mk(c, 'ellipse', { cx, cy, rx, ry }));
+  });
+  const bolt = mk(g, 'g', { class: 'flash' });
+  mk(bolt, 'rect', { x: -300, y: -100, width: 1800, height: 700, fill: '#dfeaff' });
+  mk(bolt, 'path', { d: 'M470 70L448 128L466 126L440 205L492 112L472 114L496 70Z', fill: '#fff6c8' });
+  const rn = mk(g, 'g', { class: 'rain', opacity: .3 });
+  for (let i = 0; i < 70; i++) { const x = -200 + (i * 53) % 1500, y = -200 + (i * 97) % 520; mk(rn, 'path', { d: 'M' + x + ' ' + y + 'l-9 26', stroke: '#bcd3e0', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); }
 }
 function drawVoyageMap(svg, v, zoom, lead) {
   svg.textContent = ''; if (!zoom) drawSky(svg, 380);
@@ -428,7 +476,7 @@ function drawCrew() {
   const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
   tw.querySelector('.track').style.transform = 'none';
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
-  const sv = $('sVb'), flip = bp > 58; sv.textContent = vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
+  const sv = $('sVb'), flip = bp > 58; sv.textContent = MOOD === 'becalmed' ? 'No wind at all. Order something to fill my sails!' : MOOD === 'storm' ? 'Storm! Hold on, keep the orders coming!' : vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
   $('gFlag').style.display = c.cleared ? 'none' : '';
   $('sEnd').innerHTML = '<b>Tonight\u2019s goal</b>' + num(c.goalKm) + ' km';
@@ -544,7 +592,8 @@ async function tick() {
 }
 let curT; const hideCur = () => document.body.classList.add('nocur'); hideCur();
 document.addEventListener('mousemove', () => { document.body.classList.remove('nocur'); clearTimeout(curT); curT = setTimeout(hideCur, 3000); });   // the pointer shows while you move it, and hides after 3 s so it never sits on the projector
-drawNight($('shSky'), 128); drawSky($('shSky'), 380, .6, .8, .5);   // clouds drifting behind tonight's goal panel, faster than the strip
+const MOOD = new URLSearchParams(location.search).get('mood') || '';   // ?mood=becalmed or ?mood=storm previews the problems at sea
+drawNight($('shSky'), 211, MOOD); drawSky($('shSky'), 380, .6, .8, .8); drawMood($('shSky'), MOOD); document.querySelector('#sCrew .shared').dataset.mood = MOOD;   // clouds drifting behind tonight's goal panel, faster than the strip
 tick(); setInterval(tick, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 </script>
 </body>
