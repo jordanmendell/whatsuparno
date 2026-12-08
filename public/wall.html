@@ -260,19 +260,19 @@ function captainLine(c) {
   if (c.last && c.last.who && age < 25) return pickLine(['Grazie, ' + c.last.who + '! Vinny sails closer. ' + more, 'Arr, ' + c.last.who + '! Every sip pushes Vinny closer to Florence. ' + more], seed).trim();
   if (c.cleared) return 'The crew be fed and happy! Vinny sails on, and the rum is still flowing.';
   const tick = Math.floor(Date.now() / 20000);
-  if (c.count === 0) return pickLine(['Ahoy, friends! Me cousin Vinny be stuck at sea. Order a drink and give his sails a push!', 'Arr! Vinny will not sail on wind alone. He runs on your drinks and snacks!'], tick);
+  if (c.count === 0) return pickLine(['Ahoy, friends! Me cousin Vinny be stuck at sea. Order something and give his sails a push!', 'Arr! Vinny will not sail on wind alone. He runs on your orders!'], tick);
   if (c.next && c.next.left <= 2) return pickLine(['Almost there, me hearties! ' + more, 'Just ' + c.next.left + ' more! The ' + c.next.role + ' be droolin\' on the deck.'], tick);
   return pickLine([
-    'Vinny sails on drinks. The more ye order, the closer he gets to Florence!',
+    'Vinny sails on orders. The more ye order, the closer he gets to Florence!',
     'A hungry crew be a grumpy crew. Feed them a snack and Vinny sails faster!',
-    'Arr, a drink in yer hand be a push on Vinny\u2019s sails. Order up!',
+    'Arr, every order be a push on Vinny\u2019s sails. Order up!',
     'Me cousin Vinny be lost without ye. Every order brings him closer to Florence!',
-    'Order at the bar or in the app. Every drink and snack counts toward Vinny\u2019s voyage!',
+    'Order at the bar or in the app. Every order counts toward Vinny\u2019s voyage!',
     'The cook says no snacks, no sailing. Help us out, friends!',
     'Vinny has no map, only thirst for Florence. Keep the orders comin\'!',
     'Even a pirate needs a snack. Feed the crew and Vinny gets closer to Florence!',
     'Yo ho ho and a round for the room! Vinny gets 4 km closer with every one.',
-    'Do not let Vinny walk the plank. Order a drink and keep him afloat!',
+    'Do not let Vinny walk the plank. Place an order and keep him afloat!',
     more ? 'Next up: ' + more : 'Keep them comin\', me hearties!'
   ], tick);
 }
@@ -357,7 +357,7 @@ function vinnyLine(v) {
   if (v.arrived) return 'Florence at last! Cousin Josh, the first round is on me!';
   const seed = Math.floor(Date.now() / 45000);
   if (v.km < 40) return 'Ciao, Josh! I am leaving San Diego. Florence, here I come!';
-  return pickLine(['Florence or bust! Cousin Josh, keep the drinks coming!', 'Next stop: ' + (v.next ? v.next.name : 'Florence') + '. Keep ordering, friends!', 'Every drink gets me closer to Josh\u2019s bar. Grazie!', 'I can almost smell the espresso. Keep it coming!'].concat(v.plan && v.plan.nightsLeft ? ['Day ' + (v.days + 1) + ' and about ' + v.plan.nightsLeft + ' nights to go. Florence or bust!'] : []), seed);
+  return pickLine(['Florence or bust! Cousin Josh, keep the orders coming!', 'Next stop: ' + (v.next ? v.next.name : 'Florence') + '. Keep ordering, friends!', 'Every order gets me closer to Josh\u2019s bar. Grazie!', 'I can almost smell the espresso. Keep it coming!'].concat(v.plan && v.plan.nightsLeft ? ['Day ' + (v.days + 1) + ' and about ' + v.plan.nightsLeft + ' nights to go. Florence or bust!'] : []), seed);
 }
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
