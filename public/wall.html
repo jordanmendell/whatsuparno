@@ -136,7 +136,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1;
   const shipL = Math.min(len, (PORT_AT[i] + (PORT_AT[Math.min(i + 1, PORT_AT.length - 1)] - PORT_AT[i]) * t) * len + (lead || 0));
   mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#d9a45a', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': shipL + ' ' + len });
-  const last = v.ports.length - 1, sNow = pos(shipL);
+  const last = v.ports.length - 1, sNow = pos(shipL), boxes = [];
   v.ports.forEach((p, k) => {
     const pt = pos(PORT_AT[k] * len), done = v.km >= p.km, isNext = v.next && v.next.name === p.name, fin = k === last, up = PORT_UP[k], anchor = fin ? 'end' : 'middle', tx = fin ? pt.x + 18 : pt.x;
     mk(svg, 'circle', { cx: pt.x, cy: pt.y, r: fin ? 17 : 13, fill: done || fin ? '#d9a45a' : '#0f2a33', stroke: done || fin ? 'none' : '#efe8dc', 'stroke-width': 4 });
@@ -146,6 +146,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
     if (k === 0) lines.push(['Start', '#9a8f7e', 17]); else if (done && !fin) lines.push(['Reached', '#9a8f7e', 17]);
     else { if (isNext) lines.push([num(v.next.left) + ' km to go', '#9a8f7e', 17]); else if (fin) lines.push(['Finish line', '#9a8f7e', 17]); if (p.eta) lines.push(['ETA ' + etaTxt(p.eta), '#d9a45a', 20]); }
     const nameY = up ? pt.y - 34 - lines.length * 24 : pt.y + 40;
+    if (!zoom) boxes.push({ x: anchor === 'end' ? tx - 170 : tx - 85, y: nameY - 24, w: 170, h: (lines.length + 1) * 24 + 10 });
     if (!(zoom && Math.hypot(pt.x - sNow.x, pt.y - sNow.y) < 120)) mk(svg, 'text', { x: tx, y: nameY, 'text-anchor': anchor, 'font-size': fin ? 28 : 22, fill: fin && !done ? '#d9a45a' : '#efe8dc' }, p.name);
     (zoom ? [] : lines).forEach((L, n) => mk(svg, 'text', { x: tx, y: nameY + (n + 1) * 24, 'text-anchor': anchor, 'font-size': L[2], fill: L[1] }, L[0]));
   });
@@ -157,8 +158,14 @@ function drawVoyageMap(svg, v, zoom, lead) {
     const av = mk(vg, 'svg', { x: -19, y: -22, width: 38, height: 46, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
     return sp;
   }
-  const tx2 = Math.max(100, Math.min(1090, sp.x)), tg = mk(svg, 'g', { transform: 'translate(' + tx2 + ' 20)' });
-  mk(tg, 'rect', { x: -88, y: 0, width: 176, height: 62, rx: 12, fill: '#d9a45a' }); mk(tg, 'path', { d: 'M-10 62h20l-10 14z', fill: '#d9a45a' });
+  // the "Vinny is here" tag sits right by the ship: above or below it, nudged sideways if needed, wherever it does not cover a port label
+  const cx = Math.max(100, Math.min(1090, sp.x)), cover = (x, y) => boxes.reduce((s, q) => s + Math.max(0, Math.min(x + 88, q.x + q.w) - Math.max(x - 88, q.x)) * Math.max(0, Math.min(y + 76, q.y + q.h) - Math.max(y, q.y)), 0);
+  const above = Math.max(6, sp.y - 128), below = sp.y + 34;
+  const opts = [[cx, above], [cx, below], [cx - 120, above], [cx + 120, above], [cx - 120, below], [cx + 120, below], [cx - 190, above], [cx - 190, below]].filter((o) => o[0] >= 90 && o[0] <= 1094 && o[1] + 76 < 378);
+  const [tx2, ty] = opts.reduce((best, o) => (cover(o[0], o[1]) < cover(best[0], best[1]) ? o : best), opts[0]), flip = ty === below, px = Math.max(-70, Math.min(70, sp.x - tx2));
+  const tg = mk(svg, 'g', { transform: 'translate(' + tx2 + ' ' + ty + ')' });
+  mk(tg, 'rect', { x: -88, y: 0, width: 176, height: 62, rx: 12, fill: '#d9a45a' });
+  mk(tg, 'path', { d: flip ? 'M' + (px - 10) + ' 0h20l-10 -14z' : 'M' + (px - 10) + ' 62h20l-10 14z', fill: '#d9a45a' });
   mk(tg, 'text', { x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 20, fill: '#5a4220' }, v.arrived ? 'VINNY MADE IT' : 'VINNY IS HERE');
   mk(tg, 'text', { x: 0, y: 51, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 600, fill: '#13110f' }, num(v.km) + ' km');
   return sp;
