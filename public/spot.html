@@ -23,6 +23,7 @@
   .done { display: none; text-align: center; background: var(--card); border: 1px solid #2e2820; border-radius: 14px; padding: 16px; margin-top: 10px; } .done.on { display: block; }
   .done h2 { margin: 0 0 4px; font: 400 24px Georgia, serif; color: var(--gold); } .prize { margin-top: 8px; font-weight: 600; } .prize.ok { color: var(--green); } .prize.no { color: var(--muted); font-weight: 400; font-size: 14px; }
   button { font: 600 16px system-ui, sans-serif; background: var(--gold); color: #1a120a; border: 0; border-radius: 12px; padding: 12px 18px; margin-top: 10px; cursor: pointer; } button.ghost { background: transparent; color: var(--muted); border: 1px solid #3a3228; }
+  #together { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; text-align: left; margin: 4px 0 10px; padding: 14px 16px; font-size: 18px; line-height: 1.25; box-shadow: 0 0 0 0 rgba(224,168,90,.6); animation: tgp 2.4s infinite; } #together i { font-weight: 500; font-size: 14px; opacity: .8; } #together .tn { background: #1a120a; color: var(--gold); border-radius: 99px; padding: 5px 11px; font-size: 13px; white-space: nowrap; } #together .tn[hidden] { display: none; } @keyframes tgp { 70% { box-shadow: 0 0 0 12px rgba(224,168,90,0); } 100% { box-shadow: 0 0 0 0 rgba(224,168,90,0); } }
   .live .solo { display: none !important; } .lstat { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0; color: var(--muted); font-size: 15px; } .lstat b { font: 400 26px Georgia, serif; color: var(--gold); }
   .lblock { text-align: center; background: var(--card); border: 1px solid #2e2820; border-radius: 14px; padding: 18px 14px; margin: 10px 0; } .lblock h2 { margin: 0 0 6px; font: 400 28px Georgia, serif; color: var(--gold); } .lblock .big { font: 400 64px Georgia, serif; color: var(--text); line-height: 1; margin: 6px 0; } .lblock p { margin: 6px 0; color: var(--muted); } .lblock .ok { color: var(--green); font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; } .chips span { background: #2a251f; border-radius: 99px; padding: 4px 12px; font-size: 14px; } .chips b { color: var(--green); margin-left: 6px; }
@@ -45,6 +46,7 @@
 <body>
 <div class="wrap">
   <h1>Spot the difference <span class="it" lang="it">Trova le differenze</span></h1>
+  <button class="solo" id="together"><span class="tg">Play together with the whole bar<br><i lang="it">Gioca insieme a tutto il bar</i></span><span class="tn" id="tn" hidden></span></button>
   <div class="sub solo" id="sub"></div>
   <div class="lv solo" id="lv"></div>
   <div class="lstat" id="lstat" hidden></div>
@@ -54,7 +56,7 @@
     <div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
     <div class="pane"><span class="tag">Changed · Cambiata</span><svg id="B" viewBox="0 0 400 260" role="img" aria-label="Changed picture"></svg></div>
   </div>
-  <div class="row solo" id="srow"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button><button class="ghost" id="together">Play together · Insieme</button></div>
+  <div class="row solo" id="srow"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button></div>
   <div class="row" id="lrow" hidden><button class="ghost" id="leave">Leave · Esci</button></div>
   <div class="done solo" id="done"><h2 id="dT">All found!</h2><div id="dS" style="color:var(--muted)"></div><div class="prize" id="dP"></div><button id="again">Play again · Gioca ancora</button></div>
 </div>
@@ -233,6 +235,7 @@ function liveRender() {
     h += '<p>Next round in ' + left(R.until) + ' s · Prossimo round tra ' + left(R.until) + ' s</p>'; B.innerHTML = h;
   }
 }
+if (!LIVE) { const tp = async () => { try { const v = await (await fetch('/api/spot/live', { cache: 'no-store' })).json(), n = v.players.length, t = $('tn'); t.hidden = !(v.phase !== 'idle' && n); t.textContent = n + ' playing now · in gioco'; } catch {} }; tp(); setInterval(tp, 4000); }
 if (LIVE) { document.body.classList.add('live'); document.body.classList.toggle('wallmode', wall); $('panes').hidden = true; $('bar').hidden = true; $('lstat').hidden = true; $('lrow').hidden = wall; poll(); setInterval(poll, 1000); } else start(false);
 </script>
 </body>
