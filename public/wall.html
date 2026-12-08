@@ -15,21 +15,7 @@
   .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 4vh 5vw; gap: 2vh; }
   h1 { margin: 0; text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 6vh; color: var(--gold); }
   .hd { display: flex; justify-content: space-between; align-items: baseline; } .hd h1 { text-align: left; } .hd span { font-size: 3vh; color: #c9bfae; }
-  .row { display: flex; align-items: center; gap: 3vw; }
-  .side { width: 22vw; } .side.r { text-align: right; }
-  .name { font-size: 4vh; font-weight: 500; } .port .name { color: var(--port); } .star .name { color: var(--star); }
-  .big { font-family: Georgia, "Times New Roman", serif; font-size: 16vh; line-height: 1; }
-  .sub { font-size: 2.6vh; color: var(--muted); }
-  .rope { flex: 1; position: relative; height: 12vh; }
-  .rope .track { position: absolute; left: 0; right: 0; top: 5vh; height: 2vh; border-radius: 1vh; background: var(--line); }
-  .rope .p, .rope .s { position: absolute; top: 5vh; height: 2vh; transition: width 1.2s ease; }
-  .rope .p { left: 0; background: var(--port); border-radius: 1vh 0 0 1vh; } .rope .s { right: 0; background: var(--star); border-radius: 0 1vh 1vh 0; }
-  .rope .mid { position: absolute; left: 50%; top: 1vh; width: 2px; height: 10vh; background: #5c5446; }
-  .anchor { position: absolute; top: 0; width: 12vh; height: 12vh; margin-left: -6vh; border-radius: 50%; background: var(--gold); color: #13110f; display: flex; align-items: center; justify-content: center; transition: left 1.2s ease; }
-  .anchor svg { width: 7vh; height: 7vh; }
   .foot { display: flex; justify-content: space-between; font-size: 2.6vh; color: var(--muted); }
-  .center { text-align: center; }
-  .win { font-family: Georgia, "Times New Roman", serif; font-size: 12vh; margin: 0 0 2vh; }
   .logo { width: 22vh; height: 22vh; border-radius: 50%; margin: 0 auto 4vh; display: block; }
   .idle { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .idle h1 { font-size: 7vh; } .idle p { font-size: 3vh; color: var(--muted); margin: 1.5vh 0 0; }
@@ -80,20 +66,6 @@
   </div>
 </div>
 
-<div class="stage" id="sTeam" hidden>
-  <h1>Port vs Starboard</h1>
-  <div id="play">
-    <div class="row">
-      <div class="side port"><div class="name">Port</div><div class="big" id="pPer">0</div><div class="sub">points per person</div><div class="sub" id="pN"></div></div>
-      <div class="rope"><div class="track"></div><div class="p" id="ropeP"></div><div class="s" id="ropeS"></div><div class="mid"></div>
-        <div class="anchor" id="anchor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"/><path d="M12 22V8M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div></div>
-      <div class="side star r"><div class="name">Starboard</div><div class="big" id="sPer">0</div><div class="sub">points per person</div><div class="sub" id="sN"></div></div>
-    </div>
-  </div>
-  <div class="center" id="end" hidden><div class="win" id="winTxt"></div><div class="sub" id="endSub"></div></div>
-  <div class="foot"><span>Drinks, snacks and zero-proof drinks all count</span><span id="footR">Pick your side in the Surf Ventura app</span></div>
-</div>
-
 <div class="stage" id="sVoy" hidden>
   <div class="hd"><h1>Voyage to Ventura</h1><span id="vKm"></span></div>
   <svg class="vsvg" id="vSvg" viewBox="0 0 340 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
@@ -107,7 +79,7 @@ const mk = (p, t, a, txt) => { const e = document.createElementNS(ns, t); for (c
 const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1);
 const num = (n) => Math.round(n).toLocaleString('en-GB');
 const people = (n) => n + (n === 1 ? ' person' : ' people');
-let G = { on: false }, C = { on: false }, V = null, rot = 0, tickN = 0;
+let C = { on: false }, V = null, rot = 0, tickN = 0;
 
 // the route: ports are fixed points; the ship sits between two of them according to the distance sailed
 const PTS = [[24, 42], [96, 70], [190, 46], [262, 76], [318, 40]];
@@ -163,20 +135,6 @@ function drawCrew() {
   $('moodBar').style.width = Math.round(r * 100) + '%';
   if (V) { drawRoute($('miniRoute'), V, false); $('cNext').innerHTML = (c.tailwind ? 'Tailwind tonight<br>' : 'Clear all ' + c.total + ': tailwind<br>') + '<span style="color:#9a8f7e;font-size:2.4vh">' + (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'We made it to Ventura') + '</span>'; }
 }
-function drawTeam() {
-  const g = G, p = g.sides.port, s = g.sides.star;
-  $('pPer').textContent = fmt(p.per); $('sPer').textContent = fmt(s.per);
-  $('pN').textContent = people(p.n) + ' on board'; $('sN').textContent = people(s.n) + ' on board';
-  const tot = p.per + s.per, share = tot ? s.per / tot : 0.5, pos = Math.round(share * 1000) / 10;
-  $('anchor').style.left = pos + '%'; $('ropeP').style.width = pos + '%'; $('ropeS').style.width = (100 - pos) + '%';
-  $('play').hidden = g.ended; $('end').hidden = !g.ended;
-  if (g.ended) {
-    $('winTxt').textContent = g.winner === 'tie' ? 'A tie' : g.winner === 'port' ? 'Port wins' : g.winner === 'star' ? 'Starboard wins' : 'Game over';
-    $('winTxt').style.color = g.winner === 'port' ? 'var(--port)' : g.winner === 'star' ? 'var(--star)' : 'var(--gold)';
-    $('endSub').textContent = 'Port ' + fmt(p.per) + ' · Starboard ' + fmt(s.per) + ' points per person. Everyone who played got a stamp, and the winners got a second one.';
-    $('footR').textContent = 'Thanks for playing';
-  } else $('footR').textContent = g.locked ? 'Sides are locked' : g.lockAt ? 'Switch sides until ' + new Date(g.lockAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pick your side in the Surf Ventura app';
-}
 function drawVoyage() {
   const v = V; drawRoute($('vSvg'), v, true);
   $('vKm').textContent = v.arrived ? 'Arrived in Ventura!' : num(v.km) + ' of ' + num(v.total) + ' km';
@@ -184,17 +142,16 @@ function drawVoyage() {
   $('vNext').textContent = v.next ? 'Next port: ' + v.next.name + ', ' + num(v.next.left) + ' km' : 'Time to celebrate';
 }
 async function tick() {
-  try { G = await (await fetch('/api/game', { cache: 'no-store' })).json(); const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
+  try { const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
   const screens = [];
   if (C.on && !C.ended) screens.push('sCrew');
-  if (G.on) screens.push('sTeam');
   if (V && V.km > 0) screens.push('sVoy');
   const fresh = C.on && !C.ended && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
   let show = screens.length ? screens[Math.floor(rot / 7) % screens.length] : '';   // 7 ticks of 3 s = about 20 s per screen
   if (fresh) show = 'sCrew';
-  for (const id of ['sCrew', 'sTeam', 'sVoy']) $(id).hidden = id !== show;
+  for (const id of ['sCrew', 'sVoy']) $(id).hidden = id !== show;
   $('idle').hidden = !!show;
-  if (show === 'sCrew') drawCrew(); else if (show === 'sTeam') drawTeam(); else if (show === 'sVoy') drawVoyage();
+  if (show === 'sCrew') drawCrew(); else if (show === 'sVoy') drawVoyage();
   if (!fresh) rot++;
 }
 tick(); setInterval(tick, 3000);

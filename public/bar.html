@@ -635,7 +635,6 @@
       <p class="closedbar" id="closedBar" hidden style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600">Ordering is closed. Customers cannot place new orders. Reopen it in Menu Mgmt.</p>
       <button type="button" class="act main newbtn" id="newOrderBtn">+ New tab</button>
       <div class="gamectl" id="crewCtl"></div>
-      <div class="gamectl" id="gameCtl"></div>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
       <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
@@ -1153,22 +1152,6 @@ async function renderBoard() {
 $('board').onclick = () => { reportDate = ''; setReportMode('day'); setTab('report'); };
 { const gb = $('goalBar'), go = () => { reportDate = ''; setReportMode('day'); setTab('report'); }; gb.setAttribute('role', 'button'); gb.tabIndex = 0; gb.setAttribute('aria-label', 'Tonight\u2019s goal. Open today\u2019s report'); gb.onclick = go; gb.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
 
-let gameLock = '60';
-async function gameDo(action, extra) { try { const { json } = await api('/api/bar/game', { action, ...(extra || {}) }); data.game = json; renderGameCtl(json); } catch {} }
-function renderGameCtl(g) {
-  const box = $('gameCtl'); box.textContent = '';
-  const side = (n, k) => `${n} ${g.sides[k].per.toFixed(1)} (${g.sides[k].n})`;
-  if (!g || !g.on) {
-    const sel = el('select', { 'aria-label': 'Sides lock after', onchange: () => { gameLock = sel.value; } }, ...[['30', '30 min'], ['60', '1 hour'], ['120', '2 hours'], ['0', 'Never']].map(([v, l]) => el('option', { value: v, textContent: 'Switch sides: ' + l, selected: v === gameLock })));
-    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Port vs Starboard' }), el('span', { textContent: 'not running' })), el('div', { className: 'gmn', textContent: 'A team game for the night. Show /wall on the projector.' }), el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act main', textContent: 'Start tonight\u2019s game', onclick: () => gameDo('start', { lockMin: Number(gameLock) }) }), sel)));
-    return;
-  }
-  const done = g.ended;
-  const win = g.winner === 'tie' ? 'A tie' : g.winner === 'port' ? 'Port won' : g.winner === 'star' ? 'Starboard won' : 'Game over';
-  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Port vs Starboard' }), el('span', { textContent: done ? win : g.locked ? 'sides locked' : 'running' })), el('div', { className: 'gmn', textContent: `Points per person (people): ${side('Port', 'port')} \u00b7 ${side('Starboard', 'star')}` }), el('div', { className: 'gmr' },
-    ...(done ? [] : [el('button', { type: 'button', className: 'act main', textContent: 'End game, give stamps', onclick: () => { if (confirm('End the game now? Everyone who played gets a stamp and the winning side gets one more.')) gameDo('end'); } })]),
-    el('button', { type: 'button', className: 'act', textContent: done ? 'Clear' : 'Cancel game', onclick: () => { if (done || confirm('Cancel the game without giving stamps?')) gameDo('off'); } }))));
-}
 async function crewDo(action) { try { const { json } = await api('/api/bar/crew', { action }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
   const box = $('crewCtl'); box.textContent = '';
@@ -1186,7 +1169,7 @@ function render() {
   handleCheers();
   setOnline(data.online);
   renderGoal(data.goal);
-  renderGameCtl(data.game); renderCrewCtl();
+  renderCrewCtl();
   renderBoard().catch(() => {});
   renderFun(); renderOrdering();
   renderToMake(); renderFoodAlerts(); renderPayAlerts(); renderOwed();

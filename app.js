@@ -109,6 +109,7 @@ if (!state.payChecks || typeof state.payChecks !== 'object') state.payChecks = {
 if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
 if (!Array.isArray(state.owedTabs)) state.owedTabs = [];   // tabs closed as card at the bar but never paid: dormant until the person comes back
 if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, orders: {}, startedAt: Date.now() };   // the long game: every served drink or snack sails the ship further
+delete state.game;   // the retired Port vs Starboard game
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
 if (!state.sumupAcks || typeof state.sumupAcks !== 'object') state.sumupAcks = {};   // reader payments the bar has acknowledged (code -> time)
@@ -1349,40 +1350,6 @@ const purgeProfiles = () => {   // privacy: profiles nobody has used for a year 
 };
 purgeProfiles();
 setInterval(purgeProfiles, 24 * 3600 * 1000).unref();
-// ----- Port vs Starboard: a team game for one night. Each served drink, snack or zero-proof drink scores a point for the person's side (max GAME_CAP each);
-// the side with more points per person wins. state.game = { on, startedAt, lockAt, teams: { profileId: 'port'|'star' }, orders: { orderId: { pid, n } }, ended, winner }.
-const GAME_CAP = 4;
-const gameLive = () => !!(state.game && state.game.on && !state.game.ended && Date.now() - state.game.startedAt < 16 * 3600e3);
-const gamePts = (pid) => Math.min(GAME_CAP, Object.values(state.game.orders || {}).reduce((n, x) => n + (x.pid === pid ? x.n : 0), 0));
-const gameSides = () => {
-  const sides = { port: { n: 0, pts: 0, per: 0 }, star: { n: 0, pts: 0, per: 0 } };
-  for (const [pid, team] of Object.entries(state.game.teams || {})) if (sides[team] && profiles[pid]) { sides[team].n++; sides[team].pts += gamePts(pid); }
-  for (const k of Object.keys(sides)) sides[k].per = sides[k].n ? Math.round((sides[k].pts / sides[k].n) * 100) / 100 : 0;
-  return sides;
-};
-const gameView = (prof) => {
-  const g = state.game;
-  if (!g || !g.on) return { on: false };
-  const live = gameLive();
-  return { on: true, live, ended: !!g.ended || !live, winner: g.winner || '', lockAt: g.lockAt || 0, locked: !!(g.lockAt && Date.now() >= g.lockAt), cap: GAME_CAP, sides: gameSides(), mine: prof ? (g.teams[prof.id] || '') : '', myPoints: prof && g.teams[prof.id] ? gamePts(prof.id) : 0 };
-};
-const gameOrder = (o) => {   // keep the game's points in step with a served order (called whenever an order's status changes)
-  if (!gameLive() || !o.profile || !profiles[o.profile]) return false;
-  const g = state.game; g.orders = g.orders || {};
-  if (o.status === 'served' && !g.orders[o.id]) { const n = o.items.filter((i) => !i.free && i.price > 0).reduce((t, i) => t + i.qty, 0); if (!n) return false; g.orders[o.id] = { pid: o.profile, n }; return true; }
-  if (o.status !== 'served' && g.orders[o.id]) { delete g.orders[o.id]; return true; }
-  return false;
-};
-const gameEnd = () => {   // close the game: everyone on a side who scored gets a loyalty stamp, the winning side gets one more
-  const g = state.game; if (!g || !g.on || g.ended) return;
-  const sides = gameSides();
-  g.winner = sides.port.n && sides.star.n ? (sides.port.per > sides.star.per ? 'port' : sides.star.per > sides.port.per ? 'star' : 'tie') : '';
-  for (const [pid, team] of Object.entries(g.teams || {})) {
-    const p = profiles[pid]; if (!p || !gamePts(pid)) continue;
-    loyal(p).drinks += 1 + (g.winner === team || g.winner === 'tie' ? 1 : 0);
-  }
-  g.ended = true; g.endedAt = Date.now(); saveProfiles(); save(); broadcast('game');
-};
 // ----- Voyage to Ventura (the long game) and the crew's requests (tonight's game). Every served paid item adds VOYAGE_KM to the voyage; a night's crew
 // board is eight requests the whole room fills by ordering. Clearing all eight is a tailwind: +50% of the night's distance now, and 1.5x for the rest of the night.
 const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
@@ -1477,7 +1444,6 @@ const profileOrderStatus = (o) => {   // keep a profile's history in step with t
     const n = drinksIn(o); l.orders[o.id] = n; l.drinks += n; dirty = true;
     const ks = Object.keys(l.orders); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) delete l.orders[k];
   } else if (o.status !== 'served' && l.orders[o.id] !== undefined) { l.drinks = Math.max(0, l.drinks - l.orders[o.id]); delete l.orders[o.id]; dirty = true; }
-  if (gameOrder(o)) { save(); broadcast('game'); }
   if (o.loyaltyFree && !o.freeRefunded && (o.status === 'cancelled' || !o.items.some((i) => i.free))) {   // the free drink was cancelled: give the reward back
     l.redeemed = Math.max(0, l.redeemed - 1); o.freeRefunded = true; dirty = true;
   }
@@ -1611,18 +1577,6 @@ async function handleApi(req, res, url) {
   }
   // ----- pay for tonight's event (QR code page /tonight) -----
   if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView() });
-  if (method === 'GET' && pathname === '/api/game') return send(res, 200, gameView(profileFrom(req)));
-  if (method === 'POST' && pathname === '/api/game/join') {
-    const prof = profileFrom(req);
-    if (!prof) return send(res, 401, { error: 'Create a profile to join the game.', code: 'no_profile' });
-    const { team } = await readBody(req);
-    if (team !== 'port' && team !== 'star') return send(res, 400, { error: 'Pick Port or Starboard.' });
-    const v = gameView(prof);
-    if (!v.on || v.ended) return send(res, 409, { error: 'There is no game on right now.' });
-    if (v.locked) return send(res, 409, { error: 'Sides are locked for tonight.' });
-    state.game.teams[prof.id] = team; save(); broadcast('game');
-    return send(res, 200, gameView(prof));
-  }
   if (method === 'GET' && pathname === '/api/tonight') {
     const today = dayKey(Date.now());
     const prof = profileFrom(req);
@@ -2006,17 +1960,6 @@ async function handleApi(req, res, url) {
       save(); broadcast('game');
       return send(res, 200, { crew: crewView(), voyage: voyageView() });
     }
-    if (method === 'POST' && pathname === '/api/bar/game') {
-      const b = await readBody(req);
-      if (b.action === 'start') {
-        const m = Math.max(0, Math.min(600, Math.floor(Number(b.lockMin)) || 0));
-        state.game = { on: true, startedAt: Date.now(), lockAt: m ? Date.now() + m * 60000 : 0, teams: {}, orders: {}, ended: false, winner: '' };
-      } else if (b.action === 'end') gameEnd();
-      else if (b.action === 'off') state.game = { on: false };
-      else return send(res, 400, { error: 'Bad action' });
-      save(); broadcast('game');
-      return send(res, 200, gameView(null));
-    }
     if (method === 'GET' && pathname === '/api/bar/state') {
       barSeenAt = Date.now();
       const queue = state.orders.filter((o) => o.status === 'new' || o.status === 'making');
@@ -2042,7 +1985,6 @@ async function handleApi(req, res, url) {
         payAlerts: state.payAlerts,
         owed: owedView(),
         goal: dayGoal(),
-        game: gameView(null),
         crew: crewView(),
         voyage: voyageView(),
         recentClosed: state.closedTabs.filter((t) => !t.voidedAt).slice(-10).reverse().map((t) => ({ ...t, ref: closedRef(t), orders: undefined })),

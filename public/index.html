@@ -404,25 +404,15 @@
   #menu h2 .hicw i, .catnav .chip .hicw i { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
   .evhead { margin-top: 8px; }
   #tonightBox { margin-top: 4px; }
-  #gameBox { margin: 4px 0 16px; }
   .gm { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 14px 16px; }
   .gm .gt { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--accent-strong, var(--accent)); }
   .gm .gh { font-family: var(--display, Georgia, serif); font-size: 22px; margin: 2px 0 6px; }
   .gm .gp { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
-  .gm .gs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .gm .gs button { font: inherit; color: var(--text); background: transparent; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 8px; cursor: pointer; }
-  .gm .gs button b { display: block; font-weight: 500; font-size: 16px; }
-  .gm .gs button span { font-size: 12px; color: var(--muted); }
-  .gm .gs button.port b, .gm .gn.port { color: #d4574c; } .gm .gs button.star b, .gm .gn.star { color: #3b8f55; }
-  .gm .gs button.on.port { border-color: #d4574c; } .gm .gs button.on.star { border-color: #3b8f55; }
-  .gm .gn { font-weight: 500; font-size: 16px; }
   #crewBox { margin: 4px 0 16px; }
   .gm .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
   .gm .chips span { font-size: 13px; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; color: var(--text); }
   .gm .chips span em { font-style: normal; color: var(--muted); }
   .gm .gl { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-  .gm .gsw { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent-strong, var(--accent)); padding: 6px 0 0; cursor: pointer; text-decoration: underline; }
-  .gm .gneed { font: inherit; width: 100%; padding: 12px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 500; cursor: pointer; }
   .feedlink { margin: 2px 0 0; }
   .hicw { background: none !important; display: inline-flex; flex: none; }
   .chip { display: inline-flex; align-items: center; gap: 8px; }
@@ -718,7 +708,7 @@ function setLang(l, fromProfile) {
   lang = l;
   try { localStorage.setItem('lang', l); } catch {}
   if (!fromProfile && typeof profile !== 'undefined' && profile && pfStore()) { profile.lang = l; pfApi('lang', { lang: l }).catch(() => {}); }
-  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderTonight(); renderGame(); renderCrew(); renderProfBtn(); renderFeedLink(); if (feedOpen()) renderFeed(); if (profPage.open) renderProf();
+  applyStatic(); renderTableLine(); renderMenu(); updateCart(); renderClosedNote(); renderTable(); renderEvents(); renderPopular(); renderTonight(); renderCrew(); renderProfBtn(); renderFeedLink(); if (feedOpen()) renderFeed(); if (profPage.open) renderProf();
 }
 for (const b of document.querySelectorAll('.lang button')) b.onclick = () => setLang(b.dataset.lang);
 
@@ -829,35 +819,6 @@ function renderTonight() {
       el('a', { className: 'tgo', href: '/tonight' + (list.length > 1 ? '?e=' + encodeURIComponent(e.id) : ''), textContent: t('tonightGo') + ' \u203a' })));
   }
 }
-let gameData = null;
-function renderGame() {
-  let box = document.getElementById('gameBox');
-  const g = gameData;
-  if (!g || !g.on || g.ended) { if (box) box.remove(); return; }
-  if (!box) { box = el('div', { id: 'gameBox' }); $('events').after(box); }
-  box.textContent = '';
-  const nm = (k) => t(k === 'port' ? 'gPort' : 'gStar');
-  const card = el('div', { className: 'gm', role: 'group', 'aria-label': t('gTitle') }, el('div', { className: 'gt', textContent: t('gTag') }), el('div', { className: 'gh', textContent: t('gTitle') }));
-  const join = async (team) => {
-    if (!pfStore()) { askName(true); return; }
-    let r; try { r = await fetch('/api/game/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ team }) }); } catch { return; }
-    if (r.status === 401) { askName(true); return; }
-    if (r.ok) { gameData = await r.json(); renderGame(); } else { try { alert((await r.json()).error || t('gErr')); } catch { alert(t('gErr')); } loadGame(); }
-  };
-  const lockTxt = g.locked ? t('gLocked') : g.lockAt ? t('gUntil', { time: new Date(g.lockAt).toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit' }) }) : '';
-  if (!g.mine) {
-    card.append(el('p', { className: 'gp', textContent: t('gPick') }));
-    if (!pfStore()) card.append(el('button', { type: 'button', className: 'gneed', textContent: t('gNeedProfile'), onclick: () => askName(true) }));
-    else if (!g.locked) card.append(el('div', { className: 'gs' }, ...['port', 'star'].map((k) => el('button', { type: 'button', className: k, onclick: () => join(k) }, el('b', { textContent: nm(k) }), el('span', { textContent: t('gOn', { n: g.sides[k].n }) })))));
-    if (g.locked || (lockTxt && pfStore())) card.append(el('p', { className: 'gl', textContent: lockTxt }));
-  } else {
-    const other = g.mine === 'port' ? 'star' : 'port';
-    card.append(el('div', { className: 'gn ' + g.mine, textContent: t('gYou', { team: nm(g.mine) }) }), el('p', { className: 'gp', style: 'margin:4px 0 0', textContent: t('gStand', { p: g.sides.port.per.toFixed(1), s: g.sides.star.per.toFixed(1) }) }), el('p', { className: 'gp', style: 'margin:2px 0 0', textContent: t('gMine', { n: g.myPoints, max: g.cap }) }));
-    if (!g.locked) card.append(el('button', { type: 'button', className: 'gsw', textContent: t('gSwitch', { team: nm(other) }), onclick: () => join(other) }));
-    if (lockTxt) card.append(el('p', { className: 'gl', textContent: lockTxt }));
-  }
-  box.append(card);
-}
 let crewData = null;
 function renderCrew() {
   let box = document.getElementById('crewBox');
@@ -878,8 +839,8 @@ function renderCrew() {
   box.append(card);
 }
 async function loadGame() {
-  try { const r = await fetch('/api/game'); if (r.ok) gameData = await r.json(); const q = await fetch('/api/crew'); if (q.ok) crewData = await q.json(); } catch { return; }
-  renderGame(); renderCrew();
+  try { const q = await fetch('/api/crew'); if (q.ok) crewData = await q.json(); } catch { return; }
+  renderCrew();
 }
 async function loadTonight() {
   try { const r = await fetch('/api/tonight', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') } }); if (r.ok) tonightData = await r.json(); } catch { return; }
