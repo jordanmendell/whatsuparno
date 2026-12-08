@@ -311,8 +311,6 @@ function drawVoyageMap(svg, v, zoom, lead) {
     const lenAt = (km) => { let j = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) j = k; const A = v.ports[j], B = v.ports[Math.min(j + 1, v.ports.length - 1)], tt = B.km > A.km ? Math.min(1, Math.max(0, (km - A.km) / (B.km - A.km))) : 1; return Math.min(len, (PORT_AT[j] + (PORT_AT[Math.min(j + 1, PORT_AT.length - 1)] - PORT_AT[j]) * tt) * len); };
     const L0 = lenAt(v.mark), tp = []; for (let L = L0; L < shipL; L += 3) { const q = pos(L); tp.push(q.x + ' ' + q.y); } const qe = pos(shipL); tp.push(qe.x + ' ' + qe.y);
     if (tp.length > 1) mk(svg, 'path', { d: 'M' + tp.join(' L'), fill: 'none', stroke: '#ffe2a8', 'stroke-width': 12, 'stroke-linecap': 'round', opacity: .95 });
-    const m0 = pos(L0); mk(svg, 'circle', { cx: m0.x, cy: m0.y, r: 11, fill: '#061021', stroke: '#efe8dc', 'stroke-width': 4 });
-    mk(svg, 'text', { x: m0.x, y: m0.y + 38, 'text-anchor': 'middle', 'font-size': 17, fill: '#efe8dc' }, 'was here');
   }
   const last = v.ports.length - 1, sNow = pos(shipL), boxes = [];
   v.ports.forEach((p, k) => {
