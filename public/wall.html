@@ -480,7 +480,7 @@ async function tick() {
   const crewOn = C.on && !C.ended;
   const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
   let show = 'sVoy';
-  if (crewOn) { const p = rot % 20; show = p < 10 ? 'sCrew' : 'sVoy'; }   // 3 s ticks: 30 s on the board, 30 s on the full map
+  if (crewOn) { const p = rot % 19; show = p < 15 ? 'sCrew' : 'sVoy'; }   // 3 s ticks: 45 s on the crew board, 12 s on the full map
   if (fresh) show = 'sCrew';
   if (isPhone()) {   // phones: no rotation, both boards one under the other
     $('sCrew').hidden = !crewOn; $('sVoy').hidden = false; $('idle').hidden = true;
