@@ -100,8 +100,8 @@
   .vc .card.fin { border-color: var(--gold); } .vc small { display: block; font-size: 2.3vh; color: var(--muted); } .vc b { display: block; font: 400 3.6vh Georgia, serif; color: var(--text); margin-top: .3vh; white-space: nowrap; } .vc span { font-size: 2.5vh; color: var(--gold); }
   @keyframes jtalk { 0%, 100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-1.1vh) rotate(-2.2deg); } 45% { transform: translateY(.2vh) rotate(1.6deg); } 70% { transform: translateY(-.9vh) rotate(-1.4deg); } }
   @keyframes jpop { 0% { transform: scale(.94); opacity: .4; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
-  .jav svg { transform-origin: 50% 100%; } .jav.talk svg { animation: jtalk .55s ease-in-out infinite; } .bub.pop { animation: jpop .35s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .jav.talk svg, .bub.pop { animation: none; } }
+  .jav svg { transform-origin: 50% 100%; } .jav.talk svg { animation: jtalk .55s ease-in-out infinite; } .bub.say { animation: jpop .35s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .jav.talk svg, .bub.say { animation: none; } }
   .vtop { display: flex; align-items: flex-end; gap: 1.2vw; flex: none; } .vtop .stat { margin-bottom: 1vh; } .vtop svg { height: 14vh; width: auto; }
   .vtop .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1vw; font-size: 2.6vh; line-height: 1.2; max-width: 15vw; margin-bottom: 3vh; position: relative; }
   .vtop .vb2:after { content: ""; position: absolute; right: -1.1vh; bottom: 2vh; border: 1.1vh solid transparent; border-left-color: var(--text); border-right: 0; }
@@ -304,6 +304,8 @@ function drawVoyageMap(svg, v, zoom, lead) {
   const a = v.ports[i], b = v.ports[Math.min(i + 1, v.ports.length - 1)];
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1;
   const shipL = Math.min(len, (PORT_AT[i] + (PORT_AT[Math.min(i + 1, PORT_AT.length - 1)] - PORT_AT[i]) * t) * len + (lead || 0));
+  const lAtKm = (km) => { let q = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) q = k; const pa = v.ports[q], pb = v.ports[Math.min(q + 1, v.ports.length - 1)], tt = pb.km > pa.km ? Math.min(1, Math.max(0, (km - pa.km) / (pb.km - pa.km))) : 1; return Math.min(len, (PORT_AT[q] + (PORT_AT[Math.min(q + 1, PORT_AT.length - 1)] - PORT_AT[q]) * tt) * len); };
+  const flagBase = v.flagKm != null ? lAtKm(v.flagKm) : shipL;   // while the ship sails the flag stays planted where the trip is heading, only the ship moves
   mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#d9a45a', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': shipL + ' ' + len });
   if (zoom && v.mark != null) {   // the zoom-in: where Vinny was before this order, and the stretch he sailed since
     const lenAt = (km) => { let j = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) j = k; const A = v.ports[j], B = v.ports[Math.min(j + 1, v.ports.length - 1)], tt = B.km > A.km ? Math.min(1, Math.max(0, (km - A.km) / (B.km - A.km))) : 1; return Math.min(len, (PORT_AT[j] + (PORT_AT[Math.min(j + 1, PORT_AT.length - 1)] - PORT_AT[j]) * tt) * len); };
@@ -334,8 +336,8 @@ function drawVoyageMap(svg, v, zoom, lead) {
     }
   }
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale), also while the map is zoomed in
-    const gp = pos(shipL + 66), gx = gp.x, gy = gp.y;
-    { const pts = []; for (let L = shipL + 30; L < shipL + 66; L += 3) { const q = pos(L); pts.push(q.x + ' ' + q.y); } pts.push(gx + ' ' + gy); mk(svg, 'path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: AHEAD, 'stroke-width': 6, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round' }); }   // dashes from Vinny to tonight's goal
+    const gp = pos(flagBase + 66), gx = gp.x, gy = gp.y;
+    { const pts = []; for (let L = Math.min(shipL + 30, flagBase + 60); L < flagBase + 66; L += 3) { const q = pos(L); pts.push(q.x + ' ' + q.y); } pts.push(gx + ' ' + gy); mk(svg, 'path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: AHEAD, 'stroke-width': 6, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round' }); }   // dashes from Vinny to tonight's goal
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#e5483b' });
     mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#061021', stroke: '#e5483b', 'stroke-width': 4 });
@@ -471,14 +473,14 @@ function joshSay(text) {
   if (joshLine === text) return; joshLine = text;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const av = document.querySelector('#sCrew .jav'), m = $('mouth'); if (!av || !m) return;
-  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  b.classList.remove('say'); void b.offsetWidth; b.classList.add('say');
   av.classList.add('talk'); clearInterval(joshTimer); clearTimeout(joshStop);
   let open = false;
   joshTimer = setInterval(() => { open = !open; m.setAttribute('d', open ? 'M90 150 Q100 167 110 150 Z' : 'M90 151 Q100 158 110 151'); m.setAttribute('fill', open ? '#6b2a20' : 'none'); }, 140);
   joshStop = setTimeout(() => { clearInterval(joshTimer); av.classList.remove('talk'); m.setAttribute('d', 'M90 151 Q100 158 110 151'); m.setAttribute('fill', 'none'); }, Math.min(5500, 1400 + text.length * 45));
 }
 let ANG = 0;
-let shownKm = null, cntRaf = 0, glideT;
+let sailFlagKm = null, shownKm = null, cntRaf = 0, glideT;
 function countTo(to) {   // the tonight number rolls up from where it was; true when it grew
   const el = $('sCnt'), from = shownKm; shownKm = to; cancelAnimationFrame(cntRaf);
   if (from === null || to <= from) { el.textContent = num(to); return 0; }
@@ -508,10 +510,15 @@ function drawCrew() {
   drawTonightText(c); layoutSky();
 }
 let qrSvg = '';
+function venueKey() {   // the projector is opened at /wall?k=<key>; remembered on this screen so a reload keeps it
+  let k = new URLSearchParams(location.search).get('k') || '';
+  try { if (k) localStorage.setItem('svVenueKey', k); else k = localStorage.getItem('svVenueKey') || ''; } catch {}
+  return k;
+}
 function qrMarkup() {   // QR code to the menu on this same address, drawn once
   if (qrSvg) return qrSvg;
   try {
-    const q = qrcode(0, 'M'); q.addData(location.origin + '/'); q.make();
+    const q = qrcode(0, 'M'); q.addData(location.origin + '/' + (venueKey() ? '?k=' + encodeURIComponent(venueKey()) : ''));   // the bar's key rides along, so orders from this code count as in-bar orders, not remote ones q.make();
     const n = q.getModuleCount(); let d = '';
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z';
     qrSvg = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code for the menu"><path d="' + d + '" fill="#13110f"/></svg>';
@@ -560,10 +567,10 @@ const FULLVB = [0, 0, 1184, 380], easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - 
 let lastKm = null, sailing = false, sailTo = null, lastDemo, sailMark = null, crewHeld = false;
 function sailFrame(v, km, vb, lead) {
   const svg = $('sailSvg'); svg.setAttribute('viewBox', vb.map((n) => n.toFixed(1)).join(' '));
-  return drawVoyageMap(svg, { ...v, km, mark: sailMark }, true, lead || 0);
+  return drawVoyageMap(svg, { ...v, km, mark: sailMark, flagKm: sailFlagKm }, true, lead || 0);
 }
 async function sail(from, to, last) {
-  sailing = true; sailMark = from; const v0 = V, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  sailing = true; sailMark = from; sailFlagKm = to; const v0 = V, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ov = $('sail'), bd = $('sailBadge'), who = last && last.who && Date.now() - last.at < 60000 ? last.who : '';
   const kmAdd = Math.round(to - from);
   bd.innerHTML = '+' + num(kmAdd) + ' km<small>' + (who ? who + '\u2019s order sails Vinny closer' : 'A drink or snack sails Vinny closer') + '</small>';
@@ -579,7 +586,7 @@ async function sail(from, to, last) {
   await wait(900); bd.style.opacity = 0;
   const zEnd = view(pEnd);
   await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, to, zEnd.map((n, i) => lerp(n, FULLVB[i], e)), D * (1 - e)); });
-  ov.style.opacity = 0; await wait(650); ov.hidden = true; sailing = false; sailMark = null;
+  ov.style.opacity = 0; await wait(650); ov.hidden = true; sailing = false; sailMark = null; sailFlagKm = null;
   if (crewHeld) { crewHeld = false; drawCrew(); }   // the tonight panel waited under the overlay: now its boat glides to the new spot where everyone can see it
   if (sailTo !== null && sailTo > to + 0.5) { const t2 = sailTo; sailTo = null; sail(to, t2, V && V.last); }
 }

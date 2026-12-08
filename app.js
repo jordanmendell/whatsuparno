@@ -401,7 +401,12 @@ const loyal = (p) => (p.loyalty = p.loyalty || { drinks: 0, redeemed: 0, orders:
 const drinksIn = (o) => (o.kind === 'food' ? 0 : o.items.filter((i) => !i.free && i.price > 0 && !isFoodItem(i.id)).reduce((n, i) => n + i.qty, 0));
 const loyaltyView = (p) => {
   const l = p.loyalty || { drinks: 0, redeemed: 0 };
-  return { every: LOYALTY_EVERY, drinks: l.drinks, progress: l.drinks % LOYALTY_EVERY, earned: Math.max(0, Math.floor(l.drinks / LOYALTY_EVERY) - l.redeemed), max: LOYALTY_MAX };
+  const progress = l.drinks % LOYALTY_EVERY, earned = Math.max(0, Math.floor(l.drinks / LOYALTY_EVERY) - l.redeemed);
+  // the day each stamp on the shown card was earned (oldest first; 0 where it is not known, e.g. drinks counted before dates were kept)
+  const seq = []; for (const [id, n] of Object.entries(l.orders || {}).map((e) => [e[0], e[1]]).filter((e) => (l.at || {})[e[0]]).sort((a, b) => l.at[a[0]] - l.at[b[0]])) for (let k = 0; k < n; k++) seq.push(l.at[id]);
+  const shown = earned > 0 ? LOYALTY_EVERY : progress, end = earned > 0 ? l.drinks - progress : l.drinks, dates = [];
+  for (let k = 0; k < shown; k++) { const gi = end - shown + k, ti = seq.length - (l.drinks - gi); dates.push(ti >= 0 && ti < seq.length ? seq[ti] : 0); }
+  return { every: LOYALTY_EVERY, drinks: l.drinks, progress, earned, max: LOYALTY_MAX, dates };
 };
 function pushOrder(order) {
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
@@ -1420,7 +1425,7 @@ const roomOrder = (o) => {
       }
       if (c.cleared) {
         c.stamped = c.stamped || {};
-        for (const e of Object.values(c.served)) if (e.pr && profiles[e.pr] && !c.stamped[e.pr]) { loyal(profiles[e.pr]).drinks += 1; c.stamped[e.pr] = 1; saveProfiles(); }   // latecomers get theirs when their order is served
+        for (const e of Object.values(c.served)) if (e.pr && profiles[e.pr] && !c.stamped[e.pr]) { const lp = loyal(profiles[e.pr]); lp.drinks += 1; lp.orders['bonus-' + Date.now()] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = Date.now(); c.stamped[e.pr] = 1; saveProfiles(); }   // latecomers get theirs when their order is served
       }
     }
   }
@@ -1447,9 +1452,9 @@ const profileOrderStatus = (o) => {   // keep a profile's history in step with t
   else if (o.status !== 'served' && p.orders.some((e) => e.oid === o.id)) { p.orders = p.orders.filter((e) => e.oid !== o.id); dirty = true; }
   const l = loyal(p);
   if (o.status === 'served' && l.orders[o.id] === undefined) {   // count the drinks once
-    const n = drinksIn(o); l.orders[o.id] = n; l.drinks += n; dirty = true;
-    const ks = Object.keys(l.orders); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) delete l.orders[k];
-  } else if (o.status !== 'served' && l.orders[o.id] !== undefined) { l.drinks = Math.max(0, l.drinks - l.orders[o.id]); delete l.orders[o.id]; dirty = true; }
+    const n = drinksIn(o); l.orders[o.id] = n; l.drinks += n; dirty = true; (l.at = l.at || {})[o.id] = Date.now();
+    const ks = Object.keys(l.orders); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) { delete l.orders[k]; if (l.at) delete l.at[k]; }
+  } else if (o.status !== 'served' && l.orders[o.id] !== undefined) { l.drinks = Math.max(0, l.drinks - l.orders[o.id]); delete l.orders[o.id]; if (l.at) delete l.at[o.id]; dirty = true; }
   if (o.loyaltyFree && !o.freeRefunded && (o.status === 'cancelled' || !o.items.some((i) => i.free))) {   // the free drink was cancelled: give the reward back
     l.redeemed = Math.max(0, l.redeemed - 1); o.freeRefunded = true; dirty = true;
   }

@@ -23,12 +23,12 @@
   :root {
     /* Surf Ventura: white background, pink-red accent sampled from the logo */
     --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63;
-    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --field: #ffffff;
+    --stamp-red: #c8312b; --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --field: #ffffff;
     --good: #2b7a4b; --warn: #c2123f; --making: #1d6f8a; --bad: #b00d34;
     --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   /* ---------- dark theme (data-theme set by /theme.js) ---------- */
-  html[data-theme=dark] { color-scheme: dark; --bg: #13110f; --panel: #1c1916; --card: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --field: #13110f; --good: #9bbf8f; --warn: #ff8a8a; --making: #7fb8c9; --bad: #ff7b8b; }
+  html[data-theme=dark] { color-scheme: dark; --stamp-red: #e5604f; --bg: #13110f; --panel: #1c1916; --card: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --field: #13110f; --good: #9bbf8f; --warn: #ff8a8a; --making: #7fb8c9; --bad: #ff7b8b; }
   html[data-theme=dark] .tonight { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
   html[data-theme=dark] .tonight::before, html[data-theme=dark] .tonight::after { display: none; }
   html[data-theme=dark] .tonight .ttag { background: none; padding: 0; color: var(--accent); }
@@ -82,7 +82,11 @@
   .loy .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .loy h3 { margin: 0; font: 400 18px var(--display); color: var(--accent-strong); }
   .loy .cnt { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .loy svg.stamps { display: block; width: 100%; margin: 10px 0 4px; color: var(--accent); overflow: visible; }
+  .loy svg.stamps { display: block; width: 100%; margin: 10px 0 4px; color: var(--stamp-red); overflow: visible; }
+  .loy svg.stamps .rubber { opacity: .9; }
+  .loy svg.stamps .rubber:nth-of-type(3n) { opacity: .8; }
+  .loy svg.stamps .slam { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) { .loy svg.stamps .slam { animation: stampslam .45s cubic-bezier(.2,.9,.3,1.1); } @keyframes stampslam { 0% { transform: scale(2.3) rotate(-18deg); opacity: 0; } 55% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } } }
   .loy.earned { border-color: var(--accent); }
   .loy.earned .cnt { color: var(--accent-strong); }
   .loy .redeem { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: 500 15px var(--body); cursor: pointer; }
@@ -1028,22 +1032,40 @@ function addToCart(items) {
 }
 
 // Loyalty card on the profile page, and the picker for the free drink.
-function stampSvg(spots, stamped) {   // a punch card: stamped spots carry a porthole stamp at a slightly different angle, the rest are dashed, the last says Free
-  const ns = 'http://www.w3.org/2000/svg', cols = Math.min(5, spots), rows = Math.ceil(spots / 5), rots = [-7, 5, -3, 8, -6, 4, -9, 6, -4, 7];
+let stampUid = 0;
+function stampSvg(spots, stamped, dates) {   // a punch card: every stamp is a red rubber postmark with the day it was earned; the rest are dashed, the last says Free
+  const ns = 'http://www.w3.org/2000/svg', cols = Math.min(5, spots), rows = Math.ceil(spots / 5), rots = [-9, 6, -4, 11, -7, 5, -12, 8, -5, 9], uid = 'rub' + (++stampUid);
   const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'stamps'); svg.setAttribute('viewBox', '0 0 330 ' + (rows * 68 + 12)); svg.setAttribute('aria-hidden', 'true');
   const mk = (p, tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
-  const x0 = (330 - cols * 66) / 2 + 33;
+  const defs = mk(svg, 'defs', {});   // the rubber look: the edge wobbles a little and the ink is speckled where the rubber did not take it
+  defs.innerHTML = '<filter id="' + uid + '" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -13 7.4" result="sp"/><feComposite in="d" in2="sp" operator="in"/></filter>';
+  const x0 = (330 - cols * 66) / 2 + 33, now = Date.now();
+  const dayTxt = (ts) => new Date(ts).toLocaleDateString(LOCALE(), { day: '2-digit', month: 'short' }).replace(/\./g, '').toUpperCase();
+  const txt = (p, y, size, str, extra) => { const e = mk(p, 'text', Object.assign({ y, 'text-anchor': 'middle', 'font-size': size, fill: 'currentColor', stroke: 'none', 'font-family': 'var(--body, sans-serif)' }, extra || {})); e.textContent = str; return e; };
   for (let i = 0; i < spots; i++) {
     const cx = x0 + (i % 5) * 66, cy = 40 + Math.floor(i / 5) * 68, last = i === spots - 1;
     if (i < stamped) {
-      const g = mk(svg, 'g', { transform: 'translate(' + cx + ' ' + cy + ') rotate(' + rots[i % 10] + ')', fill: 'none', stroke: 'currentColor', opacity: '0.92' });
-      mk(g, 'circle', { r: 26, 'stroke-width': 3 }); mk(g, 'circle', { r: 20, 'stroke-width': 1.5 });
-      mk(g, 'path', { d: 'M-13 2 q6.5 -6 13 0 t13 0', 'stroke-width': 2, 'stroke-linecap': 'round' });
-      mk(g, 'circle', { cx: 6, cy: -7, r: 3, fill: 'currentColor', stroke: 'none' });
-      for (const [x, y] of [[23, 0], [-23, 0], [0, 23], [0, -23]]) mk(g, 'circle', { cx: x, cy: y, r: 1.4, fill: 'currentColor', stroke: 'none' });
+      const ts = dates && dates[i], fresh = ts && now - ts < 120000;
+      const g = mk(svg, 'g', { transform: 'translate(' + cx + ' ' + cy + ') rotate(' + rots[i % 10] + ')', class: 'rubber' });
+      const f = mk(g, 'g', { filter: 'url(#' + uid + ')', fill: 'none', stroke: 'currentColor' }); if (fresh) f.setAttribute('class', 'slam');
+      if (last) {   // the free drink: a boxed FREE
+        mk(f, 'rect', { x: -30, y: -17, width: 60, height: 34, rx: 3, 'stroke-width': 3 }); mk(f, 'rect', { x: -26, y: -13, width: 52, height: 26, rx: 1.5, 'stroke-width': 1 });
+        txt(f, 7, 20, t('loyFreeSpot').toUpperCase(), { 'font-weight': 600, 'letter-spacing': 1.2 });
+      } else {
+        const k = 0.74; const h = mk(f, 'g', { transform: 'scale(' + k + ')' });
+        mk(h, 'circle', { r: 40, 'stroke-width': 3.6 });
+        if (ts) {
+          txt(h, -9, 9, 'SVENTURA', { 'letter-spacing': 1.3, 'font-weight': 600 });
+          mk(h, 'path', { d: 'M-30 -3h60M-30 17h60', 'stroke-width': 1.4 });
+          txt(h, 12, 15, dayTxt(ts), { 'font-weight': 600 });
+          mk(h, 'path', { d: 'M-26 27q6.5 -5 13 0t13 0t13 0t13 0', 'stroke-width': 2.4, 'stroke-linecap': 'round' });
+        } else {   // an old drink with no date kept: just its number
+          mk(h, 'circle', { r: 33, 'stroke-width': 1.2 }); txt(h, 11, 30, String(i + 1), { 'font-weight': 600 });
+        }
+      }
     } else {
-      mk(svg, 'circle', { cx, cy, r: 26, fill: 'none', stroke: last ? 'currentColor' : 'var(--line)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
-      const tx = mk(svg, 'text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': last ? 13 : 15, 'font-weight': last ? 500 : 400, fill: last ? 'currentColor' : 'var(--muted)' });
+      mk(svg, 'circle', { cx, cy, r: 26, fill: 'none', stroke: last ? 'var(--stamp-red)' : 'var(--line)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+      const tx = mk(svg, 'text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': last ? 13 : 15, 'font-weight': last ? 500 : 400, fill: last ? 'var(--stamp-red)' : 'var(--muted)' });
       tx.textContent = last ? t('loyFreeSpot') : String(i + 1);
     }
   }
@@ -1058,13 +1080,13 @@ function loyaltyCard() {
     const sub = can ? t('loyEarnedSub', { max: maxTxt }) : t('loyAtBar');
     return el('div', { className: 'loy earned', role: 'group' },
       el('div', { className: 'lh' }, el('h3', { textContent: L.earned > 1 ? t('loyEarnedMany', { n: L.earned }) : t('loyEarned') }), el('span', { className: 'cnt', textContent: t('loyFull') })),
-      stampSvg(L.every, L.every), el('div', { className: 'sub', textContent: sub }),
+      stampSvg(L.every, L.every, L.dates), el('div', { className: 'sub', textContent: sub }),
       ...(L.progress > 0 ? [el('div', { className: 'sub', style: 'font-size:12px;margin-top:2px', textContent: t('loyNext', { n: L.progress, m: L.every }) })] : []), btn);
   }
   const left = L.every - L.progress;
   return el('div', { className: 'loy', role: 'group' },
     el('div', { className: 'lh' }, el('h3', { textContent: t('loyTitle') }), el('span', { className: 'cnt', textContent: t('loyCount', { n: L.progress, m: L.every }) })),
-    stampSvg(L.every, L.progress), el('div', { className: 'sub', textContent: left === 1 ? t('loySub1') : t('loySub', { n: left }) }), el('div', { className: 'sub', style: 'font-size:12px;margin-top:2px;opacity:.8', textContent: t('loyNote') }));
+    stampSvg(L.every, L.progress, L.dates), el('div', { className: 'sub', textContent: left === 1 ? t('loySub1') : t('loySub', { n: left }) }), el('div', { className: 'sub', style: 'font-size:12px;margin-top:2px;opacity:.8', textContent: t('loyNote') }));
 }
 function openFreePicker() {
   const L = profile && profile.loyalty; if (!L) return;
