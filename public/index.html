@@ -408,6 +408,11 @@
   #menu h2 .hicw i, .catnav .chip .hicw i { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-strong); }
   .evhead { margin-top: 8px; }
   #tonightBox { margin-top: 4px; }
+  .games { margin: 4px 0 16px; } .games > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; min-height: 44px; font-family: var(--display, Georgia, serif); font-size: 20px; } .games > summary::-webkit-details-marker { display: none; }
+  .games > summary::after { content: ''; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; margin-right: 6px; } .games[open] > summary::after { transform: rotate(-135deg); } .games > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  .spb { display: block; margin: 4px 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; color: var(--text); text-decoration: none; }
+  .spb svg { display: block; width: 100%; height: auto; } .spb .sb { display: flex; align-items: center; gap: 10px; padding: 12px 14px; } .spb .st { flex: 1; min-width: 0; } .spb .stt { font-family: var(--display, Georgia, serif); font-size: 18px; } .spb .sts { font-size: 13px; color: var(--muted); }
+  .spb .sgo { background: var(--accent); color: var(--accent-ink); border-radius: 99px; padding: 8px 14px; font-size: 14px; font-weight: 600; white-space: nowrap; } .spb:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .gm { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 14px 16px; }
   .gm .gt { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--accent-strong, var(--accent)); }
   .gm .gh { font-family: var(--display, Georgia, serif); font-size: 22px; margin: 2px 0 6px; }
@@ -519,6 +524,7 @@
 </nav>
 <main>
   <h2 class="menuhead" id="menuHead" data-i18n="menuTitle">Menu</h2>
+  <details class="games" id="games" open><summary id="gamesSum">Games</summary><div id="gamesBody"><a class="spb" id="spotBanner" href="/spot?live=1"></a></div></details>
   <p class="popular" id="popular" hidden></p>
   <p class="feedlink" id="feedLink" hidden></p>
   <div id="menu"></div>
@@ -610,6 +616,7 @@ const I18N = {
   en: {
     ordering: 'Ordering as',
     nameTitle: 'To start your order', namePrompt: 'Enter first name and last initial', nameFirst: 'First name', nameEmail: 'Email (optional)', nameEmailNote: 'to stay up to date on events', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
+    gamesTitle: 'Games', spbTitle: 'Spot the difference', spbSub: 'Play with the whole bar on the big screen', spbPlay: 'Play', spbJoin: '{n} playing \u00b7 Join', spbAria: 'Spot the difference, two pictures with a few changes',
     spotTogether: 'Play Spot the difference with the whole bar on the big screen', spotLink: 'Play Spot the difference \u2013 win a bonus stamp', crTag: 'Cousin Vinny', crCount: '{n} of {m} km sailed tonight', crDone: 'Tonight\u2019s distance is sailed. Everyone gets a bonus loyalty stamp!', crHelp: 'Every drink or snack sails Vinny closer. Reach tonight\u2019s distance and everyone gets a bonus loyalty stamp.', crNext: '{n} km to go tonight.', crLive: 'Where\u2019s Vinny? Watch him sail, live', crVoy: 'Vinny\u2019s voyage: {port} in {km} km', crVoyEnd: 'Vinny made it to Florence!', crSnacks: '{n} snacks', crRound: 'A round of {n}+', crDistinct: '{n} different drinks', crTotal: '{n} drinks in total', crZero: 'A zero-proof drink', crCook: 'Cook', crEngineer: 'Engineer', crDeckhand: 'Deckhand', crPurser: 'Purser', crParrot: 'Parrot', crNavigator: 'Navigator', crCaptain: 'Captain', crLookout: 'Lookout', gTag: 'Tonight\u2019s game', gTitle: 'Port vs Starboard', gPick: 'Pick a side. Your drinks, snacks and zero-proof drinks score for your team.', gNeedProfile: 'Create a profile to play', gPort: 'Port', gStar: 'Starboard', gOn: '{n} on board', gYou: 'You\u2019re on {team}', gStand: 'Port {p} \u00b7 Starboard {s} points per person', gMine: 'Your points: {n} of {max}', gSwitch: 'Switch to {team}', gUntil: 'Switch sides until {time}', gLocked: 'Sides are locked', gErr: 'Could not join. Try again.',
     tonightTag: 'Tonight', tonightEach: '\u20ac{p} per person', tonightGo: 'Pay for the event', menuTitle: 'Menu', youIn: "You're in", ofN: '{n} of {max}', eventPage: 'Event page', more: 'Read more', less: 'Show less', hideEv: 'Hide', hideEvAria: 'Hide upcoming events', showEvAria: 'Show upcoming events', showEv: 'Show', upcoming: 'Upcoming events', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', today: 'Today', tomorrow: 'Tomorrow', register: 'Register', moreInfo: 'More info',
     spotsOf: '{n} of {max} spots taken', going: '{n} registered', full: 'Full', yourName: 'Your name', guestsLbl: 'Additional people (optional)', guestsOpt: '+{n}', regTitle: 'Register for {event}', err_rsvp_room: 'Only {n} spots left. Reduce the number of people.', err_rsvp_guests: 'You can add up to 5 more people.', yourEmail: 'Email address', cancel: 'Cancel', confirmReg: 'Confirm registration', registered: "You're registered!", youAre: "You're registered ({n})", cancelReg: 'Cancel registration', sure: 'Cancel your registration?', yesCancel: 'Yes, cancel it', keep: 'Keep it', err_rsvp_notfound: 'Registration not found.',
@@ -640,6 +647,7 @@ const I18N = {
   it: {
     ordering: 'Ordini come',
     nameTitle: 'Per iniziare l\'ordine', namePrompt: "Inserisci nome e iniziale del cognome", nameFirst: 'Nome', nameEmail: 'Email (facoltativa)', nameEmailNote: 'per restare aggiornato sugli eventi', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
+    gamesTitle: 'Giochi', spbTitle: 'Trova le differenze', spbSub: 'Gioca con tutto il bar sullo schermo grande', spbPlay: 'Gioca', spbJoin: '{n} in gioco \u00b7 Unisciti', spbAria: 'Trova le differenze, due immagini con qualche cambiamento',
     spotTogether: 'Gioca con tutto il bar sullo schermo grande', spotLink: 'Gioca a Trova le differenze \u2013 vinci un timbro bonus', crTag: 'Cugino Vinny', crCount: '{n} su {m} km navigati stasera', crDone: 'La ciurma \u00e8 contenta. Un timbro fedelt\u00e0 in pi\u00f9 per tutti!', crHelp: 'Ogni drink o snack fa navigare Vinny pi\u00f9 vicino. Se raggiungiamo la distanza di stasera, tutti ricevono un timbro fedelt\u00e0 in pi\u00f9.', crNext: 'Ancora {n} km per stasera.', crLive: 'Dov\u2019\u00e8 Vinny? Guardalo navigare, in diretta', crVoy: 'Il viaggio di Vinny: {port} tra {km} km', crVoyEnd: 'Vinny \u00e8 arrivato a Firenze!', crSnacks: '{n} snack', crRound: 'Un giro da {n}+', crDistinct: '{n} drink diversi', crTotal: '{n} drink in tutto', crZero: 'Un analcolico', crCook: 'Cuoco', crEngineer: 'Macchinista', crDeckhand: 'Marinaio', crPurser: 'Furiere', crParrot: 'Pappagallo', crNavigator: 'Navigatore', crCaptain: 'Capitano', crLookout: 'Vedetta', gTag: 'Il gioco di stasera', gTitle: 'Babordo vs Tribordo', gPick: 'Scegli una squadra. I tuoi drink, snack e analcolici fanno punti per la tua squadra.', gNeedProfile: 'Crea un profilo per giocare', gPort: 'Babordo', gStar: 'Tribordo', gOn: '{n} a bordo', gYou: 'Sei con {team}', gStand: 'Babordo {p} \u00b7 Tribordo {s} punti a persona', gMine: 'I tuoi punti: {n} su {max}', gSwitch: 'Passa a {team}', gUntil: 'Puoi cambiare squadra fino alle {time}', gLocked: 'Le squadre sono chiuse', gErr: 'Non \u00e8 stato possibile entrare. Riprova.',
     tonightTag: 'Stasera', tonightEach: '\u20ac{p} a persona', tonightGo: 'Paga l\u2019evento', menuTitle: 'Men\u00f9', youIn: 'Ci sei', ofN: '{n} su {max}', eventPage: 'Pagina evento', more: 'Leggi tutto', less: 'Mostra meno', hideEv: 'Nascondi', hideEvAria: 'Nascondi i prossimi eventi', showEvAria: 'Mostra i prossimi eventi', showEv: 'Mostra', upcoming: 'Prossimi eventi', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', today: 'Oggi', tomorrow: 'Domani', register: 'Iscriviti', moreInfo: 'Maggiori info',
     spotsOf: '{n} posti su {max} occupati', going: '{n} iscritti', full: 'Completo', yourName: 'Il tuo nome', guestsLbl: 'Persone in più (facoltativo)', guestsOpt: '+{n}', regTitle: 'Iscriviti a {event}', err_rsvp_room: 'Restano solo {n} posti. Riduci il numero di persone.', err_rsvp_guests: 'Puoi aggiungere fino a 5 persone.', yourEmail: 'Indirizzo email', cancel: 'Annulla', confirmReg: 'Conferma iscrizione', registered: 'Sei iscritto!', youAre: 'Sei iscritto ({n})', cancelReg: 'Annulla iscrizione', sure: 'Annullare la tua iscrizione?', yesCancel: 'Sì, annulla', keep: 'Mantieni', err_rsvp_notfound: 'Iscrizione non trovata.',
@@ -851,11 +859,22 @@ function crewScene(c) {
     + boat
     + '<text x="' + x0 + '" y="106" font-size="9.5" fill="#8f8676" text-anchor="middle">0 km</text><text x="' + x1 + '" y="106" font-size="9.5" fill="#d9a45a" text-anchor="middle">' + (c.goalKm || 0) + ' km</text></svg>';
 }
+let spotN = 0;
+const SPB_ART = '<svg viewBox="0 0 400 90" role="img" aria-hidden="true"><rect width="400" height="90" fill="#f19a64"/><rect y="56" width="400" height="34" fill="#6e8590"/><rect x="28" y="30" width="140" height="22" fill="#c27a4a"/><rect x="228" y="30" width="140" height="22" fill="#c27a4a"/><rect x="28" y="26" width="140" height="5" fill="#8a5a3a"/><rect x="228" y="26" width="140" height="5" fill="#8a5a3a"/><circle cx="168" cy="14" r="8" fill="#ffd25a"/><circle cx="368" cy="14" r="8" fill="#fff6e6"/><rect x="60" y="34" width="12" height="9" fill="#b5472f"/><rect x="260" y="34" width="12" height="9" fill="#3f6fa0"/><circle cx="300" cy="62" r="9" fill="none" stroke="#3fd68f" stroke-width="2"/><rect x="198" width="4" height="90" fill="#13110f"/></svg>';
+function renderSpotBanner() {
+  const gs = document.getElementById('gamesSum'); if (gs) gs.textContent = t('gamesTitle');
+  const a = document.getElementById('spotBanner'); if (!a) return;
+  a.href = '/spot?live=1' + (VKEY ? '&k=' + encodeURIComponent(VKEY) : ''); a.setAttribute('aria-label', t('spbTitle') + '. ' + t('spbSub'));
+  a.innerHTML = SPB_ART + '<div class="sb"><div class="st"><div class="stt"></div><div class="sts"></div></div><span class="sgo"></span></div>';
+  a.querySelector('.stt').textContent = t('spbTitle'); a.querySelector('.sts').textContent = t('spbSub'); a.querySelector('.sgo').textContent = spotN > 0 ? t('spbJoin', { n: spotN }) : t('spbPlay');
+}
+async function pollSpot() { try { const v = await (await fetch('/api/spot/live', { cache: 'no-store' })).json(), n = v.phase !== 'idle' ? v.players.length : 0; if (n !== spotN) { spotN = n; renderSpotBanner(); } } catch {} }
 function renderCrew() {
+  renderSpotBanner();
   let box = document.getElementById('crewBox');
   const c = crewData && crewData.crew, v = crewData && crewData.voyage;
   if (!c || !c.on || c.ended) { if (box) box.remove(); return; }
-  if (!box) { box = el('div', { id: 'crewBox' }); $('events').after(box); }
+  if (!box) { box = el('div', { id: 'crewBox' }); $('gamesBody').prepend(box); }
   box.textContent = '';
   const head = el('div', { className: 'chd' }), bust = el('div', { className: 'cbust' }), txt = el('div', {}, el('div', { className: 'gt', textContent: t('crTag') }), el('div', { className: 'gh', textContent: t('crCount', { n: (c.km || 0).toLocaleString(LOCALE()), m: (c.goalKm || 0).toLocaleString(LOCALE()) }) }));
   bust.innerHTML = VINNY_BUST; head.append(bust, txt);
@@ -864,9 +883,10 @@ function renderCrew() {
   card.append(el('p', { className: 'gp', style: 'margin:0 0 8px', textContent: c.cleared ? t('crDone') : t('crHelp') + (c.left ? ' ' + t('crNext', { n: ((c.goalKm || 0) - (c.km || 0)).toLocaleString(LOCALE()) }) : '') }));
   if (v) card.append(el('p', { className: 'gl', style: 'margin:0', textContent: v.arrived ? t('crVoyEnd') : v.next ? t('crVoy', { port: v.next.name, km: v.next.left.toLocaleString(LOCALE()) }) : '' }));
   card.append(el('a', { href: '/wall', className: 'gl', style: 'display:inline-block;margin-top:8px;font-weight:600', textContent: t('crLive') + ' \u2192' }));
-  card.append(el('br'), el('a', { href: '/spot' + (VKEY ? '?k=' + encodeURIComponent(VKEY) : ''), className: 'gl', style: 'display:inline-block;margin-top:6px;font-weight:600', textContent: t('spotLink') + ' \u2192' }), el('br'), el('a', { href: '/spot?live=1' + (VKEY ? '&k=' + encodeURIComponent(VKEY) : ''), className: 'gl', style: 'display:inline-block;margin-top:6px;font-weight:600', textContent: t('spotTogether') + ' \u2192' }));
   box.append(card);
 }
+try { if (localStorage.getItem('svGames') === '0') $('games').open = false; } catch {} $('games').addEventListener('toggle', () => { try { localStorage.setItem('svGames', $('games').open ? '1' : '0'); } catch {} });
+renderSpotBanner(); pollSpot(); setInterval(() => { if (!document.hidden) pollSpot(); }, 6000);
 async function loadGame() {
   try { const q = await fetch('/api/crew'); if (q.ok) crewData = await q.json(); } catch { return; }
   renderCrew();
