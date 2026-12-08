@@ -47,7 +47,7 @@
   .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
   .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
   .trackw { margin: auto 1.4vh 0; } .shared .big { margin-bottom: 9vh; } .shared .lab { margin-top: 1.4vh; } .shared .big .note { margin-left: auto; text-align: right; align-self: center; }
-  .track { position: relative; height: .7vh; background: radial-gradient(circle, #5d6d73 .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
+  .track { position: relative; height: .7vh; background: radial-gradient(circle, #4fd48a .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
   .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: var(--panel); border: .4vh solid #efe8dc; box-sizing: border-box; }
   .pd.big:last-child { border-color: #e5483b; } .pd.big:last-child.done { background: #e5483b; }
@@ -201,6 +201,7 @@ const people = (n) => n + (n === 1 ? ' person' : ' people');
 let C = { on: false }, V = null, rot = 0, tickN = 0;
 
 // the voyage map: one curved route, ports spaced along it, the ship placed by distance sailed
+const AHEAD = '#4fd48a';   // dashes from Vinny to the next port
 const ROUTE = 'M70 300 C200 330 280 270 400 285 S560 330 650 265 S800 190 900 235 S1020 300 1120 190';
 const PORT_AT = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 7), PORT_UP = [false, true, false, true, false, true, false, true];
 function drawVoyageMap(svg, v, zoom, lead) {
@@ -235,6 +236,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
   }
   if (!zoom && C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gp = pos(shipL + 66), gx = gp.x, gy = gp.y;
+    { const pts = []; for (let L = shipL + 30; L < shipL + 66; L += 3) { const q = pos(L); pts.push(q.x + ' ' + q.y); } pts.push(gx + ' ' + gy); mk(svg, 'path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: AHEAD, 'stroke-width': 6, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round' }); }   // dashes from Vinny to tonight's goal
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#e5483b' });
     mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#0f2a33', stroke: '#e5483b', 'stroke-width': 4 });
@@ -327,6 +329,7 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   drawShip(g);
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
+    mk(svg, 'path', { d: 'M' + (sx + 28) + ' ' + (sy + (gy - sy) * 28 / 64) + ' L' + gx + ' ' + gy, fill: 'none', stroke: AHEAD, 'stroke-width': 3.5, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });   // dashes from Vinny to tonight's goal
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 40) + 'h22l-6 7l6 7h-22z', fill: '#e5483b' });
     mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#0f2a33', stroke: '#e5483b', 'stroke-width': 3.5 });
