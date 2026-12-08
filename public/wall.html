@@ -42,10 +42,11 @@
   .cap { width: 17vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; }
   .cap .bub { font-size: 2.6vh; width: 100%; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
   .cap .jav { width: 12vh; height: 12vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
-  .shared { flex: 1; border: 1px solid #1d4452; background: #0f2a33; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+  .shared { position: relative; overflow: hidden; flex: 1; border: 1px solid #1d4452; background: #0f2a33; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
   .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
   .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
+  .shared > :not(.skyp) { position: relative; z-index: 1; } .skyp { position: absolute !important; inset: 0; width: 100%; height: 100%; z-index: 0 !important; pointer-events: none; }
   .trackw { margin: auto 1.4vh 0; } .shared .big { margin-bottom: 9vh; } .shared .lab { margin-top: 1.4vh; } .shared .big .note { margin-left: auto; text-align: right; align-self: center; }
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #4fd48a .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
@@ -168,7 +169,7 @@
         <path d="M100 130 Q96 141 102 143" fill="none" stroke="#b9805a" stroke-width="2" stroke-linecap="round"/>
         <path id="mouth" d="M90 151 Q100 158 110 151" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
       </svg></div><div class="cn">Captain Josh</div></div>
-    <div class="shared">
+    <div class="shared"><svg class="skyp" id="shSky" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="big"><b id="sCnt">0</b><span id="sOf"></span><div class="note" id="sNote"></div></div>
       <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span id="sStart">0 km</span><span id="sEnd"></span></div>
@@ -532,6 +533,7 @@ async function tick() {
 }
 let curT; const hideCur = () => document.body.classList.add('nocur'); hideCur();
 document.addEventListener('mousemove', () => { document.body.classList.remove('nocur'); clearTimeout(curT); curT = setTimeout(hideCur, 3000); });   // the pointer shows while you move it, and hides after 3 s so it never sits on the projector
+drawSky($('shSky'), 380, .6);   // clouds drifting behind tonight's goal panel, faster than the strip
 tick(); setInterval(tick, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 </script>
 </body>
