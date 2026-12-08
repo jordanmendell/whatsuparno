@@ -110,6 +110,7 @@ if (!Array.isArray(state.payAlerts)) state.payAlerts = [];
 if (!Array.isArray(state.owedTabs)) state.owedTabs = [];   // tabs closed as card at the bar but never paid: dormant until the person comes back
 if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, orders: {}, startedAt: Date.now() };   // the long game: every served drink or snack sails the ship further
 if (state.voyage.route !== 'sd-flo') { state.voyage.route = 'sd-flo'; state.voyage.startedAt = Date.now(); }   // Vinny's trip from San Diego starts the day this version goes live; km sailed so far carry over
+if (!state.voyage.headStart) { state.voyage.headStart = 1500; state.voyage.km = (state.voyage.km || 0) + 1500; state.voyage.startedAt = Date.now() - 6 * 86400e3; }   // one-time demo head start: Vinny begins a little past Cabo, six days out of San Diego (real orders add to it)
 delete state.game;   // the retired Port vs Starboard game
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!state.voyage.days) { state.voyage.days = {}; for (const t of state.timings || []) { const k = (state.voyage.orders || {})[t.id]; if (k && t.day) state.voyage.days[t.day] = (state.voyage.days[t.day] || 0) + k; } }   // km sailed per calendar day, for the arrival estimates
