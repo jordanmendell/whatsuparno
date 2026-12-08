@@ -42,14 +42,14 @@
   .cap { width: 17vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; }
   .cap .bub { font-size: 2.6vh; width: 100%; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
   .cap .jav { width: 12vh; height: 12vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
-  .shared { flex: 1; border: 1px solid #3a342c; background: var(--panel); border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+  .shared { flex: 1; border: 1px solid #1d4452; background: #0f2a33; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
   .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
   .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
   .trackw { margin: auto 1.4vh 0; } .shared .big { margin-bottom: 9vh; } .shared .lab { margin-top: 1.4vh; } .shared .big .note { margin-left: auto; text-align: right; align-self: center; }
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #4fd48a .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
-  .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: var(--panel); border: .4vh solid #efe8dc; box-sizing: border-box; }
+  .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: #0f2a33; border: .4vh solid #efe8dc; box-sizing: border-box; }
   .pd.big:last-child { border-color: #e5483b; } .pd.big:last-child.done { background: #e5483b; }
   .track { z-index: 1; } .gflag { z-index: 0; position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
@@ -314,7 +314,7 @@ function drawShip(g) {
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
   svg.textContent = '';
-  const n = v.ports.length, X = (i) => 60 + i * (1064 / (n - 1)), Y = (i) => [78, 66, 80, 62, 76, 60, 74, 56][i % 8];
+  const n = v.ports.length, X = (i) => 60 + i * (1064 / (n - 1)), Y = (i) => [78, 66, 80, 62, 76, 60, 74, 56][i % 8] + 8;
   let i = 0; for (let k = 0; k < n - 1; k++) if (v.km >= v.ports[k].km) i = k;
   const a = v.ports[i], b = v.ports[Math.min(i + 1, n - 1)];
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1, j = Math.min(i + 1, n - 1);
