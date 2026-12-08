@@ -120,8 +120,8 @@
   .vtop { display: flex; align-items: flex-end; gap: 1.2vw; flex: none; } .vtop .stat { margin-bottom: 1vh; } .vtop svg { height: 14vh; width: auto; }
   .vtop .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1vw; font-size: 2.6vh; line-height: 1.2; max-width: 15vw; margin-bottom: 3vh; position: relative; }
   .vtop .vb2:after { content: ""; position: absolute; right: -1.1vh; bottom: 2vh; border: 1.1vh solid transparent; border-left-color: var(--text); border-right: 0; }
-  .trackw { position: relative; } .vb3 { position: absolute; top: -9.4vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
-  .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { z-index: 2; position: absolute; top: -11.2vh; height: 12.6vh; transform: translateX(-50%); transition: left .8s, transform .8s; }
+  .trackw { position: relative; } .vb3 { position: absolute; top: -15vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
+  .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { z-index: 2; position: absolute; top: -19.9vh; height: 22vh; transform: translateX(-50%); transition: left .8s, transform .8s; }
   .lab { display: flex; justify-content: space-between; font-size: 2.4vh; color: var(--muted); } .note { font-size: 2.6vh; color: var(--muted); }
   .flash { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--gold); color: #13110f; border-radius: 14px; padding: 10px 18px; font: 600 18px system-ui, sans-serif; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 60; } .flash.on { opacity: 1; }
   .vwrap { display: contents; }
@@ -151,7 +151,7 @@
     .big .txt small { font-size: 13px; } .big .txt small b { font-size: 17px; }
     .big b { font-size: 64px; } .big span { font-size: 16px; }
     .track { height: 5px; background-size: 10px 5px; } .pd { width: 12px; height: 12px; border-width: 3px; } .pd.big { width: 20px; height: 20px; border-width: 4px; } .lab b { font-size: 16px; } .trackw { margin-left: 12px; margin-right: 12px; }
-    .vb3 { display: none; } .shared .big { margin-bottom: 0; flex-wrap: wrap; } .shared .big .note { width: 100%; margin: 4px 0 0; text-align: left; align-self: auto; } .trackw { margin-top: 44px; } .boat { top: -63px; height: 70px; } .lab { font-size: 13px; } .note { font-size: 14px; }
+    .vb3 { display: none; } .shared .big { margin-bottom: 0; flex-wrap: wrap; } .shared .big .note { width: 100%; margin: 4px 0 0; text-align: left; align-self: auto; } .trackw { margin-top: 92px; } .boat { top: -87px; height: 96px; } .lab { font-size: 13px; } .note { font-size: 14px; }
     .prize { font-size: 15px; padding: 10px 12px; border-radius: 14px; }
     #sCrew .job > div { display: block; } #sCrew .job h2 { font-size: 22px; margin-top: 2px; } #cSub, #vSub { font-size: 15px; }
     .hd h1 .it { display: block; font-size: 18px; margin: 2px 0 0; }
@@ -438,7 +438,8 @@ function captainLine(c) {
 function bobber(g, keelY, dur) { dur = dur || 5.5; const b = mk(g, 'g', { class: 'bob' }); b.style.transformOrigin = '0px ' + keelY + 'px'; b.style.animationDuration = dur + 's'; b.style.animationDelay = '-' + ((Date.now() / 1000) % dur).toFixed(2) + 's'; return b; }
 function drawShip(g) {   // the ship picture (public/ship.png), bow pointing right, the way he sails; its keel (bottom centre) sits at y=19, the exact spot on the line
   mk(g, 'ellipse', { cx: 0, cy: 17, rx: 27, ry: 3.2, fill: '#0b2128', opacity: .45 });
-  mk(g, 'image', { href: '/ship.png', x: -25.8, y: -49.4, width: 51.5, height: 70 });
+  mk(g, 'image', { href: '/ship.png', x: -25.8, y: -57.4, width: 51.5, height: 70 });
+  mk(g, 'path', { d: 'M-7 10H7L0 19Z', fill: '#9c361c' });   // the keel pointer: its tip is the exact spot on the line
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
   svg.textContent = ''; drawSky(svg, 142, 4.5, .5);
@@ -540,7 +541,7 @@ function drawCrew() {
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
   if (grew) { const pop = $('sPop'); pop.textContent = '+' + num(grew) + ' km'; pop.style.left = bp + '%'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); }
   const sv = $('sVb'), flip = bp > 58; sv.textContent = MOOD === 'becalmed' ? 'No wind at all. Order something to fill my sails!' : MOOD === 'storm' ? 'Storm! Hold on, keep the orders coming!' : vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
-  if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
+  if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 14vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 14vh)'; }
   $('gFlag').style.display = c.cleared ? 'none' : '';   // the flag comes down once the goal is met (the red circle at the end of the track stays, under the boat), the fireworks go on
   { const fw = $('gFw'); if (c.cleared) { if (!fw.firstChild) fireworks(fw, 0, 0, 1.3, [[-8, -62, 26, 0], [-44, -34, 22, .9], [10, -30, 20, 1.7]]); } else fw.textContent = ''; }
   drawTonightText(c); layoutSky();
