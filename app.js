@@ -2862,8 +2862,8 @@ const requestHandler = async (req, res) => {
     }
     // Images and sounds are already compressed: just let the browser revalidate them cheaply.
     const st = fs.statSync(full), tag = '"' + st.size.toString(36) + '-' + Math.round(st.mtimeMs).toString(36) + '"';
-    if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' }); return res.end(); }
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: tag, 'Content-Length': st.size });
+    if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' }); return res.end(); }
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400', ETag: tag, 'Content-Length': st.size });
     fs.createReadStream(full).pipe(res);
   } catch (e) {
     console.warn('Request error:', e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e);
