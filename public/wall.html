@@ -581,11 +581,11 @@ async function sail(from, to, last) {
   await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, from, FULLVB.map((n, i) => lerp(n, z0[i], e))); });
   bd.style.opacity = 1;
   let pEnd = p0;
-  const D = 26;   // one order is only a few km, so the ship cruises a little further on screen than it really moved, then settles back as we zoom out
+  const D = 26;   // one order is only a few km, so the ship cruises a little further on screen than it really moved, and stays there as we zoom out
   await run(2600, (t) => { const e = easeIO(t), km = lerp(from, to, e); pEnd = sailFrame(v0, km, view(drawProbe(v0, km, D * e)), D * e); });
   await wait(900); bd.style.opacity = 0;
   const zEnd = view(pEnd);
-  await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, to, zEnd.map((n, i) => lerp(n, FULLVB[i], e)), D * (1 - e)); });
+  await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, to, zEnd.map((n, i) => lerp(n, FULLVB[i], e)), D); });   // the ship stays where the sail took it while the view pulls back (it does not slide back)
   ov.style.opacity = 0; await wait(650); ov.hidden = true; sailing = false; sailMark = null; sailFlagKm = null;
   if (crewHeld) { crewHeld = false; drawCrew(); }   // the tonight panel waited under the overlay: now its boat glides to the new spot where everyone can see it
   if (sailTo !== null && sailTo > to + 0.5) { const t2 = sailTo; sailTo = null; sail(to, t2, V && V.last); }
