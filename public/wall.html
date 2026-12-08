@@ -367,8 +367,8 @@ function drawCrew() {
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
   if (first) { const sg = mk(bt, 'g', { transform: 'translate(0 8) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
-  const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = Math.tan(ANG * Math.PI / 180), dyAt = (f) => (f / 100 - 0.5) * TW * tn;
-  tw.querySelector('.track').style.transform = 'rotate(' + ANG + 'deg)';
+  const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
+  tw.querySelector('.track').style.transform = 'none';
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
   const sv = $('sVb'), flip = bp > 58; sv.textContent = vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
