@@ -41,7 +41,7 @@
     .live.wallmode.playing .lblock { display: none; }
     button { font-size: 2.4vh; padding: 1.4vh 2.4vw; margin-top: 1vh; border-radius: 1.6vh; } .lv button { margin: 0; padding: 1vh 0; } .row { gap: 1vw; } .done h2 { font-size: 4vh; } .done { font-size: 2.4vh; padding: 2vh; position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); width: 50vw; z-index: 5; box-shadow: 0 1vh 4vh #000c; }
   }
-#lrow[hidden],#lstat[hidden],#lblock[hidden]{display:none!important}
+#bar[hidden],#panes[hidden],#lrow[hidden],#lstat[hidden],#lblock[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -57,8 +57,8 @@
     <div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
     <div class="pane"><span class="tag">Changed · Cambiata</span><svg id="B" viewBox="0 0 400 260" role="img" aria-label="Changed picture"></svg></div>
   </div>
-  <div class="row solo" id="srow"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button></div>
-  <div class="row" id="lrow" hidden><button class="ghost" id="leave">Leave · Esci</button></div>
+  <div class="row solo" id="srow"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button><button class="ghost" id="shareS">Invite a friend · Invita</button></div>
+  <div class="row" id="lrow" hidden><button class="ghost" id="shareL">Invite a friend · Invita</button><button class="ghost" id="leave">Leave · Esci</button></div>
   <div class="done solo" id="done"><h2 id="dT">All found!</h2><div id="dS" style="color:var(--muted)"></div><div class="prize" id="dP"></div><button id="again">Play again · Gioca ancora</button></div>
 </div>
 <script src="/qrcode.js"></script>
@@ -190,6 +190,14 @@ $('A').addEventListener('pointerdown', (e) => tap($('A'), e)); $('B').addEventLi
 $('hint').onclick = () => { if (over) return; const p = diffs.find((q) => !found.has(q.id)); if (!p) return; for (const s of [$('A'), $('B')]) { const c = mk(s.querySelector('.marks'), 'circle', { cx: p.x, cy: p.y, r: p.r + 8, fill: 'none', stroke: '#ffd36b', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', class: 'miss' }); setTimeout(() => c.remove(), 800); } };
 $('skip').onclick = () => start(false); $('again').onclick = () => start(false);
 $('together').onclick = () => { location.href = '/spot?live=1' + (venueKey ? '&k=' + encodeURIComponent(venueKey) : ''); };
+// the invite link is the plain live link: the venue key stays out of it, so friends can play along from anywhere but bonus stamps stay for people at the bar
+async function share(btn) {
+  const url = location.origin + '/spot?live=1', msg = 'Play Spot the difference with me · Gioca a Trova le differenze con me', old = btn.textContent;
+  try { if (navigator.share) { await navigator.share({ title: 'Spot the difference · Surf Ventura', text: msg, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied · Link copiato'; } catch { btn.textContent = url; }
+  setTimeout(() => { btn.textContent = old; }, 2500);
+}
+$('shareL').onclick = () => share($('shareL')); $('shareS').onclick = () => share($('shareS'));
 $('leave').onclick = () => { location.href = '/spot' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''); };
 
 // ---- together on the wall: one shared co-op round. Phones join and tap; the wall (?wall=1) only shows the round
