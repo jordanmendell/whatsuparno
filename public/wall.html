@@ -423,7 +423,7 @@ function vinnyLine(v) {
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').innerHTML = esc(whereLine(v)) + ' Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every order sails him ' + v.per + ' km closer.';
+  $('vSub').textContent = 'Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every order sails him ' + v.per + ' km closer.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
   $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
