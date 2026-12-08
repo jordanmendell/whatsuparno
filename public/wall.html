@@ -337,7 +337,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
   // tonight: the green dashes and the flag are tonight's stretch (not to scale, so each order is visible); the boat creeps along them toward the flag as the orders come in
   const night = !!(C && C.on && !C.ended && C.goalKm > 0 && V), n0 = night ? Math.max(0, V.km - C.km) : 0;
   const dispL = (km) => night ? Math.min(len, lAtKm(n0) + Math.max(0, Math.min(1, (km - n0) / C.goalKm)) * 100) : lAtKm(km);
-  const shipL = Math.min(len, night ? Math.min(dispL(v.km) + (lead || 0), lAtKm(n0) + 100) : dispL(v.km) + (lead || 0));   // at the goal the keel tip sits exactly on the flag, never past it
+  const shipL = Math.min(len, night ? Math.min(dispL(v.km) + (lead || 0), (v.km - n0 >= C.goalKm) ? lAtKm(n0) + 100 : Math.max(dispL(v.km), lAtKm(n0) + 100 - 8)) : dispL(v.km) + (lead || 0));   // the keel tip reaches the flag only once the goal is met: the cruise lead never carries it onto the flag early, and never past it
   const flagBase = night ? lAtKm(n0) : shipL;
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // the green dashes to tonight's goal sit underneath the solid line and the port circles
     const dashStart = v.mark != null ? dispL(v.mark) : shipL, gp = pos(flagBase + 100), gx = gp.x, gy = gp.y;
