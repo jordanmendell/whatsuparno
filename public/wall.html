@@ -51,6 +51,10 @@
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
   .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: #0f2a33; border: .4vh solid #efe8dc; box-sizing: border-box; }
   .pd.big:last-child { border-color: #e5483b; } .pd.big:last-child.done { background: #e5483b; }
+  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(-1700px) } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg) } 25% { transform: translateY(-2.2px) rotate(-1.4deg) } 50% { transform: translateY(.6px) rotate(0deg) } 75% { transform: translateY(-1.6px) rotate(1.4deg) } }
+  .bob { animation: bob 5.5s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .bob { animation: none } }
+  .drift { animation: drift linear infinite; will-change: transform; } @media (prefers-reduced-motion: reduce) { .drift { animation: none } }
   .track { z-index: 1; } .gflag { z-index: 0; position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
@@ -205,8 +209,26 @@ let C = { on: false }, V = null, rot = 0, tickN = 0;
 const AHEAD = '#4fd48a';   // dashes from Vinny to the next port
 const ROUTE = 'M70 300 C200 330 280 270 400 285 S560 330 650 265 S800 190 900 235 S1020 300 1120 190';
 const PORT_AT = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 7), PORT_UP = [false, true, false, true, false, true, false, true];
+// soft clouds and the odd gull drifting right to left behind the map; the phase comes from the clock so a redraw never makes them jump
+const SKY = [[70, .8, 95, .07, 0], [190, 1.2, 130, .06, 31], [40, 1.0, 110, .08, 58], [130, .7, 80, .06, 77], [110, 1.5, 150, .05, 12]];
+function drawSky(svg, h, slow) {   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
+  const t = Date.now() / 1000, k = h / 380, sl = slow || 1;
+  SKY.forEach(([y, sc, dur0, op, off], i) => {
+    const dur = dur0 * sl;
+    const wrap = mk(svg, 'g', { transform: 'translate(1300 ' + Math.round(y * k) + ')' });
+    const g = mk(wrap, 'g', { class: 'drift', opacity: op * 1.6 }); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off) % dur)).toFixed(2) + 's';
+    const c = mk(g, 'g', { transform: 'scale(' + (sc * Math.max(k, .3) * 1.5).toFixed(2) + ')', fill: '#e8f4f3' });
+    [[0, 0, 46, 15], [-34, 7, 30, 11], [36, 6, 34, 12], [8, -9, 28, 13]].forEach(([cx, cy, rx, ry]) => mk(c, 'ellipse', { cx, cy, rx, ry }));
+  });
+  [[30, 70, 22], [96, 55, 44]].forEach(([y, dur0, off], i) => {   // gulls
+    const dur = dur0 * sl;
+    const wrap = mk(svg, 'g', { transform: 'translate(1300 ' + Math.round(y * k) + ')' });
+    const g = mk(wrap, 'g', { class: 'drift', opacity: .22 }); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off * 3) % dur)).toFixed(2) + 's';
+    mk(g, 'path', { d: 'M-9 0Q-4.5 -6 0 0Q4.5 -6 9 0', fill: 'none', stroke: '#e8f4f3', 'stroke-width': 2, 'stroke-linecap': 'round', transform: 'scale(' + (k < .6 ? .8 : 1.2) + ')' });
+  });
+}
 function drawVoyageMap(svg, v, zoom, lead) {
-  svg.textContent = '';
+  svg.textContent = ''; if (!zoom) drawSky(svg, 380);
   const route = mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#4a5a60', 'stroke-width': 5, 'stroke-dasharray': '3 12', 'stroke-linecap': 'round' });
   const len = route.getTotalLength(), pos = (L) => route.getPointAtLength(Math.max(0, Math.min(len, L)));
   let i = 0; for (let k = 0; k < v.ports.length - 1; k++) if (v.km >= v.ports[k].km) i = k;
@@ -246,7 +268,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
   // ship, with Vinny aboard when zoomed in, or the "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 26.6) + ')' });
   const pa = pos(shipL - 3), pb = pos(shipL + 3), ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;   // lean with the route
-  const sh = mk(g, 'g', { transform: 'rotate(' + ang + ' 0 26.6)' });
+  const sh = mk(bobber(g, 26.6), 'g', { transform: 'rotate(' + ang + ' 0 26.6)' });
   drawShip(mk(sh, 'g', { transform: 'scale(1.4)' }));
   if (zoom) {
     const vg = mk(sh, 'g', { transform: 'translate(0 -96) rotate(' + (-ang) + ')' }); mk(vg, 'circle', { r: 22, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
@@ -295,6 +317,8 @@ function captainLine(c) {
   ], tick);
 }
 // our own little wooden sailing ship, drawn around (0,0) at the waterline
+// a gentle bob on the swell, rocking about the keel tip so the pointer stays on the line; the clock sets the phase so redraws don't restart it
+function bobber(g, keelY) { const b = mk(g, 'g', { class: 'bob' }); b.style.transformOrigin = '0px ' + keelY + 'px'; b.style.animationDelay = '-' + ((Date.now() / 1000) % 5.5).toFixed(2) + 's'; return b; }
 function drawShip(g) {
   g = mk(g, 'g', { transform: 'scale(-1 1)' });   // bow points right, the way he sails
   const P = (d, fill, extra) => mk(g, 'path', Object.assign({ d, fill }, extra || {}));
@@ -314,7 +338,7 @@ function drawShip(g) {
   P('M-6 7.5H6L0 19Z', '#7a3418');   // keel marker: its tip is the exact spot on the line
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
-  svg.textContent = '';
+  svg.textContent = ''; drawSky(svg, 142, 2.6);
   // port positions come from the big voyage map's route, squeezed into the strip, so both maps have the same ups and downs
   const n = v.ports.length, rp = mk(svg, 'path', { d: ROUTE }), RL = rp.getTotalLength(), raw = v.ports.map((_, k) => rp.getPointAtLength(PORT_AT[Math.min(k, PORT_AT.length - 1)] * RL)); rp.remove();
   const rx0 = raw[0].x, rx1 = raw[n - 1].x, rys = raw.map((q) => q.y), ry0 = Math.min(...rys), ry1 = Math.max(...rys);
@@ -343,7 +367,7 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     mk(svg, 'path', { d: 'M' + sx + ' ' + sy + ' L' + gx + ' ' + gy, fill: 'none', stroke: AHEAD, 'stroke-width': 3.5, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });   // dashes from Vinny to tonight's goal
   }
   const ang = Math.atan2(Y(j) - Y(i), X(j) - X(i)) * 180 / Math.PI;   // the ship leans with the line it sits on, turning about its keel tip
-  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy - 19) + ')' }), sh = mk(g, 'g', { transform: 'rotate(' + ang + ' 0 19)' });
+  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy - 19) + ')' }), sh = mk(bobber(g, 19), 'g', { transform: 'rotate(' + ang + ' 0 19)' });
   drawShip(sh);
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
@@ -388,7 +412,7 @@ function drawCrew() {
   $('sFill').style.width = pct + '%';
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
-  if (first) { const sg = mk(bt, 'g', { transform: 'translate(0 -7) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl15)' }), 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
+  if (first) { const sg = mk(bobber(bt, 0), 'g', { transform: 'translate(0 -7) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl15)' }), 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
   const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
   tw.querySelector('.track').style.transform = 'none';
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
