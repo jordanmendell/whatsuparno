@@ -1404,11 +1404,12 @@ const voyageEta = (v) => {   // pace over the last 28 days: km per night the bar
   const total = ks.reduce((t, k) => t + v.days[k], 0);
   return { perNight: total / ks.length, rate: ks.length / Math.max(span, ks.length) };
 };
+let voyageDemo = null;   // set by the bar's test button so the wall plays the sailing animation once (not saved)
 const voyageView = () => {
   const v = state.voyage, km = Math.floor(v.km), end = VOYAGE_PORTS[VOYAGE_PORTS.length - 1][1];
   const next = VOYAGE_PORTS.find((p) => p[1] > km) || null, prev = [...VOYAGE_PORTS].reverse().find((p) => p[1] <= km);
   const eta = voyageEta(v);
-  return { km, total: end, per: VOYAGE_KM, since: v.startedAt || Date.now(), last: v.last || null, days: Math.max(0, Math.floor((Date.now() - (v.startedAt || Date.now())) / 86400e3)), tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, };
+  return { km, total: end, per: VOYAGE_KM, since: v.startedAt || Date.now(), last: v.last || null, demo: voyageDemo, days: Math.max(0, Math.floor((Date.now() - (v.startedAt || Date.now())) / 86400e3)), tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, };
 };
 const roomOrder = (o) => {
   const who = String((o.profile && profiles[o.profile] && profiles[o.profile].name) || '').trim().split(/\s+/)[0].slice(0, 20);   // first name of the profile that ordered, for Captain Josh's thanks   // keep the voyage and the crew board in step with a served order (called whenever an order's status changes)
@@ -1972,7 +1973,8 @@ async function handleApi(req, res, url) {
         if (b.action === 'reshuffle' && !crewLive()) return send(res, 409, { error: 'No crew night running.' });
         const keep = b.action === 'reshuffle' ? state.crew : null;
         state.crew = { on: true, startedAt: keep ? keep.startedAt : Date.now(), cells: crewNew(), served: keep ? keep.served : {}, km: keep ? keep.km : 0, cleared: keep ? !!keep.cleared : false, stamped: keep ? (keep.stamped || {}) : {}, ended: false };
-      } else if (b.action === 'end') { if (state.crew && state.crew.on) state.crew.ended = true; }
+      } else if (b.action === 'demo') { voyageDemo = { at: Date.now() }; broadcast('game'); return send(res, 200, { crew: crewView(), voyage: voyageView() }); }
+      else if (b.action === 'end') { if (state.crew && state.crew.on) state.crew.ended = true; }
       else if (b.action === 'off') state.crew = { on: false };
       else return send(res, 400, { error: 'Bad action' });
       save(); broadcast('game');

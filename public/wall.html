@@ -241,7 +241,7 @@ function drawVoyage() {
 }
 // Order served: zoom into the ship, sail it to its new place, zoom back out
 const FULLVB = [0, 0, 1184, 380], easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lerp = (a, b, t) => a + (b - a) * t;
-let lastKm = null, sailing = false, sailTo = null;
+let lastKm = null, sailing = false, sailTo = null, lastDemo;
 function sailFrame(v, km, vb, lead) {
   const svg = $('sailSvg'); svg.setAttribute('viewBox', vb.map((n) => n.toFixed(1)).join(' '));
   return drawVoyageMap(svg, { ...v, km }, true, lead || 0);
@@ -272,7 +272,8 @@ function drawProbe(v, km, lead) {   // where the ship sits for a given km, witho
 }
 async function tick() {
   try { const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
-  if (V) { if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); } lastKm = V.km; }
+  if (V) { const dm = V.demo ? V.demo.at : 0; if (lastDemo === undefined) lastDemo = dm; else if (dm !== lastDemo) { lastDemo = dm; if (!sailing) sail(V.km, V.km + 12, null); }
+    if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); } lastKm = V.km; }
   const crewOn = C.on && !C.ended;
   const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
   let show = 'sVoy';
