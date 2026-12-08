@@ -43,6 +43,7 @@
   .cap .bub { font-size: 2.6vh; width: 100%; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
   .cap .jav { width: 12vh; height: 12vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
   .shared { position: relative; overflow: hidden; flex: 1; border: 1px solid #17315a; background: #061021; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+  .big .txt { display: flex; flex-direction: column; gap: .7vh; } .big .txt small { font-size: 2.6vh; color: var(--muted); } .big .txt small b { font: 400 3vh Georgia, serif; color: var(--gold); } .big .txt small i { font-style: normal; opacity: .75; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
   .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
   .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
@@ -125,6 +126,7 @@
     .cap .jav { order: 0; width: 74px; height: 74px; } .cap .bub { order: 1; flex: 1; width: auto; font-size: 15px; padding: 10px 12px; border-radius: 14px; } .cap .cn { display: none; }
     .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
+    .big .txt small { font-size: 13px; } .big .txt small b { font-size: 17px; }
     .big b { font-size: 64px; } .big span { font-size: 16px; }
     .track { height: 5px; background-size: 10px 5px; } .pd { width: 12px; height: 12px; border-width: 3px; } .pd.big { width: 20px; height: 20px; border-width: 4px; } .lab b { font-size: 16px; } .trackw { margin-left: 12px; margin-right: 12px; }
     .vb3 { display: none; } .shared .big { margin-bottom: 0; flex-wrap: wrap; } .shared .big .note { width: 100%; margin: 4px 0 0; text-align: left; align-self: auto; } .trackw { margin-top: 44px; } .boat { top: -57px; height: 62px; } .lab { font-size: 13px; } .note { font-size: 14px; }
@@ -161,7 +163,7 @@
 <div class="stage" id="sCrew" hidden>
   <div class="hd"><div class="grow"><h1>Where’s Vinny? <span class="it" lang="it">Dov’è Vinny?</span></h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vbust"><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg><div class="cn">Cousin Vinny</div></div></div></div>
   <svg class="mini" id="miniSvg" viewBox="0 0 1184 142" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-  <div class="job"><div><div class="tag">Tonight / Stasera</div><h2 id="cJob">Tonight: sail Vinny</h2></div></div>
+  <div class="job"><div><h2 id="cJob">Tonight: sail Vinny</h2></div></div>
   <div class="row">
     <div class="cap"><div class="bub" id="bub"></div><div class="jav"><svg viewBox="0 0 200 250" aria-hidden="true">
         <defs><clipPath id="bodyClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath></defs>
@@ -181,7 +183,7 @@
         <path id="mouth" d="M90 151 Q100 158 110 151" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
       </svg></div><div class="cn">Captain Josh</div></div>
     <div class="shared"><svg class="skyp" id="shSky" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <div class="big"><b id="sCnt">0</b><span id="sOf"></span><div class="note" id="sNote"></div></div>
+      <div class="big"><b id="sCnt">0</b><div class="txt"><span id="sOf"></span><small id="sRule"></small></div></div>
       <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span id="sStart">0 km</span><span id="sEnd"></span></div>
     </div>
@@ -241,14 +243,15 @@ function drawSky(svg, h, slow, zs, ym) {   // slow stretches the drift times: th
 }
 // night sky for the tonight panel: a slightly different sky above a horizon, stars, and a crescent moon that stays put
 function drawNight(svg, hz, mood) {
+  const mx = innerWidth <= 820 ? 840 : 1125;   // the moon sits above the goal flag on wide screens; phones crop the sides so it stays closer in
   const df = mk(svg, 'defs', {}), gr = mk(df, 'linearGradient', { id: 'nsky', x1: 0, y1: 0, x2: 0, y2: 1 });
   [['0', '#091a33'], ['.75', '#0f2e57'], ['1', '#1a4673']].forEach(([o, c]) => mk(gr, 'stop', { offset: o, 'stop-color': c }));
   const gl = mk(df, 'linearGradient', { id: 'glass', x1: 0, y1: 0, x2: 0, y2: 1 }); mk(gl, 'stop', { offset: 0, 'stop-color': '#cfe0e6', 'stop-opacity': .16 }); mk(gl, 'stop', { offset: .35, 'stop-color': '#cfe0e6', 'stop-opacity': 0 });
   mk(svg, 'rect', { x: -300, y: -100, width: 1800, height: hz + 100, fill: 'url(#nsky)' });
   mk(svg, 'rect', { x: -300, y: hz, width: 1800, height: 2, fill: '#3a6aa0' });
-  [[90, 52, 1.4], [170, 88, 1], [250, 60, 1.2], [330, 100, .9], [420, 48, 1.1], [520, 82, 1], [610, 56, 1.3], [690, 104, .9], [905, 54, 1.2], [980, 96, 1], [1060, 50, 1.1], [1130, 90, .9], [40, 100, .9], [1000, 70, .8]].forEach(([x, y, r]) => mk(svg, 'circle', { cx: x, cy: y, r, fill: '#e8f4f3', opacity: .55 }));
-  mk(svg, 'circle', { cx: 700, cy: 80, r: 46, fill: '#efe6cf', opacity: .07 }); mk(svg, 'circle', { cx: 700, cy: 80, r: 34, fill: '#efe6cf', opacity: .09 });
-  mk(svg, 'path', { d: 'M700 57A23 23 0 0 0 700 103A34 34 0 0 1 700 57Z', fill: '#f1e8d0', transform: 'rotate(-22 700 80)' });
+  [[90, 52, 1.4], [170, 88, 1], [250, 60, 1.2], [330, 100, .9], [420, 48, 1.1], [520, 82, 1], [610, 56, 1.3], [690, 104, .9], [905, 54, 1.2], [980, 96, 1], [1060, 50, 1.1], [40, 100, .9], [1000, 70, .8]].forEach(([x, y, r]) => mk(svg, 'circle', { cx: x, cy: y, r, fill: '#e8f4f3', opacity: .55 }));
+  mk(svg, 'circle', { cx: mx, cy: 80, r: 46, fill: '#efe6cf', opacity: .07 }); mk(svg, 'circle', { cx: mx, cy: 80, r: 34, fill: '#efe6cf', opacity: .09 });
+  mk(svg, 'path', { d: 'M' + mx + ' 57A23 23 0 0 0 ' + mx + ' 103A34 34 0 0 1 ' + mx + ' 57Z', fill: '#f1e8d0', transform: 'rotate(-22 ' + mx + ' 80)' });
   // the ocean: layered swells, far ones small and slow, near ones big and quick, all sliding one wavelength per loop so they never jump
   const amp = mood === 'storm' ? 2.4 : mood === 'becalmed' ? .35 : 1;
   [[hz + 8, 1.6, 150, 34, .07], [hz + 30, 2.6, 230, 26, .08], [hz + 62, 3.8, 340, 20, .09], [hz + 100, 5.2, 470, 15, .11], [hz + 138, 6.8, 620, 11, .13]].forEach(([y, a0, wl, d, op]) => {
@@ -258,12 +261,6 @@ function drawNight(svg, hz, mood) {
     mk(w, 'path', { d: dd + ' V520 H-' + (300 + wl) + 'Z', fill: '#3f66a3', opacity: op });
     mk(w, 'path', { d: dd, fill: 'none', stroke: '#98b3dc', 'stroke-width': 1.3, opacity: op * 2.4 });
   });
-  if (mood !== 'storm') {   // the moon's glitter on the water
-    [[hz + 6, 40], [hz + 16, 62], [hz + 28, 84], [hz + 42, 104], [hz + 60, 124], [hz + 80, 140], [hz + 104, 150]].forEach(([y, w], i) => {
-      const e = mk(svg, 'rect', { x: 700 - w / 2, y, width: w, height: 2.4, rx: 1.2, fill: '#f1e8d0', class: 'gl' }); e.style.setProperty('--d', (mood === 'becalmed' ? 9 : 2.6 + i * .5) + 's'); e.style.animationDelay = '-' + (i * .9).toFixed(1) + 's';
-      if (mood === 'becalmed') e.setAttribute('opacity', .4);
-    });
-  }
 }
 // problems at sea, shown on the tonight panel: 'becalmed' (no orders for a while) and 'storm'
 function drawMood(svg, mood) {
@@ -468,7 +465,7 @@ function drawCrew() {
   if (V) { $('cSub').innerHTML = 'Cousin Vinny is sailing from San Diego to Florence! Your orders push him closer.<span class="it" lang="it">Cugino Vinny naviga da San Diego a Firenze! I vostri ordini lo spingono avanti.</span>'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
   $('cJob').textContent = 'Sail Vinny ' + num(c.goalKm) + ' km tonight';
-  $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight';
+  $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight \u00b7 ' + c.count + (c.count === 1 ? ' order' : ' orders') + ' so far';
   $('sFill').style.width = pct + '%';
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
@@ -480,7 +477,6 @@ function drawCrew() {
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
   $('gFlag').style.display = c.cleared ? 'none' : '';
   $('sEnd').innerHTML = '<b>Tonight\u2019s goal</b>' + num(c.goalKm) + ' km';
-  $('sNote').textContent = c.count + (c.count === 1 ? ' order' : ' orders') + ' so far';
   drawFooter($('fCrew'));
 }
 let qrSvg = '';
@@ -499,7 +495,8 @@ function drawFooter(el) {   // the rule, the prize and how to order: for someone
   const mid = live && C.cleared ? '<b>Goal reached!</b> Everyone who ordered tonight gets a bonus loyalty stamp.<small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per chi ha ordinato.</small>'
     : live ? 'Reach ' + g + ' km tonight and everyone who ordered gets a <b>bonus loyalty stamp</b>.<small lang="it">Raggiungi ' + g + ' km stasera: un timbro fedelt\u00e0 bonus per chi ha ordinato.</small>'
     : 'Every order sails Vinny closer to Florence.<small lang="it">Ogni ordine avvicina Vinny a Firenze.</small>';
-  el.innerHTML = '<div class="rl"><b>1 order = ' + per + ' km</b><small lang="it">1 ordine = ' + per + ' km</small></div><div class="pz">' + mid + '</div><div class="qr"><div>Scan to order<small lang="it">Scansiona e ordina</small></div>' + qrMarkup() + '</div>';
+  const rule = $('sRule'); if (rule) rule.innerHTML = '<b>1 order = ' + per + ' km</b> <i lang="it">\u00b7 1 ordine = ' + per + ' km</i>';
+  el.innerHTML = '<div class="pz">' + mid + '</div><div class="qr"><div>Scan to order<small lang="it">Scansiona e ordina</small></div>' + qrMarkup() + '</div>';
 }
 function vinnyGoalLine(c) {   // Vinny's own words about tonight's distance
   const seed = c.last ? c.last.at : Math.floor(Date.now() / 45000), left = num(Math.max(0, c.goalKm - c.km));
