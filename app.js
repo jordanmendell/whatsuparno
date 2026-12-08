@@ -1587,6 +1587,18 @@ async function handleApi(req, res, url) {
     return send(res, 201, { ok: true, count: used + 1 + guests, max: ev.max, token });
   }
   // ----- pay for tonight's event (QR code page /tonight) -----
+  if (method === 'POST' && pathname === '/api/spot/finish') {   // spot-the-difference prize: one bonus loyalty stamp per customer per day, for a round finished at the bar inside the level's time limit
+    const SPOT = { easy: [5000, 60000], medium: [8000, 90000], hard: [11000, 120000] }, b = await readBody(req), lim = SPOT[b.level], ms = Number(b.ms);
+    if (!lim || !Number.isFinite(ms)) return send(res, 400, { error: 'Bad round.' });
+    if (!venueOk(req, url)) return send(res, 200, { stamp: false, why: 'venue' });   // played away from the bar: no prize
+    const me = profileFrom(req); if (!me) return send(res, 200, { stamp: false, why: 'profile' });
+    if (ms < lim[0]) return send(res, 200, { stamp: false, why: 'fast' });
+    if (ms > lim[1]) return send(res, 200, { stamp: false, why: 'slow', limit: lim[1] / 1000 });
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: BAR_TZ }).format(new Date());
+    if (me.spotDay === day) return send(res, 200, { stamp: false, why: 'done' });
+    me.spotDay = day; const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + Date.now()] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = Date.now(); saveProfiles();
+    return send(res, 200, { stamp: true, loyalty: loyaltyView(me) });
+  }
   if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView() });
   if (method === 'GET' && pathname === '/api/tonight') {
     const today = dayKey(Date.now());

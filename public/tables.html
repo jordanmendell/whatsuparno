@@ -22,6 +22,8 @@
 <p><b id="link" style="word-break:break-all"></b></p>
 <p class="hint" id="wallhint" hidden>Projector (Where's Vinny) link. Open the wall screen with this one so its QR code carries the key and orders from it count as in-bar orders:</p>
 <p><b id="walllink" style="word-break:break-all"></b></p>
+<p class="hint" id="spothint" hidden>Spot the difference game link (its bonus stamp only counts when opened with the key):</p>
+<p><b id="spotlink" style="word-break:break-all"></b></p>
 <p class="hint" id="note" hidden></p>
 <script>
 async function show() {
@@ -31,7 +33,7 @@ async function show() {
   const j = await r.json();
   document.getElementById('login').hidden = true;
   document.getElementById('link').textContent = location.origin + '/' + (j.required ? '?k=' + encodeURIComponent(j.key) : '');
-  if (j.required) { document.getElementById('wallhint').hidden = false; document.getElementById('walllink').textContent = location.origin + '/wall?k=' + encodeURIComponent(j.key); }
+  if (j.required) { document.getElementById('wallhint').hidden = false; document.getElementById('walllink').textContent = location.origin + '/wall?k=' + encodeURIComponent(j.key); document.getElementById('spothint').hidden = false; document.getElementById('spotlink').textContent = location.origin + '/spot?k=' + encodeURIComponent(j.key); }
   if (!j.required) { const n = document.getElementById('note'); n.hidden = false; n.textContent = 'Anyone with the plain address can order. To restrict ordering to the QR code, set VENUE_KEY on the server (see the README).'; }
 }
 document.getElementById('go').onclick = show;
