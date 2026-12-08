@@ -234,10 +234,10 @@ function drawVoyageMap(svg, v, zoom, lead) {
   }
   if (!zoom && C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gp = pos(shipL + 66), gx = gp.x, gy = gp.y;
-    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#d9a45a', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
-    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#d9a45a' });
-    mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#0f2a33', stroke: '#d9a45a', 'stroke-width': 4 });
-    mk(svg, 'text', { x: gx - 4, y: gy - 54, 'text-anchor': 'start', 'font-size': 20, fill: '#d9a45a' }, 'Tonight\u2019s goal');
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#e5483b' });
+    mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#0f2a33', stroke: '#e5483b', 'stroke-width': 4 });
+    mk(svg, 'text', { x: gx - 4, y: gy - 54, 'text-anchor': 'start', 'font-size': 20, fill: '#e5483b' }, 'Tonight\u2019s goal');
   }
   // ship, with Vinny aboard when zoomed in, or the "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 10) + ')' });
@@ -325,10 +325,10 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   drawShip(g);
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
-    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#d9a45a', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
-    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 40) + 'h22l-6 7l6 7h-22z', fill: '#d9a45a' });
-    mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#0f2a33', stroke: '#d9a45a', 'stroke-width': 3.5 });
-    mk(svg, 'text', { x: gx + 30, y: gy - 27, 'text-anchor': 'start', 'font-size': 19, fill: '#d9a45a' }, 'Tonight\u2019s goal');
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 40) + 'h22l-6 7l6 7h-22z', fill: '#e5483b' });
+    mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#0f2a33', stroke: '#e5483b', 'stroke-width': 3.5 });
+    mk(svg, 'text', { x: gx + 30, y: gy - 27, 'text-anchor': 'start', 'font-size': 19, fill: '#e5483b' }, 'Tonight\u2019s goal');
   }
   const vg = mk(g, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
   const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
