@@ -1968,6 +1968,7 @@ async function handleApi(req, res, url) {
         const t = Math.floor(Number(b.target)); if (!crewLive()) return send(res, 409, { error: 'No crew night running.' });
         if (!(t >= 8 && t <= 400)) return send(res, 400, { error: 'Pick a target between 8 and 400.' });
         state.crew.target = t;
+        if (state.crew.cleared && crewCount(state.crew) < t) { state.crew.cleared = false; if (state.crew.last && state.crew.last.type === 'allclear') state.crew.last = { type: 'target', at: Date.now() }; }   // the goal was raised above where the night is: the flag is back and the stamp is earned again when it is reached (stamps already given are not repeated)
       } else if (b.action === 'demo') { voyageDemo = { at: Date.now() }; broadcast('game'); return send(res, 200, { crew: crewView(), voyage: voyageView() }); }
       else if (b.action === 'end') { if (state.crew && state.crew.on) state.crew.ended = true; }
       else if (b.action === 'off') state.crew = { on: false };
