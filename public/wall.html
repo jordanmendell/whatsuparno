@@ -140,13 +140,13 @@
 </div>
 
 <div class="stage" id="sVoy" hidden>
-  <div class="hd"><div class="grow"><h1>Voyage to Surf Ventura</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
+  <div class="hd"><div class="grow"><h1>Sail Vinny to Florence</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
   <div class="vwrap" id="vWrap"><svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
   <div class="vc">
     <div class="card"><small>Vinny has been at sea</small><b id="vHow"></b><span id="vHowS"></span></div>
     <div class="card"><small>Next port · ETA</small><b id="vNextB"></b><span id="vNextS"></span></div>
-    <div class="card fin"><small>Surf Ventura, Florence · ETA</small><b id="vFinB"></b><span id="vFinS"></span></div>
-    <div class="card"><small>Tonight so far</small><b id="vTonB"></b><span id="vTonS"></span></div>
+    <div class="card fin"><small>Time to Surf Ventura, Florence</small><b id="vFinB"></b><span id="vFinS"></span></div>
+    <div class="card"><small id="vTonL">Tonight’s goal</small><b id="vTonB"></b><span id="vTonS"></span></div>
   </div>
 </div>
 
@@ -187,18 +187,31 @@ function drawVoyageMap(svg, v, zoom, lead) {
   mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#d9a45a', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': shipL + ' ' + len });
   const last = v.ports.length - 1, sNow = pos(shipL), boxes = [];
   v.ports.forEach((p, k) => {
-    const pt = pos(PORT_AT[k] * len), done = v.km >= p.km, isNext = v.next && v.next.name === p.name, fin = k === last, up = PORT_UP[k], anchor = fin ? 'end' : 'middle', tx = fin ? pt.x + 18 : pt.x;
+    const pt = pos(PORT_AT[k] * len), done = v.km >= p.km, isNext = v.next && v.next.name === p.name, fin = k === last, up = PORT_UP[k] && (zoom || Math.hypot(pt.x - sNow.x, pt.y - sNow.y) > 150), anchor = fin ? 'end' : 'middle', tx = fin ? pt.x + 18 : pt.x;
     mk(svg, 'circle', { cx: pt.x, cy: pt.y, r: fin ? 17 : 13, fill: done || fin ? '#d9a45a' : '#0f2a33', stroke: done || fin ? 'none' : '#efe8dc', 'stroke-width': 4 });
     if (done && !fin) mk(svg, 'path', { d: 'M' + (pt.x - 6) + ' ' + pt.y + 'l4 4 8-8', stroke: '#13110f', 'stroke-width': 3, fill: 'none' });
     if (fin) mk(svg, 'text', { x: pt.x, y: pt.y + 7, 'text-anchor': 'middle', 'font-size': 20, fill: '#13110f' }, '★');
     const lines = [];
     if (k === 0) lines.push(['Start', '#9a8f7e', 17]); else if (done && !fin) lines.push(['Reached', '#9a8f7e', 17]);
-    else { if (isNext) lines.push([num(v.next.left) + ' km to go', '#9a8f7e', 17]); else if (fin) lines.push(['Finish line', '#9a8f7e', 17]); if (p.eta) lines.push(['ETA ' + etaTxt(p.eta), '#d9a45a', 20]); }
+    else { if (isNext) lines.push([num(v.next.left) + ' km to go', '#9a8f7e', 17]); else if (fin) lines.push(['Finish line', '#9a8f7e', 17]); if (p.eta && !(fin && v.plan && v.plan.arriveAt)) lines.push(['ETA ' + etaTxt(p.eta), '#d9a45a', 20]); }
     const nameY = up ? pt.y - 34 - lines.length * 24 : pt.y + 40;
     if (!zoom) boxes.push({ x: anchor === 'end' ? tx - 170 : tx - 85, y: nameY - 24, w: 170, h: (lines.length + 1) * 24 + 10 });
     if (!(zoom && Math.hypot(pt.x - sNow.x, pt.y - sNow.y) < 120)) mk(svg, 'text', { x: tx, y: nameY, 'text-anchor': anchor, 'font-size': fin ? 28 : 22, fill: fin && !done ? '#d9a45a' : '#efe8dc' }, p.name);
     (zoom ? [] : lines).forEach((L, n) => mk(svg, 'text', { x: tx, y: nameY + (n + 1) * 24, 'text-anchor': anchor, 'font-size': L[2], fill: L[1] }, L[0]));
   });
+  if (!zoom) {   // a ring on the route for every night Vinny sailed, the full trip's length, and when he should arrive
+    const kmL = (km) => { let j = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) j = k; const pa = v.ports[j], pb = v.ports[Math.min(j + 1, last)], tt = pb.km > pa.km ? Math.min(1, (km - pa.km) / (pb.km - pa.km)) : 1; return (PORT_AT[j] + (PORT_AT[Math.min(j + 1, last)] - PORT_AT[j]) * tt) * len; };
+    (v.nights || []).forEach((km) => { const q = pos(kmL(Math.min(km, v.km))); mk(svg, 'circle', { cx: q.x, cy: q.y, r: 7, fill: '#13110f', stroke: '#d9a45a', 'stroke-width': 3 }); });
+    if (v.plan && !v.arrived) {
+      const lg = mk(svg, 'g', { transform: 'translate(40 40)' }), nn = (v.nights || []).length;
+      mk(lg, 'circle', { cx: 8, cy: -6, r: 7, fill: '#13110f', stroke: '#d9a45a', 'stroke-width': 3 });
+      mk(lg, 'text', { x: 26, y: 0, 'font-size': 19, fill: '#c9bfae' }, '= a night Vinny sailed (' + nn + ' so far)');
+      mk(lg, 'text', { x: 0, y: 30, 'font-size': 19, fill: '#c9bfae' }, 'The full trip is about ' + v.plan.nightsTotal + ' nights: it takes months.');
+      if (v.plan.arriveAt) { const f = pos(len), d = new Date(v.plan.arriveAt), part = d.getDate() <= 10 ? 'early' : d.getDate() <= 20 ? 'mid' : 'late';
+        mk(svg, 'text', { x: f.x + 18, y: f.y - 122, 'text-anchor': 'end', 'font-size': 20, fill: '#efe8dc' }, 'Arriving around');
+        mk(svg, 'text', { x: f.x + 18, y: f.y - 92, 'text-anchor': 'end', 'font-size': 26, 'font-weight': 600, fill: '#d9a45a' }, part + ' ' + d.toLocaleString('en-GB', { month: 'long' })); }
+    }
+  }
   // ship, with Vinny aboard when zoomed in, or the "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 10) + ')' });
   drawShip(mk(g, 'g', { transform: 'scale(1.4)' }));
@@ -295,21 +308,23 @@ function vinnyLine(v) {
   if (v.arrived) return 'Florence at last! Cousin Josh, the first round is on me!';
   const seed = Math.floor(Date.now() / 45000);
   if (v.km < 40) return 'Ciao, Josh! I am leaving San Diego. Florence, here I come!';
-  return pickLine(['Florence or bust! Cousin Josh, keep the drinks coming!', 'Next stop: ' + (v.next ? v.next.name : 'Florence') + '. Keep ordering, friends!', 'Every drink gets me closer to Josh\u2019s bar. Grazie!', 'I can almost smell the espresso. Keep it coming!'], seed);
+  return pickLine(['Florence or bust! Cousin Josh, keep the drinks coming!', 'Next stop: ' + (v.next ? v.next.name : 'Florence') + '. Keep ordering, friends!', 'Every drink gets me closer to Josh\u2019s bar. Grazie!', 'I can almost smell the espresso. Keep it coming!'].concat(v.plan && v.plan.nightsLeft ? ['Day ' + (v.days + 1) + ' and about ' + v.plan.nightsLeft + ' nights to go. Florence or bust!'] : []), seed);
 }
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').textContent = 'Captain Josh\u2019s cousin Vinny is sailing from San Diego to Surf Ventura. Every drink or snack sails him ' + v.per + ' km closer.';
+  $('vSub').textContent = 'Captain Josh\u2019s cousin Vinny is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
   $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   $('vNextB').textContent = nx ? nx.name + (nx.eta ? ' \u00b7 ' + etaTxt(nx.eta) : '') : 'Arrived!';
   $('vNextS').textContent = nx ? num(v.next.left) + ' km to go' : 'Time to celebrate';
-  $('vFinB').textContent = 'Florence' + (fin.eta && !v.arrived ? ' \u00b7 ' + etaTxt(fin.eta) : '');
-  $('vFinS').textContent = v.arrived ? 'Vinny made it' : num(v.total - v.km) + ' km to go';
-  $('vTonB').textContent = '+' + num(v.tonight || 0) + ' km';
-  $('vTonS').textContent = 'sailed today';
+  const pl = v.plan, mo = pl ? Math.round(pl.daysLeft / 30) : 0;
+  $('vFinB').textContent = v.arrived ? 'Florence' : pl ? 'About ' + (mo >= 2 ? mo + ' months' : mo === 1 ? '1 month' : Math.max(1, Math.round(pl.daysLeft / 7)) + ' weeks') : 'Florence';
+  $('vFinS').textContent = v.arrived ? 'Vinny made it' : pl ? 'about ' + pl.nightsLeft + ' sailing nights to go' : num(v.total - v.km) + ' km to go';
+  $('vTonL').textContent = 'Tonight\u2019s goal: ' + v.goal.items + ' drinks and snacks';
+  $('vTonB').textContent = '+' + num(v.goal.km) + ' km';
+  $('vTonS').textContent = (v.tonight > 0 ? num(v.tonight) + ' km sailed so far \u00b7 ' : '') + v.goal.pct + '% of the whole trip';
 }
 // Order served: zoom into the ship, sail it to its new place, zoom back out
 const FULLVB = [0, 0, 1184, 380], easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lerp = (a, b, t) => a + (b - a) * t;
