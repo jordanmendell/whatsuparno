@@ -62,7 +62,9 @@
   .vin .vb:after { content: ""; position: absolute; right: -1.2vh; bottom: 2vh; border: 1.2vh solid transparent; border-left-color: var(--text); border-right: 0; }
   .hd .grow { flex: 1; min-width: 0; }
   .stat { text-align: right; white-space: nowrap; flex: none; color: #c9bfae; font-size: 2.8vh; } .stat b { display: block; font: 400 4vh Georgia, serif; color: var(--text); font-weight: 400; } .stat span { display: block; }
-  .mini { width: 100%; height: 16vh; flex: none; background: #0f2a33; border-radius: 2vh; }
+  .miniw { position: relative; flex: none; } .miniw .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; line-height: 1.2; position: absolute; top: 1vh; left: 50%; transform: translateX(-50%); margin: 0; max-width: 24vw; font-size: 2.4vh; padding: 1vh 1vw; z-index: 1; transition: left .8s; }
+  .miniw .vb2:after { content: ""; position: absolute; right: auto; left: calc(50% + var(--t, 0px)); bottom: -1.1vh; margin-left: -1.1vh; border: 1.1vh solid transparent; border-top-color: var(--text); border-bottom: 0; }
+  .mini { width: 100%; height: 22.5vh; flex: none; background: #0f2a33; border-radius: 2vh; }
   .sail { position: fixed; inset: 0; background: #0f2a33; z-index: 50; opacity: 0; transition: opacity .6s ease; } .sail svg { width: 100%; height: 100%; display: block; }
   .sailbadge { position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%); background: var(--gold); color: #13110f; border-radius: 2.4vh; padding: 1.6vh 2.4vw; font: 600 4.4vh system-ui, sans-serif; text-align: center; white-space: nowrap; opacity: 0; transition: opacity .5s ease; } .sailbadge small { display: block; font-size: 2.6vh; font-weight: 500; color: #5a4220; }
   .vsvg { flex: 1; min-height: 0; width: 100%; background: #0f2a33; border-radius: 2vh; }
@@ -85,7 +87,7 @@
     .stage + .stage { padding-top: 0; }
     h1, .hd h1 { font-size: 30px; margin-top: 2px; } .tag { font-size: 12px; } .sub { font-size: 15px; margin-top: 6px; }
     .hd { flex-direction: column; align-items: stretch; gap: 8px; } .stat { text-align: left; font-size: 14px; } .stat b { font-size: 20px; display: inline; margin-right: 8px; } .stat span { display: inline; }
-    .mini { display: none; } .vtop { display: contents; } .vtop .vb2, .vtop svg { display: none; }
+    .miniw { display: none; } .vtop { display: contents; } .vtop svg { display: none; }
     .job h2 { font-size: 22px; line-height: 1.2; }
     .row { flex-direction: column; gap: 12px; }
     .cap { width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
@@ -123,8 +125,8 @@
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sCrew" hidden>
-  <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vb vb2" id="cVb"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
-  <svg class="mini" id="miniSvg" viewBox="0 0 1184 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div></div></div>
+  <div class="miniw" id="miniW"><div class="vb vb2" id="cVb"></div><svg class="mini" id="miniSvg" viewBox="0 0 1184 188" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
   <div class="job"><div><div class="tag">Tonight&rsquo;s job</div><h2 id="cJob">Tonight: sail Vinny</h2></div></div>
   <div class="row">
     <div class="cap"><div class="bub" id="bub"></div><div class="jav"><svg viewBox="0 0 200 250" aria-hidden="true">
@@ -279,7 +281,7 @@ function drawShip(g) {
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
   svg.textContent = '';
-  const n = v.ports.length, X = (i) => 60 + i * (1064 / (n - 1)), Y = (i) => [78, 66, 80, 62, 76, 60, 74, 56][i % 8];
+  const n = v.ports.length, X = (i) => 60 + i * (1064 / (n - 1)), Y = (i) => [78, 66, 80, 62, 76, 60, 74, 56][i % 8] + 56;
   let i = 0; for (let k = 0; k < n - 1; k++) if (v.km >= v.ports[k].km) i = k;
   const a = v.ports[i], b = v.ports[Math.min(i + 1, n - 1)];
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1, j = Math.min(i + 1, n - 1);
@@ -295,6 +297,8 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   });
   const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy + 4) + ')' });
   drawShip(g);
+  const vb = document.getElementById('cVb'), wrap = document.getElementById('miniW');
+  if (vb && wrap) { const W = wrap.clientWidth, H = svg.clientHeight || 1, sc = Math.min(W / 1184, H / 188), apx = (W - 1184 * sc) / 2 + (sx + 34) * sc, ap = apx / W * 100, bp = Math.min(86, Math.max(14, ap)); vb.style.left = bp + '%'; vb.style.setProperty('--t', (apx - bp / 100 * W) + 'px'); }
   const vg = mk(g, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
   const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
 }
