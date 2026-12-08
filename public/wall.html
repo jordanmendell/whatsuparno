@@ -314,7 +314,10 @@ function drawShip(g) {
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
   svg.textContent = '';
-  const n = v.ports.length, X = (i) => 60 + i * (1064 / (n - 1)), Y = (i) => [78, 66, 80, 62, 76, 60, 74, 56][i % 8] + 8;
+  // port positions come from the big voyage map's route, squeezed into the strip, so both maps have the same ups and downs
+  const n = v.ports.length, rp = mk(svg, 'path', { d: ROUTE }), RL = rp.getTotalLength(), raw = v.ports.map((_, k) => rp.getPointAtLength(PORT_AT[Math.min(k, PORT_AT.length - 1)] * RL)); rp.remove();
+  const rx0 = raw[0].x, rx1 = raw[n - 1].x, rys = raw.map((q) => q.y), ry0 = Math.min(...rys), ry1 = Math.max(...rys);
+  const X = (i) => 60 + (raw[i].x - rx0) / (rx1 - rx0) * 1064, Y = (i) => 62 + (raw[i].y - ry0) / (ry1 - ry0) * 34;   // the route's higher points sit higher on the strip too
   let i = 0; for (let k = 0; k < n - 1; k++) if (v.km >= v.ports[k].km) i = k;
   const a = v.ports[i], b = v.ports[Math.min(i + 1, n - 1)];
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1, j = Math.min(i + 1, n - 1);
@@ -326,7 +329,7 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   v.ports.forEach((p, k) => {
     const done = v.km >= p.km, fin = k === n - 1, eta = !done && p.eta && (p.name === nextName || fin);
     mk(svg, 'circle', { cx: X(k), cy: Y(k), r: 8, fill: done ? '#d9a45a' : '#0f2a33', stroke: done ? 'none' : '#efe8dc', 'stroke-width': 3 });
-    mk(svg, 'text', { x: X(k), y: Y(k) + 28, 'text-anchor': k === n - 1 ? 'end' : 'middle', 'font-size': 16, fill: eta ? '#d9a45a' : (done ? '#efe8dc' : '#9a8f7e') }, (fin ? 'Florence' : p.name) + (eta ? ' \u00b7 ' + etaTxt(p.eta) : ''));
+    mk(svg, 'text', { x: X(k), y: Y(k) + (fin ? -16 : 28), 'text-anchor': k === n - 1 ? 'end' : 'middle', 'font-size': 16, fill: eta ? '#d9a45a' : (done ? '#efe8dc' : '#9a8f7e') }, (fin ? 'Florence' : p.name) + (eta ? ' \u00b7 ' + etaTxt(p.eta) : ''));
   });
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // dashes from Vinny to tonight's goal, drawn first so the ship covers their start
     const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
