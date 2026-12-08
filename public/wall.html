@@ -460,7 +460,15 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   let i = 0; for (let k = 0; k < n - 1; k++) if (v.km >= v.ports[k].km) i = k;
   const a = v.ports[i], b = v.ports[Math.min(i + 1, n - 1)];
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1, j = Math.min(i + 1, n - 1);
-  const sx = X(i) + (X(j) - X(i)) * t, sy = Y(i) + (Y(j) - Y(i)) * t;
+  let sx = X(i) + (X(j) - X(i)) * t, sy = Y(i) + (Y(j) - Y(i)) * t;
+  const slopeAt = (a0, b0) => (b0 !== a0 ? (Y(b0) - Y(a0)) / (X(b0) - X(a0)) : 0);
+  let gx = sx + 64, gy = sy + slopeAt(i, j) * 64;   // tonight's flag, a short way ahead of Vinny (spacing is not to scale)
+  if (C && C.on && !C.ended && C.goalKm > 0 && V) {   // tonight: the flag is planted ahead of where the night began and the boat creeps up to it as orders come in, keel tip on the flag at the goal
+    const n0 = Math.max(0, V.km - C.km); let i0 = 0; for (let k = 0; k < n - 1; k++) if (n0 >= v.ports[k].km) i0 = k;
+    const j0 = Math.min(i0 + 1, n - 1), a0 = v.ports[i0], b0 = v.ports[j0], t0 = b0.km > a0.km ? Math.min(1, Math.max(0, (n0 - a0.km) / (b0.km - a0.km))) : 1;
+    const sx0 = X(i0) + (X(j0) - X(i0)) * t0, sy0 = Y(i0) + (Y(j0) - Y(i0)) * t0, sl = slopeAt(i0, j0), f = Math.max(0, Math.min(1, (v.km - n0) / C.goalKm));
+    gx = sx0 + 64; gy = sy0 + sl * 64; sx = sx0 + 64 * f; sy = sy0 + sl * 64 * f;
+  }
   const all = v.ports.map((p, k) => X(k) + ' ' + Y(k)), d = 'M' + all.join(' L');
   mk(svg, 'path', { d, fill: 'none', stroke: '#4a5a60', 'stroke-width': 3, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });
   mk(svg, 'path', { d: 'M' + all.slice(0, i + 1).concat([sx + ' ' + sy]).join(' L'), fill: 'none', stroke: '#d9a45a', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
@@ -477,7 +485,6 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     else if (eta) mk(svg, 'text', { x: X(k), y: ly + 19, 'text-anchor': anc, 'font-size': 16, fill: '#d9a45a' }, 'ETA ' + etaTxt(p.eta));
   });
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // dashes from Vinny to tonight's goal, drawn first so the ship covers their start
-    const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
     mk(svg, 'path', { d: 'M' + sx + ' ' + sy + ' L' + gx + ' ' + gy, fill: 'none', stroke: AHEAD, 'stroke-width': 3.5, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });   // dashes from Vinny to tonight's goal
   }
   const ang = Math.atan2(Y(j) - Y(i), X(j) - X(i)) * 180 / Math.PI;   // the ship leans with the line it sits on, turning about its keel tip
@@ -485,7 +492,6 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   const sc = mk(sh, 'g', { transform: 'translate(0 19) scale(.5) translate(0 -19)' });   // smaller boat so the map reads bigger; scaled about the keel tip
   drawShip(sc);
   if (C && C.on && !C.ended && (C.cleared || C.goalKm > C.km)) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale); it stays up once the goal is met, with fireworks
-    const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 40) + 'h22l-6 7l6 7h-22z', fill: '#e5483b' });
     mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#061021', stroke: '#e5483b', 'stroke-width': 3.5 });
