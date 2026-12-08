@@ -23,7 +23,13 @@
   .done h2 { margin: 0 0 4px; font: 400 24px Georgia, serif; color: var(--gold); }
   button { font: 600 16px system-ui, sans-serif; background: var(--gold); color: #1a120a; border: 0; border-radius: 12px; padding: 12px 18px; margin-top: 10px; cursor: pointer; } button.ghost { background: transparent; color: var(--muted); border: 1px solid #3a3228; }
   .row { display: flex; gap: 8px; justify-content: center; }
-  @media (min-width: 900px) { .wrap { max-width: 1240px; padding-top: 6vh; } .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .pane { margin: 8px 0; } h1 { display: inline-block; } }
+  @media (min-width: 900px) {   /* the projector: everything scales with the screen, the two pictures as large as fit */
+    .wrap { max-width: none; padding: 5.5vh 1.2vw 2vh; }
+    h1 { font-size: 5.2vh; margin: 0; } h1 .it { display: inline; margin-left: 1.2vw; font-size: 2.8vh; }
+    .sub { font-size: 2.4vh; margin: .8vh 0 1.2vh; } .bar { font-size: 2.4vh; margin: .8vh 0; } .bar b { font-size: 4.6vh; } .dots i { width: 2.2vh; height: 2.2vh; } .dots { gap: 1vh; }
+    .panes { display: grid; grid-template-columns: repeat(2, min(48.8vw, calc((100vh - 28vh) * 1.5385))); gap: 1.2vw; justify-content: center; } .pane { margin: .6vh 0; border-radius: 1.6vh; } .tag { font-size: 1.6vh; padding: .5vh 1.2vh; left: 1vh; top: 1vh; }
+    button { font-size: 2.4vh; padding: 1.4vh 2.4vw; margin-top: 1vh; border-radius: 1.6vh; } .row { gap: 1vw; } .done h2 { font-size: 4vh; } .done { font-size: 2.4vh; padding: 2vh; position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); width: 50vw; z-index: 5; box-shadow: 0 1vh 4vh #000c; }
+  }
 </style>
 </head>
 <body>

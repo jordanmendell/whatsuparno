@@ -634,7 +634,7 @@ async function sail(from, to, last) {
   await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, from, FULLVB.map((n, i) => lerp(n, z0[i], e))); });
   bd.style.opacity = 1; if (who) sayVinny(who);
   let pEnd = p0;
-  const D = 26;   // one order is only a few km, so the ship cruises a little further on screen than it really moved, and stays there as we zoom out
+  const D = (C && C.on && !C.ended && C.goalKm > 0) ? 0 : 12;   // tonight the ship moves exactly as far along the dashes as the orders earned (4 km of the goal per item); with no goal running it gets a small nudge so a few km still show
   await run(2600, (t) => { const e = easeIO(t), km = lerp(from, to, e); pEnd = sailFrame(v0, km, view(drawProbe(v0, km, D * e)), D * e); });
   await wait(900); bd.style.opacity = 0; $('sayV').classList.remove('on');
   const zEnd = view(pEnd);
