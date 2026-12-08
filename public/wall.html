@@ -199,14 +199,8 @@ function drawVoyageMap(svg, v, zoom, lead) {
     if (!(zoom && Math.hypot(pt.x - sNow.x, pt.y - sNow.y) < 120)) mk(svg, 'text', { x: tx, y: nameY, 'text-anchor': anchor, 'font-size': fin ? 28 : 22, fill: fin && !done ? '#d9a45a' : '#efe8dc' }, p.name);
     (zoom ? [] : lines).forEach((L, n) => mk(svg, 'text', { x: tx, y: nameY + (n + 1) * 24, 'text-anchor': anchor, 'font-size': L[2], fill: L[1] }, L[0]));
   });
-  if (!zoom) {   // a ring on the route for every night Vinny sailed, the full trip's length, and when he should arrive
-    const kmL = (km) => { let j = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) j = k; const pa = v.ports[j], pb = v.ports[Math.min(j + 1, last)], tt = pb.km > pa.km ? Math.min(1, (km - pa.km) / (pb.km - pa.km)) : 1; return (PORT_AT[j] + (PORT_AT[Math.min(j + 1, last)] - PORT_AT[j]) * tt) * len; };
-    (v.nights || []).forEach((km) => { const q = pos(kmL(Math.min(km, v.km))); mk(svg, 'circle', { cx: q.x, cy: q.y, r: 7, fill: '#13110f', stroke: '#d9a45a', 'stroke-width': 3 }); });
+  if (!zoom) {   // when Vinny should arrive, above the finish label
     if (v.plan && !v.arrived) {
-      const lg = mk(svg, 'g', { transform: 'translate(40 40)' }), nn = (v.nights || []).length;
-      mk(lg, 'circle', { cx: 8, cy: -6, r: 7, fill: '#13110f', stroke: '#d9a45a', 'stroke-width': 3 });
-      mk(lg, 'text', { x: 26, y: 0, 'font-size': 19, fill: '#c9bfae' }, '= a night Vinny sailed (' + nn + ' so far)');
-      mk(lg, 'text', { x: 0, y: 30, 'font-size': 19, fill: '#c9bfae' }, 'The full trip is about ' + v.plan.nightsTotal + ' nights: it takes months.');
       if (v.plan.arriveAt) { const f = pos(len), d = new Date(v.plan.arriveAt), part = d.getDate() <= 10 ? 'early' : d.getDate() <= 20 ? 'mid' : 'late';
         mk(svg, 'text', { x: f.x + 18, y: f.y - 122, 'text-anchor': 'end', 'font-size': 20, fill: '#efe8dc' }, 'Arriving around');
         mk(svg, 'text', { x: f.x + 18, y: f.y - 92, 'text-anchor': 'end', 'font-size': 26, 'font-weight': 600, fill: '#d9a45a' }, part + ' ' + d.toLocaleString('en-GB', { month: 'long' })); }
