@@ -405,11 +405,12 @@ const loyaltyView = (p) => {
 };
 function pushOrder(order) {
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
-  if (!food.length) { state.orders.push(order); return order; }
-  if (!drinks.length) { order.kind = 'food'; state.orders.push(order); return order; }
+  if (!food.length) { state.orders.push(order); roomOrder(order); return order; }
+  if (!drinks.length) { order.kind = 'food'; state.orders.push(order); roomOrder(order); return order; }
   order.items = drinks; state.orders.push(order);
   const f = { ...order, id: state.nextId++, items: food, kind: 'food' }; delete f.loyaltyFree;
   state.orders.push(f);
+  roomOrder(order); roomOrder(f);   // km count and the sail animation fire when the order is received, not when it is served
   return order;
 }
 function tabFor(table) {
@@ -1399,20 +1400,20 @@ const roomOrder = (o) => {
   const paid = o.items.filter((i) => !i.free && i.price > 0);
   const n = paid.reduce((t, i) => t + i.qty, 0);
   const live = crewLive();
-  if (o.status === 'served' && v.orders[o.id] === undefined && n > 0) {
+  if (o.status !== 'cancelled' && v.orders[o.id] === undefined && n > 0) {
     const km = n * VOYAGE_KM;
     v.orders[o.id] = km; v.km += km; dirty = true; v.last = { who, km, at: Date.now() };
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
     const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];
     if (live) state.crew.km = (state.crew.km || 0) + km;
-  } else if (o.status !== 'served' && v.orders[o.id] !== undefined) {
+  } else if (o.status === 'cancelled' && v.orders[o.id] !== undefined) {
     { const dk = dayKey(Date.now()); v.days = v.days || {}; if (v.days[dk]) v.days[dk] = Math.max(0, v.days[dk] - v.orders[o.id]); }
     v.km = Math.max(0, v.km - v.orders[o.id]); if (live) state.crew.km = Math.max(0, (state.crew.km || 0) - v.orders[o.id]); delete v.orders[o.id]; dirty = true;
   }
   if (live) {
     const c = state.crew; c.served = c.served || {};
-    if (o.status === 'served' && !c.served[o.id] && n > 0) { c.served[o.id] = { k: n, pr: o.profile || '' }; dirty = true; c.last = { type: 'order', at: Date.now(), ...(who ? { who } : {}) }; }
-    else if (o.status !== 'served' && c.served[o.id]) { delete c.served[o.id]; dirty = true; }
+    if (o.status !== 'cancelled' && !c.served[o.id] && n > 0) { c.served[o.id] = { k: n, pr: o.profile || '' }; dirty = true; c.last = { type: 'order', at: Date.now(), ...(who ? { who } : {}) }; }
+    else if (o.status === 'cancelled' && c.served[o.id]) { delete c.served[o.id]; dirty = true; }
     if (dirty) {
       if (!c.cleared && crewCount(c) >= Math.max(8, Math.floor(c.target) || CREW_TARGET)) {   // the target is reached: a bonus stamp for everyone who ordered tonight
         c.cleared = true; c.last = { type: 'allclear', at: Date.now(), ...(who ? { who } : {}) };
@@ -2386,6 +2387,8 @@ async function handleApi(req, res, url) {
       if (o.status !== 'new' && o.status !== 'making') return send(res, 409, { error: 'That order is already finished.' });
       if (o.paid) return send(res, 409, { error: 'This order was paid online. To change it, refund in the SumUp app and add a new order.' });
       const wantFree = !!body.free;
+      const before = { ...o, items: o.items.map((i) => ({ ...i })), status: 'cancelled', loyaltyFree: false }, vLast = state.voyage.last, cLast = state.crew && state.crew.last;
+      const resync = (ord) => { roomOrder(before); roomOrder(ord); state.voyage.last = vLast; if (state.crew) state.crew.last = cLast; };   // changed items: take the old count off, put the new one on
       let it = o.items.find((x) => x.id === String(body.id) && !!x.free === wantFree);
       if (wantFree && !body.remove) return send(res, 400, { error: 'The free drink cannot be changed. Remove it instead.' });
       if (body.remove) {
@@ -2401,7 +2404,9 @@ async function handleApi(req, res, url) {
             const kind = o.kind === 'food' ? undefined : 'food';
             let sib = state.orders.find((x) => x.table === o.table && (x.kind === 'food') === (kind === 'food') && (x.status === 'new' || x.status === 'making') && x.profile === o.profile);
             if (!sib) { sib = { ...o, id: state.nextId++, items: [], status: 'new', createdAt: Date.now() }; delete sib.loyaltyFree; delete sib.freeRefunded; if (kind) sib.kind = kind; else delete sib.kind; state.orders.push(sib); }
+            const sibBefore = { ...sib, items: sib.items.map((i) => ({ ...i })), status: 'cancelled', loyaltyFree: false };
             sib.items.push({ id: mi.id, name: mi.name, price: mi.price, qty: 1 });
+            roomOrder(sibBefore); roomOrder(sib);
             save(); broadcast('orders');
             return send(res, 200, { ok: true, cancelled: false });
           }
@@ -2412,7 +2417,7 @@ async function handleApi(req, res, url) {
         if (it.qty <= 0) o.items = o.items.filter((x) => x !== it);
       }
       if (!o.items.length) o.status = 'cancelled';
-      profileOrderStatus(o); roomOrder(o);
+      profileOrderStatus(o); resync(o);
       save(); broadcast('orders');
       return send(res, 200, { ok: true, cancelled: o.status === 'cancelled' });
     }
@@ -2600,12 +2605,12 @@ async function handleApi(req, res, url) {
       if (!order) return send(res, 404, { error: 'That item is not on this tab' });
       const item = order.items.find((i) => i.id === id);
       const units = order.items.reduce((s, i) => s + i.qty, 0);
-      const wasServed = order.status === 'served' ? { ...order, items: order.items.map((i) => ({ ...i })), status: 'cancelled', loyaltyFree: false } : null, vLast = state.voyage.last, cLast = state.crew && state.crew.last;
+      const wasServed = order.status !== 'cancelled' ? { ...order, items: order.items.map((i) => ({ ...i })), status: 'cancelled', loyaltyFree: false } : null, vLast = state.voyage.last, cLast = state.crew && state.crew.last;
       if (units === 1) order.status = 'cancelled'; // last unit: cancel the order, keep it for the record
       else { item.qty -= 1; if (item.qty === 0) order.items = order.items.filter((x) => x !== item); }
       if (wasServed) {   // a served drink taken off the tab also leaves the voyage; what is left of the order is counted again
         profileOrderStatus(wasServed); roomOrder(wasServed);
-        if (order.status === 'served') { profileOrderStatus(order); roomOrder(order); }
+        if (order.status !== 'cancelled') { profileOrderStatus(order); roomOrder(order); }
         state.voyage.last = vLast; if (state.crew) state.crew.last = cLast;
       }
       (state.removals = state.removals || []).push({ table, id, name: item.name, price: item.price, at: Date.now() });
@@ -2790,10 +2795,11 @@ async function handleApi(req, res, url) {
       const table = cleanTable(body.name || body.table);
       const item = menu.find((x) => x.id === body.id);
       if (!table || !item) return send(res, 400, { error: 'Name and item required' });
-      state.orders.push({
+      const mo = {
         id: state.nextId++, table, note: '', status: 'served', createdAt: Date.now(),
         items: [{ id: item.id, name: item.name, price: item.price, qty: 1 }],
-      });
+      };
+      state.orders.push(mo); roomOrder(mo);
       save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
