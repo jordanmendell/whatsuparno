@@ -50,7 +50,7 @@
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #5d6d73 .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
   .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: var(--panel); border: .4vh solid #efe8dc; box-sizing: border-box; }
-  .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
+  .pd.big:last-child { border-color: #d9a45a; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
@@ -69,7 +69,7 @@
   .vin .vb:after { content: ""; position: absolute; right: -1.2vh; bottom: 2vh; border: 1.2vh solid transparent; border-left-color: var(--text); border-right: 0; }
   .hd .grow { flex: 1; min-width: 0; }
   .stat { text-align: right; white-space: nowrap; flex: none; color: #c9bfae; font-size: 2.8vh; } .stat b { display: block; font: 400 4vh Georgia, serif; color: var(--text); font-weight: 400; } .stat span { display: block; }
-  .mini { width: 100%; height: 16vh; flex: none; background: #0f2a33; border-radius: 2vh; }
+  .mini { width: 100%; height: 17.2vh; flex: none; background: #0f2a33; border-radius: 2vh; }
   .sail { position: fixed; inset: 0; background: #0f2a33; z-index: 50; opacity: 0; transition: opacity .6s ease; } .sail svg { width: 100%; height: 100%; display: block; }
   .sailbadge { position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%); background: var(--gold); color: #13110f; border-radius: 2.4vh; padding: 1.6vh 2.4vw; font: 600 4.4vh system-ui, sans-serif; text-align: center; white-space: nowrap; opacity: 0; transition: opacity .5s ease; } .sailbadge small { display: block; font-size: 2.6vh; font-weight: 500; color: #5a4220; }
   .vsvg { flex: 1; min-height: 0; width: 100%; background: #0f2a33; border-radius: 2vh; }
@@ -133,7 +133,7 @@
 
 <div class="stage" id="sCrew" hidden>
   <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vbust"><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg><div class="cn">Cousin Vinny</div></div></div></div>
-  <svg class="mini" id="miniSvg" viewBox="0 0 1184 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <svg class="mini" id="miniSvg" viewBox="0 0 1184 142" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="job"><div><div class="tag">Tonight&rsquo;s job</div><h2 id="cJob">Tonight: sail Vinny</h2></div></div>
   <div class="row">
     <div class="cap"><div class="bub" id="bub"></div><div class="jav"><svg viewBox="0 0 200 250" aria-hidden="true">
@@ -304,6 +304,13 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   });
   const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy + 4) + ')' });
   drawShip(g);
+  if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
+    const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#d9a45a', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 40) + 'h22l-6 7l6 7h-22z', fill: '#d9a45a' });
+    mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#0f2a33', stroke: '#d9a45a', 'stroke-width': 3.5 });
+    mk(svg, 'text', { x: gx + 30, y: gy - 27, 'text-anchor': 'start', 'font-size': 19, fill: '#d9a45a' }, 'Tonight\u2019s goal');
+  }
   const vg = mk(g, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
   const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
   return Math.atan2(Y(j) - Y(i), X(j) - X(i)) * 180 / Math.PI;
@@ -346,7 +353,7 @@ function drawCrew() {
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
   const sv = $('sVb'), flip = bp > 58; sv.textContent = vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
-  $('sEnd').innerHTML = '<b>' + (V && V.next ? V.next.name : 'Florence') + '</b>' + num(c.goalKm) + ' km: bonus stamp for everyone';
+  $('sEnd').innerHTML = '<b>Tonight\u2019s goal</b>' + num(c.goalKm) + ' km: bonus stamp for everyone';
   $('sNote').textContent = c.count + ' of ' + c.target + ' orders so far';
   $('prize').innerHTML = c.cleared ? '<b>Goal reached!</b> Everyone who ordered tonight gets a bonus loyalty stamp.' : 'Every order sails Vinny closer. Reach ' + num(c.goalKm) + ' km tonight and <b>everyone gets a bonus loyalty stamp</b>.';
 }
