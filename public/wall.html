@@ -61,6 +61,33 @@
   .vsvg { flex: 1; min-height: 0; width: 100%; background: #0f2a33; border-radius: 2vh; }
   .vc { display: flex; gap: 1.2vw; } .vc .card { flex: 1; background: var(--panel); border: 1px solid #3a342c; border-radius: 1.8vh; padding: 1.3vh 1.1vw; min-width: 0; }
   .vc .card.fin { border-color: var(--gold); } .vc small { display: block; font-size: 2.3vh; color: var(--muted); } .vc b { display: block; font: 400 3.6vh Georgia, serif; color: var(--text); margin-top: .3vh; white-space: nowrap; } .vc span { font-size: 2.5vh; color: var(--gold); }
+  .flash { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--gold); color: #13110f; border-radius: 14px; padding: 10px 18px; font: 600 18px system-ui, sans-serif; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 60; } .flash.on { opacity: 1; }
+  .vwrap { display: contents; }
+  @media (max-width: 820px) {   /* phones: one scrolling page, both boards stacked, sizes in px */
+    html, body { height: auto; overflow: auto; cursor: auto; }
+    .stage { height: auto; padding: 16px 14px 28px; gap: 14px; justify-content: flex-start; }
+    .stage + .stage { padding-top: 0; }
+    h1, .hd h1 { font-size: 30px; margin-top: 2px; } .tag { font-size: 12px; } .sub { font-size: 15px; margin-top: 6px; }
+    .hd { flex-direction: column; align-items: stretch; gap: 8px; } .stat { text-align: left; font-size: 14px; } .stat b { font-size: 20px; display: inline; margin-right: 8px; } .stat span { display: inline; }
+    .mini { display: none; }
+    .job h2 { font-size: 22px; line-height: 1.2; }
+    .row { flex-direction: column; gap: 12px; }
+    .cap { width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+    .cap .jav { order: 0; width: 74px; height: 74px; } .cap .bub { order: 1; flex: 1; width: auto; font-size: 15px; padding: 10px 12px; border-radius: 14px; } .cap .cn { display: none; }
+    .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
+    .shared { padding: 14px; gap: 14px; border-radius: 16px; }
+    .big b { font-size: 64px; } .big span { font-size: 16px; }
+    .track { height: 16px; }
+    .ms { grid-template-columns: repeat(4, 1fr); row-gap: 14px; gap: 8px; }
+    .m .av { width: 56px; height: 56px; border-width: 3px; } .m.ok .av:after { width: 20px; height: 20px; font-size: 13px; } .m .rn, .m .at { font-size: 12px; }
+    .prize { font-size: 15px; padding: 10px 12px; border-radius: 14px; }
+    .vin { align-items: center; gap: 10px; } .vin svg { height: 70px; } .vin .vb { font-size: 15px; max-width: none; flex: 1; margin: 0; padding: 10px 12px; border-radius: 14px; }
+    .vin .vb:after { right: auto; left: -9px; bottom: auto; top: 50%; margin-top: -9px; border: 9px solid transparent; border-right: 9px solid var(--text); border-left: 0; }
+    .vin { flex-direction: row-reverse; justify-content: flex-end; }
+    .vwrap { display: block; overflow-x: auto; border-radius: 16px; background: #0f2a33; -webkit-overflow-scrolling: touch; }
+    .vsvg { flex: none; width: 900px; height: 289px; border-radius: 0; display: block; }
+    .vc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .vc .card { border-radius: 14px; padding: 10px 12px; } .vc small { font-size: 12px; } .vc b { font-size: 20px; white-space: normal; } .vc span { font-size: 13px; }
+  }
 </style>
 </head>
 <body>
@@ -114,7 +141,7 @@
 
 <div class="stage" id="sVoy" hidden>
   <div class="hd"><div class="grow"><h1>Voyage to Surf Ventura</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
-  <svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+  <div class="vwrap" id="vWrap"><svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
   <div class="vc">
     <div class="card"><small>Vinny has been at sea</small><b id="vHow"></b><span id="vHowS"></span></div>
     <div class="card"><small>Next port · ETA</small><b id="vNextB"></b><span id="vNextS"></span></div>
@@ -123,6 +150,7 @@
   </div>
 </div>
 
+<div class="flash" id="flash"></div>
 <div class="sail" id="sail" hidden><svg id="sailSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="sailbadge" id="sailBadge"></div></div>
 
 <script>
@@ -314,21 +342,32 @@ function drawProbe(v, km, lead) {   // where the ship sits for a given km, witho
   const tmp = document.createElementNS(ns, 'svg'); tmp.setAttribute('viewBox', '0 0 1184 380'); tmp.style.cssText = 'position:absolute;width:0;height:0'; document.body.appendChild(tmp);
   const p = drawVoyageMap(tmp, { ...v, km }, true, lead || 0); tmp.remove(); return p;
 }
+const isPhone = () => window.matchMedia('(max-width: 820px)').matches;
+let flashT;
+function flash(t) { const f = $('flash'); f.textContent = t; f.classList.add('on'); clearTimeout(flashT); flashT = setTimeout(() => f.classList.remove('on'), 3500); }
 async function tick() {
+  if (isPhone() && document.hidden) return;   // a phone in a pocket does not need to poll
   try { const r = await (await fetch('/api/crew', { cache: 'no-store' })).json(); C = r.crew; V = r.voyage; } catch { return; }
-  if (V) { const dm = V.demo ? V.demo.at : 0; if (lastDemo === undefined) lastDemo = dm; else if (dm !== lastDemo) { lastDemo = dm; if (!sailing) sail(V.km, V.km + 12, null); }
-    if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); } lastKm = V.km; }
+  if (V) { const dm = V.demo ? V.demo.at : 0; if (lastDemo === undefined) lastDemo = dm; else if (dm !== lastDemo) { lastDemo = dm; if (isPhone()) flash('+12 km'); else if (!sailing) sail(V.km, V.km + 12, null); }
+    if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && isPhone()) flash('+' + Math.round(V.km - lastKm) + ' km' + (V.last && V.last.who && Date.now() - V.last.at < 60000 ? ' \u00b7 thanks ' + V.last.who : ''));
+    else if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); } lastKm = V.km; }
   const crewOn = C.on && !C.ended;
   const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
   let show = 'sVoy';
   if (crewOn) { const p = rot % 18; show = p < 14 ? 'sCrew' : 'sVoy'; }   // 3 s ticks: about 40 s on the board, 12 s on the full map
   if (fresh) show = 'sCrew';
+  if (isPhone()) {   // phones: no rotation, both boards one under the other
+    $('sCrew').hidden = !crewOn; $('sVoy').hidden = false; $('idle').hidden = true;
+    if (crewOn) drawCrew(); drawVoyage();
+    const w = $('vWrap'); if (!w.dataset.placed && V) { w.dataset.placed = 1; try { const p = drawProbe(V, V.km, 0); w.scrollLeft = Math.max(0, (p.x / 1184) * 900 - w.clientWidth / 2); } catch {} }
+    return;
+  }
   for (const id of ['sCrew', 'sVoy']) $(id).hidden = id !== show;
   $('idle').hidden = !!show;
   if (show === 'sCrew') drawCrew(); else drawVoyage();
   if (!fresh) rot++;
 }
-tick(); setInterval(tick, 3000);
+tick(); setInterval(tick, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 </script>
 </body>
 </html>
