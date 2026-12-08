@@ -1359,7 +1359,7 @@ const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_ROLES = ['Cook', 'Engineer', 'Deckhand', 'Purser', 'Parrot', 'Navigator', 'Captain', 'Lookout'];
-const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 40);   // drinks and snacks the room serves tonight to feed the whole crew
+const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // drinks and snacks the room serves tonight to feed the whole crew
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
 const crewFed = (c) => { const target = Math.max(8, Math.floor(c.target) || CREW_TARGET), count = crewCount(c); return CREW_ROLES.map((role, i) => ({ role, at: Math.max(i + 1, Math.round(((i + 1) * target) / 8)), fed: count >= Math.max(i + 1, Math.round(((i + 1) * target) / 8)) })); };
 const crewView = () => {
