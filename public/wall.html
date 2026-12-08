@@ -212,20 +212,20 @@ const ROUTE = 'M70 300 C200 330 280 270 400 285 S560 330 650 265 S800 190 900 23
 const PORT_AT = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 7), PORT_UP = [false, true, false, true, false, true, false, true];
 // soft clouds and the odd gull drifting right to left behind the map; the phase comes from the clock so a redraw never makes them jump
 const SKY = [[70, .8, 95, .07, 0], [190, 1.2, 130, .06, 31], [40, 1.0, 110, .08, 58], [130, .7, 80, .06, 77], [110, 1.5, 150, .05, 12]];
-function drawSky(svg, h, slow) {   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
-  const t = Date.now() / 1000, k = h / 380, sl = slow || 1;
+function drawSky(svg, h, slow, zs) {   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
+  const t = Date.now() / 1000, k = h / 380, sl = slow || 1, z = zs || 1;
   SKY.forEach(([y, sc, dur0, op, off], i) => {
     const dur = dur0 * sl;
     const wrap = mk(svg, 'g', { transform: 'translate(1300 ' + Math.round(y * k) + ')' });
     const g = mk(wrap, 'g', { class: 'drift', opacity: op * 1.6 }); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off) % dur)).toFixed(2) + 's';
-    const c = mk(g, 'g', { transform: 'scale(' + (sc * Math.max(k, .3) * 1.5).toFixed(2) + ')', fill: '#e8f4f3' });
+    const c = mk(g, 'g', { transform: 'scale(' + (sc * z * Math.max(k, .3) * 1.5).toFixed(2) + ')', fill: '#e8f4f3' });
     [[0, 0, 46, 15], [-34, 7, 30, 11], [36, 6, 34, 12], [8, -9, 28, 13]].forEach(([cx, cy, rx, ry]) => mk(c, 'ellipse', { cx, cy, rx, ry }));
   });
   [[30, 70, 22], [96, 55, 44]].forEach(([y, dur0, off], i) => {   // gulls
     const dur = dur0 * sl;
     const wrap = mk(svg, 'g', { transform: 'translate(1300 ' + Math.round(y * k) + ')' });
     const g = mk(wrap, 'g', { class: 'drift', opacity: .22 }); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off * 3) % dur)).toFixed(2) + 's';
-    mk(g, 'path', { d: 'M-9 0Q-4.5 -6 0 0Q4.5 -6 9 0', fill: 'none', stroke: '#e8f4f3', 'stroke-width': 2, 'stroke-linecap': 'round', transform: 'scale(' + (k < .6 ? .8 : 1.2) + ')' });
+    mk(g, 'path', { d: 'M-9 0Q-4.5 -6 0 0Q4.5 -6 9 0', fill: 'none', stroke: '#e8f4f3', 'stroke-width': 2, 'stroke-linecap': 'round', transform: 'scale(' + z * (k < .6 ? .8 : 1.2) + ')' });
   });
 }
 function drawVoyageMap(svg, v, zoom, lead) {
@@ -319,7 +319,7 @@ function captainLine(c) {
 }
 // our own little wooden sailing ship, drawn around (0,0) at the waterline
 // a gentle bob on the swell, rocking about the keel tip so the pointer stays on the line; the clock sets the phase so redraws don't restart it
-function bobber(g, keelY) { const b = mk(g, 'g', { class: 'bob' }); b.style.transformOrigin = '0px ' + keelY + 'px'; b.style.animationDelay = '-' + ((Date.now() / 1000) % 5.5).toFixed(2) + 's'; return b; }
+function bobber(g, keelY, dur) { dur = dur || 5.5; const b = mk(g, 'g', { class: 'bob' }); b.style.transformOrigin = '0px ' + keelY + 'px'; b.style.animationDuration = dur + 's'; b.style.animationDelay = '-' + ((Date.now() / 1000) % dur).toFixed(2) + 's'; return b; }
 function drawShip(g) {
   g = mk(g, 'g', { transform: 'scale(-1 1)' });   // bow points right, the way he sails
   const P = (d, fill, extra) => mk(g, 'path', Object.assign({ d, fill }, extra || {}));
@@ -339,7 +339,7 @@ function drawShip(g) {
   P('M-6 7.5H6L0 19Z', '#7a3418');   // keel marker: its tip is the exact spot on the line
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
-  svg.textContent = ''; drawSky(svg, 142, 2.6);
+  svg.textContent = ''; drawSky(svg, 142, 4.5, .5);
   // port positions come from the big voyage map's route, squeezed into the strip, so both maps have the same ups and downs
   const n = v.ports.length, rp = mk(svg, 'path', { d: ROUTE }), RL = rp.getTotalLength(), raw = v.ports.map((_, k) => rp.getPointAtLength(PORT_AT[Math.min(k, PORT_AT.length - 1)] * RL)); rp.remove();
   const rx0 = raw[0].x, rx1 = raw[n - 1].x, rys = raw.map((q) => q.y), ry0 = Math.min(...rys), ry1 = Math.max(...rys);
@@ -368,8 +368,9 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     mk(svg, 'path', { d: 'M' + sx + ' ' + sy + ' L' + gx + ' ' + gy, fill: 'none', stroke: AHEAD, 'stroke-width': 3.5, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });   // dashes from Vinny to tonight's goal
   }
   const ang = Math.atan2(Y(j) - Y(i), X(j) - X(i)) * 180 / Math.PI;   // the ship leans with the line it sits on, turning about its keel tip
-  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy - 19) + ')' }), sh = mk(bobber(g, 19), 'g', { transform: 'rotate(' + ang + ' 0 19)' });
-  drawShip(sh);
+  const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy - 19) + ')' }), sh = mk(bobber(g, 19, 9), 'g', { transform: 'rotate(' + ang + ' 0 19)' });
+  const sc = mk(sh, 'g', { transform: 'translate(0 19) scale(.5) translate(0 -19)' });   // smaller boat so the map reads bigger; scaled about the keel tip
+  drawShip(sc);
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
@@ -377,7 +378,7 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#0f2a33', stroke: '#e5483b', 'stroke-width': 3.5 });
     mk(svg, 'text', { x: gx + 30, y: gy - 27, 'text-anchor': 'start', 'font-size': 19, fill: '#d9a45a' }, 'Tonight\u2019s goal');
   }
-  const vg = mk(sh, 'g', { transform: 'translate(34 -36) rotate(' + (-ang) + ')' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
+  const vg = mk(sc, 'g', { transform: 'translate(34 -36) rotate(' + (-ang) + ')' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
   const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl15)' }), 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
   return Math.atan2(Y(j) - Y(i), X(j) - X(i)) * 180 / Math.PI;
 }
