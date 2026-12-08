@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spot the difference · Surf Ventura</title>
+<style>
+  :root { --bg: #13110f; --text: #efe6d4; --muted: #a89c88; --gold: #d9a45a; --card: #1c1814; --green: #4bd6a0; --red: #e5483b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 28px; }
+  h1 { margin: 6px 0 0; font: 400 30px Georgia, serif; color: var(--gold); } h1 .it { display: block; font-size: 16px; color: var(--muted); font-style: italic; margin-top: 2px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 8px 0 12px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; font-size: 15px; }
+  .bar b { font: 400 26px Georgia, serif; color: var(--gold); } .bar .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .dots { display: flex; gap: 6px; } .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #5b5246; } .dots i.on { background: var(--green); border-color: var(--green); }
+  .pane { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #2e2820; margin: 8px 0; touch-action: manipulation; background: #0a1226; }
+  .pane svg { display: block; width: 100%; height: auto; cursor: crosshair; }
+  .tag { position: absolute; left: 8px; top: 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; background: #0009; padding: 3px 8px; border-radius: 99px; color: var(--muted); pointer-events: none; }
+  .ring { fill: none; stroke: var(--green); stroke-width: 3; } .miss { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; animation: fade .7s forwards; }
+  @keyframes fade { to { opacity: 0; } } @keyframes pop { from { transform: scale(.3); opacity: 0; } } .ring { transform-box: fill-box; transform-origin: center; animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .done { display: none; text-align: center; background: var(--card); border: 1px solid #2e2820; border-radius: 14px; padding: 16px; margin-top: 10px; } .done.on { display: block; }
+  .done h2 { margin: 0 0 4px; font: 400 24px Georgia, serif; color: var(--gold); }
+  button { font: 600 16px system-ui, sans-serif; background: var(--gold); color: #1a120a; border: 0; border-radius: 12px; padding: 12px 18px; margin-top: 10px; cursor: pointer; } button.ghost { background: transparent; color: var(--muted); border: 1px solid #3a3228; }
+  .row { display: flex; gap: 8px; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Spot the difference <span class="it" lang="it">Trova le differenze</span></h1>
+  <div class="sub">The bottom picture has 6 changes. Tap them on either picture. <span lang="it">Nell’immagine sotto ci sono 6 differenze. Toccale!</span></div>
+  <div class="bar"><div class="dots" id="dots"></div><b id="cnt">0 / 6</b><span class="t" id="clock">0:00</span></div>
+  <div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
+  <div class="pane"><span class="tag">Changed · Cambiata</span><svg id="B" viewBox="0 0 400 260" role="img" aria-label="Changed picture"></svg></div>
+  <div class="row"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button></div>
+  <div class="done" id="done"><h2 id="dT">All found!</h2><div id="dS" style="color:var(--muted)"></div><button id="again">Play again · Gioca ancora</button></div>
+</div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+// the scene: fixed pieces, plus changeable props. every prop has an original look (a) and a changed look (b), and a spot (x, y, r) to tap
+const P = [
+  { id: 'moon', x: 338, y: 44, r: 24, a: '<circle cx="338" cy="44" r="17" fill="#f3e6c4"/><circle cx="347" cy="39" r="15" fill="#10203c"/>', b: '<circle cx="338" cy="44" r="17" fill="#f3e6c4"/><circle cx="329" cy="39" r="15" fill="#10203c"/>' },
+  { id: 'gull', x: 232, y: 52, r: 22, a: '<path d="M218 54q7-12 14 0q7-12 14 0" fill="none" stroke="#e8e2d4" stroke-width="3" stroke-linecap="round"/>', b: '' },
+  { id: 'stars', x: 112, y: 36, r: 26, a: '<g fill="#fff"><circle cx="96" cy="30" r="2"/><circle cx="112" cy="46" r="2.4"/><circle cx="128" cy="26" r="2"/></g>', b: '<g fill="#fff"><circle cx="96" cy="30" r="2"/><circle cx="128" cy="26" r="2"/></g>' },
+  { id: 'lamp', x: 58, y: 96, r: 22, a: '<rect x="48" y="90" width="20" height="14" rx="3" fill="#ffd36b"/><path d="M68 97L130 74V120Z" fill="#ffd36b" opacity=".18"/>', b: '<rect x="48" y="90" width="20" height="14" rx="3" fill="#3a4658"/>' },
+  { id: 'stripe', x: 58, y: 146, r: 22, a: '<rect x="44" y="132" width="28" height="9" fill="#d94a3d"/><rect x="42" y="152" width="32" height="9" fill="#d94a3d"/>', b: '<rect x="44" y="132" width="28" height="9" fill="#d94a3d"/><rect x="42" y="152" width="32" height="9" fill="#d94a3d"/><rect x="40" y="172" width="36" height="9" fill="#d94a3d"/>' },
+  { id: 'buoy', x: 318, y: 196, r: 24, a: '<g transform="translate(318 196)"><path d="M-10 6Q0 -22 10 6Z" fill="#e5483b"/><rect x="-11" y="4" width="22" height="6" rx="2" fill="#f3e6c4"/></g>', b: '<g transform="translate(318 196)"><path d="M-10 6Q0 -22 10 6Z" fill="#3fbf8a"/><rect x="-11" y="4" width="22" height="6" rx="2" fill="#f3e6c4"/></g>' },
+  { id: 'fish', x: 352, y: 150, r: 22, a: '<g transform="translate(352 150) rotate(-35)"><ellipse rx="13" ry="6" fill="#7fd0e8"/><path d="M-11 0L-21 -7V7Z" fill="#7fd0e8"/><circle cx="7" cy="-1.5" r="1.5" fill="#10203c"/></g>', b: '' },
+  { id: 'bottle', x: 92, y: 224, r: 22, a: '<g transform="translate(92 224) rotate(70)"><rect x="-4" y="-9" width="8" height="18" rx="3" fill="#5db58a"/><rect x="-1.5" y="-14" width="3" height="6" fill="#5db58a"/></g>', b: '' },
+  { id: 'sail', x: 262, y: 124, r: 22, a: '<g transform="translate(262 128)"><path d="M0 0V-22L12 0Z" fill="#f2ecdd"/><path d="M-12 2H14L10 7H-8Z" fill="#8a5a36"/></g>', b: '<g transform="translate(262 128)"><path d="M0 0V-22L12 0Z" fill="#f2ecdd"/><path d="M-3 0V-14L-14 0Z" fill="#f2ecdd"/><path d="M-12 2H14L10 7H-8Z" fill="#8a5a36"/></g>' },
+  { id: 'cloud', x: 190, y: 28, r: 26, a: '<g fill="#3d5a86" opacity=".8"><ellipse cx="190" cy="30" rx="28" ry="8"/><ellipse cx="180" cy="24" rx="12" ry="8"/></g>', b: '<g fill="#3d5a86" opacity=".8"><ellipse cx="190" cy="30" rx="28" ry="8"/><ellipse cx="180" cy="24" rx="12" ry="8"/><ellipse cx="200" cy="22" rx="11" ry="8"/></g>' },
+  { id: 'porthole', x: 168, y: 156, r: 20, a: '<circle cx="168" cy="156" r="5" fill="#ffd36b" stroke="#c98a3a" stroke-width="2"/>', b: '<circle cx="168" cy="156" r="5" fill="#10203c" stroke="#c98a3a" stroke-width="2"/>' }
+];
+const N = 6, mk = (p, t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
+let diffs = [], found = new Set(), t0 = 0, timer = 0, over = false, misses = 0;
+function base(svg) {
+  svg.innerHTML = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1428"/><stop offset="1" stop-color="#1d3a63"/></linearGradient><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13294a"/><stop offset="1" stop-color="#0b1a33"/></linearGradient></defs>' +
+    '<rect width="400" height="260" fill="url(#sk)"/><rect y="118" width="400" height="142" fill="url(#se)"/><rect y="118" width="400" height="1.5" fill="#4a79b4" opacity=".6"/>' +
+    '<g fill="none" stroke="#2c4f82" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M20 160q15-6 30 0t30 0"/><path d="M250 175q15-6 30 0t30 0"/><path d="M120 235q15-6 30 0t30 0"/><path d="M300 238q15-6 30 0t30 0"/><path d="M30 196q15-6 30 0"/></g>' +
+    '<rect x="46" y="104" width="24" height="86" rx="2" fill="#efe6d4"/><path d="M44 104L58 82L72 104Z" fill="#8a3a2c"/><rect x="40" y="188" width="36" height="8" rx="2" fill="#6b5a46"/>';
+  mk(svg, 'image', { href: '/ship.png', x: 128, y: 62, width: 107, height: 145 });
+}
+function draw(svg, changed) {
+  base(svg);
+  const g = mk(svg, 'g', {});
+  P.forEach((p) => { g.insertAdjacentHTML('beforeend', changed && diffs.includes(p) ? p.b : p.a); });
+  const top = mk(svg, 'g', { class: 'marks' });
+  found.forEach((id) => { const p = P.find((q) => q.id === id); mk(top, 'circle', { cx: p.x, cy: p.y, r: p.r, class: 'ring' }); });
+}
+function render() { draw($('A'), false); draw($('B'), true); $('cnt').textContent = found.size + ' / ' + N; [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i < found.size)); }
+const $ = (id) => document.getElementById(id);
+function start() {
+  const pool = [...P].sort(() => Math.random() - .5); diffs = pool.slice(0, N); found = new Set(); over = false; misses = 0; t0 = Date.now();
+  $('dots').innerHTML = '<i></i>'.repeat(N); $('done').classList.remove('on'); render();
+  clearInterval(timer); timer = setInterval(tick, 500); tick();
+}
+function tick() { const s = Math.floor((Date.now() - t0) / 1000); $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function tap(svg, ev) {
+  if (over) return;
+  const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 400, y = (ev.clientY - r.top) / r.height * 260;
+  const hit = diffs.find((p) => !found.has(p.id) && Math.hypot(p.x - x, p.y - y) <= p.r + 6);
+  if (hit) { found.add(hit.id); render(); if (navigator.vibrate) navigator.vibrate(30); if (found.size === N) finish(); }
+  else { misses++; for (const s of [$('A'), $('B')]) { const g = s.querySelector('.marks'); if (s === svg || true) { const q = mk(g, 'path', { d: 'M' + (x - 7) + ' ' + (y - 7) + 'l14 14M' + (x + 7) + ' ' + (y - 7) + 'l-14 14', class: 'miss' }); setTimeout(() => q.remove(), 800); } } }
+}
+function finish() {
+  over = true; clearInterval(timer); const s = Math.round((Date.now() - t0) / 1000);
+  $('dT').textContent = 'All ' + N + ' found! · Trovate tutte!';
+  $('dS').textContent = s + ' seconds · ' + (misses ? misses + ' missed tap' + (misses > 1 ? 's' : '') : 'no misses');
+  $('done').classList.add('on'); $('done').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('A').addEventListener('pointerdown', (e) => tap($('A'), e)); $('B').addEventListener('pointerdown', (e) => tap($('B'), e));
+$('hint').onclick = () => { if (over) return; const p = diffs.find((q) => !found.has(q.id)); if (!p) return; for (const s of [$('A'), $('B')]) { const c = mk(s.querySelector('.marks'), 'circle', { cx: p.x, cy: p.y, r: p.r + 8, fill: 'none', stroke: '#ffd36b', 'stroke-width': 2.5, 'stroke-dasharray': '5 4', class: 'miss' }); setTimeout(() => c.remove(), 800); } };
+$('skip').onclick = start; $('again').onclick = start;
+start();
+</script>
+</body>
+</html>
