@@ -228,13 +228,13 @@ const ROUTE = 'M70 300 C200 330 280 270 400 285 S560 330 650 265 S800 190 900 23
 const PORT_AT = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 7), PORT_UP = [false, true, false, true, false, true, false, true];
 // soft clouds and the odd gull drifting right to left behind the map; the phase comes from the clock so a redraw never makes them jump
 const SKY = [[70, .8, 95, .07, 0], [190, 1.2, 130, .06, 31], [40, 1.0, 110, .08, 58], [130, .7, 80, .06, 77], [110, 1.5, 150, .05, 12]];
-function drawSky(svg, h, slow, zs, ym, W) {   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
+function drawSky(svg, h, slow, zs, ym, W, solid) {   // solid: thick clouds that really cover the moon as they pass   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
   const t = Date.now() / 1000, k = h / 380, sl = slow || 1, z = zs || 1, yy = ym || 1, w = W || 1184, x0 = w + 120, dist = '-' + (w + 520) + 'px';
   SKY.forEach(([y, sc, dur0, op, off], i) => {
     const dur = dur0 * sl;
     const wrap = mk(svg, 'g', { transform: 'translate(' + x0 + ' ' + Math.round(y * k * yy) + ')' });
-    const g = mk(wrap, 'g', { class: 'drift', opacity: op * 1.6 }); g.style.setProperty('--dist', dist); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off) % dur)).toFixed(2) + 's';
-    const c = mk(g, 'g', { transform: 'scale(' + (sc * z * Math.max(k, .3) * 1.5).toFixed(2) + ')', fill: '#e8f4f3' });
+    const g = mk(wrap, 'g', { class: 'drift', opacity: solid ? .82 : op * 1.6 }); g.style.setProperty('--dist', dist); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off) % dur)).toFixed(2) + 's';
+    const c = mk(g, 'g', { transform: 'scale(' + (sc * z * Math.max(k, .3) * 1.5).toFixed(2) + ')', fill: solid ? '#5b7ba1' : '#e8f4f3' });
     [[0, 0, 46, 15], [-34, 7, 30, 11], [36, 6, 34, 12], [8, -9, 28, 13]].forEach(([cx, cy, rx, ry]) => mk(c, 'ellipse', { cx, cy, rx, ry }));
   });
   [[30, 70, 22], [96, 55, 44]].forEach(([y, dur0, off], i) => {   // gulls
@@ -253,7 +253,6 @@ function drawNight(svg, W, H, hz, mood) {
   mk(svg, 'rect', { x: -50, y: -50, width: W + 100, height: hz + 50, fill: 'url(#nsky)' });
   mk(svg, 'rect', { x: -50, y: hz, width: W + 100, height: 2, fill: '#3a6aa0' });
   [[.06, .12, 1.4], [.12, .33, 1], [.18, .18, 1.2], [.24, .4, .9], [.3, .1, 1.1], [.37, .3, 1], [.44, .15, 1.3], [.5, .45, .9], [.63, .12, 1.2], [.7, .38, 1], [.76, .08, 1.1], [.03, .42, .9], [.88, .3, .8], [.56, .28, .8]].forEach(([fx, fy, r]) => { const x = fx * W; if (Math.abs(x - mx) > mr * 3) mk(svg, 'circle', { cx: x, cy: fy * hz, r, fill: '#e8f4f3', opacity: .55 }); });
-  mk(svg, 'circle', { cx: mx, cy: my, r: mr * 2, fill: '#efe6cf', opacity: .07 }); mk(svg, 'circle', { cx: mx, cy: my, r: mr * 1.48, fill: '#efe6cf', opacity: .09 });
   mk(svg, 'path', { d: 'M' + mx + ' ' + (my - mr) + 'A' + mr + ' ' + mr + ' 0 0 0 ' + mx + ' ' + (my + mr) + 'A' + (mr * 1.48) + ' ' + (mr * 1.48) + ' 0 0 1 ' + mx + ' ' + (my - mr) + 'Z', fill: '#f1e8d0', transform: 'rotate(-22 ' + mx + ' ' + my + ')' });
   // the ocean: layered swells, far ones small and slow, near ones big and quick, all sliding one wavelength per loop so they never jump
   const amp = mood === 'storm' ? 2.4 : mood === 'becalmed' ? .35 : 1, oh = H - hz, ws = phone ? .6 : 1.2;
@@ -292,7 +291,7 @@ function layoutSky() {   // sized from the live panel: the horizon sits halfway 
   const bt = $('sBoat').getBoundingClientRect(), tr = $('sFill').getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
   const hz = Math.round(tr.top + tr.height / 2 - r.top - bt.height * .49), key = W + 'x' + H + 'x' + hz; if (key === skyKey) return; skyKey = key;
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('preserveAspectRatio', 'none'); svg.textContent = '';
-  drawNight(svg, W, H, hz, MOOD); drawSky(svg, H, .6, .8, .55 * hz / (H * .55), W); drawMood(svg, MOOD, W, H, hz);
+  drawNight(svg, W, H, hz, MOOD); drawSky(svg, H, .6, .8, hz / H, W, true); drawMood(svg, MOOD, W, H, hz);
 }
 function drawVoyageMap(svg, v, zoom, lead) {
   svg.textContent = ''; if (!zoom) drawSky(svg, 380);
@@ -306,9 +305,9 @@ function drawVoyageMap(svg, v, zoom, lead) {
   const last = v.ports.length - 1, sNow = pos(shipL), boxes = [];
   v.ports.forEach((p, k) => {
     const pt = pos(PORT_AT[k] * len), done = v.km >= p.km, isNext = v.next && v.next.name === p.name, fin = k === last, up = PORT_UP[k] && (zoom || Math.hypot(pt.x - sNow.x, pt.y - sNow.y) > 150), anchor = fin ? 'end' : 'middle', tx = fin ? pt.x + 18 : pt.x;
-    mk(svg, 'circle', { cx: pt.x, cy: pt.y, r: fin ? 17 : 13, fill: done || fin ? '#d9a45a' : '#061021', stroke: done || fin ? 'none' : '#efe8dc', 'stroke-width': 4 });
+    mk(svg, 'circle', { cx: pt.x, cy: pt.y, r: fin ? 26 : 13, fill: done || fin ? '#d9a45a' : '#061021', stroke: done || fin ? 'none' : '#efe8dc', 'stroke-width': 4 });
     if (done && !fin) mk(svg, 'path', { d: 'M' + (pt.x - 6) + ' ' + pt.y + 'l4 4 8-8', stroke: '#13110f', 'stroke-width': 3, fill: 'none' });
-    if (fin) mk(svg, 'text', { x: pt.x, y: pt.y + 7, 'text-anchor': 'middle', 'font-size': 20, fill: '#13110f' }, '★');
+    if (fin) mk(svg, 'text', { x: pt.x, y: pt.y + 10.5, 'text-anchor': 'middle', 'font-size': 31, fill: '#13110f' }, '★');
     const lines = [];
     if (k === 0) lines.push(['Start', '#9a8f7e', 17]); else if (done && !fin) lines.push(['Reached', '#9a8f7e', 17]);
     else { if (isNext) lines.push([num(v.next.left) + ' km to go', '#9a8f7e', 17]); else if (fin) lines.push(['Finish line', '#9a8f7e', 17]); if (p.eta && (isNext || (fin && !(v.plan && v.plan.arriveAt)))) lines.push(['ETA ' + etaTxt(p.eta), '#d9a45a', 20]); }   // ETAs only for the next port and the last (Florence's is the arrival note when there is one)
@@ -421,12 +420,12 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   v.ports.forEach((p, k) => {
     const done = v.km >= p.km, fin = k === n - 1, eta = !done && p.eta && (p.name === nextName || fin);
     const gold = done || fin, cx = X(k), cy = Y(k);   // reached ports get a check, the finish a star (same as the big map)
-    mk(svg, 'circle', { cx, cy, r: gold ? 11 : 8, fill: gold ? '#d9a45a' : '#061021', stroke: gold ? 'none' : '#efe8dc', 'stroke-width': 3 });
+    mk(svg, 'circle', { cx, cy, r: done ? 11 : fin ? 17 : 8, fill: gold ? '#d9a45a' : '#061021', stroke: gold ? 'none' : '#efe8dc', 'stroke-width': 3 });
     if (done && !fin) mk(svg, 'path', { d: 'M' + (cx - 5) + ' ' + cy + 'l3.3 3.3 6.7-6.7', stroke: '#13110f', 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    if (fin) mk(svg, 'text', { x: cx, y: cy + 5.5, 'text-anchor': 'middle', 'font-size': 15, fill: '#13110f' }, '\u2605');
-    const arr = fin && !done && v.plan && v.plan.arriveAt, ly = Y(k) + (fin ? (arr ? -14 : -34) : 28), anc = k === n - 1 ? 'end' : 'middle';   // name, then "ETA 18 Dec" under it, as on the big map
-    mk(svg, 'text', { x: X(k) + (fin ? 8 : 0), y: ly, 'text-anchor': anc, 'font-size': fin && arr ? 19 : 16, fill: eta || done || arr ? '#efe8dc' : '#9a8f7e' }, fin ? 'Florence' : p.name);
-    if (arr) { mk(svg, 'text', { x: X(k) + 8, y: ly - 20, 'text-anchor': 'end', 'font-size': 18, 'font-weight': 600, fill: '#d9a45a' }, arriveTxt(v.plan.arriveAt)); mk(svg, 'text', { x: X(k) + 8, y: ly - 38, 'text-anchor': 'end', 'font-size': 14, fill: '#efe8dc' }, 'Arriving around'); }
+    if (fin) mk(svg, 'text', { x: cx, y: cy + 8.5, 'text-anchor': 'middle', 'font-size': 25, fill: '#13110f' }, '\u2605');
+    const arr = fin && !done && v.plan && v.plan.arriveAt, ly = Y(k) + (fin ? (arr ? -21 : -34) : 28), anc = k === n - 1 ? 'end' : 'middle';   // name, then "ETA 18 Dec" under it, as on the big map
+    mk(svg, 'text', { x: X(k) + (fin ? 8 : 0), y: ly, 'text-anchor': anc, 'font-size': fin && arr ? 18 : 16, fill: eta || done || arr ? '#efe8dc' : '#9a8f7e' }, fin ? 'Florence' : p.name);
+    if (arr) { mk(svg, 'text', { x: X(k) + 8, y: ly - 17, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 600, fill: '#d9a45a' }, arriveTxt(v.plan.arriveAt)); mk(svg, 'text', { x: X(k) + 8, y: ly - 33, 'text-anchor': 'end', 'font-size': 13, fill: '#efe8dc' }, 'Arriving around'); }
     else if (eta) mk(svg, 'text', { x: X(k), y: ly + 19, 'text-anchor': anc, 'font-size': 16, fill: '#d9a45a' }, 'ETA ' + etaTxt(p.eta));
   });
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // dashes from Vinny to tonight's goal, drawn first so the ship covers their start
