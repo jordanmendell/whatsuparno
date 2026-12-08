@@ -111,6 +111,7 @@ if (!Array.isArray(state.owedTabs)) state.owedTabs = [];   // tabs closed as car
 if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, orders: {}, startedAt: Date.now() };   // the long game: every served drink or snack sails the ship further
 delete state.game;   // the retired Port vs Starboard game
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
+if (!state.voyage.days) { state.voyage.days = {}; for (const t of state.timings || []) { const k = (state.voyage.orders || {})[t.id]; if (k && t.day) state.voyage.days[t.day] = (state.voyage.days[t.day] || 0) + k; } }   // km sailed per calendar day, for the arrival estimates
 if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
 if (!state.sumupAcks || typeof state.sumupAcks !== 'object') state.sumupAcks = {};   // reader payments the bar has acknowledged (code -> time)
 // Ordering hours (bar time). Defaults: Wed-Sat, 18:00 until 01:00 the next morning; closed Sun, Mon, Tue.
@@ -1394,10 +1395,19 @@ const crewView = () => {
   const cells = (c.cells || []).map((x) => { const have = crewHave(x), need = crewNeed(x); return { role: x.role, kind: x.kind, n: x.n || 0, item: x.item || '', label: crewLabel(x), have: Math.min(have, need), need, done: have >= need }; });
   return { on: true, live: crewLive(), ended: !!c.ended || !crewLive(), cells, done: cells.filter((x) => x.done).length, total: cells.length, tailwind: !!c.tailwind, bonus: c.bonus || 0, km: Math.round(c.km || 0), last: c.last || null };
 };
+const voyageEta = (v) => {   // pace over the last 28 days: km per night the bar sails, and how many nights a day it sails
+  const today = dayKey(Date.now()), from = dayKey(Date.now() - 27 * 86400e3);
+  const ks = Object.keys(v.days || {}).filter((k) => k >= from && k <= today && v.days[k] > 0).sort();
+  if (ks.length < 3) return null;   // not enough nights yet to estimate
+  const first = new Date(ks[0] + 'T12:00:00'), span = Math.round((new Date(today + 'T12:00:00') - first) / 86400e3) + 1;
+  const total = ks.reduce((t, k) => t + v.days[k], 0);
+  return { perNight: total / ks.length, rate: ks.length / Math.max(span, ks.length) };
+};
 const voyageView = () => {
   const v = state.voyage, km = Math.floor(v.km), end = VOYAGE_PORTS[VOYAGE_PORTS.length - 1][1];
   const next = VOYAGE_PORTS.find((p) => p[1] > km) || null, prev = [...VOYAGE_PORTS].reverse().find((p) => p[1] <= km);
-  return { km, total: end, per: VOYAGE_KM, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, tailwind: crewLive() && !!state.crew.tailwind };
+  const eta = voyageEta(v);
+  return { km, total: end, per: VOYAGE_KM, tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, tailwind: crewLive() && !!state.crew.tailwind };
 };
 const roomOrder = (o) => {   // keep the voyage and the crew board in step with a served order (called whenever an order's status changes)
   const v = state.voyage; v.orders = v.orders || {};
@@ -1408,9 +1418,11 @@ const roomOrder = (o) => {   // keep the voyage and the crew board in step with 
   if (o.status === 'served' && v.orders[o.id] === undefined && n > 0) {
     const km = n * VOYAGE_KM * (live && state.crew.tailwind ? 1.5 : 1);
     v.orders[o.id] = km; v.km += km; dirty = true;
+    v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
     const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];
     if (live) state.crew.km = (state.crew.km || 0) + km;
   } else if (o.status !== 'served' && v.orders[o.id] !== undefined) {
+    { const dk = dayKey(Date.now()); v.days = v.days || {}; if (v.days[dk]) v.days[dk] = Math.max(0, v.days[dk] - v.orders[o.id]); }
     v.km = Math.max(0, v.km - v.orders[o.id]); if (live) state.crew.km = Math.max(0, (state.crew.km || 0) - v.orders[o.id]); delete v.orders[o.id]; dirty = true;
   }
   if (live) {
