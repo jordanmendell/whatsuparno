@@ -73,7 +73,7 @@
   .shared[data-mood=storm] .wv { animation-duration: calc(var(--d) * .45); } .shared[data-mood=becalmed] .wv { animation-duration: calc(var(--d) * 2.2); }
   @media (prefers-reduced-motion: reduce) { .wv, .gl { animation: none } }
   .rain { animation: rain .7s linear infinite; } .flash { animation: flash 7s linear infinite; }
-  .track { z-index: 1; } .gflag { z-index: 0; position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
+  .track { z-index: 1; } .gflag { z-index: 3; position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
@@ -335,8 +335,8 @@ function drawVoyageMap(svg, v, zoom, lead) {
   const lAtKm = (km) => { let q = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) q = k; const pa = v.ports[q], pb = v.ports[Math.min(q + 1, v.ports.length - 1)], tt = pb.km > pa.km ? Math.min(1, Math.max(0, (km - pa.km) / (pb.km - pa.km))) : 1; return Math.min(len, (PORT_AT[q] + (PORT_AT[Math.min(q + 1, PORT_AT.length - 1)] - PORT_AT[q]) * tt) * len); };
   // tonight: the green dashes and the flag are tonight's stretch (not to scale, so each order is visible); the boat creeps along them toward the flag as the orders come in
   const night = !!(C && C.on && !C.ended && C.goalKm > 0 && V), n0 = night ? Math.max(0, V.km - C.km) : 0;
-  const dispL = (km) => night ? Math.min(len, lAtKm(n0) + Math.max(0, Math.min(1, (km - n0) / C.goalKm)) * 48) : lAtKm(km);
-  const shipL = Math.min(len, dispL(v.km) + (lead || 0));
+  const dispL = (km) => night ? Math.min(len, lAtKm(n0) + Math.max(0, Math.min(1, (km - n0) / C.goalKm)) * 100) : lAtKm(km);
+  const shipL = Math.min(len, night ? Math.min(dispL(v.km) + (lead || 0), lAtKm(n0) + 100) : dispL(v.km) + (lead || 0));   // at the goal the keel tip sits exactly on the flag, never past it
   const flagBase = night ? lAtKm(n0) : shipL;
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // the green dashes to tonight's goal sit underneath the solid line and the port circles
     const dashStart = v.mark != null ? dispL(v.mark) : shipL, gp = pos(flagBase + 100), gx = gp.x, gy = gp.y;
@@ -369,19 +369,21 @@ function drawVoyageMap(svg, v, zoom, lead) {
         mk(svg, 'text', { x: f.x + 18, y: f.y - 92, 'text-anchor': 'end', 'font-size': 26, 'font-weight': 600, fill: '#d9a45a' }, arriveTxt(v.plan.arriveAt)); }
     }
   }
-  if (C && C.on && !C.ended && (C.cleared || C.goalKm > C.km)) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale), also while the map is zoomed in; it stays up once the goal is met, with fireworks
-    const gp = pos(flagBase + 100), gx = gp.x, gy = gp.y;
-    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
-    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#e5483b' });
-    mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#061021', stroke: '#e5483b', 'stroke-width': 4 });
-    if (!zoom) mk(svg, 'text', { x: gx - 4, y: gy - 54, 'text-anchor': 'start', 'font-size': 20, fill: '#d9a45a' }, C.cleared ? 'Goal reached!' : 'Tonight\u2019s goal');   // (the label would run off the zoomed frame)
-    if (C.cleared) fireworks(svg, gx, gy - 44, 1);
-  }
   // ship, with Vinny aboard when zoomed in, or the "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 26.6) + ')' });
   const pa = pos(shipL - 3), pb = pos(shipL + 3), ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;   // lean with the route
   const sh = mk(bobber(g, 26.6), 'g', { transform: 'rotate(' + ang + ' 0 26.6)' });
   drawShip(mk(sh, 'g', { transform: 'scale(1.4)' }));
+  const drawGoal = () => { if (!(C && C.on && !C.ended && (C.cleared || C.goalKm > C.km))) return;   // drawn after the ship so the flag stays in front when the boat pulls up to it
+   // tonight's goal: a flag just ahead of the bow (spacing is not to scale), also while the map is zoomed in; it stays up once the goal is met, with fireworks
+    const gp = pos(flagBase + 100), gx = gp.x, gy = gp.y;
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
+    mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#e5483b' });
+    mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#061021', stroke: '#e5483b', 'stroke-width': 4 });
+    if (!zoom) mk(svg, 'text', { x: gx + (C.cleared ? 20 : -4), y: gy - 54, 'text-anchor': 'start', 'font-size': 20, fill: '#d9a45a' }, C.cleared ? 'Goal reached!' : 'Tonight\u2019s goal');   // (the label would run off the zoomed frame)
+    if (C.cleared) fireworks(svg, gx, gy - 44, 1);
+  };
+  drawGoal();
   if (zoom) {
     const vg = mk(sh, 'g', { transform: 'translate(0 -96) rotate(' + (-ang) + ')' }); mk(vg, 'circle', { r: 22, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
     const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl20)' }), 'svg', { x: -19, y: -22, width: 38, height: 46, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
@@ -535,7 +537,7 @@ function drawCrew() {
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
   if (first) { const sg = mk(bobber(bt, 0), 'g', { transform: 'translate(0 -7) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl15)' }), 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
-  const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
+  const bp = Math.min(Math.max(pct, 5), 100), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
   tw.querySelector('.track').style.transform = 'none';
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
   if (grew) { const pop = $('sPop'); pop.textContent = '+' + num(grew) + ' km'; pop.style.left = bp + '%'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); }
