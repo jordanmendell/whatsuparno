@@ -44,6 +44,7 @@
   .cap .jav { width: 15vh; height: 15vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
   .shared { flex: 1; border: 1px solid #3a342c; background: var(--panel); border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
+  .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
   .trackw { margin-left: 1.4vh; margin-right: 1.4vh; }
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #5d6d73 .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
@@ -89,6 +90,8 @@
     html, body { height: auto; overflow: auto; }
     .stage { height: auto; padding: 16px 14px 28px; gap: 14px; justify-content: flex-start; }
     .stage + .stage { padding-top: 0; }
+    .mini { display: none; } .vtop { display: contents; } .vtop .vb2, .vtop svg { display: none; }
+    .job h2 .per { display: block; font-size: 14px; margin: 4px 0 0; }
     h1, .hd h1 { font-size: 30px; margin-top: 2px; } .tag { font-size: 12px; } .sub { font-size: 15px; margin-top: 6px; }
     .hd { flex-direction: column; align-items: stretch; gap: 8px; } .stat { text-align: left; font-size: 14px; } .stat b { font-size: 20px; display: inline; margin-right: 8px; } .stat span { display: inline; }
     .job h2 { font-size: 22px; line-height: 1.2; }
@@ -331,7 +334,7 @@ function drawCrew() {
   joshSay(captainLine(c));
   if (V) { $('cVb').textContent = vinnyLine(V); $('cSub').textContent = 'Captain Josh\u2019s cousin is sailing to Florence. Your orders push him closer.'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
-  $('cJob').textContent = 'Tonight: sail Vinny ' + num(c.goalKm) + ' km';
+  $('cJob').innerHTML = 'Tonight: sail Vinny ' + num(c.goalKm) + ' km <span class="per">Every order adds ' + (V ? V.per : 4) + ' km to his journey.</span>';
   $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight';
   $('sFill').style.width = pct + '%';
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
