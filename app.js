@@ -1408,7 +1408,7 @@ const voyageView = () => {
   const v = state.voyage, km = Math.floor(v.km), end = VOYAGE_PORTS[VOYAGE_PORTS.length - 1][1];
   const next = VOYAGE_PORTS.find((p) => p[1] > km) || null, prev = [...VOYAGE_PORTS].reverse().find((p) => p[1] <= km);
   const eta = voyageEta(v);
-  return { km, total: end, per: VOYAGE_KM, since: v.startedAt || Date.now(), days: Math.max(0, Math.floor((Date.now() - (v.startedAt || Date.now())) / 86400e3)), tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, };
+  return { km, total: end, per: VOYAGE_KM, since: v.startedAt || Date.now(), last: v.last || null, days: Math.max(0, Math.floor((Date.now() - (v.startedAt || Date.now())) / 86400e3)), tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, };
 };
 const roomOrder = (o) => {
   const who = String((o.profile && profiles[o.profile] && profiles[o.profile].name) || '').trim().split(/\s+/)[0].slice(0, 20);   // first name of the profile that ordered, for Captain Josh's thanks   // keep the voyage and the crew board in step with a served order (called whenever an order's status changes)
@@ -1419,7 +1419,7 @@ const roomOrder = (o) => {
   const live = crewLive();
   if (o.status === 'served' && v.orders[o.id] === undefined && n > 0) {
     const km = n * VOYAGE_KM;
-    v.orders[o.id] = km; v.km += km; dirty = true;
+    v.orders[o.id] = km; v.km += km; dirty = true; v.last = { who, km, at: Date.now() };
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
     const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];
     if (live) state.crew.km = (state.crew.km || 0) + km;
