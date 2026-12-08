@@ -23,6 +23,7 @@
   .done h2 { margin: 0 0 4px; font: 400 24px Georgia, serif; color: var(--gold); }
   button { font: 600 16px system-ui, sans-serif; background: var(--gold); color: #1a120a; border: 0; border-radius: 12px; padding: 12px 18px; margin-top: 10px; cursor: pointer; } button.ghost { background: transparent; color: var(--muted); border: 1px solid #3a3228; }
   .row { display: flex; gap: 8px; justify-content: center; }
+  @media (min-width: 900px) { .wrap { max-width: 1240px; padding-top: 6vh; } .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .pane { margin: 8px 0; } h1 { display: inline-block; } }
 </style>
 </head>
 <body>
@@ -30,8 +31,8 @@
   <h1>Spot the difference <span class="it" lang="it">Trova le differenze</span></h1>
   <div class="sub">The bottom picture has 6 changes. Tap them on either picture. <span lang="it">Nell’immagine sotto ci sono 6 differenze. Toccale!</span></div>
   <div class="bar"><div class="dots" id="dots"></div><b id="cnt">0 / 6</b><span class="t" id="clock">0:00</span></div>
-  <div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
-  <div class="pane"><span class="tag">Changed · Cambiata</span><svg id="B" viewBox="0 0 400 260" role="img" aria-label="Changed picture"></svg></div>
+  <div class="panes"><div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
+  <div class="pane"><span class="tag">Changed · Cambiata</span><svg id="B" viewBox="0 0 400 260" role="img" aria-label="Changed picture"></svg></div></div>
   <div class="row"><button class="ghost" id="hint">Hint · Aiuto</button><button class="ghost" id="skip">New picture · Nuova</button></div>
   <div class="done" id="done"><h2 id="dT">All found!</h2><div id="dS" style="color:var(--muted)"></div><button id="again">Play again · Gioca ancora</button></div>
 </div>
