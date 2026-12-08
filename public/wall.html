@@ -72,8 +72,9 @@
   .wv { animation: swell var(--d) linear infinite; will-change: transform; } .gl { animation: glint var(--d) ease-in-out infinite; }
   .shared[data-mood=storm] .wv { animation-duration: calc(var(--d) * .45); } .shared[data-mood=becalmed] .wv { animation-duration: calc(var(--d) * 2.2); }
   @media (prefers-reduced-motion: reduce) { .wv, .gl { animation: none } }
+  .rl { animation: rainB var(--t) linear infinite; } @keyframes rainB { to { transform: translate(var(--dx), var(--dy)); } } .sp { animation: splash 1.1s ease-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes splash { 0% { transform: scale(.3); opacity: 0; } 30% { opacity: .8; } 100% { transform: scale(1.4); opacity: 0; } }
   .rain { animation: rain .7s linear infinite; } .flash { animation: flash 7s linear infinite; }
-  .track { z-index: 1; } .gflag { z-index: 3; position: absolute; left: 100%; top: -6.1vh; height: 6.4vh; width: 3.2vh; margin-left: -.25vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
+  .track { z-index: 1; } .gflag { z-index: 3; position: absolute; left: 100%; top: -12.5vh; height: 12.8vh; width: 6.4vh; margin-left: -.6vh; pointer-events: none; } .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
   .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
@@ -94,7 +95,7 @@
   .stat { text-align: right; white-space: nowrap; flex: none; color: #c9bfae; font-size: 2.8vh; } .stat b { display: block; font: 400 4vh Georgia, serif; color: var(--text); font-weight: 400; } .stat span { display: block; }
   .mini { width: 100%; height: 17.2vh; flex: none; background: #061021; border-radius: 2vh; }
   .fwp { opacity: 0; transform-box: fill-box; animation: fwp 2.6s ease-out infinite; } @keyframes fwp { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 6% { opacity: 1; } 55% { transform: translate(var(--dx), var(--dy)) scale(.85); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + var(--fall))) scale(.2); opacity: 0; } }
-  .gfw { position: absolute; left: 100%; top: -6.1vh; width: 20vh; height: 24vh; margin-left: 1.3vh; transform: translate(-80%, -100%); pointer-events: none; z-index: 3; overflow: visible; }
+  .gfw { position: absolute; left: 100%; top: -12.5vh; width: 20vh; height: 24vh; margin-left: 1.3vh; transform: translate(-80%, -100%); pointer-events: none; z-index: 3; overflow: visible; }
   @media (prefers-reduced-motion: reduce) { .fwp { animation: none; opacity: .9; transform: translate(var(--dx), var(--dy)); } }
   .sail { position: fixed; inset: 0; background: #061021; z-index: 50; opacity: 0; transition: opacity .6s ease; } .sail svg { width: 100%; height: 100%; display: block; }
   .sailbadge.r { left: auto; right: 3vw; transform: none; bottom: 4vh; }
@@ -120,7 +121,7 @@
   .vtop { display: flex; align-items: flex-end; gap: 1.2vw; flex: none; } .vtop .stat { margin-bottom: 1vh; } .vtop svg { height: 14vh; width: auto; }
   .vtop .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1vw; font-size: 2.6vh; line-height: 1.2; max-width: 15vw; margin-bottom: 3vh; position: relative; }
   .vtop .vb2:after { content: ""; position: absolute; right: -1.1vh; bottom: 2vh; border: 1.1vh solid transparent; border-left-color: var(--text); border-right: 0; }
-  .trackw { position: relative; } .vb3 { position: absolute; top: -15vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
+  .trackw { position: relative; margin-right: 5.4vh; } .vb3 { position: absolute; top: -15vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
   .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { z-index: 2; position: absolute; top: -19.9vh; height: 22vh; transform: translateX(-50%); transition: left .8s, transform .8s; }
   .lab { display: flex; justify-content: space-between; font-size: 2.4vh; color: var(--muted); } .note { font-size: 2.6vh; color: var(--muted); }
   .wnav { position: fixed; right: 2.4vw; top: 1vh; display: flex; gap: .3vh; background: #0b1830e6; border: .15vh solid #ffffff22; border-radius: 99px; padding: .35vh; z-index: 80; transition: opacity .6s; } .wnav a { font: 600 1.5vh system-ui, sans-serif; color: #a89c88; padding: .6vh 1.2vh; border-radius: 99px; text-decoration: none; white-space: nowrap; cursor: pointer; } .wnav a.on { background: #d9a45a; color: #1a120a; } body.nocur .wnav { opacity: 0; pointer-events: none; }
@@ -152,7 +153,7 @@
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
     .big .txt small { font-size: 13px; } .big .txt small b { font-size: 17px; }
     .big b { font-size: 64px; } .big span { font-size: 16px; }
-    .track { height: 5px; background-size: 10px 5px; } .pd { width: 12px; height: 12px; border-width: 3px; } .pd.big { width: 20px; height: 20px; border-width: 4px; } .lab b { font-size: 16px; } .trackw { margin-left: 12px; margin-right: 12px; }
+    .track { height: 5px; background-size: 10px 5px; } .pd { width: 12px; height: 12px; border-width: 3px; } .pd.big { width: 20px; height: 20px; border-width: 4px; } .lab b { font-size: 16px; } .trackw { margin-left: 12px; margin-right: 46px; }
     .vb3 { display: none; } .shared .big { margin-bottom: 0; flex-wrap: wrap; } .shared .big .note { width: 100%; margin: 4px 0 0; text-align: left; align-self: auto; } .trackw { margin-top: 92px; } .boat { top: -87px; height: 96px; } .lab { font-size: 13px; } .note { font-size: 14px; }
     .prize { font-size: 15px; padding: 10px 12px; border-radius: 14px; }
     #sCrew .job > div { display: block; } #sCrew .job h2 { font-size: 22px; margin-top: 2px; } #cSub, #vSub { font-size: 15px; }
@@ -304,8 +305,19 @@ function drawMood(svg, mood, W, H, hz) {
   const bolt = mk(g, 'g', { class: 'flash' }), bx = W * .32;
   mk(bolt, 'rect', { x: -50, y: -50, width: W + 100, height: H + 100, fill: '#dfeaff' });
   mk(bolt, 'path', { d: 'M' + (bx + 10) + ' ' + (hz * .3) + 'L' + (bx - 12) + ' ' + (hz * .62) + 'L' + (bx + 6) + ' ' + (hz * .6) + 'L' + (bx - 20) + ' ' + hz + 'L' + (bx + 32) + ' ' + (hz * .55) + 'L' + (bx + 12) + ' ' + (hz * .56) + 'L' + (bx + 36) + ' ' + (hz * .3) + 'Z', fill: '#fff6c8' });
-  const rn = mk(g, 'g', { class: 'rain', opacity: .3 });
-  for (let i = 0; i < 70; i++) { const x = -100 + (i * 53) % (W + 100), y = -180 + (i * 97) % (H + 180); mk(rn, 'path', { d: 'M' + x + ' ' + y + 'l-9 26', stroke: '#bcd3e0', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); }
+  // wind-driven rain: a mist band at the horizon, ripples where the drops land, and three depths of slanted rain (far: fine and quick; near: long, bold fading streaks), each a seamless tile so it loops without a jump
+  const dfs = mk(svg, 'defs', {}), rg = mk(dfs, 'linearGradient', { id: 'rg', x1: 0, y1: 0, x2: 0, y2: 1 }); mk(rg, 'stop', { offset: 0, 'stop-color': '#cfe3ee', 'stop-opacity': 0 }); mk(rg, 'stop', { offset: 1, 'stop-color': '#cfe3ee', 'stop-opacity': 1 });
+  const ms = mk(dfs, 'linearGradient', { id: 'mist', x1: 0, y1: 0, x2: 0, y2: 1 }); mk(ms, 'stop', { offset: 0, 'stop-color': '#9db6c4', 'stop-opacity': 0 }); mk(ms, 'stop', { offset: .5, 'stop-color': '#9db6c4', 'stop-opacity': .28 }); mk(ms, 'stop', { offset: 1, 'stop-color': '#9db6c4', 'stop-opacity': 0 });
+  mk(g, 'rect', { x: 0, y: hz - H * .14, width: W, height: H * .28, fill: 'url(#mist)' });
+  let sd = 7; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const sp = mk(g, 'g', { fill: 'none', stroke: '#cfe3ee', 'stroke-width': 1.2 });
+  for (let i = 0; i < Math.round(W * H / 5800); i++) { const y = hz + 8 + R() * (H - hz - 12), sc = .5 + (y - hz) / (H - hz), e = mk(sp, 'ellipse', { cx: R() * W, cy: y, rx: 7 * sc, ry: 1.1 * sc, class: 'sp' }); e.style.animationDelay = '-' + (R() * 1.1).toFixed(2) + 's'; }
+  const ANG = 32, TAN = Math.tan(ANG * Math.PI / 180), BAND = 220;
+  [{ n: 90, len: 20, w: 1, o: .25, t: .9 }, { n: 60, len: 44, w: 1.6, o: .38, t: .6, gr: 1 }, { n: 26, len: 80, w: 2.6, o: .5, t: .42, gr: 1 }].forEach((L) => {
+    const lg = mk(g, 'g', { opacity: L.o, class: 'rl' }), per = Math.max(2, Math.round(L.n * BAND / (H + 60))), pos = Array.from({ length: per }, () => [R() * (W + H * TAN + 200), R() * BAND]);
+    for (let k = 0; k * BAND < H + L.len + BAND; k++) pos.forEach(([x, y]) => mk(lg, 'path', { d: 'M' + (x - k * BAND * TAN - 100) + ' ' + (y + k * BAND - BAND) + 'l' + (-TAN * L.len).toFixed(1) + ' ' + L.len, stroke: L.gr ? 'url(#rg)' : '#cfe3ee', 'stroke-width': L.w, 'stroke-linecap': 'round' }));
+    lg.style.setProperty('--dx', (-BAND * TAN).toFixed(1) + 'px'); lg.style.setProperty('--dy', BAND + 'px'); lg.style.setProperty('--t', L.t * BAND / 170 + 's');
+  });
 }
 let skyKey = '';
 function layoutSky() {   // sized from the live panel: the horizon sits halfway up the mast, the moon above the flag; redrawn when the panel changes shape
