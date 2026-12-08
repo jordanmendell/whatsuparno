@@ -249,15 +249,16 @@ function drawVoyageMap(svg, v, zoom, lead) {
     return sp;
   }
   // the "Vinny is here" tag sits right by the ship: above or below it, nudged sideways if needed, wherever it does not cover a port label
-  const cx = Math.max(100, Math.min(1090, sp.x)), cover = (x, y) => boxes.reduce((s, q) => s + Math.max(0, Math.min(x + 88, q.x + q.w) - Math.max(x - 88, q.x)) * Math.max(0, Math.min(y + 76, q.y + q.h) - Math.max(y, q.y)), 0);
-  const above = Math.max(6, sp.y - 185), below = sp.y + 34;
-  const opts = [[cx, above], [cx, below], [cx - 120, above], [cx + 120, above], [cx - 120, below], [cx + 120, below], [cx - 190, above], [cx - 190, below]].filter((o) => o[0] >= 90 && o[0] <= 1094 && o[1] + 76 < 378);
+  const cx = Math.max(100, Math.min(1090, sp.x)), cover = (x, y) => boxes.reduce((s, q) => s + Math.max(0, Math.min(x + 88, q.x + q.w) - Math.max(x - 88, q.x)) * Math.max(0, Math.min(y + 98, q.y + q.h) - Math.max(y, q.y)), 0);
+  const above = Math.max(6, sp.y - 207), below = sp.y + 34;
+  const opts = [[cx, above], [cx, below], [cx - 120, above], [cx + 120, above], [cx - 120, below], [cx + 120, below], [cx - 190, above], [cx - 190, below]].filter((o) => o[0] >= 90 && o[0] <= 1094 && o[1] + 98 < 378);
   const [tx2, ty] = opts.reduce((best, o) => (cover(o[0], o[1]) < cover(best[0], best[1]) ? o : best), opts[0]), flip = ty === below, px = Math.max(-70, Math.min(70, sp.x - tx2));
   const tg = mk(svg, 'g', { transform: 'translate(' + tx2 + ' ' + ty + ')' });
-  mk(tg, 'rect', { x: -88, y: 0, width: 176, height: 62, rx: 12, fill: '#d9a45a' });
-  mk(tg, 'path', { d: flip ? 'M' + (px - 10) + ' 0h20l-10 -14z' : 'M' + (px - 10) + ' 62h20l-10 14z', fill: '#d9a45a' });
+  mk(tg, 'rect', { x: -88, y: 0, width: 176, height: 84, rx: 12, fill: '#d9a45a' });
+  mk(tg, 'path', { d: flip ? 'M' + (px - 10) + ' 0h20l-10 -14z' : 'M' + (px - 10) + ' 84h20l-10 14z', fill: '#d9a45a' });
   mk(tg, 'text', { x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 20, fill: '#5a4220' }, v.arrived ? 'VINNY MADE IT' : 'VINNY IS HERE');
   mk(tg, 'text', { x: 0, y: 51, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 600, fill: '#13110f' }, num(v.km) + ' km');
+  mk(tg, 'text', { x: 0, y: 73, 'text-anchor': 'middle', 'font-size': 19, fill: '#5a4220' }, 'of ' + num(v.total) + ' km');
   return sp;
 }
 
