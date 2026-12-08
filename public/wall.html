@@ -41,6 +41,8 @@
   .row { flex: 1; display: flex; gap: 1.6vw; min-height: 0; }
   .cap { width: 17vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; }
   .cap .bub { font-size: 2.6vh; width: 100%; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
+  .cap .qrb { display: flex; align-items: center; gap: 1vw; margin-top: 1vh; text-align: right; font-size: 2.2vh; line-height: 1.2; } .cap .qrb small { display: block; font-size: 1.8vh; color: var(--muted); } .cap .qrb svg { height: 8.5vh; width: 8.5vh; background: #fff; border-radius: 1vh; padding: .6vh; flex: none; }
+  .lab .pz1 { display: block; font-size: 2.5vh; color: #e8c789; margin-top: .5vh; } .lab .pz1 u { text-decoration: none; font-weight: 600; color: #d9a45a; } .lab > span small { display: block; font-size: 2vh; color: var(--muted); }
   .cap .jav { width: 12vh; height: 12vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
   .shared { position: relative; overflow: hidden; flex: 1; border: 1px solid #17315a; background: #061021; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
   .big .txt { display: flex; flex-direction: column; gap: .7vh; } .big .txt small { font-size: 2.6vh; color: var(--muted); } .big .txt small b { font: 400 3vh Georgia, serif; color: var(--gold); } .big .txt small i { font-style: normal; opacity: .75; }
@@ -53,7 +55,7 @@
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
   .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: #061021; border: .4vh solid #efe8dc; box-sizing: border-box; }
   .pd.big:last-child { border-color: #e5483b; } .pd.big:last-child.done { background: #e5483b; }
-  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(-1700px) } }
+  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(var(--dist, -1700px)) } }
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg) } 25% { transform: translateY(-2.2px) rotate(-1.4deg) } 50% { transform: translateY(.6px) rotate(0deg) } 75% { transform: translateY(-1.6px) rotate(1.4deg) } }
   .bob { animation: bob 5.5s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .bob { animation: none } }
   .drift { animation: drift linear infinite; will-change: transform; } @media (prefers-reduced-motion: reduce) { .drift { animation: none } }
@@ -123,6 +125,8 @@
     .job h2 { font-size: 22px; line-height: 1.2; }
     .row { flex-direction: column; gap: 12px; }
     .cap { width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+    .lab > span:first-child { white-space: nowrap; margin-right: 10px; }
+    .cap .qrb { display: none; } .lab .pz1 { font-size: 13px; } .lab > span small { font-size: 12px; }
     .cap .jav { order: 0; width: 74px; height: 74px; } .cap .bub { order: 1; flex: 1; width: auto; font-size: 15px; padding: 10px 12px; border-radius: 14px; } .cap .cn { display: none; }
     .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
@@ -181,14 +185,13 @@
         <ellipse cx="88" cy="127" rx="3.6" ry="3" fill="#2b1d14"/><ellipse cx="112" cy="127" rx="3.6" ry="3" fill="#2b1d14"/>
         <path d="M100 130 Q96 141 102 143" fill="none" stroke="#b9805a" stroke-width="2" stroke-linecap="round"/>
         <path id="mouth" d="M90 151 Q100 158 110 151" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
-      </svg></div><div class="cn">Captain Josh</div></div>
+      </svg></div><div class="cn">Captain Josh</div><div class="qrb" id="qrBox"></div></div>
     <div class="shared"><svg class="skyp" id="shSky" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="big"><b id="sCnt">0</b><div class="txt"><span id="sOf"></span><small id="sRule"></small></div></div>
       <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span id="sStart">0 km</span><span id="sEnd"></span></div>
     </div>
   </div>
-  <div class="ftr" id="fCrew"></div>
 
 </div>
 
@@ -225,63 +228,71 @@ const ROUTE = 'M70 300 C200 330 280 270 400 285 S560 330 650 265 S800 190 900 23
 const PORT_AT = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 7), PORT_UP = [false, true, false, true, false, true, false, true];
 // soft clouds and the odd gull drifting right to left behind the map; the phase comes from the clock so a redraw never makes them jump
 const SKY = [[70, .8, 95, .07, 0], [190, 1.2, 130, .06, 31], [40, 1.0, 110, .08, 58], [130, .7, 80, .06, 77], [110, 1.5, 150, .05, 12]];
-function drawSky(svg, h, slow, zs, ym) {   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
-  const t = Date.now() / 1000, k = h / 380, sl = slow || 1, z = zs || 1, yy = ym || 1;
+function drawSky(svg, h, slow, zs, ym, W) {   // slow stretches the drift times: the thin strip drifts very slowly, the big map a little faster
+  const t = Date.now() / 1000, k = h / 380, sl = slow || 1, z = zs || 1, yy = ym || 1, w = W || 1184, x0 = w + 120, dist = '-' + (w + 520) + 'px';
   SKY.forEach(([y, sc, dur0, op, off], i) => {
     const dur = dur0 * sl;
-    const wrap = mk(svg, 'g', { transform: 'translate(1300 ' + Math.round(y * k * yy) + ')' });
-    const g = mk(wrap, 'g', { class: 'drift', opacity: op * 1.6 }); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off) % dur)).toFixed(2) + 's';
+    const wrap = mk(svg, 'g', { transform: 'translate(' + x0 + ' ' + Math.round(y * k * yy) + ')' });
+    const g = mk(wrap, 'g', { class: 'drift', opacity: op * 1.6 }); g.style.setProperty('--dist', dist); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off) % dur)).toFixed(2) + 's';
     const c = mk(g, 'g', { transform: 'scale(' + (sc * z * Math.max(k, .3) * 1.5).toFixed(2) + ')', fill: '#e8f4f3' });
     [[0, 0, 46, 15], [-34, 7, 30, 11], [36, 6, 34, 12], [8, -9, 28, 13]].forEach(([cx, cy, rx, ry]) => mk(c, 'ellipse', { cx, cy, rx, ry }));
   });
   [[30, 70, 22], [96, 55, 44]].forEach(([y, dur0, off], i) => {   // gulls
     const dur = dur0 * sl;
-    const wrap = mk(svg, 'g', { transform: 'translate(1300 ' + Math.round(y * k * yy) + ')' });
-    const g = mk(wrap, 'g', { class: 'drift', opacity: .22 }); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off * 3) % dur)).toFixed(2) + 's';
+    const wrap = mk(svg, 'g', { transform: 'translate(' + x0 + ' ' + Math.round(y * k * yy) + ')' });
+    const g = mk(wrap, 'g', { class: 'drift', opacity: .22 }); g.style.setProperty('--dist', dist); g.style.animationDuration = dur + 's'; g.style.animationDelay = '-' + (((t + off * 3) % dur)).toFixed(2) + 's';
     mk(g, 'path', { d: 'M-9 0Q-4.5 -6 0 0Q4.5 -6 9 0', fill: 'none', stroke: '#e8f4f3', 'stroke-width': 2, 'stroke-linecap': 'round', transform: 'scale(' + z * (k < .6 ? .8 : 1.2) + ')' });
   });
 }
-// night sky for the tonight panel: a slightly different sky above a horizon, stars, and a crescent moon that stays put
-function drawNight(svg, hz, mood) {
-  const mx = innerWidth <= 820 ? 840 : 1125;   // the moon sits above the goal flag on wide screens; phones crop the sides so it stays closer in
+// night sky for the tonight panel, drawn in the panel's own pixels: a slightly different sky above a horizon, stars, a crescent moon above the goal flag, and swells
+function drawNight(svg, W, H, hz, mood) {
+  const phone = W < 500, mr = phone ? 15 : 28, mx = W - (phone ? 40 : 82), my = phone ? 34 : 84, sc = mr / 23;
   const df = mk(svg, 'defs', {}), gr = mk(df, 'linearGradient', { id: 'nsky', x1: 0, y1: 0, x2: 0, y2: 1 });
   [['0', '#091a33'], ['.75', '#0f2e57'], ['1', '#1a4673']].forEach(([o, c]) => mk(gr, 'stop', { offset: o, 'stop-color': c }));
   const gl = mk(df, 'linearGradient', { id: 'glass', x1: 0, y1: 0, x2: 0, y2: 1 }); mk(gl, 'stop', { offset: 0, 'stop-color': '#cfe0e6', 'stop-opacity': .16 }); mk(gl, 'stop', { offset: .35, 'stop-color': '#cfe0e6', 'stop-opacity': 0 });
-  mk(svg, 'rect', { x: -300, y: -100, width: 1800, height: hz + 100, fill: 'url(#nsky)' });
-  mk(svg, 'rect', { x: -300, y: hz, width: 1800, height: 2, fill: '#3a6aa0' });
-  [[90, 52, 1.4], [170, 88, 1], [250, 60, 1.2], [330, 100, .9], [420, 48, 1.1], [520, 82, 1], [610, 56, 1.3], [690, 104, .9], [905, 54, 1.2], [980, 96, 1], [1060, 50, 1.1], [40, 100, .9], [1000, 70, .8]].forEach(([x, y, r]) => mk(svg, 'circle', { cx: x, cy: y, r, fill: '#e8f4f3', opacity: .55 }));
-  mk(svg, 'circle', { cx: mx, cy: 80, r: 46, fill: '#efe6cf', opacity: .07 }); mk(svg, 'circle', { cx: mx, cy: 80, r: 34, fill: '#efe6cf', opacity: .09 });
-  mk(svg, 'path', { d: 'M' + mx + ' 57A23 23 0 0 0 ' + mx + ' 103A34 34 0 0 1 ' + mx + ' 57Z', fill: '#f1e8d0', transform: 'rotate(-22 ' + mx + ' 80)' });
+  mk(svg, 'rect', { x: -50, y: -50, width: W + 100, height: hz + 50, fill: 'url(#nsky)' });
+  mk(svg, 'rect', { x: -50, y: hz, width: W + 100, height: 2, fill: '#3a6aa0' });
+  [[.06, .12, 1.4], [.12, .33, 1], [.18, .18, 1.2], [.24, .4, .9], [.3, .1, 1.1], [.37, .3, 1], [.44, .15, 1.3], [.5, .45, .9], [.63, .12, 1.2], [.7, .38, 1], [.76, .08, 1.1], [.03, .42, .9], [.88, .3, .8], [.56, .28, .8]].forEach(([fx, fy, r]) => { const x = fx * W; if (Math.abs(x - mx) > mr * 3) mk(svg, 'circle', { cx: x, cy: fy * hz, r, fill: '#e8f4f3', opacity: .55 }); });
+  mk(svg, 'circle', { cx: mx, cy: my, r: mr * 2, fill: '#efe6cf', opacity: .07 }); mk(svg, 'circle', { cx: mx, cy: my, r: mr * 1.48, fill: '#efe6cf', opacity: .09 });
+  mk(svg, 'path', { d: 'M' + mx + ' ' + (my - mr) + 'A' + mr + ' ' + mr + ' 0 0 0 ' + mx + ' ' + (my + mr) + 'A' + (mr * 1.48) + ' ' + (mr * 1.48) + ' 0 0 1 ' + mx + ' ' + (my - mr) + 'Z', fill: '#f1e8d0', transform: 'rotate(-22 ' + mx + ' ' + my + ')' });
   // the ocean: layered swells, far ones small and slow, near ones big and quick, all sliding one wavelength per loop so they never jump
-  const amp = mood === 'storm' ? 2.4 : mood === 'becalmed' ? .35 : 1;
-  [[hz + 8, 1.6, 150, 34, .07], [hz + 30, 2.6, 230, 26, .08], [hz + 62, 3.8, 340, 20, .09], [hz + 100, 5.2, 470, 15, .11], [hz + 138, 6.8, 620, 11, .13]].forEach(([y, a0, wl, d, op]) => {
-    const a = a0 * amp, g = mk(svg, 'g', {}), w = mk(g, 'g', { class: 'wv' }); w.style.setProperty('--wl', wl + 'px'); w.style.setProperty('--d', d + 's');
-    let dd = 'M-' + (300 + wl) + ' ' + y + ' Q-' + (300 + wl - wl / 4) + ' ' + (y - 2 * a) + ' -' + (300 + wl - wl / 2) + ' ' + y;
-    for (let x = -(300 + wl) + wl / 2; x < 1500 + wl; x += wl / 2) dd += ' T' + (x + wl / 2) + ' ' + y;
-    mk(w, 'path', { d: dd + ' V520 H-' + (300 + wl) + 'Z', fill: '#3f66a3', opacity: op });
+  const amp = mood === 'storm' ? 2.4 : mood === 'becalmed' ? .35 : 1, oh = H - hz, ws = phone ? .6 : 1.2;
+  [[.04, 1.6, 150, 34, .07], [.15, 2.6, 230, 26, .08], [.32, 3.8, 340, 20, .09], [.52, 5.2, 470, 15, .11], [.74, 6.8, 620, 11, .13]].forEach(([fy, a0, wl0, d, op]) => {
+    const y = hz + fy * oh, a = a0 * amp * ws, wl = Math.round(wl0 * ws), g = mk(svg, 'g', {}), w = mk(g, 'g', { class: 'wv' }); w.style.setProperty('--wl', wl + 'px'); w.style.setProperty('--d', d + 's');
+    let dd = 'M-' + (50 + wl) + ' ' + y + ' Q-' + (50 + wl - wl / 4) + ' ' + (y - 2 * a) + ' -' + (50 + wl - wl / 2) + ' ' + y;
+    for (let x = -(50 + wl) + wl / 2; x < W + 50 + wl; x += wl / 2) dd += ' T' + (x + wl / 2) + ' ' + y;
+    mk(w, 'path', { d: dd + ' V' + (H + 40) + ' H-' + (50 + wl) + 'Z', fill: '#3f66a3', opacity: op });
     mk(w, 'path', { d: dd, fill: 'none', stroke: '#98b3dc', 'stroke-width': 1.3, opacity: op * 2.4 });
   });
 }
 // problems at sea, shown on the tonight panel: 'becalmed' (no orders for a while) and 'storm'
-function drawMood(svg, mood) {
+function drawMood(svg, mood, W, H, hz) {
   const g = mk(svg, 'g', {});
   if (mood === 'becalmed') {
-    mk(g, 'rect', { x: -300, y: -100, width: 1800, height: 700, fill: '#b9c9cf', opacity: .07 });   // flat, hazy air
-    mk(g, 'rect', { x: -300, y: 211, width: 1800, height: 260, fill: 'url(#glass)', opacity: 1 });
+    mk(g, 'rect', { x: -50, y: -50, width: W + 100, height: H + 100, fill: '#b9c9cf', opacity: .07 });   // flat, hazy air
+    mk(g, 'rect', { x: -50, y: hz, width: W + 100, height: H - hz + 50, fill: 'url(#glass)' });
     return;
   }
   if (mood !== 'storm') return;
-  mk(g, 'rect', { x: -300, y: -100, width: 1800, height: 311, fill: '#04101a', opacity: .55 });
-  mk(g, 'rect', { x: -300, y: 211, width: 1800, height: 300, fill: '#04101a', opacity: .22 });
-  [[300, 60, 1.5], [560, 44, 1.9], [760, 92, 1.7], [980, 50, 1.6], [120, 90, 1.3]].forEach(([x, y, sc]) => {   // heavy dark cloud banks, one over the moon
-    const c = mk(g, 'g', { transform: 'translate(' + x + ' ' + y + ') scale(' + sc + ')', fill: '#1b2a36', opacity: .8 });
+  mk(g, 'rect', { x: -50, y: -50, width: W + 100, height: hz + 50, fill: '#04101a', opacity: .55 });
+  mk(g, 'rect', { x: -50, y: hz, width: W + 100, height: H - hz + 50, fill: '#04101a', opacity: .22 });
+  [[.2, .22, 1.5], [.42, .12, 1.9], [.62, .3, 1.7], [.84, .14, 1.6], [.06, .32, 1.3]].forEach(([fx, fy, sc]) => {   // heavy dark cloud banks, one over the moon
+    const c = mk(g, 'g', { transform: 'translate(' + fx * W + ' ' + fy * hz + ') scale(' + sc * (H / 380) + ')', fill: '#1b2a36', opacity: .8 });
     [[0, 0, 46, 15], [-34, 7, 30, 11], [36, 6, 34, 12], [8, -9, 28, 13]].forEach(([cx, cy, rx, ry]) => mk(c, 'ellipse', { cx, cy, rx, ry }));
   });
-  const bolt = mk(g, 'g', { class: 'flash' });
-  mk(bolt, 'rect', { x: -300, y: -100, width: 1800, height: 700, fill: '#dfeaff' });
-  mk(bolt, 'path', { d: 'M470 70L448 128L466 126L440 205L492 112L472 114L496 70Z', fill: '#fff6c8' });
+  const bolt = mk(g, 'g', { class: 'flash' }), bx = W * .32;
+  mk(bolt, 'rect', { x: -50, y: -50, width: W + 100, height: H + 100, fill: '#dfeaff' });
+  mk(bolt, 'path', { d: 'M' + (bx + 10) + ' ' + (hz * .3) + 'L' + (bx - 12) + ' ' + (hz * .62) + 'L' + (bx + 6) + ' ' + (hz * .6) + 'L' + (bx - 20) + ' ' + hz + 'L' + (bx + 32) + ' ' + (hz * .55) + 'L' + (bx + 12) + ' ' + (hz * .56) + 'L' + (bx + 36) + ' ' + (hz * .3) + 'Z', fill: '#fff6c8' });
   const rn = mk(g, 'g', { class: 'rain', opacity: .3 });
-  for (let i = 0; i < 70; i++) { const x = -200 + (i * 53) % 1500, y = -200 + (i * 97) % 520; mk(rn, 'path', { d: 'M' + x + ' ' + y + 'l-9 26', stroke: '#bcd3e0', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); }
+  for (let i = 0; i < 70; i++) { const x = -100 + (i * 53) % (W + 100), y = -180 + (i * 97) % (H + 180); mk(rn, 'path', { d: 'M' + x + ' ' + y + 'l-9 26', stroke: '#bcd3e0', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); }
+}
+let skyKey = '';
+function layoutSky() {   // sized from the live panel: the horizon sits halfway up the mast, the moon above the flag; redrawn when the panel changes shape
+  const svg = $('shSky'), r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const bt = $('sBoat').getBoundingClientRect(), tr = $('sFill').getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
+  const hz = Math.round(tr.top + tr.height / 2 - r.top - bt.height * .49), key = W + 'x' + H + 'x' + hz; if (key === skyKey) return; skyKey = key;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('preserveAspectRatio', 'none'); svg.textContent = '';
+  drawNight(svg, W, H, hz, MOOD); drawSky(svg, H, .6, .8, .55 * hz / (H * .55), W); drawMood(svg, MOOD, W, H, hz);
 }
 function drawVoyageMap(svg, v, zoom, lead) {
   svg.textContent = ''; if (!zoom) drawSky(svg, 380);
@@ -476,8 +487,7 @@ function drawCrew() {
   const sv = $('sVb'), flip = bp > 58; sv.textContent = MOOD === 'becalmed' ? 'No wind at all. Order something to fill my sails!' : MOOD === 'storm' ? 'Storm! Hold on, keep the orders coming!' : vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
   $('gFlag').style.display = c.cleared ? 'none' : '';
-  $('sEnd').innerHTML = '<b>Tonight\u2019s goal</b>' + num(c.goalKm) + ' km';
-  drawFooter($('fCrew'));
+  drawTonightText(c); layoutSky();
 }
 let qrSvg = '';
 function qrMarkup() {   // QR code to the menu on this same address, drawn once
@@ -490,13 +500,13 @@ function qrMarkup() {   // QR code to the menu on this same address, drawn once
   } catch (e) { qrSvg = ''; }
   return qrSvg;
 }
-function drawFooter(el) {   // the rule, the prize and how to order: for someone seeing the screen for the first time
-  const per = V ? V.per : 4, live = C && C.on && !C.ended, g = live ? num(C.goalKm) : '';
-  const mid = live && C.cleared ? '<b>Goal reached!</b> Everyone who ordered tonight gets a bonus loyalty stamp.<small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per chi ha ordinato.</small>'
-    : live ? 'Reach ' + g + ' km tonight and everyone who ordered gets a <b>bonus loyalty stamp</b>.<small lang="it">Raggiungi ' + g + ' km stasera: un timbro fedelt\u00e0 bonus per chi ha ordinato.</small>'
-    : 'Every order sails Vinny closer to Florence.<small lang="it">Ogni ordine avvicina Vinny a Firenze.</small>';
-  const rule = $('sRule'); if (rule) rule.innerHTML = '<b>1 order = ' + per + ' km</b> <i lang="it">\u00b7 1 ordine = ' + per + ' km</i>';
-  el.innerHTML = '<div class="pz">' + mid + '</div><div class="qr"><div>Scan to order<small lang="it">Scansiona e ordina</small></div>' + qrMarkup() + '</div>';
+function drawTonightText(c) {   // the rule, the prize and how to order, folded into the tonight panel for someone seeing the screen for the first time
+  const per = V ? V.per : 4, g = num(c.goalKm);
+  $('sRule').innerHTML = '<b>1 order = ' + per + ' km</b> <i lang="it">\u00b7 1 ordine = ' + per + ' km</i>';
+  $('sEnd').innerHTML = c.cleared
+    ? '<b>Goal reached!</b><span class="pz1">Everyone who ordered gets a <u>bonus loyalty stamp</u></span><small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per tutti</small>'
+    : '<b>Tonight\u2019s goal \u00b7 ' + g + ' km</b><span class="pz1">Everyone who orders gets a <u>bonus loyalty stamp</u></span><small lang="it">Un timbro fedelt\u00e0 bonus per tutti</small>';
+  const q = $('qrBox'); if (q && !q.firstChild) q.innerHTML = '<div>Scan to order<small lang="it">Scansiona e ordina</small></div>' + qrMarkup();
 }
 function vinnyGoalLine(c) {   // Vinny's own words about tonight's distance
   const seed = c.last ? c.last.at : Math.floor(Date.now() / 45000), left = num(Math.max(0, c.goalKm - c.km));
@@ -590,7 +600,7 @@ async function tick() {
 let curT; const hideCur = () => document.body.classList.add('nocur'); hideCur();
 document.addEventListener('mousemove', () => { document.body.classList.remove('nocur'); clearTimeout(curT); curT = setTimeout(hideCur, 3000); });   // the pointer shows while you move it, and hides after 3 s so it never sits on the projector
 const MOOD = new URLSearchParams(location.search).get('mood') || '';   // ?mood=becalmed or ?mood=storm previews the problems at sea
-drawNight($('shSky'), 211, MOOD); drawSky($('shSky'), 380, .6, .8, .8); drawMood($('shSky'), MOOD); document.querySelector('#sCrew .shared').dataset.mood = MOOD;   // clouds drifting behind tonight's goal panel, faster than the strip
+document.querySelector('#sCrew .shared').dataset.mood = MOOD; addEventListener('resize', () => { skyKey = ''; layoutSky(); });
 tick(); setInterval(tick, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 </script>
 </body>
