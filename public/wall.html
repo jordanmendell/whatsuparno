@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vinny's Voyage to Florence · Surf Ventura</title>
-<meta name="description" content="Captain Josh's cousin Vinny is sailing from San Diego to Surf Ventura in Florence. Every drink and snack sails him closer.">
+<title>Where's Vinny? · Surf Ventura</title>
+<meta name="description" content="Captain Josh's cousin is sailing from San Diego to Florence, and he's lost at sea. Find out where he is right now.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Surf Ventura">
-<meta property="og:title" content="Vinny's Voyage to Florence">
-<meta property="og:description" content="Captain Josh's cousin Vinny is sailing from San Diego to Surf Ventura in Florence. Every drink and snack sails him closer. Follow the voyage live.">
+<meta property="og:title" content="Where's Vinny?">
+<meta property="og:description" content="Captain Josh's cousin is sailing from San Diego to Florence, and he's lost at sea. Find out where he is right now.">
 <meta property="og:url" content="%ORIGIN%/wall">
 <meta property="og:image" content="%ORIGIN%/wall-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Vinny, Captain Josh's cousin, in sunglasses and a Hawaiian shirt, with a little sailing ship on its way to Florence">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vinny's Voyage to Florence">
-<meta name="twitter:description" content="Captain Josh's cousin Vinny is sailing from San Diego to Surf Ventura in Florence. Every drink and snack sails him closer.">
+<meta name="twitter:title" content="Where's Vinny?">
+<meta name="twitter:description" content="Captain Josh's cousin is sailing from San Diego to Florence, and he's lost at sea. Find out where he is right now.">
 <meta name="twitter:image" content="%ORIGIN%/wall-og.jpg">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#13110f">
@@ -129,7 +129,7 @@
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sCrew" hidden>
-  <div class="hd"><div class="grow"><h1>Sail Vinny to Florence</h1><div class="sub">Captain Josh&rsquo;s cousin is sailing from San Diego to Surf Ventura. Your orders push him closer.</div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vb vb2" id="cVb"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
+  <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vb vb2" id="cVb"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
   <svg class="mini" id="miniSvg" viewBox="0 0 1184 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="job"><div><div class="tag">Tonight&rsquo;s job</div><h2>Keep the boat going: feed the crew together, get Vinny to Florence</h2></div></div>
   <div class="row">
@@ -161,7 +161,7 @@
 </div>
 
 <div class="stage" id="sVoy" hidden>
-  <div class="hd"><div class="grow"><h1>Sail Vinny to Florence</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
+  <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
   <div class="vwrap" id="vWrap"><svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
   <div class="vc">
     <div class="card"><small>Vinny has been at sea</small><b id="vHow"></b><span id="vHowS"></span></div>
@@ -314,6 +314,12 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
   const vg = mk(g, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
   const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
 }
+function whereLine(v) {   // the answer to "Where's Vinny?", in one short line
+  if (v.arrived) return 'He made it to Florence!';
+  if (v.km < 40) return 'Just leaving San Diego.';
+  const nx = v.next ? v.next.name : 'Florence', left = v.next ? num(v.next.left) : '0';
+  return (v.prev && v.prev !== 'San Diego' ? 'Past ' + v.prev + ', sailing for ' + nx : 'Sailing for ' + nx) + ', ' + left + ' km to go.';
+}
 // Captain Josh moves and flaps his mouth while a new line is "spoken"
 let joshLine = '', joshTimer = null, joshStop = null;
 function joshSay(text) {
@@ -332,7 +338,7 @@ function drawCrew() {
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; drawMini($('miniSvg'), V); }
   joshSay(captainLine(c));
-  if (V) $('cVb').textContent = vinnyLine(V);
+  if (V) { $('cVb').textContent = vinnyLine(V); $('cSub').textContent = whereLine(V) + ' Captain Josh\u2019s cousin is sailing to Florence. Your orders push him closer.'; }
   $('sCnt').textContent = c.count; $('sOf').textContent = 'of ' + c.target + ' drinks and snacks tonight';
   $('sFill').style.width = Math.min(100, Math.round(100 * c.count / c.target)) + '%';
   const ms = $('ms'); ms.textContent = '';
@@ -356,7 +362,7 @@ function vinnyLine(v) {
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').textContent = 'Captain Josh\u2019s cousin Vinny is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer.';
+  $('vSub').textContent = whereLine(v) + ' Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
   $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
