@@ -182,7 +182,6 @@
     <div class="card fin"><small>Time left to Surf Ventura, Florence</small><b id="vFinB"></b><span id="vFinS"></span></div>
     <div class="card"><small id="vTonL">Tonight’s goal</small><b id="vTonB"></b><span id="vTonS"></span></div>
   </div>
-  <div class="ftr" id="fVoy"></div>
 </div>
 
 <div class="flash" id="flash"></div>
@@ -404,7 +403,7 @@ function vinnyLine(v) {
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').innerHTML = esc(whereLine(v)) + ' Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every order sails him ' + v.per + ' km closer.<span class="it" lang="it">Il cugino di Josh naviga da San Diego a Surf Ventura. Ogni ordine lo avvicina di ' + v.per + ' km.</span>';
+  $('vSub').innerHTML = esc(whereLine(v)) + ' Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every order sails him ' + v.per + ' km closer.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
   $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -412,10 +411,9 @@ function drawVoyage() {
   $('vNextS').textContent = nx ? num(v.next.left) + ' km to go' : 'Time to celebrate';
   const pl = v.plan, mo = pl ? Math.round(pl.daysLeft / 30) : 0;
   $('vFinB').textContent = v.arrived ? 'Florence' : pl ? 'About ' + (mo >= 2 ? mo + ' months' : mo === 1 ? '1 month' : Math.max(1, Math.round(pl.daysLeft / 7)) + ' weeks') : 'Florence';
-  $('vFinS').textContent = v.arrived ? 'Vinny made it' : pl ? 'about ' + pl.nightsLeft + ' nights to go at this pace' : num(v.total - v.km) + ' km to go';
+  $('vFinS').textContent = v.arrived ? 'Vinny made it' : pl ? 'about ' + pl.nightsLeft + ' nights to go' : num(v.total - v.km) + ' km to go';
   $('vTonL').textContent = 'Tonight\u2019s goal: ' + v.goal.items + ' orders';
   $('vTonB').textContent = '+' + num(v.goal.km) + ' km';
-  drawFooter($('fVoy'));
   $('vTonS').textContent = (v.tonight > 0 ? num(v.tonight) + ' km sailed so far \u00b7 ' : '') + v.goal.pct + '% of the whole trip';
 }
 // Order served: zoom into the ship, sail it to its new place, zoom back out
