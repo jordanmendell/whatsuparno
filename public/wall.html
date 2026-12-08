@@ -270,6 +270,7 @@ function captainLine(c) {
 }
 // our own little wooden sailing ship, drawn around (0,0) at the waterline
 function drawShip(g) {
+  g = mk(g, 'g', { transform: 'scale(-1 1)' });   // bow points right, the way he sails
   const P = (d, fill, extra) => mk(g, 'path', Object.assign({ d, fill }, extra || {}));
   mk(g, 'ellipse', { cx: 0, cy: 8, rx: 34, ry: 4, fill: '#0b2128', opacity: .45 });
   P('M-4 -48V-10', 'none', { stroke: '#6b3a1f', 'stroke-width': 3.2, 'stroke-linecap': 'round' });
