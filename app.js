@@ -1646,7 +1646,8 @@ async function handleApi(req, res, url) {
     const me = profileFrom(req), now = Date.now(); let pl = spotLive.players[pid];
     if (!pl) { const used = new Set(Object.values(spotLive.players).filter((q) => now - q.last < 9000).map((q) => q.ci)); let ci = 0; while (used.has(ci) && ci < 7) ci++; pl = spotLive.players[pid] = { name: '', found: 0, last: now, profile: '', inVenue: false, ci }; }
     pl.last = now; pl.profile = me ? me.id : ''; pl.inVenue = venueOk(req, url);
-    if (!pl.name) pl.name = (me && me.name ? String(me.name).split(/\s+/)[0] : 'Guest ' + Object.keys(spotLive.players).length).slice(0, 14);
+    if (me && me.name) pl.name = String(me.name).split(/\s+/)[0].slice(0, 14);   // a profile that shows up later replaces the guest name
+    else if (!pl.name) pl.name = ('Guest ' + Object.keys(spotLive.players).length).slice(0, 14);
     if (spotLive.phase === 'idle') spotNewRound(now);
     return send(res, 200, spotView(pid));
   }
