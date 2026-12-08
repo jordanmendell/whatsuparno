@@ -44,7 +44,12 @@
   .cap .jav { width: 15vh; height: 15vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
   .shared { flex: 1; border: 1px solid #3a342c; background: var(--panel); border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
-  .track { height: 3.2vh; border-radius: 2vh; background: #2a251f; overflow: hidden; } .fill { height: 100%; width: 0; background: linear-gradient(90deg, #b9803a, #d9a45a); transition: width .8s; }
+  .trackw { margin-left: 1.4vh; margin-right: 1.4vh; }
+  .track { position: relative; height: .7vh; background: radial-gradient(circle, #5d6d73 .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
+  .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
+  .pd { position: absolute; top: 50%; width: 1.5vh; height: 1.5vh; border-radius: 50%; transform: translate(-50%, -50%); background: var(--panel); border: .4vh solid #efe8dc; box-sizing: border-box; }
+  .pd.big { width: 2.6vh; height: 2.6vh; border-width: .5vh; } .pd.done { background: #d9a45a; border-color: #d9a45a; }
+  .lab b { display: block; font-weight: 400; color: #d9a45a; font-size: 3vh; } .lab > span { display: block; } .lab > span:last-child { text-align: right; }
   .prize { margin-left: 0; text-align: center; border: 1px solid var(--gold); border-radius: 1.8vh; padding: 1.2vh 1.2vw; font-size: 2.8vh; line-height: 1.2; } .prize b { color: var(--gold); font-weight: 600; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
   .c { border-radius: 1.8vh; padding: 1.2vh .9vw; display: flex; flex-direction: column; background: var(--panel); border: 1px solid #3a342c; min-height: 0; overflow: hidden; }
@@ -78,7 +83,7 @@
   .vtop .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1vw; font-size: 2.6vh; line-height: 1.2; max-width: 15vw; margin-bottom: 3vh; position: relative; }
   .vtop .vb2:after { content: ""; position: absolute; right: -1.1vh; bottom: 2vh; border: 1.1vh solid transparent; border-left-color: var(--text); border-right: 0; }
   .trackw { position: relative; margin-top: 7vh; } .vb3 { position: absolute; top: -9.4vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
-  .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { position: absolute; top: -8.4vh; height: 11vh; transform: translateX(-50%); transition: left .8s; }
+  .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { position: absolute; top: -9.9vh; height: 11vh; transform: translateX(-50%); transition: left .8s; }
   .lab { display: flex; justify-content: space-between; font-size: 2.4vh; color: var(--muted); } .note { font-size: 2.6vh; color: var(--muted); }
   .flash { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--gold); color: #13110f; border-radius: 14px; padding: 10px 18px; font: 600 18px system-ui, sans-serif; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 60; } .flash.on { opacity: 1; }
   .vwrap { display: contents; }
@@ -96,8 +101,8 @@
     .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
     .big b { font-size: 64px; } .big span { font-size: 16px; }
-    .track { height: 16px; }
-    .vb3 { display: none; } .trackw { margin-top: 44px; } .boat { top: -50px; height: 62px; } .lab { font-size: 13px; } .note { font-size: 14px; }
+    .track { height: 5px; background-size: 10px 5px; } .pd { width: 12px; height: 12px; border-width: 3px; } .pd.big { width: 20px; height: 20px; border-width: 4px; } .lab b { font-size: 16px; } .trackw { margin-left: 12px; margin-right: 12px; }
+    .vb3 { display: none; } .trackw { margin-top: 44px; } .boat { top: -57px; height: 62px; } .lab { font-size: 13px; } .note { font-size: 14px; }
     .prize { font-size: 15px; padding: 10px 12px; border-radius: 14px; }
     .vin { align-items: center; gap: 10px; } .vin svg { height: 70px; } .vin .vb { font-size: 15px; max-width: none; flex: 1; margin: 0; padding: 10px 12px; border-radius: 14px; }
     .vin .vb:after { right: auto; left: -9px; bottom: auto; top: 50%; margin-top: -9px; border: 9px solid transparent; border-right: 9px solid var(--text); border-left: 0; }
@@ -149,7 +154,7 @@
       </svg></div><div class="cn">Captain Josh</div></div>
     <div class="shared">
       <div class="big"><b id="sCnt">0</b><span id="sOf"></span></div>
-      <div class="trackw"><div class="track"><div class="fill" id="sFill"></div></div><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
+      <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd" style="left:25%"></i><i class="pd" style="left:50%"></i><i class="pd" style="left:75%"></i><i class="pd big" style="left:100%"></i></div><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span>0 km</span><span id="sEnd"></span></div>
       <div class="note" id="sNote"></div>
     </div>
@@ -332,12 +337,13 @@ function drawCrew() {
   $('cJob').textContent = 'Tonight: sail Vinny ' + num(c.goalKm) + ' km';
   $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight';
   $('sFill').style.width = pct + '%';
+  document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
   if (first) { const sg = mk(bt, 'g', { transform: 'translate(0 8) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
   const bp = Math.min(Math.max(pct, 5), 94); bt.style.left = bp + '%';
   const sv = $('sVb'), flip = bp > 58; sv.textContent = vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
-  $('sEnd').textContent = num(c.goalKm) + ' km: bonus stamp for everyone';
+  $('sEnd').innerHTML = '<b>' + (V && V.next ? V.next.name : 'Florence') + '</b>' + num(c.goalKm) + ' km: bonus stamp for everyone';
   $('sNote').textContent = c.count + ' of ' + c.target + ' orders so far. Every order sails Vinny ' + (V ? V.per : 4) + ' km closer.';
   $('prize').innerHTML = c.cleared ? '<b>Goal reached!</b> Everyone who ordered tonight gets a bonus loyalty stamp.' : 'Every order sails Vinny closer. Reach ' + num(c.goalKm) + ' km tonight and <b>everyone gets a bonus loyalty stamp</b>.';
 }
