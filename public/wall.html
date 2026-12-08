@@ -84,7 +84,7 @@
   .vtop .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1vw; font-size: 2.6vh; line-height: 1.2; max-width: 15vw; margin-bottom: 3vh; position: relative; }
   .vtop .vb2:after { content: ""; position: absolute; right: -1.1vh; bottom: 2vh; border: 1.1vh solid transparent; border-left-color: var(--text); border-right: 0; }
   .trackw { position: relative; } .vb3 { position: absolute; top: -9.4vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
-  .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { position: absolute; top: -9.9vh; height: 11vh; transform: translateX(-50%); transition: left .8s, transform .8s; }
+  .vb3:after { content: ""; position: absolute; bottom: 1.6vh; border: 1.1vh solid transparent; } .vb3.r:after { left: -1.1vh; border-left: 0; border-right-color: var(--text); } .vb3.l:after { right: -1.1vh; border-right: 0; border-left-color: var(--text); } .boat { z-index: 2; position: absolute; top: -9.9vh; height: 11vh; transform: translateX(-50%); transition: left .8s, transform .8s; }
   .lab { display: flex; justify-content: space-between; font-size: 2.4vh; color: var(--muted); } .note { font-size: 2.6vh; color: var(--muted); }
   .flash { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--gold); color: #13110f; border-radius: 14px; padding: 10px 18px; font: 600 18px system-ui, sans-serif; opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 60; } .flash.on { opacity: 1; }
   .vwrap { display: contents; }
@@ -325,11 +325,14 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     mk(svg, 'circle', { cx: X(k), cy: Y(k), r: 8, fill: done ? '#d9a45a' : '#0f2a33', stroke: done ? 'none' : '#efe8dc', 'stroke-width': 3 });
     mk(svg, 'text', { x: X(k), y: Y(k) + 28, 'text-anchor': k === n - 1 ? 'end' : 'middle', 'font-size': 16, fill: eta ? '#d9a45a' : (done ? '#efe8dc' : '#9a8f7e') }, (fin ? 'Florence' : p.name) + (eta ? ' \u00b7 ' + etaTxt(p.eta) : ''));
   });
+  if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // dashes from Vinny to tonight's goal, drawn first so the ship covers their start
+    const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
+    mk(svg, 'path', { d: 'M' + sx + ' ' + sy + ' L' + gx + ' ' + gy, fill: 'none', stroke: AHEAD, 'stroke-width': 3.5, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });   // dashes from Vinny to tonight's goal
+  }
   const g = mk(svg, 'g', { transform: 'translate(' + sx + ' ' + (sy + 4) + ')' });
   drawShip(g);
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale)
     const gx = sx + 64, gy = sy + (j !== i ? (Y(j) - Y(i)) / (X(j) - X(i)) * 64 : 0);
-    mk(svg, 'path', { d: 'M' + (sx + 28) + ' ' + (sy + (gy - sy) * 28 / 64) + ' L' + gx + ' ' + gy, fill: 'none', stroke: AHEAD, 'stroke-width': 3.5, 'stroke-dasharray': '2 9', 'stroke-linecap': 'round' });   // dashes from Vinny to tonight's goal
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 40), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 40) + 'h22l-6 7l6 7h-22z', fill: '#e5483b' });
     mk(svg, 'circle', { cx: gx, cy: gy, r: 6, fill: '#0f2a33', stroke: '#e5483b', 'stroke-width': 3.5 });
