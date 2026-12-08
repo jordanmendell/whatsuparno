@@ -50,6 +50,9 @@
   .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
   .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
   .shared > :not(.skyp) { position: relative; z-index: 1; } .skyp { position: absolute !important; inset: 0; width: 100%; height: 100%; z-index: 0 !important; pointer-events: none; }
+  .shared.glide .fill { transition: width 2.4s cubic-bezier(.45, 0, .25, 1); } .shared.glide .boat { transition: left 2.4s cubic-bezier(.45, 0, .25, 1), transform .8s; }
+  .pop { position: absolute; top: -12vh; z-index: 3; transform: translateX(-50%); color: #ffd98a; font: 600 3.8vh system-ui, sans-serif; text-shadow: 0 .2vh 1vh #000a; opacity: 0; pointer-events: none; } .pop.on { animation: popup 2.8s ease-out; }
+  @keyframes popup { 0% { opacity: 0; transform: translate(-50%, 1vh) } 15% { opacity: 1; transform: translate(-50%, 0) } 70% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -3vh) } }
   .trackw { margin: auto 1.4vh 0; } .shared .big { margin-bottom: 9vh; } .shared .lab { margin-top: 1.4vh; } .shared .big .note { margin-left: auto; text-align: right; align-self: center; }
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #4fd48a .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
   .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #d9a45a; border-radius: 1vh; transition: width .8s; }
@@ -188,7 +191,7 @@
       </svg></div><div class="cn">Captain Josh</div><div class="qrb" id="qrBox"></div></div>
     <div class="shared"><svg class="skyp" id="shSky" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="big"><b id="sCnt">0</b><div class="txt"><span id="sOf"></span><small id="sRule"></small></div></div>
-      <div class="trackw"><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
+      <div class="trackw"><div class="pop" id="sPop"></div><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="boat" id="sBoat" viewBox="-55 -56 110 70" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span id="sStart">0 km</span><span id="sEnd"></span></div>
     </div>
   </div>
@@ -302,6 +305,13 @@ function drawVoyageMap(svg, v, zoom, lead) {
   const t = b.km > a.km ? Math.min(1, Math.max(0, (v.km - a.km) / (b.km - a.km))) : 1;
   const shipL = Math.min(len, (PORT_AT[i] + (PORT_AT[Math.min(i + 1, PORT_AT.length - 1)] - PORT_AT[i]) * t) * len + (lead || 0));
   mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#d9a45a', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': shipL + ' ' + len });
+  if (zoom && v.mark != null) {   // the zoom-in: where Vinny was before this order, and the stretch he sailed since
+    const lenAt = (km) => { let j = 0; for (let k = 0; k < v.ports.length - 1; k++) if (km >= v.ports[k].km) j = k; const A = v.ports[j], B = v.ports[Math.min(j + 1, v.ports.length - 1)], tt = B.km > A.km ? Math.min(1, Math.max(0, (km - A.km) / (B.km - A.km))) : 1; return Math.min(len, (PORT_AT[j] + (PORT_AT[Math.min(j + 1, PORT_AT.length - 1)] - PORT_AT[j]) * tt) * len); };
+    const L0 = lenAt(v.mark), tp = []; for (let L = L0; L < shipL; L += 3) { const q = pos(L); tp.push(q.x + ' ' + q.y); } const qe = pos(shipL); tp.push(qe.x + ' ' + qe.y);
+    if (tp.length > 1) mk(svg, 'path', { d: 'M' + tp.join(' L'), fill: 'none', stroke: '#ffe2a8', 'stroke-width': 12, 'stroke-linecap': 'round', opacity: .95 });
+    const m0 = pos(L0); mk(svg, 'circle', { cx: m0.x, cy: m0.y, r: 11, fill: '#061021', stroke: '#efe8dc', 'stroke-width': 4 });
+    mk(svg, 'text', { x: m0.x, y: m0.y + 38, 'text-anchor': 'middle', 'font-size': 17, fill: '#efe8dc' }, 'was here');
+  }
   const last = v.ports.length - 1, sNow = pos(shipL), boxes = [];
   v.ports.forEach((p, k) => {
     const pt = pos(PORT_AT[k] * len), done = v.km >= p.km, isNext = v.next && v.next.name === p.name, fin = k === last, up = PORT_UP[k] && (zoom || Math.hypot(pt.x - sNow.x, pt.y - sNow.y) > 150), anchor = fin ? 'end' : 'middle', tx = fin ? pt.x + 18 : pt.x;
@@ -468,14 +478,22 @@ function joshSay(text) {
   joshStop = setTimeout(() => { clearInterval(joshTimer); av.classList.remove('talk'); m.setAttribute('d', 'M90 151 Q100 158 110 151'); m.setAttribute('fill', 'none'); }, Math.min(5500, 1400 + text.length * 45));
 }
 let ANG = 0;
+let shownKm = null, cntRaf = 0, glideT;
+function countTo(to) {   // the tonight number rolls up from where it was; true when it grew
+  const el = $('sCnt'), from = shownKm; shownKm = to; cancelAnimationFrame(cntRaf);
+  if (from === null || to <= from) { el.textContent = num(to); return 0; }
+  const t0 = performance.now(), f = (now) => { const t = Math.min(1, (now - t0) / 2400); el.textContent = num(Math.round(lerp(from, to, easeIO(t)))); if (t < 1) cntRaf = requestAnimationFrame(f); }; cntRaf = requestAnimationFrame(f); return to - from;
+}
 function drawCrew() {
+  if (sailing) { crewHeld = true; return; }   // the zoom-in covers the screen: update the panel when it ends
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; ANG = drawMini($('miniSvg'), V) || 0; }
   joshSay(captainLine(c));
   if (V) { $('cSub').innerHTML = 'Cousin Vinny is sailing from San Diego to Florence! Every drink or snack pushes him closer.<span class="it" lang="it">Cugino Vinny naviga da San Diego a Firenze! Ogni drink o snack lo spinge avanti.</span>'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
   $('cJob').textContent = 'Sail Vinny ' + num(c.goalKm) + ' km tonight';
-  $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight \u00b7 ' + c.count + (c.count === 1 ? ' item' : ' items') + ' so far';
+  const grew = countTo(c.km), shared = document.querySelector('#sCrew .shared'); shared.classList.toggle('glide', !!grew); clearTimeout(glideT); if (grew) glideT = setTimeout(() => shared.classList.remove('glide'), 2800);
+  $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight \u00b7 ' + c.count + (c.count === 1 ? ' item' : ' items') + ' so far';
   $('sFill').style.width = pct + '%';
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
@@ -483,6 +501,7 @@ function drawCrew() {
   const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
   tw.querySelector('.track').style.transform = 'none';
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
+  if (grew) { const pop = $('sPop'); pop.textContent = '+' + num(grew) + ' km'; pop.style.left = bp + '%'; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); }
   const sv = $('sVb'), flip = bp > 58; sv.textContent = MOOD === 'becalmed' ? 'No wind at all. Order something to fill my sails!' : MOOD === 'storm' ? 'Storm! Hold on, keep the orders coming!' : vinnyGoalLine(c); sv.className = 'vb vb3 ' + (flip ? 'l' : 'r');
   if (flip) { sv.style.left = 'auto'; sv.style.right = 'calc(' + (100 - bp) + '% + 8.8vh)'; } else { sv.style.right = 'auto'; sv.style.left = 'calc(' + bp + '% + 8.8vh)'; }
   $('gFlag').style.display = c.cleared ? 'none' : '';
@@ -538,13 +557,13 @@ function drawVoyage() {
 }
 // Order served: zoom into the ship, sail it to its new place, zoom back out
 const FULLVB = [0, 0, 1184, 380], easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lerp = (a, b, t) => a + (b - a) * t;
-let lastKm = null, sailing = false, sailTo = null, lastDemo;
+let lastKm = null, sailing = false, sailTo = null, lastDemo, sailMark = null, crewHeld = false;
 function sailFrame(v, km, vb, lead) {
   const svg = $('sailSvg'); svg.setAttribute('viewBox', vb.map((n) => n.toFixed(1)).join(' '));
-  return drawVoyageMap(svg, { ...v, km }, true, lead || 0);
+  return drawVoyageMap(svg, { ...v, km, mark: sailMark }, true, lead || 0);
 }
 async function sail(from, to, last) {
-  sailing = true; const v0 = V, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  sailing = true; sailMark = from; const v0 = V, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ov = $('sail'), bd = $('sailBadge'), who = last && last.who && Date.now() - last.at < 60000 ? last.who : '';
   const kmAdd = Math.round(to - from);
   bd.innerHTML = '+' + num(kmAdd) + ' km<small>' + (who ? who + '\u2019s order sails Vinny closer' : 'A drink or snack sails Vinny closer') + '</small>';
@@ -560,7 +579,8 @@ async function sail(from, to, last) {
   await wait(900); bd.style.opacity = 0;
   const zEnd = view(pEnd);
   await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, to, zEnd.map((n, i) => lerp(n, FULLVB[i], e)), D * (1 - e)); });
-  ov.style.opacity = 0; await wait(650); ov.hidden = true; sailing = false;
+  ov.style.opacity = 0; await wait(650); ov.hidden = true; sailing = false; sailMark = null;
+  if (crewHeld) { crewHeld = false; drawCrew(); }   // the tonight panel waited under the overlay: now its boat glides to the new spot where everyone can see it
   if (sailTo !== null && sailTo > to + 0.5) { const t2 = sailTo; sailTo = null; sail(to, t2, V && V.last); }
 }
 function drawProbe(v, km, lead) {   // where the ship sits for a given km, without drawing

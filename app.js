@@ -1425,6 +1425,17 @@ const roomOrder = (o) => {
   }
   if (dirty) { save(); broadcast('game'); }
 };
+const voyageIdsOf = (t) => t.oids || (state.feedKeep || []).filter((f) => f.table === t.table && f.createdAt >= (t.openedAt || 0) - 1000 && f.createdAt <= (t.closedAt || Date.now())).map((f) => f.id);   // the orders a closed tab was made of (older tabs: matched through the kept order feed)
+const voyageTakeOff = (t) => {   // a deleted closed tab: its drinks leave the voyage, remembered so Restore can put them back
+  const ids = voyageIdsOf(t), v = state.voyage; t.voyKm = {};
+  for (const id of ids) if (v.orders && v.orders[id] !== undefined) { t.voyKm[id] = v.orders[id]; roomOrder({ id, table: t.table, items: [], status: 'cancelled' }); }
+  if (!Object.keys(t.voyKm).length) delete t.voyKm;
+};
+const voyagePutBack = (t) => {
+  const v = state.voyage; if (!t.voyKm) return;
+  for (const [id, km] of Object.entries(t.voyKm)) if (v.orders[id] === undefined) { v.orders[id] = km; v.km += km; const dk = dayKey(Date.now()); v.days = v.days || {}; v.days[dk] = (v.days[dk] || 0) + km; if (crewLive()) state.crew.km = (state.crew.km || 0) + km; }
+  delete t.voyKm; save(); broadcast('game');
+};
 const profileEntryFor = (o) => ({ oid: o.id, at: Date.now(), items: o.items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })), total: o.items.reduce((n, i) => n + i.price * i.qty, 0) });
 const profileOrderStatus = (o) => {   // keep a profile's history in step with the order: logged when served, removed if that is undone
   const p = o.profile && profiles[o.profile];
@@ -2448,7 +2459,7 @@ async function handleApi(req, res, url) {
       const names = new Set((Array.isArray(body.open) ? body.open : []).map((n) => cleanTable(String(n))).filter(Boolean));
       let count = 0;
       const now = Date.now();
-      for (const t of state.closedTabs) if (!t.voidedAt && refs.has(closedRef(t))) { t.voidedAt = now; count++; }
+      for (const t of state.closedTabs) if (!t.voidedAt && refs.has(closedRef(t))) { t.voidedAt = now; voyageTakeOff(t); count++; }
       for (const n of names) {
         // An open tab moves into the Deleted list with its orders attached, so Restore can put it back.
         const orders = state.orders.filter((o) => o.table === n);
@@ -2490,7 +2501,7 @@ async function handleApi(req, res, url) {
         state.orders.push(...t.orders);
         state.closedTabs = state.closedTabs.filter((x) => x !== t);
         for (const o of t.orders) { profileOrderStatus(o); roomOrder(o); }   // restoring puts served drinks back on the voyage
-      } else delete t.voidedAt;
+      } else { delete t.voidedAt; voyagePutBack(t); }
       save(); broadcast();
       return send(res, 200, { ok: true });
     }
@@ -2527,7 +2538,7 @@ async function handleApi(req, res, url) {
       keepForFeed(open);
       const closedId = newTabId();
       const closer = open.find((o) => o.profile && profiles[o.profile]);
-      state.closedTabs.push({ ...tab, id: closedId, ...(closer ? { profile: closer.profile } : {}), ...(sumupCode ? { sumupCode } : {}), closedAt: Date.now(), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
+      state.closedTabs.push({ ...tab, id: closedId, ...(closer ? { profile: closer.profile } : {}), ...(sumupCode ? { sumupCode } : {}), closedAt: Date.now(), oids: open.filter((o) => o.status !== 'cancelled').map((o) => o.id), payMethod: body.method === 'card' || body.method === 'cash' ? body.method : null });
       state.orders = state.orders.filter((o) => o.table !== table || o.paid);   // orders already paid online stay until served
       for (const o of owedList) settleOwed(o, body.method === 'card' ? 'card' : 'cash', sumupCode ? { sumupCode } : {});
       save(); broadcast('orders');
@@ -2589,8 +2600,14 @@ async function handleApi(req, res, url) {
       if (!order) return send(res, 404, { error: 'That item is not on this tab' });
       const item = order.items.find((i) => i.id === id);
       const units = order.items.reduce((s, i) => s + i.qty, 0);
+      const wasServed = order.status === 'served' ? { ...order, items: order.items.map((i) => ({ ...i })), status: 'cancelled', loyaltyFree: false } : null, vLast = state.voyage.last, cLast = state.crew && state.crew.last;
       if (units === 1) order.status = 'cancelled'; // last unit: cancel the order, keep it for the record
       else { item.qty -= 1; if (item.qty === 0) order.items = order.items.filter((x) => x !== item); }
+      if (wasServed) {   // a served drink taken off the tab also leaves the voyage; what is left of the order is counted again
+        profileOrderStatus(wasServed); roomOrder(wasServed);
+        if (order.status === 'served') { profileOrderStatus(order); roomOrder(order); }
+        state.voyage.last = vLast; if (state.crew) state.crew.last = cLast;
+      }
       (state.removals = state.removals || []).push({ table, id, name: item.name, price: item.price, at: Date.now() });
       save(); broadcast('orders');
       return send(res, 200, { ok: true });
