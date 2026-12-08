@@ -2455,6 +2455,7 @@ async function handleApi(req, res, url) {
         const tab = tabFor(n);
         if (!orders.length) continue;
         state.orders = state.orders.filter((o) => o.table !== n);
+        for (const o of orders) { const gone = { ...o, status: 'cancelled', loyaltyFree: false }; profileOrderStatus(gone); roomOrder(gone); }   // deleted drinks leave the voyage, the crew goal and the customer's history, just like a cancelled order
         if (tab.items.length) state.closedTabs.push({ ...tab, id: newTabId(), closedAt: now, voidedAt: now, wasOpen: true, orders });
         count++;
       }
@@ -2488,6 +2489,7 @@ async function handleApi(req, res, url) {
         // Put the open tab back as it was (drinks still waiting return to the queue).
         state.orders.push(...t.orders);
         state.closedTabs = state.closedTabs.filter((x) => x !== t);
+        for (const o of t.orders) { profileOrderStatus(o); roomOrder(o); }   // restoring puts served drinks back on the voyage
       } else delete t.voidedAt;
       save(); broadcast();
       return send(res, 200, { ok: true });
