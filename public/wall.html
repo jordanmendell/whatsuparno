@@ -41,7 +41,7 @@
   .row { flex: 1; display: flex; gap: 1.6vw; min-height: 0; }
   .cap { width: 17vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; }
   .cap .bub { font-size: 2.6vh; width: 100%; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
-  .cap .qrb { display: flex; align-items: center; gap: 1vw; margin-top: 1vh; text-align: right; font-size: 2.2vh; line-height: 1.2; } .cap .qrb small { display: block; font-size: 1.8vh; color: var(--muted); } .cap .qrb svg { height: 8.5vh; width: 8.5vh; background: #fff; border-radius: 1vh; padding: .6vh; flex: none; }
+  .shared .qrb { position: absolute !important; right: 2.2vh; top: 2.2vh; z-index: 5; display: flex; align-items: center; gap: 1.4vh; text-align: left; font-size: 2.8vh; line-height: 1.15; color: var(--text); padding: 1.2vh 1.6vh; border-radius: 1.8vh; background: #10243f; border: .25vh solid #5aa6c9; } .shared .qrb small { display: block; font-size: 1.9vh; color: var(--muted); margin-top: .3vh; } .shared .qrb svg { order: 2; height: 13vh; width: 13vh; background: #fff; border-radius: 1vh; padding: .7vh; flex: none; }
   .lab .pz1 { display: block; font-size: 2.5vh; color: #e8c789; margin-top: .5vh; } .lab .pz1 u { text-decoration: none; font-weight: 600; color: #d9a45a; } .lab > span small { display: block; font-size: 2vh; color: var(--muted); }
   .cap .jav { width: 12vh; height: 12vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
   .shared { position: relative; overflow: hidden; flex: 1; border: 1px solid #17315a; background: #061021; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
@@ -144,7 +144,7 @@
     .row { flex-direction: column; gap: 12px; }
     .cap { width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
     .lab > span:first-child { white-space: nowrap; margin-right: 10px; }
-    .cap .qrb { display: none; } .lab .pz1 { font-size: 13px; } .lab > span small { font-size: 12px; }
+    .shared .qrb { display: none; } .lab .pz1 { font-size: 13px; } .lab > span small { font-size: 12px; }
     .cap .jav { order: 0; width: 74px; height: 74px; } .cap .bub { order: 1; flex: 1; width: auto; font-size: 15px; padding: 10px 12px; border-radius: 14px; } .cap .cn { display: none; }
     .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
@@ -203,11 +203,12 @@
         <ellipse cx="88" cy="127" rx="3.6" ry="3" fill="#2b1d14"/><ellipse cx="112" cy="127" rx="3.6" ry="3" fill="#2b1d14"/>
         <path d="M100 130 Q96 141 102 143" fill="none" stroke="#b9805a" stroke-width="2" stroke-linecap="round"/>
         <path id="mouth" d="M90 151 Q100 158 110 151" fill="none" stroke="#8a3b2e" stroke-width="3" stroke-linecap="round"/>
-      </svg></div><div class="cn">Captain Josh</div><div class="qrb" id="qrBox"></div></div>
+      </svg></div><div class="cn">Captain Josh</div></div>
     <div class="shared"><svg class="skyp" id="shSky" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="big"><b id="sCnt">0</b><div class="txt"><span id="sOf"></span><small id="sRule"></small></div></div>
       <div class="trackw"><div class="pop" id="sPop"></div><div class="track"><div class="fill" id="sFill"></div><i class="pd big done" style="left:0"></i><i class="pd big" style="left:100%"></i></div><svg class="gflag" id="gFlag" viewBox="0 0 32 64" aria-hidden="true"><path d="M3 62V4" stroke="#e5483b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 4h25l-7 9l7 9H3z" fill="#e5483b"/></svg><svg class="gfw" id="gFw" viewBox="-80 -120 100 120" aria-hidden="true"></svg><svg class="boat" id="sBoat" viewBox="-55 -64 110 80" aria-hidden="true"></svg><div class="vb vb3" id="sVb"></div></div>
       <div class="lab"><span id="sStart">0 km</span><span id="sEnd"></span></div>
+      <div class="qrb" id="qrBox"></div>
     </div>
   </div>
 
@@ -568,7 +569,7 @@ function drawTonightText(c) {   // the rule, the prize and how to order, folded 
   $('sEnd').innerHTML = c.cleared
     ? '<b>Goal reached!</b><span class="pz1">Everyone who ordered gets a <u>bonus loyalty stamp</u></span><small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per tutti</small>'
     : '<b>Tonight\u2019s goal \u00b7 ' + g + ' km</b><span class="pz1">Everyone who orders gets a <u>bonus loyalty stamp</u></span><small lang="it">Un timbro fedelt\u00e0 bonus per tutti</small>';
-  const q = $('qrBox'); if (q && !q.firstChild) q.innerHTML = '<div>Scan to order<small lang="it">Scansiona e ordina</small></div>' + qrMarkup();
+  const q = $('qrBox'); if (q && !q.firstChild) q.innerHTML = '<div>Menu<small lang="it">Menù</small></div>' + qrMarkup();
 }
 function vinnyGoalLine(c) {   // Vinny's own words about tonight's distance
   const seed = c.last ? c.last.at : Math.floor(Date.now() / 45000), left = num(Math.max(0, c.goalKm - c.km));
