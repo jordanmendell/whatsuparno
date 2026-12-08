@@ -337,7 +337,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
   }
   if (C && C.on && !C.ended && !C.cleared && C.goalKm > C.km) {   // tonight's goal: a flag just ahead of the bow (spacing is not to scale), also while the map is zoomed in
     const gp = pos(flagBase + 66), gx = gp.x, gy = gp.y;
-    { const pts = []; for (let L = Math.min(shipL + 30, flagBase + 60); L < flagBase + 66; L += 3) { const q = pos(L); pts.push(q.x + ' ' + q.y); } pts.push(gx + ' ' + gy); mk(svg, 'path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: AHEAD, 'stroke-width': 6, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round' }); }   // dashes from Vinny to tonight's goal
+    { const pts = []; for (let L = flagBase + 30; L < flagBase + 66; L += 3) { const q = pos(L); pts.push(q.x + ' ' + q.y); } pts.push(gx + ' ' + gy); mk(svg, 'path', { d: 'M' + pts.join(' L'), fill: 'none', stroke: AHEAD, 'stroke-width': 6, 'stroke-dasharray': '3 10', 'stroke-linecap': 'round' }); }   // dashes from Vinny to tonight's goal
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy + 2) + 'V' + (gy - 44), stroke: '#e5483b', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' });
     mk(svg, 'path', { d: 'M' + gx + ' ' + (gy - 44) + 'h24l-6 8l6 8h-24z', fill: '#e5483b' });
     mk(svg, 'circle', { cx: gx, cy: gy, r: 7, fill: '#061021', stroke: '#e5483b', 'stroke-width': 4 });
@@ -518,7 +518,7 @@ function venueKey() {   // the projector is opened at /wall?k=<key>; remembered 
 function qrMarkup() {   // QR code to the menu on this same address, drawn once
   if (qrSvg) return qrSvg;
   try {
-    const q = qrcode(0, 'M'); q.addData(location.origin + '/' + (venueKey() ? '?k=' + encodeURIComponent(venueKey()) : ''));   // the bar's key rides along, so orders from this code count as in-bar orders, not remote ones q.make();
+    const q = qrcode(0, 'M'); q.addData(location.origin + '/' + (venueKey() ? '?k=' + encodeURIComponent(venueKey()) : '')); q.make();   // the bar's key rides along, so orders from this code count as in-bar orders, not remote ones
     const n = q.getModuleCount(); let d = '';
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z';
     qrSvg = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code for the menu"><path d="' + d + '" fill="#13110f"/></svg>';
