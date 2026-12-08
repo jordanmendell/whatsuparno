@@ -373,8 +373,8 @@ function captainLine(c) {
     'Vinny sails on orders. The more ye order, the closer he gets to Florence!',
     'A snack on the table be wind in Vinny\u2019s sails!',
     'Arr, every order be a push on Vinny\u2019s sails. Order up!',
-    'Me cousin Vinny be lost without ye. Every order brings him closer to Florence!',
-    'Order at the bar or in the app. Every order counts toward Vinny\u2019s voyage!',
+    'Me cousin Vinny be lost without ye. Every drink or snack brings him closer to Florence!',
+    'Order at the bar or in the app. Every drink or snack counts toward Vinny\u2019s voyage!',
     'No orders, no sailing. Help us out, friends!',
     'Vinny has no map, only thirst for Florence. Keep the orders comin\'!',
     'Even a pirate needs a snack. Order one and Vinny gets closer to Florence!',
@@ -473,10 +473,10 @@ function drawCrew() {
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; ANG = drawMini($('miniSvg'), V) || 0; }
   joshSay(captainLine(c));
-  if (V) { $('cSub').innerHTML = 'Cousin Vinny is sailing from San Diego to Florence! Your orders push him closer.<span class="it" lang="it">Cugino Vinny naviga da San Diego a Firenze! I vostri ordini lo spingono avanti.</span>'; }
+  if (V) { $('cSub').innerHTML = 'Cousin Vinny is sailing from San Diego to Florence! Every drink or snack pushes him closer.<span class="it" lang="it">Cugino Vinny naviga da San Diego a Firenze! Ogni drink o snack lo spinge avanti.</span>'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
   $('cJob').textContent = 'Sail Vinny ' + num(c.goalKm) + ' km tonight';
-  $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight \u00b7 ' + c.count + (c.count === 1 ? ' order' : ' orders') + ' so far';
+  $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight \u00b7 ' + c.count + (c.count === 1 ? ' item' : ' items') + ' so far';
   $('sFill').style.width = pct + '%';
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
@@ -502,7 +502,7 @@ function qrMarkup() {   // QR code to the menu on this same address, drawn once
 }
 function drawTonightText(c) {   // the rule, the prize and how to order, folded into the tonight panel for someone seeing the screen for the first time
   const per = V ? V.per : 4, g = num(c.goalKm);
-  $('sRule').innerHTML = '<b>1 order = ' + per + ' km</b> <i lang="it">\u00b7 1 ordine = ' + per + ' km</i>';
+  $('sRule').innerHTML = '<b>1 drink or snack = ' + per + ' km</b> <i lang="it">\u00b7 1 drink o snack = ' + per + ' km</i>';
   $('sEnd').innerHTML = c.cleared
     ? '<b>Goal reached!</b><span class="pz1">Everyone who ordered gets a <u>bonus loyalty stamp</u></span><small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per tutti</small>'
     : '<b>Tonight\u2019s goal \u00b7 ' + g + ' km</b><span class="pz1">Everyone who orders gets a <u>bonus loyalty stamp</u></span><small lang="it">Un timbro fedelt\u00e0 bonus per tutti</small>';
@@ -524,7 +524,7 @@ function vinnyLine(v) {
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').textContent = 'Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every order sails him ' + v.per + ' km closer.';
+  $('vSub').textContent = 'Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
   $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -548,7 +548,7 @@ async function sail(from, to, last) {
   sailing = true; const v0 = V, wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const ov = $('sail'), bd = $('sailBadge'), who = last && last.who && Date.now() - last.at < 60000 ? last.who : '';
   const kmAdd = Math.round(to - from);
-  bd.innerHTML = '+' + num(kmAdd) + ' km<small>' + (who ? who + '\u2019s order sails Vinny closer' : 'An order sails Vinny closer') + '</small>';
+  bd.innerHTML = '+' + num(kmAdd) + ' km<small>' + (who ? who + '\u2019s order sails Vinny closer' : 'A drink or snack sails Vinny closer') + '</small>';
   ov.hidden = false; sailFrame(v0, from, FULLVB); await wait(30); ov.style.opacity = 1;
   const view = (p) => { const w = 360, h = w * 9 / 16; return [p.x - w / 2, p.y - h * 0.55, w, h]; };
   const run = (ms, step) => new Promise((res) => { const t0 = performance.now(); const f = (now) => { const t = Math.min(1, (now - t0) / ms); step(t); t < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
