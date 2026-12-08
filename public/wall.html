@@ -126,7 +126,7 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="vinClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath><symbol id="vinSym" viewBox="30 40 140 170">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="vcl15"><circle r="15.5"/></clipPath><clipPath id="vcl20"><circle r="20.5"/></clipPath><clipPath id="vinClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath><symbol id="vinSym" viewBox="30 40 140 170">
 <rect x="89" y="146" width="22" height="26" fill="#c98a5e"/>
 <path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#1f8a8a"/>
 <g clip-path="url(#vinClip)" fill="#f4efe4"><circle cx="60" cy="195" r="7"/><circle cx="85" cy="222" r="7"/><circle cx="130" cy="200" r="7"/><circle cx="150" cy="235" r="7"/><circle cx="105" cy="245" r="7"/><circle cx="45" cy="238" r="6"/></g>
@@ -245,7 +245,7 @@ function drawVoyageMap(svg, v, zoom, lead) {
   drawShip(mk(g, 'g', { transform: 'scale(1.4)' }));
   if (zoom) {
     const vg = mk(g, 'g', { transform: 'translate(0 -96)' }); mk(vg, 'circle', { r: 22, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
-    const av = mk(vg, 'svg', { x: -19, y: -22, width: 38, height: 46, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
+    const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl20)' }), 'svg', { x: -19, y: -22, width: 38, height: 46, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
     return sp;
   }
   // the "Vinny is here" tag sits right by the ship: above or below it, nudged sideways if needed, wherever it does not cover a port label
@@ -332,7 +332,7 @@ function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly s
     mk(svg, 'text', { x: gx + 30, y: gy - 27, 'text-anchor': 'start', 'font-size': 19, fill: '#d9a45a' }, 'Tonight\u2019s goal');
   }
   const vg = mk(g, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
-  const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
+  const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl15)' }), 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
   return Math.atan2(Y(j) - Y(i), X(j) - X(i)) * 180 / Math.PI;
 }
 function whereLine(v) {   // the answer to "Where's Vinny?", in one short line
@@ -367,7 +367,7 @@ function drawCrew() {
   $('sFill').style.width = pct + '%';
   document.querySelectorAll('#sCrew .pd').forEach((d) => d.classList.toggle('done', pct >= parseFloat(d.style.left)));
   const bt = $('sBoat'), first = !bt.firstChild;
-  if (first) { const sg = mk(bt, 'g', { transform: 'translate(0 8) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(vg, 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
+  if (first) { const sg = mk(bt, 'g', { transform: 'translate(0 8) scale(.9)' }); drawShip(sg); const vg = mk(sg, 'g', { transform: 'translate(34 -36)' }); mk(vg, 'circle', { r: 17, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 }); const av = mk(mk(vg, 'g', { 'clip-path': 'url(#vcl15)' }), 'svg', { x: -15, y: -17, width: 30, height: 36, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u); }
   const bp = Math.min(Math.max(pct, 5), 94), tw = $('sBoat').parentNode, TW = tw.clientWidth, tn = 0, dyAt = (f) => (f / 100 - 0.5) * TW * tn;
   tw.querySelector('.track').style.transform = 'none';
   bt.style.left = bp + '%'; bt.style.transform = 'translate(-50%, ' + dyAt(bp) + 'px)'; $('sVb').style.marginTop = dyAt(bp) + 'px'; $('sEnd').style.marginTop = Math.max(0, dyAt(100)) + 'px'; $('sStart').style.marginTop = Math.min(0, dyAt(0)) + 'px';
