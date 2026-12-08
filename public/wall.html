@@ -37,6 +37,9 @@
   .st i { font: 400 4.4vh Georgia, serif; color: var(--gold); font-style: normal; } .st.tw { border-color: var(--gold); }
   .st .bar { height: 1.4vh; border-radius: 1vh; background: #2a251f; margin-top: 1vh; width: 100%; } .st .bar b { display: block; height: 100%; border-radius: 1vh; background: var(--gold); transition: width 1s ease; }
   .st small { display: block; font-size: 2.2vh; color: var(--muted); margin-top: .6vh; }
+  .vin { display: flex; align-items: flex-end; gap: 1vw; flex: none; } .vin svg { height: 19vh; width: auto; } .vin .vb { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.4vh 1.2vw; font-size: 2.8vh; line-height: 1.25; max-width: 24vw; margin-bottom: 4vh; position: relative; }
+  .vin .vb:after { content: ""; position: absolute; right: -1.2vh; bottom: 2vh; border: 1.2vh solid transparent; border-left-color: var(--text); border-right: 0; }
+  .hd .grow { flex: 1; min-width: 0; }
   .vsvg { flex: 1; min-height: 0; width: 100%; background: #0f2a33; border-radius: 2vh; }
   .vc { display: flex; gap: 1.2vw; } .vc .card { flex: 1; background: var(--panel); border: 1px solid #3a342c; border-radius: 1.8vh; padding: 1.3vh 1.1vw; min-width: 0; }
   .vc .card.fin { border-color: var(--gold); } .vc small { display: block; font-size: 2.3vh; color: var(--muted); } .vc b { display: block; font: 400 3.6vh Georgia, serif; color: var(--text); margin-top: .3vh; white-space: nowrap; } .vc span { font-size: 2.5vh; color: var(--gold); }
@@ -46,7 +49,7 @@
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sCrew" hidden>
-  <div class="hd"><div><h1>Help the crew!</h1><div class="sub">The crew of the Surf Ventura needs your orders. Fill their requests and the ship sails on.</div></div><span id="cCount"></span></div>
+  <div class="hd"><div><h1>Help the crew!</h1><div class="sub">Vinny&rsquo;s crew needs your orders. Fill their requests and the ship sails on.</div></div><span id="cCount"></span></div>
   <div class="crew">
     <div class="cap">
       <div class="bub" id="bub"></div>
@@ -79,12 +82,25 @@
 </div>
 
 <div class="stage" id="sVoy" hidden>
-  <div class="hd"><div><h1>Voyage to Ventura</h1><div class="sub" id="vSub"></div></div></div>
+  <div class="hd"><div class="grow"><h1>Voyage to Surf Ventura</h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 200 250" aria-hidden="true"><defs><clipPath id="vinClip"><path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z"/></clipPath></defs>
+<rect x="89" y="146" width="22" height="26" fill="#c98a5e"/>
+<path d="M25 250 Q25 168 100 162 Q175 168 175 250 Z" fill="#1f8a8a"/>
+<g clip-path="url(#vinClip)" fill="#f4efe4"><circle cx="60" cy="195" r="7"/><circle cx="85" cy="222" r="7"/><circle cx="130" cy="200" r="7"/><circle cx="150" cy="235" r="7"/><circle cx="105" cy="245" r="7"/><circle cx="45" cy="238" r="6"/></g>
+<g clip-path="url(#vinClip)" fill="#e8657a"><circle cx="75" cy="208" r="4"/><circle cx="118" cy="226" r="4"/><circle cx="140" cy="182" r="4"/><circle cx="62" cy="230" r="4"/></g>
+<path d="M82 164 L100 196 L118 164 Z" fill="#c98a5e"/><path d="M70 168 L88 161 L100 194 L83 182 Z" fill="#17706f"/><path d="M130 168 L112 161 L100 194 L117 182 Z" fill="#17706f"/>
+<circle cx="100" cy="186" r="2.5" fill="#d9a45a"/><path d="M90 168 Q100 188 110 168" stroke="#d9a45a" stroke-width="2.5" fill="none"/>
+<ellipse cx="66" cy="124" rx="5" ry="9" fill="#c98a5e"/><ellipse cx="134" cy="124" rx="5" ry="9" fill="#c98a5e"/>
+<ellipse cx="100" cy="122" rx="35" ry="40" fill="#d89466"/>
+<path d="M64 112 Q60 70 100 66 Q150 64 138 112 Q130 90 108 88 Q84 86 64 112Z" fill="#17120e"/><path d="M84 74 Q100 54 128 70 Q108 62 84 74Z" fill="#17120e"/>
+<path d="M66 132 Q70 160 100 164 Q130 160 134 132 Q128 150 100 150 Q72 150 66 132Z" fill="#3a2a20" opacity=".55"/>
+<g fill="#13110f"><rect x="72" y="113" width="25" height="19" rx="8"/><rect x="103" y="113" width="25" height="19" rx="8"/><rect x="95" y="118" width="10" height="4"/></g><g fill="#3f6f8a" opacity=".85"><rect x="75" y="116" width="19" height="9" rx="4"/><rect x="106" y="116" width="19" height="9" rx="4"/></g>
+<path d="M100 132 Q96 142 102 144" fill="none" stroke="#a96d46" stroke-width="2" stroke-linecap="round"/>
+<path d="M82 150 Q100 166 118 150 Z" fill="#fff" stroke="#8a3b2e" stroke-width="2.5" stroke-linejoin="round"/></svg></div></div>
   <svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="vc">
-    <div class="card"><small>How it works</small><b id="vHow"></b><span>In the app or at the bar</span></div>
+    <div class="card"><small>Vinny has been at sea</small><b id="vHow"></b><span id="vHowS"></span></div>
     <div class="card"><small>Next port · ETA</small><b id="vNextB"></b><span id="vNextS"></span></div>
-    <div class="card fin"><small>Final destination · ETA</small><b id="vFinB"></b><span id="vFinS"></span></div>
+    <div class="card fin"><small>Surf Ventura, Florence · ETA</small><b id="vFinB"></b><span id="vFinS"></span></div>
     <div class="card"><small>Tonight so far</small><b id="vTonB"></b><span id="vTonS"></span></div>
   </div>
 </div>
@@ -111,8 +127,8 @@ const VERB = { snacks: 'Hungry for', round: 'Needs', total: 'Needs', distinct: '
 let C = { on: false }, V = null, rot = 0, tickN = 0;
 
 // the voyage map: one curved route, ports spaced along it, the ship placed by distance sailed
-const ROUTE = 'M90 250 C250 300 330 250 430 215 S640 130 760 175 S1000 270 1080 120';
-const PORT_AT = [0, 0.27, 0.55, 0.78, 1], PORT_UP = [false, false, true, false, true];
+const ROUTE = 'M70 300 C200 330 280 270 400 285 S560 330 650 265 S800 190 900 235 S1020 300 1120 190';
+const PORT_AT = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 7), PORT_UP = [false, true, false, true, false, true, false, true];
 function drawVoyageMap(svg, v) {
   svg.textContent = '';
   const route = mk(svg, 'path', { d: ROUTE, fill: 'none', stroke: '#4a5a60', 'stroke-width': 5, 'stroke-dasharray': '3 12', 'stroke-linecap': 'round' });
@@ -129,18 +145,18 @@ function drawVoyageMap(svg, v) {
     if (done && !fin) mk(svg, 'path', { d: 'M' + (pt.x - 6) + ' ' + pt.y + 'l4 4 8-8', stroke: '#13110f', 'stroke-width': 3, fill: 'none' });
     if (fin) mk(svg, 'text', { x: pt.x, y: pt.y + 7, 'text-anchor': 'middle', 'font-size': 20, fill: '#13110f' }, '★');
     const lines = [];
-    if (k === 0) lines.push(['Start', '#9a8f7e', 19]); else if (done && !fin) lines.push(['Reached', '#9a8f7e', 19]);
-    else { if (isNext) lines.push([num(v.next.left) + ' km to go', '#9a8f7e', 19]); else if (fin) lines.push(['Finish line', '#9a8f7e', 19]); if (p.eta) lines.push(['ETA ' + etaTxt(p.eta), '#d9a45a', 23]); }
-    const nameY = up ? pt.y - 34 - lines.length * 27 : pt.y + 42;
-    mk(svg, 'text', { x: tx, y: nameY, 'text-anchor': anchor, 'font-size': fin ? 30 : 26, fill: fin && !done ? '#d9a45a' : '#efe8dc' }, p.name);
-    lines.forEach((L, n) => mk(svg, 'text', { x: tx, y: nameY + (n + 1) * 27, 'text-anchor': anchor, 'font-size': L[2], fill: L[1] }, L[0]));
+    if (k === 0) lines.push(['Start', '#9a8f7e', 17]); else if (done && !fin) lines.push(['Reached', '#9a8f7e', 17]);
+    else { if (isNext) lines.push([num(v.next.left) + ' km to go', '#9a8f7e', 17]); else if (fin) lines.push(['Finish line', '#9a8f7e', 17]); if (p.eta) lines.push(['ETA ' + etaTxt(p.eta), '#d9a45a', 20]); }
+    const nameY = up ? pt.y - 34 - lines.length * 24 : pt.y + 40;
+    mk(svg, 'text', { x: tx, y: nameY, 'text-anchor': anchor, 'font-size': fin ? 28 : 22, fill: fin && !done ? '#d9a45a' : '#efe8dc' }, p.name);
+    lines.forEach((L, n) => mk(svg, 'text', { x: tx, y: nameY + (n + 1) * 24, 'text-anchor': anchor, 'font-size': L[2], fill: L[1] }, L[0]));
   });
   // ship and its "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 10) + ')' });
   mk(g, 'path', { d: 'M-14 0h28l-6 9h-16z', fill: '#d9a45a' }); mk(g, 'path', { d: 'M2 -2V-24L16 -2z', fill: '#efe8dc' });
   const tx2 = Math.max(100, Math.min(1090, sp.x)), tg = mk(svg, 'g', { transform: 'translate(' + tx2 + ' 20)' });
   mk(tg, 'rect', { x: -88, y: 0, width: 176, height: 62, rx: 12, fill: '#d9a45a' }); mk(tg, 'path', { d: 'M-10 62h20l-10 14z', fill: '#d9a45a' });
-  mk(tg, 'text', { x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 20, fill: '#5a4220' }, v.arrived ? 'WE MADE IT' : 'WE ARE HERE');
+  mk(tg, 'text', { x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 20, fill: '#5a4220' }, v.arrived ? 'VINNY MADE IT' : 'VINNY IS HERE');
   mk(tg, 'text', { x: 0, y: 51, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 600, fill: '#13110f' }, num(v.km) + ' km');
 }
 
@@ -179,17 +195,25 @@ function drawCrew() {
   const r = c.total ? c.done / c.total : 0;
   $('twTxt').textContent = c.cleared ? 'Done! Everyone who ordered gets a bonus loyalty stamp.' : 'Fill all ' + c.total + ': everyone gets a bonus loyalty stamp';
   $('twBar').style.width = Math.round(r * 100) + '%';
-  $('twNext').textContent = V ? (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'We made it to Ventura') : '';
+  $('twNext').textContent = V ? (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'Vinny made it to Florence') : '';
+}
+function vinnyLine(v) {
+  if (v.arrived) return 'Florence at last! Cousin Josh, the first round is on me!';
+  const seed = Math.floor(Date.now() / 45000);
+  if (v.km < 40) return 'Ciao, Josh! I am leaving San Diego. Florence, here I come!';
+  return pickLine(['Florence or bust! Cousin Josh, keep the drinks coming!', 'Next stop: ' + (v.next ? v.next.name : 'Florence') + '. Keep ordering, friends!', 'Every drink gets me closer to Josh\u2019s bar. Grazie!', 'I can almost smell the espresso. Keep it coming!'], seed);
 }
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').textContent = 'Every drink and snack you order sails our ship ' + v.per + ' km closer to Ventura, California.';
-  $('vHow').textContent = '1 drink = ' + v.per + ' km';
-  $('vNextB').textContent = nx ? nx.name + (nx.eta ? ' · ' + etaTxt(nx.eta) : '') : 'Arrived!';
+  $('vSub').textContent = 'Captain Josh\u2019s cousin Vinny is sailing from San Diego to Surf Ventura. Every drink or snack sails him ' + v.per + ' km closer.';
+  $('vBub').textContent = vinnyLine(v);
+  $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
+  $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  $('vNextB').textContent = nx ? nx.name + (nx.eta ? ' \u00b7 ' + etaTxt(nx.eta) : '') : 'Arrived!';
   $('vNextS').textContent = nx ? num(v.next.left) + ' km to go' : 'Time to celebrate';
-  $('vFinB').textContent = 'Ventura' + (fin.eta && !v.arrived ? ' · ' + etaTxt(fin.eta) : '');
-  $('vFinS').textContent = v.arrived ? 'We made it' : num(v.total - v.km) + ' km to go' + (fin.eta ? '' : ' · ETA after 3 nights');
+  $('vFinB').textContent = 'Florence' + (fin.eta && !v.arrived ? ' \u00b7 ' + etaTxt(fin.eta) : '');
+  $('vFinS').textContent = v.arrived ? 'Vinny made it' : num(v.total - v.km) + ' km to go' + (fin.eta ? '' : ' \u00b7 ETA after 3 nights');
   $('vTonB').textContent = '+' + num(v.tonight || 0) + ' km';
   $('vTonS').textContent = 'sailed today';
 }
