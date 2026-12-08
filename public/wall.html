@@ -44,6 +44,7 @@
   .cap .jav { width: 15vh; height: 15vh; } .cap .cn { font-size: 2.2vh; color: var(--muted); }
   .shared { flex: 1; border: 1px solid #3a342c; background: var(--panel); border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
+  .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
   .job h2 .per { font: 400 2.8vh/1.2 system-ui, sans-serif; color: var(--muted); margin-left: 1vw; }
   .trackw { margin-left: 1.4vh; margin-right: 1.4vh; }
   .track { position: relative; height: .7vh; background: radial-gradient(circle, #5d6d73 .28vh, transparent .33vh) 0 50% / 1.3vh .7vh repeat-x; }
@@ -78,7 +79,7 @@
   @keyframes jpop { 0% { transform: scale(.94); opacity: .4; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
   .jav svg { transform-origin: 50% 100%; } .jav.talk svg { animation: jtalk .55s ease-in-out infinite; } .bub.pop { animation: jpop .35s ease-out; }
   @media (prefers-reduced-motion: reduce) { .jav.talk svg, .bub.pop { animation: none; } }
-  .vtop { display: flex; align-items: flex-end; gap: 1.2vw; flex: none; } .vtop .stat { margin-bottom: 1vh; } .vtop svg { height: 17vh; width: auto; }
+  .vtop { display: flex; align-items: flex-end; gap: 1.2vw; flex: none; } .vtop .stat { margin-bottom: 1vh; } .vtop svg { height: 14vh; width: auto; }
   .vtop .vb2 { background: var(--text); color: #13110f; border-radius: 2vh; padding: 1.2vh 1vw; font-size: 2.6vh; line-height: 1.2; max-width: 15vw; margin-bottom: 3vh; position: relative; }
   .vtop .vb2:after { content: ""; position: absolute; right: -1.1vh; bottom: 2vh; border: 1.1vh solid transparent; border-left-color: var(--text); border-right: 0; }
   .trackw { position: relative; margin-top: 7vh; } .vb3 { position: absolute; top: -9.4vh; background: var(--text); color: #13110f; border-radius: 2vh; padding: 1vh 1vw; font-size: 2.3vh; line-height: 1.2; width: max-content; max-width: 26vw; transition: left .8s; z-index: 1; }
@@ -90,7 +91,7 @@
     html, body { height: auto; overflow: auto; }
     .stage { height: auto; padding: 16px 14px 28px; gap: 14px; justify-content: flex-start; }
     .stage + .stage { padding-top: 0; }
-    .mini { display: none; } .vtop { display: contents; } .vtop .vb2, .vtop svg { display: none; }
+    .mini { display: none; } .vtop { display: contents; } .vtop .vbust { display: none; }
     .job h2 .per { display: block; font-size: 14px; margin: 4px 0 0; }
     h1, .hd h1 { font-size: 30px; margin-top: 2px; } .tag { font-size: 12px; } .sub { font-size: 15px; margin-top: 6px; }
     .hd { flex-direction: column; align-items: stretch; gap: 8px; } .stat { text-align: left; font-size: 14px; } .stat b { font-size: 20px; display: inline; margin-right: 8px; } .stat span { display: inline; }
@@ -131,7 +132,7 @@
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sCrew" hidden>
-  <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vb vb2" id="cVb"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
+  <div class="hd"><div class="grow"><h1>Where’s Vinny?</h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vbust"><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg><div class="cn">Cousin Vinny</div></div></div></div>
   <svg class="mini" id="miniSvg" viewBox="0 0 1184 132" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="job"><div><div class="tag">Tonight&rsquo;s job</div><h2 id="cJob">Tonight: sail Vinny</h2></div></div>
   <div class="row">
@@ -333,7 +334,7 @@ function drawCrew() {
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; ANG = drawMini($('miniSvg'), V) || 0; }
   joshSay(captainLine(c));
-  if (V) { $('cVb').textContent = vinnyLine(V); $('cSub').textContent = 'Captain Josh\u2019s cousin is sailing to Florence. Your orders push him closer.'; }
+  if (V) { $('cSub').textContent = 'Captain Josh\u2019s cousin is sailing to Florence. Your orders push him closer.'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
   $('cJob').innerHTML = 'Tonight: sail Vinny ' + num(c.goalKm) + ' km <span class="per">Every order adds ' + (V ? V.per : 4) + ' km to his journey.</span>';
   $('sCnt').textContent = num(c.km); $('sOf').textContent = 'of ' + num(c.goalKm) + ' km sailed tonight';
