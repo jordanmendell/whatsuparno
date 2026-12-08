@@ -14,7 +14,7 @@
   [hidden] { display: none !important; }
   .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 4vh 5vw; gap: 2vh; }
   h1 { margin: 0; text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 6vh; color: var(--gold); }
-  .hd { display: flex; justify-content: space-between; align-items: baseline; } .hd h1 { text-align: left; } .hd span { font-size: 3vh; color: #c9bfae; }
+  .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 2vw; } .hd h1 { text-align: left; font-size: 7vh; line-height: 1.05; } .hd > span { font-size: 3vh; color: #c9bfae; white-space: nowrap; }
   .foot { display: flex; justify-content: space-between; font-size: 2.6vh; color: var(--muted); }
   .logo { width: 22vh; height: 22vh; border-radius: 50%; margin: 0 auto 4vh; display: block; }
   .idle { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -26,12 +26,17 @@
   .cap svg { width: 100%; max-height: 40vh; }
   .cname { font: 400 3vh Georgia, serif; color: var(--gold); text-align: center; }
   .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1.6vh; }
-  .c { border-radius: 2vh; padding: 2vh 1.2vw; display: flex; flex-direction: column; justify-content: space-between; background: var(--panel); border: 1px solid #3a342c; }
-  .c .r { font-size: 2.6vh; color: var(--muted); } .c .q { font-size: 3.6vh; line-height: 1.2; } .c .pg { font-size: 2.6vh; color: var(--muted); }
-  .c.ok { background: var(--gold); border-color: var(--gold); color: #13110f; } .c.ok .r, .c.ok .pg { color: #5a4220; } .c.ok .q { font-weight: 600; }
-  .mood { width: 22vw; } .mood .bar { height: 1.6vh; border-radius: 1vh; background: #2a251f; margin-top: 1vh; } .mood .bar i { display: block; height: 100%; border-radius: 1vh; background: var(--gold); transition: width 1s ease; }
-  .cf { display: flex; align-items: center; gap: 3vw; font-size: 3vh; color: #c9bfae; min-height: 9vh; }
-  .cf .rt { flex: 1; } .cf .rt svg { width: 100%; height: 11vh; }
+  .c { border-radius: 2vh; padding: 1.6vh 1.1vw; display: flex; flex-direction: column; background: var(--panel); border: 1px solid #3a342c; min-height: 0; overflow: hidden; }
+  .c .top { display: flex; align-items: center; gap: .8vw; margin-bottom: .8vh; }
+  .c .ic { width: 8vh; height: 8vh; border-radius: 50%; background: #2a251f; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; flex: none; } .c .ic svg { width: 100%; height: 100%; }
+  .c .r { font-size: 2.8vh; color: #c9bfae; } .c .v { font-size: 2.4vh; color: var(--muted); } .c .q { font-size: 3.6vh; line-height: 1.15; margin-top: .2vh; } .c .pg { margin-top: auto; font-size: 2.6vh; color: var(--muted); }
+  .c.ok { background: var(--gold); border-color: var(--gold); color: #13110f; } .c.ok .ic { background: #13110f; } .c.ok .r, .c.ok .v, .c.ok .pg { color: #5a4220; } .c.ok .q { font-weight: 600; }
+  .sub { font-size: 3vh; color: #c9bfae; margin-top: .6vh; }
+  .how { display: flex; gap: 1.2vw; }
+  .st { flex: 1; background: var(--panel); border: 1px solid #3a342c; border-radius: 1.8vh; padding: 1.4vh 1.1vw; display: flex; gap: .9vw; align-items: center; font-size: 2.6vh; line-height: 1.25; }
+  .st i { font: 400 4.4vh Georgia, serif; color: var(--gold); font-style: normal; } .st.tw { border-color: var(--gold); }
+  .st .bar { height: 1.4vh; border-radius: 1vh; background: #2a251f; margin-top: 1vh; width: 100%; } .st .bar b { display: block; height: 100%; border-radius: 1vh; background: var(--gold); transition: width 1s ease; }
+  .st small { display: block; font-size: 2.2vh; color: var(--muted); margin-top: .6vh; }
   .vsvg { flex: 1; min-height: 0; width: 100%; }
 </style>
 </head>
@@ -39,7 +44,7 @@
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sCrew" hidden>
-  <div class="hd"><h1>The crew's requests</h1><span id="cCount"></span></div>
+  <div class="hd"><div><h1>Help the crew!</h1><div class="sub">The crew of the Surf Ventura needs your orders. Fill their requests and the ship sails on.</div></div><span id="cCount"></span></div>
   <div class="crew">
     <div class="cap">
       <div class="bub" id="bub"></div>
@@ -64,10 +69,10 @@
     </div>
     <div class="grid" id="grid"></div>
   </div>
-  <div class="cf">
-    <div class="mood"><div id="moodTxt"></div><div class="bar"><i id="moodBar"></i></div></div>
-    <div class="rt"><svg viewBox="0 0 340 100" preserveAspectRatio="xMidYMid meet" id="miniRoute"></svg></div>
-    <div style="text-align:right" id="cNext"></div>
+  <div class="how">
+    <div class="st"><i>1</i><span>Order a drink or a snack</span></div>
+    <div class="st"><i>2</i><span>Orders fill the crew's requests</span></div>
+    <div class="st tw"><i>3</i><div style="flex:1"><span id="twTxt"></span><div class="bar"><b id="twBar"></b></div><small id="twNext"></small></div></div>
   </div>
 </div>
 
@@ -84,6 +89,17 @@ const mk = (p, t, a, txt) => { const e = document.createElementNS(ns, t); for (c
 const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1);
 const num = (n) => Math.round(n).toLocaleString('en-GB');
 const people = (n) => n + (n === 1 ? ' person' : ' people');
+const CHARS = {
+  Cook: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#f3efe6"/><rect x="28" y="44" width="8" height="8" fill="#e8b48a"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#e8b48a"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M24 40Q32 37 40 40Q36 44 32 42Q28 44 24 40Z" fill="#5a3a22"/><circle cx="22" cy="19" r="7" fill="#fff"/><circle cx="32" cy="14" r="8" fill="#fff"/><circle cx="42" cy="19" r="7" fill="#fff"/><rect x="21" y="19" width="22" height="9" fill="#fff"/><rect x="21" y="26" width="22" height="2.5" fill="#d8d2c6"/></svg>',
+  Engineer: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#c45a2a"/><rect x="28" y="44" width="8" height="8" fill="#c98a5e"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#c98a5e"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M19 30Q20 15 32 15Q44 15 45 30Z" fill="#f2c230"/><rect x="17" y="28" width="30" height="4" rx="2" fill="#d9a21a"/><rect x="30" y="12" width="4" height="8" fill="#d9a21a"/><circle cx="40" cy="39" r="2" fill="#4a4036" opacity=".6"/></svg>',
+  Deckhand: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#e9e3d6"/><rect x="28" y="44" width="8" height="8" fill="#e8b48a"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#e8b48a"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M19 31Q19 17 32 17Q45 17 45 31Q32 27 19 31Z" fill="#b8352f"/><path d="M44 28l8 4-9 1z" fill="#b8352f"/><path d="M22 40Q32 50 42 40Q42 46 32 49Q22 46 22 40Z" fill="#6b4a30" opacity=".55"/></svg>',
+  Purser: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#4a4f57"/><rect x="28" y="44" width="8" height="8" fill="#f0c8a0"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#f0c8a0"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 28Q22 20 32 20Q42 20 44 28Q32 24 20 28Z" fill="#3d2a1e"/><circle cx="27" cy="35" r="5" fill="none" stroke="#2a251f" stroke-width="1.5"/><circle cx="37" cy="35" r="5" fill="none" stroke="#2a251f" stroke-width="1.5"/><path d="M32 35h0" stroke="#2a251f"/><path d="M22 18h20l-3 5H25z" fill="#2f7a4f"/><path d="M26 52l6 3 6-3v6l-6-3-6 3z" fill="#b8352f"/></svg>',
+  Parrot: '<svg viewBox="0 0 64 64" ><path d="M14 64Q14 46 32 46Q50 46 50 64Z" fill="#2fa05a"/><path d="M42 50Q56 56 52 64H44Z" fill="#d9442f"/><circle cx="31" cy="30" r="15" fill="#d9442f"/><path d="M20 20Q24 10 32 12Q30 18 28 22Z" fill="#2fa05a"/><circle cx="38" cy="27" r="6" fill="#fff"/><circle cx="39" cy="27" r="2.4" fill="#1a1612"/><path d="M42 30Q54 30 52 40Q48 40 44 37Z" fill="#f2b630"/></svg>',
+  Navigator: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#23304a"/><path d="M18 30Q14 52 22 54L26 40Z M46 30Q50 52 42 54L38 40Z" fill="#1c1410"/><rect x="28" y="44" width="8" height="8" fill="#8d5a3b"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#8d5a3b"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M19 33Q18 15 32 15Q46 15 45 33Q40 24 32 24Q24 24 19 33Z" fill="#1c1410"/><path d="M16 22L32 8 48 22 40 22Q32 18 24 22Z" fill="#23304a"/><circle cx="32" cy="54" r="3.5" fill="#d9a45a"/></svg>',
+  Captain: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#34628f"/><rect x="28" y="44" width="8" height="8" fill="#e0a97c"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#e0a97c"/><circle cx="27" cy="35" r="1.7" fill="#1a1612"/><circle cx="37" cy="35" r="1.7" fill="#1a1612"/><path d="M27 42Q32 46 37 42" stroke="#1a1612" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M19 30Q19 14 32 14Q45 14 45 30Z" fill="#23405f"/><rect x="17" y="27" width="30" height="4" rx="2" fill="#111c2b"/><circle cx="32" cy="21" r="3" fill="#d9a45a"/><path d="M21 33l-1 4M43 33l1 4" stroke="#a8a8a8" stroke-width="2"/><path d="M24 31.5Q27 29.5 30 31" stroke="#2a1d14" stroke-width="2.2" fill="none"/><path d="M34 31Q37 29.5 40 31.5" stroke="#2a1d14" stroke-width="2.2" fill="none"/></svg>',
+  Lookout: '<svg viewBox="0 0 64 64" ><path d="M8 64Q10 49 32 49Q54 49 56 64Z" fill="#2f5d8a"/><rect x="28" y="44" width="8" height="8" fill="#f0c8a0"/><ellipse cx="32" cy="35" rx="12.5" ry="14" fill="#f0c8a0"/><path d="M19 31Q19 18 32 18Q45 18 45 31Q32 26 19 31Z" fill="#e9e3d6"/><rect x="18" y="29" width="28" height="3" fill="#2f5d8a"/><rect x="19" y="32" width="11" height="9" rx="4" fill="#2a251f"/><rect x="34" y="32" width="11" height="9" rx="4" fill="#2a251f"/><rect x="29" y="35" width="6" height="3" fill="#2a251f"/><rect x="21" y="34" width="7" height="5" rx="2" fill="#6fa8c9"/><rect x="36" y="34" width="7" height="5" rx="2" fill="#6fa8c9"/></svg>'
+};
+const VERB = { snacks: 'Hungry for', round: 'Needs', total: 'Needs', distinct: 'Wants', zero: 'Wants', item: 'Thirsty for' };
 let C = { on: false }, V = null, rot = 0, tickN = 0;
 
 // the route: ports are fixed points; the ship sits between two of them according to the distance sailed
@@ -117,28 +133,31 @@ function captainLine(c) {
   if (c.done === c.total && c.total) return 'The crew is delighted. Smooth sailing tonight!';
   const cook = c.cells.find((x) => x.role === 'Cook' && !x.done);
   if (cook && c.done >= 2) return pickLine(['The cook says the crew is still hungry. Send snacks to the galley.', 'Snacks! The galley is running low.'], Math.floor(Date.now() / 60000));
-  if (c.done === 0) return pickLine(['Welcome aboard! The crew has ' + c.total + ' requests tonight.', 'Buonasera! ' + c.total + ' crew members, ' + c.total + ' wishes.'], c.total);
+  if (c.done === 0) return 'Grazie, friends! Order what my crew needs, in the app or at the bar.';
   if (c.done >= c.total - 2) return 'Almost there. The wind is rising.';
   return pickLine(['The crew is in good spirits. Keep them coming.', 'Smooth water so far. Who wants to help the crew?', 'Good progress, friends. The ship is steady.'], Math.floor(Date.now() / 45000));
 }
 function drawCrew() {
   const c = C;
-  $('cCount').textContent = c.done + ' of ' + c.total + ' fulfilled';
+  $('cCount').textContent = c.done + ' of ' + c.total + ' filled';
   $('bub').textContent = captainLine(c);
   const g = $('grid'); g.textContent = '';
   const nextOpen = c.cells.find((x) => !x.done && x.role === 'Cook') || c.cells.find((x) => !x.done);
   for (const x of c.cells) {
     const d = document.createElement('div'); d.className = 'c' + (x.done ? ' ok' : '');
-    d.innerHTML = '<div class="r"></div><div class="q"></div><div class="pg"></div>';
-    d.children[0].textContent = x.role + (x.done ? ' · done' : ''); d.children[1].textContent = x.label;
-    d.children[2].textContent = !x.done && x.need > 1 ? x.have + ' of ' + x.need : '';
+    d.innerHTML = '<div class="top"><span class="ic"></span><span class="r"></span></div><div class="v"></div><div class="q"></div><div class="pg"></div>';
+    d.querySelector('.ic').innerHTML = CHARS[x.role] || '';
+    d.querySelector('.r').textContent = x.role;
+    d.querySelector('.v').textContent = VERB[x.kind] || 'Wants';
+    d.querySelector('.q').textContent = x.label;
+    d.querySelector('.pg').textContent = x.done ? 'Thank you!' : (x.need > 1 ? x.have + ' of ' + x.need : '');
     if (!x.done && nextOpen && x === nextOpen && c.done >= 2) d.style.borderColor = '#d9a45a', d.style.borderWidth = '3px';
     g.appendChild(d);
   }
   const r = c.total ? c.done / c.total : 0;
-  $('moodTxt').textContent = 'Crew mood: ' + (r === 1 ? 'delighted' : r >= 0.6 ? 'well fed' : r >= 0.25 ? 'peckish' : 'hungry');
-  $('moodBar').style.width = Math.round(r * 100) + '%';
-  if (V) { drawRoute($('miniRoute'), V, false); $('cNext').innerHTML = (c.tailwind ? 'Tailwind tonight<br>' : 'Clear all ' + c.total + ': tailwind<br>') + '<span style="color:#9a8f7e;font-size:2.4vh">' + (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'We made it to Ventura') + '</span>'; }
+  $('twTxt').textContent = c.tailwind ? 'Tailwind tonight: bonus km added!' : 'Fill all ' + c.total + ' for a tailwind: extra km to Ventura';
+  $('twBar').style.width = Math.round(r * 100) + '%';
+  $('twNext').textContent = V ? (V.next ? V.next.name + ' is ' + num(V.next.left) + ' km away' : 'We made it to Ventura') : '';
 }
 function drawVoyage() {
   const v = V; drawRoute($('vSvg'), v, true);
