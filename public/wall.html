@@ -173,15 +173,15 @@ function drawVoyageMap(svg, v, zoom, lead) {
   });
   // ship, with Vinny aboard when zoomed in, or the "we are here" tag
   const sp = pos(shipL), g = mk(svg, 'g', { transform: 'translate(' + sp.x + ' ' + (sp.y - 10) + ')' });
-  mk(g, 'path', { d: 'M-14 0h28l-6 9h-16z', fill: '#d9a45a' }); mk(g, 'path', { d: 'M2 -2V-24L16 -2z', fill: '#efe8dc' });
+  drawShip(mk(g, 'g', { transform: 'scale(1.4)' }));
   if (zoom) {
-    const vg = mk(g, 'g', { transform: 'translate(0 -42)' }); mk(vg, 'circle', { r: 22, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
+    const vg = mk(g, 'g', { transform: 'translate(0 -96)' }); mk(vg, 'circle', { r: 22, fill: '#e8f4f3', stroke: '#d9a45a', 'stroke-width': 3 });
     const av = mk(vg, 'svg', { x: -19, y: -22, width: 38, height: 46, viewBox: '0 0 140 170' }); const u = document.createElementNS(ns, 'use'); u.setAttribute('href', '#vinSym'); u.setAttribute('width', 140); u.setAttribute('height', 170); av.appendChild(u);
     return sp;
   }
   // the "Vinny is here" tag sits right by the ship: above or below it, nudged sideways if needed, wherever it does not cover a port label
   const cx = Math.max(100, Math.min(1090, sp.x)), cover = (x, y) => boxes.reduce((s, q) => s + Math.max(0, Math.min(x + 88, q.x + q.w) - Math.max(x - 88, q.x)) * Math.max(0, Math.min(y + 76, q.y + q.h) - Math.max(y, q.y)), 0);
-  const above = Math.max(6, sp.y - 128), below = sp.y + 34;
+  const above = Math.max(6, sp.y - 185), below = sp.y + 34;
   const opts = [[cx, above], [cx, below], [cx - 120, above], [cx + 120, above], [cx - 120, below], [cx + 120, below], [cx - 190, above], [cx - 190, below]].filter((o) => o[0] >= 90 && o[0] <= 1094 && o[1] + 76 < 378);
   const [tx2, ty] = opts.reduce((best, o) => (cover(o[0], o[1]) < cover(best[0], best[1]) ? o : best), opts[0]), flip = ty === below, px = Math.max(-70, Math.min(70, sp.x - tx2));
   const tg = mk(svg, 'g', { transform: 'translate(' + tx2 + ' ' + ty + ')' });
@@ -206,6 +206,23 @@ function captainLine(c) {
   if (c.count === 0) return 'Grazie, friends! Every drink and snack feeds my crew.';
   if (c.next && c.next.left <= 2) return 'Almost there. ' + more;
   return pickLine(['The crew is in good spirits. ' + more, 'Smooth water so far. ' + more, 'Good progress, friends. ' + more], Math.floor(Date.now() / 45000));
+}
+// our own little wooden sailing ship, drawn around (0,0) at the waterline
+function drawShip(g) {
+  const P = (d, fill, extra) => mk(g, 'path', Object.assign({ d, fill }, extra || {}));
+  mk(g, 'ellipse', { cx: 0, cy: 8, rx: 34, ry: 4, fill: '#0b2128', opacity: .45 });
+  P('M-4 -48V-10', 'none', { stroke: '#6b3a1f', 'stroke-width': 3.2, 'stroke-linecap': 'round' });
+  P('M-5 -46Q-27 -34 -29 -11H-5Z', '#d2483b');                              // jib (front sail)
+  P('M-8 -44Q-20 -33 -22 -14L-17 -14Q-15 -31 -8 -44Z', '#f3e9d6', { opacity: .9 });
+  P('M-2 -46Q22 -36 24 -11H-2Z', '#efe2c0');                                // main sail
+  P('M-2 -33Q11 -30 23 -31M-2 -22Q11 -19 24 -20', 'none', { stroke: '#c9b27c', 'stroke-width': 1.4 });
+  P('M-4 -49h15l-4 3.5l4 3.5h-15z', '#d2483b');                             // pennant
+  P('M-38 -12L-26 -8', 'none', { stroke: '#6b3a1f', 'stroke-width': 3, 'stroke-linecap': 'round' });   // bowsprit
+  P('M-30 -9H32L25 8H-22Q-28 4 -30 -9Z', '#a8602b');                        // hull
+  P('M-29 -5H31L29 0H-26Z', '#e0a95a');                                     // gold stripe
+  P('M-23 4H24L21 8H-19Z', '#7a3418');                                      // keel band
+  P('M-30 -9H32V-12H-28Z', '#6b3a1f');                                      // rail
+  [-16, -5, 6, 17].forEach((x) => mk(g, 'circle', { cx: x, cy: -2.5, r: 1.8, fill: '#d2483b' }));
 }
 function drawMini(svg, v) {   // the whole route as a thin strip: ports evenly spaced, Vinny riding at his place
   svg.textContent = '';
