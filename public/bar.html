@@ -2325,7 +2325,7 @@ function renderEdTimeline(box) {
 }
 
 
-function qrCanvas(url, title) {
+function qrCanvas(url, title, caption) {
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   const n = qr.getModuleCount(), quiet = 4, cell = Math.max(5, Math.floor(760 / (n + quiet * 2))), qs = cell * (n + quiet * 2);
   const W = qs + 120, tH = title ? 170 : 50, H = tH + qs + 130;
@@ -2341,8 +2341,8 @@ function qrCanvas(url, title) {
   c.fillStyle = '#111';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) c.fillRect(ox + k * cell, oy + r * cell, cell, cell);
   c.fillStyle = '#555'; c.font = '30px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
-  let u = url.replace(/^https?:\/\//, ''); while (c.measureText(u).width > W - 60 && u.length > 12) u = u.slice(0, -2);
-  c.fillText(u === url.replace(/^https?:\/\//, '') ? u : u + '…', W / 2, tH + qs + 55);
+  let u = caption || url.replace(/^https?:\/\//, ''); while (c.measureText(u).width > W - 60 && u.length > 12) u = u.slice(0, -2);
+  c.fillText(u === (caption || url.replace(/^https?:\/\//, '')) ? u : u + '…', W / 2, tH + qs + 55);
   c.fillStyle = '#999'; c.font = '24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; c.fillText('Surf Ventura', W / 2, tH + qs + 100);
   return cv;
 }
@@ -2356,6 +2356,7 @@ async function openQrMaker(ev) {
     { id: 'events', label: 'All events (registration)', url: origin + '/events', title: 'Event registration' },
     { id: 'pay', label: 'Pay for tonight’s event', url: kq(origin + '/tonight'), title: 'Pay for tonight' },
     { id: 'menu', label: 'Order from the menu', url: kq(origin + '/'), title: 'Scan to order' },
+    { id: 'wifi', label: 'Join the guest Wi-Fi', url: 'WIFI:T:WPA;S:surfventuraguest;P:eurotunz;;', title: 'Wi-Fi', wifi: true, caption: 'surfventuraguest · password: eurotunz' },
     { id: 'custom', label: 'Anything else…', url: '', title: '' },
   ];
   const dlg = el('dialog', { className: 'qrdlg' });
@@ -2367,11 +2368,12 @@ async function openQrMaker(ev) {
   let cv = null;
   const draw = () => {
     holder.textContent = ''; msg.textContent = ''; cv = null;
-    const u = urlIn.value.trim();
+    const u = urlIn.value.trim(), wp = presets.find((x) => x.id === sel.value);
+    if (wp && wp.wifi) { try { cv = qrCanvas(wp.url, titleIn.value.trim(), wp.caption); holder.append(cv); } catch { msg.textContent = 'Could not make the QR code.'; } return; }
     if (!/^https?:\/\/\S+$/i.test(u)) { msg.textContent = u ? 'Enter a full link starting with https://' : ''; return; }
     try { cv = qrCanvas(u, titleIn.value.trim()); holder.append(cv); } catch { msg.textContent = 'That link is too long for a QR code.'; }
   };
-  const pick = () => { const p = presets.find((x) => x.id === sel.value); urlIn.value = p.url; titleIn.value = p.title; urlL.hidden = p.id !== 'custom'; draw(); if (p.id === 'custom') urlIn.focus(); };
+  const pick = () => { const p = presets.find((x) => x.id === sel.value); urlIn.value = p.url; titleIn.value = p.title; urlL.hidden = p.id !== 'custom'; cp.hidden = !!p.wifi; draw(); if (p.id === 'custom') urlIn.focus(); };
   sel.onchange = pick; urlIn.oninput = draw; titleIn.oninput = draw;
   const fileName = () => ((titleIn.value || 'qr').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qr') + '.png';
   const dl = el('button', { type: 'button', className: 'act', textContent: 'Download PNG', style: 'background:var(--accent);color:#fff;border-color:var(--accent)', onclick: () => { if (!cv) return; const a = document.createElement('a'); a.download = fileName(); a.href = cv.toDataURL('image/png'); document.body.append(a); a.click(); a.remove(); } });
