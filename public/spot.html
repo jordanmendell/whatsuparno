@@ -202,7 +202,7 @@ async function share(btn) {
   setTimeout(() => { btn.textContent = old; }, 2500);
 }
 $('shareL').onclick = () => share($('shareL')); $('shareS').onclick = () => share($('shareS'));
-$('leave').onclick = () => { location.href = '/spot' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''); };
+$('leave').onclick = () => { location.href = '/' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''); };   // back to the menu, keeping the venue key so ordering still works (no remote-order tag)
 
 // ---- together on the wall: one shared co-op round. Phones join and tap; the wall (?wall=1) only shows the round
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
