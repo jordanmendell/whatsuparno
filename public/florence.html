@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__BUILD__='%BUILD%';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Ventura · Florence markets and events</title>
+<meta name="description" content="What is on in Florence: markets, Christmas markets and events, day by day.">
+<meta name="theme-color" content="#f3f4f3">
+<script src="/theme.js"></script>
+<link rel="icon" href="/icon-porthole.png">
+<link rel="apple-touch-icon" href="/icon-porthole.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Ventura">
+<meta property="og:title" content="Florence markets and events">
+<meta property="og:description" content="What is on in Florence: markets, Christmas markets and events, day by day.">
+<meta property="og:url" content="%ORIGIN%/florence">
+<meta property="og:image" content="%ORIGIN%/og.jpg">
+<style>
+  :root {
+    --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  html[data-theme=dark] { color-scheme: dark; --bg: #13110f; --panel: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --good: #9bbf8f; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+  .top { max-width: 680px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+  .top .logo { height: 46px; width: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(217,164,90,.35), 0 2px 10px rgba(0,0,0,.3); }
+  .lang { display: flex; gap: 4px; }
+  .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  main { max-width: 680px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 28px 0 10px; }
+  .sub { margin: 0 0 16px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+  .chips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .chips button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
+  .dayhead { margin: 22px 0 8px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: var(--accent-strong); display: flex; align-items: baseline; gap: 8px; }
+  .dayhead small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 14px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .card { display: block; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+  a.card:active { background: var(--bg); }
+  a.card:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .card.bar { border-color: var(--accent-strong); }
+  .ctitle { font-family: var(--display); font-size: 18px; line-height: 1.2; }
+  .cmeta { margin-top: 2px; font-size: 14px; color: var(--muted); }
+  .cwhen { color: var(--accent-strong); font-weight: 600; }
+  .cnote { margin-top: 4px; font-size: 14px; color: var(--muted); }
+  .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; vertical-align: 2px; background: #fbeaf0; color: #72243e; }
+  html[data-theme=dark] .tag { background: #3c3418; color: #f0d27a; }
+  .tag.xmas { background: #e1f3e8; color: #1b5a37; }
+  html[data-theme=dark] .tag.xmas { background: #1f3326; color: #b7e0c3; }
+  .guide .card { cursor: default; }
+  .empty { padding: 20px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); }
+  .fine { margin-top: 26px; font-size: 14px; color: var(--muted); }
+  .home { display: inline-block; margin-top: 18px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="/" aria-label="Surf Ventura"><img class="logo" src="/logo-porthole.png" alt="Surf Ventura"></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
+</div>
+<main>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="chips" id="chips" role="group"></div>
+  <div id="today"></div>
+  <div id="days"></div>
+  <h2 id="gh"></h2>
+  <div class="list guide" id="guide"></div>
+  <p class="fine" id="fine"></p>
+  <a class="home" id="home" href="/"></a>
+</main>
+<script>
+const I18N = {
+  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up' },
+  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma' }
+};
+let lang = 'en', filter = 'all', items = null, barEvents = [], failed = false;
+try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
+const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
+const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
+const LOC = () => (lang === 'it' ? 'it-IT' : 'en-GB');
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'style') e.style.cssText = v; else e[k] = v; } for (const x of kids) e.append(x); return e; }
+
+// Dates are handled as plain y/m/d in Florence time, using UTC maths so the phone's own timezone never shifts a day.
+const romeToday = () => { try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date()).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); } catch { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); } };
+const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+function schedMatches(s, ms) {
+  const d = new Date(ms), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dom = d.getUTCDate(), dow = d.getUTCDay(), key = iso(ms);
+  if (Array.isArray(s.months) && !s.months.includes(m)) return false;
+  if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(m)) return false;
+  if (Array.isArray(s.dates)) return s.dates.includes(key);
+  if (Array.isArray(s.range) && (key < s.range[0] || key > s.range[1])) return false;
+  if (Array.isArray(s.days) && !s.days.includes(dow)) return false;
+  if (s.nth) { if (s.nth > 0 ? Math.ceil(dom / 7) !== s.nth : dom + 7 <= daysIn(y, m)) return false; }
+  return Array.isArray(s.dates) || Array.isArray(s.range) || Array.isArray(s.days) || !!s.nth;
+}
+const occursOn = (it, ms) => (it.schedules || []).find((s) => schedMatches(s, ms)) || null;
+const hhmm = (s) => { if (!s) return ''; const [h, m] = s.split(':').map(Number); return lang === 'it' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
+const hoursText = (s) => !s.from ? t('allDay') : (s.to ? hhmm(s.from) + '–' + hhmm(s.to) : t('from', { t: hhmm(s.from) }));
+const isDaily = (it) => (it.schedules || []).some((s) => Array.isArray(s.days) && s.days.length >= 5 && !s.nth && !s.dates && !s.range);
+const dayLabel = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const kindOk = (k) => filter === 'all' || filter === k;
+
+function card(it, s, ms, today) {
+  const a = it.href ? el('a', { className: 'card' + (it.kind === 'bar' ? ' bar' : ''), href: it.href }) : (it.link ? el('a', { className: 'card', href: it.link, target: '_blank', rel: 'noopener' }) : el('div', { className: 'card' }));
+  const title = el('div', { className: 'ctitle', textContent: tr(it.title) });
+  if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
+  if (it.kind === 'bar') title.append(el('span', { className: 'tag', textContent: t('atBar') }));
+  const where = (s && s.where) || it.where;
+  a.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' · ' : '') + (where || ''))));
+  const note = s && s.note ? tr(s.note) : '';
+  if (note) a.append(el('div', { className: 'cnote', textContent: note }));
+  else if (today && it.blurb) a.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
+  return a;
+}
+
+function render() {
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine'); $('home').textContent = t('home');
+  $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
+  document.title = 'Surf Ventura · ' + t('title');
+  const chips = $('chips'); chips.textContent = '';
+  for (const k of ['all', 'market', 'christmas', 'event']) {
+    const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = k; render(); } });
+    b.setAttribute('aria-pressed', String(k === filter)); chips.append(b);
+  }
+  const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
+  if (failed) { daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
+  if (!items) return;
+  const all = items.concat(barEvents).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind));
+  const t0 = romeToday();
+  let shown = 0;
+  for (let i = 0; i < 14; i++) {
+    const ms = t0 + i * 864e5;
+    const rows = all.map((it) => ({ it, s: occursOn(it, ms) })).filter((r) => r.s);
+    if (!rows.length) continue;
+    // Markets that run almost every day only appear under Today and Tomorrow; otherwise every date would repeat them.
+    const specials = rows.filter((r) => !isDaily(r.it)), regulars = rows.filter((r) => isDaily(r.it));
+    const list = i <= 1 ? specials.concat(regulars) : specials;
+    if (!list.length) continue;
+    shown++;
+    const head = el('div', { className: 'dayhead', textContent: i === 0 ? t('today') : i === 1 ? t('tomorrow') : '' }, el('small', { textContent: dayLabel(ms) }));
+    if (i > 1) { head.textContent = ''; head.append(el('span', { textContent: dayLabel(ms) })); }
+    const box = el('div', { className: 'list' });
+    for (const r of list) box.append(card(r.it, r.s, ms, i === 0));
+    (i === 0 ? todayEl : daysEl).append(head, box);
+  }
+  if (!shown) daysEl.append(el('div', { className: 'empty', textContent: t('nothing') }));
+  for (const it of items.filter((x) => kindOk(x.kind))) {
+    const c = el('div', { className: 'card' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
+    if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
+    c.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: tr(it.text) })), el('div', { className: 'cmeta', textContent: it.where || '' }));
+    if (it.blurb) c.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
+    guide.append(c);
+  }
+}
+$('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
+$('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
+render();
+(async () => {
+  try { const r = await fetch('/api/florence'); if (!r.ok) throw 0; items = await r.json(); if (!Array.isArray(items)) throw 0; } catch { failed = true; render(); return; }
+  // The bar's own events (Paint Night and so on) join the list, each linking to its registration page.
+  try {
+    const up = await fetch('/api/upcoming').then((r) => r.json());
+    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
+  } catch {}
+  render();
+})();
+</script>
+</body>
+</html>

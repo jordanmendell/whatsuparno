@@ -1,0 +1,199 @@
+[
+  {
+    "id": "cascine",
+    "kind": "market",
+    "title": "Cascine Market",
+    "where": "Viale Lincoln, Cascine Park",
+    "blurb": { "en": "Florence's biggest weekly market: clothes, shoes, bags, housewares, produce, street food.", "it": "Il mercato settimanale più grande di Firenze: abbigliamento, scarpe, borse, casalinghi, frutta e verdura, street food." },
+    "schedules": [
+      { "dates": ["2026-12-22"], "from": "08:00", "to": "18:00", "note": { "en": "Extended hours, Tuesday before Christmas", "it": "Orario esteso, martedì prima di Natale" } },
+      { "days": [0], "months": [12], "from": "08:00", "to": "18:00", "note": { "en": "Extra Sundays in December", "it": "Domeniche extra a dicembre" } },
+      { "days": [2], "from": "07:00", "to": "14:00" }
+    ],
+    "text": { "en": "Tuesdays 7am–2pm, plus every Sunday in December 8am–6pm", "it": "Martedì 7–14, più tutte le domeniche di dicembre 8–18" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "san-lorenzo",
+    "kind": "market",
+    "title": "San Lorenzo Central Market",
+    "where": "Piazza del Mercato Centrale",
+    "blurb": { "en": "Indoor food hall for meat, fish, bread and produce. Outside, leather goods, clothing and souvenirs.", "it": "Mercato coperto di carne, pesce, pane e ortofrutta. All'esterno pelletteria, abbigliamento e souvenir." },
+    "schedules": [
+      { "days": [1, 2, 3, 4, 5], "from": "07:00", "to": "14:00" },
+      { "days": [6], "from": "07:00", "to": "17:00" }
+    ],
+    "text": { "en": "Mon–Fri 7am–2pm, Sat 7am–5pm", "it": "Lun–Ven 7–14, Sab 7–17" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "sant-ambrogio",
+    "kind": "market",
+    "title": "Sant'Ambrogio Market",
+    "where": "Piazza Ghiberti",
+    "blurb": { "en": "The local favourite: indoor food stalls and places to eat, outdoor produce, clothing, plants and flowers.", "it": "Il preferito dei fiorentini: banchi alimentari e posti dove mangiare, all'aperto frutta e verdura, abbigliamento, piante e fiori." },
+    "schedules": [{ "days": [1, 2, 3, 4, 5, 6], "from": "07:00", "to": "14:00" }],
+    "text": { "en": "Mon–Sat 7am–2pm", "it": "Lun–Sab 7–14" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "porcellino",
+    "kind": "market",
+    "title": "Mercato del Porcellino (Straw Market)",
+    "where": "Via Por Santa Maria, Via Calimala, Via Porta Rossa",
+    "blurb": { "en": "Tourist market: leather goods and souvenirs.", "it": "Mercato turistico: pelletteria e souvenir." },
+    "schedules": [{ "days": [0, 1, 2, 3, 4, 5, 6], "from": "09:00", "to": "19:30" }],
+    "text": { "en": "Daily 9am–7:30pm", "it": "Tutti i giorni 9–19:30" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "ciompi",
+    "kind": "market",
+    "title": "Ciompi Flea Market",
+    "where": "Piazza dei Ciompi",
+    "blurb": { "en": "Antiques, jewellery, clothing, books, CDs and collectibles. Extra stalls fill the surrounding streets on the last Sunday of the month.", "it": "Antiquariato, gioielli, abbigliamento, libri, CD e collezionismo. L'ultima domenica del mese i banchi riempiono le vie intorno." },
+    "schedules": [
+      { "days": [1, 2, 3, 4, 5, 6], "from": "09:00", "to": "19:30" },
+      { "nth": -1, "days": [0], "from": "09:00", "to": "19:30" }
+    ],
+    "text": { "en": "Mon–Sat 9am–7:30pm, and the last Sunday of the month", "it": "Lun–Sab 9–19:30 e l'ultima domenica del mese" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "mercatale",
+    "kind": "market",
+    "title": "Il Mercatale (farmers and artisans)",
+    "where": "Piazza della Repubblica",
+    "blurb": { "en": "About 90 producers: wine, oil, produce, salami, cheese, honey, mostly organic.", "it": "Circa 90 produttori: vino, olio, ortaggi, salumi, formaggi, miele, per lo più biologici." },
+    "schedules": [{ "nth": 1, "days": [6], "exceptMonths": [1, 7, 8], "from": "08:00", "to": "20:00" }],
+    "text": { "en": "First Saturday of the month 8am–8pm (not Jan, Jul, Aug)", "it": "Primo sabato del mese 8–20 (non a gen, lug, ago)" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "fortezza-antiques",
+    "kind": "market",
+    "title": "Antiques Market, Fortezza da Basso",
+    "where": "Garden of the Fortezza da Basso",
+    "blurb": { "en": "Collectibles, historical objects and antique furniture.", "it": "Collezionismo, oggetti storici e mobili antichi." },
+    "schedules": [{ "nth": 3, "days": [6, 0], "from": "09:00", "to": "19:30" }],
+    "text": { "en": "Third weekend of the month 9am–7:30pm", "it": "Terzo weekend del mese 9–19:30" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "oltrarno-crafts",
+    "kind": "market",
+    "title": "Oltrarno Arts and Crafts Market",
+    "where": "Piazza Santo Spirito and Borgo Tegolaio",
+    "blurb": { "en": "Ethnic arts and crafts.", "it": "Artigianato e arti etniche." },
+    "schedules": [{ "nth": 2, "days": [0], "exceptMonths": [7, 8], "from": "09:00", "to": "19:00" }],
+    "text": { "en": "Second Sunday of the month 9am–7pm (not Jul, Aug)", "it": "Seconda domenica del mese 9–19 (non a lug, ago)" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "fierucola",
+    "kind": "market",
+    "title": "La Fierucola (organic farms and crafts)",
+    "where": "Piazza Santo Spirito",
+    "blurb": { "en": "Small organic farm products, crafts and rural goods from family farms and local artisans. In December it moves to special Christmas dates (see Christmas markets).", "it": "Prodotti biologici di piccole aziende agricole, artigianato e prodotti rurali. A dicembre si sposta nelle date speciali di Natale (vedi mercatini di Natale)." },
+    "schedules": [{ "nth": 3, "days": [0], "exceptMonths": [8, 12], "from": "09:00", "to": "19:30" }],
+    "text": { "en": "Third Sunday of the month 9am–7:30pm (not Aug)", "it": "Terza domenica del mese 9–19:30 (non ad agosto)" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "neighbourhood",
+    "kind": "market",
+    "title": "Neighbourhood markets",
+    "where": "Cure, Isolotto, Rifredi, Sorgane, Porta Romana and other districts",
+    "blurb": { "en": "The local market network: fruit, vegetables, clothing and household goods. Locations include Piazza delle Cure, Piazza dell'Isolotto, Piazza Dalmazia (Rifredi), Viale Canova, Viale B. Croce (Sorgane) and Porta Romana.", "it": "La rete dei mercati rionali: frutta, verdura, abbigliamento e casalinghi. Tra le sedi: Piazza delle Cure, Piazza dell'Isolotto, Piazza Dalmazia (Rifredi), Viale Canova, Viale B. Croce (Sorgane), Porta Romana." },
+    "schedules": [{ "days": [1, 2, 3, 4, 5, 6], "from": "08:00", "to": "14:00" }],
+    "text": { "en": "Mon–Sat 8am–2pm, depending on the district", "it": "Lun–Sab 8–14, a seconda del quartiere" },
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+  },
+  {
+    "id": "xmas-santa-croce",
+    "kind": "christmas",
+    "title": "Santa Croce Christmas Market",
+    "where": "Piazza Santa Croce",
+    "blurb": { "en": "The big traditional German-style Christmas market.", "it": "Il grande mercatino di Natale in stile tedesco." },
+    "schedules": [
+      { "range": ["2026-11-14", "2026-12-20"], "days": [5, 6, 0], "from": "10:00", "to": "23:00" },
+      { "range": ["2026-11-14", "2026-12-20"], "days": [1, 2, 3, 4], "from": "10:00", "to": "22:00" }
+    ],
+    "text": { "en": "Until 20 Dec. Mon–Thu 10am–10pm, Fri–Sun 10am–11pm", "it": "Fino al 20 dic. Lun–Gio 10–22, Ven–Dom 10–23" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-san-donato",
+    "kind": "christmas",
+    "title": "San Donato Plaza Christmas Market",
+    "where": "Centro Commerciale San Donato, Via Enrico Forlanini 1 (Novoli)",
+    "blurb": { "en": "Christmas market inside the Novoli shopping centre.", "it": "Mercatino di Natale nel centro commerciale di Novoli." },
+    "schedules": [{ "range": ["2026-11-14", "2027-01-06"], "from": "10:00", "to": "21:00" }],
+    "text": { "en": "14 Nov – 6 Jan, 10am–9pm", "it": "14 nov – 6 gen, 10–21" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-ceramics",
+    "kind": "christmas",
+    "title": "International Ceramic Fair, Christmas edition",
+    "where": "Piazza Ognissanti",
+    "blurb": { "en": "Ceramics from makers around the world.", "it": "Ceramiche di artigiani da tutto il mondo." },
+    "schedules": [{ "range": ["2026-12-05", "2026-12-06"], "from": "10:00", "to": "19:00" }],
+    "text": { "en": "5–6 Dec, 10am–7pm", "it": "5–6 dic, 10–19" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-creative-factory",
+    "kind": "christmas",
+    "title": "Creative Factory Urban Market, Christmas edition",
+    "where": "Manifattura Tabacchi, Via delle Cascine 35",
+    "blurb": { "en": "Makers' and designers' market.", "it": "Mercato di artigiani e designer." },
+    "schedules": [{ "range": ["2026-12-06", "2026-12-08"], "from": "10:00", "to": "20:00" }],
+    "text": { "en": "6–8 Dec, 10am–8pm", "it": "6–8 dic, 10–20" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-creative-ciompi",
+    "kind": "christmas",
+    "title": "Creative Factory at Piazza Ciompi",
+    "where": "Piazza dei Ciompi",
+    "blurb": { "en": "Makers' Christmas stalls on the flea market square.", "it": "Banchi natalizi di artigiani nella piazza del mercato delle pulci." },
+    "schedules": [{ "range": ["2026-12-08", "2026-12-13"] }],
+    "text": { "en": "8–13 Dec", "it": "8–13 dic" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-fierucola",
+    "kind": "christmas",
+    "title": "La Fierucola at Christmas",
+    "where": "8 Dec Piazza SS. Annunziata · 13 Dec Piazza del Carmine · 20 Dec Piazza Ognissanti",
+    "blurb": { "en": "The organic farms and crafts market, in three special Christmas editions.", "it": "Il mercato biologico e artigianale, in tre edizioni speciali di Natale." },
+    "schedules": [
+      { "dates": ["2026-12-08"], "from": "09:00", "to": "19:00", "where": "Piazza SS. Annunziata" },
+      { "dates": ["2026-12-13"], "from": "09:00", "to": "19:00", "where": "Piazza del Carmine" },
+      { "dates": ["2026-12-20"], "from": "09:30", "to": "19:00", "where": "Piazza Ognissanti" }
+    ],
+    "text": { "en": "8 Dec, 13 Dec and 20 Dec", "it": "8, 13 e 20 dicembre" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-nataleperfile",
+    "kind": "christmas",
+    "title": "Nataleperfile",
+    "where": "Palazzo Corsini",
+    "blurb": { "en": "Christmas fair at Palazzo Corsini.", "it": "Fiera di Natale a Palazzo Corsini." },
+    "schedules": [{ "range": ["2026-12-11", "2026-12-13"] }],
+    "text": { "en": "11–13 Dec", "it": "11–13 dic" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  },
+  {
+    "id": "xmas-last-minute",
+    "kind": "christmas",
+    "title": "Last Minute Christmas Market",
+    "where": "Manifattura Tabacchi, Via delle Cascine 35",
+    "blurb": { "en": "Last-minute gift market.", "it": "Mercatino dell'ultimo minuto per i regali." },
+    "schedules": [{ "range": ["2026-12-18", "2026-12-20"] }],
+    "text": { "en": "18–20 Dec", "it": "18–20 dic" },
+    "link": "https://www.romeing.it/florence/christmas-markets-in-florence/"
+  }
+]

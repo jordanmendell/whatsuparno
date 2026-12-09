@@ -283,6 +283,10 @@ const DEFAULT_EVENTS = [
 ];
 if (!fs.existsSync(EVENTS_FILE)) writeJson(EVENTS_FILE, DEFAULT_EVENTS);
 
+// Florence markets and events for the /florence page. Edit data/florence.json (or the default in florence.default.json); changes show up without a restart.
+const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
+if (!fs.existsSync(FLORENCE_FILE)) writeJson(FLORENCE_FILE, readJson(path.join(__dirname, 'florence.default.json'), []));
+
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 function nextOccurrence(ev, now = new Date()) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1567,6 +1571,7 @@ async function handleApi(req, res, url) {
     save(); broadcast();
     return send(res, 200, { ok: true });
   }
+  if (method === 'GET' && pathname === '/api/florence') { const l = readJson(FLORENCE_FILE, []); return send(res, 200, Array.isArray(l) ? l : []); }
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
     const prof = profileFrom(req);
@@ -2963,7 +2968,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);

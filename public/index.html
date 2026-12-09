@@ -490,6 +490,7 @@
   .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); letter-spacing: .15em; text-align: center; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 .pricebox { text-align: center; margin: 10px 0 12px; } .pricebox b { display: block; font-size: 20px; } .pricebox span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .flink { display: block; margin: 10px 0 4px; font-size: 15px; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -511,6 +512,7 @@
 </header>
 <main class="evmain">
   <section id="events" aria-label="Upcoming events" hidden></section>
+  <a class="flink" href="/florence" data-i18n="florenceLink">What's on in Florence: markets and events</a>
 </main>
 <nav class="catnav" id="catnav" aria-label="Menu" hidden>
   <div class="bar">
@@ -614,6 +616,7 @@ function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile'
 // ---------- language ----------
 const I18N = {
   en: {
+    florenceLink: "What's on in Florence: markets and events",
     ordering: 'Ordering as',
     nameTitle: 'To start your order', namePrompt: 'Enter first name and last initial', nameFirst: 'First name', nameEmail: 'Email (optional)', nameEmailNote: 'to stay up to date on events', nameInit: 'Last initial', nameGo: 'Continue', changeName: 'Change', nameCancel: 'Cancel',
     gamesTitle: 'Games', spbTitle: 'Spot the difference', spbSub: 'Play with the whole bar on the big screen', spbPlay: 'Play', spbJoin: '{n} playing \u00b7 Join', spbAria: 'Spot the difference, two pictures with a few changes',
@@ -645,6 +648,7 @@ const I18N = {
     pfLeave: 'Sign out', pfForget: 'Delete account', pfForgetSure: 'Tap again to delete everything', pfForgetNote: 'Delete account deletes your profile and photo. If you have orders on record, your profile is marked for deletion and the bar removes it for you. Profiles unused for a year are deleted automatically.', pfPendingH: 'Deletion requested', pfPendingP: 'You have orders on record, so the bar keeps them for now. Your profile is marked for deletion and signed out of this phone.', pfPhotoErr: 'Could not use that photo. Try another.', pfSaveErr: 'Could not save. Try again.',
   },
   it: {
+    florenceLink: 'Cosa c\u2019è a Firenze: mercati ed eventi',
     ordering: 'Ordini come',
     nameTitle: 'Per iniziare l\'ordine', namePrompt: "Inserisci nome e iniziale del cognome", nameFirst: 'Nome', nameEmail: 'Email (facoltativa)', nameEmailNote: 'per restare aggiornato sugli eventi', nameInit: 'Iniziale cognome', nameGo: 'Continua', changeName: 'Cambia', nameCancel: 'Annulla',
     gamesTitle: 'Giochi', spbTitle: 'Trova le differenze', spbSub: 'Gioca con tutto il bar sullo schermo grande', spbPlay: 'Gioca', spbJoin: '{n} in gioco \u00b7 Unisciti', spbAria: 'Trova le differenze, due immagini con qualche cambiamento',
