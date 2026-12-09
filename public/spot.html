@@ -213,7 +213,8 @@ function hdrs() { const h = { 'content-type': 'application/json', 'x-venue-key':
 const left = (t) => Math.max(0, Math.ceil((t - (Date.now() + off)) / 1000));
 function qrSvg() {
   if (qrCache) return qrCache;
-  try { const q = qrcode(0, 'M'); q.addData(location.origin + '/spot?live=1' + (venueKey ? '&k=' + encodeURIComponent(venueKey) : '')); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z'; qrCache = '<svg class="qr" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="' + d + '" fill="#13110f"/></svg>'; } catch { qrCache = ''; }
+  try { const q = qrcode(0, 'M'); q.addData(location.origin + '/' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''));   // the wall's code goes to the menu, key included, so orders count as in-bar orders
+    q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z'; qrCache = '<svg class="qr" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="' + d + '" fill="#13110f"/></svg>'; } catch { qrCache = ''; }
   return qrCache;
 }
 const chipsOf = () => (lv.players.length ? '<div class="chips">' + lv.players.map((p) => '<span style="box-shadow:inset 0 0 0 2px ' + PAL[p.ci || 0] + '"><i class="dot" style="background:' + PAL[p.ci || 0] + '"></i>' + esc(p.name) + (p.found ? '<b>' + p.found + '</b>' : '') + '</span>').join('') + '</div>' : '');
@@ -238,8 +239,8 @@ function liveRender() {
   }
   B.hidden = false; B.className = 'lblock' + (wall ? ' hold' : '');
   const qr = wall ? qrSvg() : '';
-  if (ph === 'idle') B.innerHTML = '<h2>Spot the difference · Trova le differenze</h2><p>Play together, the whole bar against the clock.<br><span lang="it">Giocate insieme, tutto il bar contro il tempo.</span></p>' + qr + '<p>Scan to join · Inquadra per giocare</p>';
-  else if (ph === 'lobby') B.innerHTML = '<h2>Get ready! · Pronti!</h2><div class="big">' + left(lv.round.startsAt) + '</div><p>The round starts soon. · Si parte tra poco.</p>' + chipsOf() + (wall ? qr + '<p>Scan to join · Inquadra per giocare</p>' : '');
+  if (ph === 'idle') B.innerHTML = '<h2>Spot the difference · Trova le differenze</h2><p>Play together, the whole bar against the clock.<br><span lang="it">Giocate insieme, tutto il bar contro il tempo.</span></p>' + qr + '<p>Scan for the menu · Inquadra per il menù</p>';
+  else if (ph === 'lobby') B.innerHTML = '<h2>Get ready! · Pronti!</h2><div class="big">' + left(lv.round.startsAt) + '</div><p>The round starts soon. · Si parte tra poco.</p>' + chipsOf() + (wall ? qr + '<p>Scan for the menu · Inquadra per il menù</p>' : '');
   else if (ph === 'result') {
     const R = lv.result; let h = R.win ? '<h2>The bar did it! · Ce l’avete fatta!</h2>' : '<h2>Time’s up · Tempo scaduto</h2>';
     h += '<p>Found ' + R.found + ' of ' + R.n + ' together · Trovate ' + R.found + ' su ' + R.n + '</p>' + chipsOf();

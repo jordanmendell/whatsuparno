@@ -886,7 +886,7 @@ function renderCrew() {
   const card = el('div', { className: 'gm', role: 'group', 'aria-label': t('crTag') }, head, scene);
   card.append(el('p', { className: 'gp', style: 'margin:0 0 8px', textContent: c.cleared ? t('crDone') : t('crHelp') + (c.left ? ' ' + t('crNext', { n: ((c.goalKm || 0) - (c.km || 0)).toLocaleString(LOCALE()) }) : '') }));
   if (v) card.append(el('p', { className: 'gl', style: 'margin:0', textContent: v.arrived ? t('crVoyEnd') : v.next ? t('crVoy', { port: v.next.name, km: v.next.left.toLocaleString(LOCALE()) }) : '' }));
-  card.append(el('a', { href: '/wall', className: 'gl', style: 'display:inline-block;margin-top:8px;font-weight:600', textContent: t('crLive') + ' \u2192' }));
+  card.append(el('a', { href: '/wall' + (VKEY ? '?k=' + encodeURIComponent(VKEY) : ''), className: 'gl', style: 'display:inline-block;margin-top:8px;font-weight:600', textContent: t('crLive') + ' \u2192' }));
   box.append(card);
 }
 try { if (localStorage.getItem('svGames') === '0') $('games').open = false; } catch {} $('games').addEventListener('toggle', () => { try { localStorage.setItem('svGames', $('games').open ? '1' : '0'); } catch {} });

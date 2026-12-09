@@ -41,6 +41,7 @@
   .row { flex: 1; display: flex; gap: 1.6vw; min-height: 0; }
   .cap { width: 22vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; }
   .cap .bub { font-size: 3.5vh; width: 100%; padding: 1.6vh 1.2vw; } .cap .bub:before { left: 50%; top: auto; bottom: -1.2vh; margin: 0 0 0 -1.2vh; border: 1.2vh solid transparent; border-bottom: 0; border-top: 1.2vh solid var(--text); border-right-color: transparent; }
+  #sVoy { position: relative; } .vqr { position: absolute; left: 44vw; top: 29vh; z-index: 5; display: flex; align-items: center; gap: 1.4vh; text-align: left; font-size: 2.8vh; line-height: 1.15; color: var(--text); padding: 1.2vh 1.6vh; border-radius: 1.8vh; background: #10243f; border: .25vh solid #5aa6c9; } .vqr small { display: block; font-size: 1.9vh; color: var(--muted); margin-top: .3vh; } .vqr svg { order: 2; height: 11vh; width: 11vh; background: #fff; border-radius: 1vh; padding: .7vh; flex: none; }
   .shared .qrb { position: absolute !important; right: 2.2vh; top: 2.2vh; z-index: 5; display: flex; align-items: center; gap: 1.4vh; text-align: left; font-size: 2.8vh; line-height: 1.15; color: var(--text); padding: 1.2vh 1.6vh; border-radius: 1.8vh; background: #10243f; border: .25vh solid #5aa6c9; } .shared .qrb small { display: block; font-size: 1.9vh; color: var(--muted); margin-top: .3vh; } .shared .qrb svg { order: 2; height: 13vh; width: 13vh; background: #fff; border-radius: 1vh; padding: .7vh; flex: none; }
   .lab .pz1 { display: block; font-size: 2.5vh; color: #e8c789; margin-top: .5vh; } .lab .pz1 u { text-decoration: none; font-weight: 600; color: #d9a45a; } .lab > span small { display: block; font-size: 2vh; color: var(--muted); }
   .cap .jav { width: 20vh; height: 20vh; } .cap .cn { font-size: 2.8vh; color: var(--muted); }
@@ -153,7 +154,7 @@
     .row { flex-direction: column; gap: 12px; }
     .cap { width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
     .lab > span:first-child { white-space: nowrap; margin-right: 10px; }
-    .shared .qrb { display: none; } .lab .pz1 { font-size: 13px; } .lab > span small { font-size: 12px; }
+    .shared .qrb, .vqr { display: none; } .lab .pz1 { font-size: 13px; } .lab > span small { font-size: 12px; }
     .cap .jav { order: 0; width: 74px; height: 74px; } .cap .bub { order: 1; flex: 1; width: auto; font-size: 15px; padding: 10px 12px; border-radius: 14px; } .cap .cn { display: none; }
     .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
@@ -225,6 +226,7 @@
 </div>
 
 <div class="stage" id="sVoy" hidden>
+  <div class="vqr" id="qrBox2"></div>
   <div class="hd"><div class="grow"><h1>Where’s Vinny? <span class="it" lang="it">Dov’è Vinny?</span></h1><div class="sub" id="vSub"></div></div><div class="vin"><div class="vb" id="vBub"></div><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg></div></div>
   <div class="vwrap" id="vWrap"><svg class="vsvg" id="vSvg" viewBox="0 0 1184 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
   <div class="vc">
@@ -590,6 +592,7 @@ function drawTonightText(c) {   // the rule, the prize and how to order, folded 
   $('sEnd').innerHTML = c.cleared
     ? '<b>Goal reached!</b><span class="pz1">Everyone who ordered gets a <u>bonus loyalty stamp</u></span><small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per tutti</small>'
     : '<b>Tonight\u2019s goal \u00b7 ' + g + ' km</b><span class="pz1">Everyone who orders gets a <u>bonus loyalty stamp</u></span><small lang="it">Un timbro fedelt\u00e0 bonus per tutti</small>';
+  const q2 = $('qrBox2'); if (q2 && !q2.firstChild) q2.innerHTML = '<div>Menu<small lang="it">Menù</small></div>' + qrMarkup();
   const q = $('qrBox'); if (q && !q.firstChild) q.innerHTML = '<div>Menu<small lang="it">Menù</small></div>' + qrMarkup();
 }
 function vinnyGoalLine(c) {   // Vinny's own words about tonight's distance
@@ -608,6 +611,7 @@ function vinnyLine(v) {
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
+  { const q2 = $('qrBox2'); if (q2 && !q2.firstChild) q2.innerHTML = '<div>Menu<small lang="it">Menù</small></div>' + qrMarkup(); }
   $('vSub').textContent = 'Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer, and every Spot the difference round the bar wins sails him 1 km per player.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');

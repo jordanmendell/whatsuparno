@@ -588,8 +588,8 @@
   #viewCosts:has(#costBody[hidden]) #costLock { display: none; }
   /* Event and menu management: a centered, narrower column on desktop. The page scrolls at the screen edge. */
   @media (min-width: 801px) {
-    #viewEdit, #viewMenu, #viewMembers, #viewCosts { overflow-y: auto; padding: 28px 16px 48px; }
-    #viewEdit > .col, #viewMenu > .col, #viewMembers > .col, #viewCosts > .col { width: 100%; max-width: 880px; margin: 0 auto; overflow: visible; }
+    #viewEdit, #viewMenu, #viewMembers, #viewCosts, #viewGames { overflow-y: auto; padding: 28px 16px 48px; }
+    #viewEdit > .col, #viewMenu > .col, #viewMembers > .col, #viewCosts > .col, #viewGames > .col { width: 100%; max-width: 880px; margin: 0 auto; overflow: visible; }
   }
   @media (max-width: 800px) { .items .qrow { flex-wrap: wrap; row-gap: 6px; } .items .qrow .iname { flex: 1 1 150px; min-width: 0; } .items .qrow .rtoggle { margin-left: 8px; } }
   @media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .col { overflow: visible; min-width: 0; } html, body { height: auto; } }
@@ -614,6 +614,7 @@
       <button id="tabEdit" aria-pressed="false">Event Mgmt</button>
       <button id="tabMenu" aria-pressed="false">Menu Mgmt</button>
       <button id="tabMembers" aria-pressed="false">Members</button>
+      <button id="tabGames" aria-pressed="false">Games</button>
       <button id="tabCosts" aria-pressed="false">Costs</button>
     </div>
     <div class="tools">
@@ -634,7 +635,6 @@
       <p class="greet" id="greet" hidden></p>
       <p class="closedbar" id="closedBar" hidden style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600">Ordering is closed. Customers cannot place new orders. Reopen it in Menu Mgmt.</p>
       <button type="button" class="act main newbtn" id="newOrderBtn">+ New tab</button>
-      <div class="gamectl" id="crewCtl"></div>
       <div class="tomake" id="toMake" hidden></div>
       <div id="queue"></div>
       <button type="button" class="board" id="board" hidden aria-label="Tonight so far. Open the day report"></button>
@@ -758,6 +758,12 @@
       <div id="costIngs" hidden></div>
       <div id="costRun" hidden></div>
     </div>
+  </section>
+</div>
+<div class="cols" id="viewGames" hidden style="grid-template-columns: minmax(0,1fr)">
+  <section class="col" aria-label="Games">
+    <div class="pghead"><div><h2>Games</h2><p class="pgsub">Crew night for the bar and the wall. Drinks, snacks and Spot the difference wins all sail Vinny.</p></div></div>
+    <div class="gamectl" id="crewCtl"></div>
   </section>
 </div>
 <div class="cols" id="viewMembers" hidden style="grid-template-columns: minmax(0,1fr)">
@@ -2875,21 +2881,21 @@ function ingRow(g, isNew) {
   if (g.key && g.price != null && !g.est) acts.prepend(el('button', { className: 'act', type: 'button', textContent: g.hasEst ? 'Use estimate' : 'Remove', onclick: () => costPost('/api/bar/owner/costs/ingredient/delete', { key: g.key }) }));
   return row;
 }
-const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu', members: 'members', costs: 'costs' };
-const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu', members: 'members', costs: 'costs' };
+const TAB_URL = { orders: 'orders', report: 'report', edit: 'events', menu: 'menu', members: 'members', games: 'games', costs: 'costs' };
+const TAB_FROM_URL = { orders: 'orders', report: 'report', events: 'edit', edit: 'edit', menu: 'menu', members: 'members', games: 'games', costs: 'costs' };
 function setTab(which) {
   try { sessionStorage.setItem('barTab', which); } catch (e) {}
   try { const u = new URL(location.href); u.searchParams.set('tab', TAB_URL[which] || which); history.replaceState(null, '', u); } catch (e) {}
   $('viewCardCheck').hidden = true;
-  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu'; $('viewMembers').hidden = which !== 'members'; $('viewCosts').hidden = which !== 'costs';
-  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu'); $('tabMembers').setAttribute('aria-pressed', which === 'members'); $('tabCosts').setAttribute('aria-pressed', which === 'costs');
+  $('viewOrders').hidden = which !== 'orders'; $('viewReport').hidden = which !== 'report'; $('viewEdit').hidden = which !== 'edit'; $('viewMenu').hidden = which !== 'menu'; $('viewMembers').hidden = which !== 'members'; $('viewGames').hidden = which !== 'games'; $('viewCosts').hidden = which !== 'costs';
+  $('tabOrders').setAttribute('aria-pressed', which === 'orders'); $('tabReport').setAttribute('aria-pressed', which === 'report'); $('tabEdit').setAttribute('aria-pressed', which === 'edit'); $('tabMenu').setAttribute('aria-pressed', which === 'menu'); $('tabMembers').setAttribute('aria-pressed', which === 'members'); $('tabGames').setAttribute('aria-pressed', which === 'games'); $('tabCosts').setAttribute('aria-pressed', which === 'costs');
   if (which === 'report') loadReport().catch(() => {});
   if (which === 'edit') loadEventsEdit().catch(() => {});
   if (which === 'members') loadMembers().catch(() => {});
   if (which === 'costs') { if (ownerPin) loadCosts().catch(() => {}); else costLocked(); }
 }
 $('tabEdit').onclick = () => setTab('edit');
-$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu'); $('tabMembers').onclick = () => setTab('members'); $('tabCosts').onclick = () => setTab('costs');
+$('tabOrders').onclick = () => setTab('orders'); $('tabReport').onclick = () => { reportDate = ''; setTab('report'); }; $('tabMenu').onclick = () => setTab('menu'); $('tabMembers').onclick = () => setTab('members'); $('tabGames').onclick = () => setTab('games'); $('tabCosts').onclick = () => setTab('costs');
 
 
 
@@ -2924,7 +2930,7 @@ async function start() {
   try {
     const fromUrl = TAB_FROM_URL[(new URLSearchParams(location.search).get('tab') || '').toLowerCase()];
     const t = fromUrl || sessionStorage.getItem('barTab');
-    if (t === 'report' || t === 'edit' || t === 'menu' || t === 'members' || t === 'costs') setTab(t);
+    if (t === 'report' || t === 'edit' || t === 'menu' || t === 'members' || t === 'games' || t === 'costs') setTab(t);
   } catch (e) {}
   loadSounds();
   if (es) es.close();
