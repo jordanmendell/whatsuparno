@@ -943,6 +943,11 @@ async function loadProfile() {
   renderProfBtn();
   if (profile) loadOwed();
 }
+// A profile can appear while this page sits open in the background (paying for tonight on another page or tab, or coming back with the Back button, which restores an old copy of this page). Pick it up when the page comes back, with no hard refresh.
+function resyncProfile() { try { const pf = pfStore(); if (pf && !profile) loadProfile(); } catch {} }
+window.addEventListener('pageshow', (e) => { if (e.persisted) resyncProfile(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resyncProfile(); });
+window.addEventListener('storage', (e) => { if (e.key === 'svProfile') resyncProfile(); });
 function renderProfBtn() {
   renderFeedLink();
   document.body.classList.toggle('has-profile', !!profile);
