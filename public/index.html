@@ -526,7 +526,7 @@
 </nav>
 <main>
   <h2 class="menuhead" id="menuHead" data-i18n="menuTitle">Menu</h2>
-  <details class="games" id="games" open><summary id="gamesSum">Games</summary><div id="gamesBody"><a class="spb" id="spotBanner" href="/spot?live=1"></a></div></details>
+  <details class="games" id="games"><summary id="gamesSum">Games</summary><div id="gamesBody"><a class="spb" id="spotBanner" href="/spot?live=1"></a></div></details>
   <p class="popular" id="popular" hidden></p>
   <p class="feedlink" id="feedLink" hidden></p>
   <div id="menu"></div>
@@ -892,7 +892,8 @@ function renderCrew() {
   card.append(el('a', { href: '/wall' + (VKEY ? '?k=' + encodeURIComponent(VKEY) : ''), className: 'gl', style: 'display:inline-block;margin-top:8px;font-weight:600', textContent: t('crLive') + ' \u2192' }));
   box.append(card);
 }
-try { if (localStorage.getItem('svGames') === '0') $('games').open = false; } catch {} $('games').addEventListener('toggle', () => { try { localStorage.setItem('svGames', $('games').open ? '1' : '0'); } catch {} });
+// Games box: closed by default; remembers if the customer opens or closes it
+try { if (localStorage.getItem('svGames') === '1') $('games').open = true; } catch {} $('games').addEventListener('toggle', () => { try { localStorage.setItem('svGames', $('games').open ? '1' : '0'); } catch {} });
 renderSpotBanner(); pollSpot(); setInterval(() => { if (!document.hidden) pollSpot(); }, 6000);
 async function loadGame() {
   try { const q = await fetch('/api/crew'); if (q.ok) crewData = await q.json(); } catch { return; }
