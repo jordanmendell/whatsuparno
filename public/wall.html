@@ -46,6 +46,7 @@
   .lab .pz1 { display: block; font-size: 2.5vh; color: #e8c789; margin-top: .5vh; } .lab .pz1 u { text-decoration: none; font-weight: 600; color: #d9a45a; } .lab > span small { display: block; font-size: 2vh; color: var(--muted); }
   .cap .jav { width: 20vh; height: 20vh; } .cap .cn { font-size: 2.8vh; color: var(--muted); }
   .shared { position: relative; overflow: hidden; flex: 1; border: 1px solid #17315a; background: #061021; border-radius: 2vh; padding: 2vh 2vw; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+  #sRule { display: flex; flex-direction: column; gap: 1.1vh; max-width: 56vw; } .big .txt small .rr { display: flex; gap: 1.4vh; align-items: baseline; } .big .txt small .rr u { flex: none; width: 1.1vh; height: 1.1vh; border-radius: 50%; background: var(--gold); text-decoration: none; transform: translateY(-.2vh); } .big .txt small .rr b { font: 500 2.8vh/1.25 system-ui, sans-serif; color: var(--text); display: block; } .big .txt small .rr em { display: block; font-style: italic; font-size: 2.2vh; line-height: 1.3; opacity: .65; }
   .big .txt { display: flex; flex-direction: column; gap: .7vh; } .big .txt small { font-size: 2.6vh; color: var(--muted); } .big .txt small b { font: 400 3vh Georgia, serif; color: var(--gold); } .big .txt small i { font-style: normal; opacity: .75; }
   .big { display: flex; align-items: baseline; gap: 1.2vw; } .big b { font: 400 10.5vh/1 Georgia, serif; color: var(--gold); } .big span { font-size: 3.6vh; color: #c9bfae; }
   .vbust { display: flex; flex-direction: column; align-items: center; gap: .6vh; } .vbust .cn { font-size: 2.2vh; color: var(--muted); }
@@ -158,7 +159,7 @@
     .cap .jav { order: 0; width: 74px; height: 74px; } .cap .bub { order: 1; flex: 1; width: auto; font-size: 15px; padding: 10px 12px; border-radius: 14px; } .cap .cn { display: none; }
     .cap .bub:before { left: -9px; top: 50%; bottom: auto; margin: -9px 0 0; border: 9px solid transparent; border-left: 0; border-right: 9px solid var(--text); border-top-color: transparent; }
     .shared { padding: 14px; gap: 14px; border-radius: 16px; }
-    .big .txt small { font-size: 13px; } .big .txt small b { font-size: 17px; }
+    .big .txt small { font-size: 13px; } .big .txt small b { font-size: 17px; } #sRule { max-width: none; } .big .txt small .rr b { font-size: 14px; } .big .txt small .rr em { font-size: 12px; }
     .big b { font-size: 64px; } .big span { font-size: 16px; }
     .track { height: 5px; background-size: 10px 5px; } .pd { width: 12px; height: 12px; border-width: 3px; } .pd.big { width: 20px; height: 20px; border-width: 4px; } .lab b { font-size: 16px; } .trackw { margin-left: 12px; margin-right: 46px; }
     .vb3 { display: none; } .shared .big { margin-bottom: 0; flex-wrap: wrap; } .shared .big .note { width: 100%; margin: 4px 0 0; text-align: left; align-self: auto; } .trackw { margin-top: 92px; } .boat { top: -87px; height: 96px; } .lab { font-size: 13px; } .note { font-size: 14px; }
@@ -588,7 +589,7 @@ function qrMarkup() {   // QR code to the menu on this same address, drawn once
 }
 function drawTonightText(c) {   // the rule, the prize and how to order, folded into the tonight panel for someone seeing the screen for the first time
   const per = V ? V.per : 4, g = num(c.goalKm);
-  $('sRule').innerHTML = '<b>1 drink or snack = ' + per + ' km</b> <i lang="it">\u00b7 1 drink o snack = ' + per + ' km</i><br><b>Spot the difference, won together = 1 km per player</b> <i lang="it">\u00b7 Trova le differenze, vinto insieme = 1 km a giocatore</i>';
+  $('sRule').innerHTML = '<span class="rr"><u></u><span><b>1 drink or snack = ' + per + ' km</b><em lang="it">1 drink o snack = ' + per + ' km</em></span></span><span class="rr"><u></u><span><b>Spot the difference, won together = 1 km per player</b><em lang="it">Trova le differenze, vinto insieme = 1 km a giocatore</em></span></span>';
   $('sEnd').innerHTML = c.cleared
     ? '<b>Goal reached!</b><span class="pz1">Everyone who ordered gets a <u>bonus loyalty stamp</u></span><small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per tutti</small>'
     : '<b>Tonight\u2019s goal \u00b7 ' + g + ' km</b><span class="pz1">Everyone who orders gets a <u>bonus loyalty stamp</u></span><small lang="it">Un timbro fedelt\u00e0 bonus per tutti</small>';
