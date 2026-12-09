@@ -47,8 +47,6 @@
       "it": "Martedì 7–14, più tutte le domeniche di dicembre 8–18"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7742,
-    "lng": 11.2247,
     "q": "Viale Lincoln, Parco delle Cascine, Firenze"
   },
   {
@@ -85,8 +83,6 @@
       "it": "Lun–Ven 7–14, Sab 7–17"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7766,
-    "lng": 11.2536,
     "q": "Mercato Centrale, Piazza del Mercato Centrale, Firenze"
   },
   {
@@ -117,8 +113,6 @@
       "it": "Lun–Sab 7–14"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7706,
-    "lng": 11.2661,
     "q": "Mercato di Sant'Ambrogio, Piazza Ghiberti, Firenze"
   },
   {
@@ -150,8 +144,6 @@
       "it": "Tutti i giorni 9–19:30"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.769,
-    "lng": 11.2535,
     "q": "Mercato del Porcellino, Firenze"
   },
   {
@@ -190,8 +182,6 @@
       "it": "Lun–Sab 9–19:30 e l'ultima domenica del mese"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7704,
-    "lng": 11.2676,
     "q": "Piazza dei Ciompi, Firenze"
   },
   {
@@ -223,8 +213,6 @@
       "it": "Primo sabato del mese 8–20 (non a gen, lug, ago)"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7713,
-    "lng": 11.2542,
     "q": "Piazza della Repubblica, Firenze"
   },
   {
@@ -252,8 +240,6 @@
       "it": "Terzo weekend del mese 9–19:30"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7807,
-    "lng": 11.2471,
     "q": "Fortezza da Basso, Firenze"
   },
   {
@@ -284,8 +270,6 @@
       "it": "Seconda domenica del mese 9–19 (non a lug, ago)"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7664,
-    "lng": 11.2476,
     "q": "Piazza Santo Spirito, Firenze"
   },
   {
@@ -316,8 +300,6 @@
       "it": "Terza domenica del mese 9–19:30 (non ad agosto)"
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
-    "lat": 43.7664,
-    "lng": 11.2476,
     "q": "Piazza Santo Spirito, Firenze"
   },
   {
@@ -392,8 +374,6 @@
       "it": "Fino al 20 dic. Lun–Gio 10–22, Ven–Dom 10–23"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7688,
-    "lng": 11.2626,
     "q": "Piazza Santa Croce, Firenze"
   },
   {
@@ -420,8 +400,6 @@
       "it": "14 nov – 6 gen, 10–21"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7906,
-    "lng": 11.2225,
     "q": "Centro Commerciale San Donato, Via Enrico Forlanini 1, Firenze"
   },
   {
@@ -448,8 +426,6 @@
       "it": "5–6 dic, 10–19"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7714,
-    "lng": 11.2459,
     "q": "Piazza Ognissanti, Firenze"
   },
   {
@@ -476,8 +452,6 @@
       "it": "6–8 dic, 10–20"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7826,
-    "lng": 11.2317,
     "q": "Manifattura Tabacchi, Via delle Cascine 35, Firenze"
   },
   {
@@ -502,8 +476,6 @@
       "it": "8–13 dic"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7704,
-    "lng": 11.2676,
     "q": "Piazza dei Ciompi, Firenze"
   },
   {
@@ -523,8 +495,6 @@
         "from": "09:00",
         "to": "19:00",
         "where": "Piazza SS. Annunziata",
-        "lat": 43.7791,
-        "lng": 11.2597,
         "q": "Piazza Santissima Annunziata, Firenze"
       },
       {
@@ -534,8 +504,6 @@
         "from": "09:00",
         "to": "19:00",
         "where": "Piazza del Carmine",
-        "lat": 43.7677,
-        "lng": 11.2412,
         "q": "Piazza del Carmine, Firenze"
       },
       {
@@ -545,8 +513,6 @@
         "from": "09:30",
         "to": "19:00",
         "where": "Piazza Ognissanti",
-        "lat": 43.7714,
-        "lng": 11.2459,
         "q": "Piazza Ognissanti, Firenze"
       }
     ],
@@ -578,8 +544,6 @@
       "it": "11–13 dic"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7707,
-    "lng": 11.2484,
     "q": "Palazzo Corsini, Via del Parione 11, Firenze"
   },
   {
@@ -604,8 +568,6 @@
       "it": "18–20 dic"
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
-    "lat": 43.7826,
-    "lng": 11.2317,
     "q": "Manifattura Tabacchi, Via delle Cascine 35, Firenze"
   }
 ]

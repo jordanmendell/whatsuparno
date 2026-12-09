@@ -16,7 +16,6 @@
 <meta property="og:description" content="What is on in Florence: markets, Christmas markets and events, day by day.">
 <meta property="og:url" content="%ORIGIN%/florence">
 <meta property="og:image" content="%ORIGIN%/og.jpg">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" crossorigin="">
 <style>
   :root {
     --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63;
@@ -49,11 +48,10 @@
   .ctitle { font-family: var(--display); font-size: 18px; line-height: 1.2; }
   .cmeta { margin-top: 2px; font-size: 14px; color: var(--muted); }
   .cwhen { color: var(--accent-strong); font-weight: 600; }
-  .mapbox { margin: 12px 0 4px; }
-  #map { height: 300px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); z-index: 0; }
-  .pop b { font-family: var(--display); font-weight: 400; font-size: 16px; }
-  .pop div { font-size: 13px; color: #556b63; margin: 2px 0; }
-  .pop a { font-size: 14px; }
+  .now { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d9e75; color: #fff; white-space: nowrap; vertical-align: 1px; }
+  .now i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: nowp 1.6s infinite; }
+  @keyframes nowp { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+  @media (prefers-reduced-motion: reduce) { .now i { animation: none; } }
   .cbody { display: block; color: inherit; text-decoration: none; }
   a.cbody:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
   .cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
@@ -78,7 +76,6 @@
   <h1 id="h1"></h1>
   <p class="sub" id="sub"></p>
   <div class="chips" id="chips" role="group"></div>
-  <div class="mapbox" id="mapbox" hidden><div id="map" role="region" aria-label="Map"></div></div>
   <div id="today"></div>
   <div id="days"></div>
   <h2 id="gh"></h2>
@@ -88,8 +85,8 @@
 </main>
 <script>
 const I18N = {
-  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions' },
-  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni' }
+  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now' },
+  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso' }
 };
 let lang = 'en', filter = 'all', items = null, barEvents = [], feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -120,45 +117,15 @@ const isDaily = (it) => (it.schedules || []).some((s) => Array.isArray(s.days) &
 const dayLabel = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const kindOk = (k) => filter === 'all' || filter === k;
 
-// ---- map (OpenStreetMap through Leaflet, loaded from a CDN; the list works without it) ----
 const dirUrl = (q) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
-let map = null, pinLayer = null, leafletState = 0, pendingPins = [];
-function pinsFor(all, t0) {
-  const pins = [], seen = new Set();
-  for (const it of all) {
-    for (const s of (it.schedules || [])) {
-      const lat = s.lat != null ? s.lat : it.lat, lng = s.lng != null ? s.lng : it.lng;
-      if (typeof lat !== 'number' || typeof lng !== 'number') continue;
-      let on = null;
-      for (let i = 0; i < 14 && !on; i++) if (schedMatches(s, t0 + i * 864e5)) on = i;
-      if (on === null || seen.has(it.id + lat + ',' + lng)) continue;
-      seen.add(it.id + lat + ',' + lng);
-      pins.push({ lat, lng, it, s, q: s.q || it.q || '', xmas: it.kind === 'christmas' });
-    }
-  }
-  return pins;
-}
-function drawMap() {
-  const box = $('mapbox'), pins = pendingPins;
-  if (!pins.length) { box.hidden = true; return; }
-  if (!window.L) {
-    box.hidden = true;
-    if (leafletState === 0) { leafletState = 1; const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'; sc.crossOrigin = ''; sc.onload = () => { leafletState = 2; drawMap(); }; sc.onerror = () => { leafletState = 3; }; document.head.append(sc); }
-    return;
-  }
-  box.hidden = false;
-  if (!map) { map = L.map('map', { scrollWheelZoom: false }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map); pinLayer = L.layerGroup().addTo(map); }
-  pinLayer.clearLayers();
-  const pts = [];
-  for (const p of pins) {
-    const pop = el('div', { className: 'pop' }, el('b', { textContent: tr(p.it.title) }));
-    pop.append(el('div', { textContent: (p.s.from ? hoursText(p.s) + ' · ' : '') + tr(p.it.text || '') }));
-    if (p.q) pop.append(el('a', { href: dirUrl(p.q), target: '_blank', rel: 'noopener', textContent: t('directions') }));
-    L.circleMarker([p.lat, p.lng], { radius: 9, weight: 2, color: '#ffffff', fillColor: p.xmas ? '#1d9e75' : '#e41c54', fillOpacity: 0.95 }).bindPopup(pop).addTo(pinLayer);
-    pts.push([p.lat, p.lng]);
-  }
-  map.fitBounds(pts, { padding: [28, 28], maxZoom: 15 });
-  setTimeout(() => map.invalidateSize(), 0);
+
+// Is this occurrence on right now (Florence time)? Needs a start time; with no end time it counts as 3 hours, like the event pages.
+function happeningNow(s, ms) {
+  if (!s || !s.from || iso(ms) !== iso(romeToday())) return false;
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
+  const now = +p.hour * 60 + +p.minute, mins = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
+  const start = mins(s.from), end = s.to ? mins(s.to) : start + 180;
+  return now >= start && now < end;
 }
 
 function card(it, s, ms, today) {
@@ -169,7 +136,9 @@ function card(it, s, ms, today) {
   if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
   if (it.kind === 'bar') title.append(el('span', { className: 'tag', textContent: t('atBar') }));
   const where = (s && s.where) || it.where;
-  body.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || ''))));
+  const meta = el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || '')));
+  if (happeningNow(s, ms)) meta.append(el('span', { className: 'now' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag'))));
+  body.append(title, meta);
   const note = s && s.note ? tr(s.note) : '';
   if (note) body.append(el('div', { className: 'cnote', textContent: note }));
   else if (it.source) body.append(el('div', { className: 'cnote', textContent: t('via', { s: it.source }) }));
@@ -194,7 +163,6 @@ function render() {
   if (!items) return;
   const all = items.concat(barEvents, feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind));
   const t0 = romeToday();
-  pendingPins = pinsFor(all.filter((x) => x.kind !== 'bar'), t0); drawMap();
   let shown = 0;
   for (let i = 0; i < 14; i++) {
     const ms = t0 + i * 864e5;
@@ -223,6 +191,7 @@ function render() {
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
 $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
 render();
+setInterval(() => { if (items && !document.hidden) render(); }, 60000);
 (async () => {
   try { const r = await fetch('/api/florence'); if (!r.ok) throw 0; items = await r.json(); if (!Array.isArray(items)) throw 0; } catch { failed = true; render(); return; }
   // The bar's own events (Paint Night and so on) join the list, each linking to its registration page.
