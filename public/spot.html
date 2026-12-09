@@ -211,9 +211,10 @@ let lv = null, off = 0, liveN = 6, liveRound = '', liveNames = {}, liveCol = {},
 const pid = (() => { try { let v = sessionStorage.getItem('spotPid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('spotPid', v); } return v; } catch { return Math.random().toString(36).slice(2, 14) + 'xx'; } })();
 function hdrs() { const h = { 'content-type': 'application/json', 'x-venue-key': venueKey }, pf = profileHdr(); if (pf) h['x-profile'] = pf; return h; }
 const left = (t) => Math.max(0, Math.ceil((t - (Date.now() + off)) / 1000));
+const menuOrigin = () => /^(www\.)?surfventura\.club$/i.test(location.hostname) ? location.protocol + '//bar.surfventura.club' : location.origin;   // customers' QR codes always point at the bar site, even when the wall itself is opened on the main domain
 function qrSvg() {
   if (qrCache) return qrCache;
-  try { const q = qrcode(0, 'M'); q.addData(location.origin + '/' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''));   // the wall's code goes to the menu, key included, so orders count as in-bar orders
+  try { const q = qrcode(0, 'M'); q.addData(menuOrigin() + '/' + (venueKey ? '?k=' + encodeURIComponent(venueKey) : ''));   // the wall's code goes to the menu, key included, so orders count as in-bar orders
     q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z'; qrCache = '<svg class="qr" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="' + d + '" fill="#13110f"/></svg>'; } catch { qrCache = ''; }
   return qrCache;
 }
