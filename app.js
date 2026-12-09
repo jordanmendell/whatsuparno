@@ -42,6 +42,7 @@ const withRecipe = (i) => { const r = i.recipe || RECIPES[i.id]; return r ? { ..
 // `cut`: a new one stops the same sound if it is still playing (for long sounds).
 const SOUNDS = [
   { id: 'chime', label: 'New order chime', file: 'neworder.mp3' },
+  { id: 'small-bell', label: 'Small bell (quiet)', file: 'small-bell.mp3' },
   { id: 'gong', label: 'Gong', file: 'gong.mp3' },
   { id: 'homewrecker', label: 'Homewrecker', file: 'homewrecker.mp3', cut: true },
   { id: 'dexter-meme', label: "Dexter meme", file: 'dexter-meme.mp3' },
@@ -2117,6 +2118,7 @@ async function handleApi(req, res, url) {
         fun: funInfo(),
         soundsMuted: !!state.soundsMuted,
         announce: state.announce || 'off',
+        tranquil: !!state.tranquil,
         ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
@@ -2570,6 +2572,11 @@ async function handleApi(req, res, url) {
       state.announce = mode;   // speak the customer's name when a new order arrives (off by default)
       save(); broadcast();
       return send(res, 200, { ok: true, announce: mode });
+    }
+    if (method === 'POST' && pathname === '/api/bar/tranquil') {   // Tranquility mode: every new-order sound becomes the quiet small bell, whatever each item is set to
+      state.tranquil = !!(await readBody(req)).on;
+      save(); broadcast();
+      return send(res, 200, { ok: true, tranquil: state.tranquil });
     }
     if (method === 'POST' && pathname === '/api/bar/sounds') {
       state.soundsMuted = !!(await readBody(req)).muted;   // one switch for every bar screen

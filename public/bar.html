@@ -724,6 +724,7 @@
       <div class="setcard">
         <div class="setrow"><div class="sl"><b>Ordering</b><span id="orderingNow"></span><span>Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span></div><div class="sb"><button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: Auto</button></div></div>
         <div class="setrow"><div class="sl"><b>Sounds</b><span id="muteNote">Mutes every sound on every bar screen: new orders, cheers and payments. Orders still arrive and flash as usual.</span></div><div class="sb"><button class="act" id="muteBtn" type="button" aria-pressed="false">Sounds: On</button></div></div>
+        <div class="setrow"><div class="sl"><b>Tranquility mode</b><span>For a quiet room: every new-order sound becomes the soft small bell, whatever each item is set to. Cheers and payment sounds stay as they are.</span></div><div class="sb"><button class="act" id="tranqBtn" type="button" aria-pressed="false">Tranquility: Off</button></div></div>
         <div class="setrow"><div class="sl"><b>Name announcement</b><span>Says the customer's name out loud when a new order arrives, on every bar screen. Tap the first button to switch: Off, after the order sound, or instead of it. Muting sounds also mutes this. The voice comes from the device, so it can sound different on each one.</span></div><div class="sb"><button class="act" id="announceBtn" type="button">Announce name: Off</button><button class="act" id="announceTest" type="button">Test voice</button></div></div>
       </div>
       <div class="seclabel">Items</div>
@@ -883,7 +884,7 @@ function ask(msg) {
 // New-order sounds: each menu item picks one (Menu > edit item > Sound; the list comes from the server, files in public/sounds).
 // Decoded once so they play instantly (and on iPhone/iPad after the first tap). If the chime file cannot be loaded, a simple beep is used.
 const getCtx = () => (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)());
-let soundMuted = false;   // set by the server, so it is the same on every bar screen
+let soundMuted = false, tranquil = false;   // set by the server, so it is the same on every bar screen
 const soundBufs = {}, soundTried = {}, soundPlaying = {}, activeSrcs = new Set();
 const SOUND_FALLBACK = [{ id: 'chime', file: 'neworder.mp3' }, { id: 'gong', file: 'gong.mp3' }, { id: 'homewrecker', file: 'homewrecker.mp3', cut: true }];
 const soundList = () => (data && data.sounds && data.sounds.length ? data.sounds : SOUND_FALLBACK);
@@ -937,6 +938,7 @@ function playSound(id, force) {
 // Which sound a new order plays: the first item whose sound is not the plain chime, otherwise the chime.
 // An item that is no longer on the menu falls back to the gong for a food card and the chime for a drinks card.
 function orderSoundId(o) {
+  if (tranquil) return 'small-bell';   // Tranquility mode overrides every item's own sound
   const ids = o.items.map((i) => { const m = (data.menu || []).find((x) => x.id === i.id); return m ? m.sound : (o.kind === 'food' ? 'gong' : 'chime'); });
   return ids.find((x) => x && x !== 'chime') || 'chime';
 }
@@ -984,6 +986,7 @@ async function load() {
   const { json } = await api('/api/bar/state');
   data = json;
   if (soundMuted !== !!data.soundsMuted) { soundMuted = !!data.soundsMuted; renderMute(); }
+  if (tranquil !== !!data.tranquil) { tranquil = !!data.tranquil; renderTranq(); }
   if (announceMode !== (data.announce || 'off')) { announceMode = data.announce || 'off'; renderAnnounce(); }
   let freshSound = null; const freshNames = [];
   for (const o of data.queue) { if (!seen.has(o.id)) { seen.add(o.id); if (!firstLoad && o.status === 'new' && !o.movedFrom) { freshNames.push({ name: o.table, food: o.kind === 'food', items: o.items }); const sid = orderSoundId(o); if (!freshSound || (freshSound === 'chime' && sid !== 'chime')) freshSound = sid; flashAt.set(o.id, Date.now()); } } }
@@ -1119,6 +1122,11 @@ function renderAnnounce() {
 }
 $('announceBtn').onclick = async () => { const next = announceMode === 'off' ? 'after' : announceMode === 'after' ? 'instead' : 'off'; const { status } = await api('/api/bar/announce', { mode: next }); if (status === 200) { announceMode = next; renderAnnounce(); } };
 $('announceTest').onclick = () => speak(announceText([{ name: 'Jordan M.', food: false, items: [{ name: 'Guinness', qty: 3 }, { name: 'Hemingway', qty: 1 }] }]), true);
+function renderTranq() {
+  const b = $('tranqBtn'); if (!b) return;
+  b.textContent = 'Tranquility: ' + (tranquil ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(tranquil)); b.classList.toggle('main', tranquil);
+}
+$('tranqBtn').onclick = async () => { const next = !tranquil; const { status } = await api('/api/bar/tranquil', { on: next }); if (status === 200) { tranquil = next; renderTranq(); } };
 function renderMute() {
   const b = $('muteBtn'); if (!b) return;
   b.textContent = soundMuted ? 'Sounds: Muted' : 'Sounds: On';
