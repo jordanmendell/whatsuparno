@@ -48,6 +48,8 @@
   .ctitle { font-family: var(--display); font-size: 18px; line-height: 1.2; }
   .cmeta { margin-top: 2px; font-size: 14px; color: var(--muted); }
   .cwhen { color: var(--accent-strong); font-weight: 600; }
+  .price { margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: 13px; font-weight: 600; background: #e1f3e8; color: #1b5a37; white-space: nowrap; }
+  html[data-theme=dark] .price { background: #1f3326; color: #b7e0c3; }
   .now { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d9e75; color: #fff; white-space: nowrap; vertical-align: 1px; }
   .now i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: nowp 1.6s infinite; }
   @keyframes nowp { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
@@ -85,8 +87,8 @@
 </main>
 <script>
 const I18N = {
-  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now' },
-  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso' }
+  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free' },
+  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis' }
 };
 let lang = 'en', filter = 'all', items = null, barEvents = [], feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -128,6 +130,9 @@ function happeningNow(s, ms) {
   return now >= start && now < end;
 }
 
+// Prices are cents per person, like the event prices in the app. 0 reads as Free; no price at all shows nothing.
+const priceText = (c) => c === 0 ? t('free') : (c / 100).toLocaleString(LOC(), { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 });
+
 function card(it, s, ms, today) {
   const wrap = el('div', { className: 'card' + (it.kind === 'bar' ? ' bar' : '') });
   const href = it.href || it.link || '';
@@ -137,6 +142,7 @@ function card(it, s, ms, today) {
   if (it.kind === 'bar') title.append(el('span', { className: 'tag', textContent: t('atBar') }));
   const where = (s && s.where) || it.where;
   const meta = el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || '')));
+  if (typeof it.price === 'number' && it.price >= 0) meta.append(el('span', { className: 'price', textContent: priceText(Math.round(it.price)) }));
   if (happeningNow(s, ms)) meta.append(el('span', { className: 'now' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag'))));
   body.append(title, meta);
   const note = s && s.note ? tr(s.note) : '';
@@ -197,7 +203,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   // The bar's own events (Paint Night and so on) join the list, each linking to its registration page.
   try {
     const up = await fetch('/api/upcoming').then((r) => r.json());
-    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
+    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', price: e.price > 0 ? e.price : undefined, href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
   } catch {}
   try {
     const f = await fetch('/api/florence/feed').then((r) => r.json());
