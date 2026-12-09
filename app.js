@@ -1587,13 +1587,14 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/florence/feed') { const f = readJson(FLORENCE_FEED_FILE, { events: [] }); return send(res, 200, { updated: f.updated || '', events: Array.isArray(f.events) ? f.events : [] }); }
   if (method === 'GET' && pathname === '/api/florence') {
     const l = readJson(FLORENCE_FILE, []);
-    // Saved copies made before Directions links and areas existed get the address search text and the area from the default list (matched by id).
+    // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
     const defs = new Map((readJson(path.join(__dirname, 'florence.default.json'), []) || []).map((d) => [d.id, d]));
     const out = (Array.isArray(l) ? l : []).map((it) => {
       const d = it && defs.get(it.id); if (!d) return it;
       const o = { ...it };
       if (o.q == null && d.q != null) o.q = d.q;
       if (o.area == null && d.area != null) o.area = d.area;
+      if (o.icon == null && d.icon != null) o.icon = d.icon;
       if (Array.isArray(o.schedules) && Array.isArray(d.schedules)) o.schedules = o.schedules.map((sc, i) => (sc && sc.q == null && d.schedules[i] && d.schedules[i].q != null ? { ...sc, q: d.schedules[i].q } : sc));
       return o;
     });

@@ -48,7 +48,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Viale Lincoln, Parco delle Cascine, Firenze",
-    "area": "cascine"
+    "area": "cascine",
+    "icon": "food"
   },
   {
     "id": "san-lorenzo",
@@ -85,7 +86,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Mercato Centrale, Piazza del Mercato Centrale, Firenze",
-    "area": "lorenzo"
+    "area": "lorenzo",
+    "icon": "food"
   },
   {
     "id": "sant-ambrogio",
@@ -116,7 +118,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Mercato di Sant'Ambrogio, Piazza Ghiberti, Firenze",
-    "area": "ambrogio"
+    "area": "ambrogio",
+    "icon": "food"
   },
   {
     "id": "porcellino",
@@ -148,7 +151,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Mercato del Porcellino, Firenze",
-    "area": "centro"
+    "area": "centro",
+    "icon": "leather"
   },
   {
     "id": "ciompi",
@@ -187,7 +191,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Piazza dei Ciompi, Firenze",
-    "area": "ambrogio"
+    "area": "ambrogio",
+    "icon": "antiques"
   },
   {
     "id": "mercatale",
@@ -219,7 +224,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Piazza della Repubblica, Firenze",
-    "area": "centro"
+    "area": "centro",
+    "icon": "farm"
   },
   {
     "id": "fortezza-antiques",
@@ -247,7 +253,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Fortezza da Basso, Firenze",
-    "area": "fortezza"
+    "area": "fortezza",
+    "icon": "antiques"
   },
   {
     "id": "oltrarno-crafts",
@@ -278,7 +285,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Piazza Santo Spirito, Firenze",
-    "area": "spirito"
+    "area": "spirito",
+    "icon": "farm"
   },
   {
     "id": "fierucola",
@@ -309,7 +317,8 @@
     },
     "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
     "q": "Piazza Santo Spirito, Firenze",
-    "area": "spirito"
+    "area": "spirito",
+    "icon": "farm"
   },
   {
     "id": "neighbourhood",
@@ -338,7 +347,8 @@
       "en": "Mon–Sat 8am–2pm, depending on the district",
       "it": "Lun–Sab 8–14, a seconda del quartiere"
     },
-    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html"
+    "link": "https://en.comune.fi.it/city/culture_and_tourism/markets.html",
+    "icon": "food"
   },
   {
     "id": "xmas-santa-croce",
@@ -384,7 +394,8 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Piazza Santa Croce, Firenze",
-    "area": "croce"
+    "area": "croce",
+    "icon": "xmas"
   },
   {
     "id": "xmas-san-donato",
@@ -411,7 +422,8 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Centro Commerciale San Donato, Via Enrico Forlanini 1, Firenze",
-    "area": "cascine"
+    "area": "cascine",
+    "icon": "xmas"
   },
   {
     "id": "xmas-ceramics",
@@ -438,7 +450,8 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Piazza Ognissanti, Firenze",
-    "area": "ognissanti"
+    "area": "ognissanti",
+    "icon": "xmas"
   },
   {
     "id": "xmas-creative-factory",
@@ -465,7 +478,8 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Manifattura Tabacchi, Via delle Cascine 35, Firenze",
-    "area": "cascine"
+    "area": "cascine",
+    "icon": "xmas"
   },
   {
     "id": "xmas-creative-ciompi",
@@ -490,7 +504,8 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Piazza dei Ciompi, Firenze",
-    "area": "ambrogio"
+    "area": "ambrogio",
+    "icon": "xmas"
   },
   {
     "id": "xmas-fierucola",
@@ -538,7 +553,8 @@
     "area": [
       "spirito",
       "ognissanti"
-    ]
+    ],
+    "icon": "xmas"
   },
   {
     "id": "xmas-nataleperfile",
@@ -563,7 +579,8 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Palazzo Corsini, Via del Parione 11, Firenze",
-    "area": "ognissanti"
+    "area": "ognissanti",
+    "icon": "xmas"
   },
   {
     "id": "xmas-last-minute",
@@ -588,6 +605,7 @@
     },
     "link": "https://www.romeing.it/florence/christmas-markets-in-florence/",
     "q": "Manifattura Tabacchi, Via delle Cascine 35, Firenze",
-    "area": "cascine"
+    "area": "cascine",
+    "icon": "xmas"
   }
 ]

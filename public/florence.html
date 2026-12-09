@@ -44,7 +44,7 @@
   .dayhead { margin: 22px 0 8px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: var(--accent-strong); display: flex; align-items: baseline; gap: 8px; }
   .dayhead small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 14px; }
   .list { display: flex; flex-direction: column; gap: 8px; }
-  .card { display: block; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+  .card { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
   a.card:active { background: var(--bg); }
   a.card:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   .card.bar { border-color: var(--accent-strong); }
@@ -59,6 +59,11 @@
   .now i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: nowp 1.6s infinite; }
   @keyframes nowp { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
   @media (prefers-reduced-motion: reduce) { .now i { animation: none; } }
+  .ic-coral { fill: #FAECE7; stroke: #993C1D; } .ic-amber { fill: #FAEEDA; stroke: #854F0B; } .ic-pink { fill: #FBEAF0; stroke: #993556; } .ic-purple { fill: #EEEDFE; stroke: #534AB7; } .ic-green { fill: #EAF3DE; stroke: #3B6D11; } .ic-teal { fill: #E1F5EE; stroke: #0F6E56; } .ic-gray { fill: #F1EFE8; stroke: #5F5E5A; }
+  html[data-theme=dark] .ic-coral { fill: #712B13; } html[data-theme=dark] .ic-amber { fill: #633806; } html[data-theme=dark] .ic-pink { fill: #72243E; } html[data-theme=dark] .ic-purple { fill: #3C3489; } html[data-theme=dark] .ic-green { fill: #27500A; } html[data-theme=dark] .ic-teal { fill: #085041; } html[data-theme=dark] .ic-gray { fill: #444441; }
+  .thumb { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; }
+  .thumb svg, .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cmain { min-width: 0; flex: 1; }
   .cbody { display: block; color: inherit; text-decoration: none; }
   a.cbody:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
   .cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
@@ -161,6 +166,24 @@ function minutesUntil(s, ms) {
 }
 const durText = (n) => { const h = Math.floor(n / 60), m = n % 60; return (h ? h + ' ' + t(h === 1 ? 'hr' : 'hrs') : '') + (h && m ? ' ' : '') + (m ? m + ' ' + t('min') : ''); };
 
+const T = (cls) => '<rect class="' + cls + '" x="1" y="1" width="62" height="62" rx="12" stroke-width="1"/>';
+const ICONS = {
+  food: '<svg viewBox="0 0 64 64">' + T('ic-coral') + '<rect x="12" y="12" width="8" height="12" fill="#D85A30"/><rect x="20" y="12" width="8" height="12" fill="#FAECE7"/><rect x="28" y="12" width="8" height="12" fill="#D85A30"/><rect x="36" y="12" width="8" height="12" fill="#FAECE7"/><rect x="44" y="12" width="8" height="12" fill="#D85A30"/><path d="M14 24V50M50 24V50" stroke="#993C1D" stroke-width="2.5"/><circle cx="22" cy="36" r="4" fill="#639922"/><circle cx="30" cy="36" r="4" fill="#EF9F27"/><circle cx="38" cy="36" r="4" fill="#E24B4A"/><circle cx="46" cy="36" r="4" fill="#97C459"/><rect x="12" y="40" width="40" height="10" rx="2" fill="#993C1D"/></svg>',
+  leather: '<svg viewBox="0 0 64 64">' + T('ic-amber') + '<path d="M24 28C24 14 40 14 40 28" fill="none" stroke="#854F0B" stroke-width="3" stroke-linecap="round"/><rect x="14" y="26" width="36" height="26" rx="5" fill="#BA7517"/><path d="M18 46H46" stroke="#FAC775" stroke-width="1.8" stroke-dasharray="3 3"/><rect x="28" y="31" width="8" height="8" rx="1.5" fill="#FAC775"/></svg>',
+  flowers: '<svg viewBox="0 0 64 64">' + T('ic-pink') + '<path d="M32 46V22M32 46L22 30M32 46L42 30" fill="none" stroke="#3B6D11" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="18" r="6" fill="#D4537E"/><circle cx="21" cy="27" r="5.5" fill="#ED93B1"/><circle cx="43" cy="27" r="5.5" fill="#F0997B"/><circle cx="32" cy="18" r="2" fill="#FAC775"/><circle cx="21" cy="27" r="2" fill="#FAC775"/><circle cx="43" cy="27" r="2" fill="#FAC775"/><path d="M22 44H42L39 56H25Z" fill="#993556"/></svg>',
+  antiques: '<svg viewBox="0 0 64 64">' + T('ic-purple') + '<path d="M26 10H38C38 16 44 20 44 31C44 42 38 49 32 49C26 49 20 42 20 31C20 20 26 16 26 10Z" fill="#7F77DD"/><path d="M21 33H43" stroke="#CECBF6" stroke-width="2.5"/><path d="M24 24H40" stroke="#CECBF6" stroke-width="1.5" stroke-dasharray="2 3"/><rect x="25" y="49" width="14" height="5" rx="1.5" fill="#534AB7"/></svg>',
+  xmas: '<svg viewBox="0 0 64 64">' + T('ic-green') + '<path d="M32 12L42 26H22Z" fill="#639922"/><path d="M32 20L46 38H18Z" fill="#3B6D11"/><path d="M32 30L50 50H14Z" fill="#639922"/><rect x="29" y="50" width="6" height="7" fill="#854F0B"/><circle cx="32" cy="10" r="3.5" fill="#FAC775"/><circle cx="29" cy="31" r="2.5" fill="#E24B4A"/><circle cx="38" cy="40" r="2.5" fill="#FAC775"/><circle cx="24" cy="46" r="2.5" fill="#FAC775"/><circle cx="41" cy="46" r="2.5" fill="#E24B4A"/></svg>',
+  farm: '<svg viewBox="0 0 64 64">' + T('ic-teal') + '<path d="M19 34C19 14 45 14 45 34" fill="none" stroke="#854F0B" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="31" r="6.5" fill="#E24B4A"/><circle cx="39" cy="31" r="6.5" fill="#97C459"/><circle cx="32" cy="26" r="6.5" fill="#EF9F27"/><path d="M13 34H51L46 55H18Z" fill="#BA7517"/><path d="M15 41H49M17 48H47" stroke="#FAC775" stroke-width="1.8"/></svg>',
+  event: '<svg viewBox="0 0 64 64">' + T('ic-gray') + '<rect x="14" y="16" width="36" height="34" rx="4" fill="#ffffff" stroke="#888780" stroke-width="1.5"/><path d="M14 20a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v6H14Z" fill="#888780"/><path d="M24 12V20M40 12V20" stroke="#5F5E5A" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="34" r="2.5" fill="#B4B2A9"/><circle cx="32" cy="34" r="2.5" fill="#B4B2A9"/><circle cx="40" cy="34" r="2.5" fill="#B4B2A9"/><circle cx="24" cy="42" r="2.5" fill="#B4B2A9"/><circle cx="32" cy="42" r="2.5" fill="#B4B2A9"/></svg>'
+};
+// The picture on the left of a card: a photo when the listing has one (Surf Ventura events), otherwise its drawn icon.
+function thumb(it) {
+  const w = el('span', { className: 'thumb', 'aria-hidden': 'true' });
+  if (it.image) w.append(el('img', { src: it.image.charAt(0) === '/' ? it.image : '/uploads/' + it.image, alt: '', loading: 'lazy' }));
+  else w.innerHTML = ICONS[it.icon] || ICONS.event;   // fixed strings from this file, never listing text
+  return w;
+}
+
 function card(it, s, ms, today) {
   const wrap = el('div', { className: 'card' + (it.kind === 'bar' ? ' bar' : '') });
   const href = it.href || it.link || '';
@@ -179,9 +202,10 @@ function card(it, s, ms, today) {
   if (note) body.append(el('div', { className: 'cnote', textContent: note }));
   else if (it.source) body.append(el('div', { className: 'cnote', textContent: t('via', { s: it.source }) }));
   else if (today && it.blurb) body.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
-  wrap.append(body);
+  const main = el('div', { className: 'cmain' }, body);
   const q = (s && s.q) || it.q || (it.kind !== 'bar' ? ((s && s.where) || it.where) : '');
-  if (q) wrap.append(el('div', { className: 'cal' }, el('a', { href: dirUrl(q), target: '_blank', rel: 'noopener', textContent: t('directions') })));
+  if (q) main.append(el('div', { className: 'cal' }, el('a', { href: dirUrl(q), target: '_blank', rel: 'noopener', textContent: t('directions') })));
+  wrap.append(thumb(it), main);
   return wrap;
 }
 
@@ -225,10 +249,11 @@ function render() {
   }
   if (!shown) daysEl.append(el('div', { className: 'empty', textContent: query.trim() || area !== 'all' ? t('noMatch') : t('nothing') }));
   for (const it of items.filter((x) => kindOk(x.kind) && matches(x) && inArea(x))) {
-    const c = el('div', { className: 'card' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
+    const c = el('div', { className: 'card' }), main = el('div', { className: 'cmain' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
     if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
-    c.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: tr(it.text) })), el('div', { className: 'cmeta', textContent: it.where || '' }));
-    if (it.blurb) c.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
+    main.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: tr(it.text) })), el('div', { className: 'cmeta', textContent: it.where || '' }));
+    if (it.blurb) main.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
+    c.append(thumb(it), main);
     guide.append(c);
   }
   $('gh').hidden = !guide.children.length;
@@ -243,7 +268,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   // The bar's own events (Paint Night and so on) join the list, each linking to its registration page.
   try {
     const up = await fetch('/api/upcoming').then((r) => r.json());
-    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', price: e.price > 0 ? e.price : undefined, href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
+    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', image: e.image ? '/uploads/' + e.image : '/logo-porthole.png', price: e.price > 0 ? e.price : undefined, href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
   } catch {}
   try {
     const f = await fetch('/api/florence/feed').then((r) => r.json());
