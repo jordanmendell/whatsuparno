@@ -37,6 +37,7 @@
   .sub { margin: 0 0 16px; color: var(--muted); }
   .search { width: 100%; margin: 0 0 10px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; -webkit-appearance: none; appearance: none; }
   .search:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 1px; }
+  .chips.areas button { font-size: 14px; padding: 5px 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
   .chips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 15px; cursor: pointer; }
   .chips button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
@@ -83,6 +84,7 @@
   <p class="sub" id="sub"></p>
   <input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div class="chips" id="chips" role="group"></div>
+  <div class="chips areas" id="areas" role="group" hidden></div>
   <div id="today"></div>
   <div id="days"></div>
   <h2 id="gh"></h2>
@@ -92,10 +94,10 @@
 </main>
 <script>
 const I18N = {
-  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the search.', soon: 'Opens soon \u00b7 {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
-  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella la ricerca.', soon: 'Apre tra {d}', hr: 'h', hrs: 'h', min: 'min' }
+  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Opens soon \u00b7 {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
+  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Apre tra {d}', hr: 'h', hrs: 'h', min: 'min' }
 };
-let lang = 'en', filter = 'all', query = '', items = null, barEvents = [], feedItems = [], failed = false;
+let lang = 'en', filter = 'all', area = 'all', query = '', items = null, barEvents = [], feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
 const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
@@ -131,6 +133,8 @@ function matches(it) {
   const hay = fold([both(it.title), it.where, both(it.blurb), both(it.text), it.source, it.q, ...(it.schedules || []).map((x) => (x.where || '') + ' ' + (x.q || ''))].join(' '));
   return words.every((w) => hay.includes(w));
 }
+const AREAS = [['centro', 'Centro', 'Centro'], ['lorenzo', 'San Lorenzo', 'San Lorenzo'], ['ambrogio', "Sant'Ambrogio", "Sant'Ambrogio"], ['croce', 'Santa Croce', 'Santa Croce'], ['spirito', 'Santo Spirito', 'Santo Spirito'], ['ognissanti', 'Ognissanti', 'Ognissanti'], ['cascine', 'Cascine and Novoli', 'Cascine e Novoli'], ['fortezza', 'Fortezza da Basso', 'Fortezza da Basso']];
+const inArea = (it) => area === 'all' || [].concat(it.area || []).includes(area);
 const kindOk = (k) => filter === 'all' || filter === k;
 
 const dirUrl = (q) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
@@ -191,10 +195,17 @@ function render() {
     const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = k; render(); } });
     b.setAttribute('aria-pressed', String(k === filter)); chips.append(b);
   }
+  const ar = $('areas'); ar.textContent = '';
+  const present = AREAS.filter((a) => (items || []).some((x) => [].concat(x.area || []).includes(a[0])));
+  ar.hidden = !present.length;
+  for (const [id, en, it_] of [['all', t('allAreas'), t('allAreas')]].concat(present)) {
+    const b = el('button', { type: 'button', textContent: lang === 'it' ? it_ : en, onclick: () => { area = id === area ? 'all' : id; render(); } });
+    b.setAttribute('aria-pressed', String(id === area)); ar.append(b);
+  }
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
   if (failed) { daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   if (!items) return;
-  const all = items.concat(barEvents, feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && matches(it));
+  const all = items.concat(barEvents, feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && matches(it) && inArea(it));
   const t0 = romeToday();
   let shown = 0;
   for (let i = 0; i < 14; i++) {
@@ -212,8 +223,8 @@ function render() {
     for (const r of list) box.append(card(r.it, r.s, ms, i === 0));
     (i === 0 ? todayEl : daysEl).append(head, box);
   }
-  if (!shown) daysEl.append(el('div', { className: 'empty', textContent: query.trim() ? t('noMatch') : t('nothing') }));
-  for (const it of items.filter((x) => kindOk(x.kind) && matches(x))) {
+  if (!shown) daysEl.append(el('div', { className: 'empty', textContent: query.trim() || area !== 'all' ? t('noMatch') : t('nothing') }));
+  for (const it of items.filter((x) => kindOk(x.kind) && matches(x) && inArea(x))) {
     const c = el('div', { className: 'card' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
     if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
     c.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: tr(it.text) })), el('div', { className: 'cmeta', textContent: it.where || '' }));
