@@ -1459,7 +1459,7 @@ try {   // the Florence pictures live in public/spot-florence.js (shared with th
   const sb = { window: {} }; require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, 'public', 'spot-florence.js'), 'utf8'), sb);
   for (const sc of sb.window.EXTRA_SCENES || []) SPOT_SCENES[sc.id] = sc.props.map((q) => q.id);
 } catch (e) { console.error('spot scenes', e.message); }
-const SPOT = { n: 6, lobbyMs: 12000, playMs: 100000, resultMs: 14000, kmItems: 2, kmPerDay: 3 };
+const SPOT = { n: 6, lobbyMs: 12000, playMs: 100000, resultMs: 14000, kmPerPlayer: 1, kmPerDay: 3 };
 let spotLive = { phase: 'idle', round: null, players: {}, result: null, lastScene: '', kmToday: { day: '', n: 0 } };
 const spotActive = (now) => Object.values(spotLive.players).filter((p) => now - p.last < 9000);
 function spotNewRound(now) {
@@ -1481,8 +1481,12 @@ function spotFinish(now, win) {
     if (Object.keys(res.stamped).length) saveProfiles();
     if (spotLive.kmToday.day !== day) spotLive.kmToday = { day, n: 0 };
     if (spotLive.kmToday.n < SPOT.kmPerDay) {   // a won round sails Vinny a little further, once like a served order (a few times a night at most)
-      spotLive.kmToday.n++; res.km = SPOT.kmItems * VOYAGE_KM;
-      roomOrder({ id: 'spot-' + r.id, items: [{ id: 'spot', qty: SPOT.kmItems, price: 1, free: false }], status: 'served' });
+      spotLive.kmToday.n++;
+      const km = Math.max(1, spotActive(now).length) * SPOT.kmPerPlayer; res.km = km;   // 1 km per person who played the round, straight onto the voyage
+      const v = state.voyage; v.km += km; const nm = Object.keys(res.who), names = nm.slice(0, 3).join(', ') + (nm.length > 3 ? ' +' + (nm.length - 3) : '');
+      v.last = { who: names, km, at: now, game: 'spot' }; v.days = v.days || {}; v.days[dayKey(now)] = (v.days[dayKey(now)] || 0) + km;
+      if (crewLive()) state.crew.km = (state.crew.km || 0) + km;
+      save(); broadcast('game');
     }
   }
   spotLive.phase = 'result'; spotLive.result = res;

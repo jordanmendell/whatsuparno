@@ -628,14 +628,14 @@ function sailFrame(v, km, vb, lead) {
   const svg = $('sailSvg'); svg.setAttribute('viewBox', vb.map((n) => n.toFixed(1)).join(' '));
   return drawVoyageMap(svg, { ...v, km, mark: sailMark, flagKm: sailFlagKm }, true, lead || 0);
 }
-function sayVinny(who) {   // Vinny pops up on deck and thanks whoever ordered, their name slamming in letter by letter
+function sayVinny(who, game) {   // Vinny pops up on deck and thanks whoever ordered, their name slamming in letter by letter
   const sv = $('sayV'), b = $('sayB'); b.textContent = '';
-  b.append('Grazie, ');
-  const nm = document.createElement('span'); nm.className = 'nm'; nm.style.setProperty('--nmsz', (who.length > 12 ? 5.4 : who.length > 8 ? 7 : 9) + 'vh');
+  b.append(game ? 'Bravi, ' : 'Grazie, ');
+  const nm = document.createElement('span'); nm.className = 'nm'; nm.style.setProperty('--nmsz', (who.length > 18 ? 4 : who.length > 12 ? 5.4 : who.length > 8 ? 7 : 9) + 'vh');
   const txt = who + '!'; [...txt].forEach((ch, i) => { const sp = document.createElement('span'); sp.textContent = ch === ' ' ? '\u00a0' : ch; sp.style.setProperty('--i', i); sp.style.setProperty('--r', ((i % 2 ? 1 : -1) * (10 + i * 3)) + 'deg'); nm.append(sp); });
   b.append(nm);
-  const l1 = document.createElement('span'); l1.textContent = 'You pushed me closer to Florence!';
-  const l2 = document.createElement('small'); l2.lang = 'it'; l2.textContent = 'Mi hai avvicinato a Firenze!';
+  const l1 = document.createElement('span'); l1.textContent = game ? 'Spot the difference sent me closer to Florence!' : 'You pushed me closer to Florence!';
+  const l2 = document.createElement('small'); l2.lang = 'it'; l2.textContent = game ? 'Trova le differenze mi ha avvicinato a Firenze!' : 'Mi hai avvicinato a Firenze!';
   b.append(l1, l2);
   sv.classList.remove('on'); void sv.offsetWidth; sv.classList.add('on');
 }
@@ -644,13 +644,13 @@ async function sail(from, to, last) {
   const ov = $('sail'), bd = $('sailBadge'), who = last && last.who && Date.now() - last.at < 60000 ? last.who : '';
   const kmAdd = Math.round(to - from);
   bd.className = 'sailbadge' + (who ? ' r' : '');
-  bd.innerHTML = who ? '+' + num(kmAdd) + ' km' : '+' + num(kmAdd) + ' km<small>A drink or snack sails Vinny closer</small>';
+  bd.innerHTML = last && last.game && who ? '+' + num(kmAdd) + ' km<small>Spot the difference \u00b7 Trova le differenze</small>' : who ? '+' + num(kmAdd) + ' km' : '+' + num(kmAdd) + ' km<small>A drink or snack sails Vinny closer</small>';
   ov.hidden = false; sailFrame(v0, from, FULLVB); await wait(30); ov.style.opacity = 1;
   const view = (p) => { const w = 360, h = w * 9 / 16; return [p.x - w / 2, p.y - h * 0.55, w, h]; };
   const run = (ms, step) => new Promise((res) => { const t0 = performance.now(); const f = (now) => { const t = Math.min(1, (now - t0) / ms); step(t); t < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
   const p0 = sailFrame(v0, from, FULLVB), z0 = view(p0);
   await run(1500, (t) => { const e = easeIO(t); sailFrame(v0, from, FULLVB.map((n, i) => lerp(n, z0[i], e))); });
-  bd.style.opacity = 1; if (who) sayVinny(who);
+  bd.style.opacity = 1; if (who) sayVinny(who, last && last.game);
   let pEnd = p0;
   const D = (C && C.on && !C.ended && C.goalKm > 0) ? 0 : 12;   // tonight the ship moves exactly as far along the dashes as the orders earned (4 km of the goal per item); with no goal running it gets a small nudge so a few km still show
   await run(2600, (t) => { const e = easeIO(t), km = lerp(from, to, e); pEnd = sailFrame(v0, km, view(drawProbe(v0, km, D * e)), D * e); });
@@ -673,7 +673,7 @@ async function tick() {
   let raw;
   try { const txt = await (await fetch('/api/crew', { cache: 'no-store' })).text(), r = JSON.parse(txt); C = r.crew; V = r.voyage; raw = txt.replace(/\b1[6-9]\d{11}\b/g, (m) => Math.floor(m / 60000)); } catch { return; }   // raw: the reply with timestamps rounded to the minute, so ETAs that drift by milliseconds do not count as a change
   if (V) { const dm = V.demo ? V.demo.at : 0; if (lastDemo === undefined) lastDemo = dm; else if (dm !== lastDemo) { lastDemo = dm; if (isPhone()) flash('+12 km'); else if (!sailing) sail(V.km, V.km + 12, null); }
-    if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && isPhone()) flash('+' + Math.round(V.km - lastKm) + ' km' + (V.last && V.last.who && Date.now() - V.last.at < 60000 ? ' \u00b7 thanks ' + V.last.who : ''));
+    if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && isPhone()) flash('+' + Math.round(V.km - lastKm) + ' km' + (V.last && V.last.who && Date.now() - V.last.at < 60000 ? (V.last.game ? ' \u00b7 Spot the difference: ' : ' \u00b7 thanks ') + V.last.who : ''));
     else if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); } lastKm = V.km; }
   const crewOn = C.on && !C.ended;
   const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it

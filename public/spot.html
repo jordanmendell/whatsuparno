@@ -239,7 +239,7 @@ function liveRender() {
   else if (ph === 'result') {
     const R = lv.result; let h = R.win ? '<h2>The bar did it! · Ce l’avete fatta!</h2>' : '<h2>Time’s up · Tempo scaduto</h2>';
     h += '<p>Found ' + R.found + ' of ' + R.n + ' together · Trovate ' + R.found + ' su ' + R.n + '</p>' + chipsOf();
-    if (R.win && R.km) h += '<p class="ok">+' + R.km + ' km for Vinny · Vinny avanza di ' + R.km + ' km</p>';
+    if (R.win && R.km) { const nm = Object.keys(R.who || {}), who = nm.slice(0, 3).join(', ') + (nm.length > 3 ? ' +' + (nm.length - 3) : ''); h += '<p class="ok">+' + R.km + ' km for Vinny' + (who ? ' · thanks ' + who : '') + ' · Vinny avanza di ' + R.km + ' km' + (who ? ' · grazie ' + who : '') + '</p>'; }
     if (wall) { if (R.win && R.stamps) h += '<p class="ok">' + R.stamps + ' bonus stamp' + (R.stamps > 1 ? 's' : '') + ' given · timbri bonus assegnati</p>'; }
     else if (R.mine) h += '<p class="ok">Bonus loyalty stamp added! · Timbro bonus aggiunto!</p>';
     else if (R.win) h += '<p>Bonus stamps go to players with a profile who play at the bar, once a day. · I timbri vanno a chi ha un profilo e gioca al bar, una volta al giorno.</p>';
