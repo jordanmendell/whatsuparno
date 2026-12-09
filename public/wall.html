@@ -445,8 +445,8 @@ function captainLine(c) {
     'Vinny sails on orders. The more ye order, the closer he gets to Florence!',
     'A snack on the table be wind in Vinny\u2019s sails!',
     'Arr, every order be a push on Vinny\u2019s sails. Order up!',
-    'Me cousin Vinny be lost without ye. Every drink or snack brings him closer to Florence!',
-    'Order at the bar or in the app. Every drink or snack counts toward Vinny\u2019s voyage!',
+    'Me cousin Vinny be lost without ye. Every drink, snack or Spot the difference win brings him closer to Florence!',
+    'Order at the bar or in the app. Every drink, snack or Spot the difference win counts toward Vinny\u2019s voyage!',
     'No orders, no sailing. Help us out, friends!',
     'Vinny has no map, only thirst for Florence. Keep the orders comin\'!',
     'Even a pirate needs a snack. Order one and Vinny gets closer to Florence!',
@@ -549,7 +549,7 @@ function drawCrew() {
   const c = C;
   if (V) { $('mDays').textContent = V.days < 1 ? 'Just set sail' : 'At sea ' + V.days + (V.days === 1 ? ' day' : ' days'); $('mKm').textContent = num(V.km) + ' of ' + num(V.total) + ' km'; ANG = drawMini($('miniSvg'), V) || 0; }
   joshSay(captainLine(c));
-  if (V) { $('cSub').innerHTML = 'Cousin Vinny is sailing from San Diego to Florence! Every drink or snack pushes him closer.<span class="it" lang="it">Cugino Vinny naviga da San Diego a Firenze! Ogni drink o snack lo spinge avanti.</span>'; }
+  if (V) { $('cSub').innerHTML = 'Cousin Vinny is sailing from San Diego to Florence! Every drink, snack or game of Spot the difference pushes him closer.<span class="it" lang="it">Cugino Vinny naviga da San Diego a Firenze! Ogni drink, snack o partita a Trova le differenze lo spinge avanti.</span>'; }
   const pct = Math.min(100, Math.round(100 * c.km / c.goalKm));
   $('cJob').textContent = 'Sail Vinny ' + num(c.goalKm) + ' km tonight';
   const grew = countTo(c.km), shared = document.querySelector('#sCrew .shared'); shared.classList.toggle('glide', !!grew); clearTimeout(glideT); if (grew) glideT = setTimeout(() => shared.classList.remove('glide'), 2800);
@@ -586,7 +586,7 @@ function qrMarkup() {   // QR code to the menu on this same address, drawn once
 }
 function drawTonightText(c) {   // the rule, the prize and how to order, folded into the tonight panel for someone seeing the screen for the first time
   const per = V ? V.per : 4, g = num(c.goalKm);
-  $('sRule').innerHTML = '<b>1 drink or snack = ' + per + ' km</b> <i lang="it">\u00b7 1 drink o snack = ' + per + ' km</i>';
+  $('sRule').innerHTML = '<b>1 drink or snack = ' + per + ' km</b> <i lang="it">\u00b7 1 drink o snack = ' + per + ' km</i><br><b>Spot the difference, won together = 1 km per player</b> <i lang="it">\u00b7 Trova le differenze, vinto insieme = 1 km a giocatore</i>';
   $('sEnd').innerHTML = c.cleared
     ? '<b>Goal reached!</b><span class="pz1">Everyone who ordered gets a <u>bonus loyalty stamp</u></span><small lang="it">Obiettivo raggiunto! Un timbro fedelt\u00e0 bonus per tutti</small>'
     : '<b>Tonight\u2019s goal \u00b7 ' + g + ' km</b><span class="pz1">Everyone who orders gets a <u>bonus loyalty stamp</u></span><small lang="it">Un timbro fedelt\u00e0 bonus per tutti</small>';
@@ -608,7 +608,7 @@ function vinnyLine(v) {
 function drawVoyage() {
   const v = V, nx = v.next && v.ports.find((p) => p.name === v.next.name), fin = v.ports[v.ports.length - 1];
   drawVoyageMap($('vSvg'), v);
-  $('vSub').textContent = 'Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer.';
+  $('vSub').textContent = 'Captain Josh\u2019s cousin is sailing from San Diego to Surf Ventura, night by night. Every drink or snack sails him ' + v.per + ' km closer, and every Spot the difference round the bar wins sails him 1 km per player.';
   $('vBub').textContent = vinnyLine(v);
   $('vHow').textContent = v.days < 1 ? 'Just set sail' : v.days + (v.days === 1 ? ' day' : ' days');
   $('vHowS').textContent = 'since ' + new Date(v.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
