@@ -1,10 +1,10 @@
-// Light / dark theme for the customer pages. Mode is "auto" (follows the phone), "light" or "dark", kept on this phone.
+// Light / dark theme for the customer pages. Mode is "auto" (dark), "light" or "dark", kept on this phone.
 (function () {
   var mode = 'auto';
   try { mode = localStorage.getItem('svTheme') || 'auto'; } catch (e) {}
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function apply() {
-    var dark = mode === 'dark' || (mode === 'auto' && mq && mq.matches);
+    var dark = mode !== 'light';   // Auto is dark now; only a customer who picks Light gets the light theme
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var tc = document.querySelector('meta[name=theme-color]');
     if (tc) tc.setAttribute('content', dark ? '#13110f' : '#f3f4f3');

@@ -945,7 +945,17 @@ async function loadProfile() {
 }
 // A profile can appear while this page sits open in the background (paying for tonight on another page or tab, or coming back with the Back button, which restores an old copy of this page). Pick it up when the page comes back, with no hard refresh.
 function resyncProfile() { try { const pf = pfStore(); if (pf && !profile) loadProfile(); } catch {} }
-window.addEventListener('pageshow', (e) => { if (e.persisted) resyncProfile(); });
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  resyncProfile();
+  // Back from the SumUp payment page restores this page exactly as it was left: buttons that were waiting for the payment page must work again
+  try {
+    updateCart();                                        // the "Send order / Pay and order" button
+    for (const k of Object.keys(rsvpUI)) rsvpUI[k].busy = false;
+    if (rsvpDlg && rsvpDlg.open && rsvpCur) buildRsvpDialog();   // sign-up form with a payment step
+    lastTable = null; refreshTable(); loadOwed();        // the tab's "Pay now" buttons
+  } catch {}
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resyncProfile(); });
 window.addEventListener('storage', (e) => { if (e.key === 'svProfile') resyncProfile(); });
 function renderProfBtn() {

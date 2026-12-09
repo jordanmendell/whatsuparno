@@ -354,7 +354,8 @@ function setFx(kind, full) {
   if (!FX.still) FX.raf = requestAnimationFrame(fxLoop);
 }
 window.addEventListener('resize', () => { if (FX.kind) fxSize(); });
-window.addEventListener('pageshow', () => { if (FX.kind && !FX.still && !FX.raf && !document.hidden) FX.raf = requestAnimationFrame(fxLoop); if (FX.kind) fxSize(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted && ui.busy) { ui.busy = false; try { load(); } catch (x) {} }   // back from the payment page: the sign-up form must work again
+  if (FX.kind && !FX.still && !FX.raf && !document.hidden) FX.raf = requestAnimationFrame(fxLoop); if (FX.kind) fxSize(); });
 document.addEventListener('visibilitychange', () => {
   if (!FX.kind || FX.still) return;
   if (document.hidden) { cancelAnimationFrame(FX.raf); FX.raf = 0; } else if (!FX.raf) FX.raf = requestAnimationFrame(fxLoop);
