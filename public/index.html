@@ -611,6 +611,7 @@
 
 <script>
 const VKEY = new URLSearchParams(location.search).get('k') || '';
+try { if (VKEY) sessionStorage.setItem('svk', VKEY); } catch (e) {}   // the other pages (events, Florence, tonight) send people back here with the key
 function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j : null; } catch { return null; } }
 (function () { const f = window.fetch.bind(window); window.fetch = (u, o) => { if (!(typeof u === 'string' && u.startsWith('/api/'))) return f(u, o); const h = { ...((o && o.headers) || {}), 'x-venue-key': VKEY }; const pf = pfStore(); if (pf) h['x-profile'] = pf.id + '.' + pf.token; return f(u, { ...(o || {}), headers: h }); }; })();
 // ---------- language ----------

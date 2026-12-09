@@ -67,7 +67,7 @@
 </head>
 <body>
 <div class="top">
-  <a href="/" aria-label="Surf Ventura"><img class="logo" src="/logo-porthole.png" alt="Surf Ventura"></a>
+  <a id="svHome" href="/" aria-label="Surf Ventura"><img class="logo" src="/logo-porthole.png" alt="Surf Ventura"></a><script>(function(){try{var k=new URLSearchParams(location.search).get('k')||sessionStorage.getItem('svk')||'';if(k){sessionStorage.setItem('svk',k);var a=document.getElementById('svHome');if(a)a.href='/?k='+encodeURIComponent(k);}}catch(e){}})();</script>
   <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
 </div>
 <main>

@@ -489,7 +489,8 @@ function hero(titleText, recurringText) {
     h.append(w);
   }
   if (FX.canvas && !FX.full) { h.append(FX.canvas); requestAnimationFrame(fxSize); }
-  const bar = el('div', { className: 'bar' }, el('img', { className: 'logo', src: '/logo-porthole.png', alt: 'Surf Ventura' }));
+  let homeHref = '/'; try { const k = new URLSearchParams(location.search).get('k') || sessionStorage.getItem('svk') || ''; if (k) { sessionStorage.setItem('svk', k); homeHref = '/?k=' + encodeURIComponent(k); } } catch (e) {}
+  const bar = el('div', { className: 'bar' }, el('a', { href: homeHref, 'aria-label': 'Surf Ventura' }, el('img', { className: 'logo', src: '/logo-porthole.png', alt: 'Surf Ventura' })));
   const lg = el('div', { className: 'lang', role: 'group', 'aria-label': 'Language' });
   for (const l of ['en', 'it']) { const b = el('button', { type: 'button', 'aria-pressed': String(l === lang), textContent: l.toUpperCase() }); b.onclick = () => { lang = l; try { localStorage.setItem('evlang', l); } catch {} render(); }; lg.append(b); }
   bar.append(lg);
