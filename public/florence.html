@@ -48,6 +48,10 @@
   .ctitle { font-family: var(--display); font-size: 18px; line-height: 1.2; }
   .cmeta { margin-top: 2px; font-size: 14px; color: var(--muted); }
   .cwhen { color: var(--accent-strong); font-weight: 600; }
+  .cbody { display: block; color: inherit; text-decoration: none; }
+  a.cbody:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 8px; }
+  .cal { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .cal a, .cal button { font: inherit; font-size: 14px; color: var(--accent-strong); background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .cnote { margin-top: 4px; font-size: 14px; color: var(--muted); }
   .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; vertical-align: 2px; background: #fbeaf0; color: #72243e; }
   html[data-theme=dark] .tag { background: #3c3418; color: #f0d27a; }
@@ -77,10 +81,10 @@
 </main>
 <script>
 const I18N = {
-  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up' },
-  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma' }
+  en: { title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', market: 'Markets', christmas: 'Christmas', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', addCal: 'Add to calendar:', icsLabel: 'Apple / Outlook' },
+  it: { title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', market: 'Mercati', christmas: 'Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', addCal: 'Aggiungi al calendario:', icsLabel: 'Apple / Outlook' }
 };
-let lang = 'en', filter = 'all', items = null, barEvents = [], failed = false;
+let lang = 'en', filter = 'all', items = null, barEvents = [], feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
 const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
@@ -109,17 +113,61 @@ const isDaily = (it) => (it.schedules || []).some((s) => Array.isArray(s.days) &
 const dayLabel = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const kindOk = (k) => filter === 'all' || filter === k;
 
+// ---- add to calendar ----
+const pad = (n) => String(n).padStart(2, '0');
+const compact = (d) => d.replace(/-/g, '');
+function romeToUtcMs(date, time) {   // Florence wall-clock time to a real instant, whatever timezone the phone is in
+  const [y, m, d] = date.split('-').map(Number), [h, mi] = time.split(':').map(Number), guess = Date.UTC(y, m - 1, d, h, mi);
+  const off = (ms) => { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms))) p[x.type] = x.value; return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ms; };
+  let u = guess - off(guess); u = guess - off(u); return u;
+}
+const utcStamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+function calInfo(it, s, dateIso) {
+  const title = tr(it.title), where = (s && s.where) || it.where || '', url = it.link ? it.link : (it.href ? location.origin + it.href : '');
+  const details = [tr(it.blurb) || (it.source ? t('via', { s: it.source }) : ''), url].filter(Boolean).join('\n\n');
+  let start, end, allDay = false;
+  if (s && s.from) {
+    const a = romeToUtcMs(dateIso, s.from);
+    start = utcStamp(a); end = utcStamp(s.to ? romeToUtcMs(dateIso, s.to) : a + 3600000);
+  } else {
+    allDay = true;
+    const last = (it.source && s && s.range) ? s.range[1] : dateIso;
+    start = compact(dateIso); end = compact(new Date(Date.parse(last + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10));
+  }
+  return { title, where, details, start, end, allDay, uid: (it.id + '-' + dateIso).replace(/[^\w-]/g, '') + '@surfventura' };
+}
+const icsEsc = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+function googleUrl(c) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(c.title) + '&dates=' + c.start + '/' + c.end + '&location=' + encodeURIComponent(c.where) + '&details=' + encodeURIComponent(c.details); }
+function icsText(c) {
+  const dt = c.allDay ? ';VALUE=DATE:' : ':';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Surf Ventura//Florence//EN', 'BEGIN:VEVENT', 'UID:' + c.uid, 'DTSTAMP:' + utcStamp(Date.now()), 'DTSTART' + dt + c.start, 'DTEND' + dt + c.end, 'SUMMARY:' + icsEsc(c.title), 'LOCATION:' + icsEsc(c.where), 'DESCRIPTION:' + icsEsc(c.details), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function downloadIcs(c) {
+  const url = URL.createObjectURL(new Blob([icsText(c)], { type: 'text/calendar;charset=utf-8' }));
+  const a = el('a', { href: url, download: c.uid.split('@')[0].slice(0, 40) + '.ics' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 function card(it, s, ms, today) {
-  const a = it.href ? el('a', { className: 'card' + (it.kind === 'bar' ? ' bar' : ''), href: it.href }) : (it.link ? el('a', { className: 'card', href: it.link, target: '_blank', rel: 'noopener' }) : el('div', { className: 'card' }));
+  const wrap = el('div', { className: 'card' + (it.kind === 'bar' ? ' bar' : '') });
+  const href = it.href || it.link || '';
+  const body = href ? el('a', { className: 'cbody', href, target: it.href ? '_self' : '_blank', rel: 'noopener' }) : el('div', { className: 'cbody' });
   const title = el('div', { className: 'ctitle', textContent: tr(it.title) });
   if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
   if (it.kind === 'bar') title.append(el('span', { className: 'tag', textContent: t('atBar') }));
   const where = (s && s.where) || it.where;
-  a.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' · ' : '') + (where || ''))));
+  body.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || ''))));
   const note = s && s.note ? tr(s.note) : '';
-  if (note) a.append(el('div', { className: 'cnote', textContent: note }));
-  else if (today && it.blurb) a.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
-  return a;
+  if (note) body.append(el('div', { className: 'cnote', textContent: note }));
+  else if (it.source) body.append(el('div', { className: 'cnote', textContent: t('via', { s: it.source }) }));
+  else if (today && it.blurb) body.append(el('div', { className: 'cnote', textContent: tr(it.blurb) }));
+  wrap.append(body);
+  if (s) {
+    const c = calInfo(it, s, iso(ms));
+    wrap.append(el('div', { className: 'cal' }, el('span', { textContent: t('addCal') }),
+      el('a', { href: googleUrl(c), target: '_blank', rel: 'noopener', textContent: 'Google' }),
+      el('button', { type: 'button', textContent: t('icsLabel'), onclick: () => downloadIcs(c) })));
+  }
+  return wrap;
 }
 
 function render() {
@@ -134,7 +182,7 @@ function render() {
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
   if (failed) { daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   if (!items) return;
-  const all = items.concat(barEvents).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind));
+  const all = items.concat(barEvents, feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind));
   const t0 = romeToday();
   let shown = 0;
   for (let i = 0; i < 14; i++) {
@@ -170,6 +218,10 @@ render();
   try {
     const up = await fetch('/api/upcoming').then((r) => r.json());
     if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
+  } catch {}
+  try {
+    const f = await fetch('/api/florence/feed').then((r) => r.json());
+    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: 'event', title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
   } catch {}
   render();
 })();

@@ -286,6 +286,19 @@ if (!fs.existsSync(EVENTS_FILE)) writeJson(EVENTS_FILE, DEFAULT_EVENTS);
 // Florence markets and events for the /florence page. Edit data/florence.json (or the default in florence.default.json); changes show up without a restart.
 const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 if (!fs.existsSync(FLORENCE_FILE)) writeJson(FLORENCE_FILE, readJson(path.join(__dirname, 'florence.default.json'), []));
+const FLORENCE_FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), FLORENCE_SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
+if (!fs.existsSync(FLORENCE_SOURCES_FILE)) writeJson(FLORENCE_SOURCES_FILE, readJson(path.join(__dirname, 'florence-sources.default.json'), []));
+const florenceFeed = require('./florence-feed');
+let florenceSyncing = false;
+async function florenceSync() {   // keeps the last good list when a source is down: a failed run never empties the page
+  if (florenceSyncing) return; florenceSyncing = true;
+  try {
+    const prev = readJson(FLORENCE_FEED_FILE, { events: [] });
+    const next = await florenceFeed.syncAll(readJson(FLORENCE_SOURCES_FILE, []));
+    const anyOk = next.sources.some((x) => x.ok);
+    writeJson(FLORENCE_FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
+  } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { florenceSyncing = false; }
+}
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 function nextOccurrence(ev, now = new Date()) {
@@ -1571,6 +1584,7 @@ async function handleApi(req, res, url) {
     save(); broadcast();
     return send(res, 200, { ok: true });
   }
+  if (method === 'GET' && pathname === '/api/florence/feed') { const f = readJson(FLORENCE_FEED_FILE, { events: [] }); return send(res, 200, { updated: f.updated || '', events: Array.isArray(f.events) ? f.events : [] }); }
   if (method === 'GET' && pathname === '/api/florence') { const l = readJson(FLORENCE_FILE, []); return send(res, 200, Array.isArray(l) ? l : []); }
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
@@ -2999,6 +3013,8 @@ if (TLS_CERT || TLS_KEY) {
 } else server = http.createServer(requestHandler);
 
 setTimeout(() => lumaSyncAll().catch(() => {}), 3000);
+setTimeout(() => florenceSync(), 10000);
+setInterval(() => florenceSync(), Math.max(1, Number(process.env.FLORENCE_SYNC_HOURS) || 6) * 3600 * 1000);   // Florence events feed, every 6 hours by default
 setInterval(() => lumaSyncAll().catch(() => {}), 5 * 60 * 1000);
 
 // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
