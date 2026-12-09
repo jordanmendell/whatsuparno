@@ -413,6 +413,7 @@ const FOOD_CAT = /snack|food|bite|cibo|spuntin/i;   // the category name decides
 const isFoodItem = (id) => { const m = menu.find((x) => x.id === id); if (!m) return false; const c = m.category; return FOOD_CAT.test(String(c && typeof c === 'object' ? (c.en || '') + ' ' + (c.it || '') : c || '')); };
 // Loyalty: every LOYALTY_EVERY-th drink is free. Drinks count when an order is marked served, for people with a profile.
 const LOYALTY_EVERY = Math.max(2, Math.floor(Number(process.env.LOYALTY_EVERY)) || 10);
+const SPOT_GAMES_PER_STAMP = Math.max(2, Math.floor(Number(process.env.SPOT_GAMES_PER_STAMP)) || 50);   // won live Spot the difference rounds (taking part, at the bar, with a profile) for one bonus stamp
 const LOYALTY_MAX = Math.max(0, Math.floor(Number(process.env.LOYALTY_MAX_PRICE)) || 1000);   // price cap of the free drink, in cents
 const loyal = (p) => (p.loyalty = p.loyalty || { drinks: 0, redeemed: 0, orders: {} });
 const drinksIn = (o) => (o.kind === 'food' ? 0 : o.items.filter((i) => !i.free && i.price > 0 && !isFoodItem(i.id)).reduce((n, i) => n + i.qty, 0));
@@ -423,7 +424,8 @@ const loyaltyView = (p) => {
   const seq = []; for (const [id, n] of Object.entries(l.orders || {}).map((e) => [e[0], e[1]]).filter((e) => (l.at || {})[e[0]]).sort((a, b) => l.at[a[0]] - l.at[b[0]])) for (let k = 0; k < n; k++) seq.push(l.at[id]);
   const shown = earned > 0 ? LOYALTY_EVERY : progress, end = earned > 0 ? l.drinks - progress : l.drinks, dates = [];
   for (let k = 0; k < shown; k++) { const gi = end - shown + k, ti = seq.length - (l.drinks - gi); dates.push(ti >= 0 && ti < seq.length ? seq[ti] : 0); }
-  return { every: LOYALTY_EVERY, drinks: l.drinks, progress, earned, max: LOYALTY_MAX, dates };
+  const sg = Math.max(0, Math.floor(Number((p.spot || {}).games) || 0));
+  return { every: LOYALTY_EVERY, drinks: l.drinks, progress, earned, max: LOYALTY_MAX, dates, spot: { games: sg, every: SPOT_GAMES_PER_STAMP, progress: sg % SPOT_GAMES_PER_STAMP } };
 };
 function pushOrder(order) {
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
@@ -1474,9 +1476,10 @@ function spotFinish(now, win) {
   for (const f of Object.values(r.found)) res.who[f.name] = (res.who[f.name] || 0) + 1;
   if (win) {
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: BAR_TZ }).format(new Date());
-    for (const [pid, pl] of Object.entries(spotLive.players)) {
-      if (!pl.found || !pl.inVenue || !pl.profile || !profiles[pl.profile] || profiles[pl.profile].spotDay === day) continue;
-      const me = profiles[pl.profile]; me.spotDay = day; const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + now + pid.slice(0, 4)] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = now; res.stamped[pid] = 1;
+    for (const [pid, pl] of Object.entries(spotLive.players)) {   // every won round a player takes part in (found something, at the bar, has a profile) counts as one game; every SPOT_GAMES_PER_STAMP games earn a bonus stamp
+      if (!pl.found || !pl.inVenue || !pl.profile || !profiles[pl.profile]) continue;
+      const me = profiles[pl.profile]; me.spot = me.spot || { games: 0 }; me.spot.games = (me.spot.games || 0) + 1; res.games = res.games || {}; res.games[pid] = me.spot.games; saveProfiles();
+      if (me.spot.games % SPOT_GAMES_PER_STAMP === 0) { const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + now + pid.slice(0, 4)] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = now; res.stamped[pid] = 1; }
     }
     if (Object.keys(res.stamped).length) saveProfiles();
     if (spotLive.kmToday.day !== day) spotLive.kmToday = { day, n: 0 };
@@ -1503,7 +1506,7 @@ const spotView = (pid) => {
   return { phase: spotLive.phase, now, round: r ? { id: r.id, scene: r.scene, ids: r.ids, n: r.n, startsAt: r.startsAt, endsAt: r.endsAt, found: r.found } : null,
     players: spotActive(now).map((p) => ({ name: p.name, found: p.found, ci: p.ci || 0 })),
     me: pid && spotLive.players[pid] ? spotLive.players[pid].ci || 0 : -1,
-    result: res ? { win: res.win, until: res.until, found: res.found, n: res.n, km: res.km, who: res.who, stamps: Object.keys(res.stamped).length, mine: !!(pid && res.stamped[pid]) } : null };
+    result: res ? { win: res.win, until: res.until, found: res.found, n: res.n, km: res.km, who: res.who, stamps: Object.keys(res.stamped).length, mine: !!(pid && res.stamped[pid]), games: (pid && res.games && res.games[pid]) || 0, every: SPOT_GAMES_PER_STAMP } : null };
 };
 const voyageIdsOf = (t) => t.oids || (state.feedKeep || []).filter((f) => f.table === t.table && f.createdAt >= (t.openedAt || 0) - 1000 && f.createdAt <= (t.closedAt || Date.now())).map((f) => f.id);   // the orders a closed tab was made of (older tabs: matched through the kept order feed)
 const voyageTakeOff = (t) => {   // a deleted closed tab: its drinks leave the voyage, remembered so Restore can put them back
@@ -1693,7 +1696,9 @@ async function handleApi(req, res, url) {
     if (pl && r && spotLive.phase === 'play' && r.ids.includes(id) && !r.found[id]) { r.found[id] = { name: pl.name, ci: pl.ci || 0 }; pl.found++; pl.last = Date.now(); }
     return send(res, 200, spotView(pid));
   }
-  if (method === 'POST' && pathname === '/api/spot/finish') {   // spot-the-difference prize: one bonus loyalty stamp per customer per day, for a round finished at the bar inside the level's time limit
+  if (method === 'POST' && pathname === '/api/spot/finish') {
+    return send(res, 200, { stamp: false, why: 'off' });   // solo Spot the difference is switched off for now (the stamp code below is kept for a possible return)
+    /* eslint-disable no-unreachable */   // spot-the-difference prize: one bonus loyalty stamp per customer per day, for a round finished at the bar inside the level's time limit
     const SPOT = { easy: [5000, 60000], medium: [8000, 90000], hard: [11000, 120000] }, b = await readBody(req), lim = SPOT[b.level], ms = Number(b.ms);
     if (!lim || !Number.isFinite(ms)) return send(res, 400, { error: 'Bad round.' });
     if (!venueOk(req, url)) return send(res, 200, { stamp: false, why: 'venue' });   // played away from the bar: no prize

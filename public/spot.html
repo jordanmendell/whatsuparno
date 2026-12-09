@@ -43,6 +43,10 @@
   }
 #bar[hidden],#panes[hidden],#lrow[hidden],#lstat[hidden],#lblock[hidden]{display:none!important}
 </style>
+<!-- Solo mode is off for now: everyone goes to the live game. To bring solo back, remove the redirect script below. -->
+<script>
+(function(){var q=new URLSearchParams(location.search);if(q.get('wall')!=='1'&&q.get('live')!=='1'){q.set('live','1');location.replace('/spot?'+q.toString());}})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -242,7 +246,8 @@ function liveRender() {
     if (R.win && R.km) { const nm = Object.keys(R.who || {}), who = nm.slice(0, 3).join(', ') + (nm.length > 3 ? ' +' + (nm.length - 3) : ''); h += '<p class="ok">+' + R.km + ' km for Vinny' + (who ? ' · thanks ' + who : '') + ' · Vinny avanza di ' + R.km + ' km' + (who ? ' · grazie ' + who : '') + '</p>'; }
     if (wall) { if (R.win && R.stamps) h += '<p class="ok">' + R.stamps + ' bonus stamp' + (R.stamps > 1 ? 's' : '') + ' given · timbri bonus assegnati</p>'; }
     else if (R.mine) h += '<p class="ok">Bonus loyalty stamp added! · Timbro bonus aggiunto!</p>';
-    else if (R.win) h += '<p>Bonus stamps go to players with a profile who play at the bar, once a day. · I timbri vanno a chi ha un profilo e gioca al bar, una volta al giorno.</p>';
+    else if (R.win && R.games) { const pr = R.games % R.every; h += '<p>Game ' + pr + ' of ' + R.every + ' towards a bonus stamp · Partita ' + pr + ' di ' + R.every + ' per un timbro bonus</p>'; }
+    else if (R.win) h += '<p>Win ' + R.every + ' games at the bar with a profile to earn a bonus stamp. · Vinci ' + R.every + ' partite al bar con un profilo per un timbro bonus.</p>';
     h += '<p>Next round in ' + left(R.until) + ' s · Prossimo round tra ' + left(R.until) + ' s</p>'; B.innerHTML = h;
   }
 }
