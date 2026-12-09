@@ -869,11 +869,29 @@ function crewScene(c) {
 }
 let spotN = 0;
 const SPB_ART = '<svg viewBox="0 0 400 90" role="img" aria-hidden="true"><rect width="400" height="90" fill="#f19a64"/><rect y="56" width="400" height="34" fill="#6e8590"/><rect x="28" y="30" width="140" height="22" fill="#c27a4a"/><rect x="228" y="30" width="140" height="22" fill="#c27a4a"/><rect x="28" y="26" width="140" height="5" fill="#8a5a3a"/><rect x="228" y="26" width="140" height="5" fill="#8a5a3a"/><circle cx="168" cy="14" r="8" fill="#ffd25a"/><circle cx="368" cy="14" r="8" fill="#fff6e6"/><rect x="60" y="34" width="12" height="9" fill="#b5472f"/><rect x="260" y="34" width="12" height="9" fill="#3f6fa0"/><circle cx="300" cy="62" r="9" fill="none" stroke="#3fd68f" stroke-width="2"/><rect x="198" width="4" height="90" fill="#13110f"/></svg>';
+// The Spot the difference banner shows a different cartoon picture on each visit: the original on the left, the same picture with one change on the right (ringed).
+// The pictures come from /spot-florence.js, loaded after the page; until then (or if it fails) the plain drawing above is used.
+const SPB_SCENES = ['duomo', 'pontevecchio', 'vinny', 'gelato', 'fireworks', 'market', 'piazzale', 'signoria'];
+let spbArt = '';
+function buildSpbArt() {
+  try {
+    const list = (window.EXTRA_SCENES || []).filter((x) => SPB_SCENES.includes(x.id));
+    if (!list.length) return;
+    let last = ''; try { last = localStorage.getItem('svSpbLast') || ''; } catch {}
+    const pool = list.filter((x) => x.id !== last), sc = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool : list).length)];
+    try { localStorage.setItem('svSpbLast', sc.id); } catch {}
+    const ok = sc.props.filter((q) => q.y >= 40 && q.y <= 220 && q.x >= 30 && q.x <= 370 && q.r >= 9).sort((x, y) => y.r - x.r).slice(0, 3), pr = (ok.length ? ok : sc.props)[Math.floor(Math.random() * (ok.length ? Math.min(3, ok.length) : sc.props.length))];
+    const Y = Math.max(0, Math.min(80, Math.round(pr.y - 90))), vb = '0 ' + Y + ' 400 180', half = (changed) => sc.base() + sc.props.map((q) => (changed && q === pr ? q.b : q.a)).join('');
+    spbArt = '<svg viewBox="0 0 400 90" role="img" aria-hidden="true"><svg x="0" y="0" width="199" height="90" viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice">' + half(false) + '</svg><svg x="201" y="0" width="199" height="90" viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice">' + half(true) + '<circle cx="' + pr.x + '" cy="' + pr.y + '" r="' + Math.max(pr.r, 12) + '" fill="none" stroke="#3ddc97" stroke-width="4"/></svg><rect x="199" width="2" height="90" fill="#111"/></svg>';
+    renderSpotBanner();
+  } catch (e) {}
+}
+(function () { const sc = document.createElement('script'); sc.src = '/spot-florence.js'; sc.async = true; sc.onload = buildSpbArt; window.addEventListener('load', () => document.head.appendChild(sc)); })();
 function renderSpotBanner() {
   const gs = document.getElementById('gamesLbl'); if (gs) gs.textContent = t('gamesTitle');
   const a = document.getElementById('spotBanner'); if (!a) return;
   a.href = '/spot?live=1' + (VKEY ? '&k=' + encodeURIComponent(VKEY) : ''); a.setAttribute('aria-label', t('spbTitle') + '. ' + t('spbSub'));
-  a.innerHTML = SPB_ART + '<div class="sb"><div class="st"><div class="stt"></div><div class="sts"></div></div><span class="sgo"></span></div>';
+  a.innerHTML = (spbArt || SPB_ART) + '<div class="sb"><div class="st"><div class="stt"></div><div class="sts"></div></div><span class="sgo"></span></div>';
   a.querySelector('.stt').textContent = t('spbTitle'); a.querySelector('.sts').textContent = t('spbSub'); a.querySelector('.sgo').textContent = spotN > 0 ? t('spbJoin', { n: spotN }) : t('spbPlay');
 }
 async function pollSpot() { try { const v = await (await fetch('/api/spot/live', { cache: 'no-store' })).json(), n = v.phase !== 'idle' ? v.players.length : 0; if (n !== spotN) { spotN = n; renderSpotBanner(); } } catch {} }
@@ -937,7 +955,7 @@ async function loadProfile() {
     if (r.status === 200) {
       profile = (await r.json()).profile;
       if ((profile.lang === 'en' || profile.lang === 'it') && profile.lang !== lang && !params.get('lang')) setLang(profile.lang, true);
-      if (!table) { table = profile.name + ' ' + profile.init + '.'; try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', profile.name); localStorage.setItem('custInit', profile.init); } catch {} }
+      if (!table) { table = profile.name + ' ' + profile.init + '.'; try { localStorage.setItem('custName', table); localStorage.setItem('custFirst', profile.name); localStorage.setItem('custInit', profile.init); } catch {} lastTable = null; try { renderTableLine(); refreshTable(); updateCart(); } catch {} }   // the header's "Ordering as" name is how a profile gets opened, so it must appear now (a profile made on the pay page has no saved name yet)
     } else if (r.status === 401) dropProfile();
   } catch {}
   renderProfBtn();
