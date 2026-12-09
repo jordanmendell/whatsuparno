@@ -1209,7 +1209,7 @@ function renderProf() {
   body.append(el('div', { className: 'who' }, av, el('div', {}, el('div', {}, el('b', { textContent: profile.name + ' ' + profile.init + '.' }), profEditing ? '' : editBtn), btns)), fileIn, status);
 
   // name
-  const locked = !!(lastTable && lastTable.orders && lastTable.orders.length);
+  const locked = !!(lastTable && lastTable.tab && lastTable.tab.items && lastTable.tab.items.length);   // only an open tab with items locks the name (cancelled or paid orders, or a deleted tab, do not)
   const fi = el('input', { type: 'text', className: 't', maxLength: 25, value: profile.name, autocomplete: 'given-name' });
   const ii = el('input', { type: 'text', className: 't i', maxLength: 1, value: profile.init, autocomplete: 'off' });
   fi.setAttribute('aria-label', t('nameFirst')); ii.setAttribute('aria-label', t('nameInit'));
@@ -1387,7 +1387,7 @@ function syncProf() {
   if (!on) { profEditing = false; profAcctOpen = false; }
   document.body.classList.toggle('onprof', on);
   profEl.hidden = !on;
-  if (on) { renderProf(); window.scrollTo(0, 0); loadProfEvents(); } else if (typeof updateCart === 'function') { renderMenu(); updateCart(); }
+  if (on) { renderProf(); window.scrollTo(0, 0); loadProfEvents(); try { refreshTable().then(() => { if (profPage.open && !profEditing) renderProf(); }); } catch {} } else if (typeof updateCart === 'function') { renderMenu(); updateCart(); }
 }
 window.addEventListener('hashchange', syncProf);
 $('profBtn').onclick = async () => {
