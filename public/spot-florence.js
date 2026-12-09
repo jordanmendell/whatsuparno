@@ -297,4 +297,23 @@
       pr('redshut', 336.2, 70.5, 12, '', '<image href="/ponte-redshut.png" x="328.5" y="62.0" width="15.5" height="17.0"/>')
     ] });
   if (typeof Image !== 'undefined') EX[EX.length - 1].props.forEach((p) => { const m = /href="([^"]+)"/.exec(p.b); if (m) new Image().src = m[1]; });
+
+  // 14 ---------- a real photo of a Florence street (same technique as the Ponte Vecchio photo)
+  EX.push({ id: 'strada', name: 'Florence street, photo',
+    base: () => '<image href="/strada.jpg" x="0" y="0" width="400" height="260" preserveAspectRatio="none"/>',
+    props: [
+      pr('flag', 265.0, 21.2, 18, '', '<image href="/strada-flag.png" x="260.5" y="6.5" width="9.0" height="29.5"/>'),
+      pr('sign', 92.2, 54.0, 29, '', '<image href="/strada-sign.png" x="66.5" y="28.0" width="51.5" height="52.0"/>'),
+      pr('lampL', 138.8, 57.5, 22, '', '<image href="/strada-lampL.png" x="124.5" y="38.0" width="28.5" height="39.0"/>'),
+      pr('lampR', 364.5, 4.0, 15, '', '<image href="/strada-lampR.png" x="352.5" y="0.0" width="24.0" height="8.0"/>'),
+      pr('box', 310.8, 186.5, 16, '', '<image href="/strada-box.png" x="298.0" y="176.5" width="25.5" height="20.0"/>'),
+      pr('pot', 61.0, 61.8, 14, '', '<image href="/strada-pot.png" x="50.5" y="51.5" width="21.0" height="20.5"/>'),
+      pr('intercom', 21.0, 129.0, 21, '', '<image href="/strada-intercom.png" x="13.0" y="111.0" width="16.0" height="36.0"/>'),
+      pr('manhole', 207.5, 212.8, 30, '', '<image href="/strada-manhole.png" x="180.0" y="204.5" width="55.0" height="16.5"/>'),
+      pr('walker', 214.8, 146.2, 14, '', '<image href="/strada-walker.png" x="208.0" y="135.5" width="13.5" height="21.5"/>'),
+      pr('window', 222.2, 92.0, 18, '', '<image href="/strada-window.png" x="209.0" y="76.5" width="26.5" height="31.0"/>'),
+      pr('glow', 337.2, 48.0, 31, '', '<image href="/strada-glow.png" x="318.0" y="20.0" width="38.5" height="56.0"/>'),
+      pr('plant', 58.0, 213.8, 49, '', '<image href="/strada-plant.png" x="19.0" y="167.5" width="78.0" height="92.5"/>')
+    ] });
+  if (typeof Image !== 'undefined') EX[EX.length - 1].props.forEach((p) => { const m = /href="([^"]+)"/.exec(p.b); if (m) new Image().src = m[1]; });
 })();

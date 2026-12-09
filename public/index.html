@@ -490,7 +490,7 @@
   .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); letter-spacing: .15em; text-align: center; }
   @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 .pricebox { text-align: center; margin: 10px 0 12px; } .pricebox b { display: block; font-size: 20px; } .pricebox span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .flink { display: block; margin: 10px 0 4px; font-size: 15px; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+  .flink { display: block; margin: 22px 0 8px; text-align: center; font-size: 15px; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -512,7 +512,6 @@
 </header>
 <main class="evmain">
   <section id="events" aria-label="Upcoming events" hidden></section>
-  <a class="flink" href="/florence" data-i18n="florenceLink">What's on in Florence: markets and events</a>
 </main>
 <nav class="catnav" id="catnav" aria-label="Menu" hidden>
   <div class="bar">
@@ -533,6 +532,7 @@
   <h2 id="yourTableHead" data-i18n="yourTable" hidden>Your table</h2>
   <div id="orders"></div>
   <div id="tab"></div>
+  <a class="flink" id="flink" href="/florence" data-i18n="florenceLink">What's on in Florence: markets and events</a>
 </main>
 <div class="cartbar">
   <div class="inner">
