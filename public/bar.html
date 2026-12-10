@@ -1888,9 +1888,43 @@ async function runCardCheck() {
       el('div', { className: 'big', textContent: !r.checked && !r.extra.length ? 'No card payments to check' : n ? (n === 1 ? '1 payment needs a look' : n + ' payments need a look') : 'All card payments match' }),
       el('div', { className: 'small', textContent: r.checked ? r.matched + ' of ' + r.checked + ' card tabs found at SumUp' + (dismissed.length ? ' · ' + dismissed.length + ' dismissed' : '') : 'No tabs were closed with card at the bar on this day.' })));
     const ack = (it, undo) => api('/api/bar/report/sumup-ack', { kind: it.kind, id: it.id, code: it.code, undo }).then(() => runCardCheck()).catch(() => {});
-    const sect = (title, hint, rows, cls, undo) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), ...(row.it && row.it.kind === 'tab' && !undo ? [el('button', { type: 'button', className: 'ccbtn warnbtn', textContent: 'Move to unpaid', onclick: () => owedToUnpaid(row.it.id).then(() => runCardCheck()).catch(() => {}) })] : []), ...(row.it ? [el('button', { type: 'button', className: 'ccbtn', textContent: undo ? 'Undo' : 'Dismiss', onclick: () => ack(row.it, undo) })] : []))); };
-    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment. If the tab was never paid, move it to Unpaid tabs so it is remembered for when the person comes back.', miss.map((x) => ({ a: x.table, b: 'Closed at ' + clock(x.at), amt: x.total, it: { kind: 'tab', id: x.id } })), 'bad');
-    sect('Not on any tab', 'SumUp took these card payments at the bar, but no tab matches.', extra.map((x) => ({ a: 'Card payment at ' + clock(x.at), b: 'SumUp ' + x.code + (x.desc ? ' · \u201c' + x.desc + '\u201d' : '') + (x.status === 'REFUNDED' ? ' · refunded' : ''), amt: x.total, it: { kind: 'payment', code: x.code } })), 'bad');
+    const assignDlg = (mode, it) => {
+      // mode 'tab': pick the SumUp payment for a tab; mode 'payment': pick the tab for a SumUp payment
+      const base = mode === 'tab' ? it : it, cands = (mode === 'tab' ? extra : miss).slice();
+      const amt0 = mode === 'tab' ? it.total : it.total, at0 = it.at;
+      cands.sort((x, y) => (Math.abs(x.total - amt0) - Math.abs(y.total - amt0)) || (Math.abs(x.at - at0) - Math.abs(y.at - at0)));
+      const d = el('dialog', { className: 'adddlg' });
+      let pick = cands.length ? cands[0] : null;
+      const list = el('div', { style: 'display:grid;gap:6px;margin:8px 0 12px' }), err = el('div', { className: 'aerr', role: 'alert' });
+      const go = el('button', { type: 'button', className: 'act main', textContent: 'Assign payment', onclick: async () => {
+        if (!pick) { err.textContent = 'Nothing to assign.'; return; }
+        go.disabled = true;
+        const tabId = mode === 'tab' ? it.id : pick.id, code = mode === 'tab' ? pick.code : it.code;
+        const r = await api('/api/bar/report/sumup-assign', { id: tabId, code });
+        if (r.status !== 200) { go.disabled = false; err.textContent = (r.json && r.json.error) || 'Could not assign.'; return; }
+        d.close(); runCardCheck().catch(() => {});
+      } });
+      const draw = () => {
+        list.textContent = '';
+        if (!cands.length) list.append(el('p', { className: 'sm', textContent: mode === 'tab' ? 'No unmatched SumUp payments on this day.' : 'No unmatched card tabs on this day.' }));
+        for (const c of cands) {
+          const diff = c.total - amt0, on = pick === c;
+          const sub = mode === 'tab' ? 'SumUp ' + c.code + (c.desc ? ' \u00b7 \u201c' + c.desc + '\u201d' : '') : 'Closed at ' + clock(c.at);
+          const note = diff === 0 ? 'same amount' : money(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the ' + (mode === 'tab' ? 'tab' : 'payment');
+          list.append(el('button', { type: 'button', className: 'act' + (on ? ' main' : ''), style: 'text-align:left;display:block;width:100%', onclick: () => { pick = c; draw(); } },
+            el('div', {}, el('b', { textContent: (mode === 'tab' ? money(c.total) + ' \u00b7 ' + clock(c.at) : c.table + ' \u00b7 ' + money(c.total)) })),
+            el('div', { className: 'sm', textContent: sub + ' \u00b7 ' + note })));
+        }
+      };
+      draw();
+      d.append(el('h3', { textContent: mode === 'tab' ? 'Assign a SumUp payment to ' + it.table : 'Assign this SumUp payment to a tab', style: 'margin:0 0 2px' }),
+        el('p', { className: 'sm', textContent: mode === 'tab' ? 'Tab total ' + money(it.total) + '. Pick the payment it was.' : 'Payment of ' + money(it.total) + ' at ' + clock(it.at) + '. Pick the tab it paid.' }),
+        list, err, el('div', { className: 'actions', style: 'display:flex;gap:8px;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => d.close() }), go));
+      d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+    };
+    const sect = (title, hint, rows, cls, undo) => { if (!rows.length) return; box.append(el('div', { className: 'sub', textContent: title }), el('div', { className: 'cchint', textContent: hint })); for (const row of rows) box.append(el('div', { className: 'ccrow ' + cls }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), ...(row.it && !undo && row.src ? [el('button', { type: 'button', className: 'ccbtn', textContent: row.it.kind === 'tab' ? 'Assign payment' : 'Assign to a tab', onclick: () => assignDlg(row.it.kind === 'tab' ? 'tab' : 'payment', row.src) })] : []), ...(row.it && row.it.kind === 'tab' && !undo ? [el('button', { type: 'button', className: 'ccbtn warnbtn', textContent: 'Move to unpaid', onclick: () => owedToUnpaid(row.it.id).then(() => runCardCheck()).catch(() => {}) })] : []), ...(row.it ? [el('button', { type: 'button', className: 'ccbtn', textContent: undo ? 'Undo' : 'Dismiss', onclick: () => ack(row.it, undo) })] : []))); };
+    sect('Not found at SumUp', 'The bar marked these tabs as paid by card, but SumUp has no matching payment. If the tab was never paid, move it to Unpaid tabs so it is remembered for when the person comes back.', miss.map((x) => ({ a: x.table, b: 'Closed at ' + clock(x.at), amt: x.total, it: { kind: 'tab', id: x.id }, src: x })), 'bad');
+    sect('Not on any tab', 'SumUp took these card payments at the bar, but no tab matches.', extra.map((x) => ({ a: 'Card payment at ' + clock(x.at), b: 'SumUp ' + x.code + (x.desc ? ' · \u201c' + x.desc + '\u201d' : '') + (x.status === 'REFUNDED' ? ' · refunded' : ''), amt: x.total, it: { kind: 'payment', code: x.code }, src: x })), 'bad');
     sect('Confirmed', 'These tabs match a payment at SumUp.', ok.map((x) => ({ a: x.table, b: clock(x.at) + ' · SumUp ' + x.match.code + (x.match.desc ? ' · \u201c' + x.match.desc + '\u201d' : ''), amt: x.total })), 'okrow');
     if (dismissed.length) { const d = el('details', { className: 'ccdis' }, el('summary', { textContent: 'Dismissed (' + dismissed.length + ')' })); const hold = el('div'); d.append(hold); for (const row of dismissed) hold.append(el('div', { className: 'ccrow' }, el('div', { style: 'min-width:0;flex:1' }, el('div', { textContent: row.a }), el('div', { className: 'sm', textContent: row.b })), el('strong', { textContent: money(row.amt) }), el('button', { type: 'button', className: 'ccbtn', textContent: 'Undo', onclick: () => ack(row, true) }))); box.append(d); }
     box.append(el('div', { className: 'cchint', style: 'margin-top:14px', textContent: 'A card payment can take a few minutes to show up at SumUp. If something is missing, try again in a little while.' }));

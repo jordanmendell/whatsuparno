@@ -2241,6 +2241,22 @@ async function handleApi(req, res, url) {
         settleOwed(o, b.method, code ? { sumupCode: code } : {});
         return send(res, 200, { ok: true, sumup });
       } }
+    if (method === 'POST' && pathname === '/api/bar/report/sumup-assign') {
+      // Link a bar-card tab to a SumUp reader payment by hand (when the automatic match missed it, e.g. a different amount).
+      const b = await readBody(req), code = String(b.code || '').slice(0, 40);
+      const t = state.closedTabs.find((x) => x.id === String(b.id || ''));
+      if (!t || t.voidedAt || !isBarCardTab(t)) return send(res, 404, { error: 'Not found' });
+      if (b.undo) { delete t.sumupCode; delete t.sumupManual; save(); return send(res, 200, { ok: true }); }
+      if (!code) return send(res, 400, { error: 'Pick a payment.' });
+      if (!sumupOn()) return send(res, 400, { error: 'SumUp is not set up on the server.' });
+      const got = await sumupReaders(new Date(t.closedAt - 36 * 3600e3), new Date(t.closedAt + 36 * 3600e3));
+      if (got.error) return send(res, 502, got);
+      if (!got.readers.some((x) => x.code === code)) return send(res, 404, { error: 'That payment was not found at SumUp.' });
+      t.sumupCode = code; t.sumupManual = Date.now(); delete t.sumupAck;
+      delete state.sumupAcks[code];
+      save(); broadcast();
+      return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && pathname === '/api/bar/report/sumup-ack') {
       // Acknowledge (or undo) an item on the card check page, e.g. a tab that was never actually paid.
       const b = await readBody(req), undo = !!b.undo;
