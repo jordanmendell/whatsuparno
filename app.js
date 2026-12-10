@@ -1423,7 +1423,7 @@ const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
 const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's four merrier looks (changeable in the admin)
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
-const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
@@ -1495,6 +1495,7 @@ const roomOrder = (o) => {
     if (state.paint && state.paint.on) {   // Paint night: counts the drinks (not the food) for Pal's mood, and remembers what he should hold (drinks and food)
       const dl = paid.filter((i) => !isFoodItem(i.id));
       state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0);
+      state.paint.colors = state.paint.colors || {}; for (const i of dl) { const k = drinkKind(i); state.paint.colors[k] = (state.paint.colors[k] || 0) + i.qty; }   // collective color: what the room drinks decides what Pal paints with
       const ks = paid.map((i) => (isFoodItem(i.id) ? foodKind(i) : drinkKind(i))); state.paint.last = { at: Date.now(), kind: ks[ks.length - 1] }; state.paint.recent = (state.paint.recent || []).concat(ks).slice(-12);
     }
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
@@ -2158,13 +2159,14 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/bar/paint') {
       // Paint night mode on/off, or remove the reference photo
       const b = await readBody(req);
-      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; } state.paint.on = on; }
+      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; } state.paint.on = on; }
       if (b.levels !== undefined) {
         const l = Array.isArray(b.levels) ? b.levels.map((n) => Math.round(Number(n))) : [];
         if (l.length !== 4 || l.some((n) => !Number.isFinite(n) || n < 1 || n > 999) || l.some((n, i) => i && n <= l[i - 1])) return send(res, 400, { error: 'Enter four numbers from 1 to 999, each higher than the one before' });
         state.paint.levels = l;
       }
-      if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; }
+      if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; }
+      if (b.collective !== undefined) state.paint.collective = !!b.collective;
       if (b.removeImage && state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} state.paint.image = ''; }
       save(); broadcast('game');
       return send(res, 200, { paint: paintView() });

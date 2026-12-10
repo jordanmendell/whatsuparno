@@ -1252,6 +1252,10 @@ function renderPaintCtl() {
       return el('div', {}, pic, el('div', { className: 'gmn', style: 'margin:2px 0 0', textContent: k ? 'Level ' + k : 'Start' }), k ? lvIn[k - 1] : el('div', { className: 'gmn', style: 'margin:8px 0 0', textContent: '0 drinks' }));
     })),
     el('div', { className: 'gmr' }, lvSave, lvReset, lvMsg));
+  const colorSec = el('div', { className: 'gmsec' },
+    el('div', { className: 'gmst', textContent: 'Collective color' }),
+    el('div', { className: 'gmn', style: 'margin:0 0 6px', textContent: 'Pal paints with the colors of the drinks ordered tonight, so the painting shows what the room drank. The big screen shows the palette instead of the reference photo.' }),
+    el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act' + (pt.collective ? ' main' : ''), textContent: pt.collective ? 'Collective color: On' : 'Collective color: Off', onclick: () => paintDo({ collective: !pt.collective }) })));
   const photoSec = el('div', { className: 'gmsec' },
     el('div', { className: 'gmst', textContent: 'Reference photo' }),
     thumb,
@@ -1260,7 +1264,7 @@ function renderPaintCtl() {
     el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { className: 'gmpill' + (pt.on ? ' on' : ''), textContent: pt.on ? (pt.image ? 'On \u00b7 photo showing' : 'On \u00b7 no photo yet') : 'Off' })),
     el('div', { className: 'gmn', textContent: 'The big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
     el('div', { className: 'gmr' }, toggle),
-    photoSec, lvBox));
+    colorSec, photoSec, lvBox));
 }
 async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
