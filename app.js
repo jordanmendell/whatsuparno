@@ -2634,6 +2634,25 @@ async function handleApi(req, res, url) {
       t.payMethod = b.method; save(); broadcast();
       return send(res, 200, { ok: true });
     }
+    if (method === 'POST' && pathname === '/api/bar/report/date') {
+      // body: { refs: [ref, ...], date: 'YYYY-MM-DD' }. Counts closed tabs on another day; the time of day stays.
+      const b = await readBody(req), date = String(b.date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(dayAt(date).getTime())) return send(res, 400, { error: 'Pick a valid date.' });
+      if (date > dayKey(Date.now())) return send(res, 400, { error: 'That date is in the future.' });
+      const refs = new Set((Array.isArray(b.refs) ? b.refs : []).map(String));
+      const found = state.closedTabs.filter((t) => !t.voidedAt && refs.has(closedRef(t)));
+      if (!found.length) return send(res, 404, { error: 'Not found' });
+      if (found.some((t) => t.online)) return send(res, 409, { error: 'Tabs paid online keep the date of their SumUp payment.' });
+      for (const t of found) {
+        t.id = closedRef(t);   // keep the reference stable (older tabs build it from the closing time)
+        const old = new Date(t.closedAt), d = dayAt(date);
+        d.setHours(old.getHours(), old.getMinutes(), old.getSeconds(), 0);
+        if (!t.movedFrom) t.movedFrom = t.closedAt;
+        t.closedAt = d.getTime();
+      }
+      save(); broadcast();
+      return send(res, 200, { ok: true, count: found.length });
+    }
     if (method === 'POST' && pathname === '/api/bar/report/restore') {
       const { ref } = await readBody(req);
       const t = state.closedTabs.find((x) => x.voidedAt && closedRef(x) === String(ref));

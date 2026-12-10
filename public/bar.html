@@ -685,6 +685,7 @@
         <div>
           <h2>Customers</h2>
           <div class="repbulk" id="repBulk" hidden>
+            <button class="act" id="repDateSel"></button>
             <button class="act danger" id="repDelSel"></button>
             <button class="act" id="repClearSel">Clear selection</button>
           </div>
@@ -1736,6 +1737,7 @@ let repRows = [];
 function updateBulk() {
   $('repBulk').hidden = !repSel.size;
   $('repDelSel').textContent = `Delete selected (${repSel.size})`;
+  $('repDateSel').textContent = `Change date (${repSel.size})`;
 }
 async function deleteTabs(list) {
   const closed = list.filter((e) => !e.open), open = list.filter((e) => e.open);
@@ -1756,6 +1758,31 @@ async function deleteTabs(list) {
   for (const e of list) repSel.delete(e.open ? 'o:' + e.x.table : 'c:' + e.x.ref);
   loadReport().catch(() => {});
 }
+// Count paid tabs on another day (the time of day stays). Tabs paid online keep their SumUp date.
+function changeDate(list) {
+  const closed = list.filter((e) => !e.open);
+  if (!closed.length) return;
+  const dlg = el('dialog', { className: 'adddlg' });
+  const one = closed.length === 1 ? closed[0].x : null;
+  const cur = reportDate || ($('reportDate') && $('reportDate').value) || '';
+  const inp = el('input', { type: 'date', value: cur, max: new Date().toLocaleDateString('en-CA') });
+  const err = el('div', { className: 'aerr', role: 'alert' });
+  const go = el('button', { type: 'button', className: 'act main', textContent: 'Move', onclick: async () => {
+    if (!inp.value) { err.textContent = 'Pick a date.'; return; }
+    go.disabled = true;
+    const r = await api('/api/bar/report/date', { refs: closed.map((e) => e.x.ref), date: inp.value });
+    if (r.status !== 200) { go.disabled = false; err.textContent = (r.json && r.json.error) || 'Could not change the date.'; return; }
+    dlg.close(); repSel.clear(); loadReport().catch(() => {});
+  } });
+  inp.oninput = () => { err.textContent = ''; go.textContent = inp.value ? 'Move to ' + new Date(inp.value + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Move'; };
+  dlg.append(el('h3', { textContent: one ? 'Change date for ' + one.table : 'Change date for ' + closed.length + ' tabs', style: 'margin:0 0 4px' }),
+    el('p', { className: 'sm', textContent: (one ? 'Paid ' + new Date(one.closedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. ' : '') + 'They move into that day\u2019s report and out of this one\u2019s totals. The time of day stays the same.' + (list.length > closed.length ? ' Open tabs are skipped.' : '') }),
+    el('label', { textContent: 'Count on' }, inp), err,
+    el('div', { className: 'actions', style: 'margin-top:12px;display:flex;gap:8px;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => dlg.close() }), go));
+  dlg.onclose = () => dlg.remove();
+  document.body.append(dlg); dlg.showModal();
+}
+$('repDateSel').onclick = () => changeDate(repRows.filter(({ x, open }) => repSel.has(open ? 'o:' + x.table : 'c:' + x.ref)));
 $('repDelSel').onclick = () => deleteTabs(repRows.filter(({ x, open }) => repSel.has(open ? 'o:' + x.table : 'c:' + x.ref)));
 $('repClearSel').onclick = () => { repSel.clear(); loadReport().catch(() => {}); };
 let reportMode = 'day';   // day | week | month
@@ -1921,8 +1948,9 @@ async function loadReport() {
       el('div', { className: 'sm', textContent: (open ? 'Open' : (x.payMethod === 'cash' ? 'Cash' : x.payMethod === 'card' ? (x.remote ? 'Remote order' : x.online ? 'Card online' : 'Card (bar)') : 'Paid') + ' \u00b7 ' + clock(x.closedAt)) + ' \u00b7 ' + x.items.map((i) => `${i.qty} × ${tr(i.name)}`).join(', ') + (x.online && x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') + (cc && cc.ok.has(x.id) ? '  \u00b7  SumUp ' + cc.ok.get(x.id) : '') })));
     const setM = (m) => el('button', { className: 'act', textContent: x.payMethod ? 'Switch to ' + m : m === 'card' ? 'Card' : 'Cash', onclick: async () => { await api('/api/bar/report/method', { ref: x.ref, method: m }); loadReport().catch(() => {}); } });
     const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
+    const dateBtn = open || x.online ? [] : [el('button', { className: 'act', textContent: 'Change date', onclick: () => changeDate([{ x, open }]) })];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
-    t.append(el('div', { className: 'reprow' + (nomatch ? ' nomatch' : '') }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, del)));
+    t.append(el('div', { className: 'reprow' + (nomatch ? ' nomatch' : '') }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, ...dateBtn, del)));
   }
   repRows = rows;
   updateBulk();
