@@ -1171,6 +1171,20 @@ $('board').onclick = () => { reportDate = ''; setReportMode('day'); setTab('repo
 // Paint night: switch the mode on and give the wall a reference photo to show
 let paintMsg = '';
 async function paintDo(body) { try { const { json } = await api('/api/bar/paint', body); data.paint = json.paint; paintMsg = ''; } catch {} renderPaintCtl(); }
+// a small picture of Pal at each level of merriness (the same drawing as on the wall)
+function palThumb(l) {
+  const sway = [0, 0, -3, -7, 8][l], tilt = [0, 0, 12, -22, 0][l];
+  const mouth = ['<path d="M80 124 Q100 138 120 124" fill="none" stroke="#2C2C2A" stroke-width="3.5" stroke-linecap="round"/>', '<path d="M78 122 Q100 142 122 122" fill="none" stroke="#2C2C2A" stroke-width="3.5" stroke-linecap="round"/>', '<path d="M82 126 Q92 136 100 127 Q108 119 118 129" fill="none" stroke="#2C2C2A" stroke-width="3.5" stroke-linecap="round"/>', '<path d="M82 124 Q100 150 122 128 Z" fill="#6b2a20" stroke="#2C2C2A" stroke-width="2.5" stroke-linejoin="round"/>', '<path d="M76 118 Q100 158 124 118 Z" fill="#6b2a20" stroke="#2C2C2A" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="100" cy="140" rx="9" ry="5" fill="#D4537E"/>'][l];
+  const w = '<circle cx="82" cy="94" r="12" fill="#F1EFE8" stroke="#444441" stroke-width="1.5"/><circle cx="118" cy="94" r="12" fill="#F1EFE8" stroke="#444441" stroke-width="1.5"/>', lid = (y) => '<path d="M69 ' + y + ' A13 13 0 0 1 95 ' + y + ' Z" fill="#FAC775" stroke="#854F0B" stroke-width="1.5"/><path d="M105 ' + y + ' A13 13 0 0 1 131 ' + y + ' Z" fill="#FAC775" stroke="#854F0B" stroke-width="1.5"/>', rg = 'fill="none" stroke="#2C2C2A" stroke-width="2"';
+  const eyes = l < 2 ? w + '<circle cx="88" cy="97" r="5" fill="#2C2C2A"/><circle cx="124" cy="97" r="5" fill="#2C2C2A"/>'
+    : l === 2 ? w + '<circle cx="82" cy="101" r="4.5" fill="#2C2C2A"/><circle cx="118" cy="101" r="4.5" fill="#2C2C2A"/>' + lid(98)
+    : l === 3 ? w + '<circle cx="90" cy="101" r="4.5" fill="#2C2C2A"/><circle cx="110" cy="101" r="4.5" fill="#2C2C2A"/>' + lid(96)
+    : w + '<circle cx="82" cy="94" r="8" ' + rg + '/><circle cx="82" cy="94" r="4" ' + rg + '/><circle cx="118" cy="94" r="8" ' + rg + '/><circle cx="118" cy="94" r="4" ' + rg + '/>';
+  let g = '';
+  if (l >= 1) { const spz = l < 3, tl = [0, 0, -6, -14, -32][l]; g = '<g transform="rotate(' + tl + ' -2 92)"><path d="M-18 44 L14 44 Q14 72 -2 78 Q-18 72 -18 44 Z" fill="#cfe3f5" fill-opacity=".2" stroke="#cfe3f5" stroke-width="2"/>' + (spz ? '<path d="M-16 54 L12 54 Q12 70 -2 76 Q-16 70 -16 54 Z" fill="#F26B2A"/><circle cx="14" cy="44" r="8" fill="#F5A623" stroke="#E8782A" stroke-width="1.5"/><line x1="-2" y1="70" x2="8" y2="24" stroke="#E24B4A" stroke-width="3" stroke-linecap="round"/>' : '<path d="M-16.5 58 Q-16 72 -2 77 Q12 72 12.5 58 Z" fill="#8E1B2E"/>') + '<line x1="-2" y1="78" x2="-2" y2="96" stroke="#cfe3f5" stroke-width="3"/><ellipse cx="-2" cy="98" rx="10" ry="3" fill="#cfe3f5"/></g><line x1="30" y1="108" x2="4" y2="94" stroke="#854F0B" stroke-width="6" stroke-linecap="round"/><circle cx="-1" cy="92" r="6.5" fill="#FAC775" stroke="#854F0B" stroke-width="2"/>'; }
+  const beret = l === 4 ? 'translate(58,62) rotate(38 98 42)' : 'rotate(' + tilt + ' 98 48)' + (l === 3 ? ' translate(-8,8)' : '');
+  return '<svg viewBox="-42 14 242 190" width="100%" role="img" aria-label="Pal, level ' + l + '"><g transform="rotate(' + sway + ' 100 190)"><rect x="68" y="164" width="11" height="22" rx="4" fill="#854F0B"/><rect x="121" y="164" width="11" height="22" rx="4" fill="#854F0B"/><ellipse cx="68" cy="188" rx="14" ry="6" fill="#444441"/><ellipse cx="127" cy="188" rx="14" ry="6" fill="#444441"/><path d="M100 38 C158 34 180 92 160 130 C146 162 104 172 66 160 C24 146 20 90 46 62 C58 46 78 40 100 38 Z" fill="#FAC775" stroke="#854F0B" stroke-width="3"/><circle cx="62" cy="130" r="10" fill="var(--panel)" stroke="#854F0B" stroke-width="2"/><circle cx="44" cy="92" r="9" fill="#E24B4A"/><circle cx="66" cy="60" r="9" fill="#378ADD"/><circle cx="140" cy="62" r="9" fill="#639922"/><circle cx="164" cy="104" r="9" fill="#D4537E"/><circle cx="122" cy="150" r="9" fill="#F1EFE8"/><line x1="160" y1="112" x2="176" y2="88" stroke="#854F0B" stroke-width="6" stroke-linecap="round"/><line x1="176" y1="88" x2="192" y2="58" stroke="#854F0B" stroke-width="4" stroke-linecap="round"/><circle cx="194" cy="54" r="5.5" fill="#E24B4A"/>' + (l >= 1 ? '<circle cx="62" cy="114" r="10" fill="#E24B4A" opacity="' + (0.25 + 0.1 * l) + '"/><circle cx="138" cy="114" r="10" fill="#E24B4A" opacity="' + (0.25 + 0.1 * l) + '"/>' : '') + eyes + mouth + '<g transform="' + beret + '"><ellipse cx="98" cy="42" rx="33" ry="11" fill="#E24B4A"/><circle cx="110" cy="30" r="4" fill="#E24B4A"/></g></g>' + g + '</svg>';
+}
 function renderPaintCtl() {
   const box = $('paintCtl'); if (!box) return;
   const pt = data.paint || { on: false, image: '' };
@@ -1196,7 +1210,7 @@ function renderPaintCtl() {
   };
   const toggle = el('button', { type: 'button', className: 'act' + (pt.on ? '' : ' main'), textContent: pt.on ? 'Turn Paint night off' : 'Turn Paint night on', onclick: () => paintDo({ on: !pt.on }) });
   const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:220px;border-radius:10px;margin:8px 0;border:1px solid var(--line)' }) : '';
-  const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:64px;margin:0 6px 0 4px', 'aria-label': 'Drinks for this level' }));
+  const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:76px;margin:0', 'aria-label': 'Drinks for this level' }));
   const lvMsg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px' });
   const lvSave = el('button', { type: 'button', className: 'act', textContent: 'Save', onclick: async () => {
     lvMsg.textContent = '';
@@ -1205,7 +1219,11 @@ function renderPaintCtl() {
   const lvReset = el('button', { type: 'button', className: 'act', textContent: 'Reset to 0', onclick: () => { if (confirm('Reset tonight\u2019s drink count so Pal is sober again?')) paintDo({ resetDrinks: true }); } });
   const lvBox = el('div', { style: 'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)' },
     el('div', { className: 'gmn', textContent: 'Pal gets merrier as drinks are ordered while Paint night is on. Drinks ordered tonight: ' + (pt.drinks || 0) + '. Each look starts after this many drinks:' }),
-    el('div', { style: 'display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:6px 0' }, ...lvIn.flatMap((i, k) => [el('span', { className: 'gmn', style: 'margin:0', textContent: 'Level ' + (k + 1) }), i]), lvSave, lvReset, lvMsg));
+    el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:8px 0' }, ...[0, 1, 2, 3, 4].map((k) => {
+      const pic = el('div', { style: 'width:84px;margin:0 auto' }); pic.innerHTML = palThumb(k);
+      return el('div', { style: 'text-align:center;width:100px' }, pic, k ? el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap' }, el('span', { className: 'gmn', style: 'margin:0', textContent: 'Level ' + k }), lvIn[k - 1]) : el('div', { className: 'gmn', style: 'margin:0', textContent: 'Start' }));
+    })),
+    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, lvSave, lvReset, lvMsg));
   box.append(el('div', { className: 'gm' },
     el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { textContent: pt.on ? (pt.image ? 'on, photo showing on the wall' : 'on, no photo yet') : 'off' })),
     el('div', { className: 'gmn', textContent: 'While it is on, the big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
