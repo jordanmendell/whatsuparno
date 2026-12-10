@@ -26,7 +26,12 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; } body.nocur, body.nocur * { cursor: none; }
   [hidden] { display: none !important; }
-  #sPaint { position: relative; height: 100vh; padding: 0; background: #0f0d0b; align-items: center; justify-content: center; }
+  #sPaint { position: relative; height: 100vh; padding: 0; gap: 0; background: #0f0d0b; flex-direction: row; justify-content: flex-start; align-items: stretch; }
+  #sPaint:not([hidden]) { display: flex; }
+  #pLeft { width: 26vw; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 3vh 1.4vw; background: #0f1c33; border-right: 1px solid #ffffff1a; box-sizing: border-box; }
+  #pLeft .cap { width: 100%; } #pLeft .cap .bub { font-size: 3vh; min-height: 12vh; display: flex; align-items: center; justify-content: center; text-align: center; } #pLeft .cap .jav { width: 22vh; height: 22vh; }
+  .pqr { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; text-align: center; color: var(--text); font-size: 2.8vh; line-height: 1.15; padding: 1.6vh 1.4vw; border-radius: 1.8vh; background: #10243f; border: .25vh solid #5aa6c9; width: 100%; box-sizing: border-box; } .pqr small { display: block; font-size: 1.9vh; color: var(--muted); margin-top: .3vh; } .pqr svg { height: 18vh; width: 18vh; background: #fff; border-radius: 1vh; padding: .7vh; }
+  .pmain { flex: 1; min-width: 0; height: 100vh; display: flex; align-items: center; justify-content: center; }
   #sPaint img { max-width: 100%; max-height: 100vh; width: 100%; height: 100vh; object-fit: contain; display: block; }
   #paintNone { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; color: #f1e8d0; } #paintNone b { font: 500 7vh/1 Georgia, serif; } #paintNone span { font-size: 2.6vh; opacity: .7; }
   .stage { height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 3vh 3.2vw; gap: 1.6vh; }
@@ -149,7 +154,7 @@
   @media (max-width: 820px) {   /* phones: one scrolling page, both boards stacked, sizes in px */
     html, body { height: auto; overflow: auto; }
     .stage { height: auto; padding: 16px 14px 28px; gap: 14px; justify-content: flex-start; }
-    #sPaint { height: auto; padding: 0; } #sPaint img { height: auto; max-height: none; }
+    #sPaint { height: auto; padding: 0; flex-direction: column; } #pLeft { display: none; } .pmain { height: auto; } #sPaint img { height: auto; max-height: none; }
     .stage + .stage { padding-top: 0; }
     .mini { display: none; } .vtop { display: contents; } .vtop .vbust { display: none; }
     .job h2 .per { display: block; font-size: 14px; margin: 4px 0 0; }
@@ -198,7 +203,10 @@
 <path d="M82 150 Q100 166 118 150 Z" fill="#fff" stroke="#8a3b2e" stroke-width="2.5" stroke-linejoin="round"/></symbol></defs></svg>
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
-<div class="stage" id="sPaint" hidden><img id="paintImg" alt="Paint night reference photo" hidden><div id="paintNone"><b>Paint night</b><span>The reference photo is coming up.</span></div></div>
+<div class="stage" id="sPaint" hidden>
+  <div id="pLeft"><div class="cap"><div class="bub" id="pBub"></div><div class="jav" id="pJav"></div><div class="cn">Captain Josh</div></div><div class="pqr" id="pQr"></div></div>
+  <div class="pmain"><img id="paintImg" alt="Paint night reference photo" hidden><div id="paintNone"><b>Paint night</b><span>The reference photo is coming up.</span></div></div>
+</div>
 <div class="stage" id="sCrew" hidden>
   <div class="hd"><div class="grow"><h1>Where’s Vinny? <span class="it" lang="it">Dov’è Vinny?</span></h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vbust"><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg><div class="cn">Cousin Vinny</div></div></div></div>
   <svg class="mini" id="miniSvg" viewBox="0 0 1184 142" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
@@ -676,9 +684,43 @@ function drawProbe(v, km, lead) {   // where the ship sits for a given km, witho
   const tmp = document.createElementNS(ns, 'svg'); tmp.setAttribute('viewBox', '0 0 1184 380'); tmp.style.cssText = 'position:absolute;width:0;height:0'; document.body.appendChild(tmp);
   const p = drawVoyageMap(tmp, { ...v, km }, true, lead || 0); tmp.remove(); return p;
 }
+// Captain Josh beside the reference photo: a bust, a QR code, and a quote every so often about ordering with it
+const PAINT_QUOTES = ['Ahoy, artists! Scan the code and order drinks and food right from your seat.', 'Paint with a drink in hand! Scan the QR code and I\u2019ll bring it to ye.', 'A good painter be a well-watered painter. Order up with the QR code!', 'Hungry, artist? Snacks and drinks be one scan away.', 'Arr, scan the code, pick yer poison, and stay at yer easel!', 'Take yer time with the sky. Meanwhile, order another round with the QR code!'];
+let pQuoteT = null, pQi = 0, pMouthT = null, pMouthStop = null, pLastAt = null, pHold = 0;
+function joshSayP(text) {
+  const b = $('pBub'), av = $('pJav'), m = $('mouthP'); b.textContent = text;
+  if (!av || !m || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  b.classList.remove('say'); void b.offsetWidth; b.classList.add('say');
+  av.classList.add('talk'); clearInterval(pMouthT); clearTimeout(pMouthStop);
+  let open = false;
+  pMouthT = setInterval(() => { open = !open; m.setAttribute('d', open ? 'M90 150 Q100 167 110 150 Z' : 'M90 151 Q100 158 110 151'); m.setAttribute('fill', open ? '#6b2a20' : 'none'); }, 140);
+  pMouthStop = setTimeout(() => { clearInterval(pMouthT); av.classList.remove('talk'); m.setAttribute('d', 'M90 151 Q100 158 110 151'); m.setAttribute('fill', 'none'); }, Math.min(5500, 1400 + text.length * 45));
+}
+function paintHelpers(on) {
+  if (on && !$('pJav').firstChild) {
+    const src = document.querySelector('#sCrew .jav svg');
+    if (src) $('pJav').innerHTML = src.outerHTML.replace(/bodyClip/g, 'bodyClipP').replace('id="mouth"', 'id="mouthP"');
+  }
+  const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b>Scan to order drinks and food</b><small lang="it">Scansiona per ordinare drink e cibo</small></div>' + qrMarkup();
+  if (on) {   // someone just ordered: Captain Josh thanks them by first name, as he does on the Vinny screens
+    const L = V && V.last;
+    if (pLastAt === null) pLastAt = L ? L.at : 0;
+    else if (L && L.at !== pLastAt) {
+      pLastAt = L.at;
+      if (Date.now() - L.at < 30000) {
+        const w = L.who, km = L.km ? Math.round(L.km) : 0;
+        const lines = L.game ? (w ? ['Well spotted, ' + w + '! Back to yer brushes, artist.', 'Bravo, ' + w + '! Sharp eyes for a painter.'] : ['Well spotted, me hearties!'])
+          : (w ? ['Grazie, ' + w + '! Yer order is on its way. Back to yer brushes!', 'Arr, bravo ' + w + '!' + (km ? ' That sent Vinny ' + km + ' km closer to Florence.' : ' Yer order is on its way.'), 'Thank ye, ' + w + '! A drink for the artist.'] : ['Arr, another order is on its way. Thank ye, artist!']);
+        joshSayP(lines[Math.floor(L.at / 1000) % lines.length]); pHold = Date.now() + 10000;
+      }
+    }
+  }
+  if (on && !pQuoteT) { joshSayP(PAINT_QUOTES[pQi++ % PAINT_QUOTES.length]); pQuoteT = setInterval(() => { if (Date.now() >= pHold) joshSayP(PAINT_QUOTES[pQi++ % PAINT_QUOTES.length]); }, 14000); }
+  else if (!on && pQuoteT) { clearInterval(pQuoteT); pQuoteT = null; clearInterval(pMouthT); clearTimeout(pMouthStop); }
+}
 function showPaint(on) {   // the reference photo stage; the picture is only touched when it changes
   const st = $('sPaint'), im = $('paintImg'), none = $('paintNone');
-  st.hidden = !on; if (!on) return;
+  st.hidden = !on; paintHelpers(on); if (!on) return;
   const src = paintState.image || '';
   if (src && im.getAttribute('src') !== src) im.src = src;
   if (!src) im.removeAttribute('src');
