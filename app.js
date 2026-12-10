@@ -1068,13 +1068,13 @@ async function finalizeOrderPay(p) {
       p.result = 'review';
     } else {
       const before = state.orders.length;
-      const order = { id: state.nextId++, table: p.table, items: p.items.map((i) => ({ ...i })), note: p.note || '', status: 'new', createdAt: Date.now(), paid: true, payRef: code, remote: true };
+      const order = { id: state.nextId++, table: p.table, items: p.items.map((i) => ({ ...i })), note: p.note || '', status: 'new', createdAt: Date.now(), paid: true, payRef: code, remote: !p.inVenue };
       if (p.profile && profiles[p.profile]) order.profile = p.profile;
       pushOrder(order);
-      for (const o of state.orders.slice(before)) { o.paid = true; o.payRef = code; o.remote = true; }
+      for (const o of state.orders.slice(before)) { o.paid = true; o.payRef = code; o.remote = !p.inVenue; }
       const lines = new Map();
       for (const i of p.items) { const l = lines.get(i.id) || { id: i.id, name: i.name, price: i.price, qty: 0 }; l.qty += i.qty; lines.set(i.id, l); }
-      state.closedTabs.push({ table: p.table, items: [...lines.values()], total: p.amount, openedAt: p.createdAt, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, remote: true, payRef: code });
+      state.closedTabs.push({ table: p.table, items: [...lines.values()], total: p.amount, openedAt: p.createdAt, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, remote: !p.inVenue, payRef: code });
       p.result = 'paid';
     }
     save(); broadcast('orders');
@@ -1832,7 +1832,7 @@ async function handleApi(req, res, url) {
     res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + ev.id + '.ics"' });
     return res.end(body);
   }
-  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { ...orderingInfo(), canOrder: venueOk(req, url), payFirst: !venueOk(req, url) && sumupOn() });
+  if (method === 'GET' && pathname === '/api/ordering') return send(res, 200, { ...orderingInfo(), canOrder: venueOk(req, url), payFirst: sumupOn() && (!venueOk(req, url) || !!state.payAll) });
   if (method === 'GET' && pathname === '/api/menu') {
     return send(res, 200, menu.filter((m) => m.available));
   }
@@ -1940,9 +1940,11 @@ async function handleApi(req, res, url) {
       items.push({ id: m.id, name: m.name, price: m.price, qty });
     }
     if (items.reduce((n, x) => n + x.qty, 0) > MAX_PER_ORDER) return send(res, 400, { error: `At most ${MAX_PER_ORDER} drinks per order.`, code: 'too_many_order', n: MAX_PER_ORDER });
-    if (!venueOk(req, url)) {
-      if (body.free) return send(res, 403, { error: 'Free drinks can only be used at the bar.', code: 'free_at_bar' });
-      // No QR key: the order is paid online first, and only then sent to the bar (see finalizeOrderPay).
+    const inVenue = venueOk(req, url);
+    // Pay first: always without the QR key; with the bar's "pay before ordering" setting also at the bar (not for free-drink rewards, and tabs carry on if SumUp is down).
+    if (!inVenue || (state.payAll && sumupOn() && !body.free)) {
+      if (!inVenue && body.free) return send(res, 403, { error: 'Free drinks can only be used at the bar.', code: 'free_at_bar' });
+      // The order is paid online first, and only then sent to the bar (see finalizeOrderPay).
       if (!sumupOn()) return send(res, 403, { error: 'Please scan the QR code at the bar to order.', code: 'no_key' });
       const total = sub(items);
       if (!(total > 0)) return send(res, 400, { error: 'Your order is empty.', code: 'empty' });
@@ -1956,11 +1958,11 @@ async function handleApi(req, res, url) {
         const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
           checkout_reference: ref, amount: Math.round(total) / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
           description: ('Surf Ventura order - ' + table).slice(0, 100),
-          redirect_url: base + '/?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+          redirect_url: base + '/?pay=' + ref + (VENUE_KEY && inVenue ? '&k=' + encodeURIComponent(VENUE_KEY) : ''), return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
         const c = await r.json().catch(() => ({}));
         if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment.', code: 'sumup' }); }
         const prof = profileFrom(req);
-        state.payChecks[ref] = { ref, id: c.id, kind: 'order', table, items, note: noteTxt, amount: total, profile: prof ? prof.id : '', url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+        state.payChecks[ref] = { ref, id: c.id, kind: 'order', inVenue, table, items, note: noteTxt, amount: total, profile: prof ? prof.id : '', url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
         save();
         return send(res, 202, { pay: c.hosted_checkout_url });
       } catch (e) { console.warn('SumUp checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment.', code: 'sumup' }); }
@@ -2205,6 +2207,7 @@ async function handleApi(req, res, url) {
         soundsMuted: !!state.soundsMuted,
         announce: state.announce || 'off',
         tranquil: !!state.tranquil,
+        payAll: !!state.payAll,
         ordering: orderingInfo(),
         cheers: (pruneCheers(), cheers.filter((c) => !c.back && Date.now() - c.at < 2 * 60 * 1000).map(({ id, table, at }) => ({ id, table, at }))),
         cheersToday: cheersToday(),
@@ -2676,6 +2679,11 @@ async function handleApi(req, res, url) {
       state.announce = mode;   // speak the customer's name when a new order arrives (off by default)
       save(); broadcast();
       return send(res, 200, { ok: true, announce: mode });
+    }
+    if (method === 'POST' && pathname === '/api/bar/payall') {   // pay before ordering: every customer order is paid online first (staff-entered orders are not affected)
+      state.payAll = !!(await readBody(req)).on;
+      save(); broadcast();
+      return send(res, 200, { ok: true, payAll: state.payAll, sumup: sumupOn() });
     }
     if (method === 'POST' && pathname === '/api/bar/tranquil') {   // Tranquility mode: every new-order sound becomes the quiet small bell, whatever each item is set to
       state.tranquil = !!(await readBody(req)).on;

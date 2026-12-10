@@ -783,7 +783,7 @@ function paintHelpers(on) {
     const ld = paintState.last;   // a new drink was ordered: Pal picks up that very drink
     if (palP.lastDrinkAt === undefined) palP.lastDrinkAt = ld ? ld.at : 0; else if (ld && ld.at !== palP.lastDrinkAt) { palP.lastDrinkAt = ld.at; palP.lastOrderAt = Date.now(); palWake(true); palDrink(10000, true, ld.kind); }
   }
-  const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b>Scan to order drinks and food</b><span class="ppay">Haven\u2019t paid for Paint night yet? Scan the code to pay for the event.</span></div>' + qrMarkup();
+  const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b>Scan to order drinks, food and pay for Paint Night</b></div>' + qrMarkup();
   if (on) {   // someone just ordered: Pal thanks them by first name, as Captain Josh does on the Vinny screens
     const L = V && V.last;
     if (pLastAt === null) pLastAt = L ? L.at : 0;
