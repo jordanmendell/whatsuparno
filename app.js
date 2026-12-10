@@ -1641,7 +1641,7 @@ async function handleApi(req, res, url) {
       const mine = list.find((r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id)) || null;
       const { lumaUrl, ...pub } = e;
       const guests = e.showGuests
-        ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !r.walkin && !String(r.name).includes('@')).slice(0, 8).map((r) => publicName(r.name))
+        ? [...list, ...lumaGuestsFor(e, list)].filter((r) => r.name && !r.walkin && !String(r.name).includes('@')).map((r) => ({ r, t: r.at || Date.parse(r.registeredAt) || 0 })).sort((x, y) => y.t - x.t).slice(0, 8).map(({ r }) => publicName(r.name))   // newest registration first
         : [];
       const { showGuests, ...pub2 } = pub;
       return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, minePaid: mine && mine.paid ? 1 : 0, guests };
