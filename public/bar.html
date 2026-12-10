@@ -1840,6 +1840,24 @@ async function loadRangeReport() {
   const rangeTile = tile(label + ' total', money(r.total + (r.ticketTotal || 0)), true, delta); rangeTile.append(el('div', { className: 'sm', style: 'font-size:12px;margin-top:2px', textContent: 'Food & Drink ' + money(r.total) })); if (r.ticketTotal) rangeTile.append(el('div', { className: 'sm', style: 'font-size:12px;margin-top:2px', textContent: 'Event revenue ' + money(r.ticketTotal) }));
   const rangeRes = r.needed && r.openDays ? [resultTile(r.total + (r.ticketTotal || 0), r.needed * r.openDays, r.openDays + (r.openDays === 1 ? ' day open' : ' days open'))] : [];
   tiles.append(rangeTile, ...rangeRes, tile('Paid and closed', money(r.paid)), tile('Card (bar)', money(r.card)), tile('Card (online)', money(r.online || 0)), ...(r.remote ? [tile('Remote orders', money(r.remote), false, el('div', { className: 'sm', textContent: 'included in Card (online)' }))] : []), tile('Cash', money(r.cash)), ...(r.ticketTotal ? [tile('Event tickets (online)', money(r.ticketTotal), false, el('div', { className: 'sm', textContent: r.ticketCount + (r.ticketCount === 1 ? ' registration' : ' registrations') + ' \u00b7 included in the total' }))] : []), tile('Tabs', String(r.tabs)), tile('Average per tab', money(Math.round(r.average))));
+  { const old = $('rproj'); if (old) old.remove();
+    const pj = r.projection;
+    if (pj) {
+      const box = el('div', { id: 'rproj', className: 'tile', style: 'width:100%;box-sizing:border-box;margin:0 0 12px;text-align:left' });
+      const sub = (txt, extra) => el('div', { className: 'sm', style: 'font-size:12px;margin-top:2px;' + (extra || ''), textContent: txt });
+      const dName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      box.append(el('div', { className: 'lbl', textContent: 'Projection for ' + new Date(r.from + 'T12:00:00').toLocaleDateString([], { month: 'long' }) + ' \u00b7 based on the last ' + pj.weeks + ' weeks' }),
+        el('div', { className: 'val', textContent: money(pj.expected) }),
+        sub('Likely range ' + money(pj.low) + ' to ' + money(pj.high) + ' \u00b7 ' + money(pj.sold) + ' sold so far, ' + pj.daysLeft + (pj.daysLeft === 1 ? ' opening day' : ' opening days') + ' left'));
+      if (pj.needed) {
+        const green = pj.expected >= pj.needed, sure = pj.low >= pj.needed, col = green ? 'var(--text-success)' : 'var(--text-danger)', d = Math.abs(pj.expected - pj.needed);
+        box.append(el('div', { style: 'margin-top:8px;padding:6px 10px;border-radius:8px;font-size:13px;border:1px solid ' + col + ';color:' + col, textContent: (green ? '\u25B2 On track to finish about ' + money(d) + ' in the green' + (sure ? '. Even the low estimate covers costs.' : '.') : '\u25BC On track to finish about ' + money(d) + ' in the red.') + ' Break-even for the month: ' + money(pj.needed) + '.' }));
+      }
+      if (pj.weekdays.length) box.append(el('div', { style: 'display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px' }, el('span', { className: 'sm', textContent: 'Average per opening day:' }), ...pj.weekdays.map((w) => el('span', {}, dName[w.dow] + ' ', el('b', { textContent: money(w.avg) })))));
+      box.append(sub('An estimate from past nights. Holidays, closures and the season can change it.', 'margin-top:8px'));
+      tiles.before(box);
+    }
+  }
   if (r.busiest) tiles.append(tile('Busiest day', longDay(r.busiest.date), false, el('div', { className: 'sm', textContent: money(r.busiest.total) })));
   if (r.unpaid > 0) tiles.append(tile('Still open (not paid yet)', money(r.unpaid)));
   const rawMax = Math.max(1, ...r.days.map((d) => d.total));

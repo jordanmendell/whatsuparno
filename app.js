@@ -534,6 +534,26 @@ function buildReport(asked) {
 // Uses the same tabs and the same day boundaries as the day report; deleted tabs are left out, open tabs count towards today.
 const dayAt = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 const addDays = (key, n) => { const d = dayAt(key); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
+// Revenue projection for the month in progress: the average per opening day for each weekday over the last 6 weeks
+// (food, drink and event tickets), times the weekdays still to come. The range is one standard deviation either side.
+function projectMonth(from, to, today, soldSoFar, openDaysSoFar) {
+  const WEEKS = 6, histFrom = addDays(today, -WEEKS * 7), histTo = addDays(today, -1);
+  const byDay = new Map();
+  for (const t of state.closedTabs) if (!t.voidedAt && t.items.length) { const k = dayKey(t.closedAt); if (k >= histFrom && k <= histTo) byDay.set(k, (byDay.get(k) || 0) + t.total); }
+  for (const x of paidTickets(histFrom, histTo)) byDay.set(x.day, (byDay.get(x.day) || 0) + x.amount);
+  const dow = Array.from({ length: 7 }, () => []);
+  for (const [k, v] of byDay) if (v > 0) dow[dayAt(k).getDay()].push(v);
+  if (dow.reduce((n, l) => n + l.length, 0) < 4) return null;   // not enough opening days yet to say anything
+  const stat = dow.map((l) => { const n = l.length; if (!n) return { n: 0, avg: 0, sd: 0 }; const avg = l.reduce((a, b) => a + b, 0) / n; return { n, avg, sd: n > 1 ? Math.sqrt(l.reduce((a, b) => a + (b - avg) ** 2, 0) / (n - 1)) : 0 }; });
+  let rest = 0, varSum = 0, daysLeft = 0;
+  for (let k = addDays(today, 1); k <= to; k = addDays(k, 1)) {
+    const d = stat[dayAt(k).getDay()];
+    if (d.n >= 2) { rest += d.avg; varSum += d.sd * d.sd; daysLeft++; }   // a weekday counts as an opening day if it had sales on at least 2 of the last 6
+  }
+  const sd = Math.sqrt(varSum), needed = goalNeeded(), eur = (c) => Math.round(c / 100) * 100;   // whole euros, in cents
+  return { weeks: WEEKS, sold: eur(soldSoFar), rest: eur(rest), expected: eur(soldSoFar + rest), low: eur(Math.max(soldSoFar, soldSoFar + rest - sd)), high: eur(soldSoFar + rest + sd), daysLeft,
+    needed: needed ? eur(needed * (openDaysSoFar + daysLeft)) : 0, weekdays: [1, 2, 3, 4, 5, 6, 0].map((d) => ({ dow: d, n: stat[d].n, avg: eur(stat[d].avg) })).filter((x) => x.n >= 2) };
+}
 function buildRangeReport(range, asked) {
   const today = dayKey(Date.now());
   const anchor = /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : today;
@@ -563,8 +583,9 @@ function buildRangeReport(range, asked) {
   const busiest = days.reduce((b, d) => (d.total > (b ? b.total : 0) ? d : b), null);
   const weeks = [];
   if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
-  const openDays = days.filter((d) => d.total + (d.tickets || 0) > 0).length;   // days with any sales, for the break-even comparison
-  return { range, date: anchor, today, from, to, days, weeks, needed: goalNeeded(), openDays, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, remote, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
+  const openDays = days.filter((d) => d.total + (d.tickets || 0) > 0).length;
+  const projection = range === 'month' && today >= from && today <= to ? projectMonth(from, to, today, total + tix.reduce((n, x) => n + x.amount, 0), openDays) : null;   // days with any sales, for the break-even comparison
+  return { range, date: anchor, today, from, to, days, weeks, needed: goalNeeded(), openDays, projection, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, remote, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
     prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15), recipes: recipeLooksIn(from, to) };
 }
 
