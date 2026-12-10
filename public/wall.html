@@ -939,13 +939,19 @@ function palFigStep(now) {   // while he draws a figure the painting waits, and 
 function palFigClear() { const c = $('pFig'); if (c) { c.getContext('2d').clearRect(0, 0, PAL_W, PAL_H); c.classList.remove('pfade'); } palP.fig = null; palP.figs = 0; palG.figAt = 0; }
 function palRestart() {
   const c = $('pCanvas'); if (!c) return; const g = c.getContext('2d'); g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H);
-  palP.doneAt = 0; palFigClear();
+  palP.doneAt = 0; palFigClear(); palP.cStart = 0;
+  if (paintState.collective) { palP.pass = 0; palGridSet(false); palP.washAt = 0; palWash(); }   // collective color: no grid and no square-by-square painting, only the splashes of the drinks
+  else {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { g.drawImage(palP.off, 0, 0); palP.pass = 99; palArm(108, 92); return; }
-  palGridSet(true); palBegin(0, 0);
+  palGridSet(true); palBegin(0, 0); }
   const loop = now => {
     palP.raf = requestAnimationFrame(loop); if (now - palP.last < 33) return; palP.last = now;
     if (palP.fig && !palP.doneAt) palFigStep(now);
-    else if (paintState.collective && !palColorList().length && !palP.doneAt) { palP.t0 = now; }   // collective color: no paint until the first drink gives him a color
+    else if (paintState.collective && !palP.doneAt) {   // collective color: he waits for drinks; the night still ends after the usual 45 minutes
+      if (!palColorList().length) palP.cStart = 0; else if (!palP.cStart) palP.cStart = now;
+      palP.tx = 108; palP.ty = 92; if (palP.cStart && now - (palP.washAt || 0) > 20000) { palP.washAt = now; palWash(); }
+      if (palP.cStart && now - palP.cStart > PAL_TOTAL) { palP.doneAt = now; { const fc = $('pFig'); if (fc) fc.classList.add('pfade'); } joshSayP('Grazie, artists! Have fun finishing your painting!'); pHold = Date.now() + 9000; palBow(); palP.lastOrderAt = Math.max(palP.lastOrderAt || 0, Date.now() - 60000); }
+    }
     else if (palP.doneAt) { palP.tx = 108; palP.ty = 96; if (now - palP.doneAt > 2500) { palP.ax = 108; palP.ay = 96; palArm(108, 96); cancelAnimationFrame(palP.raf); return; } }   // one painting per night: Pal stays finished until a new photo is uploaded
     else {
       const L = PAL_LAYERS[palP.layer], n = palP.order.length, want = Math.min(n, Math.floor((now - palP.t0) / (PAL_CELL_MS * L.share) * n)), cr = palCellRect(palP.cell);
@@ -975,7 +981,7 @@ function palLoad(src) {   // the photo changed (or the page came up): start pain
   palSplashClear(); palStop(); palWake(true); palFigClear(); palP.oops = null; palP.src = src; palP.data = null; palP.pass = -1;
   const c = $('pCanvas'); if (c) { const g = c.getContext('2d'); g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H); }
   palP.tx = palP.ax = 108; palP.ty = palP.ay = 92; palArm(108, 92);
-  if (src === 'collective' && !isPhone()) { palP.data = palCollectiveData(); palRestart(); return; }
+  if (src === 'collective' && !isPhone()) { palP.data = []; palRestart(); return; }
   if (!src || isPhone()) return;
   const im = new Image();
   im.onload = () => {
@@ -990,20 +996,20 @@ const PAL_COLORS = { spz: ['#F28C28', 'Spritz', 'orange'], redwine: ['#8C1C3A', 
 const PAL_DOTS = ['#E24B4A', '#378ADD', '#F2C94C', '#639922', '#D4537E', '#F1EFE8'];
 let palColSig = null;
 const palColorList = () => { const c = paintState.colors || {}; return Object.keys(PAL_COLORS).filter((k) => c[k] > 0).sort((a, b) => c[b] - c[a]); };
-function palCollectiveData() {   // an abstract field of soft blobs in tonight's colors, in proportion to the drinks; Pal samples it cell by cell, so a cell keeps the palette of the moment it was painted
-  const o = document.createElement('canvas'); o.width = PAL_W; o.height = PAL_H; const g = o.getContext('2d'); g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H);
-  const c = paintState.colors || {}, pool = []; for (const k of Object.keys(PAL_COLORS)) for (let n = 0; n < Math.min(c[k] || 0, 40); n++) pool.push(PAL_COLORS[k][0]);
-  const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  if (pool.length) for (let i = 0; i < 60; i++) { const hex = pool[Math.floor(rnd(i) * pool.length)], x = rnd(i + 100) * PAL_W, y = rnd(i + 200) * PAL_H, r = 40 + rnd(i + 300) * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, hex + 'ee'); gr.addColorStop(1, hex + '00'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  palP.off = o; return g.getImageData(0, 0, PAL_W, PAL_H).data;
+function palWash() {   // collective color: a pale wash of tonight's colors behind the splashes; it gets a little stronger as the night goes on
+  const c = $('pCanvas'); if (!c || !paintState.collective) return; const g = c.getContext('2d'); g.globalAlpha = 1; g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H);
+  const cc = paintState.colors || {}, pool = []; for (const k of Object.keys(PAL_COLORS)) for (let n = 0; n < Math.min(cc[k] || 0, 40); n++) pool.push(PAL_COLORS[k][0]);
+  if (!pool.length) return;
+  const prog = palP.cStart ? Math.min(1, (performance.now() - palP.cStart) / PAL_TOTAL) : 0, a = .14 + .2 * prog, rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  for (let i = 0; i < 40; i++) { const hex = pool[Math.floor(rnd(i) * pool.length)], x = rnd(i + 100) * PAL_W, y = rnd(i + 200) * PAL_H, r = 70 + rnd(i + 300) * 90, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, hex + 'ff'); gr.addColorStop(1, hex + '00'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  g.globalAlpha = 1;
 }
 function palColorsSync(on) {   // keeps Pal's palette dots, the big palette panel and the colors he paints with in step with tonight's drinks
   const dots = document.querySelectorAll('#pJav .pdot'), sig = on ? JSON.stringify(paintState.colors || {}) : 'off';
   if (sig === palColSig) return; palColSig = sig;
-  const list = palColorList();
+  const list = palColorList(); if (on) palWash();
   dots.forEach((d, i) => d.setAttribute('fill', on ? (list[i] ? PAL_COLORS[list[i]][0] : '#F1EFE8') : PAL_DOTS[i]));
   const pn = $('pPalette'); if (!pn) return; pn.hidden = !on; if (!on) return;
-  if (palP.src === 'collective' && palP.data) palP.data = palCollectiveData();
   const c = paintState.colors || {}, mx = Math.max(1, ...list.map((k) => c[k])); pn.textContent = '';
   const h = document.createElement('h2'); h.textContent = 'Tonight’s palette'; const s = document.createElement('p'); s.className = 'psub'; s.textContent = 'Every drink adds its color to the painting.'; pn.append(h, s);
   if (!list.length) { const e = document.createElement('p'); e.className = 'pnone'; e.textContent = 'Waiting for the first drink.'; pn.append(e); }
@@ -1015,7 +1021,7 @@ const palSplashes = [], palSplashQ = []; let palSplashBusy = false;
 function palSplashDraw(now) {
   const c = $('pSplash'); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, PAL_W, PAL_H);
   for (const s of palSplashes) {
-    const p = Math.min(1, (now - s.t0) / 650), e = 1 - Math.pow(1 - p, 3); g.fillStyle = s.col; g.globalAlpha = .85;
+    const p = Math.max(0, Math.min(1, (now - s.t0) / 650)), e = 1 - Math.pow(1 - p, 3); g.fillStyle = s.col; g.globalAlpha = .85;
     g.beginPath(); g.arc(s.x, s.y, s.R * e, 0, 6.2832); g.fill();
     for (const d of s.drops) { g.beginPath(); g.arc(s.x + d.dx * e, s.y + d.dy * e, d.r * e, 0, 6.2832); g.fill(); }
   }
