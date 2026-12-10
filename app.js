@@ -1463,7 +1463,7 @@ const drinkKind = (i) => {   // what Pal holds for an item: read from the menu i
   const t = (v) => (v && typeof v === 'object' ? (v.en || '') + ' ' + (v.it || '') : String(v || '')).toLowerCase();
   const m = menu.find((x) => x.id === i.id) || {}, cat = t(m.category), name = (t(m.name) + ' ' + t(i.name)).trim(), id = String(i.id || '').toLowerCase(), all = cat + ' ' + name + ' ' + id;
   if (/spritz/.test(all)) return 'spz';
-  if (/soft|coffee|caff|analcol|non-alc/.test(cat) || /^soft-/.test(id)) return /coffee|caff|espresso|cappuccino|\btea\b|\btè\b|\bte\b/.test(name) ? 'coffee' : 'soft';
+  if (/soft|soda|coffee|caff|analcol|non-alc/.test(cat) || /^soft-/.test(id)) return /coffee|caff|espresso|cappuccino|\btea\b|\btè\b|\bte\b/.test(name) ? 'coffee' : 'soft';
   if (/prosecco|champagne|spumante|franciacorta|bollicine|sparkling|cava/.test(all)) return 'prosecco';
   if (/beer|birra/.test(cat) || /^beer-/.test(id)) return 'beer';
   if (/wine|vino/.test(cat) || /^wine-/.test(id)) {
