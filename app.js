@@ -2209,7 +2209,8 @@ async function handleApi(req, res, url) {
       const hit = matchCardTabs(tabs, readers);
       const out = tabs.filter((t) => dayKey(t.closedAt) === day).map((t) => { const m = hit.get(t); return { id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt, ack: !m && !!t.sumupAck, match: m ? { code: m.code, at: m.at, status: m.status, mode: m.mode, desc: m.desc } : null }; });
       const extra = readers.filter((x) => !x.used && dayKey(x.at) === day).map((x) => ({ code: x.code, total: x.cents, at: x.at, status: x.status, mode: x.mode, desc: x.desc, ack: !!state.sumupAcks[x.code] }));
-      return send(res, 200, { date: day, tabs: out, extra, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
+      const cash = state.closedTabs.filter((t) => !t.voidedAt && t.items.length && t.payMethod === 'cash' && !t.online && !t.remote && dayKey(t.closedAt) === day).sort((x, y) => x.closedAt - y.closedAt).map((t) => ({ id: t.id, table: t.table, total: Math.round(t.total), at: t.closedAt }));   // tabs marked cash that may really have been card
+      return send(res, 200, { date: day, tabs: out, extra, cash, checked: out.length, matched: out.filter((x) => x.match).length, readerTotal: readers.filter((x) => dayKey(x.at) === day).length });
     }
     { const m = method === 'POST' && pathname.match(/^\/api\/bar\/tabs\/([^/]+)\/owe$/);
       if (m) {
@@ -2245,13 +2246,14 @@ async function handleApi(req, res, url) {
       // Link a bar-card tab to a SumUp reader payment by hand (when the automatic match missed it, e.g. a different amount).
       const b = await readBody(req), code = String(b.code || '').slice(0, 40);
       const t = state.closedTabs.find((x) => x.id === String(b.id || ''));
-      if (!t || t.voidedAt || !isBarCardTab(t)) return send(res, 404, { error: 'Not found' });
+      if (!t || t.voidedAt || !t.items.length || t.online || t.remote || (t.payMethod !== 'card' && t.payMethod !== 'cash')) return send(res, 404, { error: 'Not found' });
       if (b.undo) { delete t.sumupCode; delete t.sumupManual; save(); return send(res, 200, { ok: true }); }
       if (!code) return send(res, 400, { error: 'Pick a payment.' });
       if (!sumupOn()) return send(res, 400, { error: 'SumUp is not set up on the server.' });
       const got = await sumupReaders(new Date(t.closedAt - 36 * 3600e3), new Date(t.closedAt + 36 * 3600e3));
       if (got.error) return send(res, 502, got);
       if (!got.readers.some((x) => x.code === code)) return send(res, 404, { error: 'That payment was not found at SumUp.' });
+      if (t.payMethod === 'cash') { t.payMethod = 'card'; t.wasCash = true; }   // it was really paid by card
       t.sumupCode = code; t.sumupManual = Date.now(); delete t.sumupAck;
       delete state.sumupAcks[code];
       save(); broadcast();

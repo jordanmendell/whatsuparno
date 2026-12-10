@@ -1890,7 +1890,7 @@ async function runCardCheck() {
     const ack = (it, undo) => api('/api/bar/report/sumup-ack', { kind: it.kind, id: it.id, code: it.code, undo }).then(() => runCardCheck()).catch(() => {});
     const assignDlg = (mode, it) => {
       // mode 'tab': pick the SumUp payment for a tab; mode 'payment': pick the tab for a SumUp payment
-      const base = mode === 'tab' ? it : it, cands = (mode === 'tab' ? extra : miss).slice();
+      const cands = (mode === 'tab' ? extra : [...miss, ...(r.cash || []).map((x) => ({ ...x, cash: true }))]).slice();
       const amt0 = mode === 'tab' ? it.total : it.total, at0 = it.at;
       cands.sort((x, y) => (Math.abs(x.total - amt0) - Math.abs(y.total - amt0)) || (Math.abs(x.at - at0) - Math.abs(y.at - at0)));
       const d = el('dialog', { className: 'adddlg' });
@@ -1909,7 +1909,7 @@ async function runCardCheck() {
         if (!cands.length) list.append(el('p', { className: 'sm', textContent: mode === 'tab' ? 'No unmatched SumUp payments on this day.' : 'No unmatched card tabs on this day.' }));
         for (const c of cands) {
           const diff = c.total - amt0, on = pick === c;
-          const sub = mode === 'tab' ? 'SumUp ' + c.code + (c.desc ? ' \u00b7 \u201c' + c.desc + '\u201d' : '') : 'Closed at ' + clock(c.at);
+          const sub = mode === 'tab' ? 'SumUp ' + c.code + (c.desc ? ' \u00b7 \u201c' + c.desc + '\u201d' : '') : (c.cash ? 'Cash' : 'Card') + ' \u00b7 closed at ' + clock(c.at);
           const note = diff === 0 ? 'same amount' : money(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than the ' + (mode === 'tab' ? 'tab' : 'payment');
           list.append(el('button', { type: 'button', className: 'act' + (on ? ' main' : ''), style: 'text-align:left;display:block;width:100%', onclick: () => { pick = c; draw(); } },
             el('div', {}, el('b', { textContent: (mode === 'tab' ? money(c.total) + ' \u00b7 ' + clock(c.at) : c.table + ' \u00b7 ' + money(c.total)) })),
@@ -1918,7 +1918,7 @@ async function runCardCheck() {
       };
       draw();
       d.append(el('h3', { textContent: mode === 'tab' ? 'Assign a SumUp payment to ' + it.table : 'Assign this SumUp payment to a tab', style: 'margin:0 0 2px' }),
-        el('p', { className: 'sm', textContent: mode === 'tab' ? 'Tab total ' + money(it.total) + '. Pick the payment it was.' : 'Payment of ' + money(it.total) + ' at ' + clock(it.at) + '. Pick the tab it paid.' }),
+        el('p', { className: 'sm', textContent: mode === 'tab' ? 'Tab total ' + money(it.total) + '. Pick the payment it was.' : 'Payment of ' + money(it.total) + ' at ' + clock(it.at) + '. Pick the tab it paid. A tab marked cash switches to card.' }),
         list, err, el('div', { className: 'actions', style: 'display:flex;gap:8px;justify-content:flex-end' }, el('button', { type: 'button', className: 'act', textContent: 'Cancel', onclick: () => d.close() }), go));
       d.onclose = () => d.remove(); document.body.append(d); d.showModal();
     };
