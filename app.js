@@ -1680,7 +1680,8 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
     const prof = profileFrom(req);
-    return send(res, 200, eventsAhead().map((e) => {
+    const byDate = eventsAhead().map((e, i) => ({ e, i })).sort((a, b) => a.e.nextDate.localeCompare(b.e.nextDate) || String(a.e.time || '99:99').localeCompare(String(b.e.time || '99:99')) || a.i - b.i).map((x) => x.e);   // soonest first, so a weekly event's next week sits after whatever comes before it
+    return send(res, 200, byDate.map((e) => {
       const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
       const mine = list.find((r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id)) || null;
       const { lumaUrl, ...pub } = e;

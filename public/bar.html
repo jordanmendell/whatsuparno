@@ -2367,6 +2367,7 @@ async function openNewOrder() {
 }
 document.getElementById('newOrderBtn').addEventListener('click', openNewOrder);
 document.getElementById('tabFind').addEventListener('input', () => render());
+let evaNext = false;   // whether next week's guest list is open
 function guestsPanel(e, refresh) {
   const k = e.id + '|' + e.nextDate;
   const lumaTickets = e.luma ? e.luma.guests.reduce((n, g) => n + g.tickets, 0) : 0;
@@ -2446,10 +2447,13 @@ function guestsPanel(e, refresh) {
         ev.target.textContent = 'Copied \u2713'; setTimeout(() => { ev.target.textContent = 'Copy all emails'; }, 1500);
       } }));
     }
-  if (e.following) {   // a weekly event: who has already signed up for next week
-    const fa = (e.following.attendees || []).filter((a) => !a.walkin), ft = fa.reduce((n, a) => n + 1 + (a.guests || 0), 0);
+  if (e.following) {   // a weekly event: next week's guests, with the same buttons as this week's
+    const nw = { ...e, nextDate: e.following.date, attendees: e.following.attendees || [], following: null, luma: null };
+    const ft = nw.attendees.reduce((n, a) => n + (a.walkin ? 0 : 1 + (a.guests || 0)), 0);
     const det = el('details', { style: 'margin-top:12px' }, el('summary', { style: 'cursor:pointer;font-size:14px', textContent: 'Next week \u00b7 ' + new Date(e.following.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + (ft ? ft + ' signed up' : 'nobody yet') }));
-    for (const a of fa) det.append(el('div', { className: 'sm', style: 'padding:3px 0', textContent: a.name + (a.guests ? ' +' + a.guests : '') + (a.paid ? ' \u00b7 paid' : '') }));
+    det.append(guestsPanel(nw, refresh));
+    det.addEventListener('toggle', () => { evaNext = det.open; });
+    det.open = evaNext;
     wrap.append(det);
   }
   return wrap;
