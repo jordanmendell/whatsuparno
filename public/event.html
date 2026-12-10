@@ -17,6 +17,7 @@
 <meta property="og:image" content="%OG_IMAGE%">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  html, body, button, a, label, select, summary, [role=button] { touch-action: manipulation; }   /* quick taps must not trigger the phone's double-tap zoom (pinch zoom still works) */
   :root {
     --bg: #dbeee8; --panel: #f6fbf9; --line: #b4d4c9; --text: #1d2b27; --muted: #556b63;
     --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --warn: #c2123f; --full: #d92d20;

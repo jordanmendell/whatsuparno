@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="/icon-porthole.png">
 <meta name="robots" content="noindex">
 <style>
+  html, body, button, a, label, select, summary, [role=button] { touch-action: manipulation; }   /* quick taps must not trigger the phone's double-tap zoom (pinch zoom still works) */
   :root {
     --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63;
     --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --field: #ffffff; --good: #2b7a4b; --full: #d92d20; --okbg: #e1f3e8;
