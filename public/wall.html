@@ -807,7 +807,7 @@ function paintHelpers(on) {
 }
 
 // Pal repaints the uploaded reference photo on his easel: blocks of colour, then shapes, then details, with his brush following the dabs
-const PAL_W = 480, PAL_H = 345, PAL_PASSES = [{ cell: 48, ms: 30000 }, { cell: 24, ms: 45000 }, { cell: 12, ms: 60000 }, { cell: 6, ms: 75000 }];
+const PAL_W = 480, PAL_H = 345, PAL_PASSES = [{ cell: 48, ms: 385000 }, { cell: 24, ms: 580000 }, { cell: 12, ms: 770000 }, { cell: 6, ms: 965000 }];   // 45 minutes in all
 const PAL_SAY = ['First, block in the big colours. Don’t fuss yet!', 'Now the big shapes. Squint to see them.', 'Smaller shapes next. Take your time.', 'Details last. Little highlights make it sing!'];
 let pSpT = null, pSpOff = null, pSpFirst = null, pGagT = null;
 const PAL_DRINKS = { empty: 'I am getting thirsty over here...', spz: 'Salute! A spritz makes every brushstroke braver.', redwine: 'Salute! A little red wine, a lot of colour.', whitewine: 'Salute! White wine, bright colours.', prosecco: 'Cin cin! Bubbles make every brushstroke braver.', beer: 'Cheers! Nothing like a cold beer and a brush.', cocktail: 'Cheers! Now that is a proper cocktail.', rocks: 'Cheers! Straight to the point, like a good brushstroke.', soft: 'Staying fresh! Hydration is part of the process.', coffee: 'Caff\u00e8 time! Fuel for the fine details.', fries: 'Mmm, crispy fries! Fuel for the fine details.', rings: 'Onion rings! A stack of gold for the artist.', nuggets: 'Nuggets! Little reasons to keep painting.', wings: 'Wings! Napkins ready, brushes down.', snack: 'Snack time! Fuel for the fine details.' };
