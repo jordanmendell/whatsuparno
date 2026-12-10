@@ -113,7 +113,7 @@ if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, o
 if (state.voyage.route !== 'sd-flo') { state.voyage.route = 'sd-flo'; state.voyage.startedAt = Date.now(); }   // Vinny's trip from San Diego starts the day this version goes live; km sailed so far carry over
 if (!state.voyage.headStart) { state.voyage.headStart = 1500; state.voyage.km = (state.voyage.km || 0) + 1500; state.voyage.startedAt = Date.now() - 6 * 86400e3; }   // one-time demo head start: Vinny begins a little past Cabo, six days out of San Diego (real orders add to it)
 delete state.game;   // the retired Port vs Starboard game
-if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '' };   // Paint night mode: the wall shows the reference photo
+if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '', drinks: 0 };   // Paint night mode: the wall shows the reference photo
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!state.voyage.days) { state.voyage.days = {}; for (const t of state.timings || []) { const k = (state.voyage.orders || {})[t.id]; if (k && t.day) state.voyage.days[t.day] = (state.voyage.days[t.day] || 0) + k; } }   // km sailed per calendar day, for the arrival estimates
 if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
@@ -1409,7 +1409,7 @@ setInterval(purgeProfiles, 24 * 3600 * 1000).unref();
 // is fed by the whole room: every served drink or snack counts, one crew member is fed per eighth of tonight's target, and reaching the target gives everyone who ordered tonight, with a profile, one bonus loyalty stamp.
 const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
-const paintView = () => ({ on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '' });
+const paintView = () => ({ on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
@@ -1445,6 +1445,12 @@ const voyageView = () => {
   const eta = voyageEta(v);
   return { km, total: end, per: VOYAGE_KM, since: v.startedAt || Date.now(), last: v.last || null, demo: voyageDemo, days: Math.max(0, Math.floor((Date.now() - (v.startedAt || Date.now())) / 86400e3)), tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, plan: voyagePlan(v, eta), nights: voyageNights(v), goal: (() => { const items = state.crew && state.crew.on && !state.crew.ended ? (Math.floor(state.crew.target) || CREW_TARGET) : CREW_TARGET; return { items, km: items * VOYAGE_KM, pct: Math.round((items * VOYAGE_KM * 1000) / end) / 10 }; })(), ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, };
 };
+const drinkKind = (i) => {   // what Pal holds for an item: the menu id tells the family
+  const id = String(i.id || '');
+  if (/spritz/.test(id)) return 'spz'; if (/^beer-/.test(id)) return 'beer'; if (id === 'wine-red') return 'redwine'; if (id === 'wine-white') return 'whitewine';
+  if (/prosecco|champagne|spumante/.test(id)) return 'prosecco'; if (/^soft-(coffee|tea)/.test(id)) return 'coffee'; if (/^soft-/.test(id)) return 'soft'; if (/^spirits-/.test(id)) return 'rocks';
+  return 'cocktail';
+};
 const roomOrder = (o) => {
   const who = String((o.profile && profiles[o.profile] && profiles[o.profile].name) || '').trim().split(/\s+/)[0].slice(0, 20);   // first name of the profile that ordered, for Captain Josh's thanks   // keep the voyage and the crew board in step with a served order (called whenever an order's status changes)
   const v = state.voyage; v.orders = v.orders || {};
@@ -1455,6 +1461,10 @@ const roomOrder = (o) => {
   if (o.status !== 'cancelled' && v.orders[o.id] === undefined && n > 0) {
     const km = n * VOYAGE_KM;
     v.orders[o.id] = km; v.km += km; dirty = true; v.last = { who, km, at: Date.now() };
+    if (state.paint && state.paint.on) {   // Paint night: counts the drinks (not the food) for Pal's mood, and remembers what he should hold
+      const dl = paid.filter((i) => !isFoodItem(i.id));
+      if (dl.length) { state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0); const ks = dl.map(drinkKind); state.paint.last = { at: Date.now(), kind: ks[ks.length - 1] }; state.paint.recent = (state.paint.recent || []).concat(ks).slice(-6); }
+    }
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
     const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];
     if (live) state.crew.km = (state.crew.km || 0) + km;
@@ -2113,7 +2123,7 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/bar/paint') {
       // Paint night mode on/off, or remove the reference photo
       const b = await readBody(req);
-      if (b.on !== undefined) state.paint.on = !!b.on;
+      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; } state.paint.on = on; }
       if (b.removeImage && state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} state.paint.image = ''; }
       save(); broadcast('game');
       return send(res, 200, { paint: paintView() });
