@@ -1409,7 +1409,9 @@ setInterval(purgeProfiles, 24 * 3600 * 1000).unref();
 // is fed by the whole room: every served drink or snack counts, one crew member is fed per eighth of tonight's target, and reaching the target gives everyone who ordered tonight, with a profile, one bonus loyalty stamp.
 const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
-const paintView = () => ({ on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's four merrier looks (changeable in the admin)
+const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
@@ -1445,10 +1447,21 @@ const voyageView = () => {
   const eta = voyageEta(v);
   return { km, total: end, per: VOYAGE_KM, since: v.startedAt || Date.now(), last: v.last || null, demo: voyageDemo, days: Math.max(0, Math.floor((Date.now() - (v.startedAt || Date.now())) / 86400e3)), tonight: Math.round((v.days || {})[dayKey(Date.now())] || 0), pace: eta ? { perNight: Math.round(eta.perNight), nightsPerWeek: Math.round(eta.rate * 70) / 10 } : null, plan: voyagePlan(v, eta), nights: voyageNights(v), goal: (() => { const items = state.crew && state.crew.on && !state.crew.ended ? (Math.floor(state.crew.target) || CREW_TARGET) : CREW_TARGET; return { items, km: items * VOYAGE_KM, pct: Math.round((items * VOYAGE_KM * 1000) / end) / 10 }; })(), ports: VOYAGE_PORTS.map(([name, at]) => ({ name, km: at, eta: eta && at > km ? Math.round(Date.now() + ((at - v.km) / eta.perNight / eta.rate) * 86400e3) : null })), prev: prev ? prev[0] : '', next: next ? { name: next[0], left: next[1] - km } : null, arrived: km >= end, };
 };
-const drinkKind = (i) => {   // what Pal holds for an item: the menu id tells the family
-  const id = String(i.id || '');
-  if (/spritz/.test(id)) return 'spz'; if (/^beer-/.test(id)) return 'beer'; if (id === 'wine-red') return 'redwine'; if (id === 'wine-white') return 'whitewine';
-  if (/prosecco|champagne|spumante/.test(id)) return 'prosecco'; if (/^soft-(coffee|tea)/.test(id)) return 'coffee'; if (/^soft-/.test(id)) return 'soft'; if (/^spirits-/.test(id)) return 'rocks';
+const drinkKind = (i) => {   // what Pal holds for an item: read from the menu item's category and name (ids can be anything once the menu is edited)
+  const t = (v) => (v && typeof v === 'object' ? (v.en || '') + ' ' + (v.it || '') : String(v || '')).toLowerCase();
+  const m = menu.find((x) => x.id === i.id) || {}, cat = t(m.category), name = (t(m.name) + ' ' + t(i.name)).trim(), id = String(i.id || '').toLowerCase(), all = cat + ' ' + name + ' ' + id;
+  if (/spritz/.test(all)) return 'spz';
+  if (/soft|coffee|caff|analcol|non-alc/.test(cat) || /^soft-/.test(id)) return /coffee|caff|espresso|cappuccino|\btea\b|\btè\b|\bte\b/.test(name) ? 'coffee' : 'soft';
+  if (/prosecco|champagne|spumante|franciacorta|bollicine|sparkling|cava/.test(all)) return 'prosecco';
+  if (/beer|birra/.test(cat) || /^beer-/.test(id)) return 'beer';
+  if (/wine|vino/.test(cat) || /^wine-/.test(id)) {
+    if (/white|bianco|vermentino|grigio|chardonnay|sauvignon|vernaccia|trebbiano|verdicchio|riesling|ros[eéa]|rosato|falanghina|pecorino|gavi/.test(name)) return 'whitewine';
+    return 'redwine';
+  }
+  if (/spirit|whisk|whiskey|bourbon|\brye\b|\bshot\b|neat|on the rocks/.test(cat + ' ' + name) && !/cocktail/.test(cat)) return 'rocks';
+  if (/\b(beer|birra|lager|pils|ipa|stout|ichnusa|peroni|moretti)\b/.test(name)) return 'beer';
+  if (/\b(wine|vino|chianti|merlot|rosso|bianco)\b/.test(name)) return /white|bianco/.test(name) ? 'whitewine' : 'redwine';
+  if (/coffee|caff|espresso|cappuccino/.test(name)) return 'coffee';
   return 'cocktail';
 };
 const roomOrder = (o) => {
@@ -2124,6 +2137,12 @@ async function handleApi(req, res, url) {
       // Paint night mode on/off, or remove the reference photo
       const b = await readBody(req);
       if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; } state.paint.on = on; }
+      if (b.levels !== undefined) {
+        const l = Array.isArray(b.levels) ? b.levels.map((n) => Math.round(Number(n))) : [];
+        if (l.length !== 4 || l.some((n) => !Number.isFinite(n) || n < 1 || n > 999) || l.some((n, i) => i && n <= l[i - 1])) return send(res, 400, { error: 'Enter four numbers from 1 to 999, each higher than the one before' });
+        state.paint.levels = l;
+      }
+      if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; }
       if (b.removeImage && state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} state.paint.image = ''; }
       save(); broadcast('game');
       return send(res, 200, { paint: paintView() });

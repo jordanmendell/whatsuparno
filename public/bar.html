@@ -1196,10 +1196,20 @@ function renderPaintCtl() {
   };
   const toggle = el('button', { type: 'button', className: 'act' + (pt.on ? '' : ' main'), textContent: pt.on ? 'Turn Paint night off' : 'Turn Paint night on', onclick: () => paintDo({ on: !pt.on }) });
   const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:220px;border-radius:10px;margin:8px 0;border:1px solid var(--line)' }) : '';
+  const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:64px;margin:0 6px 0 4px', 'aria-label': 'Drinks for this level' }));
+  const lvMsg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px' });
+  const lvSave = el('button', { type: 'button', className: 'act', textContent: 'Save', onclick: async () => {
+    lvMsg.textContent = '';
+    try { const { status, json } = await api('/api/bar/paint', { levels: lvIn.map((i) => Number(i.value)) }); if (status !== 200) { lvMsg.textContent = json.error || 'Could not save.'; return; } data.paint = json.paint; paintMsg = 'Saved.'; renderPaintCtl(); } catch {}
+  } });
+  const lvReset = el('button', { type: 'button', className: 'act', textContent: 'Reset to 0', onclick: () => { if (confirm('Reset tonight\u2019s drink count so Pal is sober again?')) paintDo({ resetDrinks: true }); } });
+  const lvBox = el('div', { style: 'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)' },
+    el('div', { className: 'gmn', textContent: 'Pal gets merrier as drinks are ordered while Paint night is on. Drinks ordered tonight: ' + (pt.drinks || 0) + '. Each look starts after this many drinks:' }),
+    el('div', { style: 'display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:6px 0' }, ...lvIn.flatMap((i, k) => [el('span', { className: 'gmn', style: 'margin:0', textContent: 'Level ' + (k + 1) }), i]), lvSave, lvReset, lvMsg));
   box.append(el('div', { className: 'gm' },
     el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { textContent: pt.on ? (pt.image ? 'on, photo showing on the wall' : 'on, no photo yet') : 'off' })),
     el('div', { className: 'gmn', textContent: 'While it is on, the big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
-    thumb, el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, toggle, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file));
+    thumb, el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, toggle, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file, lvBox));
 }
 async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
