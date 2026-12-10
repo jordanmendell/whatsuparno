@@ -726,6 +726,7 @@
       <div class="setcard">
         <div class="setrow"><div class="sl"><b>Ordering</b><span id="orderingNow"></span><span>Auto follows the opening hours. Tap to force it closed, then forced open (for a special night), then back to Auto. Closed customers can still see their tab.</span></div><div class="sb"><button class="act" id="orderingBtn" type="button" aria-pressed="true">Ordering: Auto</button></div></div>
         <div class="setrow"><div class="sl"><b>Sounds</b><span id="muteNote">Mutes every sound on every bar screen: new orders, cheers and payments. Orders still arrive and flash as usual.</span></div><div class="sb"><button class="act" id="muteBtn" type="button" aria-pressed="false">Sounds: On</button></div></div>
+        <div class="setrow"><div class="sl"><b>Volume</b><span>How loud the sounds and the name announcement are on this device only. Other bar screens keep their own level.</span></div><div class="sb"><input type="range" id="volRange" min="0" max="100" step="5" aria-label="Volume on this device" style="width:150px"><b id="volVal" style="min-width:44px;text-align:right"></b><button class="act" id="volTest" type="button">Test</button></div></div>
         <div class="setrow"><div class="sl"><b>Tranquility mode</b><span>For a quiet room: every new-order sound becomes the soft small bell, whatever each item is set to. Cheers and payment sounds stay as they are.</span></div><div class="sb"><button class="act" id="tranqBtn" type="button" aria-pressed="false">Tranquility: Off</button></div></div>
         <div class="setrow"><div class="sl"><b>Name announcement</b><span>Says the customer's name out loud when a new order arrives, on every bar screen. Tap the first button to switch: Off, after the order sound, or instead of it. Muting sounds also mutes this. The voice comes from the device, so it can sound different on each one.</span></div><div class="sb"><button class="act" id="announceBtn" type="button">Announce name: Off</button><button class="act" id="announceTest" type="button">Test voice</button></div></div>
       </div>
@@ -893,6 +894,10 @@ function ask(msg) {
 // New-order sounds: each menu item picks one (Menu > edit item > Sound; the list comes from the server, files in public/sounds).
 // Decoded once so they play instantly (and on iPhone/iPad after the first tap). If the chime file cannot be loaded, a simple beep is used.
 const getCtx = () => (audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)());
+// Volume: kept on this device only (each screen has its own speakers). Everything goes through one master gain.
+let soundVol = 1; try { const v = parseFloat(localStorage.getItem('svVol')); if (v >= 0 && v <= 1) soundVol = v; } catch {}
+let masterGain = null;
+function getMaster() { const c = getCtx(); if (!masterGain || masterGain.context !== c) { masterGain = c.createGain(); masterGain.connect(c.destination); } masterGain.gain.value = soundVol; return masterGain; }
 let soundMuted = false, tranquil = false;   // set by the server, so it is the same on every bar screen
 const soundBufs = {}, soundTried = {}, soundPlaying = {}, activeSrcs = new Set();
 const SOUND_FALLBACK = [{ id: 'chime', file: 'neworder.mp3' }, { id: 'gong', file: 'gong.mp3' }, { id: 'homewrecker', file: 'homewrecker.mp3', cut: true }];
@@ -911,7 +916,7 @@ let announceMode = 'off', speakTimer = null;
 function stopSpeaking() { clearTimeout(speakTimer); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} }
 function speak(text, force) {
   if ((soundMuted && !force) || !text || !('speechSynthesis' in window)) return;
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch {}
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.95; u.volume = soundVol; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch {}
 }
 function announceText(list) {   // list of { name, food, items:[{name, qty}] }: "New order, Jordan M., 3 Guinness, 1 Hemingway"
   return list.map((x) => {
@@ -932,13 +937,13 @@ function playSound(id, force) {
     if (force) stopAllSounds();   // a preview replaces whatever is still playing
     if (buf) {
       if (sd.cut) { try { if (soundPlaying[sd.id]) soundPlaying[sd.id].stop(); } catch {} }
-      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start();
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(getMaster()); src.start();
       activeSrcs.add(src); src.onended = () => activeSrcs.delete(src);
       if (sd.cut) soundPlaying[sd.id] = src;
       return;
     }
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
+    o.connect(g); g.connect(getMaster());
     o.frequency.value = 880; g.gain.setValueAtTime(0.2, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
     o.start(); o.stop(ctx.currentTime + 0.4);
@@ -965,7 +970,7 @@ function playClink() {
   try {
     if (!clink || soundMuted) return;
     const ctx = getCtx(); if (ctx.state === 'suspended') ctx.resume();
-    const src = ctx.createBufferSource(); src.buffer = clink; src.connect(ctx.destination); src.start();
+    const src = ctx.createBufferSource(); src.buffer = clink; src.connect(getMaster()); src.start();
   } catch {}
 }
 // Payment sounds when a tab is closed: cash-register "ka-ching" for cash (public/sounds/kaching.mp3), card-machine beep for card (public/sounds/cardpay.mp3). Silent if a file cannot be loaded.
@@ -985,7 +990,7 @@ function playPay(method) {
   try {
     const ps = paySounds[method]; if (!ps || !ps.buf || soundMuted) return;
     const ctx = getCtx(); if (ctx.state === 'suspended') ctx.resume();
-    const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(ctx.destination); src.start();
+    const src = ctx.createBufferSource(); src.buffer = ps.buf; src.connect(getMaster()); src.start();
   } catch {}
 }
 const loadSounds = () => { loadOrderSounds(); loadClink(); loadPaySounds(); };
@@ -1145,6 +1150,11 @@ function renderMute() {
 $('muteBtn').onclick = async () => { stopSpeaking(); const want = !soundMuted; const { status } = await api('/api/bar/sounds', { muted: want }); if (status === 200) { soundMuted = want; renderMute(); if (!want) playSound('chime'); } };
 $('muteTag').onclick = () => $('muteBtn').click();
 renderMute();
+{ const r = $('volRange'), v = $('volVal');
+  const show = () => { r.value = Math.round(soundVol * 100); v.textContent = Math.round(soundVol * 100) + '%'; };
+  r.oninput = () => { soundVol = r.value / 100; try { localStorage.setItem('svVol', String(soundVol)); } catch {} if (masterGain) masterGain.gain.value = soundVol; show(); };
+  $('volTest').onclick = () => { playSound('chime', true); };
+  show(); }
 $('funBtn').onclick = () => api('/api/bar/fun', { on: !funOn() });
 $('whoBtn').onclick = () => { const p = people(); localStorage.setItem('who', p[(p.indexOf(me()) + 1) % p.length]); render(); };
 
