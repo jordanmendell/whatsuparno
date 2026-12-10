@@ -795,7 +795,7 @@ function paintHelpers(on) {
       if (Date.now() - L.at < 30000) {
         const w = L.who;
         const lines = L.game ? (w ? ['Well spotted, ' + w + '! Back to your brushes, artist.', 'Bravo, ' + w + '! Sharp eyes for a painter.'] : ['Well spotted, artists!'])
-          : (w ? ['Grazie, ' + w + '! Your order is in. Thanks for being part of the Surf Ventura family!', 'Order received, ' + w + '! You\u2019re part of the Surf Ventura family.', 'Got it, ' + w + '! Thank you for being part of the Surf Ventura family. Back to your brushes!'] : ['Order received! Thank you for being part of the Surf Ventura family.']);
+          : (w ? ['Order received, ' + w + '! Pal is now 40% more motivated.', w + ' just ordered! Somewhere, a bartender is flexing.', 'Grazie, ' + w + '! Your drink is on its way. My brush is jealous.', w + ', you order like you paint: with confidence and zero hesitation.', 'Got it, ' + w + '! Fuel for the artist. I would order one too, but I have no pockets.', w + ' has entered the chat. And the order queue!', 'A fine choice, ' + w + '. I hear it pairs well with a questionable brushstroke.', 'Ordered by ' + w + '. Delivered by magic. Painted by nobody in particular.'] : ['Order received! Pal approves of your priorities.', 'Someone just ordered. A masterpiece needs refreshment!', 'Another order! The bar is warming up and so is my brush.', 'Order in! Pal would help carry it, but he has no hands. Well, one.', 'Cheers to that order! Art is thirsty work.']);
         joshSayP(lines[Math.floor(L.at / 1000) % lines.length], w); pHold = Date.now() + 10000;
       }
     }
