@@ -81,9 +81,9 @@
 <script>
 const I18N = {
   en: { title: 'Which event are you registering for?', sub: 'Tap an event to continue.', none: 'No events are open right now. Please check back soon.', err: 'Could not load the events. Check your connection and try again.', retry: 'Try again',
-    every: 'Every {day}', full: 'Full', left: '{n} spots left', spots: '{n} spots', free: 'Free', each: '{amt} per person', reg: "You're registered", home: 'Back to Surf Ventura', noreg: 'No registration needed', today: 'Today', tomorrow: 'Tomorrow', next: 'Next: {date}', going: '{n} registered', ofN: '{n} of {max}', evNow: 'Happening now', evInMin: 'In {n} min', evInHr: 'In 1 hour', evInHrs: 'In {n} hours' },
+    nextWk: 'Next {day}', every: 'Every {day}', full: 'Full', left: '{n} spots left', spots: '{n} spots', free: 'Free', each: '{amt} per person', reg: "You're registered", home: 'Back to Surf Ventura', noreg: 'No registration needed', today: 'Today', tomorrow: 'Tomorrow', next: 'Next: {date}', going: '{n} registered', ofN: '{n} of {max}', evNow: 'Happening now', evInMin: 'In {n} min', evInHr: 'In 1 hour', evInHrs: 'In {n} hours' },
   it: { title: 'Per quale evento ti stai iscrivendo?', sub: 'Tocca un evento per continuare.', none: 'Non ci sono eventi aperti al momento. Torna a trovarci presto.', err: 'Impossibile caricare gli eventi. Controlla la connessione e riprova.', retry: 'Riprova',
-    every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}', going: '{n} iscritti', ofN: '{n} su {max}', evNow: 'In corso', evInMin: 'Tra {n} min', evInHr: 'Tra 1 ora', evInHrs: 'Tra {n} ore' }
+    nextWk: 'Prossimo {day}', every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}', going: '{n} iscritti', ofN: '{n} su {max}', evNow: 'In corso', evInMin: 'Tra {n} min', evInHr: 'Tra 1 ora', evInHrs: 'Tra {n} ore' }
 };
 let lang = 'en';
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -128,8 +128,8 @@ function card(ev) {
   const now = new Date(), diff = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   const dayTxt = diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : d.toLocaleDateString(LOCALE(), { weekday: 'long', day: 'numeric', month: 'short' });
   const at = timeText(ev.time);
-  const when = ev.recurring ? t('every', { day: weekday }) + (at ? ' · ' + at : '') : dayTxt + (at ? ' · ' + at : '');
-  const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) });
+  const when = ev.later ? t('nextWk', { day: weekday }) + ' \u00b7 ' + d.toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' }) + (at ? ' \u00b7 ' + at : '') : ev.recurring ? t('every', { day: weekday }) + (at ? ' · ' + at : '') : dayTxt + (at ? ' · ' + at : '');
+  const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) + (ev.later ? '?date=' + ev.nextDate : '') });
   if (ev.image) a.append(el('img', { className: 'ethumb', src: '/uploads/' + ev.image, alt: '', loading: 'lazy' }));
   const text = el('span', { className: 'etoggle' });
   const eb = el('span', { className: 'evb', hidden: true });

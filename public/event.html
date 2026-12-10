@@ -405,7 +405,7 @@ const EVENT_ID = decodeURIComponent((location.pathname.match(/^\/e\/([^/]+)/) ||
 const PLACE = 'Surf Ventura, Florence';
 const I18N = {
   en: {
-    every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', place: 'Surf Ventura, Florence',
+    nextWk: 'Next {day}', every: 'Every {day}', everyAt: 'Every {day} at {time}', onAt: '{day} at {time}', next: 'Next: {when}', place: 'Surf Ventura, Florence',
     spotsOf: '{n} of {max} spots taken', going: '{n} going', goingOne: '1 going', left: '{n} spots left', onlyLeft: 'Only {n} left!', full: 'Full',
     yourName: 'Your name', yourEmail: 'Email address', guestsLbl: 'Bringing friends? Additional people (optional)', guestsOpt: '+{n}',
     hostedBy: 'Hosted by', showName: 'Show my name on the guest list', andOthers: '{names} and {n} others', andOne: '{names} and 1 other',
@@ -420,7 +420,7 @@ const I18N = {
     err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.', err_rsvp_notfound: 'Registration not found.',
   },
   it: {
-    every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', place: 'Surf Ventura, Firenze',
+    nextWk: 'Prossimo {day}', every: 'Ogni {day}', everyAt: 'Ogni {day} alle {time}', onAt: '{day} alle {time}', next: 'Prossimo: {when}', place: 'Surf Ventura, Firenze',
     spotsOf: '{n} posti su {max} occupati', going: '{n} partecipanti', goingOne: '1 partecipante', left: '{n} posti liberi', onlyLeft: 'Solo {n} posti!', full: 'Completo',
     yourName: 'Il tuo nome', yourEmail: 'Indirizzo email', guestsLbl: 'Vieni con amici? Persone in più (facoltativo)', guestsOpt: '+{n}',
     hostedBy: 'Organizzato da', showName: "Mostra il mio nome nell'elenco ospiti", andOthers: '{names} e altri {n}', andOne: '{names} e un altro',
@@ -452,13 +452,15 @@ function setToken(key, tok) {
 
 let ev = null, loaded = false, io = null, ui = { name: '', email: '', guests: 0, error: '', busy: false, confirmCancel: false, justDone: false };
 const key = () => ev.id + '|' + ev.nextDate;
+const WANT_DATE = new URLSearchParams(location.search).get('date') || '';   // a weekly event's following week is opened with ?date=
+const pickEvent = (list) => list.find((e) => e.id === EVENT_ID && (!WANT_DATE || e.nextDate === WANT_DATE)) || list.find((e) => e.id === EVENT_ID) || null;
 
 async function load() {
   try {
     const r = await fetch('/api/upcoming', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') }, cache: 'no-store' });
     if (!r.ok) throw 0;
     const list = await r.json();
-    ev = list.find((e) => e.id === EVENT_ID) || null;
+    ev = pickEvent(list);
     loaded = true;
     if (ev) applyTheme(ev.theme, ev.accent);
   } catch { if (!loaded) { render(); } return; }
@@ -616,7 +618,7 @@ function render() {
   wrap.append(extras, el('footer', { textContent: t('footer') }));
 
   const yt = tr(ev.title);
-  app.replaceChildren(hero(yt, ev.recurring ? t('every', { day: P.weekday }) : ''), wrap);
+  app.replaceChildren(hero(yt, ev.later ? t('nextWk', { day: P.weekday }) : ev.recurring ? t('every', { day: P.weekday }) : ''), wrap);
   if (needWatch) watchForm();
 }
 
@@ -695,7 +697,7 @@ function refreshSoon() {
   const a = document.activeElement;
   if (a && a.closest && a.closest('#rform')) {
     fetch('/api/upcoming', { cache: 'no-store' }).then((r) => r.json()).then((list) => {
-      const n = list.find((e) => e.id === EVENT_ID); if (!n || !ev) return;
+      const n = pickEvent(list); if (!n || !ev) return;
       ev.count = n.count; const c = $('count'); if (c && c.lastChild) c.lastChild.textContent = ev.count === 1 ? t('goingOne') : t('going', { n: ev.count });
     }).catch(() => {});
   } else load();

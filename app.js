@@ -336,6 +336,18 @@ function zonedStartMs(dateStr, timeStr) {
   t = guess - off(t);
   return t;
 }
+// Weekly events also list the following week (same id, a later date), so people can sign up while this week's is still on.
+// The Luma guest list belongs to the first one only. Everything that looks an event up by its date uses this list.
+function eventsAhead() {
+  const out = [];
+  for (const e of upcomingEvents()) {
+    out.push(e);
+    if (!e.recurring) continue;
+    const nd = addDays(e.nextDate, 7);
+    out.push({ ...e, nextDate: nd, later: true, lumaUrl: '', startsAt: zonedStartMs(nd, e.time) });
+  }
+  return out;
+}
 function upcomingEvents() {
   const list = readJson(EVENTS_FILE, []);
   if (!Array.isArray(list)) return [];
@@ -830,7 +842,7 @@ function eventMail(kind, ev, date, who, base) {
   if (kind === 'confirm' || kind === 'receipt') rows.push([X.people, String(1 + (who.guests || 0))]);
   if (kind === 'receipt') { rows.push([X.paid, eurTxt(who.paidAmount || 0)]); if (who.payRef) rows.push([X.ref, String(who.payRef)]); }
   const note = kind === 'confirm' && who.paid ? fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) }) : kind === 'cancelled' && who.paid ? fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }) : '';
-  const evUrl = base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) : '';
+  const evUrl = base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) + (ev.later ? '?date=' + ev.nextDate : '') : '';
   const icsUrl = base && kind !== 'cancelled' ? base + '/api/event.ics?id=' + encodeURIComponent(ev.id) + '&date=' + date : '';
   const img = base && ev.image ? base + '/uploads/' + encodeURIComponent(ev.image) : '';
   const hero = img ? '<img src="' + escH(img) + '" alt="" width="480" style="display:block;width:100%;max-width:480px;height:auto;border:0">' : '<div style="height:14px;background:' + accent + '"></div>';
@@ -857,7 +869,7 @@ function codeMail(to, code, lang, kind) {   // kind: 'code' (sign-in) or 'recove
 async function sendReminders() {
   if (!emailOn()) return;
   const now = Date.now(); let changed = false;
-  for (const ev of upcomingEvents()) {
+  for (const ev of eventsAhead()) {
     if (!ev.startsAt || ev.startsAt <= now || ev.startsAt - now > 24 * 3600 * 1000) continue;
     for (const r of rsvps[rsvpKey(ev.id, ev.nextDate)] || []) {
       if (r.reminded || r.walkin || !r.email || (r.at || 0) > ev.startsAt - 24 * 3600 * 1000) continue;
@@ -968,7 +980,7 @@ async function finalizeEventPay(p) {
     const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
     const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
     const paid = Math.round(Number(c.amount) * 100);
-    const ev = upcomingEvents().find((e) => e.id === p.eventId && e.nextDate === p.date);
+    const ev = eventsAhead().find((e) => e.id === p.eventId && e.nextDate === p.date);
     const k = rsvpKey(p.eventId, p.date), list = (rsvps[k] ||= []);
     let why = '';
     if (c.checkout_reference !== p.ref || paid !== p.amount) why = 'The paid amount did not match the checkout.';
@@ -1005,7 +1017,7 @@ async function finalizeDoorPay(p) {
     const tx = (c.transactions || []).find((t) => t && (t.status === 'SUCCESSFUL' || t.transaction_code));
     const code = tx && tx.transaction_code ? String(tx.transaction_code) : '';
     const paid = Math.round(Number(c.amount) * 100);
-    const ev = upcomingEvents().find((e) => e.id === p.eventId && e.nextDate === p.date);
+    const ev = eventsAhead().find((e) => e.id === p.eventId && e.nextDate === p.date);
     const k = rsvpKey(p.eventId, p.date), list = (rsvps[k] ||= []);
     const same = list.filter((x) => normPerson(x.name) === normPerson(p.name));
     const open = same.find((x) => !x.paid);
@@ -1668,7 +1680,7 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/upcoming') {
     const tokens = String(req.headers['x-rsvp-tokens'] || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 50);
     const prof = profileFrom(req);
-    return send(res, 200, upcomingEvents().map((e) => {
+    return send(res, 200, eventsAhead().map((e) => {
       const list = rsvps[rsvpKey(e.id, e.nextDate)] || [];
       const mine = list.find((r) => (r.token && tokens.includes(r.token)) || (prof && r.profile === prof.id)) || null;
       const { lumaUrl, ...pub } = e;
@@ -1695,7 +1707,7 @@ async function handleApi(req, res, url) {
   if (method === 'POST' && pathname === '/api/rsvp') {
     if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
     const body = await readBody(req);
-    const ev = upcomingEvents().find((e) => e.id === body.eventId && e.nextDate === body.date && e.rsvp);
+    const ev = eventsAhead().find((e) => e.id === body.eventId && e.nextDate === body.date && e.rsvp);
     if (!ev) return send(res, 404, { error: 'Registration for this event is closed.', code: 'rsvp_gone' });
     const name = String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
     const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
@@ -1722,7 +1734,7 @@ async function handleApi(req, res, url) {
         const r = await sumupFetch('/v0.1/checkouts', { method: 'POST', body: JSON.stringify({
           checkout_reference: ref, amount: amount / 100, currency: PAY_CUR, merchant_code: SUMUP_MERCHANT,
           description: ('Event: ' + ((ev.title && (ev.title.en || ev.title.it)) || ev.id) + ' x' + (1 + guests)).slice(0, 100),
-          redirect_url: base + '/e/' + encodeURIComponent(ev.id) + '?pay=' + ref, return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
+          redirect_url: base + '/e/' + encodeURIComponent(ev.id) + '?pay=' + ref + (ev.later ? '&date=' + ev.nextDate : ''), return_url: base + '/api/pay/webhook', hosted_checkout: { enabled: true } }) });
         const c = await r.json().catch(() => ({}));
         if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp event checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment. Please try again.', code: 'rsvp_paysrv' }); }
         state.payChecks[ref] = { ref, id: c.id, kind: 'event', eventId: ev.id, date: ev.nextDate, name, email, guests, profile: prof ? prof.id : '', lang: body.lang === 'it' ? 'it' : 'en', base, token, amount, url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
@@ -1821,7 +1833,7 @@ async function handleApi(req, res, url) {
     } catch (e) { console.warn('SumUp tonight checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment. Please pay at the bar.', code: 'sumup' }); }
   }
   if (method === 'GET' && pathname === '/api/event.ics') {   // "Add to calendar" link used in emails (public, like the event page)
-    const ev = upcomingEvents().find((e) => e.id === url.searchParams.get('id') && e.nextDate === url.searchParams.get('date'));
+    const ev = eventsAhead().find((e) => e.id === url.searchParams.get('id') && e.nextDate === url.searchParams.get('date'));
     if (!ev) return send(res, 404, { error: 'Event not found' });
     const esc = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (c) => '\\' + c), ymd = ev.nextDate.replace(/-/g, '');
     let start, end;
@@ -2518,10 +2530,12 @@ async function handleApi(req, res, url) {
     if (method === 'GET' && pathname === '/api/bar/events') {
       return send(res, 200, upcomingEvents().map((e) => {
         const local = (rsvps[rsvpKey(e.id, e.nextDate)] || []).map(({ token, profile, ...a }) => ({ ...a, member: !!profile }));
+        const fd = e.recurring ? addDays(e.nextDate, 7) : '', following = fd ? { date: fd, attendees: (rsvps[rsvpKey(e.id, fd)] || []).map(({ token, profile, ...a }) => ({ ...a, member: !!profile })) } : null;   // next week's sign-ups
         const c = e.lumaUrl && lumaCache[e.lumaUrl];
         return {
           ...e,
           attendees: local,
+          following,
           luma: e.lumaUrl ? { guests: lumaGuestsFor(e, local), at: c ? c.at || 0 : 0, error: c ? c.error || '' : '', configured: !!LUMA_KEY } : null,
         };
       }));
@@ -2532,7 +2546,7 @@ async function handleApi(req, res, url) {
     }
     if (method === 'POST' && (pathname === '/api/bar/rsvp/add' || pathname === '/api/bar/rsvp/walkin')) {
       const body = await readBody(req);
-      const ev = upcomingEvents().find((e) => e.id === body.eventId && e.nextDate === body.date);
+      const ev = eventsAhead().find((e) => e.id === body.eventId && e.nextDate === body.date);
       if (!ev) return send(res, 404, { error: 'Event not found.', code: 'rsvp_gone' });
       const list = (rsvps[rsvpKey(ev.id, ev.nextDate)] ||= []);
       const used = totalCount(ev, list);
@@ -2575,7 +2589,7 @@ async function handleApi(req, res, url) {
     }
     if (method === 'POST' && pathname === '/api/bar/rsvp/markpaid') {   // the guest paid the bar directly (cash or card machine)
       const { eventId, date, email, id } = await readBody(req);
-      const ev = upcomingEvents().find((e) => e.id === String(eventId) && e.nextDate === String(date));
+      const ev = eventsAhead().find((e) => e.id === String(eventId) && e.nextDate === String(date));
       if (!ev || !(ev.price > 0)) return send(res, 404, { error: 'This event has no ticket price.' });
       const list = rsvps[rsvpKey(ev.id, ev.nextDate)] || [];
       const r = id ? list.find((x) => x.id === String(id)) : list.find((x) => x.email === String(email));

@@ -269,7 +269,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   // The bar's own events (Paint Night and so on) join the list, each linking to its registration page.
   try {
     const up = await fetch('/api/upcoming').then((r) => r.json());
-    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', image: e.image ? '/uploads/' + e.image : '/logo-porthole.png', price: e.price > 0 ? e.price : undefined, href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
+    if (Array.isArray(up)) barEvents = up.filter((e) => e && e.id && e.nextDate && !e.later).map((e) => ({ id: 'bar-' + e.id, kind: 'bar', title: e.title, where: 'Surf Ventura', image: e.image ? '/uploads/' + e.image : '/logo-porthole.png', price: e.price > 0 ? e.price : undefined, href: '/e/' + encodeURIComponent(e.id), schedules: [Object.assign(e.recurring ? { days: [new Date(e.nextDate + 'T00:00:00Z').getUTCDay()] } : { dates: [e.nextDate] }, e.time ? { from: e.time } : {})] }));
   } catch {}
   try {
     const f = await fetch('/api/florence/feed').then((r) => r.json());

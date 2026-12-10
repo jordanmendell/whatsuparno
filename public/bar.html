@@ -2446,6 +2446,12 @@ function guestsPanel(e, refresh) {
         ev.target.textContent = 'Copied \u2713'; setTimeout(() => { ev.target.textContent = 'Copy all emails'; }, 1500);
       } }));
     }
+  if (e.following) {   // a weekly event: who has already signed up for next week
+    const fa = (e.following.attendees || []).filter((a) => !a.walkin), ft = fa.reduce((n, a) => n + 1 + (a.guests || 0), 0);
+    const det = el('details', { style: 'margin-top:12px' }, el('summary', { style: 'cursor:pointer;font-size:14px', textContent: 'Next week \u00b7 ' + new Date(e.following.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + (ft ? ft + ' signed up' : 'nobody yet') }));
+    for (const a of fa) det.append(el('div', { className: 'sm', style: 'padding:3px 0', textContent: a.name + (a.guests ? ' +' + a.guests : '') + (a.paid ? ' \u00b7 paid' : '') }));
+    wrap.append(det);
+  }
   return wrap;
 }
 
