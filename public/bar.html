@@ -512,11 +512,19 @@
   .tile .lbl { display: flex; align-items: center; gap: 8px; }
   .reprow .who > .ric { align-self: center; }
   .runbe { margin: 6px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 14px; } .runbe b { color: var(--text); font-size: 18px; }
-  .gamectl { margin: 10px 0 0; } .gamectl:empty { display: none; }
-  .gamectl .gm { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 10px 12px; }
-  .gamectl .gmh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; } .gamectl .gmh b { font-weight: 600; }
-  .gamectl .gmn { font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+  .gamectl { margin: 16px 0 0; } .gamectl:empty { display: none; }
+  .gamectl .gm { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 16px 18px; }
+  .gamectl .gmh { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 16px; } .gamectl .gmh b { font-weight: 600; }
+  .gamectl .gmh .gmpill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .gamectl .gmh .gmpill.on { color: var(--text); border-color: currentColor; }
+  .gamectl .gmn { font-size: 13px; color: var(--muted); margin: 6px 0 12px; line-height: 1.45; }
   .gamectl .gmr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .gamectl .gmsec { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .gamectl .gmst { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .gamectl .gmlv { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+  .gamectl .gmlv > div { text-align: center; }
+  .gamectl .gmlv input { width: 100%; max-width: 72px; margin: 4px auto 0; text-align: center; }
+  @media (max-width: 560px) { .gamectl .gmlv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .gamectl select { font: inherit; font-size: 13px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
   .goalbar { margin: 10px 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
   .goalbar { cursor: pointer; } .goalbar:hover { border-color: var(--muted); }
@@ -765,7 +773,7 @@
 </div>
 <div class="cols" id="viewGames" hidden style="grid-template-columns: minmax(0,1fr)">
   <section class="col" aria-label="Games">
-    <div class="pghead"><div><h2>Games</h2><p class="pgsub">Crew night for the bar and the wall. Drinks, snacks and Spot the difference wins all sail Vinny.</p></div></div>
+    <div class="pghead"><div><h2>Games</h2><p class="pgsub">Paint night and Crew night for the big screen.</p></div></div>
     <div class="gamectl" id="paintCtl"></div>
     <div class="gamectl" id="crewCtl"></div>
   </section>
@@ -1194,7 +1202,7 @@ function palThumb(l) {
   let g = '';
   if (l >= 1) { const spz = l < 3, tl = [0, 0, -6, -14, -32][l]; g = '<g transform="rotate(' + tl + ' -2 92)"><path d="M-18 44 L14 44 Q14 72 -2 78 Q-18 72 -18 44 Z" fill="#cfe3f5" fill-opacity=".2" stroke="#cfe3f5" stroke-width="2"/>' + (spz ? '<path d="M-16 54 L12 54 Q12 70 -2 76 Q-16 70 -16 54 Z" fill="#F26B2A"/><circle cx="14" cy="44" r="8" fill="#F5A623" stroke="#E8782A" stroke-width="1.5"/><line x1="-2" y1="70" x2="8" y2="24" stroke="#E24B4A" stroke-width="3" stroke-linecap="round"/>' : '<path d="M-16.5 58 Q-16 72 -2 77 Q12 72 12.5 58 Z" fill="#8E1B2E"/>') + '<line x1="-2" y1="78" x2="-2" y2="96" stroke="#cfe3f5" stroke-width="3"/><ellipse cx="-2" cy="98" rx="10" ry="3" fill="#cfe3f5"/></g><line x1="30" y1="108" x2="4" y2="94" stroke="#854F0B" stroke-width="6" stroke-linecap="round"/><circle cx="-1" cy="92" r="6.5" fill="#FAC775" stroke="#854F0B" stroke-width="2"/>'; }
   const beret = l === 4 ? 'translate(58,62) rotate(38 98 42)' : 'rotate(' + tilt + ' 98 48)' + (l === 3 ? ' translate(-8,8)' : '');
-  return '<svg viewBox="-42 14 242 190" width="100%" role="img" aria-label="Pal, level ' + l + '"><g transform="rotate(' + sway + ' 100 190)"><rect x="68" y="164" width="11" height="22" rx="4" fill="#854F0B"/><rect x="121" y="164" width="11" height="22" rx="4" fill="#854F0B"/><ellipse cx="68" cy="188" rx="14" ry="6" fill="#444441"/><ellipse cx="127" cy="188" rx="14" ry="6" fill="#444441"/><path d="M100 38 C158 34 180 92 160 130 C146 162 104 172 66 160 C24 146 20 90 46 62 C58 46 78 40 100 38 Z" fill="#FAC775" stroke="#854F0B" stroke-width="3"/><circle cx="62" cy="130" r="10" fill="var(--panel)" stroke="#854F0B" stroke-width="2"/><circle cx="44" cy="92" r="9" fill="#E24B4A"/><circle cx="66" cy="60" r="9" fill="#378ADD"/><circle cx="140" cy="62" r="9" fill="#639922"/><circle cx="164" cy="104" r="9" fill="#D4537E"/><circle cx="122" cy="150" r="9" fill="#F1EFE8"/><line x1="160" y1="112" x2="176" y2="88" stroke="#854F0B" stroke-width="6" stroke-linecap="round"/><line x1="176" y1="88" x2="192" y2="58" stroke="#854F0B" stroke-width="4" stroke-linecap="round"/><circle cx="194" cy="54" r="5.5" fill="#E24B4A"/>' + (l >= 1 ? '<circle cx="62" cy="114" r="10" fill="#E24B4A" opacity="' + (0.25 + 0.1 * l) + '"/><circle cx="138" cy="114" r="10" fill="#E24B4A" opacity="' + (0.25 + 0.1 * l) + '"/>' : '') + eyes + mouth + '<g transform="' + beret + '"><ellipse cx="98" cy="42" rx="33" ry="11" fill="#E24B4A"/><circle cx="110" cy="30" r="4" fill="#E24B4A"/></g></g>' + g + '</svg>';
+  return '<svg viewBox="-42 14 242 190" width="100%" role="img" aria-label="Pal, level ' + l + '"><g transform="rotate(' + sway + ' 100 190)"><rect x="68" y="164" width="11" height="22" rx="4" fill="#854F0B"/><rect x="121" y="164" width="11" height="22" rx="4" fill="#854F0B"/><ellipse cx="68" cy="188" rx="14" ry="6" fill="#444441"/><ellipse cx="127" cy="188" rx="14" ry="6" fill="#444441"/><path d="M96 42 C142 32 188 50 186 92 C185 116 170 120 154 124 C134 130 132 150 146 156 C150 164 134 168 116 168 C66 172 18 146 16 100 C14 60 52 46 96 42 Z" fill="#FAC775" stroke="#854F0B" stroke-width="3"/><ellipse cx="62" cy="136" rx="11" ry="9" fill="var(--panel)" stroke="#854F0B" stroke-width="2"/><circle cx="38" cy="84" r="10" fill="#E24B4A"/><circle cx="60" cy="58" r="10" fill="#378ADD"/><circle cx="33" cy="114" r="9" fill="#F2C94C"/><circle cx="150" cy="56" r="10" fill="#639922"/><circle cx="172" cy="96" r="10" fill="#D4537E"/><circle cx="104" cy="152" r="9" fill="#F1EFE8"/><line x1="160" y1="112" x2="176" y2="88" stroke="#854F0B" stroke-width="6" stroke-linecap="round"/><line x1="176" y1="88" x2="192" y2="58" stroke="#854F0B" stroke-width="4" stroke-linecap="round"/><circle cx="194" cy="54" r="5.5" fill="#E24B4A"/>' + (l >= 1 ? '<circle cx="62" cy="114" r="10" fill="#E24B4A" opacity="' + (0.25 + 0.1 * l) + '"/><circle cx="138" cy="114" r="10" fill="#E24B4A" opacity="' + (0.25 + 0.1 * l) + '"/>' : '') + eyes + mouth + '<g transform="' + beret + '"><ellipse cx="98" cy="42" rx="33" ry="11" fill="#E24B4A"/><circle cx="110" cy="30" r="4" fill="#E24B4A"/></g></g>' + g + '</svg>';
 }
 function renderPaintCtl() {
   const box = $('paintCtl'); if (!box) return;
@@ -1219,26 +1227,32 @@ function renderPaintCtl() {
       data.paint = j.paint; paintMsg = 'Photo ready.'; renderPaintCtl();
     } catch (err) { msg.textContent = 'Could not use that photo' + (err && err.message && err.message.length < 80 ? ' (' + err.message + ')' : '') + '. Try a JPG or PNG.'; addBtn.disabled = false; }
   };
-  const toggle = el('button', { type: 'button', className: 'act' + (pt.on ? '' : ' main'), textContent: pt.on ? 'Turn Paint night off' : 'Turn Paint night on', onclick: () => paintDo({ on: !pt.on }) });
-  const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:220px;border-radius:10px;margin:8px 0;border:1px solid var(--line)' }) : '';
-  const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:76px;margin:0', 'aria-label': 'Drinks for this level' }));
+  const toggle = el('button', { type: 'button', className: 'act main', textContent: pt.on ? 'Turn Paint night off' : 'Turn Paint night on', onclick: () => paintDo({ on: !pt.on }) });
+  const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:200px;border-radius:10px;margin:0 0 12px;border:1px solid var(--line)' }) : '';
+  const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:76px;margin:0', 'aria-label': 'Drinks for this level', inputMode: 'numeric' }));
   const lvMsg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px' });
   const lvSave = el('button', { type: 'button', className: 'act', textContent: 'Save', onclick: async () => {
     lvMsg.textContent = '';
     try { const { status, json } = await api('/api/bar/paint', { levels: lvIn.map((i) => Number(i.value)) }); if (status !== 200) { lvMsg.textContent = json.error || 'Could not save.'; return; } data.paint = json.paint; paintMsg = 'Saved.'; renderPaintCtl(); } catch {}
   } });
   const lvReset = el('button', { type: 'button', className: 'act', textContent: 'Reset to 0', onclick: () => { if (confirm('Reset tonight\u2019s drink count so Pal is sober again?')) paintDo({ resetDrinks: true }); } });
-  const lvBox = el('div', { style: 'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)' },
-    el('div', { className: 'gmn', textContent: 'Pal gets merrier as drinks are ordered while Paint night is on. Drinks ordered tonight: ' + (pt.drinks || 0) + '. Each look starts after this many drinks:' }),
-    el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin:8px 0' }, ...[0, 1, 2, 3, 4].map((k) => {
-      const pic = el('div', { style: 'width:84px;margin:0 auto' }); pic.innerHTML = palThumb(k);
-      return el('div', { style: 'text-align:center;width:100px' }, pic, k ? el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap' }, el('span', { className: 'gmn', style: 'margin:0', textContent: 'Level ' + k }), lvIn[k - 1]) : el('div', { className: 'gmn', style: 'margin:0', textContent: 'Start' }));
+  const lvBox = el('div', { className: 'gmsec' },
+    el('div', { className: 'gmst', textContent: 'Pal\u2019s merriness' }),
+    el('div', { className: 'gmn', style: 'margin:0 0 4px', textContent: 'Pal gets merrier as drinks are ordered. Tonight: ' + (pt.drinks || 0) + ' drinks. Each look starts at:' }),
+    el('div', { className: 'gmlv' }, ...[0, 1, 2, 3, 4].map((k) => {
+      const pic = el('div', { style: 'width:84px;max-width:100%;margin:0 auto' }); pic.innerHTML = palThumb(k);
+      return el('div', {}, pic, el('div', { className: 'gmn', style: 'margin:2px 0 0', textContent: k ? 'Level ' + k : 'Start' }), k ? lvIn[k - 1] : el('div', { className: 'gmn', style: 'margin:8px 0 0', textContent: '0 drinks' }));
     })),
-    el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, lvSave, lvReset, lvMsg));
+    el('div', { className: 'gmr' }, lvSave, lvReset, lvMsg));
+  const photoSec = el('div', { className: 'gmsec' },
+    el('div', { className: 'gmst', textContent: 'Reference photo' }),
+    thumb,
+    el('div', { className: 'gmr' }, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file);
   box.append(el('div', { className: 'gm' },
-    el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { textContent: pt.on ? (pt.image ? 'on, photo showing on the wall' : 'on, no photo yet') : 'off' })),
-    el('div', { className: 'gmn', textContent: 'While it is on, the big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
-    thumb, el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, toggle, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file, lvBox));
+    el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { className: 'gmpill' + (pt.on ? ' on' : ''), textContent: pt.on ? (pt.image ? 'On \u00b7 photo showing' : 'On \u00b7 no photo yet') : 'Off' })),
+    el('div', { className: 'gmn', textContent: 'The big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
+    el('div', { className: 'gmr' }, toggle),
+    photoSec, lvBox));
 }
 async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
@@ -1247,14 +1261,17 @@ function renderCrewCtl() {
   const vtxt = v.total ? `Voyage: ${v.km.toLocaleString()} of ${v.total.toLocaleString()} km` + (v.next ? ` \u00b7 ${v.next.name} in ${v.next.left.toLocaleString()} km` : ' \u00b7 arrived') : '';
   const test = el('button', { type: 'button', className: 'act', textContent: 'Test wall animation', onclick: () => crewDo('demo') });
   if (!c || !c.on || c.ended) {
-    const inp = el('input', { type: 'number', min: 8, max: 400, value: 55, inputMode: 'numeric', style: 'width:80px;min-height:44px;font:inherit;padding:0 8px;margin-right:8px', 'aria-label': 'Target for tonight' });
-    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c && c.ended ? 'ended' : 'not running' })), el('div', { className: 'gmn', textContent: 'Every order sails Vinny closer. Reach tonight\u2019s distance and everyone who ordered gets a bonus loyalty stamp. ' + vtxt }), el('div', { className: 'gmr' }, test, el('label', { textContent: 'Orders tonight (each sails Vinny 4 km): ', style: 'display:flex;align-items:center' }, inp), el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start', { target: Number(inp.value) || 55 }) }))));
+    const inp = el('input', { type: 'number', min: 8, max: 400, value: 55, inputMode: 'numeric', style: 'width:80px;min-height:44px;font:inherit;padding:0 8px;margin:0', 'aria-label': 'Target for tonight' });
+    box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { className: 'gmpill', textContent: c && c.ended ? 'Ended' : 'Not running' })),
+      el('div', { className: 'gmn', textContent: 'Every order sails Vinny 4 km closer. Reach tonight\u2019s goal and everyone who ordered gets a bonus loyalty stamp.' }),
+      el('div', { className: 'gmr' }, el('label', { textContent: 'Orders tonight ', style: 'display:flex;align-items:center;gap:8px;font-size:14px' }, inp), el('button', { type: 'button', className: 'act main', textContent: 'Start crew night', onclick: () => crewDo('start', { target: Number(inp.value) || 55 }) })),
+      el('div', { className: 'gmsec' }, vtxt ? el('div', { className: 'gmn', style: 'margin:0 0 10px', textContent: vtxt }) : '', test)));
     return;
   }
-  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { textContent: c.cleared ? `goal reached, ${c.stamps} stamps given` : `${c.count} of ${c.target} orders` })), el('div', { className: 'gmn', textContent: `${c.km.toLocaleString()} of ${c.goalKm.toLocaleString()} km sailed tonight` + (c.left ? `, ${c.left} more orders to the goal` : '') + '. ' + vtxt }), el('div', { className: 'gmr' },
-    test,
+  box.append(el('div', { className: 'gm' }, el('div', { className: 'gmh' }, el('b', { textContent: 'Crew night' }), el('span', { className: 'gmpill on', textContent: c.cleared ? `Goal reached \u00b7 ${c.stamps} stamps given` : `${c.count} of ${c.target} orders` })), el('div', { className: 'gmn', textContent: `${c.km.toLocaleString()} of ${c.goalKm.toLocaleString()} km sailed tonight` + (c.left ? `, ${c.left} more orders to the goal` : '') + '.' }), el('div', { className: 'gmr' },
     el('button', { type: 'button', className: 'act', textContent: 'Change target', onclick: () => { const t = Number(prompt('Target for tonight (8 to 400)', c.target)); if (t >= 8 && t <= 400) crewDo('target', { target: t }); } }),
-    el('button', { type: 'button', className: 'act main', textContent: 'End crew night', onclick: () => { if (confirm('End the crew night?')) crewDo('end'); } }))));
+    el('button', { type: 'button', className: 'act main', textContent: 'End crew night', onclick: () => { if (confirm('End the crew night?')) crewDo('end'); } })),
+    el('div', { className: 'gmsec' }, vtxt ? el('div', { className: 'gmn', style: 'margin:0 0 10px', textContent: vtxt }) : '', test)));
 }
 function render() {
   handleCheers();
