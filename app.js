@@ -504,7 +504,7 @@ function paidTickets(from, to) {
 function speedIn(day) {
   const list = (state.timings || []).filter((t) => t.day === day && !t.bar);
   const avg = (a) => (a.length ? Math.round(a.reduce((n, x) => n + x, 0) / a.length) : null);
-  const sum = (rows) => ({ n: rows.length, total: avg(rows.map((r) => r.total)), wait: avg(rows.filter((r) => r.wait != null).map((r) => r.wait)), make: avg(rows.filter((r) => r.make != null).map((r) => r.make)), slowest: rows.reduce((m, r) => Math.max(m, r.total), 0) });
+  const sum = (rows) => ({ n: rows.length, total: avg(rows.map((r) => r.total)), wait: avg(rows.filter((r) => r.wait != null).map((r) => r.wait)), make: avg(rows.filter((r) => r.make != null).map((r) => r.make)), slowest: rows.reduce((m, r) => Math.max(m, r.total), 0), slow: (() => { const s = rows.reduce((m, r) => (!m || r.total > m.total ? r : m), null); if (!s) return null; const o = state.orders.find((x) => x.id === s.id); return { id: s.id, table: s.table || (o ? o.table : ''), placed: s.placed }; })() });
   const hours = {};
   for (const r of list) { const h = new Date(r.placed).getHours(); (hours[h] = hours[h] || []).push(r.total); }
   return { drinks: sum(list.filter((r) => r.kind !== 'food')), food: sum(list.filter((r) => r.kind === 'food')), byHour: Object.entries(hours).map(([h, a]) => ({ h: Number(h), n: a.length, total: avg(a) })).sort((a, b) => a.h - b.h) };
@@ -2625,7 +2625,7 @@ async function handleApi(req, res, url) {
       if (status === 'served' && o.status !== 'served') {   // log how long it took (the 'making' time is only known if the bartender tapped Start making)
         const now = Date.now(), made = madeBefore;
         state.timings = (state.timings || []).filter((t) => t.id !== o.id && now - t.at < 120 * 86400e3);
-        state.timings.push({ id: o.id, at: now, day: dayKey(now), placed: o.createdAt, kind: o.kind === 'food' ? 'food' : 'drink', bar: !!o.byBar, wait: made ? made - o.createdAt : null, make: made ? now - made : null, total: now - o.createdAt });
+        state.timings.push({ id: o.id, at: now, day: dayKey(now), placed: o.createdAt, table: o.table, kind: o.kind === 'food' ? 'food' : 'drink', bar: !!o.byBar, wait: made ? made - o.createdAt : null, make: made ? now - made : null, total: now - o.createdAt });
       } else if (status !== 'served' && o.status === 'served') state.timings = (state.timings || []).filter((t) => t.id !== o.id);   // un-served: forget it
       o.status = status;
       profileOrderStatus(o); roomOrder(o);

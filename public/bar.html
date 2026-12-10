@@ -1912,10 +1912,31 @@ function stepReport(dir) {
   reportDate = keyOfDate(base); loadReport().catch(() => {});
 }
 const dur = (ms) => { if (ms == null) return '–'; const sec = Math.round(ms / 1000); return sec < 60 ? sec + ' s' : Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+let repFocus = null, repAllRows = [];   // the tab to scroll to after the day list draws (from the Slowest link)
+function slowLink(x) {
+  const s = x.slow, txt = `Slowest ${dur(x.slowest)}`;
+  if (!s || !s.table) return el('div', { className: 'sm', textContent: txt });
+  const go = () => {
+    const rows = repAllRows;
+    const hit = rows.find((q) => !q.open && (q.x.oids || []).includes(s.id)) || rows.filter((q) => !q.open && q.x.table === s.table && q.x.closedAt >= s.placed).sort((p, q) => p.x.closedAt - q.x.closedAt)[0] || rows.find((q) => q.open && q.x.table === s.table);
+    if (!hit) { alert('That tab is not in the list (it may have been deleted or paid online).'); return; }
+    repFocus = (hit.open ? 'o:' + hit.x.table : 'c:' + hit.x.ref);
+    if (repFilter) { repFilter = ''; loadReport().catch(() => {}); } else focusRepRow();
+  };
+  return el('button', { type: 'button', className: 'sm', style: 'background:none;border:0;padding:0;color:var(--accent,#e41c54);text-decoration:underline;cursor:pointer;font:inherit;text-align:left', textContent: txt + ' \u00b7 ' + s.table, onclick: go });
+}
+function focusRepRow() {
+  if (!repFocus) return;
+  const row = [...document.querySelectorAll('#repTables .reprow')].find((e) => e.dataset.key === repFocus);
+  repFocus = null;
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.animate([{ background: 'rgba(228,28,84,.35)' }, { background: 'transparent' }], { duration: 2200 });
+}
 function renderSpeed(box, sp) {
   box.textContent = '';
   if (!sp || (!sp.drinks.n && !sp.food.n)) { box.append(el('p', { className: 'empty', textContent: 'No served orders timed yet.' })); return; }
-  const card = (lbl, x) => el('div', { className: 'tile', style: 'flex:1;min-width:130px' }, el('div', { className: 'lbl', textContent: `${lbl} · ${x.n} order${x.n === 1 ? '' : 's'}` }), el('div', { className: 'val', textContent: x.n ? dur(x.total) : '–' }), ...(x.n ? [el('div', { className: 'sm', textContent: 'Time until served' }), el('div', { className: 'sm', textContent: `Time to ack ${dur(x.wait)}` }), el('div', { className: 'sm', textContent: `Ack to served ${dur(x.make)}` }), el('div', { className: 'sm', textContent: `Slowest ${dur(x.slowest)}` })] : []));
+  const card = (lbl, x) => el('div', { className: 'tile', style: 'flex:1;min-width:130px' }, el('div', { className: 'lbl', textContent: `${lbl} · ${x.n} order${x.n === 1 ? '' : 's'}` }), el('div', { className: 'val', textContent: x.n ? dur(x.total) : '–' }), ...(x.n ? [el('div', { className: 'sm', textContent: 'Avg time until served' }), el('div', { className: 'sm', textContent: `Time to ack ${dur(x.wait)}` }), el('div', { className: 'sm', textContent: `Ack to served ${dur(x.make)}` }), slowLink(x)] : []));
   box.append(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px' }, card('Drinks', sp.drinks), card('Food', sp.food)));
   const max = Math.max(...sp.byHour.map((h) => h.total || 0), 1), slow = sp.byHour.reduce((m, h) => (h.total > (m ? m.total : 0) ? h : m), null);
   if (sp.byHour.length) { box.append(el('div', { className: 'sm', style: 'margin-bottom:6px', textContent: 'Average time until served, by hour' })); for (const h of sp.byHour) box.append(el('div', { style: 'display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px' }, el('span', { style: 'width:38px;opacity:.7', textContent: String(h.h).padStart(2, '0') + ':00' }), el('div', { style: 'flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.08)' }, el('div', { style: `height:10px;border-radius:5px;width:${Math.round((h.total / max) * 100)}%;background:${slow && h.h === slow.h && sp.byHour.length > 1 ? 'var(--accent,#e41c54)' : 'var(--good,#7fc08a)'}` })), el('span', { style: 'width:44px;text-align:right', textContent: dur(h.total) }))); }
@@ -2109,6 +2130,7 @@ async function loadReport() {
   const t = $('repTables'); t.textContent = '';
   const allRows = [...r.closed.map((x) => ({ x, open: false })), ...r.open.map((x) => ({ x, open: true }))];
   const keep = { '': () => true, paid: ({ open }) => !open, card: ({ x, open }) => !open && x.payMethod === 'card' && !x.online, online: ({ x, open }) => !open && x.payMethod === 'card' && !!x.online, remote: ({ x, open }) => !open && !!x.remote, cash: ({ x, open }) => !open && x.payMethod === 'cash', open: ({ open }) => open, tickets: () => false, owed: () => false }[repFilter] || (() => true);
+  repAllRows = allRows;
   const rows = allRows.filter(keep);
   if (repFilter === 'owed') for (const x of r.owed) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('open'), el('div', {}, el('div', {}, x.table), el('div', { className: 'sm', textContent: 'Unpaid \u00b7 closed ' + clock(x.closedAt) + ' \u00b7 ' + x.items.map((i) => `${i.qty} \u00d7 ${tr(i.name)}`).join(', ') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }))));
   else if (repFilter === 'tickets') for (const x of r.tickets) t.append(el('div', { className: 'reprow' }, el('div', { className: 'who' }, repIcon('ticket'), el('div', {}, el('div', {}, x.name), el('div', { className: 'sm', textContent: 'Event ticket \u00b7 ' + clock(x.at) + ' \u00b7 ' + x.event + ' \u00d7' + x.people + (x.payRef ? '  \u00b7  SumUp ' + x.payRef : '') }))), el('div', { className: 'end' }, el('strong', { textContent: money(x.amount) }))));
@@ -2127,10 +2149,13 @@ async function loadReport() {
     const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
     const dateBtn = open || x.online ? [] : [el('button', { className: 'act', textContent: 'Change date', onclick: () => changeDate([{ x, open }]) })];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
-    t.append(el('div', { className: 'reprow' + (nomatch ? ' nomatch' : '') }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, ...dateBtn, del)));
+    const prow = el('div', { className: 'reprow' + (nomatch ? ' nomatch' : '') }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, ...dateBtn, del));
+    prow.dataset.key = key;
+    t.append(prow);
   }
   repRows = rows;
   updateBulk();
+  focusRepRow();
 
   const dl = $('repDeletedList'); dl.textContent = '';
   $('repDeleted').hidden = !r.deleted.length;
