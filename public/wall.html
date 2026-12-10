@@ -47,7 +47,6 @@
   @keyframes phic { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-7px); } 55% { transform: translateY(1px); } 75% { transform: translateY(-3px); } }
   #pJav.phic #palBody { animation: phic .6s ease-out; transform-origin: 50% 100%; transform-box: fill-box; }
   .pgridg { opacity: 0; transition: opacity 1.6s; } #pJav.pgrid .pgridg { opacity: 1; }
-  #paintGrid { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s; } #paintGrid.on { opacity: 1; } .pmain { position: relative; }
   #pJav .pbrow, #pJav .pmsad { opacity: 0; } #pJav.psq .pbrow { opacity: 1; } #pJav.psad .pmsad { opacity: 1; } #pJav.psad #mouthP { opacity: 0; }
   #palMix, #palOops, #palZz { transition: opacity .5s; } #pJav.pmix #palMix, #pJav.poops #palOops, #pJav.pnap #palZz { opacity: 1 !important; }
   @keyframes pz { 0% { transform: translateY(2px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
@@ -236,7 +235,7 @@
 
 <div class="stage" id="sPaint" hidden>
   <div id="pLeft"><div class="cap"><div class="bub" id="pBub"></div><div class="jav" id="pJav"></div></div><div class="pqr" id="pQr"></div></div>
-  <div class="pmain"><svg id="paintGrid" viewBox="0 0 6 4" preserveAspectRatio="none" aria-hidden="true"><g stroke="#fff" stroke-opacity=".8" stroke-width="1.6" fill="none"><path vector-effect="non-scaling-stroke" d="M1 0V4M2 0V4M3 0V4M4 0V4M5 0V4M0 1H6M0 2H6M0 3H6"/><rect vector-effect="non-scaling-stroke" x="0" y="0" width="6" height="4"/></g><rect id="paintCell" x="0" y="0" width="1" height="1" fill="#F2C94C" fill-opacity=".3" stroke="#F2C94C" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><img id="paintImg" alt="Paint night reference photo" hidden><div id="paintNone"><b>Paint night</b><span>Thank you for coming!</span><span>Every Thursday at 7pm</span><span>The reference photo is coming up.</span></div></div>
+  <div class="pmain"><img id="paintImg" alt="Paint night reference photo" hidden><div id="paintNone"><b>Paint night</b><span>Thank you for coming!</span><span>Every Thursday at 7pm</span><span>The reference photo is coming up.</span></div></div>
 </div>
 <div class="stage" id="sCrew" hidden>
   <div class="hd"><div class="grow"><h1>Where’s Vinny? <span class="it" lang="it">Dov’è Vinny?</span></h1><div class="sub" id="cSub"></div></div><div class="vtop"><div class="stat"><b id="mDays"></b><span id="mKm"></span></div><div class="vbust"><svg viewBox="0 0 140 170" aria-hidden="true"><use href="#vinSym" width="140" height="170"/></svg><div class="cn">Cousin Vinny</div></div></div></div>
@@ -811,7 +810,7 @@ function paintHelpers(on) {
 // Pal repaints the uploaded reference photo on his easel: blocks of colour, then shapes, then details, with his brush following the dabs
 const PAL_W = 480, PAL_H = 345, PAL_COLS = 6, PAL_ROWS = 4, PAL_TOTAL = 2700000;   // the canvas is a 6 x 4 grid, filled cell by cell, row by row: 45 minutes in all
 let PAL_CELL_MS = PAL_TOTAL / (PAL_COLS * PAL_ROWS); const PAL_LAYERS = [{ s: 20, share: .3 }, { s: 10, share: .35 }, { s: 5, share: .35 }];   // in each cell: big blocks, then smaller dabs, then fine strokes
-const PAL_SAY = ['Starting top left, one square at a time. Just like the old masters.', 'Row two! Keep an eye on the highlighted square.', 'Halfway down. Can you see it appearing?', 'Last row! Almost a masterpiece.'];
+const PAL_SAY = ['Starting top left, one square at a time. Just like the old masters.', 'Row two! Watch the highlighted square on my canvas.', 'Halfway down. Can you see it appearing?', 'Last row! Almost a masterpiece.'];
 let pSpT = null, pSpOff = null, pSpFirst = null, pGagT = null;
 const PAL_DRINKS = { empty: 'I am getting thirsty over here...', spz: 'Salute! A spritz makes every brushstroke braver.', redwine: 'Salute! A little red wine, a lot of colour.', whitewine: 'Salute! White wine, bright colours.', prosecco: 'Cin cin! Bubbles make every brushstroke braver.', beer: 'Cheers! Nothing like a cold beer and a brush.', cocktail: 'Cheers! Now that is a proper cocktail.', rocks: 'Cheers! Straight to the point, like a good brushstroke.', soft: 'Staying fresh! Hydration is part of the process.', coffee: 'Caff\u00e8 time! Fuel for the fine details.', fries: 'Mmm, crispy fries! Fuel for the fine details.', rings: 'Onion rings! A stack of gold for the artist.', nuggets: 'Nuggets! Little reasons to keep painting.', wings: 'Wings! Napkins ready, brushes down.', snack: 'Snack time! Fuel for the fine details.' };
 const PAL_RIM = { spz: [1, 70, 110], redwine: [1, 68, 112], whitewine: [1, 68, 112], prosecco: [1, 58, 105], beer: [0, 68, 100], cocktail: [1, 62, 110], rocks: [0, 72, 105], soft: [0, 60, 100], coffee: [0, 82, 100] }, PAL_FOOD = ['fries', 'rings', 'nuggets', 'wings', 'snack'];
@@ -886,19 +885,11 @@ function palSample(x, y, r) {
 }
 function palCellRect(c) { const cw = PAL_W / PAL_COLS, chh = PAL_H / PAL_ROWS; return { x: (c % PAL_COLS) * cw, y: Math.floor(c / PAL_COLS) * chh, w: cw, h: chh }; }
 function palGridSet(on) {   // the grid shows on his canvas and on the reference photo while he paints, and goes when he is done
-  const a = $('pJav'), g = $('paintGrid'); if (a) a.classList.toggle('pgrid', on); if (g) g.classList.toggle('on', on && !isPhone()); if (on) palGridPos();
+  const a = $('pJav'); if (a) a.classList.toggle('pgrid', on);   // the grid is only on his canvas, not on the reference photo
 }
-function palGridPos() {   // lay the photo's grid over the part of the photo he is copying
-  const g = $('paintGrid'), im = $('paintImg'), pm = g && g.parentNode; if (!g || !im || im.hidden || !im.naturalWidth || !pm) return;
-  const r = im.getBoundingClientRect(), p = pm.getBoundingClientRect(), nw = im.naturalWidth, nh = im.naturalHeight;
-  const sc = Math.min(r.width / nw, r.height / nh), cw = nw * sc, chh = nh * sc, L = r.left - p.left + (r.width - cw) / 2, T = r.top - p.top + (r.height - chh) / 2;
-  const k = Math.max(PAL_W / nw, PAL_H / nh), fx = Math.min(1, PAL_W / (nw * k)), fy = Math.min(1, PAL_H / (nh * k));
-  g.style.left = (L + (1 - fx) / 2 * cw) + 'px'; g.style.top = (T + (1 - fy) / 2 * chh) + 'px'; g.style.width = (fx * cw) + 'px'; g.style.height = (fy * chh) + 'px';
-}
-window.addEventListener('resize', () => palGridPos());
 function palGridCell(c) {
-  const col = c % PAL_COLS, row = Math.floor(c / PAL_COLS), e = $('palCell'), e2 = $('paintCell');
-  if (e) { e.setAttribute('x', 113 + col * 13); e.setAttribute('y', 53 + row * 14); } if (e2) { e2.setAttribute('x', col); e2.setAttribute('y', row); } palGridPos();
+  const col = c % PAL_COLS, row = Math.floor(c / PAL_COLS), e = $('palCell');
+  if (e) { e.setAttribute('x', 113 + col * 13); e.setAttribute('y', 53 + row * 14); }
 }
 function palBegin(cell, layer) {   // lay out the dabs for one layer of one cell
   const L = PAL_LAYERS[layer], r = palCellRect(cell), cols = Math.ceil(r.w / L.s), rows = Math.ceil(r.h / L.s), o = [];
@@ -956,7 +947,7 @@ function showPaint(on) {   // the reference photo stage; the picture is only tou
   st.hidden = !on; paintHelpers(on); if (!on) { palStop(); palP.src = '\u0000'; return; }
   const src = paintState.image || '';
   if (src && im.getAttribute('src') !== src) im.src = src;
-  if (!src) im.removeAttribute('src'); palGridPos();
+  if (!src) im.removeAttribute('src');
   if (src !== palP.src) palLoad(src);
   im.hidden = !src; none.hidden = !!src;
 }
