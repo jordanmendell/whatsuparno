@@ -1300,6 +1300,11 @@ function render() {
     }
     acts.append(el('button', { type: 'button', className: 'act', textContent: '+ Add item', 'aria-label': 'Add an item to ' + tab.table + "'s tab", onclick: () => openAddDrink(tab.table) }));
     card.append(acts);
+    card.append(el('div', { className: 'closelbl', style: 'margin-top:12px', textContent: 'Not paying' }),
+      el('button', { type: 'button', className: 'act danger', style: 'margin-top:4px', textContent: 'Delete tab', 'aria-label': 'Delete ' + tab.table + "'s tab", onclick: async () => {
+        if (!(await ask(`Delete ${tab.table}'s tab (${money(tab.total)})? Nothing is charged and it won't count in tonight's sales. You can restore it from Reports, Deleted.`))) return;
+        try { await api('/api/bar/report/delete', { open: [tab.table] }); } catch (e) { if (!(e && e.message === '401')) alert(e && e.message ? e.message : 'Could not delete the tab.'); }
+      } }));
     if (owAll.length) card.append(el('div', { className: 'onlythis' }, el('span', { textContent: 'Only this tab (' + money(tab.total) + '):' }), el('button', { type: 'button', className: 'act', textContent: 'Card', onclick: () => closeTab(tab, 'card') }), el('button', { type: 'button', className: 'act', textContent: 'Cash', onclick: () => closeTab(tab, 'cash') })));
     t.append(card);
   }

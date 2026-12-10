@@ -2598,6 +2598,7 @@ async function handleApi(req, res, url) {
       const body = await readBody(req);
       const refs = new Set((Array.isArray(body.closed) ? body.closed : []).map(String));
       const names = new Set((Array.isArray(body.open) ? body.open : []).map((n) => cleanTable(String(n))).filter(Boolean));
+      for (const n of names) if (state.orders.some((o) => o.table === n && o.paid && o.status !== 'cancelled')) return send(res, 409, { error: n + ' paid online. To undo that payment, refund it in the SumUp app.' });
       let count = 0;
       const now = Date.now();
       for (const t of state.closedTabs) if (!t.voidedAt && refs.has(closedRef(t))) { t.voidedAt = now; voyageTakeOff(t); count++; }
