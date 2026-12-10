@@ -113,6 +113,7 @@ if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, o
 if (state.voyage.route !== 'sd-flo') { state.voyage.route = 'sd-flo'; state.voyage.startedAt = Date.now(); }   // Vinny's trip from San Diego starts the day this version goes live; km sailed so far carry over
 if (!state.voyage.headStart) { state.voyage.headStart = 1500; state.voyage.km = (state.voyage.km || 0) + 1500; state.voyage.startedAt = Date.now() - 6 * 86400e3; }   // one-time demo head start: Vinny begins a little past Cabo, six days out of San Diego (real orders add to it)
 delete state.game;   // the retired Port vs Starboard game
+if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '' };   // Paint night mode: the wall shows the reference photo
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!state.voyage.days) { state.voyage.days = {}; for (const t of state.timings || []) { const k = (state.voyage.orders || {})[t.id]; if (k && t.day) state.voyage.days[t.day] = (state.voyage.days[t.day] || 0) + k; } }   // km sailed per calendar day, for the arrival estimates
 if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
@@ -1408,6 +1409,7 @@ setInterval(purgeProfiles, 24 * 3600 * 1000).unref();
 // is fed by the whole room: every served drink or snack counts, one crew member is fed per eighth of tonight's target, and reaching the target gives everyone who ordered tonight, with a profile, one bonus loyalty stamp.
 const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
+const paintView = () => ({ on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '' });
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
@@ -1736,7 +1738,7 @@ async function handleApi(req, res, url) {
     me.spotDay = day; const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + Date.now()] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = Date.now(); saveProfiles();
     return send(res, 200, { stamp: true, loyalty: loyaltyView(me) });
   }
-  if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView() });
+  if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView(), paint: paintView() });
   if (method === 'GET' && pathname === '/api/tonight') {
     const today = dayKey(Date.now());
     const prof = profileFrom(req);
@@ -2108,6 +2110,28 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true });
     }
     if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
+    if (method === 'POST' && pathname === '/api/bar/paint') {
+      // Paint night mode on/off, or remove the reference photo
+      const b = await readBody(req);
+      if (b.on !== undefined) state.paint.on = !!b.on;
+      if (b.removeImage && state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} state.paint.image = ''; }
+      save(); broadcast('game');
+      return send(res, 200, { paint: paintView() });
+    }
+    if (method === 'POST' && pathname === '/api/bar/paint/image') {
+      let buf;
+      try { buf = await readBuffer(req, 12 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'That picture is too big. Please use one under 12 MB.' }); }
+      const ext = sniffImage(buf);
+      if (!ext) return send(res, 400, { error: 'Please choose a JPG, PNG or WebP picture.' });
+      const name = crypto.randomBytes(12).toString('hex') + '.' + ext;   // plain hex, as the /uploads route requires
+      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+      fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+      storage.queueFile('uploads/' + name, buf, IMAGE_TYPES[ext]);
+      if (state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} }
+      state.paint.image = name;
+      save(); broadcast('game');
+      return send(res, 200, { paint: paintView() });
+    }
     if (method === 'POST' && pathname === '/api/bar/crew') {
       const b = await readBody(req);
       if (b.action === 'start') {
@@ -2131,6 +2155,7 @@ async function handleApi(req, res, url) {
       const tables = [...new Set(state.orders.filter((o) => o.status !== 'cancelled').map((o) => o.table))];
       return send(res, 200, {
         queue,
+        paint: paintView(),
         tabs: tables.map((t) => tabFor(t)).filter((tb) => tb.items.length).map((tb) => {
           const t = tb.table;
           const po = [...state.orders].reverse().find((o) => o.table === t && o.profile && profiles[o.profile]);

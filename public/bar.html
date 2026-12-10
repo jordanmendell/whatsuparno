@@ -764,6 +764,7 @@
 <div class="cols" id="viewGames" hidden style="grid-template-columns: minmax(0,1fr)">
   <section class="col" aria-label="Games">
     <div class="pghead"><div><h2>Games</h2><p class="pgsub">Crew night for the bar and the wall. Drinks, snacks and Spot the difference wins all sail Vinny.</p></div></div>
+    <div class="gamectl" id="paintCtl"></div>
     <div class="gamectl" id="crewCtl"></div>
   </section>
 </div>
@@ -1167,6 +1168,39 @@ async function renderBoard() {
 $('board').onclick = () => { reportDate = ''; setReportMode('day'); setTab('report'); };
 { const gb = $('goalBar'), go = () => { reportDate = ''; setReportMode('day'); setTab('report'); }; gb.setAttribute('role', 'button'); gb.tabIndex = 0; gb.setAttribute('aria-label', 'Tonight\u2019s goal. Open today\u2019s report'); gb.onclick = go; gb.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; }
 
+// Paint night: switch the mode on and give the wall a reference photo to show
+let paintMsg = '';
+async function paintDo(body) { try { const { json } = await api('/api/bar/paint', body); data.paint = json.paint; paintMsg = ''; } catch {} renderPaintCtl(); }
+function renderPaintCtl() {
+  const box = $('paintCtl'); if (!box) return;
+  const pt = data.paint || { on: false, image: '' };
+  box.textContent = '';
+  const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+  const msg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px', textContent: paintMsg });
+  const addBtn = el('button', { type: 'button', className: 'act', textContent: pt.image ? 'Change photo' : 'Upload reference photo', onclick: () => file.click() });
+  file.onchange = async () => {
+    const f0 = file.files && file.files[0]; file.value = ''; if (!f0) return;
+    msg.textContent = 'Uploading\u2026'; addBtn.disabled = true;
+    try {
+      const bmp = await createImageBitmap(f0);
+      const sc = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.9));
+      if (!blob) throw new Error('convert');
+      const r = await fetch('/api/bar/paint/image', { method: 'POST', headers: { 'x-bar-pin': pin, 'Content-Type': 'image/jpeg' }, body: blob });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'upload');
+      data.paint = j.paint; paintMsg = 'Photo ready.'; renderPaintCtl();
+    } catch (err) { msg.textContent = 'Could not use that photo' + (err && err.message && err.message.length < 80 ? ' (' + err.message + ')' : '') + '. Try a JPG or PNG.'; addBtn.disabled = false; }
+  };
+  const toggle = el('button', { type: 'button', className: 'act' + (pt.on ? '' : ' main'), textContent: pt.on ? 'Turn Paint night off' : 'Turn Paint night on', onclick: () => paintDo({ on: !pt.on }) });
+  const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:220px;border-radius:10px;margin:8px 0;border:1px solid var(--line)' }) : '';
+  box.append(el('div', { className: 'gm' },
+    el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { textContent: pt.on ? (pt.image ? 'on, photo showing on the wall' : 'on, no photo yet') : 'off' })),
+    el('div', { className: 'gmn', textContent: 'While it is on, the big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
+    thumb, el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, toggle, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file));
+}
 async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
   const box = $('crewCtl'); box.textContent = '';
@@ -1187,7 +1221,7 @@ function render() {
   handleCheers();
   setOnline(data.online);
   renderGoal(data.goal);
-  renderCrewCtl();
+  renderPaintCtl(); renderCrewCtl();
   renderBoard().catch(() => {});
   renderFun(); renderOrdering();
   renderToMake(); renderFoodAlerts(); renderPayAlerts(); renderOwed();
