@@ -1464,6 +1464,12 @@ const drinkKind = (i) => {   // what Pal holds for an item: read from the menu i
   if (/coffee|caff|espresso|cappuccino/.test(name)) return 'coffee';
   return 'cocktail';
 };
+const foodKind = (i) => {   // what Pal holds for a food item
+  const t = (v) => (v && typeof v === 'object' ? (v.en || '') + ' ' + (v.it || '') : String(v || '')).toLowerCase();
+  const m = menu.find((x) => x.id === i.id) || {}, all = t(m.name) + ' ' + t(i.name) + ' ' + String(i.id || '').toLowerCase();
+  if (/fries|patat|fritt/.test(all)) return 'fries'; if (/onion|cipoll|anelli|rings/.test(all)) return 'rings'; if (/nugget/.test(all)) return 'nuggets'; if (/wing|\bali\b/.test(all)) return 'wings';
+  return 'snack';
+};
 const roomOrder = (o) => {
   const who = String((o.profile && profiles[o.profile] && profiles[o.profile].name) || '').trim().split(/\s+/)[0].slice(0, 20);   // first name of the profile that ordered, for Captain Josh's thanks   // keep the voyage and the crew board in step with a served order (called whenever an order's status changes)
   const v = state.voyage; v.orders = v.orders || {};
@@ -1474,9 +1480,10 @@ const roomOrder = (o) => {
   if (o.status !== 'cancelled' && v.orders[o.id] === undefined && n > 0) {
     const km = n * VOYAGE_KM;
     v.orders[o.id] = km; v.km += km; dirty = true; v.last = { who, km, at: Date.now() };
-    if (state.paint && state.paint.on) {   // Paint night: counts the drinks (not the food) for Pal's mood, and remembers what he should hold
+    if (state.paint && state.paint.on) {   // Paint night: counts the drinks (not the food) for Pal's mood, and remembers what he should hold (drinks and food)
       const dl = paid.filter((i) => !isFoodItem(i.id));
-      if (dl.length) { state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0); const ks = dl.map(drinkKind); state.paint.last = { at: Date.now(), kind: ks[ks.length - 1] }; state.paint.recent = (state.paint.recent || []).concat(ks).slice(-6); }
+      state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0);
+      const ks = paid.map((i) => (isFoodItem(i.id) ? foodKind(i) : drinkKind(i))); state.paint.last = { at: Date.now(), kind: ks[ks.length - 1] }; state.paint.recent = (state.paint.recent || []).concat(ks).slice(-12);
     }
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
     const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];
