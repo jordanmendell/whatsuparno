@@ -522,7 +522,7 @@ function buildReport(asked) {
   const owed = state.owedTabs.filter((t) => dayKey(t.closedAt) === date).map((t) => ({ ...t, ref: 'o:' + t.id, orders: undefined })), owedTotal = owed.reduce((n, t) => n + t.total, 0);
   return {
     date, today, closed, open, deleted, owed, owedTotal, paid, card, online, remote, cash, unpaid, total: paid + unpaid,
-    tickets: paidTickets(date, date),
+    tickets: paidTickets(date, date), needed: goalNeeded(),
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
@@ -563,7 +563,8 @@ function buildRangeReport(range, asked) {
   const busiest = days.reduce((b, d) => (d.total > (b ? b.total : 0) ? d : b), null);
   const weeks = [];
   if (range === 'month') for (const d of days) { const mon = addDays(d.date, -((dayAt(d.date).getDay() + 6) % 7)); let w = weeks[weeks.length - 1]; if (!w || w.mon !== mon) weeks.push(w = { mon, from: d.date, to: d.date, total: 0, tabs: 0 }); w.to = d.date; w.total += d.total; w.tabs += d.tabs; }
-  return { range, date: anchor, today, from, to, days, weeks, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, remote, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
+  const openDays = days.filter((d) => d.total + (d.tickets || 0) > 0).length;   // days with any sales, for the break-even comparison
+  return { range, date: anchor, today, from, to, days, weeks, needed: goalNeeded(), openDays, ticketTotal: tix.reduce((n, x) => n + x.amount, 0), ticketCount: tix.length, total, paid, card, online, remote, cash, unpaid: total - paid, tabs, average: tabs ? total / tabs : 0, busiest: busiest && busiest.total ? { date: busiest.date, total: busiest.total } : null,
     prev: { from: prevFrom, to: prevTo, total: sumRange(prevFrom, prevTo) }, items: [...counts.values()].sort((x, y) => y.qty - x.qty).slice(0, 15), recipes: recipeLooksIn(from, to) };
 }
 
@@ -1262,9 +1263,12 @@ function ingredientList() {
 }
 // The bartenders' daily goal: break-even sales per opening day (from the owner's costs; only this one figure and today's progress leave the owner area).
 let goalCache = { at: 0, needed: 0 };
-function dayGoal() {
+function goalNeeded() {   // break-even sales per opening day, in cents (0 when no costs are set up)
   if (Date.now() - goalCache.at > 60000) { let n = 0; try { const be = costReport().breakEven; n = be ? Math.round(be.needed * 100) : 0; } catch {} goalCache = { at: Date.now(), needed: n }; }
-  if (!goalCache.needed) return null;
+  return goalCache.needed;
+}
+function dayGoal() {
+  if (!goalNeeded()) return null;
   const today = dayKey(Date.now());
   let sold = 0;
   // Orders paid online sit in a closed tab; if the bar cancels them (refund), take them back out of the goal.
