@@ -905,12 +905,18 @@ const PAL_FIG_SAY = ['A friend for the painting.', 'He looked lonely.', 'Dancing
 function palFigPlan(sl, lv) {   // a stick figure with X eyes, as polylines in canvas pixels (drawn in 160x115 units, scaled x3)
   const j = () => (Math.random() - .5) * 8, x = sl.x + j(), y = sl.y + j() * .6, s = sl.s, h = 8 * s, b = 18 * s, l = 14 * s, a = 10 * s, w = lv >= 3 ? .9 : 0, rot = sl.rot * Math.PI / 180, cs = Math.cos(rot), sn = Math.sin(rot), col = PAL_FIG_COLS[sl.c], bw = 2.4 * s * 3, P = [];
   const T = (qx, qy) => { const dx = qx - x, dy = qy - (y + b); return [(x + dx * cs - dy * sn + (Math.random() - .5) * w) * 3, (y + b + dx * sn + dy * cs + (Math.random() - .5) * w) * 3]; };
-  const add = (pts, c, wd) => P.push({ pts: pts.map(q => T(q[0], q[1])), col: c, wd, halo: wd > 3 });
-  const circ = []; for (let k = 0; k <= 18; k++) { const t = k / 18 * Math.PI * 2 - Math.PI / 2; circ.push([x + Math.cos(t) * h, y + Math.sin(t) * h]); }
-  const ay = y + h + b * .35, ly = y + h + b, ah = sl.up ? ay - a : ay + a * .7, e = 2 * s, d = 3.2 * s, ey = y - 1.5 * s, ew = 1.3 * s * 3;
-  add(circ, col, bw); add([[x, y + h], [x, ly]], col, bw); add([[x - a, ah], [x, ay], [x + a, ah]], col, bw); add([[x - l * .6, ly + l], [x, ly], [x + l * .6, ly + l]], col, bw);
-  [-d, d].forEach(k => { add([[x + k - e, ey - e], [x + k + e, ey + e]], '#2C2C2A', ew); add([[x + k + e, ey - e], [x + k - e, ey + e]], '#2C2C2A', ew); });
-  add([[x - 3 * s, y + 4 * s], [x - 1.5 * s, y + 2 * s], [x, y + 4 * s], [x + 1.5 * s, y + 2 * s], [x + 3 * s, y + 4 * s]], '#2C2C2A', ew);
+  const R = (a, b2) => a + Math.random() * (b2 - a), wob = .55 * s;
+  const shaky = (pts) => { const o = []; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i], p1 = pts[i + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(L / (2.2 * s))); for (let k = 0; k < n; k++) { const u = k / n, e = (Math.random() - .5) * 2 * wob; o.push([p0[0] + dx * u - dy / L * e, p0[1] + dy * u + dx / L * e]); } } o.push(pts[pts.length - 1]); return o; };   // a drunk hand: every line wobbles
+  const add = (pts, c, wd, steady) => P.push({ pts: (steady ? pts : shaky(pts)).map(q => T(q[0], q[1])), col: c, wd: steady ? wd : wd * R(.8, 1.25), halo: wd > 3 });   // steady: the face lines stay clean so they can be read
+  const circ = [], hr = h * R(.95, 1.1), hx = x + R(-1.4, 1.4) * s, hy = y + R(-1, 1) * s, ph = Math.random() * 6, turns = R(1.02, 1.18);   // a lopsided head that does not quite close
+  for (let k = 0; k <= 22; k++) { const t = k / 22 * Math.PI * 2 * turns - Math.PI / 2, rr = hr * (1 + .13 * Math.sin(k * .8 + ph)); circ.push([hx + Math.cos(t) * rr, hy + Math.sin(t) * rr]); }
+  const ay = y + h + b * R(.28, .42), ly = y + h + b * R(.9, 1.12), ah = sl.up ? ay - a : ay + a * .7, e = 2 * s, d = 3.2 * s, ey = y - 1.5 * s, ew = 1.3 * s * 3, bend = R(-3, 3) * s;
+  const aL = a * R(.6, 1.3), aR = a * R(.6, 1.3), lL = l * R(.65, 1.3), lR = l * R(.65, 1.3);
+  add(circ, col, bw); add([[x + R(-1, 1) * s, y + h], [x + bend, (y + h + ly) / 2], [x + R(-1.5, 1.5) * s, ly]], col, bw);
+  add([[x - aL, ah + R(-4, 4) * s], [x + R(-1, 1) * s, ay], [x + aR, ah + R(-4, 4) * s]], col, bw);
+  add([[x - lL * .6, ly + lL], [x, ly], [x + lR * .6 + R(-2, 3) * s, ly + lR]], col, bw);
+  [-d, d].forEach((k, n) => { const z = e * R(.85, 1.2), ox = R(-.5, .5) * s, oy = n ? R(0, .9) * s : R(-.7, .4) * s; add([[x + k - z + ox, ey - z + oy], [x + k + z + ox, ey + z + oy]], '#2C2C2A', ew, 1); add([[x + k + z + ox, ey - z + oy], [x + k - z + ox, ey + z + oy]], '#2C2C2A', ew, 1); });
+  add([[x - 3 * s, y + 4 * s], [x - 1.5 * s, y + 2.3 * s], [x, y + 4 * s], [x + 1.5 * s, y + 2.3 * s], [x + 3.2 * s, y + 4.3 * s]], '#2C2C2A', ew, 1);
   if (sl.glass) add([[x + a, ay - a - 6 * s], [x + a + 6 * s, ay - a - 6 * s], [x + a + 3 * s, ay - a], [x + a, ay - a - 6 * s]], '#E87AA0', 1.6 * s * 3);
   let len = 0; P.forEach(p => { p.off = len; p.len = 0; for (let i = 1; i < p.pts.length; i++) p.len += Math.hypot(p.pts[i][0] - p.pts[i - 1][0], p.pts[i][1] - p.pts[i - 1][1]); len += p.len; });
   return { p: P, len, t: 0, dur: 5500, prev: 0, col };
