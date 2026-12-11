@@ -214,17 +214,18 @@ const allowed=(md,t,ph,skip)=>{const hr=t/60,xm=md>='12-20'||md<='01-06';   // a
 const pickW=(ok,r)=>{const w=ok.map(x=>WT[x]||1);let v=r*w.reduce((a,b)=>a+b,0);for(let i=0;i<ok.length;i++){v-=w[i];if(v<0)return ok[i]}return ok[ok.length-1]};
 const TL={};
 const timeline=(day,off)=>{   // his whole day, worked out from midnight (Florence): same for everyone, one activity after another, each for its own length of time
-  const key=day+'/'+off;if(TL[key])return TL[key];const md=day.slice(5),out=[],hist=[];let t=0;
+  const key=day+'/'+off;if(TL[key])return TL[key];const md=day.slice(5),out=[],hist=[],used=[];let t=0;
   // his night: to bed about 1 am and up about 7 am, a little different every day; now and then he gets up in the middle of it
   const r=(x)=>rnd('z'+day+x)(),bed=Math.round(45+r('a')*60),up=Math.round(390+r('b')*75);
   const dis=r('c')<.4?{a:['sleepwalk','fridge','insomnia'][Math.floor(r('d')*3)],s:Math.round(bed+70+r('e')*(up-bed-190)),d:Math.round(15+r('f')*25)}:null;
   const fill=(until)=>{for(let n=out.length;t<until&&n<80;n++){
     const ph=phase((((t-off)/60)%24+24)%24);
-    let ok=allowed(md,t,ph,hist);if(!ok.length)ok=allowed(md,t,ph,hist.slice(-1));if(!ok.length)ok=Object.keys(SC).filter(x=>x!==hist[hist.length-1]&&!NIGHT.includes(x)&&WHEN[x].split(' ').includes(ph)&&x!=='xmas');
+    let ok=allowed(md,t,ph,used);if(!ok.length&&out.length&&!NIGHT.includes(out[out.length-1].a)){const st=Math.min(30,until-t);out[out.length-1].e+=st;t+=st;continue}   // nothing new is left for this hour: he stays a little longer where he is, he never goes back to a place
+    if(!ok.length)ok=allowed(md,t,ph,hist);if(!ok.length)ok=allowed(md,t,ph,hist.slice(-1));if(!ok.length)ok=Object.keys(SC).filter(x=>x!==hist[hist.length-1]&&!NIGHT.includes(x)&&WHEN[x].split(' ').includes(ph)&&x!=='xmas');
     const a=pickW(ok,rnd('p'+day+'#'+n)());
     let d=Math.max(10,Math.round(DUR[a]*(.75+rnd('d'+day+'#'+n)()*.6)));
     const w=TIME[a]&&TIME[a].find(q=>t/60>=q[0]&&t/60<q[1]);if(w)d=Math.min(d,w[1]*60-t);
-    d=Math.min(d,until-t);if(until-t-d<15)d=until-t;out.push({a,s:t,e:t+d});t+=d;hist.push(a);if(hist.length>3)hist.shift()}};
+    d=Math.min(d,until-t);if(until-t-d<15)d=until-t;out.push({a,s:t,e:t+d});t+=d;hist.push(a);used.push(a);if(hist.length>3)hist.shift()}};
   fill(bed);
   const seg=(a,e)=>{out.push({a,s:t,e});t=e};
   if(dis){seg('sleep',dis.s);seg(dis.a,dis.s+dis.d);seg('sleep',up)}else seg('sleep',up);
