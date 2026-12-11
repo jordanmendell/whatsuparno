@@ -1141,6 +1141,7 @@ function palSignMake(x, y, lv) {   // when he is merry he signs the painting, an
 }
 function palSplashMake(x, y, col, drink) {
   if (drink === 'sign') return palSignMake(x, y, palP.lv);
+  if (drink && paintState.glasses === false) drink = undefined;   // the bar chose splashes only
   if (drink && PAL_GLASS[drink]) { const g = palGlassMake(x, y, col, drink); if (Math.random() < .45) g.parts.push(...palSplashMake(30 + Math.random() * (PAL_W - 60), 30 + Math.random() * (PAL_H - 60), col).parts); return g; }
   const R = Math.random, ri = (a, b) => a + R() * (b - a), sz = .45 + Math.pow(R(), 1.7) * 2.1, parts = [];
   const blob = (bx, by, r) => { const n = 6 + Math.floor(R() * 5), pts = []; for (let k = 0; k < n; k++) pts.push([k / n * 6.2832 + ri(-.25, .25), r * ri(.45, 1.25)]); return { t: 'blob', x: bx, y: by, pts, rot: R() * 6.2832, sq: ri(.5, 1) }; };

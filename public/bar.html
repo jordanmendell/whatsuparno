@@ -1240,6 +1240,11 @@ function renderPaintCtl() {
   const mode = pt.spot ? 'spot' : pt.on && !pt.collective ? 'paint' : 'standard';   // Standard night = painting off, Paint night = painting on
   const modeBtn = (k, t) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { if (mode !== k) paintDo({ mode: k === 'paint' ? 'paint' : k === 'spot' ? 'spot' : 'collective' }); } }); b.setAttribute('aria-pressed', String(mode === k)); return b; };
   const toggle = el('div', { className: 'gmr' }, el('div', { className: 'edseg' }, modeBtn('standard', 'Standard night'), modeBtn('paint', 'Paint night'), modeBtn('spot', 'Spot the Difference')));
+  const glassBtn = (v, t) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { if ((pt.glasses !== false) !== v) paintDo({ glasses: v }); } }); b.setAttribute('aria-pressed', String((pt.glasses !== false) === v)); return b; };
+  const glassSec = el('div', { style: 'margin-top:14px' },
+    el('div', { className: 'gmlabel', style: 'font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:6px', textContent: 'WHAT PAL PAINTS FOR EACH DRINK' }),
+    el('div', { className: 'edseg' }, glassBtn(true, 'Glasses'), glassBtn(false, 'Splashes only')),
+    el('div', { className: 'gmn', style: 'margin:8px 0 0', textContent: pt.glasses !== false ? 'A wobbly glass, mug or cocktail for each drink, with a few splashes around it.' : 'Abstract dots, streaks and drips in the drink\u2019s colour. No glasses.' }));
   const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:200px;border-radius:10px;margin:0 0 12px;border:1px solid var(--line)' }) : '';
   const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:76px;margin:0', 'aria-label': 'Drinks for this level', inputMode: 'numeric' }));
   const lvMsg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px' });
@@ -1275,6 +1280,7 @@ function renderPaintCtl() {
     el('div', { className: 'gmh' }, el('b', { textContent: 'Game mode' }), el('span', { className: 'gmpill' + (mode === 'paint' ? ' on' : ''), textContent: mode === 'standard' ? 'Standard night' : mode === 'spot' ? 'Spot the Difference' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
     el('div', { className: 'gmn', textContent: mode === 'spot' ? 'Spot the Difference: the big screen runs the game all night. Customers join from their phones and the whole bar finds the differences together.' : mode === 'standard' ? 'Standard night: Collective color. Every drink ordered makes Pal splash its color on the painting, with no photo and no grid. Tap Paint night to paint a reference photo instead.' : 'Paint night: Pal paints at his easel on the big screen and the reference photo is shown for people to paint. Tap Standard night to go back to Collective color.' }),
     toggle,
+    ...(mode === 'standard' ? [glassSec] : []),
     ...(mode === 'spot' ? [] : [galleryRow]),
     ...(mode === 'spot' ? [] : [photoSec, lvBox])));
 }
