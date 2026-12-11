@@ -1279,7 +1279,8 @@ function flash(t) { const f = $('flash'); f.textContent = t; f.classList.add('on
 async function tick() {
   if (isPhone() && document.hidden) return;   // a phone in a pocket does not need to poll
   let raw;
-  try { const txt = await (await fetch('/api/crew', { cache: 'no-store' })).text(), r = JSON.parse(txt); C = r.crew; V = r.voyage; paintState = r.paint || { on: false, image: '' }; if (palSnapReq === null) palSnapReq = paintState.saveReq || 0; else if (paintState.saveReq && paintState.saveReq !== palSnapReq) { palSnapReq = paintState.saveReq; palSnap(true); } raw = txt.replace(/\b1[6-9]\d{11}\b/g, (m) => Math.floor(m / 60000)); } catch { return; }   // raw: the reply with timestamps rounded to the minute, so ETAs that drift by milliseconds do not count as a change
+  try { const txt = await (await fetch('/api/crew', { cache: 'no-store' })).text(), r = JSON.parse(txt); C = r.crew; V = r.voyage; paintState = r.paint || { on: false, image: '' }; if (palSnapReq === null) palSnapReq = paintState.saveReq || 0; else if (paintState.saveReq && paintState.saveReq !== palSnapReq) { palSnapReq = paintState.saveReq; palSnap(true); }
+      if (palResetReq === null) palResetReq = paintState.resetReq || 0; else if (paintState.resetReq && paintState.resetReq !== palResetReq) { palResetReq = paintState.resetReq; palResetPainting(palResetReq); } raw = txt.replace(/\b1[6-9]\d{11}\b/g, (m) => Math.floor(m / 60000)); } catch { return; }   // raw: the reply with timestamps rounded to the minute, so ETAs that drift by milliseconds do not count as a change
   if (V) { const dm = V.demo ? V.demo.at : 0; if (lastDemo === undefined) lastDemo = dm; else if (dm !== lastDemo) { lastDemo = dm; if (isPhone()) flash('+12 km'); else if (!sailing && !paintState.on) sail(V.km, V.km + 12, null); }
     if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && isPhone()) flash('+' + Math.round(V.km - lastKm) + ' km' + (V.last && V.last.who && Date.now() - V.last.at < 60000 ? (V.last.game ? ' \u00b7 Spot the difference: ' : ' \u00b7 thanks ') + V.last.who : ''));
     else if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && !paintState.on) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); }   // Paint night: orders do not interrupt the wall with Vinny's boat
@@ -1330,7 +1331,7 @@ function palStdUi() {
 async function palPhoneCatchUp() {
   if (palPhoneCaught || !paintState.collective || !(paintState.drinks > 0)) return; palPhoneCaught = true;
   try {
-    const l = (await (await fetch('/api/paintings', { cache: 'no-store' })).json()).paintings || [], p = l.filter((x) => x.mode === 'standard').sort((a, b) => b.at - a.at)[0];
+    const l = (await (await fetch('/api/paintings', { cache: 'no-store' })).json()).paintings || [], p = l.filter((x) => x.mode === 'standard' && !x.sealed).sort((a, b) => b.at - a.at)[0];
     if (!p || Date.now() - p.at > 8 * 3600e3) return;
     const im = new Image(); im.onload = () => { const c = $('pCanvas'); if (c && paintState.collective) c.getContext('2d').drawImage(im, 0, 0, PAL_W, PAL_H); }; im.src = p.url;
   } catch {}
@@ -1347,8 +1348,14 @@ async function wallCheckBuild() {
 }
 setInterval(wallCheckBuild, 30000);
 // The gallery: the picture only exists in this browser, so the big screen saves it (every few minutes, when the mode changes, and when the bar panel asks)
+let palResetReq = null;
+async function palResetPainting(rq) {   // the bar panel asked for a fresh painting: save this one to the gallery first, then wipe the canvas
+  try { if ((paintState.drinks || 0) > 0 || palSplashes.some((x) => !x.prompt)) { palSnapSize = 0; await palSnap(true, rq); } } catch {}
+  try { await fetch('/api/wall/reset?sr=' + rq + (venueKey() ? '&k=' + encodeURIComponent(venueKey()) : ''), { method: 'POST' }); } catch {}
+  palPhoneCaught = true; palSnapSize = 0; palSplashClear(); palFigClear(); palRestart(); palP.lastOrderAt = 0;
+}
 let palSnapSize = 0, palSnapReq = null, palSnapBusy = false;
-async function palSnap(force) {
+async function palSnap(force, sr) {
   if (palSnapBusy || isPhone() || document.documentElement.classList.contains('embedpal') || !paintState.on) return;
   const coll = !!paintState.collective;
   if (!force && (coll ? !palSplashes.some((s) => !s.prompt) : !(palP.data && palP.pass >= 0))) return;   // nothing painted yet (a manual save still goes through)
@@ -1359,7 +1366,7 @@ async function palSnap(force) {
     for (const id of ['pCanvas', 'pSplash', 'pFig']) { const c = $(id); if (c && !(id === 'pFig' && c.classList.contains('pfade'))) g.drawImage(c, 0, 0, W, H); }
     const blob = await new Promise((ok) => o.toBlob(ok, 'image/jpeg', .88));
     if (!blob || (!force && blob.size === palSnapSize)) return;   // unchanged since the last save
-    const k = venueKey(), r = await fetch('/api/wall/painting?mode=' + (coll ? 'standard' : 'paint') + '&drinks=' + (paintState.drinks || 0) + '&prog=' + (coll ? 0 : palP.doneAt ? 99 : Math.max(0, palP.pass) * 3 + (palP.layer || 0) + (palP.order && palP.order.length ? palP.i / palP.order.length : 0)).toFixed(3) + (force ? '&force=1&sr=' + (paintState.saveReq || 0) : '') + (k ? '&k=' + encodeURIComponent(k) : ''), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+    const k = venueKey(), r = await fetch('/api/wall/painting?mode=' + (coll ? 'standard' : 'paint') + '&drinks=' + (paintState.drinks || 0) + '&prog=' + (coll ? 0 : palP.doneAt ? 99 : Math.max(0, palP.pass) * 3 + (palP.layer || 0) + (palP.order && palP.order.length ? palP.i / palP.order.length : 0)).toFixed(3) + (force ? '&force=1&sr=' + (sr || paintState.saveReq || 0) : '') + (k ? '&k=' + encodeURIComponent(k) : ''), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
     if (r.ok) palSnapSize = blob.size;
   } catch (e) {} finally { palSnapBusy = false; }
 }

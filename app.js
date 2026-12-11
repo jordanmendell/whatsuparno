@@ -1427,8 +1427,8 @@ const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], 
 const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's four merrier looks (changeable in the admin)
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
 const nightKey = (ts) => { const o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts - 5 * 3600e3)).forEach((p) => { o[p.type] = p.value; }); return o.year + '-' + o.month + '-' + o.day; };   // a night runs until 5 am, so a late painting stays on the date the evening started
-const paintingsView = () => state.paintings.slice().sort((a, b) => b.at - a.at).map((p) => ({ id: p.id, date: p.date, mode: p.mode, drinks: p.drinks, level: p.level, at: p.at, url: '/uploads/' + p.file }));
-const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, glasses: !(state.paint && state.paint.glasses === false), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const paintingsView = () => state.paintings.slice().sort((a, b) => b.at - a.at).map((p) => ({ id: p.id, date: p.date, mode: p.mode, drinks: p.drinks, level: p.level, at: p.at, sealed: !!p.sealed, url: '/uploads/' + p.file }));
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, resetReq: Number(state.paint && state.paint.resetReq) || 0, glasses: !(state.paint && state.paint.glasses === false), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 // ----- Pal's life: where he is (a daily routine on bar time, or the studio whenever Paint night is on), what he says, and his diary (/pal)
 const PAL_MOODS = ['Sober', 'Rosy', 'Tipsy', 'Merry', 'Legless'];
 const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
@@ -1828,14 +1828,21 @@ async function handleApi(req, res, url) {
   }
   if (method === 'GET' && pathname === '/api/pal') return send(res, 200, palView());
   if (method === 'GET' && pathname === '/api/paintings') return send(res, 200, { paintings: paintingsView() });
+  if (method === 'POST' && pathname === '/api/wall/reset') {   // the big screen has saved the painting and now wipes it: tonight's saved pictures are sealed, the count starts over
+    const sr = Number(url.searchParams.get('sr')) || 0, byBar = sr && sr === state.paint.resetReq && Date.now() - sr < 120000;
+    if (!byBar && !venueOk(req, url)) return send(res, 403, { error: 'No key' });
+    const d = nightKey(Date.now()); for (const p of state.paintings) if (p.date === d) p.sealed = true;
+    state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; palLog('Wiped the canvas. A fresh painting, and Pal is sober again.');
+    save(); broadcast('game'); return send(res, 200, { ok: true });
+  }
   if (method === 'POST' && pathname === '/api/wall/painting') {   // the big screen saves tonight's painting (its picture only exists in that browser); needs the bar's key
-    const sr = Number(url.searchParams.get('sr')) || 0, byBar = sr && sr === state.paint.saveReq && Date.now() - sr < 120000;   // a save the bar panel just asked for carries its own request id
+    const sr = Number(url.searchParams.get('sr')) || 0, byBar = sr && (sr === state.paint.saveReq || sr === state.paint.resetReq) && Date.now() - sr < 120000;   // a save the bar panel just asked for carries its own request id
     if (!byBar && !venueOk(req, url)) return send(res, 403, { error: 'No key' });
     let buf;
     try { buf = await readBuffer(req, 4 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'Too big' }); }
     if (sniffImage(buf) !== 'jpg') return send(res, 400, { error: 'JPEG only' });
     const now = Date.now(), mode = url.searchParams.get('mode') === 'paint' ? 'paint' : 'standard', date = nightKey(now), drinks = Math.max(0, Math.floor(Number(url.searchParams.get('drinks')) || 0)), force = url.searchParams.get('force') === '1', prog = Math.max(0, Number(url.searchParams.get('prog')) || 0);
-    let rec = state.paintings.find((p) => p.date === date && p.mode === mode);
+    let rec = state.paintings.find((p) => p.date === date && p.mode === mode && !p.sealed);
     if (rec && !force && now - rec.at < 60000) return send(res, 200, { ok: true, skipped: true });
     if (rec && !force && (drinks < (rec.drinks || 0) || prog < (rec.prog || 0))) return send(res, 200, { ok: true, skipped: true });   // a refreshed wall starts over: its fresher-looking but emptier picture must not replace tonight's fuller one
     const name = crypto.randomBytes(12).toString('hex') + '.jpg';
@@ -2230,6 +2237,7 @@ async function handleApi(req, res, url) {
         state.paint.levels = l;
       }
       if (typeof b.glasses === 'boolean') state.paint.glasses = b.glasses;   // Standard night: draw each drink's glass, or only abstract splashes
+      if (b.resetPaint) state.paint.resetReq = Date.now();   // the big screen saves the painting, then wipes the canvas and Pal starts sober again
       if (b.saveNow) state.paint.saveReq = Date.now();   // the big screen sees this and saves what is on the easel right now
       if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; }
       if (b.collective !== undefined) state.paint.collective = !!b.collective;

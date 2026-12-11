@@ -1275,7 +1275,13 @@ function renderPaintCtl() {
     }
     saveMsg.textContent = 'The big screen did not answer. Is it open on /wall, and has Pal started painting?'; saveBtn.disabled = false;
   } });
-  const galleryRow = el('div', { className: 'gmr', style: 'margin-top:12px' }, saveBtn, el('a', { href: '/gallery', target: '_blank', rel: 'noopener', className: 'act', style: 'text-decoration:none;display:inline-flex;align-items:center;color:var(--pink,#ff4d7e);padding:0 8px', textContent: 'Open gallery' }), saveMsg);
+  const resetBtn = el('button', { type: 'button', className: 'act', textContent: 'Reset painting', onclick: async () => {
+    if (!confirm('Start a fresh painting? The current one is saved to the gallery first, the canvas is wiped, and Pal is sober again.')) return;
+    saveMsg.textContent = 'Asking the big screen\u2026'; resetBtn.disabled = true; const t0 = Date.now();
+    try { await api('/api/bar/paint', { resetPaint: true }); } catch {}
+    setTimeout(() => { saveMsg.textContent = 'Fresh canvas. The old painting is in the gallery.'; resetBtn.disabled = false; }, 4000);
+  } });
+  const galleryRow = el('div', { className: 'gmr', style: 'margin-top:12px' }, saveBtn, resetBtn, el('a', { href: '/gallery', target: '_blank', rel: 'noopener', className: 'act', style: 'text-decoration:none;display:inline-flex;align-items:center;color:var(--pink,#ff4d7e);padding:0 8px', textContent: 'Open gallery' }), saveMsg);
   box.append(el('div', { className: 'gm' },
     el('div', { className: 'gmh' }, el('b', { textContent: 'Game mode' }), el('span', { className: 'gmpill' + (mode === 'paint' ? ' on' : ''), textContent: mode === 'standard' ? 'Standard night' : mode === 'spot' ? 'Spot the Difference' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
     el('div', { className: 'gmn', textContent: mode === 'spot' ? 'Spot the Difference: the big screen runs the game all night. Customers join from their phones and the whole bar finds the differences together.' : mode === 'standard' ? 'Standard night: Collective color. Every drink ordered makes Pal splash its color on the painting, with no photo and no grid. Tap Paint night to paint a reference photo instead.' : 'Paint night: Pal paints at his easel on the big screen and the reference photo is shown for people to paint. Tap Standard night to go back to Collective color.' }),
