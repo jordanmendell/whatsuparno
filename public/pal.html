@@ -202,30 +202,37 @@ const TIME={friends:[[17,24]],gelateria:[[17,24]],bar:[[17,24],[0,5]],cards:[[18
 bath:[[7,9.5],[21,24]],teeth:[[6.5,9],[22,24]],paper:[[7,11]],fish:[[8,13]],yoga:[[6.5,9.5]],siesta:[[14,17.5]],bike:[[10,18]],pigeons:[[9,18]],haircut:[[9,19]],gym:[[7,10],[17,21]],photo:[[10,18]],cooking:[[18,22]],karaoke:[[21,24],[0,2]],class:[[17,21]],gallery:[[18,22]],club:[[22,24],[0,4]],pizza:[[22,24],[0,3]],sleepwalk:[[1,5]],fridge:[[0,5]],diary:[[22,24],[0,2]],insomnia:[[1,5]],rain:[[7,23]],xmas:[[9,23]],birthday:[[9,23]],parking:[[9,19]],doctor:[[9,18]],football:[[18,24]]};   // when each thing happens (hour of day, Florence time)
 const WT={studio:.6,back:.5,ponte:.5,rain:.35,birthday:.06,parking:.7,doctor:.5,football:.4,xmas:3};   // rare things get a smaller (or, at Christmas, bigger) share
 const rome=(d)=>{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o};
-const hkey=(d)=>{const o=rome(d);return o.year+'-'+o.month+'-'+o.day+' '+o.hour+':'+(+o.minute<30?'00':'30')};   // a new slot every 30 minutes
 const rnd=(str)=>{let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}};   // same slot, same seed, so everyone sees the same Pal
-const allowed=(k,ph)=>{const hr=+k.slice(11,13)+(+k.slice(14,16))/60,md=k.slice(5,10),xm=md>='12-20'||md<='01-06';
- return Object.keys(SC).filter(x=>WHEN[x].split(' ').includes(ph)&&(!TIME[x]||TIME[x].some(r=>hr>=r[0]&&hr<r[1]))&&(x!=='xmas'||xm))};
-const choose=(k,ph)=>{const ok=allowed(k,ph),w=ok.map(x=>WT[x]||1);let r=rnd('p'+k)()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ok.length;i++){r-=w[i];if(r<0)return ok[i]}return ok[ok.length-1]};
-let shown=null;
-const slotPh=(d)=>phase(d.getUTCHours()+d.getUTCMinutes()/60);
 const PAST={studio:'Painted in his studio',bar:'Kept an eye on the bar',back:'Napped in the back room',cafe:'Had an espresso at the caf\u00e9',ponte:'Painted on Ponte Vecchio',roof:'Stargazed on the roof terrace',questura:'Got stuck at the Questura',tv:'Watched TV at home',uffizi:'Judged paintings at the Uffizi',gelateria:'Got gelato',lavanderia:'Did his laundry',mercato:'Shopped at Mercato Centrale',friends:'Had aperitivo with friends',cards:'Played poker with friends',panorama:'Watched the sunset with friends',calcio:'Watched the match with friends',dinner:'Went on a dinner date',lungarno:'Went for a stroll with a date',bath:'Took a bubble bath',teeth:'Brushed his teeth',paper:'Read the paper at the bar',fish:'Haggled for fish at the market',yoga:'Did yoga on the roof terrace',siesta:'Had a siesta in the Boboli Gardens',bike:'Cycled across the city',pigeons:'Fed the pigeons in Piazza della Signoria',haircut:'Got a haircut',gym:'Lifted at the gym',photo:'Took a tourist\u2019s photo',cooking:'Cooked dinner at home',karaoke:'Sang karaoke',class:'Taught a painting class',gallery:'Went to a gallery opening',club:'Danced at the club',pizza:'Ate late-night pizza',sleepwalk:'Went sleepwalking',fridge:'Raided the fridge',diary:'Wrote in his diary',insomnia:'Counted sheep',rain:'Got caught in the rain',xmas:'Celebrated Christmas',birthday:'Blew out his birthday candles',parking:'Got a parking ticket',doctor:'Went to the doctor',football:'Celebrated a Fiorentina win'};   // the same things, for the log of what he has already done
-const cap1=(t)=>t.charAt(0).toUpperCase()+t.slice(1);
-const dayPicks=(now)=>{   // his whole day so far, slot by slot from midnight (Florence), never the same place twice running
-  const day=rome(now).day,ds=[];for(let i=0;i<60;i++){const d=new Date(now-i*18e5);if(rome(d).day!==day)break;ds.unshift(d)}
-  const out=[];ds.forEach((d,j)=>{const k=hkey(d),ph=slotPh(d);let p=choose(k,ph);const before=j?out[j-1]:choose(hkey(new Date(d-18e5)),ph);
-    if(p===before){const ok=allowed(k,ph),i=ok.indexOf(p);if(ok.length>1)p=ok[(i+1)%ok.length]}out.push(p)});
-  return out};
+const DUR={studio:90,bar:75,back:60,cafe:25,ponte:90,roof:45,questura:120,tv:90,uffizi:100,gelateria:20,lavanderia:60,mercato:50,friends:90,cards:120,panorama:45,calcio:105,dinner:105,lungarno:50,bath:35,teeth:10,paper:30,fish:25,yoga:30,siesta:90,bike:40,pigeons:25,haircut:40,gym:60,photo:20,cooking:60,karaoke:60,class:75,gallery:75,club:120,pizza:30,sleepwalk:40,fridge:15,diary:30,insomnia:60,rain:25,xmas:60,birthday:20,parking:15,doctor:30,football:30};   // about how long each thing takes (minutes); each time it varies a little
+const allowed=(md,t,ph,skip)=>{const hr=t/60,xm=md>='12-20'||md<='01-06';   // an activity may start only inside its time window, with at least 15 minutes left in it
+ return Object.keys(SC).filter(x=>!skip.includes(x)&&WHEN[x].split(' ').includes(ph)&&(x!=='xmas'||xm)&&(!TIME[x]||TIME[x].some(r=>hr>=r[0]&&r[1]*60-t>=15)))};
+const pickW=(ok,r)=>{const w=ok.map(x=>WT[x]||1);let v=r*w.reduce((a,b)=>a+b,0);for(let i=0;i<ok.length;i++){v-=w[i];if(v<0)return ok[i]}return ok[ok.length-1]};
+const TL={};
+const timeline=(day,off)=>{   // his whole day, worked out from midnight (Florence): same for everyone, one activity after another, each for its own length of time
+  const key=day+'/'+off;if(TL[key])return TL[key];const md=day.slice(5),out=[],hist=[];let t=0;
+  for(let n=0;t<1440&&n<80;n++){
+    const ph=phase((((t-off)/60)%24+24)%24);
+    let ok=allowed(md,t,ph,hist);if(!ok.length)ok=allowed(md,t,ph,hist.slice(-1));if(!ok.length)ok=Object.keys(SC).filter(x=>x!==hist[hist.length-1]&&WHEN[x].split(' ').includes(ph)&&x!=='xmas');
+    const a=pickW(ok,rnd('p'+day+'#'+n)());
+    let d=Math.max(10,Math.round(DUR[a]*(.75+rnd('d'+day+'#'+n)()*.6)));
+    const w=TIME[a]&&TIME[a].find(r=>t/60>=r[0]&&t/60<r[1]);if(w)d=Math.min(d,w[1]*60-t);
+    if(1440-t-d<15)d=1440-t;out.push({a,s:t,e:t+d});t+=d;hist.push(a);if(hist.length>3)hist.shift()}
+  return TL[key]=out};
+const fmt=(m)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let shown=null;
 const render=()=>{
-  const now=new Date(),k=hkey(now);if(k===shown)return;shown=k;
-  const picks=dayPicks(now);let pick=picks[picks.length-1],ph=slotPh(now);
-  if(tq!==null){ph=phase(parseFloat(tq));pick=choose(k,ph)}
-  if(SC[want])pick=want;
-  const lv=pick==='studio'?Math.floor(rnd('l'+k)()*5):0;
+  const now=new Date(),o=rome(now),day=o.year+'-'+o.month+'-'+o.day;
+  const off=((+o.hour*60+ +o.minute)-(now.getUTCHours()*60+now.getUTCMinutes())+1440)%1440;
+  const tNow=tq===null?+o.hour*60+ +o.minute:Math.round(((parseFloat(tq)*60+off)%1440+1440)%1440);
+  const tl=timeline(day,off);let i=tl.findIndex(x=>tNow>=x.s&&tNow<x.e);if(i<0)i=tl.length-1;
+  const ph=phase((((tNow-off)/60)%24+24)%24),key=day+'#'+i+ph;if(key===shown)return;shown=key;
+  let pick=tl[i].a;if(SC[want])pick=want;
+  const lv=pick==='studio'?Math.floor(rnd('l'+day+i)()*5):0;
   sc.className='scene '+ph;sc.innerHTML=SC[pick](lv,ph);
   if(INDOOR.includes(pick))sc.firstChild.classList.add('in');
   document.getElementById('hl').textContent=IS[pick]+'.';document.title='Pal \u00c9tte is '+IS[pick]+'.';
-  const done=picks.slice(0,-1).reverse().slice(0,5).map(x=>PAST[x]+'.');   // what he has already done today, newest first, plain text
+  const done=tl.slice(0,i).reverse().slice(0,5).map(x=>fmt(x.s)+' \u00b7 '+PAST[x.a]+'.');   // the last five things he finished, newest first, with when they started
   document.getElementById('log').innerHTML=done.length?'<p class="lh">Earlier today</p>'+done.map(t=>'<p>'+t+'</p>').join(''):'';
 };
 const IS={studio:'painting in his studio',bar:'keeping an eye on the bar',back:'napping in the back room',cafe:'having an espresso at the caf\u00e9',ponte:'painting on Ponte Vecchio',roof:'stargazing on the roof terrace',questura:'stuck at the Questura',tv:'watching TV at home',uffizi:'judging paintings at the Uffizi',gelateria:'getting gelato',lavanderia:'doing his laundry',mercato:'shopping at Mercato Centrale',friends:'having aperitivo with friends',cards:'playing poker with friends',panorama:'watching the sunset with friends',calcio:'watching the match with friends',dinner:'on a dinner date',lungarno:'on a stroll with a date',bath:'taking a bubble bath',teeth:'brushing his teeth',paper:'reading the paper at the bar',fish:'haggling for fish at the market',yoga:'doing yoga on the roof terrace',siesta:'having a siesta in the Boboli Gardens',bike:'cycling across the city',pigeons:'feeding the pigeons in Piazza della Signoria',haircut:'getting a haircut',gym:'lifting at the gym',photo:'taking a tourist\u2019s photo',cooking:'cooking dinner at home',karaoke:'singing karaoke',class:'teaching a painting class',gallery:'at a gallery opening',club:'dancing at the club',pizza:'eating late-night pizza',sleepwalk:'sleepwalking',fridge:'raiding the fridge',diary:'writing in his diary',insomnia:'counting sheep',rain:'caught in the rain',xmas:'celebrating Christmas',birthday:'blowing out his birthday candles',parking:'getting a parking ticket',doctor:'at the doctor',football:'celebrating a Fiorentina win'};
