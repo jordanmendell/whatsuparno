@@ -634,7 +634,7 @@ function onlineChanged() {
 setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000).unref();
 // When the opening hours start or end, tell every open screen right away.
 let lastOpen = null;
-setInterval(() => { const o = orderingOpen(); if (lastOpen !== null && o !== lastOpen) broadcast('menu'); lastOpen = o; }, 20000).unref();
+setInterval(() => { const o = orderingOpen(); if (lastOpen !== null && o !== lastOpen) { broadcast('menu'); palLog(o ? PAL_PLACES.work.diary : 'Clocked out. Easel covered, brushes down.'); } lastOpen = o; }, 20000).unref();
 
 // ---------- http ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
@@ -1435,6 +1435,7 @@ const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
 const PAL_SCHEDULE = [[0, 'back'], [9, 'cafe'], [11, 'ponte'], [14, 'back'], [17, 'bar'], [19, 'studio'], [23, 'roof']];   // [hour the stop starts (bar time), place]
 const PAL_PLACES = {
   studio: { name: 'The Studio', doing: 'Painting at his easel', diary: 'Opened the studio. Beret on, brush in hand.', say: ['Hic! That Spritz orange is my favorite orange.', 'Every drink is a color. Order something bold!', 'I paint what you drink. No pressure.'] },
+  work: { name: 'At Work', doing: 'At work, painting what you order', diary: 'Clocked in at the bar. Beret on, brush in hand, judging the room.', say: ['I am at work. Unlike some of you, apparently.', 'Order something. I need the paint.', 'The painting does not paint itself. I do. You order.', 'Clocked in. Bruised, bandaged, and still the best artist here.'] },
   bar: { name: 'The Bar', doing: 'Watching the orders come in', diary: 'Took a stool at the bar to watch the orders come in.', say: ['An order! I felt that.', 'Someone is about to be very happy with a Spritz.', 'I am not working. I am supervising.'] },
   back: { name: 'The Back Room', doing: 'Napping in the hammock', diary: 'Back to the hammock. Beret over his eyes. Do not disturb.', say: ['Five more minutes. Zzz.', 'Zzz... orange... Zzz...', 'Shh. Genius is recharging.'] },
   cafe: { name: 'The Café', doing: 'Espresso, standing at the counter', diary: 'Espresso at the counter, standing like a local.', say: ['Cappuccino after 11? Scandalous.', 'One espresso. Then art.', 'The first coffee is a primer coat.'] },
@@ -1448,18 +1449,18 @@ const barClock = (ms) => { const p = {}; for (const x of new Intl.DateTimeFormat
 const palPlaceAt = (hour) => { let r = 'back'; for (const [h, p] of PAL_SCHEDULE) if (hour >= h) r = p; return r; };
 const palView = () => {
   const now = Date.now(), c = barClock(now), pv = paintView();
-  const on = pv.on, place = on ? 'studio' : palPlaceAt(c.hour);
+  const on = pv.on, open = orderingOpen() && !pv.spot, place = open ? 'work' : on ? 'studio' : palPlaceAt(c.hour);
   const lv = on ? palLevelOf(pv.drinks) : 0;
   const next = on ? paintLevels()[lv] : null;
   const info = PAL_PLACES[place];
   const sayList = info.say; const say = sayList[(c.hour + new Date(now).getUTCDate()) % sayList.length];
-  const doing = place === 'studio' ? (on ? (pv.collective ? 'Painting Collective Color' : 'Painting on Paint Night') : 'Practicing by himself') : info.doing;
+  const doing = place === 'work' ? (pv.collective ? 'At work, painting Collective Color' : 'At work, hosting Paint Night') : place === 'studio' ? (on ? (pv.collective ? 'Painting Collective Color' : 'Painting on Paint Night') : 'Practicing by himself') : info.doing;
   const midnight = now - ((c.hour * 60 + c.minute) * 60 + c.second) * 1000;
   const entries = state.palDiary.filter((e) => now - e.at < 20 * 3600e3).map((e) => ({ at: e.at, text: e.n > 1 ? e.text + ' \u00d7' + e.n : e.text }));
-  for (const [h, p] of PAL_SCHEDULE) if (h <= c.hour && !(p === 'studio' && on)) entries.push({ at: midnight + h * 3600e3, text: PAL_PLACES[p].diary });
+  for (const [h, p] of PAL_SCHEDULE) if (h <= c.hour && !(p === 'studio' && on) && !(open && (p === 'studio' || p === 'bar'))) entries.push({ at: midnight + h * 3600e3, text: PAL_PLACES[p].diary });
   entries.sort((a, b) => b.at - a.at);
   const diary = entries.slice(0, 14).map((e) => { const t = barClock(e.at); return { time: String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'), text: e.text }; });
-  return { hour: c.hour, minute: c.minute, place, name: info.name, doing, say, schedule: PAL_SCHEDULE, places: Object.fromEntries(Object.entries(PAL_PLACES).map(([k, v]) => [k, { name: v.name, doing: v.doing }])), paint: { on, collective: on && pv.collective, drinks: on ? pv.drinks : 0, level: lv, mood: PAL_MOODS[lv], next: next ? Math.max(0, next - pv.drinks) : null, colors: on ? pv.colors : {} }, diary };
+  return { hour: c.hour, minute: c.minute, work: open, place, name: info.name, doing, say, schedule: PAL_SCHEDULE, places: Object.fromEntries(Object.entries(PAL_PLACES).map(([k, v]) => [k, { name: v.name, doing: v.doing }])), paint: { on, collective: on && pv.collective, drinks: on ? pv.drinks : 0, level: lv, mood: PAL_MOODS[lv], next: next ? Math.max(0, next - pv.drinks) : null, colors: on ? pv.colors : {} }, diary };
 };
 const VOYAGE_ON = process.env.VOYAGE_ON === '1';   // Vinny's voyage, the map and Crew night are switched off for now (set VOYAGE_ON=1 to bring them back); the km keep adding up quietly underneath
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
