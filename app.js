@@ -114,6 +114,7 @@ if (state.voyage.route !== 'sd-flo') { state.voyage.route = 'sd-flo'; state.voya
 if (!state.voyage.headStart) { state.voyage.headStart = 1500; state.voyage.km = (state.voyage.km || 0) + 1500; state.voyage.startedAt = Date.now() - 6 * 86400e3; }   // one-time demo head start: Vinny begins a little past Cabo, six days out of San Diego (real orders add to it)
 delete state.game;   // the retired Port vs Starboard game
 if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '', drinks: 0 };
+if (!state.paint.standardDefault) { state.paint.standardDefault = true; state.paint.on = true; state.paint.collective = true; }   // Standard night is Collective color and it is always on; Paint night (photo) is the other choice, and Standard night is what it goes back to
 if (!Array.isArray(state.palDiary)) state.palDiary = [];   // Pal's diary: the things that happened to him tonight (shown on /pal)   // Paint night mode: the wall shows the reference photo
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!state.voyage.days) { state.voyage.days = {}; for (const t of state.timings || []) { const k = (state.voyage.orders || {})[t.id]; if (k && t.day) state.voyage.days[t.day] = (state.voyage.days[t.day] || 0) + k; } }   // km sailed per calendar day, for the arrival estimates
@@ -1457,10 +1458,12 @@ const palView = () => {
   const diary = entries.slice(0, 14).map((e) => { const t = barClock(e.at); return { time: String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'), text: e.text }; });
   return { hour: c.hour, minute: c.minute, place, name: info.name, doing, say, schedule: PAL_SCHEDULE, places: Object.fromEntries(Object.entries(PAL_PLACES).map(([k, v]) => [k, { name: v.name, doing: v.doing }])), paint: { on, collective: on && pv.collective, drinks: on ? pv.drinks : 0, level: lv, mood: PAL_MOODS[lv], next: next ? Math.max(0, next - pv.drinks) : null, colors: on ? pv.colors : {} }, diary };
 };
+const VOYAGE_ON = process.env.VOYAGE_ON === '1';   // Vinny's voyage, the map and Crew night are switched off for now (set VOYAGE_ON=1 to bring them back); the km keep adding up quietly underneath
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
 const crewView = () => {
+  if (!VOYAGE_ON) return { on: false };
   const c = state.crew;
   if (!c || !c.on) return { on: false };
   const target = Math.max(8, Math.floor(c.target) || CREW_TARGET), count = crewCount(c);
@@ -1487,6 +1490,7 @@ const voyageNights = (v) => {   // km reached at the end of each night that sail
   let run = Math.max(0, v.km - sum); return ks.map((k) => Math.round((run += v.days[k])));
 };
 const voyageView = () => {
+  if (!VOYAGE_ON) return null;
   const v = state.voyage, km = Math.floor(v.km), end = VOYAGE_PORTS[VOYAGE_PORTS.length - 1][1];
   const next = VOYAGE_PORTS.find((p) => p[1] > km) || null, prev = [...VOYAGE_PORTS].reverse().find((p) => p[1] <= km);
   const eta = voyageEta(v);
@@ -1591,10 +1595,12 @@ function spotFinish(now, win) {
     if (spotLive.kmToday.day !== day) spotLive.kmToday = { day, n: 0 };
     if (spotLive.kmToday.n < SPOT.kmPerDay) {   // a won round sails Vinny a little further, once like a served order (a few times a night at most)
       spotLive.kmToday.n++;
+      if (VOYAGE_ON) {
       const km = Math.max(1, spotActive(now).length) * SPOT.kmPerPlayer; res.km = km;   // 1 km per person who played the round, straight onto the voyage
       const v = state.voyage; v.km += km; const nm = Object.keys(res.who), names = nm.slice(0, 3).join(', ') + (nm.length > 3 ? ' +' + (nm.length - 3) : '');
       v.last = { who: names, km, at: now, game: 'spot' }; v.days = v.days || {}; v.days[dayKey(now)] = (v.days[dayKey(now)] || 0) + km;
       if (crewLive()) state.crew.km = (state.crew.km || 0) + km;
+      }
       save(); broadcast('game');
     }
   }
@@ -2224,6 +2230,7 @@ async function handleApi(req, res, url) {
     }
     if (method === 'POST' && pathname === '/api/bar/crew') {
       const b = await readBody(req);
+      if (!VOYAGE_ON) return send(res, 404, { error: 'Crew night is switched off' });
       if (b.action === 'start') {
         const t = Math.floor(Number(b.target)); const target = t >= 8 && t <= 400 ? t : CREW_TARGET;
         state.crew = { on: true, startedAt: Date.now(), target, served: {}, km: 0, cleared: false, stamped: {}, ended: false };

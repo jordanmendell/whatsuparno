@@ -1089,21 +1089,22 @@ async function tick() {
     else if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && !paintState.on) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); }   // Paint night: orders do not interrupt the wall with Vinny's boat
     lastKm = V.km; }
   const crewOn = C.on && !C.ended;
+  $('wnav').querySelector('[data-s=crew]').hidden = !V; $('wnav').querySelector('[data-s=voy]').hidden = !V;
   const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
-  let show = 'sVoy';
+  let show = V ? 'sVoy' : '';   // the voyage is switched off (V is null): the wall rests on the logo unless Paint night is on
   if (crewOn) { const p = rot % 19; show = p < 15 ? 'sCrew' : 'sVoy'; }   // 3 s ticks: 45 s on the crew board, 12 s on the full map
   if (fresh) show = 'sCrew';
   if (isPhone()) {   // phones: no rotation, both boards one under the other
-    $('sCrew').hidden = !crewOn; $('sVoy').hidden = false; $('idle').hidden = true; showPaint(paintState.on);
+    $('sCrew').hidden = !crewOn; $('sVoy').hidden = !V; $('idle').hidden = !!V || paintState.on; showPaint(paintState.on);
     const psig = raw + '|' + innerWidth + 'x' + innerHeight + '|' + Math.floor(Date.now() / 45000);
-    if (psig !== lastSig) { lastSig = psig; if (crewOn) drawCrew(); drawVoyage(); }
+    if (psig !== lastSig) { lastSig = psig; if (crewOn) drawCrew(); if (V) drawVoyage(); }
     const w = $('vWrap'); if (!w.dataset.placed && V) { w.dataset.placed = 1; try { const p = drawProbe(V, V.km, 0); w.scrollLeft = Math.max(0, (p.x / 1184) * 900 - w.clientWidth / 2); } catch {} }
     return;
   }
   if (pin === 'paint' && !paintState.on) pin = null;
   $('wnav').querySelector('[data-s=paint]').hidden = !paintState.on;
   const pinned = pin && Date.now() < pinUntil ? pin : (pin = null, spotLiveOn ? 'spot' : null);   // the corner tabs pin a screen for a while, otherwise the wall rotates by itself
-  if (pinned === 'crew' && crewOn) show = 'sCrew'; else if (pinned === 'voy') show = 'sVoy';
+  if (pinned === 'crew' && crewOn) show = 'sCrew'; else if (pinned === 'voy' && V) show = 'sVoy';
   if (paintState.on && (!pinned || pinned === 'paint')) show = 'sPaint';   // Paint night: the reference photo holds the wall
   showPaint(show === 'sPaint');
   document.querySelectorAll('#wnav a').forEach((a) => a.classList.toggle('on', pinned ? a.dataset.s === pinned : a.dataset.s === (show === 'sCrew' ? 'crew' : show === 'sPaint' ? 'paint' : 'voy')));
