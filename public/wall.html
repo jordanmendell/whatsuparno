@@ -233,6 +233,12 @@
   #pLeft > svg.barbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   #pLeft > :not(svg.barbg) { position: relative; z-index: 1; }
   .tw { animation: tw 2.6s ease-in-out infinite; } .tw.t2 { animation-delay: .8s; } .tw.t3 { animation-delay: 1.6s; } @keyframes tw { 0%,100% { opacity: 1 } 50% { opacity: .15 } }
+  /* Standard night: say that ordering makes Pal paint */
+  #pLeft > .palbn { position: absolute !important; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px 24px; background: linear-gradient(90deg, #e61f5a, #ff7a45); color: #fff; font: 700 26px/1.2 Inter, system-ui, sans-serif; display: flex; align-items: center; gap: 16px; z-index: 5; }
+  #sPaint .palbn img { flex: none; width: 64px; max-width: 64px; height: 64px; max-height: 64px; border-radius: 50%; border: 3px solid #fff; background: #fbeed0; object-fit: cover; }
+  .palbn[hidden], .paltally[hidden] { display: none; }
+  .paltally { margin: 10px 16px; color: #ff8fb0; font: 600 15px Inter, system-ui, sans-serif; text-align: center; }
+  html.embedpal .palbn, html.embedpal .paltally { display: none; }
 </style>
 </head>
 <body>
@@ -255,7 +261,7 @@
 <div class="idle" id="idle"><img class="logo" src="/logo-porthole.png" alt=""><h1>Surf Ventura</h1><p>Florence</p></div>
 
 <div class="stage" id="sPaint" hidden>
-  <div id="pLeft"><div class="cap"><div class="bub" id="pBub"></div><div class="jav" id="pJav"></div></div><div class="pqr" id="pQr"></div></div>
+  <div id="pLeft"><div class="palbn" id="palBn" hidden><img src="/pal-avatar.png" alt=""><span>Every order inspires Pal. Watch what he paints.</span></div><div class="cap"><div class="bub" id="pBub"></div><div class="jav" id="pJav"></div></div><div class="pqr" id="pQr"></div></div>
   <div class="pmain"><div id="pPalette" hidden></div><img id="paintImg" alt="Paint night reference photo" hidden><div id="paintNone"><b>Paint night</b><span>Thank you for coming!</span><span>Every Thursday at 7pm</span><span>The reference photo is coming up.</span></div></div>
 </div>
 <div class="stage" id="sCrew" hidden>
@@ -763,8 +769,10 @@ function palCritic() {   // a squinting critique of the room's paintings; the mo
   const a = $('pJav'), n = paintState.drinks || 0; if (a) { a.classList.add('psq'); setTimeout(() => a.classList.remove('psq'), 4200); }
   const pool = PAL_CRITIC.slice(); if (n >= 5) pool.push(n + ' drinks in, everyone is now a Picasso.'); return pool[Math.floor(Math.random() * pool.length)];
 }
+// Standard night: Pal paints alone, so nothing about guests painting (that is Paint night only)
+const STD_QUOTES = ['Scan the code and order drinks and food, and I will paint it!', 'Every drink you order lands on my canvas. Scan the QR code!', 'A good painter is a well-watered painter. Order with the QR code!', 'Hungry? Snacks and drinks are one scan away.', 'I\u2019m out of blue. Somebody scan the QR code and order something blue!', 'Take your time. Meanwhile, order another round!'];
 function palQuote() {
-  if (paintState.collective) { const m = pQi++ % 4; if (m === 0) return palColorQuote(); if (m === 3) return palCritic(); return PAINT_QUOTES[pQi % PAINT_QUOTES.length]; }
+  if (paintState.collective) { const m = pQi++ % 3; if (m === 0) return palColorQuote(); return STD_QUOTES[pQi % STD_QUOTES.length]; }
   if (!paintState.image) return PAL_NOPHOTO[pQi++ % PAL_NOPHOTO.length];
   return (pQi++ % 4 === 3) ? palCritic() : PAINT_QUOTES[pQi % PAINT_QUOTES.length];
 }   // no reference photo: Pal jokes about the empty canvas
@@ -804,7 +812,7 @@ function paintHelpers(on) {
     const ld = paintState.last;   // a new drink was ordered: Pal picks up that very drink
     if (palP.lastDrinkAt === undefined) palP.lastDrinkAt = ld ? ld.at : 0; else if (ld && ld.at !== palP.lastDrinkAt) { palP.lastDrinkAt = ld.at; palP.lastOrderAt = Date.now(); palWake(true); palDrink(10000, true, ld.kind); if (paintState.collective && PAL_COLORS[ld.kind]) { setTimeout(() => { if (paintState.collective) palSplash(ld.kind); }, 1500); const cw = PAL_COLORS[ld.kind][2]; setTimeout(() => { if (Date.now() >= pHold && !palP.nap) { joshSayP(['Ah, ' + cw + '! Straight onto the palette.', 'More ' + cw + '! The canvas is getting interesting.', 'That is a lovely ' + cw + '. I will use it wisely. Maybe.'][Math.floor(ld.at / 1000) % 3]); pHold = Date.now() + 8000; } }, 9600); } }
   }
-  const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b>Scan to order drinks, food and pay for Paint Night</b></div>' + qrMarkup();
+  const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b></b></div>' + qrMarkup(); if (on && q.firstChild) { const cap = q.querySelector('b'); if (cap) cap.textContent = 'Scan to order drinks, food and pay' + (paintState.collective ? '' : ' for Paint Night'); }
   if (on) {   // someone just ordered: Pal thanks them by first name, as Captain Josh does on the Vinny screens
     const L = V && V.last;
     if (pLastAt === null) pLastAt = L ? L.at : 0;
@@ -812,7 +820,9 @@ function paintHelpers(on) {
       pLastAt = L.at; palP.lastOrderAt = Date.now(); palWake(true);
       if (Date.now() - L.at < 30000) {
         const w = L.who;
-        const lines = L.game ? (w ? ['Well spotted, ' + w + '! Back to your brushes, artist.', 'Bravo, ' + w + '! Sharp eyes for a painter.'] : ['Well spotted, artists!'])
+        const std = !!paintState.collective;
+        const lines = std ? (L.game ? (w ? ['Well spotted, ' + w + '! Sharp eyes!'] : ['Well spotted, everyone!']) : (w ? ['Order received, ' + w + '! Pal Étte is now 40% more motivated.', w + ' just ordered! Somewhere, a bartender is flexing.', 'Grazie, ' + w + '! That color is going straight onto my canvas.', 'Got it, ' + w + '! Fuel for the artist. I would order one too, but I have no pockets.', w + ' has entered the chat. And the order queue!'] : ['Order received! Pal Étte approves of your priorities.', 'Someone just ordered. A masterpiece needs refreshment!', 'Another order! The bar is warming up and so is my brush.', 'Cheers to that order! Art is thirsty work.']))
+          : L.game ? (w ? ['Well spotted, ' + w + '! Back to your brushes, artist.', 'Bravo, ' + w + '! Sharp eyes for a painter.'] : ['Well spotted, artists!'])
           : (w ? ['Order received, ' + w + '! Pal Étte is now 40% more motivated.', w + ' just ordered! Somewhere, a bartender is flexing.', 'Grazie, ' + w + '! Your drink is on its way. My brush is jealous.', w + ', you order like you paint: with confidence and zero hesitation.', 'Got it, ' + w + '! Fuel for the artist. I would order one too, but I have no pockets.', w + ' has entered the chat. And the order queue!', 'A fine choice, ' + w + '. I hear it pairs well with a questionable brushstroke.', 'Ordered by ' + w + '. Delivered by magic. Painted by nobody in particular.'] : ['Order received! Pal Étte approves of your priorities.', 'Someone just ordered. A masterpiece needs refreshment!', 'Another order! The bar is warming up and so is my brush.', 'Order in! Pal Étte would help carry it, but he has no hands. Well, one.', 'Cheers to that order! Art is thirsty work.']);
         joshSayP(lines[Math.floor(L.at / 1000) % lines.length], w); pHold = Date.now() + 10000;
       }
@@ -1186,6 +1196,7 @@ async function tick() {
     else if (lastKm !== null && V.km > lastKm + 0.5 && !document.hidden && !paintState.on) { if (sailing) sailTo = V.km; else sail(lastKm, V.km, V.last); }   // Paint night: orders do not interrupt the wall with Vinny's boat
     lastKm = V.km; }
   const crewOn = C.on && !C.ended;
+  palStdUi();
   $('wnav').querySelector('[data-s=crew]').hidden = !V; $('wnav').querySelector('[data-s=voy]').hidden = !V;
   const fresh = crewOn && C.last && Date.now() - C.last.at < 15000;   // something just happened on the crew board: stay on it
   let show = V ? 'sVoy' : '';   // the voyage is switched off (V is null): the wall rests on the logo unless Paint night is on
@@ -1219,6 +1230,14 @@ let curT; const hideCur = () => document.body.classList.add('nocur'); hideCur();
 document.addEventListener('mousemove', () => { document.body.classList.remove('nocur'); clearTimeout(curT); curT = setTimeout(hideCur, 3000); });   // the pointer shows while you move it, and hides after 3 s so it never sits on the projector
 const MOOD = new URLSearchParams(location.search).get('mood') || '';   // ?mood=becalmed or ?mood=storm previews the problems at sea
 document.querySelector('#sCrew .shared').dataset.mood = MOOD; addEventListener('resize', () => { skyKey = ''; layoutSky(); });
+// Standard night: banner, tally and QR caption that say ordering makes Pal paint
+function palStdUi() {
+  const std = !!(paintState.on && paintState.collective), bn = $('palBn'); if (bn) bn.hidden = !std;
+  let t = $('palTally'); const pal = $('pPalette');
+  if (!t && pal && pal.parentNode) { t = document.createElement('div'); t.id = 'palTally'; t.className = 'paltally'; pal.parentNode.appendChild(t); }
+  if (t) { const n = paintState.drinks || 0; t.hidden = !std || !n; t.textContent = n + (n === 1 ? ' drink ordered = 1 burst of inspiration' : ' drinks ordered = ' + n + ' bursts of inspiration'); }
+  const cap = document.querySelector('#pQr b'); if (cap) cap.textContent = std ? 'Scan, order, and see what Pal paints' : 'Scan to order drinks, food and pay for Paint Night';
+}
 // The gallery: the picture only exists in this browser, so the big screen saves it (every few minutes, when the mode changes, and when the bar panel asks)
 let palSnapSize = 0, palSnapReq = null, palSnapBusy = false;
 async function palSnap(force) {
