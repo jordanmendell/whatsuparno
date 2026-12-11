@@ -114,6 +114,7 @@ if (state.voyage.route !== 'sd-flo') { state.voyage.route = 'sd-flo'; state.voya
 if (!state.voyage.headStart) { state.voyage.headStart = 1500; state.voyage.km = (state.voyage.km || 0) + 1500; state.voyage.startedAt = Date.now() - 6 * 86400e3; }   // one-time demo head start: Vinny begins a little past Cabo, six days out of San Diego (real orders add to it)
 delete state.game;   // the retired Port vs Starboard game
 if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '', drinks: 0 };
+if (!Array.isArray(state.paintings)) state.paintings = [];   // the gallery: one finished painting per night and mode, saved from the big screen
 if (!state.paint.standardDefault) { state.paint.standardDefault = true; state.paint.on = true; state.paint.collective = true; }   // Standard night is Collective color and it is always on; Paint night (photo) is the other choice, and Standard night is what it goes back to
 if (!Array.isArray(state.palDiary)) state.palDiary = [];   // Pal's diary: the things that happened to him tonight (shown on /pal)   // Paint night mode: the wall shows the reference photo
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
@@ -1425,7 +1426,9 @@ const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
 const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's four merrier looks (changeable in the admin)
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
-const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const nightKey = (ts) => { const o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts - 5 * 3600e3)).forEach((p) => { o[p.type] = p.value; }); return o.year + '-' + o.month + '-' + o.day; };   // a night runs until 5 am, so a late painting stays on the date the evening started
+const paintingsView = () => state.paintings.slice().sort((a, b) => b.at - a.at).map((p) => ({ id: p.id, date: p.date, mode: p.mode, drinks: p.drinks, level: p.level, at: p.at, url: '/uploads/' + p.file }));
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 // ----- Pal's life: where he is (a daily routine on bar time, or the studio whenever Paint night is on), what he says, and his diary (/pal)
 const PAL_MOODS = ['Sober', 'Rosy', 'Tipsy', 'Merry', 'Legless'];
 const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
@@ -1824,6 +1827,22 @@ async function handleApi(req, res, url) {
     return send(res, 200, { stamp: true, loyalty: loyaltyView(me) });
   }
   if (method === 'GET' && pathname === '/api/pal') return send(res, 200, palView());
+  if (method === 'GET' && pathname === '/api/paintings') return send(res, 200, { paintings: paintingsView() });
+  if (method === 'POST' && pathname === '/api/wall/painting') {   // the big screen saves tonight's painting (its picture only exists in that browser); needs the bar's key
+    if (!venueOk(req, url)) return send(res, 403, { error: 'No key' });
+    let buf;
+    try { buf = await readBuffer(req, 4 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'Too big' }); }
+    if (sniffImage(buf) !== 'jpg') return send(res, 400, { error: 'JPEG only' });
+    const now = Date.now(), mode = url.searchParams.get('mode') === 'paint' ? 'paint' : 'standard', date = nightKey(now), drinks = Math.max(0, Math.floor(Number(url.searchParams.get('drinks')) || 0)), force = url.searchParams.get('force') === '1';
+    let rec = state.paintings.find((p) => p.date === date && p.mode === mode);
+    if (rec && !force && now - rec.at < 60000) return send(res, 200, { ok: true, skipped: true });
+    const name = crypto.randomBytes(12).toString('hex') + '.jpg';
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true }); fs.writeFileSync(path.join(UPLOAD_DIR, name), buf); storage.queueFile('uploads/' + name, buf, 'image/jpeg');
+    if (rec) { try { fs.unlinkSync(path.join(UPLOAD_DIR, rec.file)); } catch {} storage.deleteFile('uploads/' + rec.file).catch(() => {}); rec.file = name; rec.at = now; rec.drinks = drinks; rec.level = palLevelOf(drinks); }
+    else { rec = { id: crypto.randomBytes(6).toString('hex'), date, mode, drinks, level: palLevelOf(drinks), at: now, file: name }; state.paintings.push(rec); }
+    while (state.paintings.length > 500) { const old = state.paintings.sort((a, b) => a.at - b.at).shift(); try { fs.unlinkSync(path.join(UPLOAD_DIR, old.file)); } catch {} storage.deleteFile('uploads/' + old.file).catch(() => {}); }
+    save(); return send(res, 200, { ok: true, id: rec.id });
+  }
   if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView(), paint: paintView() });
   if (method === 'GET' && pathname === '/api/tonight') {
     const today = dayKey(Date.now());
@@ -2208,11 +2227,19 @@ async function handleApi(req, res, url) {
         if (l.length !== 4 || l.some((n) => !Number.isFinite(n) || n < 1 || n > 999) || l.some((n, i) => i && n <= l[i - 1])) return send(res, 400, { error: 'Enter four numbers from 1 to 999, each higher than the one before' });
         state.paint.levels = l;
       }
+      if (b.saveNow) state.paint.saveReq = Date.now();   // the big screen sees this and saves what is on the easel right now
       if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; }
       if (b.collective !== undefined) state.paint.collective = !!b.collective;
       if (b.removeImage && state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} state.paint.image = ''; }
       save(); broadcast('game');
       return send(res, 200, { paint: paintView() });
+    }
+    if (method === 'GET' && pathname === '/api/bar/paintings') return send(res, 200, { paintings: paintingsView() });
+    if (method === 'POST' && pathname === '/api/bar/paintings/delete') {
+      const b = await readBody(req), i = state.paintings.findIndex((p) => p.id === String(b.id || ''));
+      if (i < 0) return send(res, 404, { error: 'Not found' });
+      const [old] = state.paintings.splice(i, 1); try { fs.unlinkSync(path.join(UPLOAD_DIR, old.file)); } catch {} storage.deleteFile('uploads/' + old.file).catch(() => {});
+      save(); return send(res, 200, { paintings: paintingsView() });
     }
     if (method === 'POST' && pathname === '/api/bar/paint/image') {
       let buf;
@@ -3205,7 +3232,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);

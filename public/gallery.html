@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pal Étte's gallery · Surf Ventura</title>
+<meta name="description" content="Every painting Pal Étte, the famous painter of Surf Ventura, has made at the bar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Ventura">
+<meta property="og:title" content="Pal Étte's gallery">
+<meta property="og:description" content="Every painting Pal Étte, the famous painter of Surf Ventura, has made at the bar.">
+<meta property="og:url" content="%ORIGIN%/gallery">
+<meta property="og:image" content="%ORIGIN%/og-pal.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pal Étte, the famous painter of Surf Ventura, at his easel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="%ORIGIN%/og-pal.jpg">
+<meta name="theme-color" content="#13110f">
+<link rel="icon" href="/icon-porthole.png">
+<style>
+  :root { --bg: #13110f; --text: #e9e4d8; --muted: #a79f90; --gold: #e0a85b; --line: #ffffff1f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  header { text-align: center; padding: 36px 16px 8px; }
+  header h1 { margin: 0; font: 400 clamp(30px, 6vw, 48px)/1.1 Georgia, 'Times New Roman', serif; color: var(--gold); }
+  header p { margin: 8px 0 0; color: var(--muted); }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 56px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #1c1916; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .card .frame { margin: 12px 12px 0; padding: 8px; background: #8a5a1e; border-radius: 4px; box-shadow: inset 0 0 0 1px #4e2a05, inset 0 0 0 3px #b9791f; }
+  .card img { display: block; width: 100%; aspect-ratio: 480 / 345; object-fit: cover; background: #f1efe8; }
+  .card .cap { padding: 10px 14px 14px; }
+  .card .d { font-weight: 600; } .card .m { color: var(--muted); font-size: 14px; }
+  .empty { text-align: center; color: var(--muted); padding: 60px 16px; }
+  .lb { position: fixed; inset: 0; background: #000000e6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; z-index: 10; }
+  .lb[hidden] { display: none; }
+  .lb img { max-width: min(96vw, 1100px); max-height: 72vh; border: 10px solid #8a5a1e; border-radius: 3px; background: #f1efe8; }
+  .lb .t { text-align: center; } .lb .t b { font-weight: 600; } .lb .t span { color: var(--muted); }
+  .lb .row { display: flex; gap: 10px; }
+  .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: #ffffff12; color: var(--text); font: inherit; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+  .btn:hover { background: #ffffff1f; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pal Étte's gallery</h1>
+  <p>Every painting from Surf Ventura, one per night</p>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>No paintings yet. Pal paints at the bar every night, so check back soon.</p>
+</main>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Painting">
+  <img id="lbImg" alt="">
+  <div class="t" id="lbT"></div>
+  <div class="row"><a class="btn" id="lbDl" download>Download</a><button class="btn" id="lbX" type="button">Close</button></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const MODE = { standard: 'Standard night', paint: 'Paint night' };
+const when = (d) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd, 12)).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+const sub = (p) => MODE[p.mode] + (p.drinks ? ' · ' + p.drinks + (p.drinks === 1 ? ' drink' : ' drinks') : '');
+let list = [];
+function open(i) {
+  const p = list[i]; if (!p) return;
+  $('lbImg').src = p.url; $('lbImg').alt = 'Painting from ' + when(p.date);
+  $('lbT').replaceChildren(Object.assign(document.createElement('b'), { textContent: when(p.date) }), document.createElement('br'), Object.assign(document.createElement('span'), { textContent: sub(p) }));
+  $('lbDl').href = p.url; $('lbDl').download = 'pal-' + p.date + '-' + p.mode + '.jpg';
+  $('lb').hidden = false; $('lbX').focus();
+}
+const close = () => { $('lb').hidden = true; $('lbImg').removeAttribute('src'); };
+$('lbX').onclick = close; $('lb').addEventListener('click', (e) => { if (e.target === $('lb')) close(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+(async () => {
+  try { list = (await (await fetch('/api/paintings', { cache: 'no-store' })).json()).paintings || []; } catch { list = []; }
+  $('empty').hidden = list.length > 0;
+  list.forEach((p, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'card';
+    const fr = document.createElement('div'); fr.className = 'frame'; const im = document.createElement('img'); im.src = p.url; im.loading = 'lazy'; im.alt = 'Painting from ' + when(p.date); fr.append(im);
+    const cap = document.createElement('div'); cap.className = 'cap'; const d = document.createElement('div'); d.className = 'd'; d.textContent = when(p.date); const m = document.createElement('div'); m.className = 'm'; m.textContent = sub(p); cap.append(d, m);
+    b.append(fr, cap); b.onclick = () => open(i); $('grid').append(b);
+  });
+})();
+</script>
+</body>
+</html>
