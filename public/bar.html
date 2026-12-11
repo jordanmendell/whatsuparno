@@ -349,6 +349,8 @@
   .edseg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
   .edseg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
   .edseg button[aria-pressed="true"] { background: #31373c; color: var(--text); }
+  .gamectl .edseg button { min-height: 40px; padding: 6px 14px; border: 0; background: transparent; color: var(--muted); }
+  .gamectl .edseg button[aria-pressed="true"] { background: var(--accent, #e11d5a); color: #fff; font-weight: 600; }
   .tl { margin-top: 12px; }
   .tlrow { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 0 10px; position: relative; padding-bottom: 14px; }
   .tlrow::before { content: ''; position: absolute; left: 88px; top: 8px; bottom: -6px; border-left: 1px dashed var(--line); }
@@ -1235,7 +1237,10 @@ function renderPaintCtl() {
       data.paint = j.paint; paintMsg = 'Photo ready.'; renderPaintCtl();
     } catch (err) { msg.textContent = 'Could not use that photo' + (err && err.message && err.message.length < 80 ? ' (' + err.message + ')' : '') + '. Try a JPG or PNG.'; addBtn.disabled = false; }
   };
-  const toggle = el('button', { type: 'button', className: 'act main', textContent: pt.on ? 'Turn Paint night off' : 'Turn Paint night on', onclick: () => paintDo({ on: !pt.on }) });
+  const mode = !pt.on ? 'off' : pt.collective ? 'standard' : 'paint';
+  const modeBtn = (k, t) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { if (mode !== k) paintDo({ mode: k }); } }); b.setAttribute('aria-pressed', String(mode === k)); return b; };
+  const toggle = el('div', { className: 'gmr' }, el('div', { className: 'edseg' }, modeBtn('standard', 'Standard night'), modeBtn('paint', 'Paint night')),
+    ...(pt.on ? [el('button', { type: 'button', className: 'act', textContent: 'Turn painting off', onclick: () => paintDo({ mode: 'off' }) })] : []));
   const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:200px;border-radius:10px;margin:0 0 12px;border:1px solid var(--line)' }) : '';
   const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:76px;margin:0', 'aria-label': 'Drinks for this level', inputMode: 'numeric' }));
   const lvMsg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px' });
@@ -1252,19 +1257,15 @@ function renderPaintCtl() {
       return el('div', {}, pic, el('div', { className: 'gmn', style: 'margin:2px 0 0', textContent: k ? 'Level ' + k : 'Start' }), k ? lvIn[k - 1] : el('div', { className: 'gmn', style: 'margin:8px 0 0', textContent: '0 drinks' }));
     })),
     el('div', { className: 'gmr' }, lvSave, lvReset, lvMsg));
-  const colorSec = el('div', { className: 'gmsec' },
-    el('div', { className: 'gmst', textContent: 'Collective color' }),
-    el('div', { className: 'gmn', style: 'margin:0 0 6px', textContent: 'Every drink ordered tonight makes Pal splash its color on the painting. The big screen shows the palette instead of the reference photo, and there is no grid.' }),
-    el('div', { className: 'gmr' }, el('button', { type: 'button', className: 'act' + (pt.collective ? ' main' : ''), textContent: pt.collective ? 'Collective color: On' : 'Collective color: Off', onclick: () => paintDo({ collective: !pt.collective }) })));
   const photoSec = el('div', { className: 'gmsec' },
     el('div', { className: 'gmst', textContent: 'Reference photo' }),
     thumb,
     el('div', { className: 'gmr' }, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file);
   box.append(el('div', { className: 'gm' },
-    el('div', { className: 'gmh' }, el('b', { textContent: 'Paint night' }), el('span', { className: 'gmpill' + (pt.on ? ' on' : ''), textContent: pt.on ? (pt.image ? 'On \u00b7 photo showing' : 'On \u00b7 no photo yet') : 'Off' })),
-    el('div', { className: 'gmn', textContent: 'The big screen shows the reference photo for people to paint, instead of the crew and voyage boards.' }),
-    el('div', { className: 'gmr' }, toggle),
-    colorSec, photoSec, lvBox));
+    el('div', { className: 'gmh' }, el('b', { textContent: 'Pal\u2019s painting' }), el('span', { className: 'gmpill' + (pt.on ? ' on' : ''), textContent: !pt.on ? 'Off' : pt.collective ? 'Standard night' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
+    el('div', { className: 'gmn', textContent: mode === 'standard' ? 'Standard night: Pal paints with the colors of the drinks ordered, and each drink adds a splash. No photo, no grid.' : mode === 'paint' ? 'Paint night: the big screen shows the reference photo for people to paint.' : 'Painting is off. Pick Standard night or Paint night to put Pal and his easel on the big screen.' }),
+    toggle,
+    photoSec, lvBox));
 }
 async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {

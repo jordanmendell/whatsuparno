@@ -1424,7 +1424,7 @@ const VOYAGE_KM = Math.max(1, Number(process.env.VOYAGE_KM_PER_ITEM) || 4);
 const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], ['Havana', 6400], ['Barbados', 9000], ['Tenerife', 13800], ['Barcelona', 16000], ['Surf Ventura', 16800]];   // Captain Josh's cousin Vinny sails from San Diego to the bar in Florence (rough straight-line km)
 const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's four merrier looks (changeable in the admin)
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
-const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 // ----- Pal's life: where he is (a daily routine on bar time, or the studio whenever Paint night is on), what he says, and his diary (/pal)
 const PAL_MOODS = ['Sober', 'Rosy', 'Tipsy', 'Merry', 'Legless'];
 const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
@@ -1455,7 +1455,7 @@ const palView = () => {
   for (const [h, p] of PAL_SCHEDULE) if (h <= c.hour && !(p === 'studio' && on)) entries.push({ at: midnight + h * 3600e3, text: PAL_PLACES[p].diary });
   entries.sort((a, b) => b.at - a.at);
   const diary = entries.slice(0, 14).map((e) => { const t = barClock(e.at); return { time: String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'), text: e.text }; });
-  return { hour: c.hour, minute: c.minute, place, name: info.name, doing, say, schedule: PAL_SCHEDULE, places: Object.fromEntries(Object.entries(PAL_PLACES).map(([k, v]) => [k, { name: v.name, doing: v.doing }])), paint: { on, drinks: on ? pv.drinks : 0, level: lv, mood: PAL_MOODS[lv], next: next ? Math.max(0, next - pv.drinks) : null, colors: on ? pv.colors : {} }, diary };
+  return { hour: c.hour, minute: c.minute, place, name: info.name, doing, say, schedule: PAL_SCHEDULE, places: Object.fromEntries(Object.entries(PAL_PLACES).map(([k, v]) => [k, { name: v.name, doing: v.doing }])), paint: { on, collective: on && pv.collective, drinks: on ? pv.drinks : 0, level: lv, mood: PAL_MOODS[lv], next: next ? Math.max(0, next - pv.drinks) : null, colors: on ? pv.colors : {} }, diary };
 };
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
@@ -2195,6 +2195,7 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/bar/paint') {
       // Paint night mode on/off, or remove the reference photo
       const b = await readBody(req);
+      if (b.mode !== undefined) { if (b.mode === 'standard') b.mode = 'collective'; if (!['off', 'paint', 'collective'].includes(b.mode)) return send(res, 400, { error: 'Unknown mode' }); b.on = b.mode !== 'off'; b.collective = b.mode === 'collective'; }   // one switch: standard night, Standard night (collective color, the default way Pal paints) or Paint night (photo); never both
       if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; palLog(PAL_PLACES.studio.diary); } if (!on && state.paint.on) palLog('Closed the studio after ' + (Number(state.paint.drinks) || 0) + ' drinks. A bow, then bed.'); state.paint.on = on; }
       if (b.levels !== undefined) {
         const l = Array.isArray(b.levels) ? b.levels.map((n) => Math.round(Number(n))) : [];
