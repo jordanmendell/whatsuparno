@@ -241,6 +241,17 @@
   .palbn[hidden], .paltally[hidden] { display: none; }
   .paltally { margin: 10px 16px; color: #ff8fb0; font: 600 15px Inter, system-ui, sans-serif; text-align: center; }
   html.embedpal .palbn, html.embedpal .paltally { display: none; }
+  #flash.flash { animation: none; } #flash:empty { display: none; }   /* the toast shares a class name with the lightning animation, which made an empty pill blink on phones */
+  /* phones: Pal at his easel on top, the palette and QR code under him */
+  @media (max-width: 820px) {
+    #sPaint #pLeft, #sPaint.pcoll #pLeft { display: flex; width: 100%; height: auto; padding: 0; gap: 0; border: 0; justify-content: flex-start; }
+    #sPaint #pLeft .cap .bub { font-size: 15px; min-height: 0; margin: 10px 10px 0; padding: 10px 12px; }
+    #sPaint #pLeft .cap { width: 100%; display: flex; flex-direction: column; } #sPaint #pLeft .cap .bub { order: 0; } #sPaint #pLeft .cap .jav { order: 1; } #sPaint #pLeft .cap .bub:before, #sPaint #pLeft .cap .bub:after { display: none; }
+    #sPaint #pLeft > .palbn { order: 9; }
+    #sPaint #pLeft > .palbn { position: relative !important; padding: 8px 12px; gap: 10px; font-size: 15px; }
+    #sPaint #pLeft > .palbn img { width: 40px; max-width: 40px; height: 40px; max-height: 40px; }
+    .paltally { margin: 8px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -1017,7 +1028,7 @@ function palLoad(src) {   // the photo changed (or the page came up): start pain
   palSplashClear(); palStop(); palWake(true); palFigClear(); palP.oops = null; palP.src = src; palP.data = null; palP.pass = -1;
   const c = $('pCanvas'); if (c) { const g = c.getContext('2d'); g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H); }
   palP.tx = palP.ax = 108; palP.ty = palP.ay = 92; palArm(108, 92);
-  if (src === 'collective' && !isPhone()) { palP.data = []; palRestart(); return; }
+  if (src === 'collective') { palP.data = []; palRestart(); palPhoneCatchUp(); return; }
   if (!src || isPhone()) return;
   const im = new Image();
   im.onload = () => {
@@ -1303,9 +1314,19 @@ function palStdUi() {
   let t = $('palTally'); const pal = $('pPalette');
   if (!t && pal && pal.parentNode) { t = document.createElement('div'); t.id = 'palTally'; t.className = 'paltally'; pal.parentNode.appendChild(t); }
   if (t) { const n = paintState.drinks || 0; t.hidden = !std || !n; t.textContent = n + (n === 1 ? ' drink ordered = 1 burst of inspiration' : ' drinks ordered = ' + n + ' bursts of inspiration'); }
-  if (std && !(paintState.drinks > 0) && !palPromptShown && !palSplashes.length && !palSplashQ.length && !palSplashBusy && $('pSplash') && !isPhone()) { palPromptShown = true; palSplash('prompt'); }
+  if (std && !(paintState.drinks > 0) && !palPromptShown && !palSplashes.length && !palSplashQ.length && !palSplashBusy && $('pSplash')) { palPromptShown = true; palSplash('prompt'); }
   const cap = document.querySelector('#pQr b'); if (cap) cap.textContent = std ? 'Scan, order, and see what Pal paints' : 'Scan to order drinks, food and pay for Paint Night';
 }
+// A phone opening the wall mid-night has no painting in its own browser: start from the last picture the big screen saved tonight
+async function palPhoneCatchUp() {
+  if (!isPhone() || palPhoneCaught) return; palPhoneCaught = true;
+  try {
+    const l = (await (await fetch('/api/paintings', { cache: 'no-store' })).json()).paintings || [], p = l.filter((x) => x.mode === 'standard').sort((a, b) => b.at - a.at)[0];
+    if (!p || Date.now() - p.at > 8 * 3600e3) return;
+    const im = new Image(); im.onload = () => { const c = $('pCanvas'); if (c && paintState.collective && !palSplashes.length) c.getContext('2d').drawImage(im, 0, 0, PAL_W, PAL_H); }; im.src = p.url;
+  } catch {}
+}
+let palPhoneCaught = false;
 // A new deploy: the big screen reloads itself. It waits for a quiet moment (no order in the last 90 s) but never longer than 5 minutes,
 // and saves the painting to the gallery first, because the picture lives only in this browser.
 let wallNewBuild = '', wallNewSince = 0;
