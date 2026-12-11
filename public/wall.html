@@ -1204,6 +1204,17 @@ function palSplashMake(x, y, col, drink, qty) {
   return { x, y, col, alpha: ri(.8, 1), t0: performance.now(), parts };
 }
 function palSplashClear() { palPromptShown = false; palSplashes.length = 0; palSplashQ.length = 0; palSplashBusy = false; palSplashDraw(0); }
+// While he writes or draws a glass, his arm follows the pen tip
+function palPenFollow(s, now) {
+  if (!s.dur) return;
+  const e = Math.max(0, Math.min(1, (now - s.t0) / s.dur)); let tip = null;
+  for (const q of s.parts) {
+    if (q.t !== 'ink' || !q.pts || !q.len) continue;
+    const k = (e - q.a0) / q.span; if (k <= 0 || k >= 1) continue;
+    let want = q.len * k; for (let n = 1; n < q.pts.length; n++) { const a = q.pts[n - 1], b = q.pts[n], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6; if (want <= d) { const u = want / d; tip = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; break; } want -= d; }
+  }
+  if (tip) palP.oops = { until: now + 250, x: 99 + tip[0] / PAL_W * 94, y: 33 + tip[1] / PAL_H * 67.6 };
+}
 function palSplashNext() {
   if (palSplashBusy || !palSplashQ.length || !$('pSplash')) return;
   const qe = palSplashQ.shift(), k = qe.k, col = (k === 'sign' || k === 'prompt') ? '#2B2118' : PAL_COLORS[k][0], sx = 50 + Math.random() * (PAL_W - 100), sy = 40 + Math.random() * (PAL_H - 80);
@@ -1211,7 +1222,7 @@ function palSplashNext() {
   setTimeout(() => {
     const s = palSplashMake(sx, sy, col, k, qe.q);
     palSplashes.push(s); if (palSplashes.length > 40) palSplashes.shift();
-    const run = (now) => { palSplashDraw(now); if (now - s.t0 < (s.dur || 650) + 50) requestAnimationFrame(run); else { palSplashBusy = false; setTimeout(palSplashNext, 400); } };
+    const run = (now) => { palSplashDraw(now); palPenFollow(s, now); if (now - s.t0 < (s.dur || 650) + 50) requestAnimationFrame(run); else { palSplashBusy = false; setTimeout(palSplashNext, 400); } };
     requestAnimationFrame(run);
   }, 900);
 }
