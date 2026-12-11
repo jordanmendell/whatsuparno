@@ -147,18 +147,27 @@ const phase=(t)=>{   // day / dusk / night from the real sun over Florence (abou
   return(h>=rise-.5&&h<=set+.5)?'dusk':'night';
 };
 const qs=new URLSearchParams(location.search),tq=qs.get('t'),want=qs.get('p');
-const ph=phase(tq===null?null:parseFloat(tq));
-const ok=Object.keys(SC).filter(k=>WHEN[k].split(' ').includes(ph));   // only places that make sense at this time of day (the Questura is closed at night)
-const pick=SC[want]?want:ok[Math.floor(Math.random()*ok.length)];
-const lv=pick==='studio'?Math.floor(Math.random()*5):0;
-const sc=document.getElementById('sc');
-sc.className='scene '+ph;
-sc.innerHTML=SC[pick](lv,ph);
-if(['studio','bar','back','cafe','questura','uffizi','gelateria','lavanderia','cards','calcio','dinner'].includes(pick))sc.firstChild.classList.add('in');
+const sc=document.getElementById('sc'),INDOOR=['studio','bar','back','cafe','questura','uffizi','gelateria','lavanderia','cards','calcio','dinner'];
+const rome=(d)=>{const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o};
+const hkey=(d)=>{const o=rome(d);return o.year+'-'+o.month+'-'+o.day+' '+o.hour};
+const rnd=(str)=>{let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}};   // same hour, same seed, so everyone sees the same Pal
+const choose=(k,ph)=>{const ok=Object.keys(SC).filter(x=>WHEN[x].split(' ').includes(ph));return ok[Math.floor(rnd('p'+k)()*ok.length)]};   // only places that make sense at this time of day
+let shown=null;
+const render=()=>{
+  const now=new Date(),k=hkey(now);if(k===shown)return;shown=k;
+  const ph=phase(tq===null?null:parseFloat(tq));
+  let pick=choose(k,ph);
+  const prev=choose(hkey(new Date(now-36e5)),ph);   // never the same place two hours running
+  if(pick===prev){const ok=Object.keys(SC).filter(x=>WHEN[x].split(' ').includes(ph)),i=ok.indexOf(pick);pick=ok[(i+1)%ok.length]}
+  if(SC[want])pick=want;
+  const lv=pick==='studio'?Math.floor(rnd('l'+k)()*5):0;
+  sc.className='scene '+ph;sc.innerHTML=SC[pick](lv,ph);
+  if(INDOOR.includes(pick))sc.firstChild.classList.add('in');
+  document.getElementById('hl').textContent=IS[pick]+'.';document.title='Pal \u00c9tte is '+IS[pick]+'.';
+};
 const IS={studio:'painting in his studio',bar:'keeping an eye on the bar',back:'napping in the back room',cafe:'having an espresso at the caf\u00e9',ponte:'painting on Ponte Vecchio',roof:'stargazing on the roof terrace',questura:'stuck at the Questura',tv:'watching TV at home',uffizi:'judging paintings at the Uffizi',gelateria:'getting gelato',lavanderia:'doing his laundry',mercato:'shopping at Mercato Centrale',friends:'having aperitivo with friends',cards:'playing poker with friends',panorama:'watching the sunset with friends',calcio:'watching the match with friends',dinner:'on a dinner date',lungarno:'on a stroll with a date'};
-document.getElementById('hl').textContent=IS[pick]+'.';document.title='Pal \u00c9tte is '+IS[pick]+'.';
-const clock=()=>{document.getElementById('tt').textContent='LIVE · '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())};
-clock();setInterval(clock,15000);
+const clock=()=>{document.getElementById('tt').textContent='LIVE \u00b7 '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());render()};   // checked every 15 s, so he moves on at the top of the hour without a reload
+render();clock();setInterval(clock,15000);
 </script>
 </body>
 </html>
