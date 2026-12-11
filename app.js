@@ -113,7 +113,8 @@ if (!state.voyage || typeof state.voyage !== 'object') state.voyage = { km: 0, o
 if (state.voyage.route !== 'sd-flo') { state.voyage.route = 'sd-flo'; state.voyage.startedAt = Date.now(); }   // Vinny's trip from San Diego starts the day this version goes live; km sailed so far carry over
 if (!state.voyage.headStart) { state.voyage.headStart = 1500; state.voyage.km = (state.voyage.km || 0) + 1500; state.voyage.startedAt = Date.now() - 6 * 86400e3; }   // one-time demo head start: Vinny begins a little past Cabo, six days out of San Diego (real orders add to it)
 delete state.game;   // the retired Port vs Starboard game
-if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '', drinks: 0 };   // Paint night mode: the wall shows the reference photo
+if (!state.paint || typeof state.paint !== 'object') state.paint = { on: false, image: '', drinks: 0 };
+if (!Array.isArray(state.palDiary)) state.palDiary = [];   // Pal's diary: the things that happened to him tonight (shown on /pal)   // Paint night mode: the wall shows the reference photo
 if (!state.crew || typeof state.crew !== 'object') state.crew = { on: false };   // tonight's crew requests (bingo-style), see roomOrder
 if (!state.voyage.days) { state.voyage.days = {}; for (const t of state.timings || []) { const k = (state.voyage.orders || {})[t.id]; if (k && t.day) state.voyage.days[t.day] = (state.voyage.days[t.day] || 0) + k; } }   // km sailed per calendar day, for the arrival estimates
 if (!Array.isArray(state.timings)) state.timings = [];   // how long each served order took: [{ id, at, day, kind, bar, wait, make, total }] (ms), kept 120 days
@@ -1424,6 +1425,38 @@ const VOYAGE_PORTS = [['San Diego', 0], ['Cabo', 1300], ['Panama Canal', 4800], 
 const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's four merrier looks (changeable in the admin)
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
 const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+// ----- Pal's life: where he is (a daily routine on bar time, or the studio whenever Paint night is on), what he says, and his diary (/pal)
+const PAL_MOODS = ['Sober', 'Rosy', 'Tipsy', 'Merry', 'Legless'];
+const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
+const PAL_SCHEDULE = [[0, 'back'], [9, 'cafe'], [11, 'ponte'], [14, 'back'], [17, 'bar'], [19, 'studio'], [23, 'roof']];   // [hour the stop starts (bar time), place]
+const PAL_PLACES = {
+  studio: { name: 'The Studio', doing: 'Painting at his easel', diary: 'Opened the studio. Beret on, brush in hand.', say: ['Hic! That Spritz orange is my favorite orange.', 'Every drink is a color. Order something bold!', 'I paint what you drink. No pressure.'] },
+  bar: { name: 'The Bar', doing: 'Watching the orders come in', diary: 'Took a stool at the bar to watch the orders come in.', say: ['An order! I felt that.', 'Someone is about to be very happy with a Spritz.', 'I am not working. I am supervising.'] },
+  back: { name: 'The Back Room', doing: 'Napping in the hammock', diary: 'Back to the hammock. Beret over his eyes. Do not disturb.', say: ['Five more minutes. Zzz.', 'Zzz... orange... Zzz...', 'Shh. Genius is recharging.'] },
+  cafe: { name: 'The Café', doing: 'Espresso, standing at the counter', diary: 'Espresso at the counter, standing like a local.', say: ['Cappuccino after 11? Scandalous.', 'One espresso. Then art.', 'The first coffee is a primer coat.'] },
+  ponte: { name: 'Ponte Vecchio', doing: 'Painting the river', diary: 'Set up his easel on Ponte Vecchio. Tourists asked if he is a real painter.', say: ['Tourists keep asking if I am a real painter.', 'Is that a Monet? No. It is a pigeon.', 'The Arno is just blue that learned to move.'] },
+  roof: { name: 'The Roof Terrace', doing: 'Stargazing with a spritz', diary: 'Climbed up to the roof terrace for a spritz and some thinking.', say: ['If a painting is painted and nobody orders... hic.', 'Is the sky a canvas? Asking for me.', 'Look at all those little dots of paint.'] }
+};
+const PAL_DRINK_LINE = { spz: 'A Spritz arrives. Pal splashes orange.', redwine: 'Red wine ordered. Deep red splash.', whitewine: 'White wine ordered. Straw yellow splash.', prosecco: 'Prosecco pops. Pale green splash.', beer: 'A beer. Golden splash.', cocktail: 'A cocktail. Pink splash.', rocks: 'Something on the rocks. Amber splash.', soft: 'A soft drink. Fresh green splash.', coffee: 'A coffee. Espresso brown splash.' };
+const PAL_LEVEL_LINE = ['', 'Cheeks are getting rosy.', 'Drew a very wobbly stick figure.', 'Dropped his brush. Picked it up. Dropped it again.', 'Has lost the ability to stand. Keeps painting.'];
+const palLog = (text) => { const last = state.palDiary[state.palDiary.length - 1]; if (last && last.text === text && Date.now() - last.at < 20 * 60e3) { last.n = (last.n || 1) + 1; last.at = Date.now(); } else state.palDiary.push({ at: Date.now(), text }); if (state.palDiary.length > 80) state.palDiary.splice(0, state.palDiary.length - 80); };
+const barClock = (ms) => { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: BAR_TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms))) p[x.type] = +x.value; return p; };
+const palPlaceAt = (hour) => { let r = 'back'; for (const [h, p] of PAL_SCHEDULE) if (hour >= h) r = p; return r; };
+const palView = () => {
+  const now = Date.now(), c = barClock(now), pv = paintView();
+  const on = pv.on, place = on ? 'studio' : palPlaceAt(c.hour);
+  const lv = on ? palLevelOf(pv.drinks) : 0;
+  const next = on ? paintLevels()[lv] : null;
+  const info = PAL_PLACES[place];
+  const sayList = info.say; const say = sayList[(c.hour + new Date(now).getUTCDate()) % sayList.length];
+  const doing = place === 'studio' ? (on ? (pv.collective ? 'Painting Collective Color' : 'Painting on Paint Night') : 'Practicing by himself') : info.doing;
+  const midnight = now - ((c.hour * 60 + c.minute) * 60 + c.second) * 1000;
+  const entries = state.palDiary.filter((e) => now - e.at < 20 * 3600e3).map((e) => ({ at: e.at, text: e.n > 1 ? e.text + ' \u00d7' + e.n : e.text }));
+  for (const [h, p] of PAL_SCHEDULE) if (h <= c.hour && !(p === 'studio' && on)) entries.push({ at: midnight + h * 3600e3, text: PAL_PLACES[p].diary });
+  entries.sort((a, b) => b.at - a.at);
+  const diary = entries.slice(0, 14).map((e) => { const t = barClock(e.at); return { time: String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0'), text: e.text }; });
+  return { hour: c.hour, minute: c.minute, place, name: info.name, doing, say, schedule: PAL_SCHEDULE, places: Object.fromEntries(Object.entries(PAL_PLACES).map(([k, v]) => [k, { name: v.name, doing: v.doing }])), paint: { on, drinks: on ? pv.drinks : 0, level: lv, mood: PAL_MOODS[lv], next: next ? Math.max(0, next - pv.drinks) : null, colors: on ? pv.colors : {} }, diary };
+};
 const crewLive = () => !!(state.crew && state.crew.on && !state.crew.ended && Date.now() - state.crew.startedAt < 16 * 3600e3);
 const CREW_TARGET = Math.max(8, Math.floor(Number(process.env.CREW_TARGET)) || 55);   // orders the room serves tonight to sail Vinny the goal distance
 const crewCount = (c) => Object.values((c && c.served) || {}).reduce((t, r) => t + (r.k || 0), 0);
@@ -1494,7 +1527,9 @@ const roomOrder = (o) => {
     v.orders[o.id] = km; v.km += km; dirty = true; v.last = { who, km, at: Date.now() };
     if (state.paint && state.paint.on) {   // Paint night: counts the drinks (not the food) for Pal's mood, and remembers what he should hold (drinks and food)
       const dl = paid.filter((i) => !isFoodItem(i.id));
+      const palD0 = Number(state.paint.drinks) || 0;
       state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0);
+      { const d1 = Number(state.paint.drinks) || 0, l0 = palLevelOf(palD0), l1 = palLevelOf(d1); if (dl.length) { palLog(PAL_DRINK_LINE[drinkKind(dl[dl.length - 1])] || 'Another drink. Another splash.'); if (l1 > l0) palLog('Level up: ' + PAL_MOODS[l1] + '. ' + PAL_LEVEL_LINE[l1]); } }
       state.paint.colors = state.paint.colors || {}; for (const i of dl) { const k = drinkKind(i); state.paint.colors[k] = (state.paint.colors[k] || 0) + i.qty; }   // collective color: what the room drinks decides what Pal paints with
       const ks = paid.map((i) => (isFoodItem(i.id) ? foodKind(i) : drinkKind(i))); state.paint.last = { at: Date.now(), kind: ks[ks.length - 1] }; state.paint.recent = (state.paint.recent || []).concat(ks).slice(-12);
     }
@@ -1782,6 +1817,7 @@ async function handleApi(req, res, url) {
     me.spotDay = day; const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + Date.now()] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = Date.now(); saveProfiles();
     return send(res, 200, { stamp: true, loyalty: loyaltyView(me) });
   }
+  if (method === 'GET' && pathname === '/api/pal') return send(res, 200, palView());
   if (method === 'GET' && pathname === '/api/crew') return send(res, 200, { crew: crewView(), voyage: voyageView(), paint: paintView() });
   if (method === 'GET' && pathname === '/api/tonight') {
     const today = dayKey(Date.now());
@@ -2159,7 +2195,7 @@ async function handleApi(req, res, url) {
     if (method === 'POST' && pathname === '/api/bar/paint') {
       // Paint night mode on/off, or remove the reference photo
       const b = await readBody(req);
-      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; } state.paint.on = on; }
+      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; palLog(PAL_PLACES.studio.diary); } if (!on && state.paint.on) palLog('Closed the studio after ' + (Number(state.paint.drinks) || 0) + ' drinks. A bow, then bed.'); state.paint.on = on; }
       if (b.levels !== undefined) {
         const l = Array.isArray(b.levels) ? b.levels.map((n) => Math.round(Number(n))) : [];
         if (l.length !== 4 || l.some((n) => !Number.isFinite(n) || n < 1 || n > 999) || l.some((n, i) => i && n <= l[i - 1])) return send(res, 400, { error: 'Enter four numbers from 1 to 999, each higher than the one before' });
@@ -3161,7 +3197,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);
