@@ -444,7 +444,21 @@ const loyaltyView = (p) => {
   const sg = Math.max(0, Math.floor(Number((p.spot || {}).games) || 0));
   return { every: LOYALTY_EVERY, drinks: l.drinks, progress, earned, max: LOYALTY_MAX, dates, spot: { games: sg, every: SPOT_GAMES_PER_STAMP, progress: sg % SPOT_GAMES_PER_STAMP } };
 };
+// ----- Doodles: guests draw on Pal's painting with a finger (Standard night). Each drink earns one doodle (up to 3 per order); it lands on the wall when they send it.
+const DOODLE_COLORS = ['#e0662a', '#e0a526', '#c8323c', '#2f7f86', '#6b3f9a', '#2c2c2a'], DOODLE_W = 480, DOODLE_H = 345, DOODLE_MAX = 120;
+const doodleOn = () => !!(state.paint && state.paint.on && state.paint.collective);
+function grantDoodle(dk, table, drinks) {
+  if (!doodleOn() || !/^[0-9a-f]{10}$/.test(String(dk))) return;
+  const n = Math.min(3, Math.floor(Number(drinks) || 0)); if (n < 1) return;
+  const d = state.paint.dk = state.paint.dk || {}, ks = Object.keys(d); if (ks.length > 400) for (const k of ks.slice(0, ks.length - 400)) delete d[k];
+  d[dk] = { n, used: 0, name: String(table || '').trim().split(/\s+/)[0].slice(0, 20), at: Date.now() };
+}
+const doodleKeys = (s) => String(s || '').split(',').map((x) => x.trim()).filter((x) => /^[0-9a-f]{10}$/.test(x)).slice(0, 12);
+const doodleCredits = (keys) => { const d = (state.paint && state.paint.dk) || {}; let n = 0, name = ''; for (const k of keys) { const g = d[k]; if (g && g.n > g.used) { n += g.n - g.used; name = name || g.name; } else if (g && !name) name = g.name; } return { n, name }; };
+const doodleView = () => ({ seq: Number(state.paint && state.paint.doodleSeq) || 0, rm: Number(state.paint && state.paint.doodleRm) || 0 });
+const doodleClear = () => { state.paint.doodles = []; state.paint.doodleRm = (Number(state.paint.doodleRm) || 0) + 1; };
 function pushOrder(order) {
+  if (order.dk) grantDoodle(order.dk, order.table, drinksIn({ items: order.items }));   // Standard night: each drink earns a doodle on Pal's painting
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
   if (!food.length) { state.orders.push(order); roomOrder(order); return order; }
   if (!drinks.length) { order.kind = 'food'; state.orders.push(order); roomOrder(order); return order; }
@@ -1085,6 +1099,7 @@ async function finalizeOrderPay(p) {
       const before = state.orders.length;
       const order = { id: state.nextId++, table: p.table, items: p.items.map((i) => ({ ...i })), note: p.note || '', status: 'new', createdAt: Date.now(), paid: true, payRef: code, remote: !p.inVenue };
       if (p.profile && profiles[p.profile]) order.profile = p.profile;
+      if (p.dk) order.dk = p.dk;
       pushOrder(order);
       for (const o of state.orders.slice(before)) { o.paid = true; o.payRef = code; o.remote = !p.inVenue; }
       const lines = new Map();
@@ -1428,7 +1443,7 @@ const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's 
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
 const nightKey = (ts) => { const o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts - 5 * 3600e3)).forEach((p) => { o[p.type] = p.value; }); return o.year + '-' + o.month + '-' + o.day; };   // a night runs until 5 am, so a late painting stays on the date the evening started
 const paintingsView = () => state.paintings.slice().sort((a, b) => b.at - a.at).map((p) => ({ id: p.id, date: p.date, mode: p.mode, drinks: p.drinks, level: p.level, at: p.at, sealed: !!p.sealed, url: '/uploads/' + p.file }));
-const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, resetReq: Number(state.paint && state.paint.resetReq) || 0, glasses: !(state.paint && state.paint.glasses === false), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [] });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, resetReq: Number(state.paint && state.paint.resetReq) || 0, glasses: !(state.paint && state.paint.glasses === false), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [], doodleSeq: Number(state.paint && state.paint.doodleSeq) || 0, doodleRm: Number(state.paint && state.paint.doodleRm) || 0 });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 // ----- Pal's life: where he is (a daily routine on bar time, or the studio whenever Paint night is on), what he says, and his diary (/pal)
 const PAL_MOODS = ['Sober', 'Rosy', 'Tipsy', 'Merry', 'Legless'];
 const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
@@ -1827,13 +1842,45 @@ async function handleApi(req, res, url) {
     me.spotDay = day; const lp = loyal(me); lp.drinks += 1; lp.orders['bonus-spot-' + Date.now()] = 1; (lp.at = lp.at || {})[Object.keys(lp.orders).pop()] = Date.now(); saveProfiles();
     return send(res, 200, { stamp: true, loyalty: loyaltyView(me) });
   }
+  if (method === 'GET' && pathname === '/api/doodle/status') {   // how many doodles these order keys can still draw
+    const c = doodleCredits(doodleKeys(url.searchParams.get('k')));
+    return send(res, 200, { on: doodleOn(), credits: c.n, name: c.name, w: DOODLE_W, h: DOODLE_H, colors: DOODLE_COLORS });
+  }
+  if (method === 'GET' && pathname === '/api/doodles') {   // what the wall draws: everything after id N (or all of it, when N is 0)
+    const after = Number(url.searchParams.get('after')) || 0, v = doodleView();
+    return send(res, 200, { ...v, doodles: ((state.paint && state.paint.doodles) || []).filter((x) => x.id > after && !x.hidden).map((x) => ({ id: x.id, name: x.name, strokes: x.strokes })) });
+  }
+  if (method === 'POST' && pathname === '/api/doodle') {
+    const body = await readBody(req);
+    if (!doodleOn()) return send(res, 403, { error: 'Doodling is off right now.', code: 'off' });
+    const ipk = 'dd' + clientIp(req), nowT = Date.now(), last = payMakes.get(ipk) || [];
+    if (last.length && nowT - last[last.length - 1] < 4000) return send(res, 429, { error: 'Easy! One doodle at a time.', code: 'rate' });
+    const keys = doodleKeys(Array.isArray(body.k) ? body.k.join(',') : body.k), d = (state.paint && state.paint.dk) || {};
+    const key = keys.find((k) => d[k] && d[k].n > d[k].used);
+    if (!key) return send(res, 403, { error: 'Order a drink to unlock a doodle.', code: 'no_credit' });
+    const strokes = [];
+    for (const st of (Array.isArray(body.strokes) ? body.strokes : []).slice(0, 40)) {
+      if (!st || !DOODLE_COLORS.includes(st.c) || !Array.isArray(st.pts)) continue;
+      const pts = st.pts.slice(0, 400).map((p) => [Math.max(0, Math.min(DOODLE_W, Math.round(Number(p && p[0]) * 10) / 10)), Math.max(0, Math.min(DOODLE_H, Math.round(Number(p && p[1]) * 10) / 10))]).filter((p) => p[0] === p[0] && p[1] === p[1]);
+      if (pts.length) strokes.push({ c: st.c, pts });
+    }
+    if (!strokes.length) return send(res, 400, { error: 'Draw something first.', code: 'empty' });
+    const list = state.paint.doodles = state.paint.doodles || [];
+    if (list.filter((x) => !x.hidden).length >= DOODLE_MAX) return send(res, 409, { error: 'The painting is full. Pal needs a fresh canvas.', code: 'full' });
+    d[key].used += 1; payMakes.set(ipk, [nowT]);
+    state.paint.doodleSeq = (Number(state.paint.doodleSeq) || 0) + 1;
+    list.push({ id: state.paint.doodleSeq, at: nowT, name: d[key].name, strokes });
+    palLog((d[key].name || 'A guest') + ' doodled on the painting. Pal pretended not to mind.');
+    save(); broadcast('game');
+    return send(res, 201, { ok: true, credits: doodleCredits(keys).n, name: d[key].name });
+  }
   if (method === 'GET' && pathname === '/api/pal') return send(res, 200, palView());
   if (method === 'GET' && pathname === '/api/paintings') return send(res, 200, { paintings: paintingsView() });
   if (method === 'POST' && pathname === '/api/wall/reset') {   // the big screen has saved the painting and now wipes it: tonight's saved pictures are sealed, the count starts over
     const sr = Number(url.searchParams.get('sr')) || 0, byBar = sr && sr === state.paint.resetReq && Date.now() - sr < 120000;
     if (!byBar && !venueOk(req, url)) return send(res, 403, { error: 'No key' });
     const d = nightKey(Date.now()); for (const p of state.paintings) if (p.date === d) p.sealed = true;
-    state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; palLog('Wiped the canvas. A fresh painting, and Pal is sober again.');
+    state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; doodleClear(); palLog('Wiped the canvas. A fresh painting, and Pal is sober again.');
     save(); broadcast('game'); return send(res, 200, { ok: true });
   }
   if (method === 'POST' && pathname === '/api/wall/painting') {   // the big screen saves tonight's painting (its picture only exists in that browser); needs the bar's key
@@ -2047,15 +2094,15 @@ async function handleApi(req, res, url) {
         const c = await r.json().catch(() => ({}));
         if (!r.ok || !c.id || !c.hosted_checkout_url) { console.warn('SumUp checkout failed:', r.status, JSON.stringify(c).slice(0, 300)); return send(res, 502, { error: 'Could not start the payment.', code: 'sumup' }); }
         const prof = profileFrom(req);
-        state.payChecks[ref] = { ref, id: c.id, kind: 'order', inVenue, table, items, note: noteTxt, amount: total, profile: prof ? prof.id : '', url: c.hosted_checkout_url, createdAt: Date.now(), done: false };
+        state.payChecks[ref] = { ref, id: c.id, kind: 'order', inVenue, table, items, note: noteTxt, amount: total, profile: prof ? prof.id : '', url: c.hosted_checkout_url, createdAt: Date.now(), done: false, dk: crypto.randomBytes(5).toString("hex") };
         save();
-        return send(res, 202, { pay: c.hosted_checkout_url });
+        return send(res, 202, { pay: c.hosted_checkout_url, dk: state.payChecks[ref].dk });
       } catch (e) { console.warn('SumUp checkout error:', e && e.message); return send(res, 502, { error: 'Could not start the payment.', code: 'sumup' }); }
     }
     const order = {
       id: state.nextId++, table, items,
       note: String(body.note || '').slice(0, 140),
-      status: 'new', createdAt: Date.now(),
+      status: 'new', createdAt: Date.now(), dk: crypto.randomBytes(5).toString('hex'),
     };
     const prof = profileFrom(req); if (prof) { order.profile = prof.id; touchSeen(prof); }
     if (body.free) {   // redeem a loyalty reward: one drink up to the price cap, at no charge
@@ -2067,7 +2114,7 @@ async function handleApi(req, res, url) {
     }
     pushOrder(order);
     save(); broadcast('orders');
-    return send(res, 201, { id: order.id, barOffline: !barOnline() });
+    return send(res, 201, { id: order.id, barOffline: !barOnline(), dk: order.dk });
   }
 
   // ----- customer profile -----
@@ -2226,12 +2273,19 @@ async function handleApi(req, res, url) {
       save(); broadcast('orders');
       return send(res, 200, { ok: true });
     }
+    if (method === 'GET' && pathname === '/api/bar/doodles') return send(res, 200, { doodles: ((state.paint && state.paint.doodles) || []).slice(-40).reverse().map((x) => ({ id: x.id, at: x.at, name: x.name, hidden: !!x.hidden, strokes: x.strokes })) });
+    if (method === 'POST' && pathname === '/api/bar/doodle') {   // hide (or bring back) one doodle on the big screen
+      const b = await readBody(req), x = ((state.paint && state.paint.doodles) || []).find((d) => d.id === Number(b.id));
+      if (!x) return send(res, 404, { error: 'No such doodle' });
+      x.hidden = b.hidden !== false; state.paint.doodleRm = (Number(state.paint.doodleRm) || 0) + 1; save(); broadcast('game');
+      return send(res, 200, { ok: true });
+    }
     if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
     if (method === 'POST' && pathname === '/api/bar/paint') {
       // Paint night mode on/off, or remove the reference photo
       const b = await readBody(req);
       if (b.mode !== undefined) { if (b.mode === 'standard') b.mode = 'collective'; if (!['off', 'paint', 'collective', 'spot'].includes(b.mode)) return send(res, 400, { error: 'Unknown mode' }); state.paint.spot = b.mode === 'spot'; if (b.mode !== 'spot') { b.on = b.mode !== 'off'; b.collective = b.mode === 'collective'; } }   // Game mode: Standard night, Paint night or Spot the Difference (the wall plays the game all night); one switch: standard night, Standard night (collective color, the default way Pal paints) or Paint night (photo); never both
-      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; palLog(PAL_PLACES.studio.diary); } if (!on && state.paint.on) palLog('Closed the studio after ' + (Number(state.paint.drinks) || 0) + ' drinks. A bow, then bed.'); state.paint.on = on; }
+      if (b.on !== undefined) { const on = !!b.on; if (on && !state.paint.on) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; state.paint.dk = {}; doodleClear(); palLog(PAL_PLACES.studio.diary); } if (!on && state.paint.on) palLog('Closed the studio after ' + (Number(state.paint.drinks) || 0) + ' drinks. A bow, then bed.'); state.paint.on = on; }
       if (b.levels !== undefined) {
         const l = Array.isArray(b.levels) ? b.levels.map((n) => Math.round(Number(n))) : [];
         if (l.length !== 4 || l.some((n) => !Number.isFinite(n) || n < 1 || n > 999) || l.some((n, i) => i && n <= l[i - 1])) return send(res, 400, { error: 'Enter four numbers from 1 to 999, each higher than the one before' });
@@ -2240,7 +2294,7 @@ async function handleApi(req, res, url) {
       if (typeof b.glasses === 'boolean') state.paint.glasses = b.glasses;   // Standard night: draw each drink's glass, or only abstract splashes
       if (b.resetPaint) state.paint.resetReq = Date.now();   // the big screen saves the painting, then wipes the canvas and Pal starts sober again
       if (b.saveNow) state.paint.saveReq = Date.now();   // the big screen sees this and saves what is on the easel right now
-      if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; }
+      if (b.resetDrinks) { state.paint.drinks = 0; state.paint.last = null; state.paint.recent = []; state.paint.colors = {}; doodleClear(); }
       if (b.collective !== undefined) state.paint.collective = !!b.collective;
       if (b.removeImage && state.paint.image) { try { fs.unlinkSync(path.join(UPLOAD_DIR, state.paint.image)); } catch {} state.paint.image = ''; }
       save(); broadcast('game');
@@ -3244,7 +3298,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);

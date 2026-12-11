@@ -346,6 +346,7 @@
   .palcall { display: flex; align-items: center; gap: 12px; margin: 12px 16px; padding: 10px 14px; border-radius: 14px; background: linear-gradient(90deg, #e61f5a, #ff7a45); color: #fff; font-weight: 700; font-size: 15px; line-height: 1.3; text-align: left; }
   .palcall img { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; background: #fbeed0; object-fit: cover; flex: none; }
   .palcall[hidden] { display: none; }
+  .palcall a.pdl { flex: none; margin-left: auto; padding: 8px 12px; border-radius: 999px; background: #fff; color: #c2204f; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap; }
   dialog.popup .palcall { margin: 14px 0 0; }
   body.has-profile .brand .lang, body.has-profile .proftop .lang { display: none; }
   .profbtn { flex: none; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--accent-strong); padding: 0; cursor: pointer; display: grid; place-items: center; overflow: hidden; font-weight: 700; font-size: 18px; }
@@ -537,7 +538,7 @@
   </div>
 </nav>
 <main>
-  <div class="palcall" id="palCall" hidden><img src="/pal-avatar.png" alt="Pal Étte" width="52" height="52"><span id="palCallTx"></span></div>
+  <div class="palcall" id="palCall" hidden><img src="/pal-avatar.png" alt="Pal Étte" width="52" height="52"><span id="palCallTx"></span><a class="pdl" id="palDoodle" href="/doodle"></a></div>
   <h2 class="menuhead" id="menuHead" data-i18n="menuTitle">Menu</h2>
   <p class="feedlink" id="feedLink" hidden></p>
   <details class="games" id="games"><summary id="gamesSum"><span class="gsl"><span class="hicw"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z"/><path d="M6 12h4m-2 -2v4"/><path d="M15 11l0 .01"/><path d="M18 13l0 .01"/></svg></i></span><span id="gamesLbl">Games</span></span></summary><div id="gamesBody"><a class="spb" id="spotBanner" href="/spot?live=1"></a></div></details>
@@ -617,7 +618,7 @@
 <dialog class="popup" id="popup" aria-labelledby="popupTitle">
   <h3 id="popupTitle"></h3>
   <p class="sub2" id="popupSub"></p>
-  <div class="palcall" id="popupPal" hidden><img src="/pal-avatar.png" alt="" width="52" height="52"><span id="popupPalTx"></span></div>
+  <div class="palcall" id="popupPal" hidden><img src="/pal-avatar.png" alt="" width="52" height="52"><span id="popupPalTx"></span><a class="pdl" id="popupDoodle" href="/doodle"></a></div>
   <div class="what" id="popupWhat"></div>
   <p class="payextra" id="popupExtra" hidden></p>
   <button class="primary" id="popupPay" hidden></button>
@@ -655,7 +656,7 @@ const I18N = {
     toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
     err_bad_name: 'Please use your real name.', err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.', err_too_many_item: 'Max {n} of one drink per order. Need more? Ask at the bar.', err_too_many_order: 'Max {n} drinks per order. Send this one, then start another.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
-    palCall: 'Every drink you order inspires Pal. Watch what he paints on the big screen.', palSent: 'Your order inspired Pal. Watch what he paints!', sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', sentSubOffline: 'Order received. The bar screen looks offline, so please catch a bartender to confirm it.', showTab: 'Show tab',
+    doodleLink: 'Doodle on Pal\'s painting \u2192', palCall: 'Every drink you order inspires Pal. Watch what he paints on the big screen.', palSent: 'Your order inspired Pal. Watch what he paints!', sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', sentSubOffline: 'Order received. The bar screen looks offline, so please catch a bartender to confirm it.', showTab: 'Show tab',
     mailSignIn: 'Sign in with email instead', mailPrompt: "Enter the email on your profile and we'll send you a code.", mailSend: 'Send code', mailSent: 'If that email has a profile, a code is on its way. It works for 10 minutes.', mailCodeLbl: '6-digit code', mailGo: 'Sign in', mailBad: "That code didn't work. Ask for a new one.", mailRate: 'Too many tries. Please wait a few minutes.', mailBadEmail: 'Enter a valid email address.', pfEmail: 'Email (for sign-in codes and event emails)', pfEmailSave: 'Save email', pfEmailTaken: 'That email is already used by another profile.', pfEmailH: 'Email', pfEmailEdit: 'Edit', pfEmailNone: 'No email yet. Add one at the top of your profile.', pfEmailSaved: 'Saved', pfEmailCode: 'Saved. We emailed you your recovery code.',
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
     codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreTitle: 'Welcome back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
@@ -687,7 +688,7 @@ const I18N = {
     toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
     err_bad_name: 'Usa il tuo vero nome.', err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.', err_too_many_item: 'Massimo {n} dello stesso drink per ordine. Ne servono di più? Chiedi al bar.', err_too_many_order: 'Massimo {n} drink per ordine. Invia questo, poi fai un altro ordine.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
-    palCall: 'Ogni drink che ordini ispira Pal. Guarda cosa dipinge sul grande schermo.', palSent: 'Il tuo ordine ha ispirato Pal. Guarda cosa dipinge!', sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', sentSubOffline: 'Ordine ricevuto. Lo schermo del bar sembra offline: chiama un barman per confermarlo.', showTab: 'Mostra conto',
+    doodleLink: 'Disegna sul quadro di Pal \u2192', palCall: 'Ogni drink che ordini ispira Pal. Guarda cosa dipinge sul grande schermo.', palSent: 'Il tuo ordine ha ispirato Pal. Guarda cosa dipinge!', sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', sentSubOffline: 'Ordine ricevuto. Lo schermo del bar sembra offline: chiama un barman per confermarlo.', showTab: 'Mostra conto',
     mailSignIn: 'Accedi con la email', mailPrompt: "Inserisci la email del tuo profilo e ti invieremo un codice.", mailSend: 'Invia codice', mailSent: 'Se questa email ha un profilo, un codice sta arrivando. Vale 10 minuti.', mailCodeLbl: 'Codice a 6 cifre', mailGo: 'Accedi', mailBad: 'Il codice non ha funzionato. Chiedine uno nuovo.', mailRate: 'Troppi tentativi. Riprova tra qualche minuto.', mailBadEmail: 'Inserisci un indirizzo email valido.', pfEmail: 'Email (per codici di accesso ed email degli eventi)', pfEmailSave: 'Salva email', pfEmailTaken: 'Questa email è già usata da un altro profilo.', pfEmailH: 'Email', pfEmailEdit: 'Modifica', pfEmailNone: 'Nessuna email. Aggiungila in alto nel profilo.', pfEmailSaved: 'Salvato', pfEmailCode: 'Salvato. Ti abbiamo inviato il codice di recupero.',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
     codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreTitle: 'Bentornato', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
@@ -844,7 +845,7 @@ function renderOwedAll() {
 }
 // Event nights: an obvious ticket card at the top of the menu that opens the pay page (/tonight).
 let stdNight = false;   // Standard night: Pal paints each drink as it is ordered, so say so
-function renderPalCall() { const c = document.getElementById('palCall'); if (!c) return; c.hidden = !stdNight; document.getElementById('palCallTx').textContent = t('palCall'); }
+function renderPalCall() { const c = document.getElementById('palCall'); if (!c) return; c.hidden = !stdNight; document.getElementById('palCallTx').textContent = t('palCall'); document.getElementById('palDoodle').textContent = t('doodleLink'); }
 let tonightData = null, paintOn = false;   // paintOn: Paint night is switched on, so an unpaid customer gets a reminder
 function tonightPaidHere(e) { try { return localStorage.getItem('svPaid:' + e.id) === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }); } catch { return false; } }
 function renderTonight() {
@@ -2153,7 +2154,7 @@ function showNextPopup() {
     : next.kind === 'served' ? t('servedSubFun', { name: (fn && fn.runner) || '' })
     : next.kind === 'cheers' ? t('cheersBackSub', { name: cheersFrom })
     : (fn && fn.name ? t('popupSubFun', { name: fn.name }) : t('popupSub'));
-  { const pp = $('popupPal'); pp.hidden = !(next.kind === 'sent' && stdNight); $('popupPalTx').textContent = t('palSent'); }
+  { const pp = $('popupPal'); pp.hidden = !(next.kind === 'sent' && stdNight); $('popupPalTx').textContent = t('palSent'); $('popupDoodle').textContent = t('doodleLink'); }
   const px = $('popupExtra'); px.textContent = ''; px.hidden = true;
   const canPay = next.kind === 'sent' && !!(lastTable && lastTable.payOnline);
   const pay = $('popupPay'), ok = $('popupOk');
@@ -2169,6 +2170,7 @@ $('popup').addEventListener('close', showNextPopup);
 $('popupOk').onclick = () => $('popup').close();
 
 // ---------- sending ----------
+function doodleKeep(k) { try { const a = JSON.parse(localStorage.getItem('svDoodleKeys') || '[]'); if (Array.isArray(a) && !a.includes(k)) a.push(k); localStorage.setItem('svDoodleKeys', JSON.stringify((Array.isArray(a) ? a : [k]).slice(-12))); } catch {} }
 $('send').onclick = async () => {
   $('error').textContent = '';
   const items = Object.entries(cart).map(([id, qty]) => ({ id, qty }));
@@ -2178,6 +2180,7 @@ $('send').onclick = async () => {
   try {
     const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, items, note: $('note') ? $('note').value : '', ...(freeItem ? { free: freeItem } : {}) }) });
     const j = await r.json();
+    if (j && j.dk) doodleKeep(j.dk);   // the key that unlocks this order's doodles on /doodle
     if (r.status === 202 && j.pay) { location.href = j.pay; return; }
     if (r.ok) hidePayBanner();
     if (!r.ok) {

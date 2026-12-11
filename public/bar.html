@@ -1282,11 +1282,25 @@ function renderPaintCtl() {
     setTimeout(() => { saveMsg.textContent = 'Fresh canvas. The old painting is in the gallery.'; resetBtn.disabled = false; }, 4000);
   } });
   const galleryRow = el('div', { className: 'gmr', style: 'margin-top:12px' }, saveBtn, resetBtn, el('a', { href: '/gallery', target: '_blank', rel: 'noopener', className: 'act', style: 'text-decoration:none;display:inline-flex;align-items:center;color:var(--pink,#ff4d7e);padding:0 8px', textContent: 'Open gallery' }), saveMsg);
+  const dList = el('div', { style: 'display:grid;gap:8px;margin-top:8px' }), dMsg = el('span', { className: 'gmn', style: 'margin-left:8px' });
+  const dLoad = async () => {
+    dMsg.textContent = 'Loading…'; dList.textContent = '';
+    try {
+      const { json } = await api('/api/bar/doodles'), l = json.doodles || []; dMsg.textContent = l.length ? '' : 'No doodles yet. Guests unlock one with each drink.';
+      for (const d of l) {
+        const svg = '<svg viewBox="0 0 480 345" width="96" height="69" style="background:#fff;border:1px solid #ccc;border-radius:4px;flex:none">' + d.strokes.map((st) => '<path d="M' + st.pts.map((p) => (+p[0] || 0) + ' ' + (+p[1] || 0)).join(' L') + '" fill="none" stroke="' + String(st.c).replace(/[^#0-9a-f]/gi, '') + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</svg>';
+        const btn = el('button', { type: 'button', className: 'act', textContent: d.hidden ? 'Show again' : 'Hide', onclick: async () => { btn.disabled = true; try { await api('/api/bar/doodle', { id: d.id, hidden: !d.hidden }); } catch {} dLoad(); } });
+        dList.append(el('div', { style: 'display:flex;align-items:center;gap:10px;opacity:' + (d.hidden ? '.5' : '1') }, el('div', { innerHTML: svg, style: 'flex:none;line-height:0' }), el('div', { style: 'flex:1;font-size:14px', textContent: (d.name || 'Guest') + ' · ' + new Date(d.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (d.hidden ? ' · hidden' : '') }), btn));
+      }
+    } catch { dMsg.textContent = 'Could not load the doodles.'; }
+  };
+  const doodleSec = el('div', { style: 'margin-top:14px' }, el('div', { className: 'gmn', textContent: 'Guests draw on the painting from their phones (one doodle per drink). Hide anything that should not be on the big screen.' }), el('div', { style: 'margin-top:8px' }, el('button', { type: 'button', className: 'act', textContent: 'Doodles on the wall', onclick: dLoad }), dMsg), dList);
   box.append(el('div', { className: 'gm' },
     el('div', { className: 'gmh' }, el('b', { textContent: 'Game mode' }), el('span', { className: 'gmpill' + (mode === 'paint' ? ' on' : ''), textContent: mode === 'standard' ? 'Standard night' : mode === 'spot' ? 'Spot the Difference' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
     el('div', { className: 'gmn', textContent: mode === 'spot' ? 'Spot the Difference: the big screen runs the game all night. Customers join from their phones and the whole bar finds the differences together.' : mode === 'standard' ? 'Standard night: Collective color. Every drink ordered makes Pal splash its color on the painting, with no photo and no grid. Tap Paint night to paint a reference photo instead.' : 'Paint night: Pal paints at his easel on the big screen and the reference photo is shown for people to paint. Tap Standard night to go back to Collective color.' }),
     toggle,
     ...(mode === 'standard' ? [glassSec] : []),
+    ...(mode === 'standard' ? [doodleSec] : []),
     ...(mode === 'spot' ? [] : [galleryRow]),
     ...(mode === 'spot' ? [] : [photoSec, lvBox])));
 }
