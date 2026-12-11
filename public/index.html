@@ -77,7 +77,7 @@
   .snk .o.on { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border-width: 2px; }
   .snk .o.on .p { color: var(--accent-strong); font-weight: 600; }
   .snk .o.on i { background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 700; }
-  @media (prefers-reduced-motion: no-preference) { .snk .o.pop i { animation: snkpop .35s ease-out; } @keyframes snkpop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } } }
+  @media all { .snk .o.pop i { animation: snkpop .35s ease-out; } @keyframes snkpop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } } }
   .loy { margin: 0 0 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
   .loy .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .loy h3 { margin: 0; font: 400 18px var(--display); color: var(--accent-strong); }
@@ -86,7 +86,7 @@
   .loy svg.stamps .rubber { opacity: .9; }
   .loy svg.stamps .rubber:nth-of-type(3n) { opacity: .8; }
   .loy svg.stamps .slam { transform-box: fill-box; transform-origin: center; }
-  @media (prefers-reduced-motion: no-preference) { .loy svg.stamps .slam { animation: stampslam .45s cubic-bezier(.2,.9,.3,1.1); } @keyframes stampslam { 0% { transform: scale(2.3) rotate(-18deg); opacity: 0; } 55% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } } }
+  @media all { .loy svg.stamps .slam { animation: stampslam .45s cubic-bezier(.2,.9,.3,1.1); } @keyframes stampslam { 0% { transform: scale(2.3) rotate(-18deg); opacity: 0; } 55% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1); } } }
   .loy.earned { border-color: var(--accent); }
   .loy.earned .cnt { color: var(--accent-strong); }
   .loy .redeem { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: 500 15px var(--body); cursor: pointer; }
@@ -140,7 +140,7 @@
   .tabline .tl { display: block; font-size: 15px; font-weight: 600; }
   .tabline .ts { display: block; font-size: 12px; opacity: .88; margin-top: 1px; }
   .tabline b { font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  @media (prefers-reduced-motion: no-preference) { .tabline.pulse { animation: tabPulse 2.4s ease-out 1; } @keyframes tabPulse { 0% { box-shadow: 0 0 0 0 rgba(228,28,84,.55); } 25% { box-shadow: 0 0 0 7px rgba(228,28,84,.30); } 100% { box-shadow: 0 0 0 0 rgba(228,28,84,0); } } }
+  @media all { .tabline.pulse { animation: tabPulse 2.4s ease-out 1; } @keyframes tabPulse { 0% { box-shadow: 0 0 0 0 rgba(228,28,84,.55); } 25% { box-shadow: 0 0 0 7px rgba(228,28,84,.30); } 100% { box-shadow: 0 0 0 0 rgba(228,28,84,0); } } }
   dialog.tabsheet { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 640px; max-height: 80vh; overflow: auto; border: 0; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; background: var(--panel); color: var(--text); padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; }
   dialog.tabsheet::backdrop { background: rgba(20, 40, 34, .55); }
   .tshead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -219,7 +219,7 @@
   .pill.new { color: var(--warn); border-color: var(--warn); }
   .pill.making { color: var(--making); border-color: var(--making); background: rgba(29,111,138,.10); font-weight: 600; }
   .pill.making::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
-  @media (prefers-reduced-motion: no-preference) {
+  @media all {
     .pill.making { animation: makingPulse 1.4s ease-in-out infinite; }
     .pill.making::before { animation: makingDot 1.4s ease-in-out infinite; }
     @keyframes makingPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(29,111,138,.55); } 50% { box-shadow: 0 0 0 8px rgba(29,111,138,0); } }
@@ -436,7 +436,7 @@
   @keyframes cwv { from { transform: translateX(0) } to { transform: translateX(var(--wl)) } } .cw { animation: cwv linear infinite; }
   @keyframes ccl { from { transform: translateX(370px) } to { transform: translateX(-60px) } } .ccl { animation: ccl linear infinite; }
   @keyframes cbob { 0%, 100% { transform: translateY(0) rotate(0) } 25% { transform: translateY(-2px) rotate(-1.4deg) } 75% { transform: translateY(-1.4px) rotate(1.4deg) } } .cbob { animation: cbob 5.5s ease-in-out infinite; transform-origin: 0 19px; }
-  @media (prefers-reduced-motion: reduce) { .cw, .ccl, .cbob { animation: none } }
+  
   .gm .gl { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
   .feedlink { margin: 2px 0 0; }
   .hicw { background: none !important; display: inline-flex; flex: none; }
@@ -497,7 +497,7 @@
   .restore .nrow { display: flex; gap: 8px; }
   .emailrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; } .emailrow .emailval { font-weight: 600; overflow-wrap: anywhere; } .emailrow > div { width: 100%; }
   .restore input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--text); letter-spacing: .15em; text-align: center; }
-  @media (prefers-reduced-motion: no-preference) { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
+  @media all { dialog.popup[open] { animation: pop .3s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.92); } } }
 .pricebox { text-align: center; margin: 10px 0 12px; } .pricebox b { display: block; font-size: 20px; } .pricebox span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .flink { display: block; margin: 22px 0 8px; text-align: center; font-size: 15px; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
 </style>

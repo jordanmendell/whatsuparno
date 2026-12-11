@@ -94,7 +94,7 @@
   .newtag { font-size: 12px; font-weight: 800; letter-spacing: .08em; padding: 3px 10px; border-radius: 99px; background: var(--new); color: #06263f; align-self: center; }
   .mk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 3px 10px; max-width: 100%; }
   .mk::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  @media (prefers-reduced-motion: no-preference) {
+  @media all {
     .card.making { animation: cardPulse 1.4s ease-in-out infinite; }
     .mk::before { animation: mkDot 1.6s ease-in-out infinite; }
     @keyframes cardPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(228,28,84,.9), 0 0 0 0 rgba(228,28,84,0); } 50% { box-shadow: 0 0 0 6px rgba(228,28,84,0), 0 0 26px 6px rgba(228,28,84,.7); } }
@@ -257,7 +257,7 @@
   .foodalert .sm2 { display: block; font-size: 13px; font-weight: 400; opacity: .92; }
   .foodlate { border-color: #E24B4A !important; }
   .foodstrip { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 8px; background: #E24B4A; color: #fff; font-weight: 700; font-size: 15px; }
-  @media (prefers-reduced-motion: no-preference) {
+  @media all {
     .card.making.foodlate { animation: lateGlow 1s ease-in-out infinite; }
     @keyframes lateGlow { 0%, 100% { box-shadow: inset 9px 0 0 #EF9F27, 0 0 0 0 rgba(226,75,74,.9); } 50% { box-shadow: inset 9px 0 0 #EF9F27, 0 0 0 6px rgba(226,75,74,0), 0 0 28px 8px rgba(226,75,74,.75); } }
   }
@@ -316,7 +316,7 @@
   .cardnote.bad { border-color: #ff8a7a; box-shadow: 0 10px 32px rgba(0,0,0,.45), inset 0 4px 0 #ff8a7a; } .cardnote.bad .cni { background: #ff8a7a; color: #3a0f08; }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); background: var(--accent); color: var(--accent-ink); padding: 12px 20px; border-radius: 99px; font-size: 18px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .25s, transform .25s; } }
+  @media all { .toast { transition: opacity .25s, transform .25s; } }
   .tomake { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; background: var(--card, transparent); }
   .tomake .hd { font-size: 13px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
   .tomake .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 18px; }
@@ -885,7 +885,7 @@ const CALM_SVG = (() => {
   const dots = stars.map(([x, y], k) => `<circle class="tw" cx="${x}" cy="${y}" r="${k % 5 === 0 ? 1.7 : k % 3 === 0 ? 1.4 : 1.1}" style="animation-duration:${(2.4 + (k * 0.37) % 3).toFixed(2)}s;animation-delay:-${((k * 0.83) % 4).toFixed(2)}s"/>`).join('');
   const cloud = (x, y, sc, dur, delay) => `<g class="cl" style="animation-duration:${dur}s;animation-delay:-${delay}s"><g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 22 Q-2 10 12 10 Q18 -2 34 6 Q46 -4 58 8 Q76 6 74 22 Z" fill="#9fb0ff" opacity=".26"/></g></g>`;
   return '<svg viewBox="0 0 480 260" role="img" aria-label="Saguaro cactus under a crescent moon at night"><defs><linearGradient id="calmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f2c"/><stop offset="1" stop-color="#2c3a78"/></linearGradient></defs>'
-    + '<style>.tw{fill:#fff;animation:calmTw 3s ease-in-out infinite}@keyframes calmTw{0%,100%{opacity:.2}50%{opacity:1}}.cl{animation:calmDrift 90s linear infinite}@keyframes calmDrift{from{transform:translateX(-200px)}to{transform:translateX(560px)}}@keyframes calmSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}@keyframes calmArmL{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.8deg)}}@keyframes calmArmR{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.8deg)}}.cac{transform-origin:240px 245px;animation:calmSway 7s ease-in-out infinite}.caL{transform-origin:226px 172px;animation:calmArmL 5.3s ease-in-out infinite}.caR{transform-origin:252px 160px;animation:calmArmR 6.1s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.tw,.cl,.cac,.caL,.caR{animation:none}.tw{opacity:.8}}</style>'
+    + '<style>.tw{fill:#fff;animation:calmTw 3s ease-in-out infinite}@keyframes calmTw{0%,100%{opacity:.2}50%{opacity:1}}.cl{animation:calmDrift 90s linear infinite}@keyframes calmDrift{from{transform:translateX(-200px)}to{transform:translateX(560px)}}@keyframes calmSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}@keyframes calmArmL{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.8deg)}}@keyframes calmArmR{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.8deg)}}.cac{transform-origin:240px 245px;animation:calmSway 7s ease-in-out infinite}.caL{transform-origin:226px 172px;animation:calmArmL 5.3s ease-in-out infinite}.caR{transform-origin:252px 160px;animation:calmArmR 6.1s ease-in-out infinite}</style>'
     + '<rect width="480" height="260" fill="url(#calmSky)"/><g>' + dots + '</g>'
     + '<mask id="calmMoon"><rect width="480" height="260" fill="#fff"/><circle cx="399" cy="124" r="24" fill="#000"/></mask><circle cx="385" cy="132" r="26" fill="#f4efd8" mask="url(#calmMoon)"/>'
     + cloud(0, 70, 1.2, 100, 20) + cloud(0, 128, 0.9, 130, 85) + cloud(0, 175, 1.5, 85, 50) + cloud(0, 100, 0.7, 115, 5)
