@@ -1538,7 +1538,7 @@ const roomOrder = (o) => {
       state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0);
       { const d1 = Number(state.paint.drinks) || 0, l0 = palLevelOf(palD0), l1 = palLevelOf(d1); if (dl.length) { palLog(PAL_DRINK_LINE[drinkKind(dl[dl.length - 1])] || 'Another drink. Another splash.'); if (l1 > l0) palLog('Level up: ' + PAL_MOODS[l1] + '. ' + PAL_LEVEL_LINE[l1]); } }
       state.paint.colors = state.paint.colors || {}; for (const i of dl) { const k = drinkKind(i); state.paint.colors[k] = (state.paint.colors[k] || 0) + i.qty; }   // collective color: what the room drinks decides what Pal paints with
-      const ks = paid.map((i) => (isFoodItem(i.id) ? foodKind(i) : drinkKind(i))); state.paint.last = { at: Date.now(), kind: ks[ks.length - 1] }; state.paint.recent = (state.paint.recent || []).concat(ks).slice(-12);
+      const ks = paid.map((i) => (isFoodItem(i.id) ? foodKind(i) : drinkKind(i))); const its = {}; for (const i of dl) { const k = drinkKind(i); its[k] = (its[k] || 0) + (Number(i.qty) || 1); } state.paint.last = { at: Date.now(), kind: ks[ks.length - 1], items: Object.entries(its).map(([kind, qty]) => ({ kind, qty })) };   // items: how many of each drink, so a big order paints a lot state.paint.recent = (state.paint.recent || []).concat(ks).slice(-12);
     }
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
     const ks = Object.keys(v.orders); if (ks.length > 1500) for (const k of ks.slice(0, ks.length - 1500)) delete v.orders[k];

@@ -810,7 +810,7 @@ function paintHelpers(on) {
     if (!palP.lastOrderAt) palP.lastOrderAt = Date.now();
     palLevel(paintState.drinks || 0);
     const ld = paintState.last;   // a new drink was ordered: Pal picks up that very drink
-    if (palP.lastDrinkAt === undefined) palP.lastDrinkAt = ld ? ld.at : 0; else if (ld && ld.at !== palP.lastDrinkAt) { palP.lastDrinkAt = ld.at; palP.lastOrderAt = Date.now(); palWake(true); palDrink(10000, true, ld.kind); if (paintState.collective && PAL_COLORS[ld.kind]) { setTimeout(() => { if (paintState.collective) palSplash(ld.kind); }, 1500); const cw = PAL_COLORS[ld.kind][2]; setTimeout(() => { if (Date.now() >= pHold && !palP.nap) { joshSayP(['Ah, ' + cw + '! Straight onto the palette.', 'More ' + cw + '! The canvas is getting interesting.', 'That is a lovely ' + cw + '. I will use it wisely. Maybe.'][Math.floor(ld.at / 1000) % 3]); pHold = Date.now() + 8000; } }, 9600); } }
+    if (palP.lastDrinkAt === undefined) palP.lastDrinkAt = ld ? ld.at : 0; else if (ld && ld.at !== palP.lastDrinkAt) { palP.lastDrinkAt = ld.at; palP.lastOrderAt = Date.now(); palWake(true); palDrink(10000, true, ld.kind); if (paintState.collective && PAL_COLORS[ld.kind]) { { const its = (ld.items && ld.items.length ? ld.items : [{ kind: ld.kind, qty: 1 }]).filter((i) => PAL_COLORS[i.kind]); its.forEach((it, n) => setTimeout(() => { if (paintState.collective) palSplash(it.kind, it.qty); }, 1500 + n * 1300)); } const cw = PAL_COLORS[ld.kind][2]; setTimeout(() => { if (Date.now() >= pHold && !palP.nap) { joshSayP(['Ah, ' + cw + '! Straight onto the palette.', 'More ' + cw + '! The canvas is getting interesting.', 'That is a lovely ' + cw + '. I will use it wisely. Maybe.'][Math.floor(ld.at / 1000) % 3]); pHold = Date.now() + 8000; } }, 9600); } }
   }
   const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b></b></div>' + qrMarkup(); if (on && q.firstChild) { const cap = q.querySelector('b'); if (cap) cap.textContent = 'Scan to order drinks, food and pay' + (paintState.collective ? '' : ' for Paint Night'); }
   if (on) {   // someone just ordered: Pal thanks them by first name, as Captain Josh does on the Vinny screens
@@ -1051,7 +1051,7 @@ function palColorsSync(on) {   // keeps Pal's palette dots, the big palette pane
   { const r = document.createElement('div'); r.className = 'prow ptot'; const nm = document.createElement('span'); nm.className = 'pnm'; nm.textContent = 'Total'; const ct = document.createElement('span'); ct.className = 'pct'; ct.textContent = Math.max(paintState.drinks || 0, Object.values(c).reduce((t, n) => t + n, 0)); r.append(nm, ct); gr.append(r); }
 }
 // Collective color, direct: each new drink makes Pal swing his brush to a spot and splash that drink's color on the painting (a layer above the square-by-square painting)
-const palSplashes = [], palSplashQ = []; let palSplashBusy = false;
+const palSplashes = [], palSplashQ = []; let palSplashBusy = false, palPromptShown = false;
 function palSplashDraw(now) {
   const c = $('pSplash'); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, PAL_W, PAL_H); g.lineCap = 'round'; g.lineJoin = 'round';
   for (const s of palSplashes) {
@@ -1130,6 +1130,47 @@ function palGlassMake(x, y, col, kind) {   // he draws the glass that was just o
   for (let k = 0, m = Math.floor(ri(8, 18)); k < m; k++) { const a = R() * 6.2832, d = ri(50, 135) * sc; parts.push({ t: 'dot', x, y, dx: Math.cos(a) * d, dy: Math.sin(a) * d, r: ri(1.2, 7.5) }); }
   return { x, y, col, alpha: .92, t0: performance.now(), dur: 1800, parts };
 }
+// No drinks yet: he asks for one, in slightly messy pen handwriting (real strokes, not a font), until the first order inspires him
+const PAL_PEN = (() => {   // a tiny single-stroke alphabet in x-height units: baseline y=0, x-height y=-1, ascender y=-1.8, descender y=+.8
+  const arc = (cx, cy, rx, ry, a0, a1, n = 14) => { const o = []; for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; o.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } return o; };
+  const bowl = (cx) => arc(cx, -.5, .45, .5, -1.2, -1.2 - 6.5), arch = (x0, x1) => [[x0, -.65], [x0 + (x1 - x0) * .3, -1], [x0 + (x1 - x0) * .7, -.97], [x1, -.6], [x1, 0]];
+  return {
+    o: { w: 1, s: [arc(.5, -.5, .48, .5, -1.4, -1.4 - 6.6)] }, c: { w: .95, s: [arc(.52, -.5, .47, .5, -.75, -5.55)] },
+    a: { w: 1.05, s: [bowl(.45), [[.92, -.95], [.93, -.4], [.92, 0]]] }, d: { w: 1.05, s: [bowl(.45), [[.92, -1.85], [.93, -.8], [.92, 0]]] },
+    b: { w: 1.05, s: [[[.05, -1.85], [.04, -.9], [.05, 0]], arc(.52, -.5, .45, .5, -3.3, -3.3 + 6.5)] }, p: { w: 1.05, s: [[[.05, -.95], [.04, 0], [.05, .8]], arc(.52, -.5, .45, .5, -3.3, -3.3 + 6.5)] },
+    e: { w: 1, s: [[[.05, -.5], [.5, -.52], [.95, -.5]].concat(arc(.5, -.5, .45, .5, 0, -5.5).slice(0))] },
+    g: { w: 1.05, s: [bowl(.45), [[.92, -.95], [.93, -.2], [.92, .4], [.7, .75], [.35, .78], [.1, .55]]] },
+    n: { w: 1, s: [[[.05, -1], [.05, 0]], arch(.05, .92)] }, h: { w: 1, s: [[[.05, -1.85], [.05, 0]], arch(.05, .92)] },
+    m: { w: 1.1, s: [[[.05, -1], [.05, 0]], [[.05, -.65], [.22, -1], [.5, -.92], [.52, 0]], [[.52, -.65], [.7, -1], [.98, -.92], [1, 0]]] },
+    r: { w: .7, s: [[[.05, -1], [.05, 0]], [[.05, -.6], [.22, -.95], [.55, -.95]]] }, i: { w: .22, s: [[[.05, -1], [.05, 0]], [[.05, -1.45], [.06, -1.4]]] },
+    s: { w: .8, s: [[[.72, -.88], [.4, -1.02], [.1, -.85], [.2, -.55], [.55, -.4], [.72, -.18], [.5, .02], [.1, -.05]]] },
+    t: { w: .7, s: [[[.3, -1.5], [.3, -.3], [.38, -.02], [.62, -.05]], [[.02, -1], [.62, -1]]] },
+  };
+})();
+function palPromptMake() {
+  const R = Math.random, ri = (a, b) => a + R() * (b - a), lines = ['order something', 'so i can be', 'inspired to paint'], gap = .24, spc = .6, strokes = [];
+  lines.forEach((txt, li) => {
+    let wsum = 0; for (const ch of txt) wsum += (ch === ' ' ? spc : PAL_PEN[ch].w + gap);
+    const xh = Math.min(30, 390 / wsum), tilt = ri(-.05, .05), sk = ri(.08, .2), x0 = (PAL_W - wsum * xh) / 2 + ri(-6, 6), yb = 104 + li * 72 + ri(-4, 4);
+    let pen = 0;
+    for (const ch of txt) {
+      if (ch === ' ') { pen += spc; continue; }
+      const L = PAL_PEN[ch], sc = ri(.9, 1.12), rot = ri(-.1, .1), dy = ri(-.1, .1), cr = Math.cos(rot), sr = Math.sin(rot), cw = L.w / 2;
+      for (const st of L.s) {
+        const pts = st.map(([px, py]) => {
+          let ux = (px - cw) * sc + ri(-.03, .03), uy = py * sc + ri(-.03, .03);
+          const rx = ux * cr - uy * sr + cw, ry = ux * sr + uy * cr + dy; const X = (pen + rx - ry * sk) * xh, Y = ry * xh;   // slanted like quick handwriting
+          return [x0 + X * Math.cos(tilt) - Y * Math.sin(tilt), yb + X * Math.sin(tilt) + Y * Math.cos(tilt)];
+        });
+        let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+        strokes.push({ t: 'ink', pts, len, w: ri(3, 4), col: '#2B2118' });
+      }
+      pen += L.w + gap;
+    }
+  });
+  const n = strokes.length; strokes.forEach((q, i) => { q.a0 = i / n * .94; q.span = Math.max(.05, .94 / n * 1.3); });
+  return { x: PAL_W / 2, y: 150, col: '#2B2118', alpha: .9, t0: performance.now(), dur: 5200, prompt: true, parts: strokes };
+}
 function palSignMake(x, y, lv) {   // when he is merry he signs the painting, and it gets sloppier the merrier he is
   const R = Math.random, ri = (a, b) => a + R() * (b - a), big = lv >= 4, sz0 = big ? ri(34, 44) : ri(23, 30), txt = 'Pal wuz heer', rot = ri(-.28, .28), c = Math.cos(rot), sn = Math.sin(rot), msg = big ? 5 : 2.2;
   x = Math.max(135, Math.min(PAL_W - 135, x)); y = Math.max(75, Math.min(PAL_H - 70, y));
@@ -1139,7 +1180,13 @@ function palSignMake(x, y, lv) {   // when he is merry he signs the painting, an
   if (big || R() < .5) { const pts = [], u = sz0 * txt.length * .55; for (let k = 0; k <= 14; k++) pts.push([x + (k / 14 - .5) * u * c - Math.sin(k * 1.3) * 4 * sn, y + sz0 * .5 + (k / 14 - .5) * u * sn + Math.sin(k * 1.3) * 4 * c]); let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); parts.push({ t: 'ink', pts, len, w: 3, col: parts[0].col, a0: .8, span: .2 }); }
   return { x, y, col: '#2B2118', alpha: .95, t0: performance.now(), dur: 2400, parts };
 }
-function palSplashMake(x, y, col, drink) {
+function palSplashMake(x, y, col, drink, qty) {
+  if (drink === 'prompt') return palPromptMake();
+  if (qty > 1 && drink !== 'sign') {   // a big order spends more paint: the more glasses, the more of its colour splashed around the one drawing
+    const base = palSplashMake(x, y, col, drink, 1), extra = Math.min(8, Math.round((qty - 1) * .9) + 1);
+    for (let k = 0; k < extra; k++) { const e = palSplashMake(Math.max(30, Math.min(PAL_W - 30, x + (Math.random() - .5) * 190)), Math.max(30, Math.min(PAL_H - 30, y + (Math.random() - .5) * 140)), col, undefined, 1); base.parts.push(...e.parts); }
+    if (!base.dur) base.dur = 650; base.dur += extra * 90; return base;
+  }
   if (drink === 'sign') return palSignMake(x, y, palP.lv);
   if (drink && paintState.glasses === false) drink = undefined;   // the bar chose splashes only
   if (drink && PAL_GLASS[drink]) { const g = palGlassMake(x, y, col, drink); if (Math.random() < .45) g.parts.push(...palSplashMake(30 + Math.random() * (PAL_W - 60), 30 + Math.random() * (PAL_H - 60), col).parts); return g; }
@@ -1155,19 +1202,23 @@ function palSplashMake(x, y, col, drink) {
   if (kind === 'slab') { parts.push({ t: 'slab', x, y, w: ri(30, 120) * sz, h: ri(10, 60) * sz, rot: ri(-.8, .8), rd: ri(0, .45) }); if (R() < .5) dots(Math.floor(ri(2, 6)), 40, 100, 1); }
   return { x, y, col, alpha: ri(.62, .95), t0: performance.now(), parts };
 }
-function palSplashClear() { palSplashes.length = 0; palSplashQ.length = 0; palSplashBusy = false; palSplashDraw(0); }
+function palSplashClear() { palPromptShown = false; palSplashes.length = 0; palSplashQ.length = 0; palSplashBusy = false; palSplashDraw(0); }
 function palSplashNext() {
   if (palSplashBusy || !palSplashQ.length || !$('pSplash')) return;
-  const k = palSplashQ.shift(), col = k === 'sign' ? '#2B2118' : PAL_COLORS[k][0], sx = 50 + Math.random() * (PAL_W - 100), sy = 40 + Math.random() * (PAL_H - 80);
+  const qe = palSplashQ.shift(), k = qe.k, col = (k === 'sign' || k === 'prompt') ? '#2B2118' : PAL_COLORS[k][0], sx = 50 + Math.random() * (PAL_W - 100), sy = 40 + Math.random() * (PAL_H - 80);
   palSplashBusy = true; palP.col = col; palP.oops = { until: performance.now() + 1000, x: 99 + sx / PAL_W * 94, y: 33 + sy / PAL_H * 67.6 };
   setTimeout(() => {
-    const s = palSplashMake(sx, sy, col, k);
+    const s = palSplashMake(sx, sy, col, k, qe.q);
     palSplashes.push(s); if (palSplashes.length > 40) palSplashes.shift();
     const run = (now) => { palSplashDraw(now); if (now - s.t0 < (s.dur || 650) + 50) requestAnimationFrame(run); else { palSplashBusy = false; setTimeout(palSplashNext, 400); } };
     requestAnimationFrame(run);
   }, 900);
 }
-function palSplash(kind) { if ((!PAL_COLORS[kind] && kind !== 'sign') || palSplashQ.length >= 6) return; palSplashQ.push(kind); palSplashNext(); }
+function palSplash(kind, qty) {
+  if ((!PAL_COLORS[kind] && kind !== 'sign' && kind !== 'prompt') || palSplashQ.length >= 6) return;
+  if (kind !== 'prompt') { const i = palSplashes.findIndex((s) => s.prompt); if (i >= 0) { palSplashes.splice(i, 1); palSplashDraw(performance.now()); } const q = palSplashQ.findIndex((e) => e.k === 'prompt'); if (q >= 0) palSplashQ.splice(q, 1); }   // the first order has inspired him: the request is wiped
+  palSplashQ.push({ k: kind, q: Math.max(1, Math.floor(Number(qty)) || 1) }); palSplashNext();
+}
 function palColorQuote() {
   const list = palColorList(), c = paintState.colors || {};
   if (!list.length) return ['My palette is empty! The first drink decides my first color.', 'Not a drop of color yet. Somebody order something colorful!'][pQi % 2];
@@ -1237,6 +1288,7 @@ function palStdUi() {
   let t = $('palTally'); const pal = $('pPalette');
   if (!t && pal && pal.parentNode) { t = document.createElement('div'); t.id = 'palTally'; t.className = 'paltally'; pal.parentNode.appendChild(t); }
   if (t) { const n = paintState.drinks || 0; t.hidden = !std || !n; t.textContent = n + (n === 1 ? ' drink ordered = 1 burst of inspiration' : ' drinks ordered = ' + n + ' bursts of inspiration'); }
+  if (std && !(paintState.drinks > 0) && !palPromptShown && !palSplashes.length && !palSplashQ.length && !palSplashBusy && $('pSplash') && !isPhone()) { palPromptShown = true; palSplash('prompt'); }
   const cap = document.querySelector('#pQr b'); if (cap) cap.textContent = std ? 'Scan, order, and see what Pal paints' : 'Scan to order drinks, food and pay for Paint Night';
 }
 // The gallery: the picture only exists in this browser, so the big screen saves it (every few minutes, when the mode changes, and when the bar panel asks)
@@ -1244,7 +1296,7 @@ let palSnapSize = 0, palSnapReq = null, palSnapBusy = false;
 async function palSnap(force) {
   if (palSnapBusy || isPhone() || document.documentElement.classList.contains('embedpal') || !paintState.on) return;
   const coll = !!paintState.collective;
-  if (!force && (coll ? !palSplashes.length : !(palP.data && palP.pass >= 0))) return;   // nothing painted yet (a manual save still goes through)
+  if (!force && (coll ? !palSplashes.some((s) => !s.prompt) : !(palP.data && palP.pass >= 0))) return;   // nothing painted yet (a manual save still goes through)
   palSnapBusy = true;
   try {
     const W = PAL_W * 2, H = PAL_H * 2, o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d');
