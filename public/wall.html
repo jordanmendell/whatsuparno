@@ -70,7 +70,7 @@
   #pPalette { width: 100%; padding: 6vh 6vw; box-sizing: border-box; color: #f1e8d0; } #pPalette h2 { font: 500 6vh/1 Georgia, serif; margin: 0 0 1vh; } #pPalette .psub { font-size: 2.6vh; opacity: .7; margin: 0 0 4vh; } #pPalette .prow { display: flex; align-items: center; gap: 1.6vw; margin: 0 0 2.2vh; font-size: 3vh; } #pPalette .psw { flex: none; border-radius: 50%; } #pPalette .pnm { flex: none; width: 15vw; } #pPalette .pbar { flex: 1; height: 2.6vh; border-radius: 1.3vh; background: rgba(255,255,255,.08); overflow: hidden; } #pPalette .pbar i { display: block; height: 100%; border-radius: 1.3vh; transition: width 1.2s; } #pPalette .pct { flex: none; width: 4vw; text-align: right; opacity: .8; } #pPalette .pnone { font-size: 3.4vh; opacity: .7; }
   #sPaint.pcoll #pLeft { width: 74vw; gap: 1.5vh; padding: 2vh 1.2vw; justify-content: space-between; } #sPaint.pcoll #pLeft .cap { display: flex; flex-direction: column; align-items: center; } #sPaint.pcoll #pLeft .cap .bub { min-height: 14vh; font-size: 3.6vh; } #sPaint.pcoll #pLeft .cap .jav { width: 100%; max-width: 100vh; margin: 0 auto; }
   #sPaint.pcoll .pmain { flex-direction: column; justify-content: center; gap: 4vh; padding: 2vh 1.2vw; box-sizing: border-box; } #sPaint.pcoll .pmain .pqr { flex-direction: column; gap: 1.2vh; font-size: 2.6vh; padding: 1.4vh 1vw; text-align: center; } #sPaint.pcoll .pmain .pqr svg { height: 14vh; width: 14vh; }
-  #sPaint.pcoll #pPalette { padding: 0; } #sPaint.pcoll #pPalette h2 { font-size: 3.4vh; margin-bottom: 1.4vh; } #sPaint.pcoll #pPalette .psub { display: none; } #sPaint.pcoll #pPalette .pgrid2 { display: flex; flex-direction: column; gap: 1.2vh; } #sPaint.pcoll #pPalette .prow { margin: 0; gap: .9vw; font-size: 3.2vh; } #sPaint.pcoll #pPalette .prow.pzero { opacity: .35; } #sPaint.pcoll #pPalette .prow.ptot { margin-top: .8vh; padding-top: 1.4vh; border-top: .2vh solid #ffffff33; font-weight: 500; } #sPaint.pcoll #pPalette .prow.ptot .pnm { padding-left: 3.9vh; } #sPaint.pcoll #pPalette .pnm { flex: 1; width: auto; } #sPaint.pcoll #pPalette .pct { width: auto; min-width: 2ch; text-align: right; opacity: 1; } #sPaint.pcoll #pPalette .pnone { font-size: 2.2vh; }
+  #sPaint.pcoll #pPalette { padding: 0; } #sPaint.pcoll #pPalette h2 { font-size: 5vh; margin-bottom: 1.6vh; } #sPaint.pcoll #pPalette .psub { display: none; } #sPaint.pcoll #pPalette .pgrid2 { display: flex; flex-direction: column; gap: 1.2vh; } #sPaint.pcoll #pPalette .prow { margin: 0; gap: .9vw; font-size: 3.2vh; } #sPaint.pcoll #pPalette .prow.pzero { opacity: .35; } #sPaint.pcoll #pPalette .prow.ptot { margin-top: .8vh; padding-top: 1.4vh; border-top: .2vh solid #ffffff33; font-weight: 500; } #sPaint.pcoll #pPalette .prow.ptot .pnm { padding-left: 3.9vh; } #sPaint.pcoll #pPalette .pnm { flex: 1; width: auto; } #sPaint.pcoll #pPalette .pct { width: auto; min-width: 2ch; text-align: right; opacity: 1; } #sPaint.pcoll #pPalette .pnone { font-size: 3.4vh; line-height: 1.25; opacity: .9; margin: 0 0 1vh; }
   .pmain { flex: 1; min-width: 0; height: 100vh; display: flex; align-items: center; justify-content: center; }
   #sPaint img { max-width: 100%; max-height: 100vh; width: 100%; height: 100vh; object-fit: contain; display: block; }
   #paintNone { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; color: #f1e8d0; } #paintNone b { font: 500 7vh/1 Georgia, serif; } #paintNone span { font-size: 2.6vh; opacity: .7; }
@@ -1039,7 +1039,7 @@ function palLoad(src) {   // the photo changed (or the page came up): start pain
   palSplashClear(); palStop(); palWake(true); palFigClear(); palP.oops = null; palP.src = src; palP.data = null; palP.pass = -1;
   const c = $('pCanvas'); if (c) { const g = c.getContext('2d'); g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H); }
   palP.tx = palP.ax = 108; palP.ty = palP.ay = 92; palArm(108, 92);
-  if (src === 'collective') { palP.data = []; palRestart(); palPhoneCatchUp(); return; }
+  if (src === 'collective') { palP.data = []; palRestart(); palPhoneCaught = false; palPhoneCatchUp(); return; }
   if (!src || isPhone()) return;
   const im = new Image();
   im.onload = () => {
@@ -1326,13 +1326,13 @@ function palStdUi() {
   if (std && !(paintState.drinks > 0) && !palPromptShown && !palSplashes.length && !palSplashQ.length && !palSplashBusy && $('pSplash')) { palPromptShown = true; palSplash('prompt'); }
   const cap = document.querySelector('#pQr b'); if (cap) cap.textContent = std ? 'Scan to order drinks, food and pay (and help Pal draw)' : 'Scan to order drinks, food and pay for Paint Night';
 }
-// A phone opening the wall mid-night has no painting in its own browser: start from the last picture the big screen saved tonight
+// A wall (or phone) opened or refreshed mid-night has no painting in its own browser: start from the last picture saved tonight, so a refresh or deploy never loses it
 async function palPhoneCatchUp() {
-  if (!isPhone() || palPhoneCaught) return; palPhoneCaught = true;
+  if (palPhoneCaught || !paintState.collective || !(paintState.drinks > 0)) return; palPhoneCaught = true;
   try {
     const l = (await (await fetch('/api/paintings', { cache: 'no-store' })).json()).paintings || [], p = l.filter((x) => x.mode === 'standard').sort((a, b) => b.at - a.at)[0];
     if (!p || Date.now() - p.at > 8 * 3600e3) return;
-    const im = new Image(); im.onload = () => { const c = $('pCanvas'); if (c && paintState.collective && !palSplashes.length) c.getContext('2d').drawImage(im, 0, 0, PAL_W, PAL_H); }; im.src = p.url;
+    const im = new Image(); im.onload = () => { const c = $('pCanvas'); if (c && paintState.collective) c.getContext('2d').drawImage(im, 0, 0, PAL_W, PAL_H); }; im.src = p.url;
   } catch {}
 }
 let palPhoneCaught = false;
@@ -1359,7 +1359,7 @@ async function palSnap(force) {
     for (const id of ['pCanvas', 'pSplash', 'pFig']) { const c = $(id); if (c && !(id === 'pFig' && c.classList.contains('pfade'))) g.drawImage(c, 0, 0, W, H); }
     const blob = await new Promise((ok) => o.toBlob(ok, 'image/jpeg', .88));
     if (!blob || (!force && blob.size === palSnapSize)) return;   // unchanged since the last save
-    const k = venueKey(), r = await fetch('/api/wall/painting?mode=' + (coll ? 'standard' : 'paint') + '&drinks=' + (paintState.drinks || 0) + (force ? '&force=1&sr=' + (paintState.saveReq || 0) : '') + (k ? '&k=' + encodeURIComponent(k) : ''), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+    const k = venueKey(), r = await fetch('/api/wall/painting?mode=' + (coll ? 'standard' : 'paint') + '&drinks=' + (paintState.drinks || 0) + '&prog=' + (coll ? 0 : palP.doneAt ? 99 : Math.max(0, palP.pass) * 3 + (palP.layer || 0) + (palP.order && palP.order.length ? palP.i / palP.order.length : 0)).toFixed(3) + (force ? '&force=1&sr=' + (paintState.saveReq || 0) : '') + (k ? '&k=' + encodeURIComponent(k) : ''), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
     if (r.ok) palSnapSize = blob.size;
   } catch (e) {} finally { palSnapBusy = false; }
 }

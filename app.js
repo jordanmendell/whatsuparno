@@ -1834,13 +1834,14 @@ async function handleApi(req, res, url) {
     let buf;
     try { buf = await readBuffer(req, 4 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'Too big' }); }
     if (sniffImage(buf) !== 'jpg') return send(res, 400, { error: 'JPEG only' });
-    const now = Date.now(), mode = url.searchParams.get('mode') === 'paint' ? 'paint' : 'standard', date = nightKey(now), drinks = Math.max(0, Math.floor(Number(url.searchParams.get('drinks')) || 0)), force = url.searchParams.get('force') === '1';
+    const now = Date.now(), mode = url.searchParams.get('mode') === 'paint' ? 'paint' : 'standard', date = nightKey(now), drinks = Math.max(0, Math.floor(Number(url.searchParams.get('drinks')) || 0)), force = url.searchParams.get('force') === '1', prog = Math.max(0, Number(url.searchParams.get('prog')) || 0);
     let rec = state.paintings.find((p) => p.date === date && p.mode === mode);
     if (rec && !force && now - rec.at < 60000) return send(res, 200, { ok: true, skipped: true });
+    if (rec && !force && (drinks < (rec.drinks || 0) || prog < (rec.prog || 0))) return send(res, 200, { ok: true, skipped: true });   // a refreshed wall starts over: its fresher-looking but emptier picture must not replace tonight's fuller one
     const name = crypto.randomBytes(12).toString('hex') + '.jpg';
     fs.mkdirSync(UPLOAD_DIR, { recursive: true }); fs.writeFileSync(path.join(UPLOAD_DIR, name), buf); storage.queueFile('uploads/' + name, buf, 'image/jpeg');
-    if (rec) { try { fs.unlinkSync(path.join(UPLOAD_DIR, rec.file)); } catch {} storage.deleteFile('uploads/' + rec.file).catch(() => {}); rec.file = name; rec.at = now; rec.drinks = drinks; rec.level = palLevelOf(drinks); }
-    else { rec = { id: crypto.randomBytes(6).toString('hex'), date, mode, drinks, level: palLevelOf(drinks), at: now, file: name }; state.paintings.push(rec); }
+    if (rec) { try { fs.unlinkSync(path.join(UPLOAD_DIR, rec.file)); } catch {} storage.deleteFile('uploads/' + rec.file).catch(() => {}); rec.file = name; rec.at = now; rec.drinks = drinks; rec.prog = prog; rec.level = palLevelOf(drinks); }
+    else { rec = { id: crypto.randomBytes(6).toString('hex'), date, mode, drinks, prog, level: palLevelOf(drinks), at: now, file: name }; state.paintings.push(rec); }
     while (state.paintings.length > 500) { const old = state.paintings.sort((a, b) => a.at - b.at).shift(); try { fs.unlinkSync(path.join(UPLOAD_DIR, old.file)); } catch {} storage.deleteFile('uploads/' + old.file).catch(() => {}); }
     save(); return send(res, 200, { ok: true, id: rec.id });
   }
