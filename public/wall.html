@@ -798,7 +798,8 @@ function palGagTick() {
   const a = $('pJav'); if (!a || !paintState.on) return; const now = Date.now(), idle = now - (palP.lastOrderAt || now);
   if (palP.doneAt && !palP.nap && idle > 180000 && !a.classList.contains('spritz')) { palNap(); return; }
   if (palP.nap || a.classList.contains('spritz') || now < palG.busyUntil || now < pHold) return;
-  if (palP.lv >= 1 && palP.pass >= 0 && palP.raf && !palP.doneAt && now >= palG.figAt) { palG.figAt = now + 40000 + Math.random() * 50000; if (palFig()) return; }   // merry: he paints a dazed stick figure on top of the painting
+  // Stick figures are switched off for now (uncomment to bring them back):
+  //   if (palP.lv >= 1 && palP.pass >= 0 && palP.raf && !palP.doneAt && now >= palG.figAt) { palG.figAt = now + 40000 + Math.random() * 50000; if (palFig()) return; }   // merry: he paints a dazed stick figure on top of the painting
   if (idle > 600000 && now - palG.thirstAt > 300000) { palG.thirstAt = now; palDrink(14000, true, 'empty'); return; }
   if (now < palG.nextAt) return; palG.nextAt = now + 60000 + Math.random() * 90000;
   if (palP.doneAt) return;
