@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>window.__BUILD__='%BUILD%';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pal Étte · Surf Ventura's World Famous Painter</title>
@@ -1305,6 +1306,16 @@ function palStdUi() {
   if (std && !(paintState.drinks > 0) && !palPromptShown && !palSplashes.length && !palSplashQ.length && !palSplashBusy && $('pSplash') && !isPhone()) { palPromptShown = true; palSplash('prompt'); }
   const cap = document.querySelector('#pQr b'); if (cap) cap.textContent = std ? 'Scan, order, and see what Pal paints' : 'Scan to order drinks, food and pay for Paint Night';
 }
+// A new deploy: the big screen reloads itself. It waits for a quiet moment (no order in the last 90 s) but never longer than 5 minutes,
+// and saves the painting to the gallery first, because the picture lives only in this browser.
+let wallNewBuild = '', wallNewSince = 0;
+async function wallCheckBuild() {
+  try { const j = await (await fetch('/api/version', { cache: 'no-store' })).json(); if (j && j.build && window.__BUILD__ && j.build !== window.__BUILD__) { if (!wallNewBuild) wallNewSince = Date.now(); wallNewBuild = j.build; } else { wallNewBuild = ''; } } catch { return; }
+  if (!wallNewBuild) return;
+  const quiet = !palP.lastOrderAt || Date.now() - palP.lastOrderAt > 90000;
+  if (quiet || Date.now() - wallNewSince > 300000) { try { await palSnap(false); } catch {} location.reload(); }
+}
+setInterval(wallCheckBuild, 30000);
 // The gallery: the picture only exists in this browser, so the big screen saves it (every few minutes, when the mode changes, and when the bar panel asks)
 let palSnapSize = 0, palSnapReq = null, palSnapBusy = false;
 async function palSnap(force) {
