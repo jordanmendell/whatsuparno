@@ -31,7 +31,7 @@
   @keyframes bl{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.8)}}
   .cap span{font:600 13px system-ui,sans-serif;color:#c0392b;letter-spacing:.04em;font-variant-numeric:tabular-nums}
   #log{width:100%;max-width:560px;margin:18px 0 0;padding:0 6px;box-sizing:border-box;font:400 15px/1.45 system-ui,sans-serif;color:#556b63;text-align:center}
-  #log p{margin:0 0 3px}#log .lh{margin:0 0 8px;font-weight:600;color:#1d2b25}
+  #log p{margin:0 0 3px}#log .lh{margin:0 0 8px;font-weight:600;color:#1d2b25}#log .now{display:inline-block;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fff;box-shadow:0 1px 6px #0001;color:#1d2b25;font-weight:600}#log .now .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:8px;vertical-align:middle}
   .scene{width:100%;max-width:560px;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.12)}
   .scene svg{display:block;width:100%;height:auto}
   .scene.paint{position:relative;aspect-ratio:5/4;background:#241B2A}@media(max-width:480px){.scene.paint{aspect-ratio:1/1}}
@@ -251,8 +251,9 @@ const render=()=>{
   const tNow=tq===null?+o.hour*60+ +o.minute:Math.round(((parseFloat(tq)*60+off)%1440+1440)%1440);
   const tl=timeline(day,off);let i=tl.findIndex(x=>tNow>=x.s&&tNow<x.e);if(i<0)i=tl.length-1;
   const ph=phase((((tNow-off)/60)%24+24)%24);
-  const lk=day+'#'+i;if(lk!==shownLog){shownLog=lk;const done=tl.slice(0,i).reverse().slice(0,5).map(x=>fmt(x.s)+' \u00b7 '+PAST[x.a]+'.');   // the last five things he finished, newest first, with when they started
-    document.getElementById('log').innerHTML=done.length?'<p class="lh">Earlier today</p>'+done.map(t=>'<p>'+t+'</p>').join(''):''}
+  const lk=day+'#'+i+(paintOn?'P'+(workOn?'W':'')+(paintCol?'C':''):'');if(lk!==shownLog){shownLog=lk;const done=tl.slice(0,i).reverse().slice(0,5).map(x=>fmt(x.s)+' \u00b7 '+PAST[x.a]+'.');   // the last five things he finished, newest first, with when they started
+    const nowT=workOn?'At work, painting what you order':paintOn?(paintCol?'Painting Collective Color at Surf Ventura':'Painting at Paint Night'):(()=>{const t=IS[tl[i].a]||'';return t.charAt(0).toUpperCase()+t.slice(1)})();   // what he is doing right now
+    document.getElementById('log').innerHTML='<p class="lh">Today</p><p class="now"><span class="dot"></span>Now \u00b7 '+nowT+'</p>'+done.map(t=>'<p>'+t+'</p>').join('')}
   const key=paintOn?'paint'+(paintCol?'C':'')+(workOn?'W':''):day+'#'+i+ph;if(key===shown)return;shown=key;
   if(paintOn){   // Paint Night is on: he is at his easel in the bar, the very same Pal as on the wall screen (the wall page in a bare mode)
     sc.className='scene paint';sc.innerHTML=BARBG+'<iframe src="/wall?pal=1" title="Pal \u00c9tte at work at Surf Ventura" allowtransparency="true"></iframe>';
