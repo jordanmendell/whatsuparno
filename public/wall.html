@@ -240,9 +240,8 @@
   /* Standard night: say that ordering makes Pal paint */
   #pLeft > .palbn { position: absolute !important; z-index: 5 !important; left: 0; right: 0; bottom: 0; padding: 14px 28px; background: linear-gradient(90deg, #e61f5a, #ff7a45); color: #fff; font: 800 clamp(26px, 2.3vw, 48px)/1.15 Inter, system-ui, sans-serif; display: flex; align-items: center; gap: 20px; z-index: 5 !important; }
   #sPaint .palbn img { flex: none; width: clamp(64px, 4.8vw, 100px); max-width: clamp(64px, 4.8vw, 100px); height: clamp(64px, 4.8vw, 100px); max-height: clamp(64px, 4.8vw, 100px); border-radius: 50%; border: 3px solid #fff; background: #fbeed0; object-fit: cover; }
-  .palbn[hidden], .paltally[hidden] { display: none; }
-  .paltally { margin: 10px 16px; color: #ff8fb0; font: 600 15px Inter, system-ui, sans-serif; text-align: center; }
-  html.embedpal .palbn, html.embedpal .paltally { display: none; }
+  .palbn[hidden] { display: none; }
+  html.embedpal .palbn { display: none; }
   /* the QR card breathes, so it draws the eye */
   @keyframes qrglow { 0%, 100% { background: #0f2340; box-shadow: inset 0 0 0 0 #6cc3ff00, 0 0 8px 0 #4aa3d633; border-color: #3a86b8; } 50% { background: #1b4a80; box-shadow: inset 0 0 40px 6px #6cc3ff66, 0 0 30px 8px #4aa3d688; border-color: #8fd2ff; } }
   #pQr { animation: qrglow 2.8s ease-in-out infinite; }
@@ -260,7 +259,6 @@
     #sPaint #pLeft > .palbn { order: 9; }
     #sPaint #pLeft > .palbn { position: relative !important; padding: 8px 12px; gap: 10px; font-size: 15px; }
     #sPaint #pLeft > .palbn img { width: 40px; max-width: 40px; height: 40px; max-height: 40px; }
-    .paltally { margin: 8px 12px; }
   }
 </style>
 </head>
@@ -925,7 +923,7 @@ function palLevel(drinks) {   // Pal gets merrier with every drink ordered tonig
   if (up && lv >= 3 && paintState.collective) setTimeout(() => { if (paintState.collective) palSplash('sign'); }, 5000);   // merry: he signs his work
 }
 function palArm(x, y) {
-  if (palP.lv >= 3) { const j = (palP.lv - 2) * 1.5; x += (Math.random() - .5) * j; y += (Math.random() - .5) * j; }   // a shaky hand   // the arm and brush reach for (x, y) on the easel, in scene units
+  if (palP.lv >= 3) { const j = (palP.lv - 2) * .6; x += (Math.random() - .5) * j; y += (Math.random() - .5) * j; }   // a shaky hand   // the arm and brush reach for (x, y) on the easel, in scene units
   const sx = 80, sy = 110, hx = sx + (x - sx) * 0.55, hy = sy + (y - sy) * 0.55 + 7, set = (id, a) => { const e = $(id); if (e) for (const k in a) e.setAttribute(k, a[k]); };
   set('palArm', { x2: hx, y2: hy }); const bd = Math.hypot(x - hx, y - hy) || 1, ang = Math.atan2(y - hy, x - hx), hl = Math.min(10, bd - 1);   // the handle runs from the hand to the brush head, which sits on the canvas
   set('palBrush', { x1: hx, y1: hy, x2: x - Math.cos(ang) * hl, y2: y - Math.sin(ang) * hl }); set('palTip', { transform: 'translate(' + x + ' ' + y + ') rotate(' + (ang * 180 / Math.PI).toFixed(1) + ')' }); set('palBristle', { fill: palP.col });
@@ -1324,9 +1322,7 @@ document.querySelector('#sCrew .shared').dataset.mood = MOOD; addEventListener('
 // Standard night: banner, tally and QR caption that say ordering makes Pal paint
 function palStdUi() {
   const std = !!(paintState.on && paintState.collective), bn = $('palBn'); if (bn) bn.hidden = !std;
-  let t = $('palTally'); const pal = $('pPalette');
-  if (!t && pal && pal.parentNode) { t = document.createElement('div'); t.id = 'palTally'; t.className = 'paltally'; pal.parentNode.appendChild(t); }
-  if (t) { const n = paintState.drinks || 0; t.hidden = !std || !n; t.textContent = n + (n === 1 ? ' drink ordered = 1 burst of inspiration' : ' drinks ordered = ' + n + ' bursts of inspiration'); }
+  { const old = $('palTally'); if (old) old.remove(); }
   if (std && !(paintState.drinks > 0) && !palPromptShown && !palSplashes.length && !palSplashQ.length && !palSplashBusy && $('pSplash')) { palPromptShown = true; palSplash('prompt'); }
   const cap = document.querySelector('#pQr b'); if (cap) cap.textContent = std ? 'Scan to order drinks, food and pay (and help Pal draw)' : 'Scan to order drinks, food and pay for Paint Night';
 }
