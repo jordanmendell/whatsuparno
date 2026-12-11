@@ -21,22 +21,28 @@
 <style>
   :root { --bg: #13110f; --text: #e9e4d8; --muted: #a79f90; --gold: #e0a85b; --line: #ffffff1f; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #2a241d 0%, var(--bg) 60%) fixed; color: var(--text); font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
   header { text-align: center; padding: 36px 16px 8px; }
   header h1 { margin: 0; font: 400 clamp(30px, 6vw, 48px)/1.1 Georgia, 'Times New Roman', serif; color: var(--gold); }
   header p { margin: 8px 0 0; color: var(--muted); }
   main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 56px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
-  .card { background: #1c1916; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
-  .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .card .frame { margin: 12px 12px 0; padding: 8px; background: #8a5a1e; border-radius: 4px; box-shadow: inset 0 0 0 1px #4e2a05, inset 0 0 0 3px #b9791f; }
-  .card img { display: block; width: 100%; aspect-ratio: 480 / 345; object-fit: cover; background: #f1efe8; }
-  .card .cap { padding: 10px 14px 14px; }
-  .card .d { font-weight: 600; } .card .m { color: var(--muted); font-size: 14px; }
+  /* a gilded frame: bevelled gold moulding, a cream mat, and a brass plaque underneath */
+  .card { background: none; border: 0; border-radius: 0; padding: 6px 6px 10px; text-align: center; color: inherit; font: inherit; cursor: pointer; transition: transform .18s; }
+  .card:hover { transform: translateY(-3px); }
+  .card:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  .frame { padding: 15px; border-radius: 3px; background: linear-gradient(135deg, #f6dd8f 0%, #b8862a 22%, #7b5417 45%, #e0b95a 62%, #8f6320 82%, #d9b25a 100%);
+    box-shadow: 0 16px 30px -8px #000c, 0 4px 8px #0008, inset 0 1px 0 #fff8c9, inset 0 -1px 0 #4a2f06, inset 0 0 0 2px #5b3b0a, inset 0 0 0 4px #f0cf79, inset 0 0 0 7px #8a5e1b, inset 0 0 0 8px #3d2606; }
+  .mat { padding: 12px; background: linear-gradient(#f3ecda, #e6dcc3); box-shadow: inset 0 3px 8px #0007, inset 0 0 0 1px #0004, 0 0 0 1px #3d2606, 0 0 0 2px #f0cf79; }
+  .mat img { display: block; width: 100%; aspect-ratio: 480 / 345; object-fit: cover; background: #f1efe8; box-shadow: 0 0 0 1px #0006, 0 0 10px #0004 inset; }
+  .plaque { display: inline-block; margin-top: 14px; padding: 6px 16px; border-radius: 3px; background: linear-gradient(#e8c779, #b88a35); color: #2b1d05; box-shadow: 0 2px 4px #0009, inset 0 1px 0 #fff6c9, inset 0 -1px 0 #7a5517; text-shadow: 0 1px 0 #ffffff66; }
+  .plaque .d { font: 700 14px/1.25 Georgia, 'Times New Roman', serif; } .plaque .m { font: italic 12.5px/1.3 Georgia, serif; color: #4b3510; }
   .empty { text-align: center; color: var(--muted); padding: 60px 16px; }
   .lb { position: fixed; inset: 0; background: #000000e6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; z-index: 10; }
   .lb[hidden] { display: none; }
-  .lb img { max-width: min(96vw, 1100px); max-height: 72vh; border: 10px solid #8a5a1e; border-radius: 3px; background: #f1efe8; }
+  .lb .lbf { padding: 14px; background: linear-gradient(135deg, #f6dd8f 0%, #b8862a 22%, #7b5417 45%, #e0b95a 62%, #8f6320 82%, #d9b25a 100%); border-radius: 3px; box-shadow: 0 20px 50px #000, inset 0 1px 0 #fff8c9, inset 0 0 0 2px #5b3b0a, inset 0 0 0 4px #f0cf79, inset 0 0 0 7px #8a5e1b; }
+  .lb .lbm { padding: 12px; background: #efe8d6; box-shadow: inset 0 3px 8px #0007, 0 0 0 1px #3d2606; }
+  .lb img { display: block; max-width: min(88vw, 1000px); max-height: 66vh; background: #f1efe8; }
   .lb .t { text-align: center; } .lb .t b { font-weight: 600; } .lb .t span { color: var(--muted); }
   .lb .row { display: flex; gap: 10px; }
   .btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: #ffffff12; color: var(--text); font: inherit; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
@@ -53,7 +59,7 @@
   <p class="empty" id="empty" hidden>No paintings yet. Pal paints at the bar every night, so check back soon.</p>
 </main>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Painting">
-  <img id="lbImg" alt="">
+  <div class="lbf"><div class="lbm"><img id="lbImg" alt=""></div></div>
   <div class="t" id="lbT"></div>
   <div class="row"><a class="btn" id="lbDl" download>Download</a><button class="btn" id="lbX" type="button">Close</button></div>
 </div>
@@ -78,8 +84,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }
   $('empty').hidden = list.length > 0;
   list.forEach((p, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card';
-    const fr = document.createElement('div'); fr.className = 'frame'; const im = document.createElement('img'); im.src = p.url; im.loading = 'lazy'; im.alt = 'Painting from ' + when(p.date); fr.append(im);
-    const cap = document.createElement('div'); cap.className = 'cap'; const d = document.createElement('div'); d.className = 'd'; d.textContent = when(p.date); const m = document.createElement('div'); m.className = 'm'; m.textContent = sub(p); cap.append(d, m);
+    const fr = document.createElement('div'); fr.className = 'frame'; const mt = document.createElement('div'); mt.className = 'mat'; const im = document.createElement('img'); im.src = p.url; im.loading = 'lazy'; im.alt = 'Painting from ' + when(p.date); mt.append(im); fr.append(mt);
+    const cap = document.createElement('div'); cap.className = 'plaque'; const d = document.createElement('div'); d.className = 'd'; d.textContent = when(p.date); const m = document.createElement('div'); m.className = 'm'; m.textContent = sub(p); cap.append(d, m);
     b.append(fr, cap); b.onclick = () => open(i); $('grid').append(b);
   });
 })();
