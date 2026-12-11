@@ -238,8 +238,8 @@
   #pLeft > :not(svg.barbg) { position: relative; z-index: 1; }
   .tw { animation: tw 2.6s ease-in-out infinite; } .tw.t2 { animation-delay: .8s; } .tw.t3 { animation-delay: 1.6s; } @keyframes tw { 0%,100% { opacity: 1 } 50% { opacity: .15 } }
   /* Standard night: say that ordering makes Pal paint */
-  #pLeft > .palbn { position: absolute !important; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px 24px; background: linear-gradient(90deg, #e61f5a, #ff7a45); color: #fff; font: 700 26px/1.2 Inter, system-ui, sans-serif; display: flex; align-items: center; gap: 16px; z-index: 5; }
-  #sPaint .palbn img { flex: none; width: 64px; max-width: 64px; height: 64px; max-height: 64px; border-radius: 50%; border: 3px solid #fff; background: #fbeed0; object-fit: cover; }
+  #pLeft > .palbn { position: absolute !important; z-index: 5 !important; left: 0; right: 0; bottom: 0; padding: 14px 28px; background: linear-gradient(90deg, #e61f5a, #ff7a45); color: #fff; font: 800 clamp(26px, 2.3vw, 48px)/1.15 Inter, system-ui, sans-serif; display: flex; align-items: center; gap: 20px; z-index: 5 !important; }
+  #sPaint .palbn img { flex: none; width: clamp(64px, 4.8vw, 100px); max-width: clamp(64px, 4.8vw, 100px); height: clamp(64px, 4.8vw, 100px); max-height: clamp(64px, 4.8vw, 100px); border-radius: 50%; border: 3px solid #fff; background: #fbeed0; object-fit: cover; }
   .palbn[hidden], .paltally[hidden] { display: none; }
   .paltally { margin: 10px 16px; color: #ff8fb0; font: 600 15px Inter, system-ui, sans-serif; text-align: center; }
   html.embedpal .palbn, html.embedpal .paltally { display: none; }
