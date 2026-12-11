@@ -1103,7 +1103,7 @@ async function tick() {
   }
   if (pin === 'paint' && !paintState.on) pin = null;
   $('wnav').querySelector('[data-s=paint]').hidden = !paintState.on;
-  const pinned = pin && Date.now() < pinUntil ? pin : (pin = null, spotLiveOn ? 'spot' : null);   // the corner tabs pin a screen for a while, otherwise the wall rotates by itself
+  const pinned = pin && Date.now() < pinUntil ? pin : (pin = null, spotLiveOn || paintState.spot ? 'spot' : null);   // the corner tabs pin a screen for a while, otherwise the wall rotates by itself
   if (pinned === 'crew' && crewOn) show = 'sCrew'; else if (pinned === 'voy' && V) show = 'sVoy';
   if (paintState.on && (!pinned || pinned === 'paint')) show = 'sPaint';   // Paint night: the reference photo holds the wall
   showPaint(show === 'sPaint');

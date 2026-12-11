@@ -776,7 +776,7 @@
 </div>
 <div class="cols" id="viewGames" hidden style="grid-template-columns: minmax(0,1fr)">
   <section class="col" aria-label="Games">
-    <div class="pghead"><div><h2>Games</h2><p class="pgsub">Paint night for the big screen.</p></div></div>
+    <div class="pghead"><div><h2>Games</h2><p class="pgsub">Game mode for the big screen.</p></div></div>
     <div class="gamectl" id="paintCtl"></div>
     <div class="gamectl" id="crewCtl"></div>
   </section>
@@ -1237,9 +1237,9 @@ function renderPaintCtl() {
       data.paint = j.paint; paintMsg = 'Photo ready.'; renderPaintCtl();
     } catch (err) { msg.textContent = 'Could not use that photo' + (err && err.message && err.message.length < 80 ? ' (' + err.message + ')' : '') + '. Try a JPG or PNG.'; addBtn.disabled = false; }
   };
-  const mode = pt.on && !pt.collective ? 'paint' : 'standard';   // Standard night = painting off, Paint night = painting on
-  const modeBtn = (k, t) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { if (mode !== k) paintDo({ mode: k === 'paint' ? 'paint' : 'collective' }); } }); b.setAttribute('aria-pressed', String(mode === k)); return b; };
-  const toggle = el('div', { className: 'gmr' }, el('div', { className: 'edseg' }, modeBtn('standard', 'Standard night'), modeBtn('paint', 'Paint night')));
+  const mode = pt.spot ? 'spot' : pt.on && !pt.collective ? 'paint' : 'standard';   // Standard night = painting off, Paint night = painting on
+  const modeBtn = (k, t) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { if (mode !== k) paintDo({ mode: k === 'paint' ? 'paint' : k === 'spot' ? 'spot' : 'collective' }); } }); b.setAttribute('aria-pressed', String(mode === k)); return b; };
+  const toggle = el('div', { className: 'gmr' }, el('div', { className: 'edseg' }, modeBtn('standard', 'Standard night'), modeBtn('paint', 'Paint night'), modeBtn('spot', 'Spot the Difference')));
   const thumb = pt.image ? el('img', { src: pt.image, alt: 'Reference photo', style: 'display:block;max-width:100%;max-height:200px;border-radius:10px;margin:0 0 12px;border:1px solid var(--line)' }) : '';
   const lvIn = (pt.levels || [3, 8, 15, 25]).map((n) => el('input', { type: 'number', min: 1, max: 999, value: n, style: 'width:76px;margin:0', 'aria-label': 'Drinks for this level', inputMode: 'numeric' }));
   const lvMsg = el('span', { className: 'gmn', style: 'margin:0 0 0 4px' });
@@ -1261,10 +1261,10 @@ function renderPaintCtl() {
     thumb,
     el('div', { className: 'gmr' }, addBtn, ...(pt.image ? [el('button', { type: 'button', className: 'act danger', textContent: 'Remove photo', onclick: () => { if (confirm('Remove the reference photo?')) paintDo({ removeImage: true }); } })] : []), msg), file);
   box.append(el('div', { className: 'gm' },
-    el('div', { className: 'gmh' }, el('b', { textContent: 'Pal\u2019s painting' }), el('span', { className: 'gmpill' + (mode === 'paint' ? ' on' : ''), textContent: mode === 'standard' ? 'Standard night' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
-    el('div', { className: 'gmn', textContent: mode === 'standard' ? 'Standard night: Collective color. Every drink ordered makes Pal splash its color on the painting, with no photo and no grid. Tap Paint night to paint a reference photo instead.' : 'Paint night: Pal paints at his easel on the big screen and the reference photo is shown for people to paint. Tap Standard night to go back to Collective color.' }),
+    el('div', { className: 'gmh' }, el('b', { textContent: 'Game mode' }), el('span', { className: 'gmpill' + (mode === 'paint' ? ' on' : ''), textContent: mode === 'standard' ? 'Standard night' : mode === 'spot' ? 'Spot the Difference' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
+    el('div', { className: 'gmn', textContent: mode === 'spot' ? 'Spot the Difference: the big screen runs the game all night. Customers join from their phones and the whole bar finds the differences together.' : mode === 'standard' ? 'Standard night: Collective color. Every drink ordered makes Pal splash its color on the painting, with no photo and no grid. Tap Paint night to paint a reference photo instead.' : 'Paint night: Pal paints at his easel on the big screen and the reference photo is shown for people to paint. Tap Standard night to go back to Collective color.' }),
     toggle,
-    photoSec, lvBox));
+    ...(mode === 'spot' ? [] : [photoSec, lvBox])));
 }
 async function crewDo(action, extra) { try { const { json } = await api('/api/bar/crew', { action, ...(extra || {}) }); data.crew = json.crew; data.voyage = json.voyage; renderCrewCtl(); } catch {} }
 function renderCrewCtl() {
