@@ -32,7 +32,7 @@
   .cap span{font:600 13px system-ui,sans-serif;color:#c0392b;letter-spacing:.04em;font-variant-numeric:tabular-nums}
   #log{width:100%;max-width:560px;margin:18px 0 0;padding:0 6px;box-sizing:border-box;font:400 15px/1.45 system-ui,sans-serif;color:#556b63;text-align:center}
   #log p{margin:0 0 3px}#log .lh{margin:0 0 8px;font-weight:600;color:#1d2b25}#log .now{display:inline-block;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fff;box-shadow:0 1px 6px #0001;color:#1d2b25;font-weight:600}#log .now .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:8px;vertical-align:middle}
-  .scene{width:100%;max-width:560px;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+  .scene{width:100%;max-width:560px;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.12);opacity:0;transition:opacity .35s}.scene.rdy{opacity:1}
   .scene svg{display:block;width:100%;height:auto}
   .scene.paint{position:relative;aspect-ratio:5/4;background:#241B2A}@media(max-width:480px){.scene.paint{aspect-ratio:1/1}}
   .scene.paint>svg{position:absolute;left:0;top:0;width:100%;height:100%}.scene.paint iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent}
@@ -244,8 +244,8 @@ const BARBG=(()=>{const cs=['#3E7B4F','#B8761E','#6FA3C7','#8C1C3A','#C9A24E','#
  for(let y=284;y<400;y+=24)o+=`<line x1="0" y1="${y}" x2="500" y2="${y}" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`;
  for(const x of [44,456]){o+=`<g><ellipse cx="${x}" cy="352" rx="22" ry="6" fill="#000" opacity=".3"/><rect x="${x-3}" y="296" width="6" height="56" fill="#8A8A86"/><rect x="${x-18}" y="286" width="36" height="12" rx="6" fill="#8C1C3A"/></g>`}
  o+='<g><rect x="96" y="204" width="10" height="18" fill="#E8F1F5" opacity=".7"/><rect x="112" y="204" width="10" height="18" fill="#F2C94C" opacity=".8"/><rect x="380" y="204" width="10" height="18" fill="#E8F1F5" opacity=".7"/><rect x="396" y="204" width="10" height="18" fill="#E24B4A" opacity=".7"/></g></svg>';return o})();
-let shown=null,shownLog=null,workOn=qs.get('work')==='1',paintOn=workOn||qs.get('paint')==='1'||qs.get('paint')==='c',paintCol=qs.get('paint')==='c';
-const render=()=>{
+let polled=false,shown=null,shownLog=null,workOn=qs.get('work')==='1',paintOn=workOn||qs.get('paint')==='1'||qs.get('paint')==='c',paintCol=qs.get('paint')==='c';
+const render=()=>{if(!polled)return;
   const now=new Date(),o=rome(now),day=o.year+'-'+o.month+'-'+o.day;
   const off=((+o.hour*60+ +o.minute)-(now.getUTCHours()*60+now.getUTCMinutes())+1440)%1440;
   const tNow=tq===null?+o.hour*60+ +o.minute:Math.round(((parseFloat(tq)*60+off)%1440+1440)%1440);
@@ -254,20 +254,21 @@ const render=()=>{
   const lk=day+'#'+i+(paintOn?'P'+(workOn?'W':'')+(paintCol?'C':''):'');if(lk!==shownLog){shownLog=lk;const done=tl.slice(0,i).reverse().slice(0,5).map(x=>fmt(x.s)+' \u00b7 '+PAST[x.a]+'.');   // the last five things he finished, newest first, with when they started
     const nowT=workOn?'At work, painting what you order':paintOn?(paintCol?'Painting Collective Color at Surf Ventura':'Painting at Paint Night'):(()=>{const t=IS[tl[i].a]||'';return t.charAt(0).toUpperCase()+t.slice(1)})();   // what he is doing right now
     document.getElementById('log').innerHTML='<p class="lh">Today</p><p class="now"><span class="dot"></span>Now \u00b7 '+nowT+'</p>'+done.map(t=>'<p>'+t+'</p>').join('')}
-  const key=paintOn?'paint'+(paintCol?'C':'')+(workOn?'W':''):day+'#'+i+ph;if(key===shown)return;shown=key;
+  const key=paintOn?'paint'+(paintCol?'C':'')+(workOn?'W':''):day+'#'+i+ph;if(!polled||key===shown)return;shown=key;
   if(paintOn){   // Paint Night is on: he is at his easel in the bar, the very same Pal as on the wall screen (the wall page in a bare mode)
-    sc.className='scene paint';sc.innerHTML=BARBG+'<iframe src="/wall?pal=1" title="Pal \u00c9tte at work at Surf Ventura" allowtransparency="true"></iframe>';
+    sc.className='scene paint';sc.innerHTML=BARBG+'<iframe src="/wall?pal=1" title="Pal \u00c9tte at work at Surf Ventura" allowtransparency="true"></iframe>';const fr=sc.querySelector('iframe');fr.onload=()=>setTimeout(()=>{if(sc.firstChild&&sc.querySelector('iframe')===fr)sc.classList.add('rdy')},700);setTimeout(()=>{if(sc.querySelector('iframe')===fr)sc.classList.add('rdy')},4000);   // fade in only once Pal has loaded, so the bar backdrop never shows on its own
+    
     const pt=workOn?IS.work:paintCol?'painting Collective Color at Surf Ventura':IS.paint;document.getElementById('hl').textContent=pt+'.';document.title='Pal \u00c9tte is '+pt+'.';return}
   let pick=tl[i].a;if(SC[want])pick=want;
   const lv=pick==='studio'?Math.floor(rnd('l'+day+i)()*5):0;
-  sc.className='scene '+ph;sc.innerHTML=SC[pick](lv,ph);
+  sc.className='scene rdy '+ph;sc.innerHTML=SC[pick](lv,ph);
   if(INDOOR.includes(pick))sc.firstChild.classList.add('in');
   document.getElementById('hl').textContent=IS[pick]+'.';document.title='Pal \u00c9tte is '+IS[pick]+'.';
 };
-const palPoll=async()=>{try{const j=await (await fetch('/api/pal',{cache:'no-store'})).json();const wk=qs.get('work')==='1'||!!(j&&j.work),on=wk||qs.get('paint')==='1'||qs.get('paint')==='c'||!!(j&&j.paint&&j.paint.on&&!j.paint.collective),col=qs.get('paint')==='c';if(on!==paintOn||col!==paintCol||wk!==workOn){paintOn=on;paintCol=col;workOn=wk;render()}}catch(e){}};   // is Paint Night on? Checked every 15 s
+const palPoll=async()=>{try{const j=await (await fetch('/api/pal',{cache:'no-store'})).json();const wk=qs.get('work')==='1'||!!(j&&j.work),on=wk||qs.get('paint')==='1'||qs.get('paint')==='c'||!!(j&&j.paint&&j.paint.on&&!j.paint.collective),col=qs.get('paint')==='c';if(on!==paintOn||col!==paintCol||wk!==workOn){paintOn=on;paintCol=col;workOn=wk}}catch(e){}polled=true;render()};   // is Paint Night on? Checked every 15 s
 const IS={work:'at work at Surf Ventura, painting what you order',studio:'painting in his studio',bar:'keeping an eye on the bar',back:'napping in the back room',cafe:'having an espresso at the caf\u00e9',ponte:'painting on Ponte Vecchio',roof:'stargazing on the roof terrace',questura:'stuck at the Questura',tv:'watching TV at home',uffizi:'judging paintings at the Uffizi',gelateria:'getting gelato',lavanderia:'doing his laundry',mercato:'shopping at Mercato Centrale',friends:'having aperitivo with friends',cards:'playing poker with friends',panorama:'watching the sunset with friends',calcio:'watching the match with friends',dinner:'on a dinner date',lungarno:'on a stroll with a date',bath:'taking a bubble bath',teeth:'brushing his teeth',paper:'reading the paper at the bar',fish:'haggling for fish at the market',yoga:'doing yoga on the roof terrace',siesta:'having a siesta in the Boboli Gardens',bike:'cycling across the city',pigeons:'feeding the pigeons in Piazza della Signoria',haircut:'getting a haircut',gym:'lifting at the gym',photo:'taking a tourist\u2019s photo',cooking:'cooking dinner at home',karaoke:'singing karaoke',class:'teaching a painting class',gallery:'at a gallery opening',club:'dancing at the club',pizza:'eating late-night pizza',sleepwalk:'sleepwalking',fridge:'raiding the fridge',diary:'writing in his diary',insomnia:'counting sheep',rain:'caught in the rain',xmas:'celebrating Christmas',birthday:'blowing out his birthday candles',parking:'getting a parking ticket',doctor:'at the doctor',football:'celebrating a Fiorentina win',sleep:'sleeping soundly',paint:'doing Paint Night at Surf Ventura'};
 const clock=()=>{document.getElementById('tt').textContent='LIVE · '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());render()};   // checked every 15 s, so he moves on every half hour without a reload
-render();clock();setInterval(clock,15000);palPoll();setInterval(palPoll,15000);
+clock();setInterval(clock,15000);setTimeout(()=>{if(!polled){polled=true;render()}},1500);palPoll();setInterval(palPoll,15000);
 </script>
 </body>
 </html>
