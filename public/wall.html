@@ -1224,7 +1224,7 @@ let palSnapSize = 0, palSnapReq = null, palSnapBusy = false;
 async function palSnap(force) {
   if (palSnapBusy || isPhone() || document.documentElement.classList.contains('embedpal') || !paintState.on) return;
   const coll = !!paintState.collective;
-  if (coll ? !palSplashes.length : !(palP.data && palP.pass >= 0)) return;   // nothing painted yet
+  if (!force && (coll ? !palSplashes.length : !(palP.data && palP.pass >= 0))) return;   // nothing painted yet (a manual save still goes through)
   palSnapBusy = true;
   try {
     const W = PAL_W * 2, H = PAL_H * 2, o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d');
@@ -1232,7 +1232,7 @@ async function palSnap(force) {
     for (const id of ['pCanvas', 'pSplash', 'pFig']) { const c = $(id); if (c && !(id === 'pFig' && c.classList.contains('pfade'))) g.drawImage(c, 0, 0, W, H); }
     const blob = await new Promise((ok) => o.toBlob(ok, 'image/jpeg', .88));
     if (!blob || (!force && blob.size === palSnapSize)) return;   // unchanged since the last save
-    const k = venueKey(), r = await fetch('/api/wall/painting?mode=' + (coll ? 'standard' : 'paint') + '&drinks=' + (paintState.drinks || 0) + (force ? '&force=1' : '') + (k ? '&k=' + encodeURIComponent(k) : ''), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+    const k = venueKey(), r = await fetch('/api/wall/painting?mode=' + (coll ? 'standard' : 'paint') + '&drinks=' + (paintState.drinks || 0) + (force ? '&force=1&sr=' + (paintState.saveReq || 0) : '') + (k ? '&k=' + encodeURIComponent(k) : ''), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
     if (r.ok) palSnapSize = blob.size;
   } catch (e) {} finally { palSnapBusy = false; }
 }

@@ -1829,7 +1829,8 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/pal') return send(res, 200, palView());
   if (method === 'GET' && pathname === '/api/paintings') return send(res, 200, { paintings: paintingsView() });
   if (method === 'POST' && pathname === '/api/wall/painting') {   // the big screen saves tonight's painting (its picture only exists in that browser); needs the bar's key
-    if (!venueOk(req, url)) return send(res, 403, { error: 'No key' });
+    const sr = Number(url.searchParams.get('sr')) || 0, byBar = sr && sr === state.paint.saveReq && Date.now() - sr < 120000;   // a save the bar panel just asked for carries its own request id
+    if (!byBar && !venueOk(req, url)) return send(res, 403, { error: 'No key' });
     let buf;
     try { buf = await readBuffer(req, 4 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'Too big' }); }
     if (sniffImage(buf) !== 'jpg') return send(res, 400, { error: 'JPEG only' });
