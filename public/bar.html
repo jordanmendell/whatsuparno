@@ -1294,6 +1294,34 @@ function renderPaintCtl() {
       }
     } catch { dMsg.textContent = 'Could not load the doodles.'; }
   };
+  // Spot the Difference Night: table vs table, run from here
+  const tourBox = el('div', { style: 'margin-top:14px;display:grid;gap:10px' });
+  const tourAct = async (action, extra) => { try { await api('/api/bar/spot-tour', { action, ...(extra || {}) }); } catch {} tourLoad(); };
+  const tbtn = (label, onclick, primary) => el('button', { type: 'button', className: 'act', textContent: label, style: primary ? 'background:#ff4d7e;color:#fff;border-color:#ff4d7e' : '', onclick });
+  async function tourLoad() {
+    if (!tourBox.isConnected) { clearInterval(tourTimer); return; }
+    try {
+      const { json } = await api('/api/bar/spot-tour'), T = json.tour, ph = json.phase; tourBox.textContent = '';
+      if (!T) {
+        tourBox.append(el('div', { className: 'gmn', textContent: 'Spot the Difference Night: guests join a table on their phone, every difference scores for the table, 6 rounds, a 5-minute break after round 3, and double points in the last round. The wall shows a live leaderboard and the winners at the end.' }), el('div', {}, tbtn('Start the tournament', async () => { if (confirm('Start Spot the Difference Night? Guests will be asked to pick a table.')) tourAct('start'); }, true)));
+        return;
+      }
+      const state = ph === 'play' ? 'Round ' + T.round + ' of ' + T.total + ' playing' : ph === 'lobby' ? 'Round ' + T.round + ' starting' : ph === 'result' ? 'Round ' + T.done + ' just finished' : ph === 'break' ? 'Break: ' + Math.max(0, Math.ceil((T.breakUntil - json.now) / 1000)) + ' s left' : ph === 'winners' ? 'Winners on the wall' : 'Waiting for the first player (' + T.done + ' of ' + T.total + ' rounds done)';
+      tourBox.append(el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, el('b', { textContent: 'Tournament on' }), el('span', { className: 'gmpill on', textContent: state })));
+      const rows = el('div', { style: 'display:grid;gap:6px' });
+      for (let i = 1; i <= T.total; i++) { const st = i <= T.done ? 'done' : (i === T.done + 1 && ['play', 'lobby'].includes(ph)) ? 'playing' : i === T.total ? 'final, double points' : 'next'; rows.append(el('div', { style: 'display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#2e2830);opacity:' + (st === 'done' ? '.6' : '1'), textContent: '' }, el('span', { textContent: 'Round ' + i }), el('span', { style: 'font-size:13px;opacity:.75', textContent: st }))); }
+      tourBox.append(rows);
+      const b1 = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' });
+      if (['break', 'idle', 'result'].includes(ph) && T.done < T.total) b1.append(tbtn(ph === 'break' ? 'Start round ' + (T.done + 1) + ' now' : 'Start next round', () => tourAct('next'), true));
+      if (ph !== 'break' && ph !== 'winners') b1.append(tbtn('Break (5 min)', () => tourAct('break')));
+      if (['play', 'lobby'].includes(ph)) b1.append(tbtn('Skip round', () => tourAct('skip')));
+      b1.append(tbtn('Show winners', () => { if (confirm('End the rounds and show the winners on the wall?')) tourAct('winners'); }), tbtn('End tournament', () => { if (confirm('End the tournament? The scores are cleared.')) tourAct('end'); }));
+      tourBox.append(b1);
+      tourBox.append(el('div', { style: 'display:grid;gap:4px' }, el('b', { style: 'font-size:14px', textContent: 'Tables' }), ...(T.tables.length ? T.tables.map((t, i) => el('div', { style: 'display:flex;justify-content:space-between;font-size:14px' }, el('span', { textContent: (i + 1) + '. ' + t.name }), el('span', { style: 'opacity:.75', textContent: t.players + ' playing · ' + t.pts + ' pts' }))) : [el('span', { style: 'font-size:13px;opacity:.7', textContent: 'No tables yet. They appear as guests join.' })])));
+    } catch {}
+  }
+  const tourTimer = setInterval(tourLoad, 3000); setTimeout(tourLoad, 0);
+  const tourSec = el('div', { style: 'margin-top:6px' }, tourBox);
   const doodleSec = el('div', { style: 'margin-top:14px' }, el('div', { className: 'gmn', textContent: 'Guests draw on the painting from their phones (one doodle per drink). Hide anything that should not be on the big screen.' }), el('div', { style: 'margin-top:8px' }, el('button', { type: 'button', className: 'act', textContent: 'Doodles on the wall', onclick: dLoad }), dMsg), dList);
   box.append(el('div', { className: 'gm' },
     el('div', { className: 'gmh' }, el('b', { textContent: 'Game mode' }), el('span', { className: 'gmpill' + (mode === 'paint' ? ' on' : ''), textContent: mode === 'standard' ? 'Standard night' : mode === 'spot' ? 'Spot the Difference' : (pt.image ? 'Paint night \u00b7 photo showing' : 'Paint night \u00b7 no photo yet') })),
@@ -1301,6 +1329,7 @@ function renderPaintCtl() {
     toggle,
     ...(mode === 'standard' ? [glassSec] : []),
     ...(mode === 'standard' ? [doodleSec] : []),
+    ...(mode === 'spot' ? [tourSec] : []),
     ...(mode === 'spot' ? [] : [galleryRow]),
     ...(mode === 'spot' ? [] : [photoSec, lvBox])));
 }

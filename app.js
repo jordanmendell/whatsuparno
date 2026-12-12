@@ -1593,11 +1593,21 @@ try {   // the Florence pictures live in public/spot-florence.js (shared with th
 const SPOT = { n: 6, lobbyMs: 12000, playMs: 100000, resultMs: 14000, kmPerPlayer: 1, kmPerDay: 3 };
 let spotLive = { phase: 'idle', round: null, players: {}, result: null, lastScene: '', kmToday: { day: '', n: 0 } };
 const spotActive = (now) => Object.values(spotLive.players).filter((p) => now - p.last < 9000);
+// ----- Spot the Difference Night: a tournament on top of the live game. Guests join a table; every difference scores for that table; six rounds, a break halfway, double points in the last one.
+const tourNew = (o) => ({ on: true, id: crypto.randomBytes(4).toString('hex'), tables: {}, round: 0, total: Math.max(1, Math.min(12, Math.floor(Number(o && o.total)) || 6)), breakAfter: Math.max(0, Math.min(11, o && o.breakAfter !== undefined ? Math.floor(Number(o.breakAfter)) : 3)), breakMin: Math.max(1, Math.min(30, Math.floor(Number(o && o.breakMin)) || 5)), breakDone: false, breakUntil: 0, final: null, startedAt: Date.now() });
+const tour = () => state.spotTour && state.spotTour.on ? state.spotTour : null;
+const tourKey = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 24);
+const tourStandings = (now) => { const T = tour(); if (!T) return []; const act = spotActive(now || Date.now()); return Object.entries(T.tables).map(([k, t]) => ({ key: k, name: t.name, pts: t.pts, players: act.filter((p) => p.table === k).length })).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name)); };
+const tourView = (pid, now) => {
+  const T = tour(); if (!T) return null; const st = tourStandings(now), pl = pid && spotLive.players[pid], mine = pl && pl.table ? st.findIndex((x) => x.key === pl.table) : -1;
+  return { id: T.id, total: T.total, done: T.round, round: Math.min(T.total, T.round + 1), breakUntil: spotLive.phase === 'break' ? T.breakUntil : 0, tables: st.slice(0, 12), final: T.final, me: mine >= 0 ? { name: st[mine].name, pts: st[mine].pts, rank: mine + 1, of: st.length } : null, last: T.round + 1 >= T.total };
+};
+function tourFinishNight(now) { const T = tour(); if (!T) return; T.final = tourStandings(now).slice(0, 5).map((x) => ({ name: x.name, pts: x.pts })); spotLive.phase = 'winners'; spotLive.round = null; spotLive.result = null; if (T.final[0]) palLog('Spot the Difference Night: ' + T.final[0].name + ' won with ' + T.final[0].pts + ' points. Pal demanded a portrait.'); save(); }
 function spotNewRound(now) {
   const names = Object.keys(SPOT_SCENES).filter((k) => k !== spotLive.lastScene), scene = names[Math.floor(Math.random() * names.length)];
   const ids = [...SPOT_SCENES[scene]].sort(() => Math.random() - .5).slice(0, SPOT.n);
   spotLive.lastScene = scene; spotLive.phase = 'lobby'; spotLive.result = null;
-  spotLive.round = { id: now.toString(36), scene, ids, n: SPOT.n, startsAt: now + SPOT.lobbyMs, endsAt: now + SPOT.lobbyMs + SPOT.playMs, found: {} };
+  spotLive.round = { no: tour() ? tour().round + 1 : 0, id: now.toString(36), scene, ids, n: SPOT.n, startsAt: now + SPOT.lobbyMs, endsAt: now + SPOT.lobbyMs + SPOT.playMs, found: {} };
   for (const p of Object.values(spotLive.players)) p.found = 0;
 }
 function spotFinish(now, win) {
@@ -1623,6 +1633,7 @@ function spotFinish(now, win) {
       save(); broadcast('game');
     }
   }
+  if (tour()) { tour().round++; res.round = tour().round; save(); }
   spotLive.phase = 'result'; spotLive.result = res;
 }
 setInterval(() => {
@@ -1630,12 +1641,19 @@ setInterval(() => {
   for (const [k, p] of Object.entries(spotLive.players)) if (now - p.last > 120000) delete spotLive.players[k];
   if (spotLive.phase === 'lobby') { if (!spotActive(now).length) { spotLive.phase = 'idle'; spotLive.round = null; } else if (now >= r.startsAt) spotLive.phase = 'play'; }
   else if (spotLive.phase === 'play') { if (Object.keys(r.found).length >= r.n) spotFinish(now, true); else if (now >= r.endsAt) spotFinish(now, false); }
-  else if (spotLive.phase === 'result' && now >= spotLive.result.until) { if (spotActive(now).length) spotNewRound(now); else { spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; } }
+  else if (spotLive.phase === 'result' && now >= spotLive.result.until) {
+    const T = tour();
+    if (T && T.round >= T.total) tourFinishNight(now);   // the last round is over: winners
+    else if (T && T.breakAfter > 0 && T.round >= T.breakAfter && !T.breakDone) { T.breakDone = true; T.breakUntil = now + T.breakMin * 60000; spotLive.phase = 'break'; spotLive.round = null; spotLive.result = null; save(); }
+    else if (spotActive(now).length) spotNewRound(now); else { spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; }
+  }
+  else if (spotLive.phase === 'break' && now >= (tour() ? tour().breakUntil : 0)) { if (spotActive(now).length) spotNewRound(now); else { spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; } }
 }, 500).unref();
 const spotView = (pid) => {
   const now = Date.now(), r = spotLive.round, res = spotLive.result;
-  return { phase: spotLive.phase, now, round: r ? { id: r.id, scene: r.scene, ids: r.ids, n: r.n, startsAt: r.startsAt, endsAt: r.endsAt, found: r.found } : null,
-    players: spotActive(now).map((p) => ({ name: p.name, found: p.found, ci: p.ci || 0 })),
+  return { phase: spotLive.phase, now, round: r ? { no: r.no || 0, id: r.id, scene: r.scene, ids: r.ids, n: r.n, startsAt: r.startsAt, endsAt: r.endsAt, found: r.found } : null,
+    players: spotActive(now).map((p) => ({ name: p.name, found: p.found, ci: p.ci || 0, table: (tour() && tour().tables[p.table] || {}).name || '' })),
+    tour: tourView(pid, now),
     me: pid && spotLive.players[pid] ? spotLive.players[pid].ci || 0 : -1,
     result: res ? { win: res.win, until: res.until, found: res.found, n: res.n, km: res.km, who: res.who, stamps: Object.keys(res.stamped).length, mine: !!(pid && res.stamped[pid]), games: (pid && res.games && res.games[pid]) || 0, every: SPOT_GAMES_PER_STAMP } : null };
 };
@@ -1818,6 +1836,7 @@ async function handleApi(req, res, url) {
     const me = profileFrom(req), now = Date.now(); let pl = spotLive.players[pid];
     if (!pl) { const used = new Set(Object.values(spotLive.players).filter((q) => now - q.last < 9000).map((q) => q.ci)); let ci = 0; while (used.has(ci) && ci < 7) ci++; pl = spotLive.players[pid] = { name: '', found: 0, last: now, profile: '', inVenue: false, ci }; }
     pl.last = now; pl.profile = me ? me.id : ''; pl.inVenue = venueOk(req, url);
+    { const T = tour(), tn = T ? cleanTable(b.table) : ''; if (T && tn && !badName(tn)) { const k = tourKey(tn); if (!T.tables[k] && Object.keys(T.tables).length < 24) { T.tables[k] = { name: tn.slice(0, 24), pts: 0 }; save(); } if (T.tables[k]) pl.table = k; } else if (!T) delete pl.table; }
     if (me && me.name) pl.name = String(me.name).split(/\s+/)[0].slice(0, 14);   // a profile that shows up later replaces the guest name
     else if (!pl.name) pl.name = ('Guest ' + Object.keys(spotLive.players).length).slice(0, 14);
     if (spotLive.phase === 'idle') spotNewRound(now);
@@ -1825,7 +1844,7 @@ async function handleApi(req, res, url) {
   }
   if (pathname === '/api/spot/live/found' && method === 'POST') {
     const b = await readBody(req), pid = String(b.pid || ''), pl = spotLive.players[pid], r = spotLive.round, id = String(b.id || '');
-    if (pl && r && spotLive.phase === 'play' && r.ids.includes(id) && !r.found[id]) { r.found[id] = { name: pl.name, ci: pl.ci || 0 }; pl.found++; pl.last = Date.now(); }
+    if (pl && r && spotLive.phase === 'play' && r.ids.includes(id) && !r.found[id]) { r.found[id] = { name: pl.name, ci: pl.ci || 0 }; pl.found++; pl.last = Date.now(); { const T = tour(); if (T && pl.table && T.tables[pl.table]) { T.tables[pl.table].pts += 10 * (T.round + 1 >= T.total ? 2 : 1); save(); } } }
     return send(res, 200, spotView(pid));
   }
   if (method === 'POST' && pathname === '/api/spot/finish') {
@@ -2279,6 +2298,19 @@ async function handleApi(req, res, url) {
       if (!x) return send(res, 404, { error: 'No such doodle' });
       x.hidden = b.hidden !== false; state.paint.doodleRm = (Number(state.paint.doodleRm) || 0) + 1; save(); broadcast('game');
       return send(res, 200, { ok: true });
+    }
+    if (method === 'GET' && pathname === '/api/bar/spot-tour') return send(res, 200, { phase: spotLive.phase, now: Date.now(), tour: tourView('', Date.now()), cfg: state.spotTour ? { total: state.spotTour.total, breakAfter: state.spotTour.breakAfter, breakMin: state.spotTour.breakMin } : null });
+    if (method === 'POST' && pathname === '/api/bar/spot-tour') {   // run Spot the Difference Night from the bar panel
+      const b = await readBody(req), now = Date.now(), a = String(b.action || '');
+      if (a === 'start') { state.spotTour = tourNew(b); spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; palLog('Spot the Difference Night begins. Pal will be judging.'); }
+      else if (!tour()) return send(res, 409, { error: 'The tournament is not running.' });
+      else if (a === 'next') { const T = tour(); if (spotLive.phase === 'break') T.breakUntil = now; else if (spotLive.phase === 'result') spotLive.result.until = now; else if (spotLive.phase === 'idle') spotNewRound(now); }
+      else if (a === 'break') { const T = tour(); if (['idle', 'result'].includes(spotLive.phase)) { T.breakDone = true; T.breakUntil = now + T.breakMin * 60000; spotLive.phase = 'break'; spotLive.round = null; spotLive.result = null; } else { T.breakAfter = T.round + 1; T.breakDone = false; } }
+      else if (a === 'skip') { if (spotLive.phase === 'play') spotFinish(now, false); else if (spotLive.phase === 'lobby') spotLive.round.startsAt = now; }
+      else if (a === 'winners') tourFinishNight(now);
+      else if (a === 'end') { state.spotTour.on = false; spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; }
+      else return send(res, 400, { error: 'Unknown action' });
+      save(); broadcast('game'); return send(res, 200, { phase: spotLive.phase, now: Date.now(), tour: tourView('', Date.now()) });
     }
     if (method === 'GET' && pathname === '/api/bar/venue-link') return send(res, 200, { required: !!VENUE_KEY, key: VENUE_KEY });
     if (method === 'POST' && pathname === '/api/bar/paint') {

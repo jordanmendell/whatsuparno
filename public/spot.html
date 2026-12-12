@@ -42,7 +42,14 @@
     .live.wallmode.playing .lblock { display: none; }
     button { font-size: 2.4vh; padding: 1.4vh 2.4vw; margin-top: 1vh; border-radius: 1.6vh; } .lv button { margin: 0; padding: 1vh 0; } .row { gap: 1vw; } .done h2 { font-size: 4vh; } .done { font-size: 2.4vh; padding: 2vh; position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); width: 50vw; z-index: 5; box-shadow: 0 1vh 4vh #000c; }
   }
-#bar[hidden],#panes[hidden],#lrow[hidden],#lstat[hidden],#lblock[hidden]{display:none!important}
+#bar[hidden],#panes[hidden],#lrow[hidden],#lstat[hidden],#lblock[hidden],#tbl[hidden]{display:none!important}
+  .trow { margin: 8px 0; text-align: left; } .trow .tn { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font: 400 18px Georgia, serif; } .trow .tn b { color: var(--gold); font-weight: 400; font-variant-numeric: tabular-nums; } .trow .tn i { color: var(--gold); font-style: normal; margin-right: 8px; } .trow .tb { height: 7px; border-radius: 9px; background: #2a251f; margin-top: 4px; } .trow .tb u { display: block; height: 7px; border-radius: 9px; background: #8a7a62; } .trow.top .tb u { background: var(--gold); } .trow.me .tn span { color: var(--green); }
+  .tin { width: 100%; font: 17px system-ui, sans-serif; padding: 12px 14px; border-radius: 12px; border: 1px solid #3a3228; background: #1c1814; color: var(--text); margin: 8px 0 4px; } .chips button { background: #2a251f; color: var(--text); font: 500 14px system-ui, sans-serif; padding: 6px 12px; margin: 0; border-radius: 99px; } .tpod { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 14px 0 6px; } .tpod div { flex: 1; border-radius: 10px 10px 0 0; background: #2a251f; padding: 10px 6px; text-align: center; } .tpod div b { display: block; font: 400 26px Georgia, serif; color: var(--gold); } .tpod .p1 { background: var(--gold); color: #13110f; min-height: 140px; } .tpod .p1 b { color: #13110f; } .tpod .p2 { min-height: 100px; } .tpod .p3 { min-height: 76px; } .tpod span { font: 400 18px Georgia, serif; display: block; }
+  .pq { margin: 10px 0 0; padding: 10px 14px; border-radius: 14px; background: #efe7d8; color: #2a2418; font: italic 17px/1.25 Georgia, serif; text-align: left; }
+  @media (min-width: 900px) {
+    #tbl { position: fixed; right: 1.2vw; top: 6vh; width: 22vw; background: var(--card); border: 1px solid #2e2820; border-radius: 2vh; padding: 2vh 1.4vw; z-index: 4; } #tbl h3 { margin: 0 0 1vh; font: 400 1.9vh system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); } .tour .trow .tn { font-size: 2.6vh; } .tour .trow { margin: 1.6vh 0; } .tour .trow .tb, .tour .trow .tb u { height: 1vh; }
+    .tour .panes { grid-template-columns: repeat(2, min(34vw, calc((100vh - 31vh) * 1.5385))); justify-content: start; margin-left: .6vw; } .tour .lblock .trow .tn { font-size: 3.4vh; } .tour .lblock .trow { margin: 1.6vh auto; max-width: 40vw; } .tpod span { font-size: 3vh; } .tpod div b { font-size: 5vh; } .tpod .p1 { min-height: 24vh; } .tpod .p2 { min-height: 17vh; } .tpod .p3 { min-height: 12vh; } .pq { font-size: 3vh; padding: 1.6vh 1.6vw; } .tour .lblock .big { font-size: 10vh; margin: 0; } .tour .lblock .qr { width: 14vh; height: 14vh; padding: .8vh; margin-top: 1vh; } .tour .lblock { padding: 1.4vh 2vw; } .tour .lblock h2 { font-size: 5vh; } .tour .lblock p { font-size: 2.2vh; margin: .6vh 0; } .live.wallmode .lblock.hold { max-height: 96vh; overflow: hidden; }
+  }
 </style>
 <!-- Solo mode is off for now: everyone goes to the live game. To bring solo back, remove the redirect script below. -->
 <script>
@@ -57,6 +64,7 @@
   <div class="lv solo" id="lv"></div>
   <div class="lstat" id="lstat" hidden></div>
   <div class="lblock" id="lblock" hidden></div>
+  <div id="tbl" hidden></div>
   <div class="bar" id="bar"><div class="dots" id="dots"></div><b id="cnt">0 / 6</b><span class="t"><span id="clock">0:00</span><small id="best"></small></span></div>
   <div class="panes" id="panes">
     <div class="pane"><span class="tag">Original</span><svg id="A" viewBox="0 0 400 260" role="img" aria-label="Original picture"></svg></div>
@@ -220,29 +228,55 @@ function qrSvg() {
   return qrCache;
 }
 const chipsOf = () => (lv.players.length ? '<div class="chips">' + lv.players.map((p) => '<span style="box-shadow:inset 0 0 0 2px ' + PAL[p.ci || 0] + '"><i class="dot" style="background:' + PAL[p.ci || 0] + '"></i>' + esc(p.name) + (p.found ? '<b>' + p.found + '</b>' : '') + '</span>').join('') + '</div>' : '');
+const TROW = (t, i, mx, me) => '<div class="trow' + (i === 0 ? ' top' : '') + (me && me === t.name ? ' me' : '') + '"><div class="tn"><span><i>' + (i + 1) + '</i>' + esc(t.name) + '</span><b>' + t.pts + '</b></div><div class="tb"><u style="width:' + (mx ? Math.max(6, Math.round(t.pts / mx * 100)) : 6) + '%"></u></div></div>';
+const TROWS = (list, me, n) => { const l = (list || []).slice(0, n || 6), mx = Math.max(1, ...l.map((x) => x.pts)); return l.map((t, i) => TROW(t, i, mx, me)).join(''); };
+const PQ = { play: ['Tap faster. I have seen slugs with better reflexes.', 'Found one. Beginner luck.', 'Table work is a beautiful thing. Mostly someone else doing it.'], lead: ['{n} leads. Do not let it go to your heads. It will.', '{n} is winning. I am as surprised as you are.'], win: ['Congratulations. Your names go on my painting. Do not touch it.'] };
+const pq = (a, n) => { const l = PQ[a], t = l[Math.floor(Date.now() / 20000) % l.length]; return '<div class="pq">&ldquo;' + esc(t.replace('{n}', n || 'The leader')) + '&rdquo;</div>'; };
+let myTable = (() => { try { return JSON.parse(sessionStorage.getItem('spotTable') || 'null'); } catch { return null; } })(), pickBuilt = false, pickSig = '';
+const setTable = (tid, name) => { myTable = name ? { tid, name } : null; try { if (myTable) sessionStorage.setItem('spotTable', JSON.stringify(myTable)); else sessionStorage.removeItem('spotTable'); } catch {} pickBuilt = false; };
+function picker() {   // a tournament is on and this phone has no table yet
+  const B = $('lblock'), T = lv.tour; document.body.classList.add('live'); document.body.classList.remove('playing'); $('panes').hidden = true; $('bar').hidden = true; $('lstat').hidden = true; $('tbl').hidden = true; $('lrow').hidden = false; B.hidden = false; B.className = 'lblock';
+  if (!pickBuilt) { pickBuilt = true; pickSig = ''; B.innerHTML = '<h2>Join your table · Il tuo tavolo</h2><p>Every difference you find scores for your whole table. · Ogni differenza vale per tutto il tavolo.</p><label for="tIn" style="font-size:14px;color:var(--muted)">Table name · Nome del tavolo</label><input id="tIn" class="tin" maxlength="24" autocomplete="off" placeholder="Giulia &amp; friends"><div class="chips" id="tChips"></div><button id="tGo">Join · Entra</button><p id="tErr" style="color:var(--red)"></p>';
+    const go = () => { const v = $('tIn').value.trim(); if (v.length < 2) { $('tErr').textContent = 'Enter a table name.'; return; } setTable(T.id, v); poll(); }; $('tGo').onclick = go; $('tIn').onkeydown = (e) => { if (e.key === 'Enter') go(); }; }
+  const sig = T.tables.map((t) => t.name).join('|'); if (sig !== pickSig) { pickSig = sig; $('tChips').innerHTML = T.tables.length ? T.tables.map((t) => '<button type="button" data-n="' + esc(t.name) + '">' + esc(t.name) + '</button>').join('') : ''; $('tChips').querySelectorAll('button').forEach((b) => { b.onclick = () => { setTable(T.id, b.dataset.n); poll(); }; }); }
+}
 async function poll() {
   try {
-    const r = wall ? await fetch('/api/spot/live', { cache: 'no-store' }) : await fetch('/api/spot/live/join', { method: 'POST', headers: hdrs(), body: JSON.stringify({ pid }) });
-    lv = await r.json(); off = lv.now - Date.now(); liveRender();
+    let r;
+    if (wall || (!myTable && !lvSeenNoTour)) r = await fetch('/api/spot/live', { cache: 'no-store' });
+    else r = await fetch('/api/spot/live/join', { method: 'POST', headers: hdrs(), body: JSON.stringify({ pid, table: myTable ? myTable.name : '' }) });
+    lv = await r.json(); off = lv.now - Date.now();
+    if (!wall) {
+      if (lv.tour && myTable && myTable.tid !== lv.tour.id) setTable(lv.tour.id, '');   // a new tournament: pick a table again
+      if (lv.tour && !myTable) { lvSeenNoTour = false; picker(); return; }
+      if (!lv.tour) { lvSeenNoTour = true; if (myTable) setTable('', ''); }
+      if (!lv.tour || myTable) { if (!r.url.includes('/join')) { r = await fetch('/api/spot/live/join', { method: 'POST', headers: hdrs(), body: JSON.stringify({ pid, table: myTable ? myTable.name : '' }) }); lv = await r.json(); off = lv.now - Date.now(); } }
+    }
+    liveRender();
   } catch {}
 }
+let lvSeenNoTour = false;
 function liveRender() {
   const ph = lv.phase, B = $('lblock'), st = $('lstat');
   document.body.classList.add('live'); document.body.classList.toggle('wallmode', wall); document.body.classList.toggle('playing', ph === 'play');
-  $('panes').hidden = ph !== 'play'; $('bar').hidden = ph !== 'play'; st.hidden = ph !== 'play'; $('lrow').hidden = wall;
+  const T = lv.tour; document.body.classList.toggle('tour', !!T); $('panes').hidden = ph !== 'play'; $('bar').hidden = ph !== 'play'; st.hidden = ph !== 'play'; $('lrow').hidden = wall;
+  $('tbl').hidden = !(wall && T && ph === 'play'); if (wall && T && ph === 'play') $('tbl').innerHTML = '<h3>Tables, live</h3>' + TROWS(T.tables, '', 6);
   if (ph === 'play') {
     const R = lv.round;
     if (R.id !== liveRound) { liveRound = R.id; scene = SCENES.find((x) => x.id === R.scene); liveN = R.n; diffs = scene.props.filter((q) => R.ids.includes(q.id)); $('dots').innerHTML = '<i></i>'.repeat(R.n); }
     found = new Set(Object.keys(R.found)); liveNames = {}; liveCol = {}; for (const [id, f] of Object.entries(R.found)) { liveNames[id] = f.name; liveCol[id] = f.ci; }
     render(); B.hidden = true;
     const t = left(R.endsAt); $('clock').textContent = fmt(t); $('best').textContent = 'left · rimasti';
-    st.innerHTML = '<span>' + (wall || lv.me < 0 ? 'The whole bar, together · Tutti insieme' : '<i class="dot" style="background:' + PAL[lv.me] + '"></i>Your colour · Il tuo colore') + '</span><span>' + lv.players.length + ' playing · in gioco</span>';
+    if (T) st.innerHTML = '<span>Round ' + T.round + ' of ' + T.total + (T.last ? ' · double points' : '') + (!wall && T.me ? ' · ' + esc(T.me.name) : '') + '</span><span>' + (!wall && T.me ? T.me.pts + ' pts · #' + T.me.rank + ' of ' + T.me.of : lv.players.length + ' playing · in gioco') + '</span>';
+    else st.innerHTML = '<span>' + (wall || lv.me < 0 ? 'The whole bar, together · Tutti insieme' : '<i class="dot" style="background:' + PAL[lv.me] + '"></i>Your colour · Il tuo colore') + '</span><span>' + lv.players.length + ' playing · in gioco</span>';
     return;
   }
   B.hidden = false; B.className = 'lblock' + (wall ? ' hold' : '');
   const qr = wall ? qrSvg() : '';
-  if (ph === 'idle') B.innerHTML = '<h2>Spot the difference · Trova le differenze</h2><p>Play together, the whole bar against the clock.<br><span lang="it">Giocate insieme, tutto il bar contro il tempo.</span></p>' + qr + '<p>Scan for the menu · Inquadra per il menù</p>';
-  else if (ph === 'lobby') B.innerHTML = '<h2>Get ready! · Pronti!</h2><div class="big">' + left(lv.round.startsAt) + '</div><p>The round starts soon. · Si parte tra poco.</p>' + chipsOf() + (wall ? qr + '<p>Scan for the menu · Inquadra per il menù</p>' : '');
+  if (T && ph === 'break') { const m = left(T.breakUntil), mm = Math.floor(m / 60), ss = String(m % 60).padStart(2, '0'); B.innerHTML = '<h2>Halftime · Intervallo</h2><div class="big">' + mm + ':' + ss + '</div><p>Round ' + (T.done + 1) + ' of ' + T.total + (T.last ? ' · double points' : '') + ' starts when the timer ends. · Il prossimo round parte alla fine del timer.</p>' + TROWS(T.tables, !wall && T.me ? T.me.name : '', 6) + '<p><b>Order now: every drink adds a doodle to Pal\u2019s painting.</b></p>' + pq('lead', (T.tables[0] || {}).name) + qr; }
+  else if (T && ph === 'winners') { const f = (T.final || T.tables.map((x) => ({ name: x.name, pts: x.pts }))).slice(0, 5); B.innerHTML = '<h2>Spot the Difference Night</h2><p>Final standings · Classifica finale</p><div class="tpod">' + [1, 0, 2].filter((i) => f[i]).map((i) => '<div class="p' + (i + 1) + '"><span>' + esc(f[i].name) + '</span><b>' + f[i].pts + '</b>' + (i + 1) + '</div>').join('') + '</div>' + (f.length > 3 ? '<div>' + f.slice(3).map((t, i) => TROW(t, i + 3, f[0].pts, '')).join('') + '</div>' : '') + pq('win') + (wall ? qr : ''); }
+  else if (ph === 'idle') B.innerHTML = '<h2>Spot the difference · Trova le differenze</h2><p>Play together, the whole bar against the clock.<br><span lang="it">Giocate insieme, tutto il bar contro il tempo.</span></p>' + qr + '<p>Scan for the menu · Inquadra per il menù</p>';
+  else if (ph === 'lobby') B.innerHTML = '<h2>' + (T ? 'Round ' + lv.round.no + ' of ' + T.total + (T.last ? ' (double points)' : '') + ' · ' : '') + 'Get ready! · Pronti!</h2><div class="big">' + left(lv.round.startsAt) + '</div><p>The round starts soon. · Si parte tra poco.</p>' + chipsOf() + (wall ? qr + '<p>Scan for the menu · Inquadra per il menù</p>' : '');
   else if (ph === 'result') {
     const R = lv.result; let h = R.win ? '<h2>The bar did it! · Ce l’avete fatta!</h2>' : '<h2>Time’s up · Tempo scaduto</h2>';
     h += '<p>Found ' + R.found + ' of ' + R.n + ' together · Trovate ' + R.found + ' su ' + R.n + '</p>' + chipsOf();
@@ -251,6 +285,7 @@ function liveRender() {
     else if (R.mine) h += '<p class="ok">Bonus loyalty stamp added! · Timbro bonus aggiunto!</p>';
     else if (R.win && R.games) { const pr = R.games % R.every; h += '<p>Game ' + pr + ' of ' + R.every + ' towards a bonus stamp · Partita ' + pr + ' di ' + R.every + ' per un timbro bonus</p>'; }
     else if (R.win) h += '<p>Win ' + R.every + ' games at the bar with a profile to earn a bonus stamp. · Vinci ' + R.every + ' partite al bar con un profilo per un timbro bonus.</p>';
+    if (T) { h += '<h3 style="color:var(--muted);font:400 14px system-ui;letter-spacing:.14em;text-transform:uppercase;margin:12px 0 0">Tables</h3>' + TROWS(T.tables, !wall && T.me ? T.me.name : '', 6); }
     h += '<p>Next round in ' + left(R.until) + ' s · Prossimo round tra ' + left(R.until) + ' s</p>'; B.innerHTML = h;
   }
 }
