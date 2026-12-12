@@ -71,11 +71,11 @@
 <script>
 const I18N = {
   en: { h: "Who's going to Surf tonight?", hNext: "Who's going to Surf next?", sub: '{day} \u00b7 open until 1am. Tell friends roughly when you\u2019ll show up.', subNext: 'We\u2019re next open {day}. Tell friends roughly when you\u2019ll show up.',
-    s20: 'Around 8', s21: 'Around 9', s22: 'Around 10', s23: '11 or later', 's?': 'Not sure yet', first: 'First name', init: 'Last initial', hi: 'You\u2019re joining as', anon: 'Keep me anonymous (counted, but no name shown)', go: 'I\u2019m in', saving: 'Saving\u2026',
+    s20: 'Around 8', s21: 'Around 9', s22: 'Around 10', s23: '11 or later', 's?': 'Not sure yet', first: 'First name', init: 'Last initial', hi: 'Going as:', anon: 'Keep me anonymous (counted, but no name shown)', go: 'See you there', saving: 'Saving\u2026',
     youIn: 'You\u2019re in \u2713', change: 'Change time', leave: 'Take me off', save: 'Save', cancel: 'Cancel', going: 'Going tonight', goingNext: 'Going', people: '{n} people', anonN: '+ {n} anonymous', you: '(you)',
     few: 'Be the first to say you\u2019re coming.', fewSub: 'Names appear once a few people have joined.', note: 'Names show as first name plus initial. The list clears after closing.', needName: 'Enter your first name and last initial.', needTime: 'Pick a time.', fail: 'Something went wrong. Please try again.', home: '\u2190 Back to Surf Ventura' },
   it: { h: 'Chi viene al Surf stasera?', hNext: 'Chi viene al Surf la prossima volta?', sub: '{day} \u00b7 aperti fino all\u20191. Dillo agli amici e a che ora pi\u00f9 o meno arrivi.', subNext: 'Riapriamo {day}. Dillo agli amici e a che ora pi\u00f9 o meno arrivi.',
-    s20: 'Verso le 20', s21: 'Verso le 21', s22: 'Verso le 22', s23: 'Dopo le 23', 's?': 'Non so ancora', first: 'Nome', init: 'Iniziale del cognome', hi: 'Ti iscrivi come', anon: 'Resta anonimo (conto per il totale, senza nome)', go: 'Ci sono', saving: 'Salvo\u2026',
+    s20: 'Verso le 20', s21: 'Verso le 21', s22: 'Verso le 22', s23: 'Dopo le 23', 's?': 'Non so ancora', first: 'Nome', init: 'Iniziale del cognome', hi: 'Vieni come:', anon: 'Resta anonimo (conto per il totale, senza nome)', go: 'Ci vediamo l\u00ec', saving: 'Salvo\u2026',
     youIn: 'Ci sei \u2713', change: 'Cambia orario', leave: 'Toglimi', save: 'Salva', cancel: 'Annulla', going: 'Chi viene stasera', goingNext: 'Chi viene', people: '{n} persone', anonN: '+ {n} anonimi', you: '(tu)',
     few: 'Sii il primo a dire che vieni.', fewSub: 'I nomi compaiono quando si \u00e8 iscritto qualcuno in pi\u00f9.', note: 'I nomi sono mostrati come nome e iniziale. La lista si cancella dopo la chiusura.', needName: 'Inserisci nome e iniziale del cognome.', needTime: 'Scegli un orario.', fail: 'Qualcosa non ha funzionato. Riprova.', home: '\u2190 Torna a Surf Ventura' } };
 let lang = 'en';
@@ -147,12 +147,11 @@ function renderForm() {
   };
   c.append(go, e);
   if (editing) { const cn = document.createElement('p'); cn.className = 'mini'; const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = t('cancel'); b.onclick = () => { editing = false; render(); }; cn.append(b); c.append(cn); }
-  const n = document.createElement('p'); n.className = 'mini'; n.textContent = t('note'); c.append(n);
   box.append(c);
 }
 function renderList() {
   const box = $('list'); box.textContent = '';
-  if (!D.show) { const f = document.createElement('div'); f.className = 'few'; f.append(t('few'), document.createElement('br'), Object.assign(document.createElement('small'), { textContent: t('fewSub') })); box.append(f); return; }
+  if (!D.show) return;   // under 5 people: nothing to show yet
   const h = document.createElement('div'); h.className = 'head'; h.append(Object.assign(document.createElement('h2'), { textContent: t(D.tonight ? 'going' : 'goingNext') }), Object.assign(document.createElement('span'), { textContent: t('people', { n: D.total }) })); box.append(h);
   const mineName = D.profile ? D.profile.name + ' ' + D.profile.init + '.' : '';
   for (const s of D.slots) {
