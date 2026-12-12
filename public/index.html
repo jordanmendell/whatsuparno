@@ -221,6 +221,13 @@
   .tab { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; }
   .tab .line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-variant-numeric: tabular-nums; }
   .tab .total { border-top: 1px solid var(--line); font-weight: 600; font-size: 18px; }
+  .recard { margin: 6px 0 14px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 16px; background: var(--panel); display: flex; align-items: center; gap: 12px; }
+  .recard .rt { flex: 1; min-width: 0; }
+  .recard .rl { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .recard .rn { font: 400 20px var(--display); color: var(--text); margin-top: 2px; }
+  .recard .rs { font-size: 13px; color: var(--muted); }
+  .recard button { flex: none; border-radius: 99px; font: 600 15px var(--body); cursor: pointer; min-height: 44px; padding: 10px 16px; }
+  .recard button { border: 0; background: var(--accent); color: var(--accent-ink); }
   .order { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; }
   .pill { font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; align-self: flex-start; }
   .pill.new { color: var(--warn); border-color: var(--warn); }
@@ -546,6 +553,7 @@
   </div>
 </nav>
 <main>
+  <div class="recard" id="reCard" hidden></div>
   <!-- Pal call on the menu is switched off for now. To bring it back, remove the comment markers (renderPalCall() already handles it).
   <div class="palcall" id="palCall" hidden><img src="/pal-avatar.png" alt="Pal Étte" width="52" height="52"><span id="palCallTx"></span><a class="pdl" id="palDoodle" href="/doodle"></a></div>
   -->
@@ -667,7 +675,7 @@ const I18N = {
     toast: 'Order sent. The bartender has it.', netErr: 'Could not reach the bar. Check your Wi-Fi and try again.', genericErr: 'Something went wrong. Try again.',
     err_bad_name: 'Please use your real name.', err_no_name: 'Please enter your first name and last initial.', err_empty: 'Your order is empty.', err_closed: 'Ordering is closed right now.', closedHours: 'We take orders {days}, {from} to {to}.', closedBtn: 'Ordering is closed right now', err_unavailable: 'An item is no longer available. Please refresh.', err_bad_qty: 'Invalid quantity.', err_too_many_item: 'Max {n} of one drink per order. Need more? Ask at the bar.', err_too_many_order: 'Max {n} drinks per order. Send this one, then start another.',
     popupTitle: "We're on it!", popupSub: 'The bartender has started your order.', popupSubFun: '{name} has started your order.', popupOk: 'Got it', categories: 'Menu categories',
-    goingLink: 'Who\u2019s going tonight?', doodleLink: 'Doodle on Pal\'s painting \u2192', palCall: 'Every drink you order inspires Pal. Watch what he paints on the big screen.', palSent: 'Your order inspired Pal. Watch what he paints!', sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', sentSubOffline: 'Order received. The bar screen looks offline, so please catch a bartender to confirm it.', showTab: 'Show tab',
+    goingLink: 'Who\u2019s going tonight?', doodleLink: 'Doodle on Pal\'s painting \u2192', palCall: 'Every drink you order inspires Pal. Watch what he paints on the big screen.', palSent: 'Your order inspired Pal. Watch what he paints!', sentTitle: 'Order sent!', sentSub: 'The bartender has your order.', sentSubOffline: 'Order received. The bar screen looks offline, so please catch a bartender to confirm it.', showTab: 'Show tab', reLast: 'Your last order', reAgain: 'Order again', reAdded: 'Added \u2713', reMin: '{n} min ago', reHr: '{n} h ago',
     mailSignIn: 'Sign in with email instead', mailPrompt: "Enter the email on your profile and we'll send you a code.", mailSend: 'Send code', mailSent: 'If that email has a profile, a code is on its way. It works for 10 minutes.', mailCodeLbl: '6-digit code', mailGo: 'Sign in', mailBad: "That code didn't work. Ask for a new one.", mailRate: 'Too many tries. Please wait a few minutes.', mailBadEmail: 'Enter a valid email address.', pfEmail: 'Email (for sign-in codes and event emails)', pfEmailSave: 'Save email', pfEmailTaken: 'That email is already used by another profile.', pfEmailH: 'Email', pfEmailEdit: 'Edit', pfEmailNone: 'No email yet. Add one at the top of your profile.', pfEmailSaved: 'Saved', pfEmailCode: 'Saved. We emailed you your recovery code.',
     remember: 'Remember me and keep my order history', rememberSub: 'We save a profile so you can see your past orders. You can delete it any time.', codeOk: 'Got it, let me order', haveCode: 'I have a recovery code', codeLbl: 'Recovery code', restoreGo: 'Restore', codeBad: "That code doesn't match. Check it and try again.", codeLocked: 'Too many tries. Please wait a few minutes.',
     codeTitle: 'Profile saved!', codeSub: 'This is your recovery code. Screenshot it or write it down. You need it to get your profile back on a new phone.', pfEditName: 'Edit name', pfLang: 'Language', pfMost: 'My most ordered:', pfAdd1: 'Add', pfEvents: 'My events', pfPastEvents: 'Past events', pfNoEvents: 'No events yet. Register from Upcoming events on the menu page.', pfPlusN: '+{n} guests', pfEvCancel: 'Cancel registration', pfEvCancelAsk: 'Cancel your registration for this event?', pfEvCancelYes: 'Yes, cancel', pfEvKeep: 'Keep it', codePrompt: 'Enter your recovery code to get your profile back', restoreTitle: 'Welcome back', restoreBack: 'Back', pfPhotoDelAsk: 'Remove your profile photo?', pfAcct: 'Account options', profTitle: 'Your profile', backMenu: 'Menu', close: 'Close', profileAria: 'Profile',
@@ -699,7 +707,7 @@ const I18N = {
     toast: 'Ordine inviato. Il barman lo ha ricevuto.', netErr: 'Impossibile contattare il bar. Controlla il Wi-Fi e riprova.', genericErr: 'Qualcosa è andato storto. Riprova.',
     err_bad_name: 'Usa il tuo vero nome.', err_no_name: "Inserisci il tuo nome e l'iniziale del cognome.", err_empty: 'Il tuo ordine è vuoto.', err_closed: 'Gli ordini sono chiusi al momento.', closedHours: 'Ordini: {days}, dalle {from} alle {to}.', closedBtn: 'Ordini chiusi al momento', err_unavailable: 'Un articolo non è più disponibile. Aggiorna la pagina.', err_bad_qty: 'Quantità non valida.', err_too_many_item: 'Massimo {n} dello stesso drink per ordine. Ne servono di più? Chiedi al bar.', err_too_many_order: 'Massimo {n} drink per ordine. Invia questo, poi fai un altro ordine.',
     popupTitle: 'Ci siamo!', popupSub: 'Il barman ha iniziato a preparare il tuo ordine.', popupSubFun: '{name} ha iniziato a preparare il tuo ordine.', popupOk: 'Ok', categories: 'Categorie del menu',
-    goingLink: 'Chi viene stasera?', doodleLink: 'Disegna sul quadro di Pal \u2192', palCall: 'Ogni drink che ordini ispira Pal. Guarda cosa dipinge sul grande schermo.', palSent: 'Il tuo ordine ha ispirato Pal. Guarda cosa dipinge!', sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', sentSubOffline: 'Ordine ricevuto. Lo schermo del bar sembra offline: chiama un barman per confermarlo.', showTab: 'Mostra conto',
+    goingLink: 'Chi viene stasera?', doodleLink: 'Disegna sul quadro di Pal \u2192', palCall: 'Ogni drink che ordini ispira Pal. Guarda cosa dipinge sul grande schermo.', palSent: 'Il tuo ordine ha ispirato Pal. Guarda cosa dipinge!', sentTitle: 'Ordine inviato!', sentSub: 'Il barman ha ricevuto il tuo ordine.', sentSubOffline: 'Ordine ricevuto. Lo schermo del bar sembra offline: chiama un barman per confermarlo.', showTab: 'Mostra conto', reLast: 'Il tuo ultimo ordine', reAgain: 'Ordina di nuovo', reAdded: 'Aggiunto \u2713', reMin: '{n} min fa', reHr: '{n} h fa',
     mailSignIn: 'Accedi con la email', mailPrompt: "Inserisci la email del tuo profilo e ti invieremo un codice.", mailSend: 'Invia codice', mailSent: 'Se questa email ha un profilo, un codice sta arrivando. Vale 10 minuti.', mailCodeLbl: 'Codice a 6 cifre', mailGo: 'Accedi', mailBad: 'Il codice non ha funzionato. Chiedine uno nuovo.', mailRate: 'Troppi tentativi. Riprova tra qualche minuto.', mailBadEmail: 'Inserisci un indirizzo email valido.', pfEmail: 'Email (per codici di accesso ed email degli eventi)', pfEmailSave: 'Salva email', pfEmailTaken: 'Questa email è già usata da un altro profilo.', pfEmailH: 'Email', pfEmailEdit: 'Modifica', pfEmailNone: 'Nessuna email. Aggiungila in alto nel profilo.', pfEmailSaved: 'Salvato', pfEmailCode: 'Salvato. Ti abbiamo inviato il codice di recupero.',
     remember: 'Ricordami e salva la cronologia degli ordini', rememberSub: 'Salviamo un profilo per mostrarti i tuoi ordini passati. Puoi eliminarlo quando vuoi.', codeOk: 'Ok, voglio ordinare', haveCode: 'Ho un codice di recupero', codeLbl: 'Codice di recupero', restoreGo: 'Recupera', codeBad: 'Il codice non corrisponde. Controlla e riprova.', codeLocked: 'Troppi tentativi. Aspetta qualche minuto.',
     codeTitle: 'Profilo salvato!', codeSub: 'Questo è il tuo codice di recupero. Fai uno screenshot o scrivilo. Ti serve per ritrovare il profilo su un nuovo telefono.', pfEditName: 'Modifica nome', pfLang: 'Lingua', pfMost: 'Il mio più ordinato:', pfAdd1: 'Aggiungi', pfEvents: 'I miei eventi', pfPastEvents: 'Eventi passati', pfNoEvents: 'Ancora nessun evento. Iscriviti da Prossimi eventi nella pagina del menu.', pfPlusN: '+{n} ospiti', pfEvCancel: 'Annulla iscrizione', pfEvCancelAsk: 'Annullare la tua iscrizione a questo evento?', pfEvCancelYes: 'Sì, annulla', pfEvKeep: 'Tienila', codePrompt: 'Inserisci il codice di recupero per ritrovare il tuo profilo', restoreTitle: 'Bentornato', restoreBack: 'Indietro', pfPhotoDelAsk: 'Rimuovere la foto del profilo?', pfAcct: 'Opzioni account', profTitle: 'Il tuo profilo', backMenu: 'Menu', close: 'Chiudi', profileAria: 'Profilo',
@@ -1015,6 +1023,7 @@ window.addEventListener('storage', (e) => { if (e.key === 'svProfile') resyncPro
 function renderProfBtn() {
   renderFeedLink();
   document.body.classList.toggle('has-profile', !!profile);
+  renderReorder();
   const b = $('profBtn');
   b.textContent = ''; b.setAttribute('aria-label', t('profileAria'));
   if (profile && profile.avatar) b.append(el('img', { src: profile.avatar, alt: '' }));
@@ -2026,6 +2035,25 @@ async function refreshTable() {
   renderTable();
   if (hadOrders !== !!lastTable.orders.length) renderTableLine();
 }
+// Order again: the last order from tonight (or from the guest's profile history) goes back in the cart in one tap.
+const reItems = (items) => (items || []).filter((i) => !i.free && menu.some((m) => m.id === i.id && m.available !== false)).map((i) => ({ id: i.id, qty: i.qty }));
+const reAgo = (ms) => { const m = Math.max(1, Math.round((Date.now() - ms) / 60000)); return m < 60 ? t('reMin', { n: m }) : m < 1440 ? t('reHr', { n: Math.round(m / 60) }) : fmtWhen(ms); };
+function reDone(btn, label) { btn.textContent = t('reAdded'); btn.disabled = true; setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 1500); }
+function renderReorder() {
+  const box = $('reCard'); if (!box) return;
+  box.textContent = ''; box.hidden = true;
+  if (!menu || !menu.length) return;
+  let last = null;
+  if (lastTable) { const o = lastTable.orders.filter((x) => x.status !== 'cancelled' && reItems(x.items).length).slice(-1)[0]; if (o) last = { items: o.items, at: o.createdAt || o.at || 0 }; }
+  if (!last && profile) { const e = (profile.orders || []).find((x) => reItems(x.items).length); if (e) last = { items: e.items, at: e.at || 0 }; }
+  if (!last) return;
+  const add = reItems(last.items), names = add.map((i) => i.qty + ' \u00d7 ' + tr(menu.find((m) => m.id === i.id).name)).join(', ');
+  const price = add.reduce((n, i) => n + menu.find((m) => m.id === i.id).price * i.qty, 0);
+  const btn = el('button', { type: 'button', textContent: '+ ' + t('reAgain') });
+  btn.onclick = () => { addToCart(add); reDone(btn, '+ ' + t('reAgain')); };
+  box.append(el('div', { className: 'rt' }, el('div', { className: 'rl', textContent: t('reLast') }), el('div', { className: 'rn', textContent: names }), el('div', { className: 'rs', textContent: money(price) + (last.at ? ' \u00b7 ' + reAgo(last.at) : '') })), btn);
+  box.hidden = false;
+}
 function renderTable() {
   if (!lastTable) return;
   const { orders, tab } = lastTable;
@@ -2048,6 +2076,7 @@ function renderTable() {
   if (Date.now() < thanksUntil) tb.prepend(el('div', { className: 'ratebox' }, el('b', { textContent: t('rateThanks'), style: 'margin:0' })));
   else if (lastTable.rate && !ratedIds.has(lastTable.rate.id)) tb.prepend(rateBox(lastTable.rate.id));
   renderOwedAll();
+  renderReorder();
   updateNav();
 }
 // After an open tab is paid (online or at the bar) ask once how the service was: three faces and an optional note.
