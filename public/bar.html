@@ -2868,6 +2868,13 @@ async function mailingCard() {   // everyone on the Beers & Brains mailing list
   }
   return w;
 }
+function duplicateEvent(src) {   // a new, unpublished copy of an event: same details, "(copy)" on the title, and the date left empty so it is picked on purpose
+  const c = { ...src, id: '', _dirty: true };
+  for (const k of ['attendees', 'interested', 'following', 'luma', 'nextDate', 'count', 'startsAt', 'short']) delete c[k];
+  if (c.titleEn) c.titleEn += ' (copy)'; if (c.titleIt) c.titleIt += ' (copia)';
+  if (!c.weekday && !c.tbd) c.date = '';
+  edPane = 'overview'; edDrawer = true; edCur = edEvents.length; edEvents.push(c); renderEdit(); window.scrollTo(0, 0);
+}
 function renderEdit() {
   const box = $('edList'); box.textContent = '';
   const editing = edCur >= 0 && edEvents[edCur];
@@ -2879,7 +2886,7 @@ function renderEdit() {
   const cur = edEvents[edCur], curInfo = cur.id ? edInfo[cur.id] : null;
   if (!curInfo) { edDrawer = true; edPane = 'overview'; } else if (edPane !== 'guests') edPane = 'overview';
   const hd = edSummary(cur);
-  box.append(el('div', { className: 'edtop' }, el('h2', { textContent: hd.title }), ...(curInfo ? [el('a', { className: 'link', href: '/e/' + cur.id, target: '_blank', rel: 'noopener', textContent: 'Event page ↗', style: 'color:var(--muted);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap' })] : [])));
+  box.append(el('div', { className: 'edtop' }, el('h2', { textContent: hd.title }), ...(curInfo ? [el('button', { type: 'button', className: 'act small', textContent: 'Duplicate', style: 'white-space:nowrap', onclick: () => { duplicateEvent(cur); } }), el('a', { className: 'link', href: '/e/' + cur.id, target: '_blank', rel: 'noopener', textContent: 'Event page ↗', style: 'color:var(--muted);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap' })] : [])));
   if (curInfo && !curInfo.tbd) {
     const seg = el('div', { className: 'edseg', role: 'group', style: 'margin:6px 0 12px' }); seg.setAttribute('aria-label', 'Event sections');
     for (const [v, label] of [['overview', 'Overview'], ['guests', 'Guests']]) {
