@@ -158,6 +158,14 @@
   .menuhead { position: absolute; left: -9999px; }
   .popular { margin: 8px 0 6px; text-align: center; font-size: 15px; color: var(--muted); }
   .flamewrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; color: var(--accent-strong, var(--accent)); }
+  .flame { overflow: visible; filter: drop-shadow(0 0 3px rgba(255,110,30,.65)); }
+  .flame path { transform-box: view-box; transform-origin: 12px 22px; }
+  .flame .f1 { animation: flk1 1.15s ease-in-out infinite alternate; }
+  .flame .f2 { animation: flk2 .8s ease-in-out infinite alternate; }
+  .flame .f3 { animation: flk3 .55s ease-in-out infinite alternate; }
+  @keyframes flk1 { 0% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(.95, 1.07) skewX(-3deg); } 70% { transform: scale(1.03, .95) skewX(2.5deg); } 100% { transform: scale(.97, 1.1) skewX(-1deg); } }
+  @keyframes flk2 { 0% { transform: scale(1, 1) skewX(2deg); } 50% { transform: scale(.92, 1.12) skewX(-3deg); } 100% { transform: scale(1.04, .93) skewX(3deg); } }
+  @keyframes flk3 { 0% { transform: scale(1, .9); opacity: .9; } 100% { transform: scale(.88, 1.15) skewX(-2deg); opacity: 1; } }
   .poptag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: .02em; vertical-align: 1px; white-space: nowrap; color: var(--accent-strong, var(--accent)); background: color-mix(in srgb, var(--accent-strong, var(--accent)) 14%, transparent); }
   .row .name .flamewrap { margin: 0 0 0 6px; vertical-align: -2px; }
   .popadd { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; margin: 2px 0; padding: 6px 12px 6px 9px; min-height: 36px; border-radius: 99px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent-strong, var(--text)); font: inherit; font-weight: 600; cursor: pointer; }
@@ -1644,7 +1652,7 @@ function setCanOrder(v) {
   if (n) { n.hidden = v; n.textContent = ''; const ic = el('span', { 'aria-hidden': 'true' }); ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4h-2"/></svg>'; n.dataset.pf = String(payFirst); n.append(ic, el('span', { textContent: t(payFirst ? 'browseNotePay' : 'browseNote') })); }
   if (typeof updateCart === 'function') updateCart();
 }
-const FLAME = (px) => '<svg class="flame" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/></svg>';
+const FLAME = (px) => '<svg class="flame" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true"><path class="f1" d="M12 1.8c.7 3.2-1.9 4.9-3.5 7.2C7.1 11.1 5.8 12.9 5.8 15.3c0 3.7 2.8 6.9 6.2 6.9s6.2-3.2 6.2-6.9c0-2.4-1.2-4.1-2.3-5.5-.5 1.3-1.4 2.1-2.4 2.4.5-3.9-.4-7.2-1.5-10.4z" fill="#ff4d17"/><path class="f2" d="M12 8.6c.4 2.1-1.5 3.4-2.4 5-.7 1.2-1 2.2-1 3.2 0 2.2 1.5 4 3.4 4s3.4-1.8 3.4-4c0-1.5-.7-2.6-1.4-3.5-.4.7-1 1.2-1.6 1.3.3-2.3 0-4.3-.4-6z" fill="#ff9d1a"/><path class="f3" d="M12 14.2c.3 1.3-.9 2-1.4 3-.3.7-.3 1.2-.1 1.8.4 1 1.1 1.4 1.5 1.4s1.1-.4 1.5-1.4c.2-.6.2-1.1-.1-1.8-.4-.9-1.3-1.6-1.4-3z" fill="#ffe27a"/></svg>';
 function renderPopular() {
   const p = $('popular'); p.textContent = '';
   p.hidden = !popularItems.length;
