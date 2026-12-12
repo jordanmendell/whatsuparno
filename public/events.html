@@ -124,6 +124,8 @@ function paintBadge(b, ev) {
   else { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); sv.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'; b.append(sv); }
   b.append(document.createTextNode(info.txt));
 }
+const SERIES_NAME = { 'beers-brains': 'Beers & Brains' };
+const seriesPill = (ev) => SERIES_NAME[ev.series] ? el('span', { textContent: SERIES_NAME[ev.series], style: 'font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#e8b86d;font-weight:700' }) : '';
 function card(ev) {
   const d = day(ev.nextDate);
   const weekday = d.toLocaleDateString(LOCALE(), { weekday: 'long' });
@@ -135,7 +137,7 @@ function card(ev) {
   if (ev.image) a.append(el('img', { className: 'ethumb', src: '/uploads/' + ev.image, alt: '', loading: 'lazy' }));
   const text = el('span', { className: 'etoggle' });
   const eb = el('span', { className: 'evb', hidden: true });
-  text.append(el('span', { className: 'etitle', textContent: tr(ev.title) }), el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: when }), eb));
+  text.append(...(SERIES_NAME[ev.series] ? [seriesPill(ev)] : []), el('span', { className: 'etitle', textContent: tr(ev.title) }), el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: when }), eb));
   paintBadge(eb, ev);
   const mine = ev.rsvp && ev.mine > 0;
   const showCount = (ev.rsvp || ev.luma) && (ev.count > 0 || (ev.max > 0 && ev.max - ev.count <= 5));
@@ -160,7 +162,7 @@ function soonCard(ev) {
   const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) });
   if (ev.image) a.append(el('img', { className: 'ethumb', src: '/uploads/' + ev.image, alt: '', loading: 'lazy' }));
   const text = el('span', { className: 'etoggle' });
-  text.append(el('span', { className: 'etitle', textContent: tr(ev.title) }), el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: tr(ev.note) || t('soonDate') })));
+  text.append(...(SERIES_NAME[ev.series] ? [seriesPill(ev)] : []), el('span', { className: 'etitle', textContent: tr(ev.title) }), el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: tr(ev.note) || t('soonDate') })));
   text.append(el('span', { className: 'emeta' }, document.createTextNode(ev.count > 0 ? t('soonInt', { n: ev.count }) : t('soonTap'))));
   a.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
   return a;

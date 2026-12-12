@@ -2625,6 +2625,7 @@ function renderEdTimeline(box) {
       const body = el('div', { className: 'evbody' });
       body.append(el('div', { className: 'evtime', textContent: e.tbd ? 'Date to be announced' + (bi(e.tbdNote, 'en') ? ' \u00b7 ' + bi(e.tbdNote, 'en') : '') : (tm ? clock(Number(tm[1]) * 60 + Number(tm[2])) : '') + (e.weekday ? (tm ? ' \u00b7 ' : '') + 'Every ' + edDayName(e.weekday) : '') }));
       const s = edSummary(e);
+      if (e.series === 'beers-brains') body.append(el('div', { className: 'evtime', textContent: 'BEERS & BRAINS', style: 'color:#e8b86d;font-weight:700;letter-spacing:.08em' }));
       body.append(el('div', { className: 'evtitle', textContent: s.title }));
       const loc = el('div', { className: 'evline' }, edIcon(ICON_PIN), el('span', { textContent: (e.location || '').trim() || 'Surf Ventura' })); body.append(loc);
       const foot = el('div', { className: 'evfoot' });
@@ -2895,6 +2896,8 @@ function renderEdit() {
     const repL = el('label', { textContent: 'Repeats' }, rep);
     const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday;
     const timeL = text('Time', 'time', { type: 'time' });
+    const serChk = el('input', { type: 'checkbox', checked: e.series === 'beers-brains' }), serL = el('label', { className: 'chk' }, serChk, 'Part of the Beers & Brains series (shows the series logo, tagline and call for speakers)');
+    serChk.addEventListener('change', () => { e.series = serChk.checked ? 'beers-brains' : ''; markEdDirty(); });
     const tbdChk = el('input', { type: 'checkbox', checked: !!e.tbd }), tbdL = el('label', { className: 'chk' }, tbdChk, 'Date to be announced (guests can say they are interested instead of registering)');
     const tbdNoteEn = text('Roughly when? (optional, e.g. Late January)', 'tbdNoteEn', { max: 40 }), tbdNoteIt = text('Roughly when? (Italian, optional)', 'tbdNoteIt', { max: 40 });
     const paintTbd = () => { repL.hidden = !!e.tbd; dateL.hidden = !!e.tbd || !!e.weekday; timeL.hidden = !!e.tbd; tbdNoteEn.hidden = tbdNoteIt.hidden = !e.tbd; };
@@ -3023,7 +3026,7 @@ function renderEdit() {
       saveBtn.disabled = true; saveMsg.textContent = 'Saving\u2026';
       const { status, json } = await api('/api/bar/events/save-one', { event: {
         id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-        weekday: e.tbd ? '' : e.weekday || '', date: e.tbd || e.weekday ? '' : e.date, tbd: !!e.tbd, tbdNote: e.tbd ? biOut(e.tbdNoteEn, e.tbdNoteIt) : '', image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, price: e.priceEur !== undefined ? Math.round((Number(e.priceEur) || 0) * 100) : (Number(e.price) || 0), rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(), location: (e.location || '').trim(),
+        weekday: e.tbd ? '' : e.weekday || '', date: e.tbd || e.weekday ? '' : e.date, series: e.series || '', tbd: !!e.tbd, tbdNote: e.tbd ? biOut(e.tbdNoteEn, e.tbdNoteIt) : '', image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, price: e.priceEur !== undefined ? Math.round((Number(e.priceEur) || 0) * 100) : (Number(e.price) || 0), rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(), location: (e.location || '').trim(),
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;
@@ -3041,7 +3044,7 @@ function renderEdit() {
     };
     const closeBtn = el('button', { type: 'button', className: 'act', textContent: '\u2715', onclick: closeDrawer }); closeBtn.setAttribute('aria-label', 'Close');
     const dbody = el('div', { className: 'dbody' },
-      sec('Basics', langSeg, el('div', { className: 'edf' }, tEn, tIt, dEn, dIt)),
+      sec('Basics', langSeg, el('div', { className: 'edf' }, tEn, tIt, dEn, dIt, serL)),
       sec('When', el('div', { className: 'edf' }, tbdL, repL, dateL, timeL, tbdNoteEn, tbdNoteIt)),
       sec('Where', el('div', { className: 'edf' }, locL)),
       sec('Registration and tickets', ticketBox),

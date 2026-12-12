@@ -383,6 +383,7 @@ function upcomingEvents() {
       link,
       linkLabel: bilingual(ev.linkLabel, 30),
       rsvp: ev.rsvp !== false,
+      series: SERIES_IDS.includes(ev.series) ? ev.series : '',
       image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
       theme: normTheme(ev.theme),
       accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
@@ -410,7 +411,7 @@ function tbdEvents() {
     while (used.has(id)) id = base + '-' + n++;
     used.add(id);
     out.push({
-      id, tbd: true, short: cleanShort(ev.short), title, description: bilingual(ev.description, 1000), note: bilingual(ev.tbdNote, 40),
+      id, tbd: true, series: SERIES_IDS.includes(ev.series) ? ev.series : '', short: cleanShort(ev.short), title, description: bilingual(ev.description, 1000), note: bilingual(ev.tbdNote, 40),
       time: '', nextDate: '', recurring: false, rsvp: false, link: '', linkLabel: '', luma: false,
       image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
       theme: normTheme(ev.theme), accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
@@ -755,6 +756,8 @@ const SHORT_RE = /^[a-z0-9][a-z0-9-]{1,29}$/;
 const cleanShort = (s) => (typeof s === 'string' && SHORT_RE.test(s.trim().toLowerCase()) ? s.trim().toLowerCase() : '');
 const SHORT_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';   // no look-alike characters (0/o, 1/l/i)
 const randomShort = () => Array.from(crypto.randomBytes(5), (b) => SHORT_CHARS[b % SHORT_CHARS.length]).join('');
+const SERIES_IDS = ['beers-brains'];
+const SERIES_MAIL = { 'beers-brains': { name: 'Beers & Brains', logo: '/beers-brains.png', tag: { en: 'Monthly talks \u00b7 Good people \u00b7 Cold drinks', it: 'Incontri mensili \u00b7 Bella gente \u00b7 Drink freddi' } } };   // event series (the page content for each lives in event.html and events.html)
 function cleanEvent(ev, label) {
     const title = bilingual(ev.title, 80);
     if (!title) return { error: label + ': a title is required' };
@@ -792,6 +795,7 @@ function cleanEvent(ev, label) {
     if (price < 0 || price > 50000) return { error: label + ': the price must be between 0 and 500 euros' };
     if (price > 0) out.price = price;
     if (ev.rsvp === false) out.rsvp = false;
+    if (SERIES_IDS.includes(ev.series)) out.series = ev.series;
     if (ev.showGuests === false) out.showGuests = false;
     const loc = typeof ev.location === 'string' ? ev.location.trim().replace(/\s+/g, ' ').slice(0, 120) : '';
     if (loc) out.location = loc;
@@ -895,6 +899,8 @@ function eventMail(kind, ev, date, who, base) {
   if (kind !== 'cancelled') { rows.push([X.when, when]); if (ev.location) rows.push([X.where, ev.location]); }
   if (kind === 'confirm' || kind === 'receipt') rows.push([X.people, String(1 + (who.guests || 0))]);
   if (kind === 'receipt') { rows.push([X.paid, eurTxt(who.paidAmount || 0)]); if (who.payRef) rows.push([X.ref, String(who.payRef)]); }
+  const SM = SERIES_MAIL[ev.series], serTag = SM ? SM.tag[lang] || SM.tag.en : '';
+  const serHtml = SM ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px"><tr>' + (base ? '<td style="padding:0 12px 0 0"><img src="' + escH(base + SM.logo) + '" alt="" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:10px;border:0"></td>' : '') + '<td style="font-size:14px;line-height:1.35;color:#46564f"><b style="color:#1d2b27;font-size:15px">' + escH(SM.name) + '</b><br>' + escH(serTag) + '</td></tr></table>' : '';
   const descTxt = kind === 'announced' || kind === 'interested' ? pickL(ev.description, lang).trim().slice(0, 1000) : '';
   const note = kind === 'confirm' && who.paid ? fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) }) : kind === 'cancelled' && who.paid ? fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }) : '';
   const evUrl = base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) + (ev.later ? '?date=' + ev.nextDate : '') : '';
@@ -904,7 +910,7 @@ function eventMail(kind, ev, date, who, base) {
   const tr = (l, val) => '<tr><td style="padding:11px 14px;border-top:1px solid #e6ece9;color:#6b7b75;font-size:14px;width:70px;vertical-align:top">' + escH(l) + '</td><td style="padding:11px 14px;border-top:1px solid #e6ece9;font-size:14px;font-weight:600;color:#1d2b27">' + escH(val) + '</td></tr>';
   const html = '<!doctype html><html><body style="margin:0;padding:0;background:#eef3f1"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f1"><tr><td align="center" style="padding:20px 12px">'
     + '<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="width:100%;max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d2b27"><tr><td>' + hero + '</td></tr>'
-    + '<tr><td style="padding:22px 24px 8px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + accent + ';font-weight:700;margin:0 0 6px">' + escH(X.label[kind]) + '</div>'
+    + '<tr><td style="padding:22px 24px 8px">' + serHtml + '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + accent + ';font-weight:700;margin:0 0 6px">' + escH(X.label[kind]) + '</div>'
     + '<div style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px">' + escH(title) + '</div><div style="font-size:15px;line-height:1.5;color:#46564f;margin:0 0 18px">' + escH(greet) + '<br>' + escH(msg) + '</div>'
     + (descTxt ? '<div style="font-size:15px;line-height:1.55;color:#1d2b27;margin:0 0 18px;white-space:pre-line">' + escH(descTxt) + '</div>' : '')
     + (rows.length ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6ece9;border-radius:12px;margin:0 0 18px;border-collapse:separate;overflow:hidden">' + rows.map(([l, val], i) => i === 0 ? tr(l, val).replace(/border-top:1px solid #e6ece9;/g, '') : tr(l, val)).join('') + '</table>' : '')
@@ -912,7 +918,7 @@ function eventMail(kind, ev, date, who, base) {
     + (evUrl ? '<a href="' + escH(evUrl) + '" style="display:block;text-align:center;background:' + accent + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:999px;margin:0 0 12px">' + escH(viewLbl) + '</a>' : '')
     + (icsUrl ? '<a href="' + escH(icsUrl) + '" style="display:block;text-align:center;color:#46564f;font-size:14px;text-decoration:underline;margin:0 0 10px">' + escH(X.cal) + '</a>' : '')
     + '</td></tr><tr><td style="border-top:1px solid #e6ece9;padding:14px 24px;font-size:12px;color:#6b7b75;text-align:center">' + escH(T.foot) + (base ? ' · ' + escH(base.replace(/^https?:\/\//, '')) : '') + '</td></tr></table></td></tr></table></body></html>';
-  const text = [X.label[kind].toUpperCase(), title, '', greet, msg, '', ...(descTxt ? ['', descTxt] : []), '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', viewLbl + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
+  const text = [X.label[kind].toUpperCase(), title, ...(SM ? [SM.name + ' \u00b7 ' + serTag] : []), '', greet, msg, '', ...(descTxt ? ['', descTxt] : []), '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', viewLbl + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
   sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text, html }).catch(() => {});
 }
 function codeMail(to, code, lang, kind) {   // kind: 'code' (sign-in) or 'recovery'
@@ -2687,7 +2693,7 @@ async function handleApi(req, res, url) {
           host: typeof ev.host === 'string' ? ev.host.trim().slice(0, 40) : '',
           showGuests: ev.showGuests !== false,
           location: typeof ev.location === 'string' ? ev.location.trim().slice(0, 120) : '',
-          tbd: ev.tbd === true, tbdNote: bilingual(ev.tbdNote, 40),
+          tbd: ev.tbd === true, tbdNote: bilingual(ev.tbdNote, 40), series: SERIES_IDS.includes(ev.series) ? ev.series : '',
         });
       }
       return send(res, 200, { events: out, weekdays: WEEKDAYS });
@@ -3414,7 +3420,7 @@ const requestHandler = async (req, res) => {
         const [y, m, d] = (ev.nextDate || '2000-01-01').split('-').map(Number), dt = new Date(y, m - 1, d);
         const day = ev.tbd ? 'Date to be announced' : dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
         let at = ''; if (ev.time) { const [h, mi] = ev.time.split(':').map(Number); at = ' at ' + (h % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
-        title = tt + ' \u00b7 Surf Ventura'; if (ev.image) img = '/uploads/' + ev.image;
+        title = tt + ' \u00b7 Surf Ventura'; if (ev.series === 'beers-brains') title = tt + ' \u00b7 Beers & Brains \u00b7 Surf Ventura'; if (ev.image) img = '/uploads/' + ev.image;
         desc = ((ev.tbd ? 'Date to be announced. Tell us you are interested' : ev.recurring ? 'Every ' + dt.toLocaleDateString('en-GB', { weekday: 'long' }) + at + ' (next: ' + day + ')' : day + at) + '. ' + dd.replace(/\s+/g, ' ')).slice(0, 200).trim();
       }
       const html = fs.readFileSync(path.join(PUBLIC_DIR, 'event.html'), 'utf8')

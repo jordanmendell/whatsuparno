@@ -437,6 +437,10 @@ const I18N = {
 };
 Object.assign(I18N.en, { soonPill: 'Coming soon', soonTile: 'TBA', soonTileM: 'Date', soonMain: 'Date to be announced', soonSub: 'We are planning this one. Leave your email and we will tell you the moment the date is set.', interestedN: '{n} interested', interestedOne: '1 person interested', beFirstInt: 'Be the first to say you are interested', imInterested: "I'm interested", interestedHead: 'Interested?', interestedNote: 'No payment, no commitment. We will only email you about this event.', onList: "You're on the list", onListMsg: "Thanks! We'll email {email} as soon as the date is set.", leaveList: 'Take me off the list', optName: 'Your name (optional)', int_gone: 'This event is not taking sign-ups any more.', soonRegister: "I'm interested" });
 Object.assign(I18N.it, { soonPill: 'In arrivo', soonTile: 'TBA', soonTileM: 'Data', soonMain: 'Data da annunciare', soonSub: 'Lo stiamo organizzando. Lascia la tua email e ti avviseremo appena la data è fissata.', interestedN: '{n} interessati', interestedOne: '1 persona interessata', beFirstInt: 'Sii il primo a dirci che sei interessato', imInterested: 'Mi interessa', interestedHead: 'Ti interessa?', interestedNote: 'Nessun pagamento, nessun impegno. Ti scriveremo solo per questo evento.', onList: 'Sei in lista', onListMsg: 'Grazie! Scriveremo a {email} appena la data è fissata.', leaveList: 'Toglimi dalla lista', optName: 'Il tuo nome (facoltativo)', int_gone: 'Questo evento non raccoglie più adesioni.', soonRegister: 'Mi interessa' });
+const SERIES = { 'beers-brains': { name: 'Beers & Brains', logo: '/beers-brains.png',
+  tag: { en: 'Monthly talks \u00b7 Good people \u00b7 Cold drinks', it: 'Incontri mensili \u00b7 Bella gente \u00b7 Drink freddi' },
+  body: { en: ['And many more events. The \u201cBeers & Brains\u201d series at Surf brings curious people together with speakers who have something compelling to share.', "Do you have something you'd love to share? Are you a storyteller? It can be about your job, a hobby, an experience or anything else. You'll be surprised how engaged and interested the audience is in this small venue lecture series.", 'If you or someone you know would like to lead a session, please get in touch with Jordan or Josh.'],
+    it: ['E tanti altri eventi. La serie \u201cBeers & Brains\u201d al Surf riunisce persone curiose e relatori che hanno qualcosa di avvincente da condividere.', 'Hai qualcosa che ti piacerebbe condividere? Sei un bravo narratore? Pu\u00f2 riguardare il tuo lavoro, un hobby, un\u2019esperienza o qualsiasi altra cosa. Sarai sorpreso da quanto il pubblico sia coinvolto e interessato in questa serie di incontri in un locale piccolo.', 'Se tu o qualcuno che conosci vorrebbe tenere una serata, contatta Jordan o Josh.'] } } };
 let lang = 'en';
 try { lang = localStorage.getItem('evlang') || (/^it/i.test(navigator.language || '') ? 'it' : 'en'); } catch {}
 if (!I18N[lang]) lang = 'en';
@@ -501,6 +505,7 @@ function hero(titleText, recurringText) {
   for (const l of ['en', 'it']) { const b = el('button', { type: 'button', 'aria-pressed': String(l === lang), textContent: l.toUpperCase() }); b.onclick = () => { lang = l; try { localStorage.setItem('evlang', l); } catch {} render(); }; lg.append(b); }
   bar.append(lg);
   const tx = el('div', { className: 'heroText rise' });
+  if (ev && SERIES[ev.series]) tx.append(el('span', { className: 'pill', style: 'margin:0 6px 6px 0', textContent: SERIES[ev.series].name }));
   if (recurringText) tx.append(el('span', { className: 'pill', textContent: recurringText }));
   if (titleText) tx.append(el('h1', { className: 'etitle', textContent: titleText }));
   h.append(bar, tx);
@@ -607,6 +612,7 @@ function render() {
     needWatch = !mine && !full;
   }
 
+  { const ser = seriesCard(); if (ser) wrap.append(ser); }
   // extras: more info, calendar, share
   const extras = el('div', { className: 'btnrow rise' });
   if (/^https?:\/\//i.test(ev.link)) extras.append(el('a', { className: 'cta ghost', href: ev.link, target: '_blank', rel: 'noopener noreferrer' }, svg(ICON.link), tr(ev.linkLabel) || t('moreInfo')));
@@ -625,6 +631,13 @@ function render() {
   if (needWatch) watchForm();
 }
 
+function seriesCard() {   // "part of a series" card with the series logo, tagline and the call for speakers
+  const S = ev && SERIES[ev.series]; if (!S) return null;
+  const box = el('div', { className: 'card rise' });
+  box.append(el('div', { style: 'display:flex;align-items:center;gap:14px;margin:0 0 12px' }, el('img', { src: S.logo, alt: '', width: '72', height: '72', style: 'width:72px;height:72px;border-radius:14px;flex:none;object-fit:cover' }), el('div', {}, el('h2', { textContent: S.name, style: 'margin:0 0 2px' }), el('div', { className: 'edesc', style: 'font-size:14px', textContent: S.tag[lang] || S.tag.en }))));
+  for (const para of (S.body[lang] || S.body.en)) box.append(el('p', { className: 'edesc', style: 'margin:0 0 10px', textContent: para }));
+  return box;
+}
 // An event with no date yet: no registration, people say they are interested and leave an email.
 const intGet = () => { try { const o = JSON.parse(localStorage.getItem('svInterest') || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
 const intSet = (id, email) => { try { const o = intGet(); if (email) o[id] = email; else delete o[id]; localStorage.setItem('svInterest', JSON.stringify(o)); } catch {} };
@@ -640,6 +653,7 @@ function renderSoon() {
   const desc = tr(ev.description);
   if (desc) wrap.append(el('div', { className: 'card rise' }, el('h2', { textContent: t('about') }), el('p', { className: 'edesc', textContent: desc })));
   if (ev.host) wrap.append(el('div', { className: 'card host rise' }, el('span', { className: 'av big', textContent: ev.host.charAt(0).toUpperCase() }), el('div', {}, el('h3', { textContent: t('hostedBy') }), el('div', { className: 'hostname', textContent: ev.host }))));
+  const ser = seriesCard();
   const box = el('div', { className: 'card rise', id: 'rcard' });
   box.append(el('div', { className: 'count' }, svg(ICON.users), el('span', { textContent: ev.count > 1 ? t('interestedN', { n: ev.count }) : ev.count === 1 ? t('interestedOne') : t('beFirstInt') })));
   if (mine) {
@@ -652,6 +666,7 @@ function renderSoon() {
     box.append(el('h2', { textContent: t('interestedHead') }), el('p', { className: 'edesc', textContent: t('soonSub') }), buildInterestForm(), el('p', { className: 'edesc', style: 'margin:10px 0 0;font-size:13px', textContent: t('interestedNote') }));
   }
   wrap.append(box);
+  if (ser) wrap.append(ser);
   const extras = el('div', { className: 'btnrow rise' });
   const sh = el('button', { type: 'button', className: 'cta ghost' }, svg(ICON.share), t('share'));
   sh.onclick = async () => {
