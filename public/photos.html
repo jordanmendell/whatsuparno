@@ -70,6 +70,10 @@
 </style>
 <style>
   main { max-width: 1100px; }
+  .evbn { margin: 0 0 18px; } .evbn h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0 0 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .evbn h2 a { font-family: var(--body); font-size: 14px; color: var(--accent-strong); text-decoration: none; }
+  .evtrack { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 2px 6px; } .evtrack::-webkit-scrollbar { display: none; }
+  .evtrack a.ev { flex: 0 0 min(86%, 340px); scroll-snap-align: start; }
+  .evtrack.one a.ev { flex-basis: 100%; }
   .grid { column-width: 200px; column-gap: 8px; margin: 14px 0 0; }
   .ph { break-inside: avoid; margin: 0 0 8px; border-radius: 12px; overflow: hidden; background: var(--panel); border: 0; padding: 0; width: 100%; display: block; cursor: zoom-in; position: relative; }
   .ph img { display: block; width: 100%; height: auto; }
@@ -95,6 +99,7 @@
 <main>
   <h1 id="h1"></h1>
   <p class="sub" id="sub"></p>
+  <section class="evbn" id="evbn" hidden aria-label="Upcoming events"></section>
   <div class="grid" id="grid"></div>
   <div class="empty2" id="empty" hidden></div>
 </main>
@@ -106,7 +111,7 @@
   <button type="button" class="nx" id="lbNx" aria-label="Next">&rsaquo;</button>
 </div>
 <script>
-const I18N = { en: { h: 'Surf Ventura', sub: 'One of the oldest and most influential bars (speakeasy) in Florence, Italy. Pictures from our events, talks and nights at the bar.', none: 'No pictures yet. Check back soon.', err: 'Could not load the pictures. Please try again.' }, it: { h: 'Surf Ventura', sub: 'Uno dei bar (speakeasy) più antichi e influenti di Firenze. Foto dei nostri eventi, incontri e serate al bar.', none: 'Ancora nessuna foto. Torna presto.', err: 'Impossibile caricare le foto. Riprova.' } };
+const I18N = { en: { evH: 'Upcoming events', evAll: 'All events', evEvery: 'Every {d}', evNext: 'Next {d}', h: 'Surf Ventura', sub: 'One of the oldest and most influential bars (speakeasy) in Florence, Italy. Pictures from our events, talks and nights at the bar.', none: 'No pictures yet. Check back soon.', err: 'Could not load the pictures. Please try again.' }, it: { evH: 'Prossimi eventi', evAll: 'Tutti gli eventi', evEvery: 'Ogni {d}', evNext: 'Prossimo {d}',  h: 'Surf Ventura', sub: 'Uno dei bar (speakeasy) più antichi e influenti di Firenze. Foto dei nostri eventi, incontri e serate al bar.', none: 'Ancora nessuna foto. Torna presto.', err: 'Impossibile caricare le foto. Riprova.' } };
 let lang = 'en';
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : s === 'it' || s === 'en' ? s : (/^it/i.test(navigator.language || '') ? 'it' : 'en'); } catch {}
 const t = (k) => I18N[lang][k], $ = (id) => document.getElementById(id);
@@ -136,9 +141,35 @@ document.addEventListener('keydown', (e) => { if ($('lb').hidden) return; if (e.
 let sx = null; $('lb').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
 $('lb').addEventListener('touchend', (e) => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50) step(d > 0 ? -1 : 1); }, { passive: true });
 async function load() { failed = false; try { const r = await fetch('/api/photos', { cache: 'no-store' }); if (!r.ok) throw 0; list = await r.json(); } catch { failed = true; } if ($('lb').hidden) render(); }
-function setLang(l) { lang = l; try { localStorage.setItem('lang', l); } catch {} render(); }
+function setLang(l) { lang = l; try { localStorage.setItem('lang', l); } catch {} render(); renderEv(); }
+let evList = [];
+function renderEv() {
+  const box = $('evbn'); box.textContent = '';
+  if (!evList.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const loc = lang === 'it' ? 'it-IT' : 'en-GB', tx = (v) => typeof v === 'string' ? v : (v && (v[lang] || v.en || v.it)) || '';
+  const h = document.createElement('h2'), all = document.createElement('a'); h.append(document.createTextNode(t('evH'))); all.href = '/events'; all.textContent = t('evAll'); h.append(all); box.append(h);
+  const tr = document.createElement('div'); tr.className = 'evtrack' + (evList.length === 1 ? ' one' : '');
+  for (const e of evList) {
+    const [y, m, d] = e.nextDate.split('-').map(Number), dt = new Date(y, m - 1, d), wd = dt.toLocaleDateString(loc, { weekday: 'long' });
+    let at = ''; if (e.time) { const [hh, mm] = e.time.split(':').map(Number); at = lang === 'it' ? hh + (mm ? ':' + String(mm).padStart(2, '0') : '') : (hh % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (hh < 12 ? 'am' : 'pm'); }
+    const dayTxt = dt.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' });
+    const when = e.later ? t('evNext').replace('{d}', wd) + ' \u00b7 ' + dt.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) : e.recurring ? t('evEvery').replace('{d}', wd) : dayTxt;
+    const a = document.createElement('a'); a.className = 'ev'; a.href = '/e/' + encodeURIComponent(e.id) + (e.later ? '?date=' + e.nextDate : '');
+    if (e.image) { const im = document.createElement('img'); im.className = 'ethumb'; im.src = '/uploads/' + e.image; im.alt = ''; im.loading = 'lazy'; a.append(im); }
+    const tx2 = document.createElement('span'); tx2.className = 'etoggle';
+    const ti = document.createElement('span'); ti.className = 'etitle'; ti.textContent = tx(e.title);
+    const wr = document.createElement('span'); wr.className = 'ewhenrow'; const w = document.createElement('span'); w.className = 'ewhen'; w.textContent = when + (at ? ' \u00b7 ' + at : ''); wr.append(w);
+    tx2.append(ti, wr);
+    const ch = document.createElement('span'); ch.className = 'echev'; ch.setAttribute('aria-hidden', 'true'); ch.textContent = '\u203a';
+    a.append(tx2, ch); tr.append(a);
+  }
+  box.append(tr);
+}
+async function loadEv() { try { const r = await fetch('/api/upcoming', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); evList = Array.isArray(j) ? j : []; } } catch {} renderEv(); }
+
 $('lEn').onclick = () => setLang('en'); $('lIt').onclick = () => setLang('it');
-render(); load();
+render(); load(); loadEv();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 </body>
