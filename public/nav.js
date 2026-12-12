@@ -6,13 +6,15 @@
   var old = document.querySelector('.top');
   // The ordering page has its own header (logo, table name, profile, language), so there the nav is a slim bar above it:
   // just the menu button (or the links on a wide screen), and the language switch inside the menu presses the page's own buttons.
-  var compact = !old;
+  var brandHdr = !old && document.querySelector('header .brand');   // the ordering page: its logo, table name, profile and language move into this bar
+  var menuPg = !!brandHdr;
+  var compact = !old && !menuPg;
   var ownLang = compact && !document.querySelector('.lang button[data-lang]');   // a page with no language switch of its own (Pal's gallery): the menu keeps the language itself
   var K = ''; try { K = new URLSearchParams(location.search).get('k') || sessionStorage.getItem('svk') || ''; if (K) sessionStorage.setItem('svk', K); } catch (e) {}
   var lang = function () { var l = document.documentElement.lang; if (ownLang) { try { l = localStorage.getItem('lang') || l; } catch (e) {} } return l === 'it' ? 'it' : 'en'; };
   var T = {
-    en: { order: 'Order drinks', orderSub: 'Scan the QR code at the bar', going: 'Who’s going tonight', events: 'Events', photos: 'Photos', bb: 'Beers & Brains', pal: 'Pal Étte’s gallery', flo: 'Florence: markets & events', press: 'Press', find: 'Find us', tonight: 'Tonight', explore: 'Explore', about: 'About', open: 'Open Wed–Sat · 6pm–1am', menu: 'Menu', close: 'Close menu', orderS: 'Order', goingS: 'Who’s going', floS: 'Florence' },
-    it: { order: 'Ordina da bere', orderSub: 'Inquadra il QR code al bar', going: 'Chi viene stasera', events: 'Eventi', photos: 'Foto', bb: 'Beers & Brains', pal: 'Galleria di Pal Étte', flo: 'Firenze: mercati ed eventi', press: 'Stampa', find: 'Dove siamo', tonight: 'Stasera', explore: 'Scopri', about: 'Info', open: 'Aperti mer–sab · 18–1', menu: 'Menu', close: 'Chiudi il menu', orderS: 'Ordina', goingS: 'Chi viene', floS: 'Firenze' }
+    en: { order: 'Order drinks', orderSub: 'Scan the QR code at the bar', going: 'Who’s going tonight', events: 'Events', photos: 'Photos', bb: 'Beers & Brains', pal: 'Pal Étte’s gallery', flo: 'Florence: markets & events', press: 'Press', find: 'Find us', tonight: 'Tonight', explore: 'Explore', about: 'About', open: 'Open Wed–Sat · 6pm–1am', menu: 'Menu', you: 'You', profile: 'Your profile', tab: 'Show my tab', close: 'Close menu', orderS: 'Order', goingS: 'Who’s going', floS: 'Florence' },
+    it: { order: 'Ordina da bere', orderSub: 'Inquadra il QR code al bar', going: 'Chi viene stasera', events: 'Eventi', photos: 'Foto', bb: 'Beers & Brains', pal: 'Galleria di Pal Étte', flo: 'Firenze: mercati ed eventi', press: 'Stampa', find: 'Dove siamo', tonight: 'Stasera', explore: 'Scopri', about: 'Info', open: 'Aperti mer–sab · 18–1', menu: 'Menu', you: 'Tu', profile: 'Il tuo profilo', tab: 'Mostra il conto', close: 'Chiudi il menu', orderS: 'Ordina', goingS: 'Chi viene', floS: 'Firenze' }
   };
   var t = function (k) { return T[lang()][k]; };
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Surf Ventura, Via Ser Ventura Monachi, 21, 50125 Firenze FI');
@@ -67,6 +69,14 @@
     '.svnav.compact .nlinks .on{color:#e6b872;border-bottom-color:#e6b872}',
     '.svnav.compact .nlogo,.svnav.compact .nlangbox{display:none}',
     '.svnav.compact .nlinks{margin-left:0}',
+    '.svnav.menupg{position:relative;background:none;backdrop-filter:none;border-bottom:0;z-index:6;padding:12px 14px 8px;gap:10px}',
+    '.svnav.menupg .nlogo{min-width:0}.svnav.menupg .nword{overflow:hidden;text-overflow:ellipsis;font-size:19px}',
+    'html[data-theme=dark] .svnav.menupg .nword,html[data-theme=dark] .svnav.menupg .orderingas .who{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}',
+    '.svnav .orderingas{flex:0 1 auto;min-width:0;max-width:110px;margin:0;display:grid}.svnav .orderingas:empty{display:none}',
+    '.svnav .orderingas .who{background:none;border:0;padding:8px 0;min-height:44px;cursor:pointer;font:600 10px var(--body,system-ui);letter-spacing:.22em;text-transform:uppercase;color:var(--accent-strong,#8a5a14);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.svnav .profbtn{align-self:center}',
+    'body.onprof .svnav,body.onfeed .svnav{display:none}',
+    '@media (min-width:860px){.svnav .orderingas{max-width:160px}}',
     '@media (min-width:860px){.svnav.compact{padding:10px 16px 0}.svnav.compact .nlinks{margin-left:0}.svnav.compact .nsp{flex:1}}',
     '@media (min-width:860px){.svnav{padding:12px 28px;gap:16px}.svnav .nlinks{display:flex}.svnav .nburger{display:none}.svnav .nsp{flex:1}.svnav .nlangbox{flex:none}}',
     '@media (max-width:859px){.svnav .nlangbox{display:none}}'
@@ -74,7 +84,7 @@
   document.head.append(css);
 
   var isOn = function (it) { return it.match.indexOf(path) >= 0; };
-  var bar = el('div', { class: 'svnav' + (compact ? ' compact' : ''), role: compact ? 'navigation' : 'banner', 'aria-label': compact ? 'Site' : null });
+  var bar = el('div', { class: 'svnav' + (compact ? ' compact' : '') + (menuPg ? ' menupg' : ''), role: compact ? 'navigation' : 'banner', 'aria-label': compact ? 'Site' : null });
   var logoImg = el('img', { src: '/logo-porthole.png', alt: '' });
   var logo = el('a', { class: 'nlogo', href: home, 'aria-label': 'Surf Ventura' }, logoImg, el('span', { class: 'nword', text: 'Surf Ventura' }));
   var links = el('nav', { class: 'nlinks', 'aria-label': 'Main' });
@@ -86,11 +96,11 @@
   var ovTop = el('div', { class: 'ntop' }), ovBody = el('div', { class: 'nsec' }), ovFoot = el('div', { class: 'nfoot' });
   var xBtn = el('button', { type: 'button', class: 'nx', text: '×' });
   ovTop.append(el('a', { class: 'nlogo', href: home, 'aria-label': 'Surf Ventura', style: 'text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px' }, el('img', { src: '/logo-porthole.png', alt: '', style: 'width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(217,164,90,.35)' }), el('span', { class: 'nword', text: 'Surf Ventura', style: 'font-family:var(--display,Georgia,serif);font-size:20px;color:var(--accent-strong,var(--accent,#d9a45a))' })), el('span', { class: 'nsp', style: 'flex:1' }), xBtn);
-  var openLabel = el('span'), ovLang = el('div');
+  var openLabel = el('span'), ovLang = el('div'), ovYou = el('div');
   ovFoot.append(openLabel, ovLang);
   ov.append(ovTop, ovBody, ovFoot);
 
-  var langEl = old ? old.querySelector('.lang') : null;   // the page's own language buttons: moved, never copied, so the page keeps working
+  var langEl = old ? old.querySelector('.lang') : (menuPg ? brandHdr.querySelector('.lang') : null);   // the page's own language buttons: moved, never copied, so the page keeps working
   function proxyLang() {   // compact mode: EN/IT buttons in the menu that press the page's own language buttons
     ovLang.textContent = ''; ovLang.className = 'lang';
     ['en', 'it'].forEach(function (l) {
@@ -101,8 +111,21 @@
   }
   function placeLang() { if (compact) { proxyLang(); return; } if (!langEl) return; var wide = window.matchMedia('(min-width:860px)').matches; (wide ? langBox : ovLang).append(langEl); }
 
+  function youSection() {   // ordering page only: the guest's own things, reached from the page's own buttons
+    ovYou.textContent = '';
+    if (!menuPg) return;
+    var pb = document.getElementById('profBtn'), st = document.getElementById('showTab');
+    var rows = [['👤', 'profile', function () { if (pb) pb.click(); }]];
+    if (st && !st.hidden) rows.push(['🧾', 'tab', function () { st.click(); }]);
+    ovYou.append(el('h4', { text: t('you') }));
+    rows.forEach(function (r) {
+      var a = el('button', { type: 'button', class: 'nit', style: 'width:100%;background:none;border:0;border-bottom:1px solid var(--line,#2d2924);text-align:left;font-family:inherit;cursor:pointer' }, el('span', { class: 'nic', 'aria-hidden': 'true', text: r[0] }), el('span', { text: t(r[1]) }));
+      a.onclick = function () { closeMenu(); r[2](); };
+      ovYou.append(a);
+    });
+  }
   function build() {
-    links.textContent = ''; ovBody.textContent = '';
+    links.textContent = ''; ovBody.textContent = ''; ovBody.append(ovYou); youSection();
     var flat = [];
     GROUPS.forEach(function (grp) { grp.items.forEach(function (it) { flat.push(it); }); });
     // desktop bar: Order, Who's going, Events, Explore (drop-down), Press
@@ -129,13 +152,19 @@
   }
 
   var lastFocus = null;
-  function openMenu() { lastFocus = document.activeElement; ov.hidden = false; burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; xBtn.focus(); }
+  function openMenu() { youSection(); lastFocus = document.activeElement; ov.hidden = false; burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; xBtn.focus(); }
   function closeMenu() { if (ov.hidden) return; ov.hidden = true; burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   burger.onclick = openMenu; xBtn.onclick = closeMenu;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); var m = links.querySelector('.nmenu2'); if (m) { m.hidden = true; } } });
   document.addEventListener('click', function (e) { var m = links.querySelector('.nmenu2'); if (m && !m.hidden && !m.contains(e.target)) m.hidden = true; });
 
-  if (old) { old.style.display = 'none'; old.setAttribute('aria-hidden', 'true'); old.parentNode.insertBefore(bar, old); }
+  if (menuPg) {
+    var hdrEl = brandHdr.closest('header'), tl = document.getElementById('tableLine'), pbn = document.getElementById('profBtn');
+    if (tl) bar.insertBefore(tl, langBox); if (pbn) bar.insertBefore(pbn, langBox);
+    hdrEl.parentNode.insertBefore(bar, hdrEl);
+    hdrEl.style.cssText += ';position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;margin:0';   // the page's h1 stays for screen readers
+  }
+  else if (old) { old.style.display = 'none'; old.setAttribute('aria-hidden', 'true'); old.parentNode.insertBefore(bar, old); }
   else { var hdr = document.querySelector('header') || document.body.firstChild; hdr.parentNode.insertBefore(bar, hdr); }
   document.body.append(ov);
   build(); placeLang();
