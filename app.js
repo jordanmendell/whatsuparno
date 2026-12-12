@@ -528,7 +528,12 @@ function grantDoodle(dk, table, drinks) {
 const doodleKeys = (s) => String(s || '').split(',').map((x) => x.trim()).filter((x) => /^[0-9a-f]{10}$/.test(x)).slice(0, 12);
 const doodleCredits = (keys) => { const d = (state.paint && state.paint.dk) || {}; let n = 0, name = ''; for (const k of keys) { const g = d[k]; if (g && g.n > g.used) { n += g.n - g.used; name = name || g.name; } else if (g && !name) name = g.name; } return { n, name }; };
 const doodleView = () => ({ seq: Number(state.paint && state.paint.doodleSeq) || 0, rm: Number(state.paint && state.paint.doodleRm) || 0 });
-const doodleClear = () => { state.paint.doodles = []; state.paint.doodleRm = (Number(state.paint.doodleRm) || 0) + 1; };
+const doodleClear = () => { state.paint.doodles = []; state.paint.doodleRm = (Number(state.paint.doodleRm) || 0) + 1; palSplashReset(); };
+// Collective painting: the server owns the picture. Every drink is one splash with a fixed random seed, so every screen (the wall, /pal, phones) draws exactly the same painting from the same list, and a refreshed screen just replays it.
+const palSplashReset = () => { state.paint.splashes = []; state.paint.splashSeq = 0; state.paint.splashRm = (Number(state.paint.splashRm) || 0) + 1; };
+const palSplashAdd = (k, q, lv) => { const P = state.paint; if (!Array.isArray(P.splashes)) P.splashes = []; P.splashSeq = (Number(P.splashSeq) || 0) + 1; P.splashes.push({ i: P.splashSeq, k, q: Math.max(1, Math.floor(Number(q)) || 1), s: crypto.randomInt(1, 2147483646), ...(lv !== undefined ? { lv } : {}) }); if (P.splashes.length > 200) P.splashes.shift(); };
+const palSplashesInit = () => { const P = state.paint; if (!P || Array.isArray(P.splashes)) return; P.splashes = []; P.splashSeq = 0; if (!P.on) return; for (const [k, n] of Object.entries(P.colors || {})) for (let i = 0; i < Math.min(60, Number(n) || 0); i++) palSplashAdd(k, 1); };   // a night already under way when this came in: one splash per drink counted so far
+const splashView = (after) => ({ seq: Number(state.paint && state.paint.splashSeq) || 0, rm: Number(state.paint && state.paint.splashRm) || 0, splashes: ((state.paint && state.paint.splashes) || []).filter((x) => x.i > after) });
 function pushOrder(order) {
   if (order.dk) grantDoodle(order.dk, order.table, drinksIn({ items: order.items }));   // Standard night: each drink earns a doodle on Pal's painting
   const food = order.items.filter((i) => isFoodItem(i.id)), drinks = order.items.filter((i) => !isFoodItem(i.id));
@@ -1585,7 +1590,7 @@ const PAL_LEVELS = [3, 8, 15, 25];   // drinks ordered tonight that bring Pal's 
 const paintLevels = () => { const l = state.paint && state.paint.levels; return Array.isArray(l) && l.length === 4 && l.every((n, i) => Number.isInteger(n) && n >= 1 && (!i || n > l[i - 1])) ? l : PAL_LEVELS; };
 const nightKey = (ts) => { const o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts - 5 * 3600e3)).forEach((p) => { o[p.type] = p.value; }); return o.year + '-' + o.month + '-' + o.day; };   // a night runs until 5 am, so a late painting stays on the date the evening started
 const paintingsView = () => state.paintings.slice().sort((a, b) => b.at - a.at).map((p) => ({ id: p.id, date: p.date, mode: p.mode, drinks: p.drinks, level: p.level, at: p.at, sealed: !!p.sealed, prog: p.prog || 0, photo: p.photo || '', colors: p.colors || null, url: '/uploads/' + p.file }));
-const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, resetReq: Number(state.paint && state.paint.resetReq) || 0, glasses: !(state.paint && state.paint.glasses === false), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [], doodleSeq: Number(state.paint && state.paint.doodleSeq) || 0, doodleRm: Number(state.paint && state.paint.doodleRm) || 0 });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
+const paintView = () => ({ levels: paintLevels(), on: !!(state.paint && state.paint.on && !state.paint.spot), spot: !!(state.paint && state.paint.spot), saveReq: Number(state.paint && state.paint.saveReq) || 0, resetReq: Number(state.paint && state.paint.resetReq) || 0, glasses: !(state.paint && state.paint.glasses === false), image: state.paint && state.paint.image ? '/uploads/' + state.paint.image : '', drinks: Math.max(0, Math.floor(Number(state.paint && state.paint.drinks) || 0)), collective: !!(state.paint && state.paint.on && state.paint.collective), colors: (state.paint && state.paint.colors) || {}, last: state.paint && state.paint.last ? state.paint.last : null, recent: (state.paint && state.paint.recent) || [], doodleSeq: Number(state.paint && state.paint.doodleSeq) || 0, doodleRm: Number(state.paint && state.paint.doodleRm) || 0, splashSeq: Number(state.paint && state.paint.splashSeq) || 0, splashRm: Number(state.paint && state.paint.splashRm) || 0 });   // drinks ordered since Paint night was switched on: Pal gets merrier with every one
 // ----- Pal's life: where he is (a daily routine on bar time, or the studio whenever Paint night is on), what he says, and his diary (/pal)
 const PAL_MOODS = ['Sober', 'Rosy', 'Tipsy', 'Merry', 'Legless'];
 const palLevelOf = (drinks) => paintLevels().filter((n) => drinks >= n).length;
@@ -1692,10 +1697,12 @@ const roomOrder = (o) => {
     v.orders[o.id] = km; v.km += km; dirty = true; v.last = { who, km, at: Date.now() };
     if (state.paint && state.paint.on) {   // Paint night: counts the drinks (not the food) for Pal's mood, and remembers what he should hold (drinks and food)
       const dl = paid.filter((i) => !isFoodItem(i.id));
+      palSplashesInit();
       const palD0 = Number(state.paint.drinks) || 0;
       state.paint.drinks = (Number(state.paint.drinks) || 0) + dl.reduce((t, i) => t + i.qty, 0);
       { const d1 = Number(state.paint.drinks) || 0, l0 = palLevelOf(palD0), l1 = palLevelOf(d1); if (dl.length) { palLog(PAL_DRINK_LINE[drinkKind(dl[dl.length - 1])] || 'Another drink. Another splash.'); if (l1 > l0) palLog('Level up: ' + PAL_MOODS[l1] + '. ' + PAL_LEVEL_LINE[l1]); } }
       state.paint.colors = state.paint.colors || {}; for (const i of dl) { const k = drinkKind(i); state.paint.colors[k] = (state.paint.colors[k] || 0) + i.qty; }   // collective color: what the room drinks decides what Pal paints with
+      { const l1 = palLevelOf(Number(state.paint.drinks) || 0); for (const [k, q] of Object.entries(dl.reduce((m, i) => { const k = drinkKind(i); m[k] = (m[k] || 0) + (Number(i.qty) || 1); return m; }, {}))) palSplashAdd(k, q); if (dl.length && l1 > palLevelOf(palD0) && l1 >= 3) palSplashAdd('sign', 1, l1); }   // one splash per kind in the order, and Pal signs his work when he reaches Merry
       const ks = paid.map((i) => (isFoodItem(i.id) ? foodKind(i) : drinkKind(i))); const its = {}; for (const i of dl) { const k = drinkKind(i); its[k] = (its[k] || 0) + (Number(i.qty) || 1); } state.paint.last = { at: Date.now(), kind: ks[ks.length - 1], items: Object.entries(its).map(([kind, qty]) => ({ kind, qty })) };   // items: how many of each drink, so a big order paints a lot state.paint.recent = (state.paint.recent || []).concat(ks).slice(-12);
     }
     v.days = v.days || {}; v.days[dayKey(Date.now())] = (v.days[dayKey(Date.now())] || 0) + km;
@@ -2106,6 +2113,7 @@ async function handleApi(req, res, url) {
     const c = doodleCredits(doodleKeys(url.searchParams.get('k')));
     return send(res, 200, { on: doodleOn(), credits: c.n, name: c.name, w: DOODLE_W, h: DOODLE_H, colors: DOODLE_COLORS });
   }
+  if (method === 'GET' && pathname === '/api/splashes') { palSplashesInit(); return send(res, 200, splashView(Number(url.searchParams.get('after')) || 0)); }
   if (method === 'GET' && pathname === '/api/doodles') {   // what the wall draws: everything after id N (or all of it, when N is 0)
     const after = Number(url.searchParams.get('after')) || 0, v = doodleView();
     return send(res, 200, { ...v, doodles: ((state.paint && state.paint.doodles) || []).filter((x) => x.id > after && !x.hidden).map((x) => ({ id: x.id, name: x.name, strokes: x.strokes })) });

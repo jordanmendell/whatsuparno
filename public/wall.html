@@ -836,7 +836,7 @@ function paintHelpers(on) {
     if (!palP.lastOrderAt) palP.lastOrderAt = Date.now();
     palLevel(paintState.drinks || 0);
     const ld = paintState.last;   // a new drink was ordered: Pal picks up that very drink
-    if (palP.lastDrinkAt === undefined) palP.lastDrinkAt = ld ? ld.at : 0; else if (ld && ld.at !== palP.lastDrinkAt) { palP.lastDrinkAt = ld.at; palP.lastOrderAt = Date.now(); palWake(true); palDrink(10000, true, ld.kind); if (paintState.collective && PAL_COLORS[ld.kind]) { { const its = (ld.items && ld.items.length ? ld.items : [{ kind: ld.kind, qty: 1 }]).filter((i) => PAL_COLORS[i.kind]); its.forEach((it, n) => setTimeout(() => { if (paintState.collective) palSplash(it.kind, it.qty); }, 1500 + n * 1300)); } const cw = PAL_COLORS[ld.kind][2]; setTimeout(() => { if (Date.now() >= pHold && !palP.nap) { joshSayP(['Ah, ' + cw + '. Finally. Straight onto the palette.', 'More ' + cw + '. How predictable. I will make it work.', 'That is a lovely ' + cw + '. I will use it wisely. Unlike some people.'][Math.floor(ld.at / 1000) % 3]); pHold = Date.now() + 8000; } }, 9600); } }
+    if (palP.lastDrinkAt === undefined) palP.lastDrinkAt = ld ? ld.at : 0; else if (ld && ld.at !== palP.lastDrinkAt) { palP.lastDrinkAt = ld.at; palP.lastOrderAt = Date.now(); palWake(true); palDrink(10000, true, ld.kind); if (paintState.collective && PAL_COLORS[ld.kind]) { const cw = PAL_COLORS[ld.kind][2]; setTimeout(() => { if (Date.now() >= pHold && !palP.nap) { joshSayP(['Ah, ' + cw + '. Finally. Straight onto the palette.', 'More ' + cw + '. How predictable. I will make it work.', 'That is a lovely ' + cw + '. I will use it wisely. Unlike some people.'][Math.floor(ld.at / 1000) % 3]); pHold = Date.now() + 8000; } }, 9600); } }
   }
   const q = $('pQr'); if (on && !q.firstChild) q.innerHTML = '<div><b></b></div>' + qrMarkup(); if (on && q.firstChild) { const cap = q.querySelector('b'); if (cap) cap.textContent = 'Scan to order drinks, food and pay' + (paintState.collective ? ' (and help Pal draw)' : ' for Paint Night'); }
   if (on) {   // someone just ordered: Pal thanks them by first name, as Captain Josh does on the Vinny screens
@@ -921,7 +921,7 @@ function palLevel(drinks) {   // Pal gets merrier with every drink ordered tonig
   const mm = PAL_MOUTH[lv]; m.dataset.c = mm[0]; m.dataset.o = mm[1]; m.dataset.f = mm[2]; m.setAttribute('d', mm[0]); m.setAttribute('fill', mm[2]);
   const be = $('palBeret'); if (be) be.style.transform = PAL_BERET[lv] || 'none';
   if (up) palDrink(10000, true);
-  if (up && lv >= 3 && paintState.collective) setTimeout(() => { if (paintState.collective) palSplash('sign'); }, 5000);   // merry: he signs his work
+  // merry: he signs his work. The server adds that splash to the shared list, so every screen has the same signature
 }
 function palArm(x, y) {
   if (palP.lv >= 3) { const j = (palP.lv - 2) * .6; x += (Math.random() - .5) * j; y += (Math.random() - .5) * j; }   // a shaky hand   // the arm and brush reach for (x, y) on the easel, in scene units
@@ -1040,7 +1040,7 @@ function palLoad(src) {   // the photo changed (or the page came up): start pain
   palSplashClear(); palStop(); palWake(true); palFigClear(); palP.oops = null; palP.src = src; palP.data = null; palP.pass = -1;
   const c = $('pCanvas'); if (c) { const g = c.getContext('2d'); g.fillStyle = '#F1EFE8'; g.fillRect(0, 0, PAL_W, PAL_H); }
   palP.tx = palP.ax = 108; palP.ty = palP.ay = 92; palArm(108, 92);
-  if (src === 'collective') { palP.data = []; palRestart(); palPhoneCaught = false; palPhoneCatchUp(); return; }
+  if (src === 'collective') { palP.data = []; palRestart(); return; }
   if (!src || isPhone()) return;
   const im = new Image();
   im.onload = () => {
@@ -1079,7 +1079,37 @@ function palColorsSync(on) {   // keeps Pal's palette dots, the big palette pane
   { const r = document.createElement('div'); r.className = 'prow ptot'; const nm = document.createElement('span'); nm.className = 'pnm'; nm.textContent = 'Total'; const ct = document.createElement('span'); ct.className = 'pct'; ct.textContent = Math.max(paintState.drinks || 0, Object.values(c).reduce((t, n) => t + n, 0)); r.append(nm, ct); gr.append(r); }
 }
 // Collective color, direct: each new drink makes Pal swing his brush to a spot and splash that drink's color on the painting (a layer above the square-by-square painting)
-const palSplashes = [], palSplashQ = []; let palSplashBusy = false, palPromptShown = false;
+const palSplashes = [], palSplashQ = []; let palSplashBusy = false, palPromptShown = false, palSpSeq = 0, palSpRm = null, palSpBusy = false;
+// The splashes come from the server's list (same seed = same shape and place on every screen): the random numbers are swapped for a seeded sequence while one is made
+const palRngFrom = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+function palSplashSeeded(e) {
+  const rnd = Math.random, lv = palP.lv; Math.random = palRngFrom(e.s); if (e.lv !== undefined) palP.lv = e.lv;
+  try {
+    const sx = 50 + Math.random() * (PAL_W - 100), sy = 40 + Math.random() * (PAL_H - 80), col = e.k === 'sign' ? '#2B2118' : PAL_COLORS[e.k][0];
+    return { s: palSplashMake(sx, sy, col, e.k, e.q), sx, sy, col };
+  } finally { Math.random = rnd; palP.lv = lv; }
+}
+async function palSplashSync() {   // keeps this screen's painting equal to the server's list: all of it on a fresh load or a wipe, then only the new ones, which Pal paints on live
+  if (!paintState.collective || palSpBusy || !$('pSplash')) return;
+  const seq = paintState.splashSeq || 0, rm = paintState.splashRm || 0;
+  if (palSpRm !== null && rm === palSpRm && seq <= palSpSeq) return;
+  palSpBusy = true;
+  try {
+    const first = palSpRm === null || rm !== palSpRm, j = await (await fetch('/api/splashes?after=' + (first ? 0 : palSpSeq), { cache: 'no-store' })).json();
+    if (!paintState.collective) return;
+    const ok = (e) => e && (e.k === 'sign' || PAL_COLORS[e.k]) && e.s;
+    if (first) {
+      palSplashClear();
+      for (const e of j.splashes.filter(ok)) { const d = palSplashSeeded(e); d.s.t0 = performance.now() - 30000; palSplashes.push(d.s); if (palSplashes.length > 40) palSplashes.shift(); }
+      palSplashDraw(performance.now()); palPromptShown = palPromptShown || j.splashes.length > 0;
+    } else {
+      const i = palSplashes.findIndex((x) => x.prompt); if (i >= 0) { palSplashes.splice(i, 1); palSplashDraw(performance.now()); } const q = palSplashQ.findIndex((x) => x.k === 'prompt'); if (q >= 0) palSplashQ.splice(q, 1);
+      for (const e of j.splashes.filter(ok)) palSplashQ.push({ k: e.k, q: e.q, e });
+      palSplashNext();
+    }
+    palSpRm = j.rm; palSpSeq = j.seq;
+  } catch {} finally { palSpBusy = false; }
+}
 function palSplashDraw(now) {
   const c = $('pSplash'); if (!c) return; const g = c.getContext('2d'); g.clearRect(0, 0, PAL_W, PAL_H); g.lineCap = 'round'; g.lineJoin = 'round';
   for (const s of palSplashes) {
@@ -1230,7 +1260,7 @@ function palSplashMake(x, y, col, drink, qty) {
   if (kind === 'slab') { parts.push({ t: 'slab', x, y, w: ri(30, 120) * sz, h: ri(10, 60) * sz, rot: ri(-.8, .8), rd: ri(0, .45) }); if (R() < .5) dots(Math.floor(ri(2, 6)), 40, 100, 1); }
   return { x, y, col, alpha: ri(.8, 1), t0: performance.now(), parts };
 }
-function palSplashClear() { palBaseImg = null; palPromptShown = false; palSplashes.length = 0; palSplashQ.length = 0; palSplashBusy = false; palSplashDraw(0); }
+function palSplashClear() { palBaseImg = null; palSpRm = null; palPromptShown = false; palSplashes.length = 0; palSplashQ.length = 0; palSplashBusy = false; palSplashDraw(0); }
 // While he writes or draws a glass, his arm follows the pen tip
 function palPenFollow(s, now) {
   if (!s.dur) return;
@@ -1244,10 +1274,10 @@ function palPenFollow(s, now) {
 }
 function palSplashNext() {
   if (palSplashBusy || !palSplashQ.length || !$('pSplash')) return;
-  const qe = palSplashQ.shift(), k = qe.k, col = (k === 'sign' || k === 'prompt') ? '#2B2118' : PAL_COLORS[k][0], sx = 50 + Math.random() * (PAL_W - 100), sy = 40 + Math.random() * (PAL_H - 80);
+  const qe = palSplashQ.shift(), k = qe.k, sd = qe.e ? palSplashSeeded(qe.e) : null, col = sd ? sd.col : (k === 'sign' || k === 'prompt') ? '#2B2118' : PAL_COLORS[k][0], sx = sd ? sd.sx : 50 + Math.random() * (PAL_W - 100), sy = sd ? sd.sy : 40 + Math.random() * (PAL_H - 80);
   palSplashBusy = true; palP.col = col; palP.oops = { until: performance.now() + 1000, x: 99 + sx / PAL_W * 94, y: 33 + sy / PAL_H * 67.6 };
   setTimeout(() => {
-    const s = palSplashMake(sx, sy, col, k, qe.q);
+    const s = sd ? sd.s : palSplashMake(sx, sy, col, k, qe.q); if (sd) s.t0 = performance.now();
     palSplashes.push(s); if (palSplashes.length > 40) palSplashes.shift();
     const run = (now) => { palSplashDraw(now); palPenFollow(s, now); if (now - s.t0 < (s.dur || 650) + 50) requestAnimationFrame(run); else { palSplashBusy = false; setTimeout(palSplashNext, 400); } };
     requestAnimationFrame(run);
@@ -1273,7 +1303,7 @@ function showPaint(on) {   // the reference photo stage; the picture is only tou
   if (photo && im.getAttribute('src') !== photo) im.src = photo;
   if (!photo) im.removeAttribute('src');
   if (src !== palP.src) palLoad(src);
-  im.hidden = !photo; none.hidden = !!photo || coll; st.classList.toggle('pcoll', coll); { const q = $('pQr'), dest = coll ? document.querySelector('#sPaint .pmain') : $('pLeft'); if (q && dest && q.parentNode !== dest) dest.appendChild(q); } palColorsSync(coll);
+  im.hidden = !photo; none.hidden = !!photo || coll; st.classList.toggle('pcoll', coll); { const q = $('pQr'), dest = coll ? document.querySelector('#sPaint .pmain') : $('pLeft'); if (q && dest && q.parentNode !== dest) dest.appendChild(q); } palColorsSync(coll); if (coll) palSplashSync();
 }
 const isPhone = () => !document.documentElement.classList.contains('embedpal') && window.matchMedia('(max-width: 820px)').matches;   // the small /pal embed behaves like the TV, so Pal really paints
 let flashT, lastSig = '', paintState = { on: false, image: '' };
