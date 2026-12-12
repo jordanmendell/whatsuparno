@@ -186,7 +186,7 @@ const MAILING_FILE = path.join(DATA_DIR, 'mailing.json');
 
 // "Who's going tonight": guests say yes and roughly when. One list per opening night, kept only until that night is over.
 const GOING_FILE = path.join(DATA_DIR, 'going.json');
-const GOING_SLOTS = ['20', '21', '22', '23', '?'];   // around 8, 9, 10, 11 or later, not sure yet
+const GOING_SLOTS = ['19', '20', '21', '22', '23', '?'];   // around 7, 8, 9, 10, 11 or later, not sure yet
 const GOING_MIN_SHOWN = 5;                           // under this many, the public page shows no names or counts
 let going = readJson(GOING_FILE, { entries: [] });
 if (!going || !Array.isArray(going.entries)) going = { entries: [] };

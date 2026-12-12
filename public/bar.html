@@ -2029,7 +2029,7 @@ function renderGoing(box, g) {   // "Who's going tonight": how many said yes and
   box.append(el('h2', { style: 'margin-top:18px', textContent: g.tonight ? 'Expected tonight' : 'Expected next opening night' }));
   if (!g.total) { box.append(el('p', { className: 'empty', textContent: 'Nobody has said yes yet. Guests do it at /whos-going.' })); return; }
   const slots = g.slots.filter((x) => x.slot !== '?'), max = Math.max(1, ...slots.map((x) => x.n)), unsure = (g.slots.find((x) => x.slot === '?') || { n: 0 }).n;
-  const lbl = { '20': '~8', '21': '~9', '22': '~10', '23': '11+' };
+  const lbl = { '19': '~7', '20': '~8', '21': '~9', '22': '~10', '23': '11+' };
   const busiest = slots.reduce((m, x) => (x.n > (m ? m.n : 0) ? x : m), null);
   const bars = el('div', { style: 'display:flex;gap:6px;align-items:flex-end;height:64px;margin:10px 0 4px' }), lbls = el('div', { style: 'display:flex;gap:6px;font-size:12px', className: 'sm' });
   for (const x of slots) { bars.append(el('div', { title: x.n + ' people', style: 'flex:1;border-radius:6px 6px 0 0;background:var(--accent);opacity:.85;height:' + Math.max(4, Math.round(x.n / max * 100)) + '%' })); lbls.append(el('span', { style: 'flex:1;text-align:center', textContent: lbl[x.slot] + ' \u00b7 ' + x.n })); }

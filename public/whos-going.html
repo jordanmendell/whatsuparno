@@ -71,17 +71,17 @@
 <script>
 const I18N = {
   en: { h: "Who's going to Surf tonight?", hNext: "Who's going to Surf next?", sub: '{day} \u00b7 open until 1am. Tell friends roughly when you\u2019ll show up.', subNext: 'We\u2019re next open {day}. Tell friends roughly when you\u2019ll show up.',
-    s20: 'Around 8', s21: 'Around 9', s22: 'Around 10', s23: '11 or later', 's?': 'Not sure yet', first: 'First name', init: 'Last initial', hi: 'Going as:', anon: 'Keep me anonymous (counted, but no name shown)', go: 'See you there', saving: 'Saving\u2026',
+    s19: 'Around 7', s20: 'Around 8', s21: 'Around 9', s22: 'Around 10', s23: '11 or later', 's?': 'Not sure yet', first: 'First name', init: 'Last initial', hi: 'Going as:', anon: 'Keep me anonymous (counted, but no name shown)', go: 'See you there', saving: 'Saving\u2026',
     youIn: 'You\u2019re in \u2713', change: 'Change time', leave: 'Take me off', save: 'Save', cancel: 'Cancel', going: 'Going tonight', goingNext: 'Going', people: '{n} people', anonN: '+ {n} anonymous', you: '(you)',
     few: 'Be the first to say you\u2019re coming.', fewSub: 'Names appear once a few people have joined.', note: 'Names show as first name plus initial. The list clears after closing.', needName: 'Enter your first name and last initial.', needTime: 'Pick a time.', fail: 'Something went wrong. Please try again.', home: '\u2190 Back to Surf Ventura' },
   it: { h: 'Chi viene al Surf stasera?', hNext: 'Chi viene al Surf la prossima volta?', sub: '{day} \u00b7 aperti fino all\u20191. Dillo agli amici e a che ora pi\u00f9 o meno arrivi.', subNext: 'Riapriamo {day}. Dillo agli amici e a che ora pi\u00f9 o meno arrivi.',
-    s20: 'Verso le 20', s21: 'Verso le 21', s22: 'Verso le 22', s23: 'Dopo le 23', 's?': 'Non so ancora', first: 'Nome', init: 'Iniziale del cognome', hi: 'Vieni come:', anon: 'Resta anonimo (conto per il totale, senza nome)', go: 'Ci vediamo l\u00ec', saving: 'Salvo\u2026',
+    s19: 'Verso le 19', s20: 'Verso le 20', s21: 'Verso le 21', s22: 'Verso le 22', s23: 'Dopo le 23', 's?': 'Non so ancora', first: 'Nome', init: 'Iniziale del cognome', hi: 'Vieni come:', anon: 'Resta anonimo (conto per il totale, senza nome)', go: 'Ci vediamo l\u00ec', saving: 'Salvo\u2026',
     youIn: 'Ci sei \u2713', change: 'Cambia orario', leave: 'Toglimi', save: 'Salva', cancel: 'Annulla', going: 'Chi viene stasera', goingNext: 'Chi viene', people: '{n} persone', anonN: '+ {n} anonimi', you: '(tu)',
     few: 'Sii il primo a dire che vieni.', fewSub: 'I nomi compaiono quando si \u00e8 iscritto qualcuno in pi\u00f9.', note: 'I nomi sono mostrati come nome e iniziale. La lista si cancella dopo la chiusura.', needName: 'Inserisci nome e iniziale del cognome.', needTime: 'Scegli un orario.', fail: 'Qualcosa non ha funzionato. Riprova.', home: '\u2190 Torna a Surf Ventura' } };
 let lang = 'en';
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : s === 'it' || s === 'en' ? s : (/^it/i.test(navigator.language || '') ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] || k; for (const x in v || {}) s = s.replace('{' + x + '}', v[x]); return s; }, $ = (id) => document.getElementById(id);
-const SLOTS = ['20', '21', '22', '23', '?'];
+const SLOTS = ['19', '20', '21', '22', '23', '?'];
 function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j : null; } catch { return null; } }
 const hdr = (extra) => { const h = { 'content-type': 'application/json', ...(extra || {}) }, pf = pfStore(); if (pf) h['x-profile'] = pf.id + '.' + pf.token; return h; };
 let D = null, pick = '', anon = false, editing = false, busy = false, err = '', nameV = '', initV = '';
@@ -97,7 +97,7 @@ function render() {
 }
 function slotBtns(onPick) {
   const box = document.createElement('div'); box.className = 'times';
-  for (const k of SLOTS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t('s' + k); if (k === '?') b.className = 'wide'; b.setAttribute('aria-pressed', String(pick === k)); b.onclick = () => { pick = k; for (const x of box.children) x.setAttribute('aria-pressed', String(x === b)); if (onPick) onPick(); }; box.append(b); }
+  for (const k of SLOTS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t('s' + k); b.setAttribute('aria-pressed', String(pick === k)); b.onclick = () => { pick = k; for (const x of box.children) x.setAttribute('aria-pressed', String(x === b)); if (onPick) onPick(); }; box.append(b); }
   return box;
 }
 function renderMine() {
