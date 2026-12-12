@@ -175,6 +175,13 @@ let interest = readJson(INTEREST_FILE, {});
 if (!interest || typeof interest !== 'object' || Array.isArray(interest)) interest = {};
 const saveInterest = () => writeJson(INTEREST_FILE, interest);
 // Series mailing lists ("Beers & Brains"): data/mailing.json, { seriesId: [{ email, name, lang, at, token }] }
+// Photo gallery ("Pictures from Surf"): data/photos.json, [{ id, file, thumb, caption, w, h, at }], newest first
+const PHOTOS_FILE = path.join(DATA_DIR, 'photos.json');
+let photos = readJson(PHOTOS_FILE, []);
+if (!Array.isArray(photos)) photos = [];
+const savePhotos = () => writeJson(PHOTOS_FILE, photos);
+const photoView = (p) => ({ id: p.id, file: '/uploads/' + p.file, thumb: '/uploads/' + (p.thumb || p.file), caption: p.caption || '', w: p.w || 0, h: p.h || 0, at: p.at || 0 });
+const dropUpload = (name) => { if (!name) return; try { fs.unlinkSync(path.join(UPLOAD_DIR, name)); } catch {} storage.deleteFile('uploads/' + name).catch(() => {}); };
 const MAILING_FILE = path.join(DATA_DIR, 'mailing.json');
 let mailing = readJson(MAILING_FILE, {});
 if (!mailing || typeof mailing !== 'object' || Array.isArray(mailing)) mailing = {};
@@ -747,6 +754,24 @@ const normTheme = (t) => { t = LEGACY_THEMES[t] || t; return THEME_IDS.includes(
 const FX_IDS = ['binary', 'glow', 'waves', 'stars', 'neon', 'constellations', 'aurora', 'bubbles', 'rain', 'paint', 'dice'];
 const IMAGE_NAME = /^[a-f0-9]{16,40}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+// First start after the gallery shipped: import the pictures bundled in seed/photos once (flag file keeps it from running again).
+(function seedPhotos() {
+  try {
+    const flag = path.join(DATA_DIR, 'photos-seeded.json'), dir = path.join(__dirname, 'seed', 'photos');
+    if (fs.existsSync(flag)) return;
+    const idx = readJson(path.join(dir, 'index.json'), null);
+    if (!Array.isArray(idx) || !idx.length) return;
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+    const put = (src) => { const buf = fs.readFileSync(src), name = crypto.randomBytes(12).toString('hex') + '.jpg'; fs.writeFileSync(path.join(UPLOAD_DIR, name), buf); storage.queueFile('uploads/' + name, buf, 'image/jpeg'); return name; };
+    const add = [];
+    for (const it of idx) {
+      if (!/^sv\d+$/.test(it.name)) continue;
+      add.push({ id: crypto.randomBytes(6).toString('hex'), file: put(path.join(dir, 'full', it.name + '.jpg')), thumb: put(path.join(dir, 'thumb', it.name + '.jpg')), caption: '', w: it.w | 0, h: it.h | 0, at: Number(it.at) || Date.now() });
+    }
+    photos = photos.concat(add).sort((x, y) => (y.at || 0) - (x.at || 0)); savePhotos();
+    writeJson(flag, { at: Date.now(), count: add.length });
+  } catch (e) { console.error('photo seed failed:', e && e.message); }
+})();
 const readEvents = () => { const l = readJson(EVENTS_FILE, []); return Array.isArray(l) ? l : []; };
 // First name + last initial, e.g. "Bryan V." (full names and emails are never shown publicly).
 function publicName(n) {
@@ -1871,6 +1896,10 @@ async function handleApi(req, res, url) {
     if (next.length !== list.length) { interest[id] = next; saveInterest(); broadcast('events'); }
     return send(res, 200, { ok: true });
   }
+  if (method === 'GET' && pathname === '/api/photos') {
+    res.setHeader('cache-control', 'no-cache');
+    return send(res, 200, photos.map(photoView));
+  }
   if (method === 'POST' && pathname === '/api/series/join') {   // join a series mailing list ("Beers & Brains")
     if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
     const b = await readBody(req);
@@ -2873,6 +2902,38 @@ async function handleApi(req, res, url) {
       if (next.length === list.length) return send(res, 404, { error: 'Not on the list' });
       interest[id] = next; saveInterest(); broadcast('events'); return send(res, 200, { ok: true });
     }
+    if (method === 'POST' && pathname === '/api/bar/photos/image') {   // one resized picture (full size or thumbnail); /api/bar/photos/add ties them together
+      let buf;
+      try { buf = await readBuffer(req, 3 * 1024 * 1024); } catch { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); return send(res, 413, { error: 'That picture is too large (max 3 MB).' }); }
+      const ext = sniffImage(buf);
+      if (!ext) return send(res, 400, { error: 'Please choose a JPG, PNG or WebP picture.' });
+      const name = crypto.randomBytes(12).toString('hex') + '.' + ext;
+      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+      fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+      storage.queueFile('uploads/' + name, buf, IMAGE_TYPES[ext]);
+      return send(res, 201, { ok: true, file: name });
+    }
+    if (method === 'POST' && pathname === '/api/bar/photos/add') {
+      const b = await readBody(req), ok = (f) => typeof f === 'string' && /^[a-f0-9]{16,40}\.(jpg|png|webp)$/.test(f) && fs.existsSync(path.join(UPLOAD_DIR, f));
+      if (!ok(b.file)) return send(res, 400, { error: 'Upload the picture first.' });
+      if (photos.length >= 400) return send(res, 400, { error: 'The gallery is full (max 400 pictures).' });
+      const p = { id: crypto.randomBytes(6).toString('hex'), file: b.file, thumb: ok(b.thumb) ? b.thumb : '', caption: String(b.caption || '').trim().slice(0, 140), w: Math.max(0, Math.min(10000, Number(b.w) || 0)), h: Math.max(0, Math.min(10000, Number(b.h) || 0)), at: Date.now() };
+      photos.unshift(p); savePhotos(); broadcast('photos');
+      return send(res, 200, { ok: true, photo: photoView(p) });
+    }
+    if (method === 'POST' && pathname === '/api/bar/photos/edit') {
+      const b = await readBody(req), p = photos.find((x) => x.id === b.id);
+      if (!p) return send(res, 404, { error: 'No such picture' });
+      if (typeof b.caption === 'string') p.caption = b.caption.trim().slice(0, 140);
+      if (b.top === true) { photos = photos.filter((x) => x !== p); photos.unshift(p); }
+      savePhotos(); broadcast('photos'); return send(res, 200, { ok: true });
+    }
+    if (method === 'POST' && pathname === '/api/bar/photos/delete') {
+      const b = await readBody(req), i = photos.findIndex((x) => x.id === b.id);
+      if (i < 0) return send(res, 404, { error: 'No such picture' });
+      const [p] = photos.splice(i, 1); savePhotos(); dropUpload(p.file); dropUpload(p.thumb); broadcast('photos');
+      return send(res, 200, { ok: true });
+    }
     if (method === 'GET' && pathname === '/api/bar/series-list') {   // everyone on a series mailing list, newest first (tokens are not sent)
       const id = String(url.searchParams.get('id') || '');
       return send(res, 200, { list: (mailing[id] || []).map(({ token, ...r }) => r).sort((a, b) => (b.at || 0) - (a.at || 0)) });
@@ -3501,7 +3562,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/beers-brains/events' || url.pathname === '/beers-brains/events/') ? '/events.html' : (url.pathname === '/beers-brains' || url.pathname === '/beers-brains/') ? '/beers-brains.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/photos' || url.pathname === '/photos/') ? '/photos.html' : (url.pathname === '/beers-brains/events' || url.pathname === '/beers-brains/events/') ? '/events.html' : (url.pathname === '/beers-brains' || url.pathname === '/beers-brains/') ? '/beers-brains.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);
