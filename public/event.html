@@ -435,6 +435,8 @@ const I18N = {
     err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.', err_rsvp_notfound: 'Iscrizione non trovata.',
   },
 };
+Object.assign(I18N.en, { soonPill: 'Coming soon', soonTile: 'TBA', soonMain: 'Date to be announced', soonSub: 'We are planning this one. Leave your email and we will tell you the moment the date is set.', interestedN: '{n} interested', interestedOne: '1 person interested', beFirstInt: 'Be the first to say you are interested', imInterested: "I'm interested", interestedHead: 'Interested?', interestedNote: 'No payment, no commitment. We will only email you about this event.', onList: "You're on the list", onListMsg: "Thanks! We'll email {email} as soon as the date is set.", leaveList: 'Take me off the list', optName: 'Your name (optional)', int_gone: 'This event is not taking sign-ups any more.', soonRegister: "I'm interested" });
+Object.assign(I18N.it, { soonPill: 'In arrivo', soonTile: 'TBA', soonMain: 'Data da annunciare', soonSub: 'Lo stiamo organizzando. Lascia la tua email e ti avviseremo appena la data è fissata.', interestedN: '{n} interessati', interestedOne: '1 persona interessata', beFirstInt: 'Sii il primo a dirci che sei interessato', imInterested: 'Mi interessa', interestedHead: 'Ti interessa?', interestedNote: 'Nessun pagamento, nessun impegno. Ti scriveremo solo per questo evento.', onList: 'Sei in lista', onListMsg: 'Grazie! Scriveremo a {email} appena la data è fissata.', leaveList: 'Toglimi dalla lista', optName: 'Il tuo nome (facoltativo)', int_gone: 'Questo evento non raccoglie più adesioni.', soonRegister: 'Mi interessa' });
 let lang = 'en';
 try { lang = localStorage.getItem('evlang') || (/^it/i.test(navigator.language || '') ? 'it' : 'en'); } catch {}
 if (!I18N[lang]) lang = 'en';
@@ -457,7 +459,7 @@ const pickEvent = (list) => list.find((e) => e.id === EVENT_ID && (!WANT_DATE ||
 
 async function load() {
   try {
-    const r = await fetch('/api/upcoming', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') }, cache: 'no-store' });
+    const r = await fetch('/api/upcoming?soon=1', { headers: { 'x-rsvp-tokens': Object.values(getTokens()).join(',') }, cache: 'no-store' });
     if (!r.ok) throw 0;
     const list = await r.json();
     ev = pickEvent(list);
@@ -516,6 +518,7 @@ function render() {
     app.replaceChildren(hero(''), el('div', { className: 'wrap' }, ...(loaded ? [el('div', { className: 'card gone', textContent: t('gone') }), el('footer', { textContent: t('footer') })] : [])));
     return;
   }
+  if (ev.tbd) { renderSoon(); return; }
   const P = dateParts(), at = timeText();
   document.title = tr(ev.title) + ' · Surf Ventura';
   const full = ev.max > 0 && ev.count >= ev.max, mine = ev.rsvp && ev.mine > 0, left = ev.max ? Math.max(0, ev.max - ev.count) : Infinity;
@@ -620,6 +623,66 @@ function render() {
   const yt = tr(ev.title);
   app.replaceChildren(hero(yt, ev.later ? t('nextWk', { day: P.weekday }) : ev.recurring ? t('every', { day: P.weekday }) : ''), wrap);
   if (needWatch) watchForm();
+}
+
+// An event with no date yet: no registration, people say they are interested and leave an email.
+const intGet = () => { try { const o = JSON.parse(localStorage.getItem('svInterest') || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+const intSet = (id, email) => { try { const o = intGet(); if (email) o[id] = email; else delete o[id]; localStorage.setItem('svInterest', JSON.stringify(o)); } catch {} };
+function renderSoon() {
+  document.title = tr(ev.title) + ' · Surf Ventura';
+  const wrap = el('div', { className: 'wrap' }), mine = intGet()[ev.id] || '';
+  const facts = el('div', { className: 'card facts rise' });
+  facts.append(el('div', { className: 'tile' }, el('div', { className: 'm', textContent: t('soonPill') }), el('div', { className: 'd', textContent: '?' })));
+  const lines = el('div', { className: 'factlines' });
+  lines.append(el('div', { className: 'fl main', textContent: tr(ev.note) || t('soonMain') }));
+  lines.append(el('div', { className: 'fl' }, svg(ICON.pin), el('span', { textContent: ev.location || t('place') })));
+  facts.append(lines); wrap.append(facts);
+  const desc = tr(ev.description);
+  if (desc) wrap.append(el('div', { className: 'card rise' }, el('h2', { textContent: t('about') }), el('p', { className: 'edesc', textContent: desc })));
+  if (ev.host) wrap.append(el('div', { className: 'card host rise' }, el('span', { className: 'av big', textContent: ev.host.charAt(0).toUpperCase() }), el('div', {}, el('h3', { textContent: t('hostedBy') }), el('div', { className: 'hostname', textContent: ev.host }))));
+  const box = el('div', { className: 'card rise', id: 'rcard' });
+  box.append(el('div', { className: 'count' }, svg(ICON.users), el('span', { textContent: ev.count > 1 ? t('interestedN', { n: ev.count }) : ev.count === 1 ? t('interestedOne') : t('beFirstInt') })));
+  if (mine) {
+    box.classList.add('yay');
+    box.append(el('div', { className: 'big' }, svg(ICON.check)), el('h2', { textContent: t('onList') }), el('p', { textContent: t('onListMsg', { email: mine }) }));
+    const row = el('div', { className: 'btnrow' }), off = el('button', { type: 'button', className: 'link', textContent: t('leaveList') });
+    off.onclick = async () => { off.disabled = true; try { await fetch('/api/event/interest/leave', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, email: mine }) }); } catch {} intSet(ev.id, ''); await load(); };
+    row.append(off); box.append(row);
+  } else {
+    box.append(el('h2', { textContent: t('interestedHead') }), el('p', { className: 'edesc', textContent: t('soonSub') }), buildInterestForm(), el('p', { className: 'edesc', style: 'margin:10px 0 0;font-size:13px', textContent: t('interestedNote') }));
+  }
+  wrap.append(box);
+  const extras = el('div', { className: 'btnrow rise' });
+  const sh = el('button', { type: 'button', className: 'cta ghost' }, svg(ICON.share), t('share'));
+  sh.onclick = async () => {
+    const data = { title: tr(ev.title), text: tr(ev.title) + ' · Surf Ventura', url: location.href };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(location.href); sh.lastChild.textContent = t('copied'); setTimeout(() => { sh.lastChild.textContent = t('share'); }, 2000); } catch {}
+  };
+  extras.append(sh); wrap.append(extras, el('footer', { textContent: t('footer') }));
+  $('app').replaceChildren(hero(tr(ev.title), t('soonPill')), wrap);
+}
+function buildInterestForm() {
+  const form = el('form', { id: 'rform', novalidate: true });
+  if (prof) { if (!ui.name) ui.name = prof.name; if (!ui.email && prof.email) ui.email = prof.email; }
+  else { const w = whoGet(); if (!ui.name && w.name) ui.name = w.name; if (!ui.email && w.email) ui.email = w.email; }
+  const field = (name, type, label, ac, req) => { const inp = el('input', { type, autocomplete: ac, maxlength: name === 'name' ? 60 : 120, name }); if (req) inp.required = true; inp.value = ui[name] || ''; inp.addEventListener('input', () => { ui[name] = inp.value; }); return el('label', { textContent: label }, inp); };
+  form.append(field('name', 'text', t('optName'), 'name', false), field('email', 'email', t('yourEmail'), 'email', true));
+  form.append(el('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', style: 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0' }));
+  if (ui.error) form.append(el('div', { className: 'rerr', role: 'alert', textContent: ui.error }));
+  const submit = el('button', { type: 'submit', className: 'cta block', textContent: t('imInterested') }); submit.disabled = ui.busy; form.append(submit);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (ui.busy) return;
+    ui.busy = true; ui.error = ''; submit.disabled = true;
+    try {
+      const r = await fetch('/api/event/interest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: ev.id, name: ui.name, email: ui.email, lang, website: form.elements.website.value }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { intSet(ev.id, String(ui.email).trim().toLowerCase()); whoSave(ui.name, ui.email); ui.name = ''; ui.email = ''; ui.busy = false; await load(); requestAnimationFrame(() => { const c = $('rcard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }); return; }
+      ui.error = (j.code && I18N.en['err_' + j.code]) ? t('err_' + j.code) : (j.code === 'int_gone' ? t('int_gone') : t('genericErr'));
+    } catch { ui.error = t('netErr'); }
+    ui.busy = false; await load();
+  });
+  return form;
 }
 
 // Sticky "Register" button while the form is off screen.

@@ -2568,7 +2568,7 @@ let edEvents = [], edWeekdays = [];
 const edDayName = (d) => d.charAt(0).toUpperCase() + d.slice(1);
 async function loadEventsEdit() {
   const { json } = await api('/api/bar/events/edit');
-  edEvents = json.events.map((e) => ({ ...e, titleEn: bi(e.title, 'en'), titleIt: bi(e.title, 'it'), descEn: bi(e.description, 'en'), descIt: bi(e.description, 'it'), llEn: bi(e.linkLabel, 'en'), llIt: bi(e.linkLabel, 'it') }));
+  edEvents = json.events.map((e) => ({ ...e, titleEn: bi(e.title, 'en'), titleIt: bi(e.title, 'it'), descEn: bi(e.description, 'en'), descIt: bi(e.description, 'it'), llEn: bi(e.linkLabel, 'en'), llIt: bi(e.linkLabel, 'it'), tbdNoteEn: bi(e.tbdNote, 'en'), tbdNoteIt: bi(e.tbdNote, 'it') }));
   edWeekdays = json.weekdays; edCur = -1;
   await loadEdInfo();
   renderEdit();
@@ -2583,7 +2583,7 @@ let edCur = -1;   // which event is open for editing (one at a time)
 function edSummary(e) {
   const title = (e.titleEn || e.titleIt || '').trim() || 'Untitled event';
   const tm = /^(\d{1,2}):(\d{2})$/.exec(e.time || '');
-  const when = (e.weekday ? 'Every ' + edDayName(e.weekday) : e.date ? new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date set') + (tm ? ', ' + clock(Number(tm[1]) * 60 + Number(tm[2])) : '');
+  const when = (e.tbd ? 'Date to be announced' : e.weekday ? 'Every ' + edDayName(e.weekday) : e.date ? new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date set') + (tm ? ', ' + clock(Number(tm[1]) * 60 + Number(tm[2])) : '');
   const tags = [e.rsvp === false ? 'No registration' : 'Registration on'];
   if (Number(e.maxAttendees) > 0) tags.push('Max ' + Number(e.maxAttendees));
   { const eur = e.priceEur !== undefined ? Number(e.priceEur) || 0 : (Number(e.price) || 0) / 100; if (eur > 0) tags.push('\u20ac' + eur.toFixed(2).replace(/\.00$/, '') + ' pp'); }
@@ -2616,19 +2616,23 @@ function renderEdTimeline(box) {
   for (const r of rows) { const g = groups[groups.length - 1]; if (g && g.date === r.date) g.items.push(r); else groups.push({ date: r.date, items: [r] }); }
   for (const g of groups) {
     const d = g.date ? new Date(g.date + 'T12:00:00') : null;
-    const label = !d ? 'Draft' : g.date === today ? 'Today' : g.date === tomorrow ? 'Tomorrow' : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    const label = !d ? (g.items[0].e.tbd ? 'Date TBA' : 'Draft') : g.date === today ? 'Today' : g.date === tomorrow ? 'Tomorrow' : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
     const row = el('div', { className: 'tlrow' }, el('div', { className: 'tldate' }, el('b', { textContent: label }), el('span', { textContent: d ? d.toLocaleDateString([], { weekday: 'long' }) : '' })));
     const cards = el('div', { className: 'tlcards' }); row.append(cards);
     for (const { e, idx } of g.items) {
       const info = edInfo[e.id], tm = /^(\d{1,2}):(\d{2})$/.exec(e.time || '');
       const card = el('div', { className: 'evc', role: 'button', tabIndex: 0 });
       const body = el('div', { className: 'evbody' });
-      body.append(el('div', { className: 'evtime', textContent: (tm ? clock(Number(tm[1]) * 60 + Number(tm[2])) : '') + (e.weekday ? (tm ? ' \u00b7 ' : '') + 'Every ' + edDayName(e.weekday) : '') }));
+      body.append(el('div', { className: 'evtime', textContent: e.tbd ? 'Date to be announced' + (bi(e.tbdNote, 'en') ? ' \u00b7 ' + bi(e.tbdNote, 'en') : '') : (tm ? clock(Number(tm[1]) * 60 + Number(tm[2])) : '') + (e.weekday ? (tm ? ' \u00b7 ' : '') + 'Every ' + edDayName(e.weekday) : '') }));
       const s = edSummary(e);
       body.append(el('div', { className: 'evtitle', textContent: s.title }));
       const loc = el('div', { className: 'evline' }, edIcon(ICON_PIN), el('span', { textContent: (e.location || '').trim() || 'Surf Ventura' })); body.append(loc);
       const foot = el('div', { className: 'evfoot' });
-      if (info && (info.rsvp || info.luma)) {
+      if (e.tbd) {
+        const n = info && info.interested ? info.interested.length : 0;
+        body.append(el('div', { className: 'evline' }, edIcon(ICON_USERS), el('span', { textContent: n === 1 ? '1 person interested' : n + ' interested' })));
+        foot.append(el('span', { className: 'evmanage', textContent: 'Manage Event \u2192' }));
+      } else if (info && (info.rsvp || info.luma)) {
         const people = [...info.attendees.map((a) => ({ n: a.name, t: 1 + (a.guests || 0) })), ...(info.luma ? info.luma.guests.map((x) => ({ n: x.name, t: x.tickets })) : [])];
         const total = people.reduce((n, x) => n + x.t, 0);
         const gl = el('div', { className: 'evline' }, edIcon(ICON_USERS), el('span', { textContent: info.max ? total + ' of ' + info.max : (total === 1 ? '1 guest' : total + ' guests') }));
@@ -2738,6 +2742,44 @@ async function edCopy(btn, text, label) {
   try { await navigator.clipboard.writeText(text); ok = true; } catch { try { window.prompt('Copy this:', text); } catch {} return; }
   const s = btn.querySelector('span:last-child'); if (s) { s.textContent = ok ? 'Copied ✓' : label; setTimeout(() => { s.textContent = label; }, 1600); }
 }
+function interestSection(info, emptyMsg) {   // the emails left before the date was set
+  const w = el('div');
+  const list = (info.interested || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  const head = el('div', { style: 'display:flex;align-items:center;gap:10px;margin:16px 0 6px;flex-wrap:wrap' }, el('h3', { textContent: list.length === 1 ? '1 person interested' : list.length + ' interested', style: 'margin:0' }), el('span', { style: 'flex:1' }));
+  const emails = list.map((r) => r.email).join(', ');
+  const cp = el('button', { type: 'button', className: 'act small', textContent: 'Copy all emails', onclick: async () => { try { await navigator.clipboard.writeText(emails); cp.textContent = 'Copied \u2713'; setTimeout(() => { cp.textContent = 'Copy all emails'; }, 1600); } catch { window.prompt('Copy these:', emails); } } });
+  const csv = el('button', { type: 'button', className: 'act small', textContent: 'Download CSV', onclick: () => {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = [['Name', 'Email', 'Language', 'Signed up']].concat(list.map((r) => [r.name || '', r.email, r.lang || '', r.at ? new Date(r.at).toISOString() : '']));
+    const a = el('a', { href: URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' })), download: (info.id || 'interested') + '-interested.csv' }); document.body.append(a); a.click(); a.remove();
+  } });
+  if (list.length) head.append(cp, csv);
+  w.append(head);
+  if (!list.length) w.append(el('p', { className: 'sm', textContent: emptyMsg }));
+  for (const r of list) {
+    const row = el('div', { className: 'ovrow' });
+    row.append(el('span', { className: 'gav', style: 'background:' + edAvColor(r.name || r.email), textContent: (r.name || r.email || '?').trim().charAt(0).toUpperCase() }),
+      el('span', { className: 'gwho' }, el('b', { textContent: r.name || r.email }), el('span', { className: 'gmail', textContent: r.name ? r.email : '' })),
+      el('span', { className: 'gwhen', textContent: r.at ? edAgo(r.at) : '' }),
+      el('button', { type: 'button', className: 'act small', textContent: 'Remove', onclick: async (ev) => { if (!(await ask('Remove ' + (r.name || r.email) + ' from the list?'))) return; ev.target.disabled = true; await api('/api/bar/event-interest/remove', { id: info.id, email: r.email }); await loadEdInfo(); renderEdit(); } }));
+    w.append(row);
+  }
+  return w;
+}
+function tbdPanel(cur, info) {   // an event with no date yet: who has said they are interested
+  const wrap = el('div', { className: 'ov' });
+  if (edFlash && Date.now() - edFlashAt < 8000) wrap.append(el('div', { className: 'ovflash', role: 'status', textContent: edFlash })); else edFlash = '';
+  const tile = (icon, label, fn) => { const b = el('button', { type: 'button', className: 'ovtile' }, el('span', { className: 'ovic' }), el('span', { textContent: label })); b.firstChild.innerHTML = icon; b.onclick = () => fn(b, label); return b; };
+  const tiles = el('div', { className: 'ovtiles' });
+  tiles.append(tile(ICON_LINK, 'Copy link', (b, l) => edCopy(b, location.origin + '/e/' + info.id, l)));
+  tiles.append(tile(SVG('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M17 17h3v3"/>'), 'QR code', () => openQrMaker(cur)));
+  wrap.append(tiles);
+  const editBtn = el('button', { type: 'button', className: 'act', textContent: 'Edit event or set the date', style: 'background:var(--accent);color:#fff;border-color:var(--accent);margin:6px 0 4px' });
+  editBtn.onclick = () => { edDrawer = true; renderEdit(); };
+  wrap.append(el('p', { className: 'sm', textContent: 'No date yet, so guests cannot register. They leave their email here. When the date is fixed, open Edit event, turn off "Date to be announced" and pick the date; then email this list.' }), editBtn);
+  wrap.append(interestSection(info, 'Nobody yet. Share the link or the QR code.'));
+  return wrap;
+}
 function overviewPanel(cur, info) {
   const refresh = async () => { await loadEdInfo(); renderEdit(); };
   const wrap = el('div', { className: 'ov' });
@@ -2795,6 +2837,7 @@ function overviewPanel(cur, info) {
     rec.append(row);
   }
   wrap.append(rec);
+  if ((info.interested || []).length) { const t0 = el('p', { className: 'sm', style: 'margin:18px 0 0', textContent: 'These people said they were interested before the date was set. Email them the date.' }); wrap.append(t0, interestSection(info, '')); }
   return wrap;
 }
 function renderEdit() {
@@ -2809,7 +2852,7 @@ function renderEdit() {
   if (!curInfo) { edDrawer = true; edPane = 'overview'; } else if (edPane !== 'guests') edPane = 'overview';
   const hd = edSummary(cur);
   box.append(el('div', { className: 'edtop' }, el('h2', { textContent: hd.title }), ...(curInfo ? [el('a', { className: 'link', href: '/e/' + cur.id, target: '_blank', rel: 'noopener', textContent: 'Event page ↗', style: 'color:var(--muted);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap' })] : [])));
-  if (curInfo) {
+  if (curInfo && !curInfo.tbd) {
     const seg = el('div', { className: 'edseg', role: 'group', style: 'margin:6px 0 12px' }); seg.setAttribute('aria-label', 'Event sections');
     for (const [v, label] of [['overview', 'Overview'], ['guests', 'Guests']]) {
       const b = el('button', { type: 'button', textContent: label }); b.setAttribute('aria-pressed', String(edPane === v));
@@ -2818,8 +2861,8 @@ function renderEdit() {
     }
     box.append(seg);
   }
-  if (edPane === 'guests' && curInfo) { box.append(guestsPanel(curInfo, async () => { await loadEdInfo(); renderEdit(); })); return; }
-  if (curInfo) box.append(overviewPanel(cur, curInfo));
+  if (edPane === 'guests' && curInfo && !curInfo.tbd) { box.append(guestsPanel(curInfo, async () => { await loadEdInfo(); renderEdit(); })); return; }
+  if (curInfo) box.append(curInfo.tbd ? tbdPanel(cur, curInfo) : overviewPanel(cur, curInfo));
   if (!edDrawer) return;
   edEvents.forEach((e, idx) => {
     if (idx !== edCur) return;
@@ -2852,6 +2895,11 @@ function renderEdit() {
     const repL = el('label', { textContent: 'Repeats' }, rep);
     const dateL = text('Date', 'date', { type: 'date' }); dateL.hidden = !!e.weekday;
     const timeL = text('Time', 'time', { type: 'time' });
+    const tbdChk = el('input', { type: 'checkbox', checked: !!e.tbd }), tbdL = el('label', { className: 'chk' }, tbdChk, 'Date to be announced (guests can say they are interested instead of registering)');
+    const tbdNoteEn = text('Roughly when? (optional, e.g. Late January)', 'tbdNoteEn', { max: 40 }), tbdNoteIt = text('Roughly when? (Italian, optional)', 'tbdNoteIt', { max: 40 });
+    const paintTbd = () => { repL.hidden = !!e.tbd; dateL.hidden = !!e.tbd || !!e.weekday; timeL.hidden = !!e.tbd; tbdNoteEn.hidden = tbdNoteIt.hidden = !e.tbd; };
+    tbdChk.addEventListener('change', () => { e.tbd = tbdChk.checked; if (e.tbd) { e.weekday = ''; e.date = ''; rep.value = ''; } markEdDirty(); paintTbd(); });
+    paintTbd();
     if (e.priceEur === undefined) e.priceEur = e.price ? e.price / 100 : '';
     const priceL = text('Price per person in \u20ac (empty or 0 = free)', 'priceEur', { type: 'number', min: 0 }); priceL.querySelector('input').step = '0.5';
     const maxL = text('Max people (0 = no limit)', 'maxAttendees', { type: 'number', min: 0 });
@@ -2975,7 +3023,7 @@ function renderEdit() {
       saveBtn.disabled = true; saveMsg.textContent = 'Saving\u2026';
       const { status, json } = await api('/api/bar/events/save-one', { event: {
         id: e.id || undefined, title: biOut(e.titleEn, e.titleIt), description: biOut(e.descEn, e.descIt), time: e.time || '',
-        weekday: e.weekday || '', date: e.weekday ? '' : e.date, image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, price: e.priceEur !== undefined ? Math.round((Number(e.priceEur) || 0) * 100) : (Number(e.price) || 0), rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(), location: (e.location || '').trim(),
+        weekday: e.tbd ? '' : e.weekday || '', date: e.tbd || e.weekday ? '' : e.date, tbd: !!e.tbd, tbdNote: e.tbd ? biOut(e.tbdNoteEn, e.tbdNoteIt) : '', image: e.image || '', theme: e.theme || 'sunset', accent: e.accent || '', fx: e.fx || '', fxFull: !!e.fxFull, maxAttendees: Number(e.maxAttendees) || 0, price: e.priceEur !== undefined ? Math.round((Number(e.priceEur) || 0) * 100) : (Number(e.price) || 0), rsvp: e.rsvp !== false, showGuests: e.showGuests !== false, host: (e.host || '').trim(), location: (e.location || '').trim(),
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;
@@ -2994,7 +3042,7 @@ function renderEdit() {
     const closeBtn = el('button', { type: 'button', className: 'act', textContent: '\u2715', onclick: closeDrawer }); closeBtn.setAttribute('aria-label', 'Close');
     const dbody = el('div', { className: 'dbody' },
       sec('Basics', langSeg, el('div', { className: 'edf' }, tEn, tIt, dEn, dIt)),
-      sec('When', el('div', { className: 'edf' }, repL, dateL, timeL)),
+      sec('When', el('div', { className: 'edf' }, tbdL, repL, dateL, timeL, tbdNoteEn, tbdNoteIt)),
       sec('Where', el('div', { className: 'edf' }, locL)),
       sec('Registration and tickets', ticketBox),
       ...(e.id ? [sec('Sharing', linkBox, shortBox)] : []),

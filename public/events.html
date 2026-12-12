@@ -85,6 +85,8 @@ const I18N = {
   it: { title: 'Per quale evento ti stai iscrivendo?', sub: 'Tocca un evento per continuare.', none: 'Non ci sono eventi aperti al momento. Torna a trovarci presto.', err: 'Impossibile caricare gli eventi. Controlla la connessione e riprova.', retry: 'Riprova',
     nextWk: 'Prossimo {day}', every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}', going: '{n} iscritti', ofN: '{n} su {max}', evNow: 'In corso', evInMin: 'Tra {n} min', evInHr: 'Tra 1 ora', evInHrs: 'Tra {n} ore' }
 };
+Object.assign(I18N.en, { soonH: 'Coming soon', soonDate: 'Date to be announced', soonInt: '{n} interested', soonTap: 'Tap to say you are interested' });
+Object.assign(I18N.it, { soonH: 'In arrivo', soonDate: 'Data da annunciare', soonInt: '{n} interessati', soonTap: 'Tocca per dirci che ti interessa' });
 let lang = 'en';
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
@@ -97,7 +99,7 @@ function getTokens() { try { const o = JSON.parse(localStorage.getItem('rsvpToke
 function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile') || 'null'); return j && j.id && j.token ? j : null; } catch { return null; } }
 const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const timeText = (hhmm) => { if (!hhmm) return ''; const [h, m] = hhmm.split(':').map(Number); return lang === 'it' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : ':00') + (h < 12 ? ' am' : ' pm'); };
-let events = null, failed = false;
+let events = null, soon = [], failed = false;
 
 const calDay = (ms) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(ms); } catch { return new Date(ms).toDateString(); } };
 function badgeInfo(ev) {
@@ -154,6 +156,15 @@ function card(ev) {
   a.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
   return a;
 }
+function soonCard(ev) {
+  const a = el('a', { className: 'ev', href: '/e/' + encodeURIComponent(ev.id) });
+  if (ev.image) a.append(el('img', { className: 'ethumb', src: '/uploads/' + ev.image, alt: '', loading: 'lazy' }));
+  const text = el('span', { className: 'etoggle' });
+  text.append(el('span', { className: 'etitle', textContent: tr(ev.title) }), el('span', { className: 'ewhenrow' }, el('span', { className: 'ewhen', textContent: tr(ev.note) || t('soonDate') })));
+  text.append(el('span', { className: 'emeta' }, document.createTextNode(ev.count > 0 ? t('soonInt', { n: ev.count }) : t('soonTap'))));
+  a.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
+  return a;
+}
 function render() {
   document.documentElement.lang = lang;
   $('h1').textContent = t('title'); $('sub').textContent = t('sub');
@@ -161,8 +172,9 @@ function render() {
   const box = $('list'); box.textContent = '';
   if (failed) { box.append(el('div', { className: 'err' }, el('div', { textContent: t('err') }), el('button', { type: 'button', textContent: t('retry'), style: 'margin-top:12px;padding:10px 18px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer', onclick: load }))); return; }
   if (events === null) { box.append(el('div', { className: 'skel' }), el('div', { className: 'skel' })); return; }
-  if (!events.length) { box.append(el('div', { className: 'empty', textContent: t('none') })); return; }
+  if (!events.length && !soon.length) { box.append(el('div', { className: 'empty', textContent: t('none') })); return; }
   for (const ev of events) box.append(card(ev));
+  if (soon.length) { box.append(el('h2', { textContent: t('soonH'), style: 'margin:22px 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.75' })); for (const ev of soon) box.append(soonCard(ev)); }
 }
 async function load() {
   failed = false;
@@ -171,6 +183,7 @@ async function load() {
     const r = await fetch('/api/upcoming', { headers: h, cache: 'no-store' });
     if (!r.ok) throw new Error(String(r.status));
     events = await r.json();
+    try { const r2 = await fetch('/api/upcoming/soon', { cache: 'no-store' }); soon = r2.ok ? await r2.json() : []; } catch { soon = []; }
   } catch { failed = true; }
   render();
 }

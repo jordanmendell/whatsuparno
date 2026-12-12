@@ -169,6 +169,11 @@ let rsvps = readJson(RSVP_FILE, {});
 if (!rsvps || typeof rsvps !== 'object' || Array.isArray(rsvps)) rsvps = {};
 const saveRsvps = () => writeJson(RSVP_FILE, rsvps);
 const rsvpKey = (id, date) => id + '|' + date;
+// "Interested" sign-ups for events that have no date yet: data/interest.json, { eventId: [{ email, name, lang, at }] }
+const INTEREST_FILE = path.join(DATA_DIR, 'interest.json');
+let interest = readJson(INTEREST_FILE, {});
+if (!interest || typeof interest !== 'object' || Array.isArray(interest)) interest = {};
+const saveInterest = () => writeJson(INTEREST_FILE, interest);
 const headcount = (list) => (list || []).reduce((n, r) => n + 1 + (r.guests || 0), 0);
 const slugify = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
 
@@ -392,6 +397,30 @@ function upcomingEvents() {
     });
   }
   return out.sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+}
+// Events that are going ahead on a date still to be announced (stored with tbd: true). No dates, no registration: people leave their email to say they are interested.
+function tbdEvents() {
+  const list = readJson(EVENTS_FILE, []);
+  if (!Array.isArray(list)) return [];
+  const out = [], used = new Set();
+  for (const ev of list.slice(0, 30)) {
+    if (!ev || ev.tbd !== true) continue;
+    const title = bilingual(ev.title, 80); if (!title) continue;
+    let id = slugify(ev.id || (typeof title === 'string' ? title : (title.en || title.it))), base = id, n = 2;
+    while (used.has(id)) id = base + '-' + n++;
+    used.add(id);
+    out.push({
+      id, tbd: true, short: cleanShort(ev.short), title, description: bilingual(ev.description, 1000), note: bilingual(ev.tbdNote, 40),
+      time: '', nextDate: '', recurring: false, rsvp: false, link: '', linkLabel: '', luma: false,
+      image: typeof ev.image === 'string' && IMAGE_NAME.test(ev.image) ? ev.image : '',
+      theme: normTheme(ev.theme), accent: typeof ev.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(ev.accent) ? ev.accent.toLowerCase() : '',
+      fx: FX_IDS.includes(ev.fx) ? ev.fx : '', fxFull: FX_IDS.includes(ev.fx) && ev.fxFull === true,
+      host: typeof ev.host === 'string' && ev.host.trim() ? ev.host.trim().slice(0, 40) : HOST_NAME,
+      location: typeof ev.location === 'string' ? ev.location.trim().slice(0, 120) : '',
+      max: 0, price: 0, count: (interest[id] || []).length,
+    });
+  }
+  return out;
 }
 
 // ---------- helpers ----------
@@ -731,7 +760,10 @@ function cleanEvent(ev, label) {
     if (!title) return { error: label + ': a title is required' };
     const out = { title };
     const weekday = typeof ev.weekday === 'string' ? ev.weekday.trim().toLowerCase() : '';
-    if (weekday) {
+    if (ev.tbd === true) {   // the event is happening but the date is not fixed yet: people can say they are interested instead of registering
+      out.tbd = true;
+      const tn = bilingual(ev.tbdNote, 40); if (tn) out.tbdNote = tn;
+    } else if (weekday) {
       if (!WEEKDAYS.includes(weekday)) return { error: label + ': invalid weekday' };
       out.weekday = weekday;
     } else {
@@ -1769,7 +1801,32 @@ async function handleApi(req, res, url) {
         : [];
       const { showGuests, ...pub2 } = pub;
       return { ...pub2, luma: !!lumaUrl, count: totalCount(e, list), mine: mine ? 1 + (mine.guests || 0) : 0, minePaid: mine && mine.paid ? 1 : 0, guests };
-    }));
+    }).concat(url && url.searchParams.get('soon') === '1' ? tbdEvents() : []));   // ?soon=1 adds the events with no date yet (the event page asks for them; the older callers do not)
+  }
+  if (method === 'GET' && pathname === '/api/upcoming/soon') return send(res, 200, tbdEvents());
+  if (method === 'POST' && pathname === '/api/event/interest') {   // "Interested": an email for an event with no date yet
+    if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+    const b = await readBody(req);
+    if (b.website) return send(res, 200, { ok: true });   // hidden field only bots fill in
+    const ev = tbdEvents().find((e) => e.id === String(b.eventId || ''));
+    if (!ev) return send(res, 404, { error: 'This event is not taking interest sign-ups.', code: 'int_gone' });
+    const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { error: 'Please enter a valid email address.', code: 'rsvp_email' });
+    const name = String(b.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    const list = (interest[ev.id] ||= []);
+    const have = list.find((r) => r.email === email);
+    if (have) { if (name && !have.name) { have.name = name; saveInterest(); } return send(res, 200, { ok: true, already: true, count: list.length }); }
+    if (list.length >= 3000) return send(res, 409, { error: 'The list is full.', code: 'int_full' });
+    list.push({ email, name, lang: b.lang === 'it' ? 'it' : 'en', at: Date.now() });
+    saveInterest(); broadcast('events');
+    return send(res, 200, { ok: true, count: list.length });
+  }
+  if (method === 'POST' && pathname === '/api/event/interest/leave') {   // someone changes their mind: they enter the same email again to be taken off
+    if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+    const b = await readBody(req), id = String(b.eventId || ''), email = String(b.email || '').trim().toLowerCase();
+    const list = interest[id] || [], next = list.filter((r) => r.email !== email);
+    if (next.length !== list.length) { interest[id] = next; saveInterest(); broadcast('events'); }
+    return send(res, 200, { ok: true });
   }
   if (method === 'POST' && pathname === '/api/rsvp/cancel') {
     const body = await readBody(req);
@@ -2621,6 +2678,7 @@ async function handleApi(req, res, url) {
           host: typeof ev.host === 'string' ? ev.host.trim().slice(0, 40) : '',
           showGuests: ev.showGuests !== false,
           location: typeof ev.location === 'string' ? ev.location.trim().slice(0, 120) : '',
+          tbd: ev.tbd === true, tbdNote: bilingual(ev.tbdNote, 40),
         });
       }
       return send(res, 200, { events: out, weekdays: WEEKDAYS });
@@ -2697,6 +2755,7 @@ async function handleApi(req, res, url) {
         save();
       }
       writeJson(EVENTS_FILE, next);
+      if (interest[id]) { delete interest[id]; saveInterest(); }
       broadcast('events');
       return send(res, 200, { ok: true });
     }
@@ -2707,11 +2766,22 @@ async function handleApi(req, res, url) {
         const c = e.lumaUrl && lumaCache[e.lumaUrl];
         return {
           ...e,
+          interested: (interest[e.id] || []).map((r) => ({ ...r })),
           attendees: local,
           following,
           luma: e.lumaUrl ? { guests: lumaGuestsFor(e, local), at: c ? c.at || 0 : 0, error: c ? c.error || '' : '', configured: !!LUMA_KEY } : null,
         };
-      }));
+      }).concat(tbdEvents().map((e) => ({ ...e, attendees: [], following: null, luma: null, interested: (interest[e.id] || []).map((r) => ({ ...r })) }))));
+    }
+    if (method === 'GET' && pathname === '/api/bar/event-interest') {   // the emails behind an undated event, newest first
+      const id = String(url.searchParams.get('id') || '');
+      return send(res, 200, { list: (interest[id] || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0)) });
+    }
+    if (method === 'POST' && pathname === '/api/bar/event-interest/remove') {
+      const b = await readBody(req), id = String(b.id || ''), email = String(b.email || '').trim().toLowerCase();
+      const list = interest[id] || [], next = list.filter((r) => r.email !== email);
+      if (next.length === list.length) return send(res, 404, { error: 'Not on the list' });
+      interest[id] = next; saveInterest(); broadcast('events'); return send(res, 200, { ok: true });
     }
     if (method === 'POST' && pathname === '/api/bar/luma/refresh') {
       await lumaSyncAll();
@@ -3305,14 +3375,14 @@ const requestHandler = async (req, res) => {
     // Shareable page for one event: /e/<event id>. The preview tags (title, description) are filled in per event.
     const sm = /^\/s\/([A-Za-z0-9-]{2,30})\/?$/.exec(url.pathname);
     if (sm) {
-      const slug = sm[1].toLowerCase(), ev = upcomingEvents().find((e) => e.short === slug);
+      const slug = sm[1].toLowerCase(), ev = upcomingEvents().find((e) => e.short === slug) || tbdEvents().find((e) => e.short === slug);
       if (!ev) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('This link is not active. Ask the bar for the current one.'); }
       res.writeHead(302, { Location: '/e/' + encodeURIComponent(ev.id), 'Cache-Control': 'no-store' }); return res.end();
     }
     const em = /^\/e\/([A-Za-z0-9_-]{1,80})\/?$/.exec(url.pathname);
     if (em) {
       const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      const ev = upcomingEvents().find((e) => e.id === em[1]);
+      const ev = upcomingEvents().find((e) => e.id === em[1]) || tbdEvents().find((e) => e.id === em[1]);
       const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
       const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
       const origin = host ? proto + '://' + host : '';
@@ -3320,11 +3390,11 @@ const requestHandler = async (req, res) => {
       if (ev) {
         const tt = typeof ev.title === 'string' ? ev.title : (ev.title.en || ev.title.it);
         const dd = typeof ev.description === 'string' ? ev.description : (ev.description && (ev.description.en || ev.description.it)) || '';
-        const [y, m, d] = ev.nextDate.split('-').map(Number), dt = new Date(y, m - 1, d);
-        const day = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        const [y, m, d] = (ev.nextDate || '2000-01-01').split('-').map(Number), dt = new Date(y, m - 1, d);
+        const day = ev.tbd ? 'Date to be announced' : dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
         let at = ''; if (ev.time) { const [h, mi] = ev.time.split(':').map(Number); at = ' at ' + (h % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
         title = tt + ' \u00b7 Surf Ventura'; if (ev.image) img = '/uploads/' + ev.image;
-        desc = ((ev.recurring ? 'Every ' + dt.toLocaleDateString('en-GB', { weekday: 'long' }) + at + ' (next: ' + day + ')' : day + at) + '. ' + dd.replace(/\s+/g, ' ')).slice(0, 200).trim();
+        desc = ((ev.tbd ? 'Date to be announced. Tell us you are interested' : ev.recurring ? 'Every ' + dt.toLocaleDateString('en-GB', { weekday: 'long' }) + at + ' (next: ' + day + ')' : day + at) + '. ' + dd.replace(/\s+/g, ' ')).slice(0, 200).trim();
       }
       const html = fs.readFileSync(path.join(PUBLIC_DIR, 'event.html'), 'utf8')
         .replace(/%OG_TITLE%/g, () => esc(title)).replace(/%OG_DESC%/g, () => esc(desc)).replace(/%OG_URL%/g, () => esc(origin + url.pathname)).replace(/%OG_IMAGE%/g, () => esc(origin + img)).replace(/%THEME%/g, () => (ev ? JSON.stringify({ theme: ev.theme, accent: ev.accent }) : ''))
