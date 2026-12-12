@@ -546,7 +546,9 @@ function render() {
   wrap.append(facts);
 
   // spots
-  if (ev.rsvp || ev.luma) {
+  // Under half full: show nothing about who or how many are going or how many spots are left (an empty-looking room is not a selling point). From half full, show it all.
+  const quiet = ev.max > 0 && !full && ev.count * 2 < ev.max;
+  if ((ev.rsvp || ev.luma) && !quiet) {
     const c = el('div', { className: 'card rise' });
     const going = ev.count === 1 ? t('goingOne') : t('going', { n: ev.count });
     c.append(el('div', { className: 'count', id: 'count' }, svg(ICON.users), el('span', { textContent: ev.count || !ev.rsvp ? going : t('beFirst') })));
