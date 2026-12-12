@@ -2912,11 +2912,12 @@ async function photosCard() {   // the "Pictures from Surf" gallery: upload, cap
   w.append(grid);
   return w;
 }
+let edRid = 0;   // counts renders of the events screen, so a slow card from an older render never lands twice
 function renderEdit() {
-  const box = $('edList'); box.textContent = '';
+  const box = $('edList'); box.textContent = ''; edRid++;
   const editing = edCur >= 0 && edEvents[edCur];
   $('edAdd').parentElement.hidden = !!editing; $('edIntro').hidden = !!editing; $('edSeg').hidden = !!editing; $('edH').hidden = !!editing; $('edHead').hidden = !!editing;
-  if (!editing) { edCur = -1; renderEdTimeline(box); mailingCard().then((c) => { if (edCur < 0 && box.isConnected) box.append(c); photosCard().then((g) => { if (edCur < 0 && box.isConnected) box.append(g); }); }); return; }
+  if (!editing) { edCur = -1; renderEdTimeline(box); const rid = ++edRid; mailingCard().then((c) => { if (rid !== edRid || edCur >= 0 || !box.isConnected) return; box.append(c); photosCard().then((g) => { if (rid === edRid && edCur < 0 && box.isConnected) box.append(g); }); }); return; }
   const back = el('button', { type: 'button', className: 'act edback', textContent: '\u2190 All events' });
   back.onclick = async () => { edCur = -1; edDrawer = false; await loadEdInfo(); renderEdit(); };
   box.append(back);
