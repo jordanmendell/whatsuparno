@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.__BUILD__='%BUILD%';</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press · Surf Ventura</title>
+<meta name="description" content="What the press and travel guides have written about Surf Ventura, Florence.">
+<meta name="theme-color" content="#f3f4f3">
+<script src="/theme.js"></script>
+<link rel="icon" href="/icon-porthole.png">
+<link rel="apple-touch-icon" href="/icon-porthole.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Ventura">
+<meta property="og:title" content="Press · Surf Ventura">
+<meta property="og:description" content="What the press and travel guides have written about Surf Ventura, Florence.">
+<meta property="og:url" content="%ORIGIN%/press">
+<meta property="og:image" content="%ORIGIN%/og.jpg">
+<style>
+  html, body, button, a, label, select, summary, [role=button] { touch-action: manipulation; }   /* quick taps must not trigger the phone's double-tap zoom (pinch zoom still works) */
+  :root {
+    --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63;
+    --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --field: #ffffff; --good: #2b7a4b; --full: #d92d20; --okbg: #e1f3e8;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  html[data-theme=dark] { color-scheme: dark; --bg: #13110f; --panel: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --field: #13110f; --good: #9bbf8f; --full: #ff7b6b; --okbg: #2a2418; }
+  html[data-theme=dark] .lang button[aria-pressed=true] { color: var(--bg); }
+  html[data-theme=dark] .evb { background: #2d2924; color: #ececec; } html[data-theme=dark] .evb.now { background: #d9a45a; color: #1a1205; } html[data-theme=dark] .evb.now .ldot2 { background: #1a1205; } html[data-theme=dark] .evb.soon { background: #3c3418; color: #f0d27a; }
+  html[data-theme=dark] .skel { background: linear-gradient(90deg, #1c1916, #26221d, #1c1916); background-size: 200% 100%; }
+  html[data-theme=dark] .done .tick { color: var(--accent-ink); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; }
+  .top { max-width: 640px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+  .top .logo { height: 46px; width: 46px; border-radius: 50%; background: none; padding: 0; object-fit: cover; box-shadow: 0 0 0 2px rgba(217,164,90,.35), 0 2px 10px rgba(0,0,0,.3); }
+  .lang { display: flex; gap: 4px; }
+  .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--text); color: #fff; border-color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
+  .sub { margin: 0 0 20px; color: var(--muted); }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  a.ev { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; min-height: 52px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  a.ev:active { background: var(--bg); }
+  a.ev:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .ethumb { flex: none; width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+  .etoggle { flex: 1; min-width: 0; display: grid; gap: 1px; padding: 2px 0; align-content: center; }
+  .etitle { font-family: var(--display); font-size: 17px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ewhenrow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+  .ewhen { color: var(--accent-strong); font-weight: 600; font-size: 13.5px; }
+  .emeta { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .emeta.mine { color: var(--good); font-weight: 600; }
+  .eseg { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: 1px; }
+  .eseg i { width: 8px; height: 5px; border-radius: 1px; background: var(--line); }
+  .eseg i.on { background: var(--good); }
+  .eseg.full i.on { background: #d92d20; }
+  .echev { flex: none; font-size: 26px; line-height: 1; color: var(--muted); padding: 0 2px; }
+  .evb { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 3px 8px 3px 6px; white-space: nowrap; background: #fbeaf0; color: #72243e; }
+  .evb svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .evb.soon { background: #c4143f; color: #fff; }
+  .evb.now { background: #1d9e75; color: #fff; }
+  .evb .ldot2 { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: ldotw 1.6s infinite; }
+  @keyframes ldotw { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+  .empty, .err { padding: 22px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+  .skel { height: 64px; border-radius: 12px; background: linear-gradient(90deg, #e9f4f0, #f6fbf9, #e9f4f0); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  
+  .home { display: inline-block; margin-top: 26px; color: var(--muted); font-size: 15px; }
+</style>
+<style>
+  main { max-width: 860px; }
+  .plist { display: grid; gap: 12px; margin: 16px 0 0; }
+  .pc { display: flex; gap: 14px; align-items: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; color: inherit; text-decoration: none; }
+  .pc:hover, .pc:focus-visible { border-color: var(--accent); }
+  .pth { flex: none; width: 132px; background: var(--line); position: relative; }
+  .pth img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pth .tile { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 8px; font-family: var(--display); font-size: 16px; line-height: 1.15; color: #fff; overflow-wrap: anywhere; hyphens: auto; }
+  .pb { padding: 14px 14px 14px 0; min-width: 0; }
+  .pb .out { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-strong); font-weight: 700; margin: 0 0 4px; }
+  .pb h2 { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.25; margin: 0 0 6px; color: var(--text); }
+  .pb p { margin: 0; color: var(--muted); font-size: 14px; }
+  .sec { margin: 26px 0 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .note { margin: 22px 0 0; color: var(--muted); font-size: 13px; }
+  @media (max-width: 520px) { .pth { width: 96px; } .pb h2 { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <a id="svHome" href="/" aria-label="Surf Ventura"><img class="logo" src="/logo-porthole.png" alt="Surf Ventura"></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
+</div>
+<main>
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div id="root"></div>
+  <p class="note" id="note"></p>
+</main>
+<script>
+const I18N = { en: { h: 'Press', sub: 'What the press and travel guides have written about Surf Ventura.', art: 'Articles and blog posts', guide: 'Guide listings', note: 'Thumbnails belong to the sites they come from. Each link opens the original page.', read: 'Read', it: 'In Italian' }, it: { h: 'Rassegna stampa', sub: 'Cosa hanno scritto di Surf Ventura giornali, blog e guide di viaggio.', art: 'Articoli e blog', guide: 'Guide', note: 'Le miniature appartengono ai siti di origine. Ogni link apre la pagina originale.', read: 'Leggi', it: 'In italiano' } };
+// kind: a = article/blog, g = guide listing. img is the site's own preview picture where we have one; otherwise a coloured tile with the outlet name.
+const ITEMS = [
+  { kind: 'a', out: 'Destination Calcio', year: '2026', title: 'Where to Watch the World Cup in Florence', url: 'https://destinationcalcio.com/cities/where-to-watch-the-world-cup-in-florence-international-bars-and-outdoor-screens/', img: 'https://d1z8v3y9nksi0d.cloudfront.net/wp-content/uploads/2026/06/724612944_17994051248976985_1466559830983817190_n-1.jpg', c: '#1f5f4a' },
+  { kind: 'a', out: 'Spotted by Locals', year: '2026', title: 'Surf Ventura Club Florence \u2013 The underground legend', url: 'https://www.spottedbylocals.com/florence/surf-ventura-club/', img: 'https://www.spottedbylocals.com/wp-content/uploads/2024/10/Surf-Ventura-Club-1.jpg', c: '#b5472f' },
+  { kind: 'a', out: 'FirenzeToday', year: '2021', title: 'Firenze: ha riaperto lo storico locale Surf Ventura', url: 'https://www.firenzetoday.it/social/surf-ventura-riapertura-via-ser-ventura-monachi.html', img: '', c: '#2a4d8f', it: true },
+  { kind: 'a', out: 'Girl in Florence', year: '2019', title: 'Where To Get A Drink In Florence', url: 'https://girlinflorence.com/2019/04/19/nightlife-part-2-pubs-live-music-cocktail-and-wine-bars/', img: 'https://girlinflorence.com/wp-content/uploads/2019/04/Attachment_1554916090.jpeg', c: '#8a3b6b' },
+  { kind: 'a', out: 'Girl in Florence', year: '2012', title: 'Surf Ventura, one of a kind cocktails in Florence', url: 'https://girlinflorence.com/2012/10/26/surf-ventura-one-of-a-kind-cocktails-in-florence/', img: 'https://girlinflorence.com/wp-content/uploads/2012/10/dscn5499-1024x745.jpg', c: '#8a3b6b' },
+  { kind: 'a', out: 'Insiders Abroad', year: '2011', title: 'Hidden Bar in Florence with one of a kind cocktails.. my discovery', url: 'https://www.insidersabroad.com/italy/blogs/culture-blog/posts/hidden-bar-in-florence-with-one-of-a-kind-cocktails-my-discovery', img: '', c: '#5b4a8a' },
+  { kind: 'a', out: 'Cosa succede a Firenze', year: '2011', title: 'Surf Ventura: i cocktails pi\u00f9 divertenti di Firenze!', url: 'http://cosasuccedeafirenze.blogspot.com/2011/03/surf-ventura-i-cocktails-piu-divertenti.html', img: '', c: '#a0662a', it: true },
+  { kind: 'g', out: 'Lonely Planet', year: '', title: 'Surf Ventura, Boboli & San Miniato al Monte', url: 'https://www.lonelyplanet.com/pois/1511979', img: '', c: '#0e5aa7' },
+  { kind: 'g', out: 'FirenzeNotte', year: '', title: 'Surf Ventura', url: 'https://en.firenzenotte.it/Surf-Ventura/', img: '', c: '#3a3a3a' },
+];
+let lang = 'en';
+try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : s === 'it' || s === 'en' ? s : (/^it/i.test(navigator.language || '') ? 'it' : 'en'); } catch {}
+const t = (k) => I18N[lang][k], $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) e[k] = v; for (const x of kids) e.append(x); return e; }
+function card(it) {
+  const th = el('div', { className: 'pth' }), tile = el('div', { className: 'tile', textContent: it.out }); tile.style.background = it.c; th.append(tile);
+  if (it.img) { const im = el('img', { src: it.img, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' }); im.onerror = () => im.remove(); th.append(im); }
+  const meta = [it.out, it.year].filter(Boolean).join(' \u00b7 ') + (it.it ? ' \u00b7 ' + t('it') : '');
+  return el('a', { className: 'pc', href: it.url, target: '_blank', rel: 'noopener' }, th, el('div', { className: 'pb' }, el('p', { className: 'out', textContent: meta }), el('h2', { textContent: it.title })));
+}
+function render() {
+  document.documentElement.lang = lang; document.title = t('h') + ' \u00b7 Surf Ventura';
+  $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
+  $('h1').textContent = t('h'); $('sub').textContent = t('sub'); $('note').textContent = t('note');
+  const root = $('root'); root.textContent = '';
+  for (const [k, lab] of [['a', 'art'], ['g', 'guide']]) {
+    root.append(el('h3', { className: 'sec', textContent: t(lab) }));
+    const l = el('div', { className: 'plist' }); for (const it of ITEMS.filter((x) => x.kind === k)) l.append(card(it)); root.append(l);
+  }
+}
+function setLang(l) { lang = l; try { localStorage.setItem('lang', l); } catch {} render(); }
+$('lEn').onclick = () => setLang('en'); $('lIt').onclick = () => setLang('it');
+render();
+</script>
+</body>
+</html>
