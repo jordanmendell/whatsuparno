@@ -106,7 +106,7 @@ function renderMine() {
   const c = document.createElement('div'); c.className = 'card me';
   const b = document.createElement('b'); b.textContent = t('youIn'); c.append(b, document.createTextNode(' ' + t('s' + D.mine.slot)));
   const m = document.createElement('div'); m.className = 'mini';
-  const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'link'; ch.textContent = t('change'); ch.onclick = () => { editing = true; pick = D.mine.slot; anon = D.mine.anon; render(); };
+  const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'link'; ch.textContent = t('change'); ch.onclick = () => { editing = true; pick = D.mine.slot; render(); };
   const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'link'; lv.textContent = t('leave'); lv.onclick = async () => { try { await fetch('/api/going/leave', { method: 'POST', headers: hdr(), body: '{}' }); } catch {} pick = ''; await load(); };
   m.append(ch, document.createTextNode(' \u00b7 '), lv); c.append(m); box.append(c);
 }
@@ -125,7 +125,6 @@ function renderForm() {
     c.append(row);
   }
   c.append(slotBtns());
-  const ck = document.createElement('label'); ck.className = 'chk'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = anon; cb.onchange = () => { anon = cb.checked; }; ck.append(cb, Object.assign(document.createElement('span'), { textContent: t('anon') })); c.append(ck);
   const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = t('go'); go.disabled = busy;
   const e = document.createElement('p'); e.className = 'err'; e.textContent = err; e.hidden = !err; e.setAttribute('role', 'alert');
   go.onclick = async () => {
