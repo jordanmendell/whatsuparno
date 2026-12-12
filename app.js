@@ -3540,6 +3540,17 @@ const requestHandler = async (req, res) => {
       if (!ev) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('This link is not active. Ask the bar for the current one.'); }
       res.writeHead(302, { Location: '/e/' + encodeURIComponent(ev.id), 'Cache-Control': 'no-store' }); return res.end();
     }
+    if (url.pathname === '/photos' || url.pathname === '/photos/') {
+      // share image = the top picture of the gallery (the bar can pin any picture to the top)
+      const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
+      const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
+      const origin = host ? proto + '://' + host : '';
+      const top = photos[0];
+      const img = top ? '/uploads/' + top.file : '/og.jpg';
+      const html = fs.readFileSync(path.join(PUBLIC_DIR, 'photos.html'), 'utf8')
+        .replace(/%OG_IMAGE%/g, () => origin + img).replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => origin);
+      return sendCacheable(req, res, 200, 'text/html; charset=utf-8', html);
+    }
     const em = /^\/e\/([A-Za-z0-9_-]{1,80})\/?$/.exec(url.pathname);
     if (em) {
       const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
