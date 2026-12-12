@@ -87,6 +87,8 @@ const I18N = {
 };
 Object.assign(I18N.en, { soonH: 'Coming soon', soonDate: 'Date to be announced', soonInt: '{n} interested', soonTap: 'Tap to say you are interested' });
 Object.assign(I18N.it, { soonH: 'In arrivo', soonDate: 'Data da annunciare', soonInt: '{n} interessati', soonTap: 'Tocca per dirci che ti interessa' });
+Object.assign(I18N.en, { mlHead: 'Join the Beers & Brains list', mlSub: 'Monthly talks in a small room. Get an email when the next one is announced. No spam.', mlBtn: 'Join the list', mlName: 'Your name (optional)', mlEmail: 'Email address', mlOn: "You're on the list", mlOnMsg: "We'll email {email} about new Beers & Brains talks.", mlLeave: 'Take me off the list', mlBad: 'Please enter a valid email address.', mlErr: 'Something went wrong. Please try again.' });
+Object.assign(I18N.it, { mlHead: 'Iscriviti alla lista Beers & Brains', mlSub: 'Incontri mensili in un locale piccolo. Ricevi una email quando viene annunciato il prossimo. Niente spam.', mlBtn: 'Iscriviti alla lista', mlName: 'Il tuo nome (facoltativo)', mlEmail: 'Indirizzo email', mlOn: 'Sei in lista', mlOnMsg: 'Scriveremo a {email} per i nuovi incontri Beers & Brains.', mlLeave: 'Toglimi dalla lista', mlBad: 'Inserisci un indirizzo email valido.', mlErr: 'Qualcosa non ha funzionato. Riprova.' });
 let lang = 'en';
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
@@ -167,6 +169,39 @@ function soonCard(ev) {
   a.append(text, el('span', { className: 'echev', 'aria-hidden': 'true', textContent: '\u203a' }));
   return a;
 }
+const mlGet = () => { try { const o = JSON.parse(localStorage.getItem('svMailing') || '{}'); return o && o['beers-brains'] && o['beers-brains'].email ? o['beers-brains'] : null; } catch { return null; } };
+const mlSet = (v) => { try { const o = JSON.parse(localStorage.getItem('svMailing') || '{}') || {}; if (v) o['beers-brains'] = v; else delete o['beers-brains']; localStorage.setItem('svMailing', JSON.stringify(o)); } catch {} };
+function mailingCard() {   // the Beers & Brains mailing list, always at the bottom of the events list
+  const box = el('div', { style: 'margin:26px 0 0;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel)' });
+  const inp = (type, name, label, ac) => el('label', { style: 'display:block;margin:0 0 10px;font-size:14px;color:var(--muted)' }, document.createTextNode(label), el('input', { type, name, autocomplete: ac, maxLength: 120, style: 'display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px' }));
+  const head = el('div', { style: 'display:flex;align-items:center;gap:12px;margin:0 0 6px' }, el('img', { src: '/beers-brains.png', alt: '', width: 48, height: 48, style: 'width:48px;height:48px;border-radius:11px;flex:none' }), el('b', { textContent: t('mlHead'), style: 'font-size:17px' }));
+  const draw = (err) => {
+    box.textContent = ''; const mine = mlGet();
+    if (mine) {
+      const off = el('button', { type: 'button', textContent: t('mlLeave'), style: 'background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer' }); off.hidden = !mine.token;
+      off.onclick = async () => { off.disabled = true; try { await fetch('/api/series/leave', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ series: 'beers-brains', token: mine.token }) }); } catch {} mlSet(null); draw(); };
+      box.append(head.cloneNode(true), el('b', { textContent: t('mlOn'), style: 'display:block;margin:8px 0 4px' }), el('p', { textContent: t('mlOnMsg', { email: mine.email }), style: 'margin:0 0 8px;color:var(--muted);font-size:14px' }), off);
+      return;
+    }
+    const form = el('form', { noValidate: true }), nameI = inp('text', 'name', t('mlName'), 'name'), mailI = inp('email', 'email', t('mlEmail'), 'email');
+    const hp = el('input', { type: 'text', name: 'website', tabIndex: -1, autocomplete: 'off', style: 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0' }); hp.setAttribute('aria-hidden', 'true');
+    const btn = el('button', { type: 'submit', textContent: t('mlBtn'), style: 'width:100%;padding:14px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer' });
+    form.append(head.cloneNode(true), el('p', { textContent: t('mlSub'), style: 'margin:0 0 12px;color:var(--muted);font-size:14px' }), nameI, mailI, hp);
+    if (err) form.append(el('div', { role: 'alert', textContent: err, style: 'color:#c4143f;font-size:14px;margin:0 0 10px' }));
+    form.append(btn);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); btn.disabled = true; const em = mailI.querySelector('input').value;
+      try {
+        const r = await fetch('/api/series/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ series: 'beers-brains', name: nameI.querySelector('input').value, email: em, lang, website: hp.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { mlSet({ token: j.token || '', email: em.trim().toLowerCase() }); draw(); return; }
+        draw(j.code === 'rsvp_email' ? t('mlBad') : t('mlErr'));
+      } catch { draw(t('mlErr')); }
+    });
+    box.append(form);
+  };
+  draw(); return box;
+}
 function render() {
   document.documentElement.lang = lang;
   $('h1').textContent = t('title'); $('sub').textContent = t('sub');
@@ -174,9 +209,10 @@ function render() {
   const box = $('list'); box.textContent = '';
   if (failed) { box.append(el('div', { className: 'err' }, el('div', { textContent: t('err') }), el('button', { type: 'button', textContent: t('retry'), style: 'margin-top:12px;padding:10px 18px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer', onclick: load }))); return; }
   if (events === null) { box.append(el('div', { className: 'skel' }), el('div', { className: 'skel' })); return; }
-  if (!events.length && !soon.length) { box.append(el('div', { className: 'empty', textContent: t('none') })); return; }
+  if (!events.length && !soon.length) box.append(el('div', { className: 'empty', textContent: t('none') }));
   for (const ev of events) box.append(card(ev));
   if (soon.length) { box.append(el('h2', { textContent: t('soonH'), style: 'margin:22px 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.75' })); for (const ev of soon) box.append(soonCard(ev)); }
+  box.append(mailingCard());
 }
 async function load() {
   failed = false;

@@ -174,6 +174,11 @@ const INTEREST_FILE = path.join(DATA_DIR, 'interest.json');
 let interest = readJson(INTEREST_FILE, {});
 if (!interest || typeof interest !== 'object' || Array.isArray(interest)) interest = {};
 const saveInterest = () => writeJson(INTEREST_FILE, interest);
+// Series mailing lists ("Beers & Brains"): data/mailing.json, { seriesId: [{ email, name, lang, at, token }] }
+const MAILING_FILE = path.join(DATA_DIR, 'mailing.json');
+let mailing = readJson(MAILING_FILE, {});
+if (!mailing || typeof mailing !== 'object' || Array.isArray(mailing)) mailing = {};
+const saveMailing = () => writeJson(MAILING_FILE, mailing);
 const headcount = (list) => (list || []).reduce((n, r) => n + 1 + (r.guests || 0), 0);
 const slugify = (v) => String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'event';
 
@@ -920,6 +925,26 @@ function eventMail(kind, ev, date, who, base) {
     + '</td></tr><tr><td style="border-top:1px solid #e6ece9;padding:14px 24px;font-size:12px;color:#6b7b75;text-align:center">' + escH(T.foot) + (base ? ' · ' + escH(base.replace(/^https?:\/\//, '')) : '') + '</td></tr></table></td></tr></table></body></html>';
   const text = [X.label[kind].toUpperCase(), title, ...(SM ? [SM.name + ' \u00b7 ' + serTag] : []), '', greet, msg, '', ...(descTxt ? ['', descTxt] : []), '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', viewLbl + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
   sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text, html }).catch(() => {});
+}
+const MAILING_T = {
+  en: { s: 'Welcome to {n}', h: "You're on the {n} list", b: 'Thanks for joining. We will email you when the next talk is announced, and only about {n}. No spam.', v: 'See upcoming events', u: 'Unsubscribe' },
+  it: { s: 'Benvenuto in {n}', h: 'Sei nella lista {n}', b: 'Grazie per esserti iscritto. Ti scriveremo quando verrà annunciato il prossimo incontro, e solo per {n}. Niente spam.', v: 'Vedi i prossimi eventi', u: 'Annulla iscrizione' },
+};
+function mailingMail(series, who, base) {   // welcome email for the series mailing list, with a one-click-confirm unsubscribe link
+  const SM = SERIES_MAIL[series]; if (!SM || !who || !who.email) return;
+  const lang = who.lang === 'it' ? 'it' : 'en', T = MAILING_T[lang], fill = (x) => x.replace(/\{n\}/g, SM.name);
+  const tag = SM.tag[lang] || SM.tag.en, hi = who.name ? MAILT[lang].hi.replace('{name}', who.name) : MAILT[lang].hi.replace(' {name}', '');
+  const evUrl = base ? base + '/events' : '', unUrl = base ? base + '/api/series/unsub?s=' + encodeURIComponent(series) + '&t=' + encodeURIComponent(who.token || '') : '';
+  const logo = base ? '<img src="' + escH(base + SM.logo) + '" alt="" width="64" height="64" style="display:block;width:64px;height:64px;border-radius:14px;border:0;margin:0 0 14px">' : '';
+  const html = '<!doctype html><html><body style="margin:0;padding:0;background:#eef3f1"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f1"><tr><td align="center" style="padding:20px 12px">'
+    + '<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="width:100%;max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d2b27"><tr><td style="height:14px;background:#e8b86d;font-size:0;line-height:0">&nbsp;</td></tr>'
+    + '<tr><td style="padding:24px 24px 10px">' + logo + '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b9822a;font-weight:700;margin:0 0 6px">' + escH(SM.name) + '</div>'
+    + '<div style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px">' + escH(fill(T.h)) + '</div><div style="font-size:14px;color:#6b7b75;margin:0 0 14px">' + escH(tag) + '</div>'
+    + '<div style="font-size:15px;line-height:1.5;color:#46564f;margin:0 0 20px">' + escH(hi) + '<br>' + escH(fill(T.b)) + '</div>'
+    + (evUrl ? '<a href="' + escH(evUrl) + '" style="display:block;text-align:center;background:#e41c54;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:999px;margin:0 0 14px">' + escH(T.v) + '</a>' : '')
+    + '</td></tr><tr><td style="border-top:1px solid #e6ece9;padding:14px 24px;font-size:12px;color:#6b7b75;text-align:center">Surf Ventura' + (unUrl ? ' · <a href="' + escH(unUrl) + '" style="color:#6b7b75">' + escH(T.u) + '</a>' : '') + '</td></tr></table></td></tr></table></body></html>';
+  const text = [SM.name.toUpperCase(), fill(T.h), tag, '', hi, fill(T.b), ...(evUrl ? ['', T.v + ': ' + evUrl] : []), '', 'Surf Ventura', ...(unUrl ? [T.u + ': ' + unUrl] : [])].join('\n');
+  sendEmail({ to: who.email, subject: fill(T.s), text, html }).catch(() => {});
 }
 function codeMail(to, code, lang, kind) {   // kind: 'code' (sign-in) or 'recovery'
   const k = kind === 'recovery' ? 'recovery' : 'code', l = lang === 'it' ? 'it' : 'en', T = MAILT[l];
@@ -1842,6 +1867,41 @@ async function handleApi(req, res, url) {
     const list = interest[id] || [], next = list.filter((r) => r.email !== email);
     if (next.length !== list.length) { interest[id] = next; saveInterest(); broadcast('events'); }
     return send(res, 200, { ok: true });
+  }
+  if (method === 'POST' && pathname === '/api/series/join') {   // join a series mailing list ("Beers & Brains")
+    if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+    const b = await readBody(req);
+    if (b.website) return send(res, 200, { ok: true });   // hidden field only bots fill in
+    const series = String(b.series || '');
+    if (!SERIES_IDS.includes(series)) return send(res, 404, { error: 'No such list.', code: 'ml_gone' });
+    const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(res, 400, { error: 'Please enter a valid email address.', code: 'rsvp_email' });
+    const name = String(b.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    const list = (mailing[series] ||= []);
+    const have = list.find((r) => r.email === email);
+    if (have) { if (name && !have.name) { have.name = name; saveMailing(); } return send(res, 200, { ok: true, already: true }); }   // no token for an existing address: it must not let a stranger unsubscribe someone
+    if (list.length >= 5000) return send(res, 409, { error: 'The list is full.', code: 'ml_full' });
+    const entry = { email, name, lang: b.lang === 'it' ? 'it' : 'en', at: Date.now(), token: crypto.randomBytes(12).toString('hex') };
+    list.push(entry); saveMailing();
+    mailingMail(series, entry, publicBase(req));
+    return send(res, 200, { ok: true, token: entry.token });
+  }
+  if (method === 'POST' && pathname === '/api/series/leave') {   // needs the person's own token (from the page they signed up on, or their email's link)
+    if (rsvpRateLimited(clientIp(req))) return send(res, 429, { error: 'Too many attempts. Please wait a few minutes.', code: 'rsvp_rate' });
+    const b = await readBody(req), series = String(b.series || ''), tok = String(b.token || '');
+    const list = mailing[series] || [], next = tok ? list.filter((r) => r.token !== tok) : list;
+    if (next.length !== list.length) { mailing[series] = next; saveMailing(); }
+    return send(res, 200, { ok: true });
+  }
+  if (method === 'GET' && pathname === '/api/series/unsub') {   // link in every list email; a button confirms, so mail scanners that open links do not unsubscribe anyone
+    const s = String(url.searchParams.get('s') || ''), t = String(url.searchParams.get('t') || ''), SM = SERIES_MAIL[s];
+    const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title></head><body style="margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef3f1;color:#1d2b27;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:28px;max-width:380px;text-align:center"><h1 style="font-size:20px;margin:0 0 10px" id="h"></h1><p style="color:#46564f;margin:0 0 18px" id="p"></p><button id="b" style="font:inherit;font-weight:600;background:#e41c54;color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer"></button></div><script>'
+      + 'var it=/^it/i.test(navigator.language||""),n=' + JSON.stringify(SM ? SM.name : '') + ',s=' + JSON.stringify(s) + ',t=' + JSON.stringify(t) + ',h=document.getElementById("h"),p=document.getElementById("p"),b=document.getElementById("b");'
+      + 'h.textContent=it?"Annullare l’iscrizione a "+n+"?":"Unsubscribe from "+n+"?";p.textContent=it?"Non riceverai più le nostre email.":"You will not get these emails any more.";b.textContent=it?"Annulla iscrizione":"Unsubscribe";'
+      + 'if(!n){h.textContent=it?"Link non valido":"This link is not valid";p.textContent="";b.style.display="none";}'
+      + 'b.onclick=function(){b.disabled=true;fetch("/api/series/leave",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({series:s,token:t})}).then(function(){h.textContent=it?"Fatto":"Done";p.textContent=it?"Sei stato rimosso dalla lista.":"You have been removed from the list.";b.style.display="none";}).catch(function(){b.disabled=false;p.textContent=it?"Problema di connessione. Riprova.":"Connection problem. Please try again.";});};'
+      + '</script></body></html>';
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); return res.end(html);
   }
   if (method === 'POST' && pathname === '/api/rsvp/cancel') {
     const body = await readBody(req);
@@ -2810,6 +2870,16 @@ async function handleApi(req, res, url) {
       if (next.length === list.length) return send(res, 404, { error: 'Not on the list' });
       interest[id] = next; saveInterest(); broadcast('events'); return send(res, 200, { ok: true });
     }
+    if (method === 'GET' && pathname === '/api/bar/series-list') {   // everyone on a series mailing list, newest first (tokens are not sent)
+      const id = String(url.searchParams.get('id') || '');
+      return send(res, 200, { list: (mailing[id] || []).map(({ token, ...r }) => r).sort((a, b) => (b.at || 0) - (a.at || 0)) });
+    }
+    if (method === 'POST' && pathname === '/api/bar/series-list/remove') {
+      const b = await readBody(req), id = String(b.id || ''), email = String(b.email || '').trim().toLowerCase();
+      const list = mailing[id] || [], next = list.filter((r) => r.email !== email);
+      if (next.length === list.length) return send(res, 404, { error: 'Not on the list' });
+      mailing[id] = next; saveMailing(); return send(res, 200, { ok: true });
+    }
     if (method === 'POST' && pathname === '/api/bar/luma/refresh') {
       await lumaSyncAll();
       return send(res, 200, { ok: true });
@@ -3428,7 +3498,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/beers-brains' || url.pathname === '/beers-brains/') ? '/beers-brains.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);

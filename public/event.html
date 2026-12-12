@@ -437,6 +437,8 @@ const I18N = {
 };
 Object.assign(I18N.en, { soonPill: 'Coming soon', soonTile: 'TBA', soonTileM: 'Date', soonMain: 'Date to be announced', soonSub: 'We are planning this one. Leave your email and we will tell you the moment the date is set.', interestedN: '{n} interested', interestedOne: '1 person interested', beFirstInt: 'Be the first to say you are interested', imInterested: "I'm interested", interestedHead: 'Interested?', interestedNote: 'No payment, no commitment. We will only email you about this event.', onList: "You're on the list", onListMsg: "Thanks! We'll email {email} as soon as the date is set.", leaveList: 'Take me off the list', optName: 'Your name (optional)', int_gone: 'This event is not taking sign-ups any more.', soonRegister: "I'm interested" });
 Object.assign(I18N.it, { soonPill: 'In arrivo', soonTile: 'TBA', soonTileM: 'Data', soonMain: 'Data da annunciare', soonSub: 'Lo stiamo organizzando. Lascia la tua email e ti avviseremo appena la data è fissata.', interestedN: '{n} interessati', interestedOne: '1 persona interessata', beFirstInt: 'Sii il primo a dirci che sei interessato', imInterested: 'Mi interessa', interestedHead: 'Ti interessa?', interestedNote: 'Nessun pagamento, nessun impegno. Ti scriveremo solo per questo evento.', onList: 'Sei in lista', onListMsg: 'Grazie! Scriveremo a {email} appena la data è fissata.', leaveList: 'Toglimi dalla lista', optName: 'Il tuo nome (facoltativo)', int_gone: 'Questo evento non raccoglie più adesioni.', soonRegister: 'Mi interessa' });
+Object.assign(I18N.en, { mlHead: 'Join the {n} list', mlSub: 'Get an email when the next talk is announced. No spam.', mlBtn: 'Join the list', mlOn: "You're on the list", mlOnMsg: "We'll email {email} about new {n} talks.", mlLeave: 'Take me off the list', mlBad: 'Please enter a valid email address.' });
+Object.assign(I18N.it, { mlHead: 'Iscriviti alla lista {n}', mlSub: 'Ricevi una email quando viene annunciato il prossimo incontro. Niente spam.', mlBtn: 'Iscriviti alla lista', mlOn: 'Sei in lista', mlOnMsg: 'Scriveremo a {email} per i nuovi incontri {n}.', mlLeave: 'Toglimi dalla lista', mlBad: 'Inserisci un indirizzo email valido.' });
 const SERIES = { 'beers-brains': { name: 'Beers & Brains', logo: '/beers-brains.png',
   tag: { en: 'Monthly talks \u00b7 Good people \u00b7 Cold drinks', it: 'Incontri mensili \u00b7 Bella gente \u00b7 Drink freddi' },
   body: { en: ['And many more events. The \u201cBeers & Brains\u201d series at Surf brings curious people together with speakers who have something compelling to share.', "Do you have something you'd love to share? Are you a storyteller? It can be about your job, a hobby, an experience or anything else. You'll be surprised how engaged and interested the audience is in this small venue lecture series.", 'If you or someone you know would like to lead a session, please get in touch with Jordan or Josh.'],
@@ -636,6 +638,42 @@ function seriesCard() {   // "part of a series" card with the series logo, tagli
   const box = el('div', { className: 'card rise' });
   box.append(el('div', { style: 'display:flex;align-items:center;gap:14px;margin:0 0 12px' }, el('img', { src: S.logo, alt: '', width: '72', height: '72', style: 'width:72px;height:72px;border-radius:14px;flex:none;object-fit:cover' }), el('div', {}, el('h2', { textContent: S.name, style: 'margin:0 0 2px' }), el('div', { className: 'edesc', style: 'font-size:14px', textContent: S.tag[lang] || S.tag.en }))));
   for (const para of (S.body[lang] || S.body.en)) box.append(el('p', { className: 'edesc', style: 'margin:0 0 10px', textContent: para }));
+  box.append(mailingBox(ev.series, S));
+  return box;
+}
+// The series mailing list: a small form that turns into "You're on the list" (with a way off) once joined.
+const mlGet = (id) => { try { const o = JSON.parse(localStorage.getItem('svMailing') || '{}'); return o && o[id] && o[id].email ? o[id] : null; } catch { return null; } };
+const mlSet = (id, v) => { try { const o = JSON.parse(localStorage.getItem('svMailing') || '{}') || {}; if (v) o[id] = v; else delete o[id]; localStorage.setItem('svMailing', JSON.stringify(o)); } catch {} };
+function mailingBox(id, S) {
+  const box = el('div', { style: 'margin:16px 0 0;padding:14px;border-radius:14px;border:1px solid var(--line, #d9e4df);background:rgba(232,184,109,.12)' });
+  const draw = (err) => {
+    box.textContent = '';
+    const mine = mlGet(id);
+    if (mine) {
+      const off = el('button', { type: 'button', className: 'link', textContent: t('mlLeave') }); off.hidden = !mine.token;
+      off.onclick = async () => { off.disabled = true; try { await fetch('/api/series/leave', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ series: id, token: mine.token }) }); } catch {} mlSet(id, null); draw(); };
+      box.append(el('div', { style: 'font-weight:700;margin:0 0 4px', textContent: t('mlOn') }), el('p', { className: 'edesc', style: 'margin:0 0 8px', textContent: t('mlOnMsg', { email: mine.email, n: S.name }) }), off);
+      return;
+    }
+    const form = el('form', { novalidate: true });
+    const w = whoGet(), nameI = el('input', { type: 'text', autocomplete: 'name', maxlength: 60, name: 'name', value: (prof && prof.name) || w.name || '' }), mailI = el('input', { type: 'email', autocomplete: 'email', maxlength: 120, name: 'email', required: true, value: (prof && prof.email) || w.email || '' });
+    const hp = el('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', style: 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0' });
+    const btn = el('button', { type: 'submit', className: 'cta block', textContent: t('mlBtn') });
+    form.append(el('div', { style: 'font-weight:700;margin:0 0 2px', textContent: t('mlHead', { n: S.name }) }), el('p', { className: 'edesc', style: 'margin:0 0 10px;font-size:13px', textContent: t('mlSub') }), el('label', { textContent: t('optName') }, nameI), el('label', { textContent: t('yourEmail') }, mailI), hp);
+    if (err) form.append(el('div', { className: 'rerr', role: 'alert', textContent: err }));
+    form.append(btn);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); btn.disabled = true;
+      try {
+        const r = await fetch('/api/series/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ series: id, name: nameI.value, email: mailI.value, lang, website: hp.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { mlSet(id, { token: j.token || '', email: mailI.value.trim().toLowerCase() }); whoSave(nameI.value, mailI.value); draw(); return; }
+        draw(j.code === 'rsvp_email' ? t('mlBad') : t('genericErr'));
+      } catch { draw(t('netErr')); }
+    });
+    box.append(form);
+  };
+  draw();
   return box;
 }
 // An event with no date yet: no registration, people say they are interested and leave an email.

@@ -2841,11 +2841,38 @@ function overviewPanel(cur, info) {
   if ((info.interested || []).length) { const t0 = el('p', { className: 'sm', style: 'margin:18px 0 0', textContent: 'These people said they were interested before the date was set. Email them the date.' }); wrap.append(t0, interestSection(info, '')); }
   return wrap;
 }
+async function mailingCard() {   // everyone on the Beers & Brains mailing list
+  const w = el('div', { style: 'margin:26px 0 0;padding-top:6px;border-top:1px solid var(--line)' });
+  let list = [];
+  try { const { json } = await api('/api/bar/series-list?id=beers-brains'); list = (json && json.list) || []; } catch {}
+  const head = el('div', { style: 'display:flex;align-items:center;gap:10px;margin:14px 0 6px;flex-wrap:wrap' }, el('h3', { textContent: 'Beers & Brains mailing list \u00b7 ' + list.length, style: 'margin:0' }), el('span', { style: 'flex:1' }));
+  const emails = list.map((r) => r.email).join(', ');
+  if (list.length) {
+    const cp = el('button', { type: 'button', className: 'act small', textContent: 'Copy all emails', onclick: async () => { try { await navigator.clipboard.writeText(emails); cp.textContent = 'Copied \u2713'; setTimeout(() => { cp.textContent = 'Copy all emails'; }, 1600); } catch { window.prompt('Copy these:', emails); } } });
+    const csv = el('button', { type: 'button', className: 'act small', textContent: 'Download CSV', onclick: () => {
+      const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [['Name', 'Email', 'Language', 'Joined']].concat(list.map((r) => [r.name || '', r.email, r.lang || '', r.at ? new Date(r.at).toISOString() : '']));
+      const a = el('a', { href: URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' })), download: 'beers-brains-mailing-list.csv' }); document.body.append(a); a.click(); a.remove();
+    } });
+    head.append(cp, csv);
+  }
+  { const lk = el('button', { type: 'button', className: 'act small', textContent: 'Copy join link', onclick: async () => { try { await navigator.clipboard.writeText(location.origin + '/beers-brains'); lk.textContent = 'Copied \u2713'; setTimeout(() => { lk.textContent = 'Copy join link'; }, 1600); } catch { window.prompt('Join page:', location.origin + '/beers-brains'); } } }); head.append(lk); }
+  w.append(head);
+  if (!list.length) w.append(el('p', { className: 'sm', textContent: 'Nobody yet. People join at /beers-brains, from the events page and from any Beers & Brains event page.' }));
+  for (const r of list) {
+    w.append(el('div', { className: 'ovrow' },
+      el('span', { className: 'gav', style: 'background:' + edAvColor(r.name || r.email), textContent: (r.name || r.email || '?').trim().charAt(0).toUpperCase() }),
+      el('span', { className: 'gwho' }, el('b', { textContent: r.name || r.email }), el('span', { className: 'gmail', textContent: r.name ? r.email : '' })),
+      el('span', { className: 'gwhen', textContent: r.at ? edAgo(r.at) : '' }),
+      el('button', { type: 'button', className: 'act small', textContent: 'Remove', onclick: async (ev) => { if (!(await ask('Remove ' + (r.name || r.email) + ' from the mailing list?'))) return; ev.target.disabled = true; await api('/api/bar/series-list/remove', { id: 'beers-brains', email: r.email }); renderEdit(); } })));
+  }
+  return w;
+}
 function renderEdit() {
   const box = $('edList'); box.textContent = '';
   const editing = edCur >= 0 && edEvents[edCur];
   $('edAdd').parentElement.hidden = !!editing; $('edIntro').hidden = !!editing; $('edSeg').hidden = !!editing; $('edH').hidden = !!editing; $('edHead').hidden = !!editing;
-  if (!editing) { edCur = -1; renderEdTimeline(box); return; }
+  if (!editing) { edCur = -1; renderEdTimeline(box); mailingCard().then((c) => { if (edCur < 0 && box.isConnected) box.append(c); }); return; }
   const back = el('button', { type: 'button', className: 'act edback', textContent: '\u2190 All events' });
   back.onclick = async () => { edCur = -1; edDrawer = false; await loadEdInfo(); renderEdit(); };
   box.append(back);
