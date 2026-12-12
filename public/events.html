@@ -80,9 +80,9 @@
 </main>
 <script>
 const I18N = {
-  en: { title: 'Which event are you registering for?', sub: 'Tap an event to continue.', none: 'No events are open right now. Please check back soon.', err: 'Could not load the events. Check your connection and try again.', retry: 'Try again',
+  en: { title: 'Which event are you interested in?', sub: 'Tap an event to continue.', none: 'No events are open right now. Please check back soon.', err: 'Could not load the events. Check your connection and try again.', retry: 'Try again',
     nextWk: 'Next {day}', every: 'Every {day}', full: 'Full', left: '{n} spots left', spots: '{n} spots', free: 'Free', each: '{amt} per person', reg: "You're registered", home: 'Back to Surf Ventura', noreg: 'No registration needed', today: 'Today', tomorrow: 'Tomorrow', next: 'Next: {date}', going: '{n} registered', ofN: '{n} of {max}', evNow: 'Happening now', evInMin: 'In {n} min', evInHr: 'In 1 hour', evInHrs: 'In {n} hours' },
-  it: { title: 'Per quale evento ti stai iscrivendo?', sub: 'Tocca un evento per continuare.', none: 'Non ci sono eventi aperti al momento. Torna a trovarci presto.', err: 'Impossibile caricare gli eventi. Controlla la connessione e riprova.', retry: 'Riprova',
+  it: { title: 'Quale evento ti interessa?', sub: 'Tocca un evento per continuare.', none: 'Non ci sono eventi aperti al momento. Torna a trovarci presto.', err: 'Impossibile caricare gli eventi. Controlla la connessione e riprova.', retry: 'Riprova',
     nextWk: 'Prossimo {day}', every: 'Ogni {day}', full: 'Completo', left: '{n} posti liberi', spots: '{n} posti', free: 'Gratis', each: '{amt} a persona', reg: 'Sei iscritto', home: 'Torna a Surf Ventura', noreg: 'Iscrizione non necessaria', today: 'Oggi', tomorrow: 'Domani', next: 'Prossimo: {date}', going: '{n} iscritti', ofN: '{n} su {max}', evNow: 'In corso', evInMin: 'Tra {n} min', evInHr: 'Tra 1 ora', evInHrs: 'Tra {n} ore' }
 };
 Object.assign(I18N.en, { soonH: 'Coming soon', soonDate: 'Date to be announced', soonInt: '{n} interested', soonTap: 'Tap to say you are interested' });
@@ -102,6 +102,8 @@ function pfStore() { try { const j = JSON.parse(localStorage.getItem('svProfile'
 const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const timeText = (hhmm) => { if (!hhmm) return ''; const [h, m] = hhmm.split(':').map(Number); return lang === 'it' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : ':00') + (h < 12 ? ' am' : ' pm'); };
 let events = null, soon = [], failed = false;
+const ONLY = /^\/beers-brains\b/.test(location.pathname) ? 'beers-brains' : (new URLSearchParams(location.search).get('series') === 'beers-brains' ? 'beers-brains' : '');   // a page that lists one series only
+const SER = { name: 'Beers & Brains', tag: { en: 'Monthly talks \u00b7 Good people \u00b7 Cold drinks', it: 'Incontri mensili \u00b7 Bella gente \u00b7 Drink freddi' }, none: { en: 'No Beers & Brains talks are scheduled yet. Join the list below and you will hear first.', it: 'Non ci sono ancora incontri Beers & Brains in programma. Iscriviti alla lista qui sotto e lo saprai per primo.' }, sub: { en: 'Tap a talk to see the details.', it: 'Tocca un incontro per i dettagli.' } };
 
 const calDay = (ms) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(ms); } catch { return new Date(ms).toDateString(); } };
 function badgeInfo(ev) {
@@ -204,14 +206,16 @@ function mailingCard() {   // the Beers & Brains mailing list, always at the bot
 }
 function render() {
   document.documentElement.lang = lang;
-  $('h1').textContent = t('title'); $('sub').textContent = t('sub');
+  $('h1').textContent = ONLY ? SER.name : t('title'); $('sub').textContent = ONLY ? SER.tag[lang] : t('sub');
+  if (ONLY) { document.title = SER.name + ' \u00b7 Surf Ventura'; if (!$('serLogo')) { const im = el('img', { id: 'serLogo', src: '/beers-brains.png', alt: '', width: 72, height: 72, style: 'display:block;width:72px;height:72px;border-radius:16px;margin:0 0 10px' }); $('h1').before(im); } }
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
   const box = $('list'); box.textContent = '';
   if (failed) { box.append(el('div', { className: 'err' }, el('div', { textContent: t('err') }), el('button', { type: 'button', textContent: t('retry'), style: 'margin-top:12px;padding:10px 18px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer', onclick: load }))); return; }
   if (events === null) { box.append(el('div', { className: 'skel' }), el('div', { className: 'skel' })); return; }
-  if (!events.length && !soon.length) box.append(el('div', { className: 'empty', textContent: t('none') }));
-  for (const ev of events) box.append(card(ev));
-  if (soon.length) { box.append(el('h2', { textContent: t('soonH'), style: 'margin:22px 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.75' })); for (const ev of soon) box.append(soonCard(ev)); }
+  const evs = ONLY ? events.filter((e) => e.series === ONLY) : events, sn = ONLY ? soon.filter((e) => e.series === ONLY) : soon;
+  if (!evs.length && !sn.length) box.append(el('div', { className: 'empty', textContent: ONLY ? SER.none[lang] : t('none') }));
+  for (const ev of evs) box.append(card(ev));
+  if (sn.length) { box.append(el('h2', { textContent: t('soonH'), style: 'margin:22px 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.75' })); for (const ev of sn) box.append(soonCard(ev)); }
   box.append(mailingCard());
 }
 async function load() {
