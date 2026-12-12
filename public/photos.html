@@ -99,6 +99,7 @@
 <main>
   <h1 id="h1"></h1>
   <p class="sub" id="sub"></p>
+  <p class="sub" style="margin:-10px 0 16px"><a id="goL" href="/whos-going" style="color:var(--accent-strong)"></a></p>
   <section class="evbn" id="evbn" hidden aria-label="Upcoming events"></section>
   <div class="grid" id="grid"></div>
   <div class="empty2" id="empty" hidden></div>
@@ -119,7 +120,7 @@ let list = null, cur = 0, failed = false;
 function render() {
   document.documentElement.lang = lang;
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it'));
-  $('h1').textContent = t('h'); $('sub').textContent = t('sub'); document.title = lang === 'it' ? 'Surf Ventura \u00b7 Uno dei bar speakeasy pi\u00f9 antichi e influenti di Firenze' : 'Surf Ventura \u00b7 One of the oldest and most influential speakeasy bars in Florence';
+  $('h1').textContent = t('h'); $('sub').textContent = t('sub'); $('goL').textContent = lang === 'it' ? 'Chi viene stasera? \u2192' : 'Who\u2019s going tonight? \u2192'; document.title = lang === 'it' ? 'Surf Ventura \u00b7 Uno dei bar speakeasy pi\u00f9 antichi e influenti di Firenze' : 'Surf Ventura \u00b7 One of the oldest and most influential speakeasy bars in Florence';
   const g = $('grid'); g.textContent = ''; const em = $('empty'); em.hidden = true;
   if (failed) { em.hidden = false; em.textContent = t('err'); return; }
   if (list === null) return;

@@ -183,6 +183,36 @@ const savePhotos = () => writeJson(PHOTOS_FILE, photos);
 const photoView = (p) => ({ id: p.id, file: '/uploads/' + p.file, thumb: '/uploads/' + (p.thumb || p.file), caption: p.caption || '', w: p.w || 0, h: p.h || 0, at: p.at || 0 });
 const dropUpload = (name) => { if (!name) return; try { fs.unlinkSync(path.join(UPLOAD_DIR, name)); } catch {} storage.deleteFile('uploads/' + name).catch(() => {}); };
 const MAILING_FILE = path.join(DATA_DIR, 'mailing.json');
+
+// "Who's going tonight": guests say yes and roughly when. One list per opening night, kept only until that night is over.
+const GOING_FILE = path.join(DATA_DIR, 'going.json');
+const GOING_SLOTS = ['20', '21', '22', '23', '?'];   // around 8, 9, 10, 11 or later, not sure yet
+const GOING_MIN_SHOWN = 5;                           // under this many, the public page shows no names or counts
+let going = readJson(GOING_FILE, { entries: [] });
+if (!going || !Array.isArray(going.entries)) going = { entries: [] };
+const saveGoing = () => writeJson(GOING_FILE, going);
+function barDate(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: BAR_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)); }
+// The night in play: until 6am it is still last night. When the bar is shut that day, it is the next opening night.
+function goingNight() {
+  let ms = Date.now() - 6 * 3600e3;
+  for (let i = 0; i < 8; i++, ms += 86400e3) {
+    const d = barDate(ms), wd = new Date(d + 'T12:00:00Z').getUTCDay();
+    if (!scheduleOn() || ORDER_DAYS.includes(wd)) return { night: d, tonight: i === 0 };
+  }
+  return { night: barDate(Date.now() - 6 * 3600e3), tonight: true };
+}
+function goingEntries() {
+  const { night } = goingNight();
+  const keep = going.entries.filter((e) => e.night >= night);
+  if (keep.length !== going.entries.length) { going.entries = keep; saveGoing(); }
+  return keep.filter((e) => e.night === night);
+}
+function goingSummary() {
+  const g = goingNight(), list = goingEntries();
+  const slots = GOING_SLOTS.map((k) => ({ slot: k, n: list.filter((e) => e.slot === k).length, anon: list.filter((e) => e.slot === k && e.anon).length }));
+  return { night: g.night, tonight: g.tonight, total: list.length, anon: list.filter((e) => e.anon).length, slots };
+}
+
 let mailing = readJson(MAILING_FILE, {});
 if (!mailing || typeof mailing !== 'object' || Array.isArray(mailing)) mailing = {};
 const saveMailing = () => writeJson(MAILING_FILE, mailing);
@@ -612,7 +642,7 @@ function buildReport(asked) {
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
-    speed: speedIn(date), service: serviceIn(date),
+    speed: speedIn(date), service: serviceIn(date), going: goingNight().night === date ? goingSummary() : null,
   };
 }
 
@@ -1919,6 +1949,28 @@ async function handleApi(req, res, url) {
     const b = await readBody(req), id = String(b.eventId || ''), email = String(b.email || '').trim().toLowerCase();
     const list = interest[id] || [], next = list.filter((r) => r.email !== email);
     if (next.length !== list.length) { interest[id] = next; saveInterest(); broadcast('events'); }
+    return send(res, 200, { ok: true });
+  }
+  if (method === 'GET' && pathname === '/api/going') {
+    const g = goingNight(), list = goingEntries(), prof = profileFrom(req), me = prof ? list.find((e) => e.id === prof.id) : null;
+    const show = list.length >= GOING_MIN_SHOWN;
+    return send(res, 200, { night: g.night, tonight: g.tonight, open: orderingOpen(), show,
+      total: show ? list.length : 0,
+      slots: show ? GOING_SLOTS.map((k) => { const l = list.filter((e) => e.slot === k); return { slot: k, n: l.length, names: l.filter((e) => !e.anon).map((e) => e.name + (e.init ? ' ' + e.init + '.' : '')), anon: l.filter((e) => e.anon).length }; }).filter((x) => x.n) : [],
+      mine: me ? { slot: me.slot, anon: !!me.anon } : null, profile: prof ? { name: prof.name, init: prof.init } : null });
+  }
+  if (method === 'POST' && (pathname === '/api/going/join' || pathname === '/api/going/leave')) {
+    const prof = profileFrom(req);
+    if (!prof) return send(res, 401, { error: 'Profile needed.' });
+    const body = await readBody(req), g = goingNight();
+    going.entries = going.entries.filter((e) => !(e.id === prof.id && e.night === g.night));
+    if (pathname.endsWith('/join')) {
+      const slot = String(body.slot || '');
+      if (!GOING_SLOTS.includes(slot)) return send(res, 400, { error: 'Pick a time.' });
+      if (going.entries.length >= 600) return send(res, 503, { error: 'The list is full.' });
+      going.entries.push({ id: prof.id, night: g.night, name: prof.name, init: prof.init, anon: body.anon === true, slot, at: Date.now() });
+    }
+    saveGoing();
     return send(res, 200, { ok: true });
   }
   if (method === 'GET' && pathname === '/api/photos') {
@@ -3598,7 +3650,7 @@ const requestHandler = async (req, res) => {
         .replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, () => esc(origin));
       return sendCacheable(req, res, ev ? 200 : 404, 'text/html; charset=utf-8', html);
     }
-    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/photos' || url.pathname === '/photos/') ? '/photos.html' : (url.pathname === '/press' || url.pathname === '/press/') ? '/press.html' : (url.pathname === '/beers-brains/events' || url.pathname === '/beers-brains/events/') ? '/events.html' : (url.pathname === '/beers-brains' || url.pathname === '/beers-brains/') ? '/beers-brains.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
+    let file = url.pathname === '/' ? '/index.html' : url.pathname === '/bar' ? '/bar.html' : url.pathname === '/tables' ? '/tables.html' : (url.pathname === '/events' || url.pathname === '/events/') ? '/events.html' : (url.pathname === '/photos' || url.pathname === '/photos/') ? '/photos.html' : (url.pathname === '/press' || url.pathname === '/press/') ? '/press.html' : (url.pathname === '/whos-going' || url.pathname === '/whos-going/') ? '/whos-going.html' : (url.pathname === '/beers-brains/events' || url.pathname === '/beers-brains/events/') ? '/events.html' : (url.pathname === '/beers-brains' || url.pathname === '/beers-brains/') ? '/beers-brains.html' : (url.pathname === '/florence' || url.pathname === '/florence/') ? '/florence.html' : (url.pathname === '/tonight' || url.pathname === '/tonight/') ? '/tonight.html' : (url.pathname === '/wall' || url.pathname === '/wall/') ? '/wall.html' : (url.pathname === '/pal' || url.pathname === '/pal/') ? '/pal.html' : (url.pathname === '/doodle' || url.pathname === '/doodle/') ? '/doodle.html' : (url.pathname === '/gallery' || url.pathname === '/gallery/') ? '/gallery.html' : (url.pathname === '/spot' || url.pathname === '/spot/') ? '/spot.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(res, 404, 'Not found');
     const ext = path.extname(full);

@@ -709,6 +709,7 @@
         <div>
           <h2>Drinks sold</h2>
           <div id="repItems"></div>
+          <div id="repGoing"></div>
           <h2 style="margin-top:18px">Speed of service</h2>
           <div id="repSpeed"></div>
           <h2 style="margin-top:18px">Recipe lookups</h2>
@@ -2022,6 +2023,19 @@ function renderService(box, sv) {   // what guests said when they paid their tab
     el('div', { className: 'sm', style: 'font-size:14px;margin-top:2px', textContent: '\u{1F60A} ' + c.great + '   \u{1F642} ' + c.ok + '   \u{1F615} ' + c.poor })));
   if (sv.notes.length) { box.append(el('div', { className: 'sm', style: 'margin-bottom:6px', textContent: 'What guests wrote (lowest first)' })); for (const n of sv.notes) box.append(el('div', { className: 'reprow' }, el('span', { textContent: (n.score === 3 ? '\u{1F60A} ' : n.score === 2 ? '\u{1F642} ' : '\u{1F615} ') + n.note }), el('span', { className: 'sm', textContent: n.table }))); box.append(el('div', { style: 'height:10px' })); }
 }
+function renderGoing(box, g) {   // "Who's going tonight": how many said yes and roughly when (only on the night itself)
+  box.textContent = '';
+  if (!g) return;
+  box.append(el('h2', { style: 'margin-top:18px', textContent: g.tonight ? 'Expected tonight' : 'Expected next opening night' }));
+  if (!g.total) { box.append(el('p', { className: 'empty', textContent: 'Nobody has said yes yet. Guests do it at /whos-going.' })); return; }
+  const slots = g.slots.filter((x) => x.slot !== '?'), max = Math.max(1, ...slots.map((x) => x.n)), unsure = (g.slots.find((x) => x.slot === '?') || { n: 0 }).n;
+  const lbl = { '20': '~8', '21': '~9', '22': '~10', '23': '11+' };
+  const busiest = slots.reduce((m, x) => (x.n > (m ? m.n : 0) ? x : m), null);
+  const bars = el('div', { style: 'display:flex;gap:6px;align-items:flex-end;height:64px;margin:10px 0 4px' }), lbls = el('div', { style: 'display:flex;gap:6px;font-size:12px', className: 'sm' });
+  for (const x of slots) { bars.append(el('div', { title: x.n + ' people', style: 'flex:1;border-radius:6px 6px 0 0;background:var(--accent);opacity:.85;height:' + Math.max(4, Math.round(x.n / max * 100)) + '%' })); lbls.append(el('span', { style: 'flex:1;text-align:center', textContent: lbl[x.slot] + ' \u00b7 ' + x.n })); }
+  box.append(el('div', { className: 'tile', style: 'text-align:left' }, el('div', { className: 'val', textContent: g.total + (g.total === 1 ? ' person said yes' : ' people said yes') }), bars, lbls,
+    el('div', { className: 'sm', style: 'margin-top:8px', textContent: (busiest ? 'Busiest window: around ' + lbl[busiest.slot].replace('~', '') + ' (' + busiest.n + '). ' : '') + (unsure ? unsure + ' not sure yet. ' : '') + (g.anon ? g.anon + ' of them anonymous.' : '') })));
+}
 function renderSpeed(box, sp, sv) {
   box.textContent = '';
   renderService(box, sv);
@@ -2265,6 +2279,7 @@ async function loadReport() {
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
   renderRecipeLooks($('repRecipes'), r.recipes);
   renderSpeed($('repSpeed'), r.speed, r.service);
+  renderGoing($('repGoing'), r.going);
 }
 $('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
 $('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };
