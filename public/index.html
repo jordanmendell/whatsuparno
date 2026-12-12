@@ -108,6 +108,13 @@
   .browsenote { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px; background: #fff4d6; border: 1px solid #f0d68a; color: #5c3f00; font-size: 14px; line-height: 1.4; }
   .browsenote[hidden] { display: none; }
   .browsenote svg { flex: none; width: 26px; height: 26px; }
+  .ratebox { margin: 0 0 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card, #fff); text-align: center; }
+  .ratebox b { display: block; font-size: 17px; margin-bottom: 10px; }
+  .ratebox .faces { display: flex; gap: 8px; } .ratebox .faces button { flex: 1; padding: 10px 4px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; min-height: 72px; }
+  .ratebox .faces button span { display: block; font-size: 30px; line-height: 1.2; }
+  .ratebox .faces button[aria-pressed=true] { border-color: var(--accent); background: rgba(127,127,127,.12); }
+  .ratebox textarea { width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 15px; box-sizing: border-box; resize: none; }
+  .ratebox .rbtns { display: flex; gap: 8px; margin-top: 10px; } .ratebox .rbtns button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; cursor: pointer; } .ratebox .rbtns .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   .paybtn { display: block; width: 100%; margin: 0 0 12px; padding: 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 600; cursor: pointer; }
   .paybtn:disabled { opacity: .6; cursor: default; }
   .paywait { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
@@ -644,7 +651,7 @@ const I18N = {
     err_rsvp_name: 'Please enter your name.', err_rsvp_email: 'Please enter a valid email address.', err_rsvp_dup: 'This email is already registered.', err_rsvp_full: 'Sorry, this event is full.', err_rsvp_gone: 'Registration for this event is closed.', err_rsvp_rate: 'Too many attempts. Please wait a few minutes.',
     payNow: 'Pay now', keepOpen: 'Keep tab open', tabTapPay: 'Tap to see or pay', tabTap: 'Tap to see your tab', tabAdded1: '+ 1 item', tabAddedN: '+ {n} items',
     yourTab: 'Your tab', tabItems1: '1 item', tabItemsN: '{n} items', tabClose: 'Close',
-    owedTitle: 'You have an unpaid tab', owedAll: 'Total owed with your current tab: {total}', owedBefore: 'Unpaid from {date}', tabOwedS: 'Includes unpaid from before \u00b7 tap to pay', owedGrand: 'Total owed', owedBody: '{total} from {date}', owedPay: 'Pay now', owedErr: 'Could not start the payment. Please pay at the bar.', payBtn: 'Pay my tab', payNoteOn: 'This is your running total. You can pay here.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
+    owedTitle: 'You have an unpaid tab', owedAll: 'Total owed with your current tab: {total}', owedBefore: 'Unpaid from {date}', tabOwedS: 'Includes unpaid from before \u00b7 tap to pay', owedGrand: 'Total owed', owedBody: '{total} from {date}', owedPay: 'Pay now', owedErr: 'Could not start the payment. Please pay at the bar.', payBtn: 'Pay my tab', payNoteOn: 'This is your running total. You can pay here.', payChecking: 'Checking your payment…', payDone: 'Paid. Thank you!', rateQ: 'How was the service tonight?', rateGreat: 'Great', rateOk: 'Fine', ratePoor: 'Not good', rateNote: 'Anything we should know? (optional)', rateSend: 'Send', rateThanks: 'Thank you! It helps us a lot.', rateSkip: 'Not now', payFail: "The payment didn't go through. Your tab is still open.", payReview: 'Thanks! The bar is checking your payment.', payErr: 'Could not start the payment. Please pay at the bar.',
     yourTable: 'Your order', tabSoFar: 'Tab so far', payNote: 'This is your running total.',
     cheers: 'Cheers!', cheersSent: 'Cheers sent!', cheersBackTitle: 'Cheers!', cheersBackSub: '{name} raises a glass to you.',
     browseNote: "You can browse our menu, but you must scan the QR code in the bar to actually order.", browseNotePay: 'Remote order', payOrder: 'Pay and order · {n} {items} · {total}', scanBtn: 'Scan the QR code at the bar to order', feedLink: "See what's being ordered tonight", feedSince: 'Last {n} hours', feedTotal: '{n} items', feedTotal1: '1 item', feedLiveNote: 'Updates live as orders come in', feedHero: "Tonight's top items", feedTable: 'Table {n}', feedAgain: 'Order again', feedLeave: 'Remove me from this list', feedLeaveNote: 'Others will stop seeing your orders, and you will stop seeing theirs. You can turn it back on any time.', feedTitle: "What's being ordered", feedSub: 'Tonight · {n} sharing', evInHrs: 'In {n} hours', evInHr: 'In 1 hour', evInMin: 'In {n} min', evNow: 'Happening now', evTomorrow: 'Tomorrow', evToday: 'Today', feedLive: 'Live · {n} sharing tonight', feedNew: 'NEW', feedNone: 'Nothing ordered yet. Items show up here as they are ordered.', feedSame: 'Order the same', feedYou: 'you', feedNow: 'just now', feedMin: '{n} min ago', feedHr: '{n} h ago', feedGateH: 'See what everyone else is ordering', feedGateP: 'Share what you order and you can see what others order too. You can switch it off any time in your profile.', feedGo: 'Share and look', feedNote: 'Others see your first name, last initial and drinks. Never prices.', feedShare: 'Share what I am ordering', feedShareNote: 'Lets you see what others order, and lets them see your drinks (first name, last initial, no prices).', feedErr: 'Could not load. Try again.',
@@ -676,7 +683,7 @@ const I18N = {
     err_rsvp_name: 'Inserisci il tuo nome.', err_rsvp_email: 'Inserisci un indirizzo email valido.', err_rsvp_dup: 'Questa email è già iscritta.', err_rsvp_full: 'Spiacenti, l\'evento è al completo.', err_rsvp_gone: 'Le iscrizioni per questo evento sono chiuse.', err_rsvp_rate: 'Troppi tentativi. Riprova tra qualche minuto.',
     payNow: 'Paga ora', keepOpen: 'Lascia il conto aperto', tabTapPay: 'Tocca per vedere o pagare', tabTap: 'Tocca per vedere il conto', tabAdded1: '+ 1 articolo', tabAddedN: '+ {n} articoli',
     yourTab: 'Il tuo conto', tabItems1: '1 articolo', tabItemsN: '{n} articoli', tabClose: 'Chiudi',
-    owedTitle: 'Hai un conto da pagare', owedAll: 'Totale da pagare con il conto attuale: {total}', owedBefore: 'Da pagare del {date}', tabOwedS: 'Include i conti da pagare \u00b7 tocca per pagare', owedGrand: 'Totale da pagare', owedBody: '{total} del {date}', owedPay: 'Paga ora', owedErr: 'Impossibile avviare il pagamento. Paga al bar.', payBtn: 'Paga il mio conto', payNoteOn: 'Questo è il tuo conto finora. Puoi pagare qui.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
+    owedTitle: 'Hai un conto da pagare', owedAll: 'Totale da pagare con il conto attuale: {total}', owedBefore: 'Da pagare del {date}', tabOwedS: 'Include i conti da pagare \u00b7 tocca per pagare', owedGrand: 'Totale da pagare', owedBody: '{total} del {date}', owedPay: 'Paga ora', owedErr: 'Impossibile avviare il pagamento. Paga al bar.', payBtn: 'Paga il mio conto', payNoteOn: 'Questo è il tuo conto finora. Puoi pagare qui.', payChecking: 'Controllo il pagamento…', payDone: 'Pagato. Grazie!', rateQ: 'Com\u2019\u00e8 stato il servizio stasera?', rateGreat: 'Ottimo', rateOk: 'Bene', ratePoor: 'Non bene', rateNote: 'Qualcosa da dirci? (facoltativo)', rateSend: 'Invia', rateThanks: 'Grazie! Ci aiuta molto.', rateSkip: 'Non ora', payFail: 'Il pagamento non è andato a buon fine. Il conto resta aperto.', payReview: 'Grazie! Il bar sta controllando il pagamento.', payErr: 'Impossibile avviare il pagamento. Paga al bar.',
     yourTable: 'Il tuo ordine', tabSoFar: 'Conto finora', payNote: 'Questo è il tuo conto finora.',
     cheers: 'Cin cin!', cheersSent: 'Cin cin inviato!', cheersBackTitle: 'Cin cin!', cheersBackSub: '{name} alza il bicchiere per te.',
     browseNote: "Puoi guardare il nostro menu, ma per ordinare devi inquadrare il QR code nel bar.", browseNotePay: 'Ordine da remoto', payOrder: 'Paga e ordina · {n} {items} · {total}', scanBtn: 'Inquadra il QR code al bar per ordinare', feedLink: 'Guarda cosa si ordina stasera', feedSince: 'Ultime {n} ore', feedTotal: '{n} articoli', feedTotal1: '1 articolo', feedLiveNote: 'Si aggiorna in diretta man mano che arrivano gli ordini', feedHero: 'I più ordinati di stasera', feedTable: 'Tavolo {n}', feedAgain: 'Ordina di nuovo', feedLeave: 'Toglimi da questa lista', feedLeaveNote: 'Gli altri non vedranno più i tuoi ordini e tu non vedrai i loro. Puoi riattivarlo quando vuoi.', feedTitle: 'Cosa si ordina', feedSub: 'Stasera · {n} condividono', evInHrs: 'Tra {n} ore', evInHr: 'Tra 1 ora', evInMin: 'Tra {n} min', evNow: 'In corso', evTomorrow: 'Domani', evToday: 'Oggi', feedLive: 'In diretta · {n} condividono stasera', feedNew: 'NUOVO', feedNone: 'Ancora nessun ordine. Gli articoli compaiono qui appena ordinati.', feedSame: 'Ordina lo stesso', feedYou: 'tu', feedNow: 'adesso', feedMin: '{n} min fa', feedHr: '{n} h fa', feedGateH: 'Guarda cosa ordinano gli altri', feedGateP: 'Condividi cosa ordini e potrai vedere anche cosa ordinano gli altri. Puoi disattivarlo quando vuoi dal profilo.', feedGo: 'Condividi e guarda', feedNote: 'Gli altri vedono il tuo nome, l\'iniziale del cognome e le bevande. Mai i prezzi.', feedShare: 'Condividi cosa ordino', feedShareNote: 'Ti permette di vedere cosa ordinano gli altri e li lascia vedere le tue bevande (nome, iniziale, nessun prezzo).', feedErr: 'Impossibile caricare. Riprova.',
@@ -2035,8 +2042,35 @@ function renderTable() {
     }
     if (lastTable.fun) tb.append(cheersButton());
   }
+  if (Date.now() < thanksUntil) tb.prepend(el('div', { className: 'ratebox' }, el('b', { textContent: t('rateThanks'), style: 'margin:0' })));
+  else if (lastTable.rate && !ratedIds.has(lastTable.rate.id)) tb.prepend(rateBox(lastTable.rate.id));
   renderOwedAll();
   updateNav();
+}
+// After an open tab is paid (online or at the bar) ask once how the service was: three faces and an optional note.
+const ratedIds = (() => { try { return new Set(JSON.parse(localStorage.getItem('ratedTabs') || '[]')); } catch { return new Set(); } })();
+function markRated(id) { ratedIds.add(id); try { localStorage.setItem('ratedTabs', JSON.stringify([...ratedIds].slice(-20))); } catch {} }
+let ratePick = 0, rateNoteMem = '', thanksUntil = 0;
+function rateBox(id) {
+  const box = el('div', { className: 'ratebox', role: 'group', 'aria-label': t('rateQ') });
+  box.append(el('b', { textContent: t('rateQ') }));
+  const faces = el('div', { className: 'faces' }), note = el('textarea', { rows: 2, maxLength: 300, placeholder: t('rateNote'), hidden: !ratePick, value: rateNoteMem });
+  note.addEventListener('input', () => { rateNoteMem = note.value; });
+  const send = el('button', { type: 'button', className: 'go', textContent: t('rateSend') }), skip = el('button', { type: 'button', textContent: t('rateSkip') }), btns = el('div', { className: 'rbtns', hidden: !ratePick }, skip, send);
+  for (const [v, em, k] of [[3, '\u{1F60A}', 'rateGreat'], [2, '\u{1F642}', 'rateOk'], [1, '\u{1F615}', 'ratePoor']]) {
+    const b = el('button', { type: 'button', 'aria-pressed': String(ratePick === v) }, el('span', { textContent: em, 'aria-hidden': 'true' }), document.createTextNode(t(k)));
+    b.onclick = () => { ratePick = v; for (const x of faces.children) x.setAttribute('aria-pressed', String(x === b)); note.hidden = false; btns.hidden = false; };
+    faces.append(b);
+  }
+  skip.onclick = () => { markRated(id); ratePick = 0; rateNoteMem = ''; renderTable(); };
+  send.onclick = async () => {
+    send.disabled = true;
+    try { await fetch('/api/rating', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, id, score: ratePick, note: note.value }) }); } catch {}
+    markRated(id); ratePick = 0; rateNoteMem = '';
+    thanksUntil = Date.now() + 4000; renderTable(); setTimeout(renderTable, 4100);
+  };
+  box.append(faces, note, btns);
+  return box;
 }
 
 // Online payment (only when the bar has set up SumUp): start a checkout for the whole tab and go to SumUp's payment page.
@@ -2155,7 +2189,8 @@ function showNextPopup() {
     : next.kind === 'served' ? t('servedSubFun', { name: (fn && fn.runner) || '' })
     : next.kind === 'cheers' ? t('cheersBackSub', { name: cheersFrom })
     : (fn && fn.name ? t('popupSubFun', { name: fn.name }) : t('popupSub'));
-  { const pp = $('popupPal'); pp.hidden = !(next.kind === 'sent' && stdNight); $('popupPalTx').textContent = t('palSent'); $('popupDoodle').textContent = t('doodleLink'); }
+  // Pal/doodle line in the order-sent popup is switched off for now (the #popupPal element stays hidden). To bring it back, remove the // below.
+  // { const pp = $('popupPal'); pp.hidden = !(next.kind === 'sent' && stdNight); $('popupPalTx').textContent = t('palSent'); $('popupDoodle').textContent = t('doodleLink'); }
   const px = $('popupExtra'); px.textContent = ''; px.hidden = true;
   const canPay = next.kind === 'sent' && !!(lastTable && lastTable.payOnline);
   const pay = $('popupPay'), ok = $('popupOk');

@@ -2013,8 +2013,18 @@ function focusRepRow() {
   row.scrollIntoView({ behavior: 'smooth', block: 'center' });
   row.animate([{ background: 'rgba(228,28,84,.35)' }, { background: 'transparent' }], { duration: 2200 });
 }
-function renderSpeed(box, sp) {
+function renderService(box, sv) {   // what guests said when they paid their tab: three faces and an optional note
+  if (!sv || !sv.n) { box.append(el('div', { className: 'sm', style: 'margin:0 0 12px', textContent: 'Guest rating: none yet. Guests are asked once when they pay an open tab.' })); return; }
+  const c = sv.counts, col = sv.pct >= 85 ? 'var(--text-success)' : sv.pct >= 65 ? 'inherit' : 'var(--text-danger)';
+  box.append(el('div', { className: 'tile', style: 'margin-bottom:12px;text-align:left' },
+    el('div', { className: 'lbl', textContent: 'Guest rating \u00b7 ' + sv.n + (sv.n === 1 ? ' guest' : ' guests') }),
+    el('div', { className: 'val', style: 'color:' + col, textContent: sv.pct + '% happy' }),
+    el('div', { className: 'sm', style: 'font-size:14px;margin-top:2px', textContent: '\u{1F60A} ' + c.great + '   \u{1F642} ' + c.ok + '   \u{1F615} ' + c.poor })));
+  if (sv.notes.length) { box.append(el('div', { className: 'sm', style: 'margin-bottom:6px', textContent: 'What guests wrote (lowest first)' })); for (const n of sv.notes) box.append(el('div', { className: 'reprow' }, el('span', { textContent: (n.score === 3 ? '\u{1F60A} ' : n.score === 2 ? '\u{1F642} ' : '\u{1F615} ') + n.note }), el('span', { className: 'sm', textContent: n.table }))); box.append(el('div', { style: 'height:10px' })); }
+}
+function renderSpeed(box, sp, sv) {
   box.textContent = '';
+  renderService(box, sv);
   if (!sp || (!sp.drinks.n && !sp.food.n)) { box.append(el('p', { className: 'empty', textContent: 'No served orders timed yet.' })); return; }
   const card = (lbl, x) => el('div', { className: 'tile', style: 'flex:1;min-width:130px' }, el('div', { className: 'lbl', textContent: `${lbl} · ${x.n} order${x.n === 1 ? '' : 's'}` }), el('div', { className: 'val', textContent: x.n ? dur(x.total) : '–' }), ...(x.n ? [el('div', { className: 'sm', textContent: 'Avg time until served' }), el('div', { className: 'sm', textContent: `Time to ack ${dur(x.wait)}` }), el('div', { className: 'sm', textContent: `Ack to served ${dur(x.make)}` }), slowLink(x)] : []));
   box.append(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px' }, card('Drinks', sp.drinks), card('Food', sp.food)));
@@ -2254,7 +2264,7 @@ async function loadReport() {
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
   renderRecipeLooks($('repRecipes'), r.recipes);
-  renderSpeed($('repSpeed'), r.speed);
+  renderSpeed($('repSpeed'), r.speed, r.service);
 }
 $('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
 $('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };

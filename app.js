@@ -510,6 +510,20 @@ function pushOrder(order) {
   roomOrder(order); roomOrder(f);   // km count and the sail animation fire when the order is received, not when it is served
   return order;
 }
+// Service rating: after an open tab is paid (online or at the bar) the guest is asked once, for 30 minutes, how the service was.
+// 3 = great, 2 = fine, 1 = poor. Stored on the closed tab itself as { score, note, at }.
+function rateableTab(table) {
+  const t = [...state.closedTabs].reverse().find((x) => x.table === table && Date.now() - x.closedAt < 30 * 60e3);
+  return t && !t.rating && !t.voidedAt && !t.remote && !t.owedFrom && t.items.length && (!t.online || t.tabPay) ? { id: t.id } : null;
+}
+function serviceIn(day) {
+  const rated = state.closedTabs.filter((t) => t.rating && !t.voidedAt && dayKey(t.closedAt) === day);
+  const c = { great: 0, ok: 0, poor: 0 };
+  for (const t of rated) c[t.rating.score === 3 ? 'great' : t.rating.score === 2 ? 'ok' : 'poor']++;
+  const n = rated.length;
+  return { n, counts: c, pct: n ? Math.round(rated.reduce((a, t) => a + (t.rating.score === 3 ? 100 : t.rating.score === 2 ? 60 : 0), 0) / n) : null,
+    notes: rated.filter((t) => t.rating.note).map((t) => ({ score: t.rating.score, note: t.rating.note, table: t.table, at: t.rating.at })).sort((a, b) => a.score - b.score || b.at - a.at).slice(0, 20) };
+}
 function tabFor(table) {
   const orders = state.orders.filter((o) => o.table === table && o.status !== 'cancelled' && !o.paid);   // paid-online orders are already in a closed tab
   const lines = new Map();
@@ -598,7 +612,7 @@ function buildReport(asked) {
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
-    speed: speedIn(date),
+    speed: speedIn(date), service: serviceIn(date),
   };
 }
 
@@ -1264,7 +1278,7 @@ async function finalizePay(p) {
     if (!why) {
       for (const o of owedNow) settleOwed(o, 'card', { online: true, payRef: code });
       keepForFeed(open);
-      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, payRef: code });
+      state.closedTabs.push({ ...tab, id: newTabId(), closedAt: Date.now(), payMethod: 'card', online: true, tabPay: true, payRef: code });
       if (drinksWaiting) { for (const o of open) { o.paid = true; if (code) o.payRef = code; } }   // still in the queue: keep them there (marked PAID) so the drinks get made
       else state.orders = state.orders.filter((o) => o.table !== p.table);
       p.result = 'paid';
@@ -1819,6 +1833,17 @@ async function handleApi(req, res, url) {
       .filter(Boolean).slice(0, 3).map((m) => ({ id: m.id, name: m.name }));
     return send(res, 200, { items: out });
   }
+  if (method === 'POST' && pathname === '/api/rating') {
+    const body = await readBody(req);
+    const table = cleanTable(body.name || body.table), score = Math.floor(Number(body.score));
+    if (!table || !(score >= 1 && score <= 3)) return send(res, 400, { error: 'Invalid rating.' });
+    const t = state.closedTabs.find((x) => x.id === body.id && x.table === table);
+    if (!t || t.voidedAt) return send(res, 404, { error: 'Not found' });
+    if (t.rating) return send(res, 200, { ok: true });
+    t.rating = { score, note: String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, 300), at: Date.now() };
+    save(); broadcast();
+    return send(res, 200, { ok: true });
+  }
   if (method === 'POST' && pathname === '/api/cheers') {
     if (!funOn()) return send(res, 403, { error: 'Not available' });
     const { name } = await readBody(req);
@@ -2235,7 +2260,7 @@ async function handleApi(req, res, url) {
     const orders = state.orders
       .filter((o) => o.table === table)
       .map(({ id, items, status, createdAt }) => ({ id, items, status, createdAt }));
-    return send(res, 200, { orders, tab: tabFor(table), payOnline: sumupOn(), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null,
+    return send(res, 200, { orders, tab: tabFor(table), rate: rateableTab(table), payOnline: sumupOn(), fun: funOn() && (BARTENDER_NAME || RUNNER_NAME) ? { name: BARTENDER_NAME, runner: RUNNER_NAME } : null,
       cheersBack: (() => { pruneCheers(); const c = [...cheers].reverse().find((x) => x.table === table && x.back && Date.now() - x.backAt < 5 * 60 * 1000); return c && funOn() ? { id: c.id, from: c.from } : null; })() });
   }
   if (method === 'POST' && pathname === '/api/orders') {
