@@ -846,6 +846,8 @@ const MAILT = {
     reminder: { s: 'Reminder: {t} is {day}', b: 'A quick reminder that {t} is coming up. We look forward to seeing you.' },
     receipt: { s: 'Your receipt: {t}', b: 'Thank you! Here is your receipt for {t}.' },
     changed: { s: 'Update: {t}', b: 'The details of {t} have changed. Here is the latest:' },
+    interested: { s: "You're on the list: {t}", b: 'Thanks for your interest in {t}. We have not set the date yet. We will email you as soon as we do. No payment, no commitment.' },
+    announced: { s: 'The date is set: {t}', b: 'Good news! You told us you were interested in {t}, and the date is now set. We would love to see you there.' },
     cancelled: { s: 'Cancelled: {t}', b: 'We are sorry, {t} on {day} has been cancelled.' }, refund: 'The bar will refund your payment of {amt}.',
     recovery: { s: 'Your Surf Ventura recovery code', b: 'You added this email to your Surf Ventura profile. Your recovery code is:', n: 'Keep it somewhere safe. With it you can get your profile back on a new phone. You can also sign in with a code sent to this email. If this was not you, you can ignore this message.' },
     code: { s: 'Your Surf Ventura sign-in code', b: 'Your sign-in code is:', n: 'It works for 10 minutes. If you did not ask for it, you can ignore this email.' },
@@ -856,6 +858,8 @@ const MAILT = {
     reminder: { s: 'Promemoria: {t} è {day}', b: 'Un promemoria: {t} è in arrivo. Ti aspettiamo.' },
     receipt: { s: 'La tua ricevuta: {t}', b: 'Grazie! Ecco la ricevuta per {t}.' },
     changed: { s: 'Aggiornamento: {t}', b: 'I dettagli di {t} sono cambiati. Ecco gli ultimi:' },
+    interested: { s: 'Sei in lista: {t}', b: 'Grazie per l\'interesse per {t}. Non abbiamo ancora fissato la data. Ti scriveremo appena sarà confermata. Nessun pagamento, nessun impegno.' },
+    announced: { s: 'Data confermata: {t}', b: 'Buone notizie! Ci avevi detto che {t} ti interessava, e ora la data è fissata. Ti aspettiamo.' },
     cancelled: { s: 'Annullato: {t}', b: 'Ci dispiace, {t} del {day} è stato annullato.' }, refund: 'Il bar ti rimborserà il pagamento di {amt}.',
     recovery: { s: 'Il tuo codice di recupero Surf Ventura', b: 'Hai aggiunto questa email al tuo profilo Surf Ventura. Il tuo codice di recupero è:', n: 'Conservalo in un posto sicuro. Con questo codice ritrovi il profilo su un nuovo telefono. Puoi anche accedere con un codice inviato a questa email. Se non sei stato tu, ignora questo messaggio.' },
     code: { s: 'Il tuo codice di accesso a Surf Ventura', b: 'Il tuo codice di accesso è:', n: 'Vale 10 minuti. Se non l\'hai richiesto, puoi ignorare questa email.' },
@@ -876,23 +880,25 @@ const mailShell = (lang, lines, cta, big) => {
 const whenTxt = (date, time, lang) => { try { return new Date(date + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (time ? (lang === 'it' ? ' alle ' : ' at ') + time : ''); } catch { return date + (time ? ' ' + time : ''); } };
 // kind: confirm | reminder | changed | cancelled. ev is a public event object, who the registration entry.
 const MAILX = {
-  en: { label: { receipt: 'Receipt', confirm: "You're in", reminder: 'Reminder', changed: 'Update', cancelled: 'Cancelled' }, when: 'When', where: 'Where', people: 'People', paid: 'Paid', ref: 'Reference', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
-  it: { label: { receipt: 'Ricevuta', confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', cancelled: 'Annullato' }, when: 'Quando', where: 'Dove', people: 'Persone', paid: 'Pagato', ref: 'Riferimento', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
+  en: { label: { receipt: 'Receipt', confirm: "You're in", reminder: 'Reminder', changed: 'Update', announced: 'The date is set', interested: "You're on the list", cancelled: 'Cancelled' }, tbd: 'Date to be announced', reg: 'See details and register', when: 'When', where: 'Where', people: 'People', paid: 'Paid', ref: 'Reference', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
+  it: { label: { receipt: 'Ricevuta', confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', announced: 'Data confermata', interested: 'Sei in lista', cancelled: 'Annullato' }, tbd: 'Data da annunciare', reg: 'Vedi i dettagli e iscriviti', when: 'Quando', where: 'Dove', people: 'Persone', paid: 'Pagato', ref: 'Riferimento', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
 };
 function eventMail(kind, ev, date, who, base) {
   if (!emailOn() || !who || !who.email) return;
-  const lang = who.lang === 'it' ? 'it' : 'en', T = MAILT[lang], X = MAILX[lang], title = pickL(ev.title, lang) || ev.id, when = whenTxt(date, ev.time, lang);
+  const lang = who.lang === 'it' ? 'it' : 'en', T = MAILT[lang], X = MAILX[lang], title = pickL(ev.title, lang) || ev.id, when = kind === 'interested' ? (pickL(ev.note, lang) || X.tbd) : whenTxt(date, ev.time, lang);
   const first = String(who.name || '').split(' ')[0] || '';
   const v = { name: first, t: title, day: whenTxt(date, '', lang) };
-  const greet = fillT(X.hi, v), msg = fillT(T[kind].b, v);
+  const greet = first ? fillT(X.hi, v) : fillT(X.hi, v).replace(/ ,$/, ',');   // no name on the list: just "Hi,"
+  const msg = fillT(T[kind].b, v), viewLbl = kind === 'announced' && ev.rsvp !== false ? X.reg : X.view;
   const accent = kind === 'cancelled' ? '#6b7280' : (/^#[0-9a-f]{6}$/i.test(ev.accent || '') ? ev.accent : '#e41c54');
   const rows = [];
   if (kind !== 'cancelled') { rows.push([X.when, when]); if (ev.location) rows.push([X.where, ev.location]); }
   if (kind === 'confirm' || kind === 'receipt') rows.push([X.people, String(1 + (who.guests || 0))]);
   if (kind === 'receipt') { rows.push([X.paid, eurTxt(who.paidAmount || 0)]); if (who.payRef) rows.push([X.ref, String(who.payRef)]); }
+  const descTxt = kind === 'announced' || kind === 'interested' ? pickL(ev.description, lang).trim().slice(0, 1000) : '';
   const note = kind === 'confirm' && who.paid ? fillT(T.paidLine, { amt: eurTxt(who.paidAmount || 0) }) : kind === 'cancelled' && who.paid ? fillT(T.refund, { amt: eurTxt(who.paidAmount || 0) }) : '';
   const evUrl = base && kind !== 'cancelled' ? base + '/e/' + encodeURIComponent(ev.id) + (ev.later ? '?date=' + ev.nextDate : '') : '';
-  const icsUrl = base && kind !== 'cancelled' ? base + '/api/event.ics?id=' + encodeURIComponent(ev.id) + '&date=' + date : '';
+  const icsUrl = base && kind !== 'cancelled' && kind !== 'interested' ? base + '/api/event.ics?id=' + encodeURIComponent(ev.id) + '&date=' + date : '';
   const img = base && ev.image ? base + '/uploads/' + encodeURIComponent(ev.image) : '';
   const hero = img ? '<img src="' + escH(img) + '" alt="" width="480" style="display:block;width:100%;max-width:480px;height:auto;border:0">' : '<div style="height:14px;background:' + accent + '"></div>';
   const tr = (l, val) => '<tr><td style="padding:11px 14px;border-top:1px solid #e6ece9;color:#6b7b75;font-size:14px;width:70px;vertical-align:top">' + escH(l) + '</td><td style="padding:11px 14px;border-top:1px solid #e6ece9;font-size:14px;font-weight:600;color:#1d2b27">' + escH(val) + '</td></tr>';
@@ -900,12 +906,13 @@ function eventMail(kind, ev, date, who, base) {
     + '<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="width:100%;max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d2b27"><tr><td>' + hero + '</td></tr>'
     + '<tr><td style="padding:22px 24px 8px"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:' + accent + ';font-weight:700;margin:0 0 6px">' + escH(X.label[kind]) + '</div>'
     + '<div style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px">' + escH(title) + '</div><div style="font-size:15px;line-height:1.5;color:#46564f;margin:0 0 18px">' + escH(greet) + '<br>' + escH(msg) + '</div>'
+    + (descTxt ? '<div style="font-size:15px;line-height:1.55;color:#1d2b27;margin:0 0 18px;white-space:pre-line">' + escH(descTxt) + '</div>' : '')
     + (rows.length ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6ece9;border-radius:12px;margin:0 0 18px;border-collapse:separate;overflow:hidden">' + rows.map(([l, val], i) => i === 0 ? tr(l, val).replace(/border-top:1px solid #e6ece9;/g, '') : tr(l, val)).join('') + '</table>' : '')
     + (note ? '<div style="background:#e8f5ec;color:#1f6b3a;font-size:13px;line-height:1.5;padding:10px 14px;border-radius:8px;margin:0 0 18px">' + escH(note) + '</div>' : '')
-    + (evUrl ? '<a href="' + escH(evUrl) + '" style="display:block;text-align:center;background:' + accent + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:999px;margin:0 0 12px">' + escH(X.view) + '</a>' : '')
+    + (evUrl ? '<a href="' + escH(evUrl) + '" style="display:block;text-align:center;background:' + accent + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:999px;margin:0 0 12px">' + escH(viewLbl) + '</a>' : '')
     + (icsUrl ? '<a href="' + escH(icsUrl) + '" style="display:block;text-align:center;color:#46564f;font-size:14px;text-decoration:underline;margin:0 0 10px">' + escH(X.cal) + '</a>' : '')
     + '</td></tr><tr><td style="border-top:1px solid #e6ece9;padding:14px 24px;font-size:12px;color:#6b7b75;text-align:center">' + escH(T.foot) + (base ? ' · ' + escH(base.replace(/^https?:\/\//, '')) : '') + '</td></tr></table></td></tr></table></body></html>';
-  const text = [X.label[kind].toUpperCase(), title, '', greet, msg, '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', X.view + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
+  const text = [X.label[kind].toUpperCase(), title, '', greet, msg, '', ...(descTxt ? ['', descTxt] : []), '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', viewLbl + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
   sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text, html }).catch(() => {});
 }
 function codeMail(to, code, lang, kind) {   // kind: 'code' (sign-in) or 'recovery'
@@ -1817,8 +1824,10 @@ async function handleApi(req, res, url) {
     const have = list.find((r) => r.email === email);
     if (have) { if (name && !have.name) { have.name = name; saveInterest(); } return send(res, 200, { ok: true, already: true, count: list.length }); }
     if (list.length >= 3000) return send(res, 409, { error: 'The list is full.', code: 'int_full' });
-    list.push({ email, name, lang: b.lang === 'it' ? 'it' : 'en', at: Date.now() });
+    const entry = { email, name, lang: b.lang === 'it' ? 'it' : 'en', at: Date.now() };
+    list.push(entry);
     saveInterest(); broadcast('events');
+    eventMail('interested', ev, '', entry, publicBase(req));   // a confirmation, with the picture and description
     return send(res, 200, { ok: true, count: list.length });
   }
   if (method === 'POST' && pathname === '/api/event/interest/leave') {   // someone changes their mind: they enter the same email again to be taken off
@@ -2722,6 +2731,7 @@ async function handleApi(req, res, url) {
       let idx = want ? list.findIndex((x) => x && x.id === want) : -1;
       if (idx < 0 && list.length >= 30) return send(res, 400, { error: 'Too many events (max 30)' });
       const beforeEv = want ? upcomingEvents().find((e) => e.id === want) : null;
+      const wasTbd = idx >= 0 && list[idx] && list[idx].tbd === true;
       const taken = new Set(list.filter((x, i) => i !== idx).map((x) => x && x.id));
       const base = slugify(want || (typeof title === 'string' ? title : (title.en || title.it)));
       let id = base, n = 2;
@@ -2737,7 +2747,18 @@ async function handleApi(req, res, url) {
         const key = (e) => [e.nextDate, e.time, e.location, pickL(e.title, 'en'), pickL(e.title, 'it')].join('|');
         if (afterEv && key(beforeEv) !== key(afterEv)) for (const r of rsvps[rsvpKey(beforeEv.id, beforeEv.nextDate)] || []) if (!r.walkin) eventMail('changed', afterEv, afterEv.nextDate, r, PUBLIC_URL);
       }
-      return send(res, 200, { ok: true, id });
+      let announced = 0, announceSkipped = 0;
+      if (wasTbd && !out.tbd) {   // the date has just been set: tell everyone who said they were interested
+        const afterEv = upcomingEvents().find((e) => e.id === id), todo = (interest[id] || []).filter((r) => r.email && !r.notified);
+        if (afterEv && todo.length) {
+          if (!emailOn()) announceSkipped = todo.length;
+          else {
+            announced = todo.length; const base = publicBase(req);
+            (async () => { for (const r of todo) { eventMail('announced', afterEv, afterEv.nextDate, r, base); r.notified = afterEv.nextDate; await new Promise((ok) => setTimeout(ok, 600)); } saveInterest(); })().catch(() => {});
+          }
+        }
+      }
+      return send(res, 200, { ok: true, id, announced, announceSkipped });
     }
     if (method === 'POST' && pathname === '/api/bar/events/delete') {
       const body = await readBody(req);

@@ -3027,7 +3027,7 @@ function renderEdit() {
         link: (e.link || '').trim(), linkLabel: biOut(e.llEn, e.llIt), lumaUrl: (e.lumaUrl || '').trim(),
       } });
       saveBtn.disabled = false;
-      if (status === 200) { e.id = json.id; e._dirty = false; edCur = idx; await loadEdInfo(); edDrawer = false; edFlash = 'Saved \u2713 Live on the customer page now.'; edFlashAt = Date.now(); renderEdit(); }
+      if (status === 200) { e.id = json.id; e._dirty = false; edCur = idx; await loadEdInfo(); edDrawer = false; edFlash = 'Saved \u2713 Live on the customer page now.' + (json.announced ? ' Emailing the ' + json.announced + (json.announced === 1 ? ' person' : ' people') + ' who were interested.' : json.announceSkipped ? ' Email is not set up, so the ' + json.announceSkipped + ' interested people were not emailed. Copy their emails from the list below.' : ''); edFlashAt = Date.now(); renderEdit(); }
       else saveMsg.textContent = 'Not saved: ' + (json.error || 'error');
     };
     const sec = (title, ...kids) => el('section', { className: 'dsec' }, el('h3', { textContent: title }), ...kids);
