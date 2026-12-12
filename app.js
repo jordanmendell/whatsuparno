@@ -1600,7 +1600,7 @@ const tourKey = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ')
 const tourStandings = (now) => { const T = tour(); if (!T) return []; const act = spotActive(now || Date.now()); return Object.entries(T.tables).map(([k, t]) => ({ key: k, name: t.name, pts: t.pts, players: act.filter((p) => p.table === k).length })).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name)); };
 const tourView = (pid, now) => {
   const T = tour(); if (!T) return null; const st = tourStandings(now), pl = pid && spotLive.players[pid], mine = pl && pl.table ? st.findIndex((x) => x.key === pl.table) : -1;
-  return { id: T.id, total: T.total, done: T.round, round: Math.min(T.total, T.round + 1), breakUntil: spotLive.phase === 'break' ? T.breakUntil : 0, tables: st.slice(0, 12), final: T.final, me: mine >= 0 ? { name: st[mine].name, pts: st[mine].pts, rank: mine + 1, of: st.length } : null, last: T.round + 1 >= T.total };
+  return { id: T.id, total: T.total, done: T.round, round: Math.min(T.total, T.round + 1), breakUntil: spotLive.phase === 'break' ? T.breakUntil : 0, registering: spotLive.phase === 'register', tables: (spotLive.phase === 'register' ? st.filter((x) => x.players > 0) : st).slice(0, 12), nPlayers: st.reduce((n, x) => n + x.players, 0), final: T.final, me: mine >= 0 ? { name: st[mine].name, pts: st[mine].pts, rank: mine + 1, of: st.length } : null, last: T.round + 1 >= T.total };
 };
 function tourFinishNight(now) { const T = tour(); if (!T) return; T.final = tourStandings(now).slice(0, 5).map((x) => ({ name: x.name, pts: x.pts })); spotLive.phase = 'winners'; spotLive.round = null; spotLive.result = null; if (T.final[0]) palLog('Spot the Difference Night: ' + T.final[0].name + ' won with ' + T.final[0].pts + ' points. Pal demanded a portrait.'); save(); }
 function spotNewRound(now) {
@@ -2302,8 +2302,9 @@ async function handleApi(req, res, url) {
     if (method === 'GET' && pathname === '/api/bar/spot-tour') return send(res, 200, { phase: spotLive.phase, now: Date.now(), tour: tourView('', Date.now()), cfg: state.spotTour ? { total: state.spotTour.total, breakAfter: state.spotTour.breakAfter, breakMin: state.spotTour.breakMin } : null });
     if (method === 'POST' && pathname === '/api/bar/spot-tour') {   // run Spot the Difference Night from the bar panel
       const b = await readBody(req), now = Date.now(), a = String(b.action || '');
-      if (a === 'start') { state.spotTour = tourNew(b); spotLive.phase = 'idle'; spotLive.round = null; spotLive.result = null; palLog('Spot the Difference Night begins. Pal will be judging.'); }
+      if (a === 'start') { state.spotTour = tourNew(b); spotLive.phase = 'register'; spotLive.round = null; spotLive.result = null; palLog('Spot the Difference Night begins. Pal will be judging.'); }
       else if (!tour()) return send(res, 409, { error: 'The tournament is not running.' });
+      else if (a === 'begin') { if (spotLive.phase !== 'register') return send(res, 409, { error: 'Registration is not open.' }); if (tourStandings(now).filter((x) => x.players > 0).length < 2) return send(res, 409, { error: 'Need at least 2 tables.' }); spotNewRound(now); palLog('Spot the Difference Night: registration closed, round 1 is on.'); }
       else if (a === 'next') { const T = tour(); if (spotLive.phase === 'break') T.breakUntil = now; else if (spotLive.phase === 'result') spotLive.result.until = now; else if (spotLive.phase === 'idle') spotNewRound(now); }
       else if (a === 'break') { const T = tour(); if (['idle', 'result'].includes(spotLive.phase)) { T.breakDone = true; T.breakUntil = now + T.breakMin * 60000; spotLive.phase = 'break'; spotLive.round = null; spotLive.result = null; } else { T.breakAfter = T.round + 1; T.breakDone = false; } }
       else if (a === 'skip') { if (spotLive.phase === 'play') spotFinish(now, false); else if (spotLive.phase === 'lobby') spotLive.round.startsAt = now; }

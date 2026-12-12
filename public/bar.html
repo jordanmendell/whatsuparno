@@ -1303,11 +1303,19 @@ function renderPaintCtl() {
     try {
       const { json } = await api('/api/bar/spot-tour'), T = json.tour, ph = json.phase; tourBox.textContent = '';
       if (!T) {
-        tourBox.append(el('div', { className: 'gmn', textContent: 'Spot the Difference Night: guests join a table on their phone, every difference scores for the table, 6 rounds, a 5-minute break after round 3, and double points in the last round. The wall shows a live leaderboard and the winners at the end.' }), el('div', {}, tbtn('Start the tournament', async () => { if (confirm('Start Spot the Difference Night? Guests will be asked to pick a table.')) tourAct('start'); }, true)));
+        tourBox.append(el('div', { className: 'gmn', textContent: 'Spot the Difference Night: guests join a table on their phone, every difference scores for the table, 6 rounds, a 5-minute break after round 3, and double points in the last round. The wall shows a live leaderboard and the winners at the end.' }), el('div', {}, tbtn('Start the tournament', async () => { if (confirm('Open registration for Spot the Difference Night? Guests pick a table and wait; you start round 1 when the room is ready.')) tourAct('start'); }, true)));
         return;
       }
-      const state = ph === 'play' ? 'Round ' + T.round + ' of ' + T.total + ' playing' : ph === 'lobby' ? 'Round ' + T.round + ' starting' : ph === 'result' ? 'Round ' + T.done + ' just finished' : ph === 'break' ? 'Break: ' + Math.max(0, Math.ceil((T.breakUntil - json.now) / 1000)) + ' s left' : ph === 'winners' ? 'Winners on the wall' : 'Waiting for the first player (' + T.done + ' of ' + T.total + ' rounds done)';
+      const state = ph === 'play' ? 'Round ' + T.round + ' of ' + T.total + ' playing' : ph === 'lobby' ? 'Round ' + T.round + ' starting' : ph === 'result' ? 'Round ' + T.done + ' just finished' : ph === 'break' ? 'Break: ' + Math.max(0, Math.ceil((T.breakUntil - json.now) / 1000)) + ' s left' : ph === 'winners' ? 'Winners on the wall' : ph === 'register' ? 'Registration open' : 'Waiting for the first player (' + T.done + ' of ' + T.total + ' rounds done)';
       tourBox.append(el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, el('b', { textContent: 'Tournament on' }), el('span', { className: 'gmpill on', textContent: state })));
+      if (ph === 'register') {
+        const nt = T.tables.length;
+        tourBox.append(el('div', { className: 'gmn', textContent: nt + (nt === 1 ? ' table' : ' tables') + ', ' + T.nPlayers + (T.nPlayers === 1 ? ' player' : ' players') + ' joined. Round 1 does not start until you press the button.' }));
+        const bb = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }); const go = tbtn('Start round 1', () => tourAct('begin'), true); if (nt < 2) { go.disabled = true; go.style.opacity = '.5'; go.textContent = 'Start round 1 (needs 2 tables)'; }
+        bb.append(go, tbtn('Cancel', () => { if (confirm('Cancel the tournament?')) tourAct('end'); }));
+        tourBox.append(bb, el('div', { style: 'display:grid;gap:4px' }, ...T.tables.map((t) => el('div', { style: 'display:flex;justify-content:space-between;font-size:14px' }, el('span', { textContent: t.name }), el('span', { style: 'opacity:.75', textContent: t.players + (t.players === 1 ? ' player' : ' players') })))));
+        return;
+      }
       const rows = el('div', { style: 'display:grid;gap:6px' });
       for (let i = 1; i <= T.total; i++) { const st = i <= T.done ? 'done' : (i === T.done + 1 && ['play', 'lobby'].includes(ph)) ? 'playing' : i === T.total ? 'final, double points' : 'next'; rows.append(el('div', { style: 'display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#2e2830);opacity:' + (st === 'done' ? '.6' : '1'), textContent: '' }, el('span', { textContent: 'Round ' + i }), el('span', { style: 'font-size:13px;opacity:.75', textContent: st }))); }
       tourBox.append(rows);
