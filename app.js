@@ -3493,7 +3493,7 @@ const requestHandler = async (req, res) => {
         const [y, m, d] = (ev.nextDate || '2000-01-01').split('-').map(Number), dt = new Date(y, m - 1, d);
         const day = ev.tbd ? 'Date to be announced' : dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
         let at = ''; if (ev.time) { const [h, mi] = ev.time.split(':').map(Number); at = ' at ' + (h % 12 || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
-        title = tt + ' \u00b7 Surf Ventura'; if (ev.series === 'beers-brains') title = tt + ' \u00b7 Beers & Brains \u00b7 Surf Ventura'; if (ev.image) img = '/uploads/' + ev.image;
+        title = tt; if (ev.image) img = '/uploads/' + ev.image;
         desc = ((ev.tbd ? 'Date to be announced. Tell us you are interested' : ev.recurring ? 'Every ' + dt.toLocaleDateString('en-GB', { weekday: 'long' }) + at + ' (next: ' + day + ')' : day + at) + '. ' + dd.replace(/\s+/g, ' ')).slice(0, 200).trim();
       }
       const html = fs.readFileSync(path.join(PUBLIC_DIR, 'event.html'), 'utf8')
