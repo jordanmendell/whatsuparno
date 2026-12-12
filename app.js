@@ -761,6 +761,8 @@ const SHORT_RE = /^[a-z0-9][a-z0-9-]{1,29}$/;
 const cleanShort = (s) => (typeof s === 'string' && SHORT_RE.test(s.trim().toLowerCase()) ? s.trim().toLowerCase() : '');
 const SHORT_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';   // no look-alike characters (0/o, 1/l/i)
 const randomShort = () => Array.from(crypto.randomBytes(5), (b) => SHORT_CHARS[b % SHORT_CHARS.length]).join('');
+const VENUE_FULL = 'Surf Ventura, Via Ser Ventura Monachi, 21, 50125 Firenze FI';   // default place in emails and calendar files when an event has no location of its own
+const mapsUrl = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const SERIES_IDS = ['beers-brains'];
 const SERIES_MAIL = { 'beers-brains': { name: 'Beers & Brains', logo: '/beers-brains.png', tag: { en: 'Monthly talks \u00b7 Good people \u00b7 Cold drinks', it: 'Incontri mensili \u00b7 Bella gente \u00b7 Drink freddi' } } };   // event series (the page content for each lives in event.html and events.html)
 function cleanEvent(ev, label) {
@@ -889,8 +891,8 @@ const mailShell = (lang, lines, cta, big) => {
 const whenTxt = (date, time, lang) => { try { return new Date(date + 'T12:00:00').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (time ? (lang === 'it' ? ' alle ' : ' at ') + time : ''); } catch { return date + (time ? ' ' + time : ''); } };
 // kind: confirm | reminder | changed | cancelled. ev is a public event object, who the registration entry.
 const MAILX = {
-  en: { label: { receipt: 'Receipt', confirm: "You're in", reminder: 'Reminder', changed: 'Update', announced: 'The date is set', interested: "You're on the list", cancelled: 'Cancelled' }, tbd: 'Date to be announced', reg: 'See details and register', when: 'When', where: 'Where', people: 'People', paid: 'Paid', ref: 'Reference', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
-  it: { label: { receipt: 'Ricevuta', confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', announced: 'Data confermata', interested: 'Sei in lista', cancelled: 'Annullato' }, tbd: 'Data da annunciare', reg: 'Vedi i dettagli e iscriviti', when: 'Quando', where: 'Dove', people: 'Persone', paid: 'Pagato', ref: 'Riferimento', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
+  en: { label: { receipt: 'Receipt', confirm: "You're in", reminder: 'Reminder', changed: 'Update', announced: 'The date is set', interested: "You're on the list", cancelled: 'Cancelled' }, tbd: 'Date to be announced', map: 'Open in Maps', reg: 'See details and register', when: 'When', where: 'Where', people: 'People', paid: 'Paid', ref: 'Reference', view: 'View event', cal: 'Add to calendar', hi: 'Hi {name},' },
+  it: { label: { receipt: 'Ricevuta', confirm: 'Sei dentro', reminder: 'Promemoria', changed: 'Aggiornamento', announced: 'Data confermata', interested: 'Sei in lista', cancelled: 'Annullato' }, tbd: 'Data da annunciare', map: 'Apri su Maps', reg: 'Vedi i dettagli e iscriviti', when: 'Quando', where: 'Dove', people: 'Persone', paid: 'Pagato', ref: 'Riferimento', view: 'Vedi evento', cal: 'Aggiungi al calendario', hi: 'Ciao {name},' },
 };
 function eventMail(kind, ev, date, who, base) {
   if (!emailOn() || !who || !who.email) return;
@@ -901,7 +903,7 @@ function eventMail(kind, ev, date, who, base) {
   const msg = fillT(T[kind].b, v), viewLbl = kind === 'announced' && ev.rsvp !== false ? X.reg : X.view;
   const accent = kind === 'cancelled' ? '#6b7280' : (/^#[0-9a-f]{6}$/i.test(ev.accent || '') ? ev.accent : '#e41c54');
   const rows = [];
-  if (kind !== 'cancelled') { rows.push([X.when, when]); if (ev.location) rows.push([X.where, ev.location]); }
+  if (kind !== 'cancelled') { rows.push([X.when, when]); rows.push([X.where, ev.location || VENUE_FULL]); }
   if (kind === 'confirm' || kind === 'receipt') rows.push([X.people, String(1 + (who.guests || 0))]);
   if (kind === 'receipt') { rows.push([X.paid, eurTxt(who.paidAmount || 0)]); if (who.payRef) rows.push([X.ref, String(who.payRef)]); }
   const SM = SERIES_MAIL[ev.series], serTag = SM ? SM.tag[lang] || SM.tag.en : '';
@@ -919,11 +921,12 @@ function eventMail(kind, ev, date, who, base) {
     + '<div style="font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px">' + escH(title) + '</div><div style="font-size:15px;line-height:1.5;color:#46564f;margin:0 0 18px">' + escH(greet) + '<br>' + escH(msg) + '</div>'
     + (descTxt ? '<div style="font-size:15px;line-height:1.55;color:#1d2b27;margin:0 0 18px;white-space:pre-line">' + escH(descTxt) + '</div>' : '')
     + (rows.length ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6ece9;border-radius:12px;margin:0 0 18px;border-collapse:separate;overflow:hidden">' + rows.map(([l, val], i) => i === 0 ? tr(l, val).replace(/border-top:1px solid #e6ece9;/g, '') : tr(l, val)).join('') + '</table>' : '')
+    + (rows.length && kind !== 'cancelled' ? '<div style="margin:-10px 0 18px;font-size:14px"><a href="' + escH(mapsUrl(ev.location || VENUE_FULL)) + '" style="color:#46564f;text-decoration:underline">' + escH(X.map) + '</a></div>' : '')
     + (note ? '<div style="background:#e8f5ec;color:#1f6b3a;font-size:13px;line-height:1.5;padding:10px 14px;border-radius:8px;margin:0 0 18px">' + escH(note) + '</div>' : '')
     + (evUrl ? '<a href="' + escH(evUrl) + '" style="display:block;text-align:center;background:' + accent + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:999px;margin:0 0 12px">' + escH(viewLbl) + '</a>' : '')
     + (icsUrl ? '<a href="' + escH(icsUrl) + '" style="display:block;text-align:center;color:#46564f;font-size:14px;text-decoration:underline;margin:0 0 10px">' + escH(X.cal) + '</a>' : '')
     + '</td></tr><tr><td style="border-top:1px solid #e6ece9;padding:14px 24px;font-size:12px;color:#6b7b75;text-align:center">' + escH(T.foot) + (base ? ' · ' + escH(base.replace(/^https?:\/\//, '')) : '') + '</td></tr></table></td></tr></table></body></html>';
-  const text = [X.label[kind].toUpperCase(), title, ...(SM ? [SM.name + ' \u00b7 ' + serTag] : []), '', greet, msg, '', ...(descTxt ? ['', descTxt] : []), '', ...rows.map(([l, val]) => l + ': ' + val), ...(note ? ['', note] : []), ...(evUrl ? ['', viewLbl + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
+  const text = [X.label[kind].toUpperCase(), title, ...(SM ? [SM.name + ' \u00b7 ' + serTag] : []), '', greet, msg, '', ...(descTxt ? ['', descTxt] : []), '', ...rows.map(([l, val]) => l + ': ' + val), ...(kind !== 'cancelled' ? [X.map + ': ' + mapsUrl(ev.location || VENUE_FULL)] : []), ...(note ? ['', note] : []), ...(evUrl ? ['', viewLbl + ': ' + evUrl] : []), ...(icsUrl ? [X.cal + ': ' + icsUrl] : []), '', T.foot].join('\n');
   sendEmail({ to: who.email, subject: fillT(T[kind].s, v), text, html }).catch(() => {});
 }
 const MAILING_T = {
@@ -2111,7 +2114,7 @@ async function handleApi(req, res, url) {
     if (ev.time) { const [h, mi] = ev.time.split(':').map(Number), e2 = new Date(Date.UTC(1970, 0, 1, h + 2, mi)), z = (n) => String(n).padStart(2, '0'); const nextDay = h + 2 >= 24; const d2 = nextDay ? addDays(ev.nextDate, 1).replace(/-/g, '') : ymd; start = 'DTSTART:' + ymd + 'T' + z(h) + z(mi) + '00'; end = 'DTEND:' + d2 + 'T' + z(e2.getUTCHours()) + z(e2.getUTCMinutes()) + '00'; }
     else { start = 'DTSTART;VALUE=DATE:' + ymd; end = 'DTEND;VALUE=DATE:' + addDays(ev.nextDate, 1).replace(/-/g, ''); }
     const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Surf Ventura//Events//EN', 'BEGIN:VEVENT', 'UID:' + ev.id + '-' + ev.nextDate + '@surfventura', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), start, end,
-      'SUMMARY:' + esc(pickL(ev.title, 'en')), 'LOCATION:' + esc(ev.location), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      'SUMMARY:' + esc(pickL(ev.title, 'en')), 'LOCATION:' + esc(ev.location || VENUE_FULL), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + ev.id + '.ics"' });
     return res.end(body);
   }
