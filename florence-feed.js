@@ -130,6 +130,18 @@ const AREA_BY_VENUE = [
 ];
 const areaOf = (where) => { const w = String(where || ''); const m = AREA_BY_VENUE.find(([r]) => r.test(w)); return m ? m[1] : ''; };
 
+// "from € 5.25 to € 28.00", "€ 20.00", "€13,00", "Free admission", "Ingresso libero": the first price line, in cents. Nothing when no price is stated.
+function parsePrice(lines) {
+  const cents = (v) => Math.round(parseFloat(String(v).replace(/\./g, '').replace(',', '.').replace(/^(\d+)$/, '$1')) * 100);
+  const num = (str) => { const m = []; for (const x of String(str).matchAll(/€\s*(\d{1,3}(?:[.,]\d{1,2})?|\d+)/g)) { const raw = x[1], v = /[.,]\d{1,2}$/.test(raw) ? parseFloat(raw.replace(',', '.')) : parseFloat(raw); if (Number.isFinite(v)) m.push(Math.round(v * 100)); } return m; };
+  for (const l of lines) {
+    const n = num(l);
+    if (n.length) return n.length > 1 && /\b(to|a|fino)\b/i.test(l) ? { priceMin: Math.min(...n.slice(0, 2)), priceMax: Math.max(...n.slice(0, 2)) } : { priceMin: n[0], priceMax: n[0] };
+    if (/free|libero|gratuit|gratis/i.test(l)) return { priceMin: 0, priceMax: 0 };
+  }
+  return {};
+}
+
 // ---- Destination Florence (the city's tourism site): no feed or markup, so read its event list and each event's "When / Where" blocks --------
 const isDF = (src) => src.type === 'destinationflorence' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?destinationflorence\.com\//i.test(src.url || '');
 const dmy = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
@@ -155,12 +167,13 @@ function dfDetail(html, fallback) {
     const [a, b] = lines[i + 1].split(/\s+-\s+/), date = dmy(a), endDate = b ? dmy(b) : date; if (!date || !endDate) continue;
     let from = '', to = '', where = '', j = i + 2;
     for (; j < lines.length && j < i + 8 && lines[j] !== 'Where'; j++) { const t = /(\d{1,2}[:.]\d{2})\s*-\s*(\d{1,2}[:.]\d{2})/.exec(lines[j]) || /^(?:from|dalle|alle|ore)?\s*(\d{1,2}[:.]\d{2})$/i.exec(lines[j]); if (t) { from = t[1].replace('.', ':').padStart(5, '0'); to = (t[2] || '').replace('.', ':').padStart(t[2] ? 5 : 0, '0'); break; } }
-    for (let k = i + 2; k < lines.length && k < i + 10; k++) if (lines[k] === 'Where') { where = (lines[k + 1] || '').slice(0, 160); break; }
+    let pr = {};
+    for (let k = i + 2; k < lines.length && k < i + 14; k++) if (lines[k] === 'Where') { where = (lines[k + 1] || '').slice(0, 160); const pi = lines.slice(i + 2, k).indexOf('Prices'); if (pi >= 0) pr = parsePrice(lines.slice(i + 3 + pi, k).slice(0, 1)); break; }
     let title = pageTitle, category = dfCategory(fallback.label), k = i - 1, subDesc = '';
     while (k > 0 && i - k < 6 && cats.has(lines[k])) k--;
     if (k < i - 1 && lines[k].length < 160 && !cats.has(lines[k])) { title = lines[k]; category = dfCategory(lines[i - 1]) || dfCategory(lines[k + 1]) || category; }
     else for (let q = i - 1; q > Math.max(1, i - 40); q--) if (cats.has(lines[q]) && !cats.has(lines[q - 1]) && lines[q - 1].length < 140) { title = lines[q - 1]; category = dfCategory(lines[q]) || category; subDesc = lines.slice(q + 1, i).filter((l) => !cats.has(l)).join(' '); break; }
-    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category, desc: subDesc ? shortText(subDesc) : pageDesc, ...(/market|fair/i.test(fallback.label || '') || /market|fair/i.test(title) ? { kind: 'market' } : {}) });
+    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category, desc: subDesc ? shortText(subDesc) : pageDesc, ...pr, ...(/market|fair/i.test(fallback.label || '') || /market|fair/i.test(title) ? { kind: 'market' } : {}) });
   }
   return out;
 }
@@ -293,4 +306,4 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 400) };
 }
 
-module.exports = { areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

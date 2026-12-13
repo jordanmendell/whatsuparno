@@ -199,6 +199,7 @@ function happeningNow(s, ms) {
 }
 
 // Prices are cents per person, like the event prices in the app. 0 reads as Free; no price at all shows nothing.
+const priceLabel = (it) => { const a = Math.round(it.price), b = Math.round(it.priceMax); return Number.isFinite(b) && b > a ? priceText(a) + '\u2013' + (b / 100).toLocaleString(LOC(), { minimumFractionDigits: b % 100 ? 2 : 0 }) : priceText(a); };
 const priceText = (c) => c === 0 ? t('free') : (c / 100).toLocaleString(LOC(), { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 });
 
 // Minutes until a start time today (Florence time), when it is within the next 12 hours; otherwise null.
@@ -247,7 +248,7 @@ function card(it, s, ms, today) {
   if (it.kind === 'bar') title.append(el('span', { className: 'tag', textContent: t('atBar') }));
   const where = (s && s.where) || it.where;
   const meta = el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || '')));
-  if (typeof it.price === 'number' && it.price >= 0) meta.append(el('span', { className: 'price', textContent: priceText(Math.round(it.price)) }));
+  if (typeof it.price === 'number' && it.price >= 0) meta.append(el('span', { className: 'price', textContent: priceLabel(it) }));
   const mu = minutesUntil(s, ms);
   if (mu !== null) meta.append(el('span', { className: 'soonp', textContent: soonText(mu) }));
   if (happeningNow(s, ms)) meta.append(el('span', { className: 'now' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag'))));
@@ -290,7 +291,7 @@ function renderDetail(it) {
   const back = el('a', { className: 'back', href: '/florence', textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); closeDetail(); } });
   const h = el('h1', { textContent: tr(it.title) }), tags = el('div', {});
   if (it.kind === 'christmas') tags.append(el('span', { className: 'tag xmas', style: 'margin:0', textContent: t('xmas') }));
-  if (typeof it.price === 'number' && it.price >= 0) tags.append(el('span', { className: 'price', style: 'margin-left:6px', textContent: priceText(Math.round(it.price)) }));
+  if (typeof it.price === 'number' && it.price >= 0) tags.append(el('span', { className: 'price', style: 'margin-left:6px', textContent: priceLabel(it) }));
   box.append(back, el('div', { className: 'hero' }, thumb(it), el('div', {}, h, tags)));
   if (it.blurb) box.append(el('p', { className: 'about', textContent: tr(it.blurb) }));
   else if (it.desc) box.append(el('p', { className: 'about', textContent: it.desc }));
@@ -439,7 +440,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   } catch {}
   try {
     const f = await fetch('/api/florence/feed').then((r) => r.json());
-    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' ? 'market' : 'event', cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
+    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' ? 'market' : 'event', cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, priceMax: Number.isFinite(e.priceMax) ? e.priceMax : undefined, title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
   } catch {}
   loaded = true; render();
 })();
