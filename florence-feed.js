@@ -290,7 +290,7 @@ function sourceUrls(src, now = new Date()) {
 }
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'user-agent': 'WhatsUpArno/1.0 (+Florence events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
+  const r = await fetch(url, { headers: { 'user-agent': 'DanteKnows/1.0 (+Florence events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   if (text.length > 3e6) throw new Error('feed too large');
