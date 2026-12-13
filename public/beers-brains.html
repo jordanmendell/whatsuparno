@@ -96,9 +96,9 @@
 </div>
 <main>
   <div class="hero"><img src="/beers-brains.png" alt=""><div><h1>Beers &amp; Brains</h1><p class="sub" id="tag"></p></div></div>
-  <div class="box" id="join"></div>
-  <div class="box" id="about"></div>
   <div id="nextBox"></div>
+  <div class="box" id="about"></div>
+  <div class="box" id="join"></div>
   <a class="home" id="homeL" href="/beers-brains/events"></a>
 </main>
 <script>
@@ -115,7 +115,7 @@ const $ = (id) => document.getElementById(id);
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'style') e.style.cssText = v; else e[k] = v; } for (const x of kids) e.append(x); return e; }
 const mlGet = () => { try { const o = JSON.parse(localStorage.getItem('svMailing') || '{}'); return o && o['beers-brains'] && o['beers-brains'].email ? o['beers-brains'] : null; } catch { return null; } };
 const mlSet = (v) => { try { const o = JSON.parse(localStorage.getItem('svMailing') || '{}') || {}; if (v) o['beers-brains'] = v; else delete o['beers-brains']; localStorage.setItem('svMailing', JSON.stringify(o)); } catch {} };
-let nextEv = null;
+let nextEvs = [];
 function drawJoin(err) {
   const box = $('join'); box.textContent = ''; const mine = mlGet();
   if (mine) {
@@ -142,13 +142,17 @@ function drawJoin(err) {
   });
   box.append(form);
 }
-function drawNext() {
-  const b = $('nextBox'); b.textContent = ''; if (!nextEv) return;
-  const ev = nextEv, ttl = ev.title && typeof ev.title === 'object' ? (ev.title[lang] || ev.title.en || '') : String(ev.title || '');
-  let when = t('soon');
-  if (!ev.tbd && ev.nextDate) { const [y, m, d] = ev.nextDate.split('-').map(Number); when = new Date(y, m - 1, d).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (ev.time ? ' \u00b7 ' + ev.time : ''); }
-  else if (ev.note) when = (ev.note[lang] || ev.note.en || when);
-  b.append(el('a', { className: 'box next', href: '/e/' + encodeURIComponent(ev.id) }, el('span', { textContent: t('next'), style: 'color:var(--muted);font-weight:400;font-size:13px;text-transform:uppercase;letter-spacing:.08em' }), el('b', { textContent: ttl }), el('span', { textContent: when })));
+function drawNext() {   // every published Beers & Brains event, dated ones first, the first marked "Next"
+  const b = $('nextBox'); b.textContent = '';
+  nextEvs.forEach((ev, i) => {
+    const ttl = ev.title && typeof ev.title === 'object' ? (ev.title[lang] || ev.title.en || '') : String(ev.title || '');
+    let when = t('soon');
+    if (!ev.tbd && ev.nextDate) { const [y, m, d] = ev.nextDate.split('-').map(Number); when = new Date(y, m - 1, d).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (ev.time ? ' \u00b7 ' + ev.time : ''); }
+    else if (ev.note) when = (ev.note[lang] || ev.note.en || when);
+    const kids = []; if (i === 0) kids.push(el('span', { textContent: t('next'), style: 'color:var(--muted);font-weight:400;font-size:13px;text-transform:uppercase;letter-spacing:.08em' }));
+    kids.push(el('b', { textContent: ttl }), el('span', { textContent: when }));
+    b.append(el('a', { className: 'box next', href: '/e/' + encodeURIComponent(ev.id), style: i ? 'margin-top:10px' : '' }, ...kids));
+  });
 }
 function render() {
   document.documentElement.lang = lang;
@@ -164,7 +168,7 @@ render();
   try {
     const r = await fetch('/api/upcoming?soon=1', { cache: 'no-store' }); if (!r.ok) return;
     const all = (await r.json()).filter((e) => e.series === 'beers-brains');
-    nextEv = all.find((e) => !e.tbd) || all[0] || null; drawNext();
+    nextEvs = all.filter((e) => !e.tbd).concat(all.filter((e) => e.tbd)); drawNext();
   } catch {}
 })();
 </script>
