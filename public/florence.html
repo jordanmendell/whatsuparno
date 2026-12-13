@@ -446,10 +446,9 @@ function render() {
   // A button that would give no results with the search as it is is disabled. "All" and the one already picked stay enabled.
   const pool = items ? items.concat(feedItems).filter(matches) : null;
   const can = (f, c) => !pool || pool.some((it) => (f === 'all' || f === (it.kind === 'bar' ? 'event' : it.kind)) && (c === 'all' || it.cat === c));
-  const haveCats = CATS.filter((c) => feedItems.some((x) => x.cat === c));
-  if (cat !== 'all' && !haveCats.includes(cat)) cat = 'all';
+  // Every category button is always shown, so the row doesn't change shape when the feed has nothing of one kind right now; those are just greyed out.
   const chips = $('chips'); chips.textContent = '';
-  for (const k of ['all', 'market', 'christmas', 'event'].concat(haveCats)) {
+  for (const k of ['all', 'market', 'christmas', 'event'].concat(CATS)) {
     const isCat = CATS.includes(k), f = isCat ? 'all' : k, c = isCat ? k : 'all', on = filter === f && cat === c;
     const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = f; cat = c; render(); } });
     b.setAttribute('aria-pressed', String(on)); if (k !== 'all' && !on && !can(f, c)) b.disabled = true; chips.append(chipIcon(b, k));
