@@ -70,6 +70,8 @@
     '.svnav.compact .nlinks .on{color:#e6b872;border-bottom-color:#e6b872}',
     '.svnav.compact .nlogo,.svnav.compact .nlangbox{display:none}',
     '.svnav.compact .nlinks{margin-left:0}',
+    'html[data-theme=dark] .svnav:not(.menupg):not(.compact){position:relative;backdrop-filter:none;border-bottom:0;padding-bottom:34px;background:linear-gradient(180deg,rgba(19,17,15,.35),rgba(19,17,15,.6) 55%,var(--bg,#13110f) 100%),#1c1916 url(/bar-photo.jpg) center 35%/cover no-repeat}',
+    'html[data-theme=dark] .svnav:not(.menupg):not(.compact) .nword{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}',
     '.svnav.menupg{position:relative;background:none;backdrop-filter:none;border-bottom:0;z-index:6;padding:12px 14px 8px;gap:10px}',
     '.svnav.menupg .nlogo{min-width:0}.svnav.menupg .nword{overflow:hidden;text-overflow:ellipsis;font-size:19px}',
     'html[data-theme=dark] .svnav.menupg .nword,html[data-theme=dark] .svnav.menupg .orderingas .who{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7)}',
