@@ -729,6 +729,13 @@
         <button class="act" id="edQr">QR code maker</button>
       </div>
       <div id="edList"></div>
+      <div id="flSrc" class="edcard" style="margin-top:28px">
+        <h2 style="margin:0 0 4px">Florence page sources</h2>
+        <p class="pgsub">Where the Florence page reads markets and events from. One per line: <b>Name | address</b>. The address can be a calendar feed (.ics), an RSS feed with event dates, or a web page that lists events with standard event markup. The page refreshes every few hours.</p>
+        <textarea id="flSrcText" rows="6" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line,#444);background:var(--panel,#1c1916);color:inherit" placeholder="Teatro della Pergola | https://example.com/programme"></textarea>
+        <div class="actions" style="margin-top:8px"><button class="act main" id="flSrcSave">Save and refresh now</button><span id="flSrcMsg" class="pgsub" style="margin-left:10px"></span></div>
+        <div id="flSrcStatus" style="margin-top:12px;font-size:14px"></div>
+      </div>
     </section>
   </div>
   <div class="cols" id="viewMenu" hidden style="grid-template-columns: minmax(0,1fr)">
@@ -2596,7 +2603,23 @@ function guestsPanel(e, refresh) {
 
 let edEvents = [], edWeekdays = [];
 const edDayName = (d) => d.charAt(0).toUpperCase() + d.slice(1);
+async function loadFlSources(keepText) {
+  try {
+    const { json } = await api('/api/bar/florence/sources'), ta = $('flSrcText');
+    if (!keepText) ta.value = json.sources.map((x) => x.name + ' | ' + x.url).join('\n');
+    const box = $('flSrcStatus'); box.textContent = '';
+    for (const st of json.status) box.append(el('div', { style: 'padding:3px 0', textContent: (st.ok ? (st.count ? '\u2713 ' : '\u26a0 ') : '\u2717 ') + st.name + ' \u2014 ' + (st.ok ? st.count + (st.count === 1 ? ' event' : ' events') + (st.note ? ' (' + st.note + ')' : '') : st.error || 'failed') }));
+    if (json.updated) box.append(el('div', { className: 'pgsub', style: 'margin-top:6px', textContent: 'Last refreshed ' + new Date(json.checked || json.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }));
+    return json;
+  } catch {}
+}
+$('flSrcSave').addEventListener('click', async () => {
+  const sources = $('flSrcText').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const m = /^(.*?)\s*\|\s*(https?:\/\/\S+)$/.exec(l); return m ? { name: m[1], url: m[2] } : { name: '', url: l }; });
+  $('flSrcMsg').textContent = 'Saving\u2026';
+  try { await api('/api/bar/florence/sources', { sources }); $('flSrcMsg').textContent = 'Saved. Reading the sources\u2026'; for (let i = 0; i < 8; i++) { await new Promise((r) => setTimeout(r, 2500)); const j = await loadFlSources(true); if (j && !j.syncing && i > 0) break; } $('flSrcMsg').textContent = 'Done.'; } catch { $('flSrcMsg').textContent = 'Could not save.'; }
+});
 async function loadEventsEdit() {
+  loadFlSources();
   const { json } = await api('/api/bar/events/edit');
   edEvents = json.events.map((e) => ({ ...e, titleEn: bi(e.title, 'en'), titleIt: bi(e.title, 'it'), descEn: bi(e.description, 'en'), descIt: bi(e.description, 'it'), llEn: bi(e.linkLabel, 'en'), llIt: bi(e.linkLabel, 'it'), tbdNoteEn: bi(e.tbdNote, 'en'), tbdNoteIt: bi(e.tbdNote, 'it') }));
   edWeekdays = json.weekdays; edCur = -1;

@@ -1,5 +1,6 @@
-// Pulls Florence events from iCal (.ics) feeds on a timer and saves them to data/florence-feed.json.
-// No dependencies. Sources live in data/florence-sources.json (see florence-sources.default.json).
+// Pulls Florence events from iCal (.ics) feeds, RSS/Atom feeds with event dates, and web pages that embed schema.org Event data (JSON-LD),
+// on a timer, and saves them to data/florence-feed.json. No dependencies. Sources live in data/florence-sources.json (see florence-sources.default.json).
+// A source is { name, url, type: 'auto' | 'ics' | 'rss' | 'jsonld', kind?: 'event', category?, months? }; 'auto' (the default) looks at what the address returns.
 // A source URL may contain {YYYY-MM}; it is fetched for this month and the next `months - 1` months.
 const TZ = 'Europe/Rome';
 
@@ -51,6 +52,120 @@ function parseIcs(text) {
   return out;
 }
 
+// ---- web pages with schema.org Event data -------------------------------------------------------------------------------------------
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const decode = (v) => String(v == null ? '' : v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch { return m; } } return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : m; }).replace(/\s+/g, ' ').trim();
+const CATEGORY = [[/Theat|Play|Opera|Ballet|Dance/i, 'theatre'], [/Music|Concert/i, 'music'], [/Exhibition|Visual|Museum/i, 'exhibition'], [/Screening|Film|Movie/i, 'film'], [/Festival/i, 'festival']];
+const typesOf = (n) => [].concat(n && n['@type'] || []).map(String);
+const isEvent = (n) => typesOf(n).some((t) => /(^|[:/])(\w*Event|Festival)$/.test(t));
+// An ISO date-time: with an offset or Z it is converted to Florence time, without one the wall time is taken as it is.
+function isoWhen(v) {
+  const t = String(v || '').trim();
+  let m = /^(\d{4}-\d{2}-\d{2})$/.exec(t); if (m) return { date: m[1], time: '', allDay: true };
+  m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/.exec(t); if (!m) return null;
+  if (m[4]) { const ms = Date.parse(t.length > 16 && !/Z|[+-]\d{2}:\d{2}$/.test(t) ? t.replace(/([+-]\d{2})(\d{2})$/, '$1:$2') : t); return Number.isFinite(ms) ? { ...romeParts(ms), allDay: false } : null; }
+  return { date: m[1], time: m[2] + ':' + m[3], allDay: false };
+}
+function placeOf(loc) {
+  const l = [].concat(loc || [])[0]; if (!l) return '';
+  if (typeof l === 'string') return decode(l).slice(0, 160);
+  const a = l.address, street = typeof a === 'string' ? a : a && [a.streetAddress, a.addressLocality].filter(Boolean).join(', ');
+  return decode([l.name, street].filter(Boolean).join(', ')).slice(0, 160);
+}
+function jsonLdEvents(html) {
+  const out = [], re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi; let m;
+  const walk = (n, depth) => {
+    if (!n || depth > 6 || typeof n !== 'object') return;
+    if (Array.isArray(n)) { for (const x of n.slice(0, 400)) walk(x, depth + 1); return; }
+    if (isEvent(n)) {
+      const start = isoWhen(n.startDate), title = decode(n.name).slice(0, 120);
+      if (title && start) {
+        const end = isoWhen(n.endDate); let endDate = start.date, to = '';
+        if (end) { endDate = end.date; if (endDate < start.date) endDate = start.date; if (!end.allDay && end.date === start.date) to = end.time; }
+        const url = typeof n.url === 'string' && /^https?:\/\//i.test(n.url) ? n.url.slice(0, 500) : '';
+        const category = (CATEGORY.find(([r]) => typesOf(n).some((t) => r.test(t))) || [])[1] || '';
+        out.push({ uid: String(n['@id'] || url || title + start.date).slice(0, 200), title, date: start.date, endDate, from: start.time, to, where: placeOf(n.location), url, category });
+      }
+    }
+    for (const k of ['@graph', 'itemListElement', 'item', 'subEvent', 'event', 'events', 'mainEntity']) if (n[k]) walk(n[k], depth + 1);
+  };
+  while ((m = re.exec(html))) { try { walk(JSON.parse(m[1].trim()), 0); } catch { /* a broken block is skipped */ } }
+  return out;
+}
+
+// ---- RSS / Atom: only items that carry an event date of their own (a publication date is not when the event happens) ------------------
+function rssEvents(xml) {
+  const out = [], items = String(xml).match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || [];
+  const tag = (blk, names) => { for (const n of names) { const m = new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>', 'i').exec(blk); if (m) return decode(m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')); } return ''; };
+  for (const it of items.slice(0, 400)) {
+    const title = tag(it, ['title']).slice(0, 120), when = isoWhen(tag(it, ['ev:startdate', 'event:startdate', 'xcal:dtstart', 'startDate', 'dtstart']));
+    if (!title || !when) continue;
+    const end = isoWhen(tag(it, ['ev:enddate', 'event:enddate', 'xcal:dtend', 'endDate', 'dtend']));
+    let link = tag(it, ['link']); if (!link) { const m = /<link[^>]+href=["']([^"']+)/i.exec(it); link = m ? m[1] : ''; }
+    out.push({ uid: (link || title + when.date).slice(0, 200), title, date: when.date, endDate: end && end.date >= when.date ? end.date : when.date, from: when.time, to: end && end.date === when.date && !end.allDay ? end.time : '', where: tag(it, ['ev:location', 'event:location', 'xcal:location', 'location']).slice(0, 160), url: /^https?:\/\//i.test(link) ? link.slice(0, 500) : '', category: '' });
+  }
+  return out;
+}
+
+
+// ---- Destination Florence (the city's tourism site): no feed or markup, so read its event list and each event's "When / Where" blocks --------
+const isDF = (src) => src.type === 'destinationflorence' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?destinationflorence\.com\//i.test(src.url || '');
+const dmy = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+const pageLines = (h) => decode0(decode0(String(h).replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, '\n'))).split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const decode0 = (v) => String(v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch { return m; } } return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : /^[a-z](acute|grave|tilde|circ|uml|cedil)$/i.test(e) ? e[0].normalize('NFC') && ({ acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()] ? (e[0] + { acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()]).normalize('NFC') : m) : ({ agrave: 'à', egrave: 'è', eacute: 'é', igrave: 'ì', ograve: 'ò', ugrave: 'ù', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', lsquo: '‘', ndash: '–', mdash: '—', euro: '€' }[e.toLowerCase()] || m); });
+const DF_CAT = [[/classical|opera|ballet|rock|jazz|pop|music|dance/i, 'music'], [/theatre|theater/i, 'theatre'], [/exhibition/i, 'exhibition'], [/film/i, 'film'], [/festival|fair|market|folk/i, 'festival']];
+function dfCategory(label) { const m = DF_CAT.find(([r]) => r.test(label || '')); return m ? m[1] : ''; }
+function dfListing(html) {
+  const out = [];
+  for (const m of String(html).matchAll(/<article class="list-teaser[\s\S]*?<\/article>/g)) {
+    const a = m[0], u = /href="(\/[a-z]{2}\/(?:events|eventi)\/[^"#?]+)"/.exec(a); if (!u) continue;
+    const label = decode0((/field__item">([^<]+)</.exec(a) || [])[1] || '');
+    out.push({ path: u[1], start: dmy(((/event-date"><strong>(?:From|Dal|Du|Desde|Ab)\s*([^<]*)/i.exec(a)) || [])[1]), label });
+  }
+  return out;
+}
+function dfDetail(html, fallback) {
+  const lines = pageLines(html), h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html), pageTitle = h1 ? decode0(decode0(h1[1].replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim() : fallback.title || '';
+  const cats = new Set([fallback.label, 'Other events', 'Special Openings, tours and workshops', 'Exhibitions', 'Theatre', 'Markets, fairs', 'Folk traditions', 'Film festival', 'Readings, Conferences, Meetings', 'Classical music, opera and ballet', 'Rock, jazz, pop, ethnic music, Modern dance'].filter(Boolean));
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] !== 'When' || !lines[i + 1]) continue;
+    const [a, b] = lines[i + 1].split(/\s+-\s+/), date = dmy(a), endDate = b ? dmy(b) : date; if (!date || !endDate) continue;
+    let from = '', to = '', where = '', j = i + 2;
+    for (; j < lines.length && j < i + 8 && lines[j] !== 'Where'; j++) { const t = /(\d{1,2}[:.]\d{2})\s*-\s*(\d{1,2}[:.]\d{2})/.exec(lines[j]) || /^(?:from|dalle|alle|ore)?\s*(\d{1,2}[:.]\d{2})$/i.exec(lines[j]); if (t) { from = t[1].replace('.', ':').padStart(5, '0'); to = (t[2] || '').replace('.', ':').padStart(t[2] ? 5 : 0, '0'); break; } }
+    for (let k = i + 2; k < lines.length && k < i + 10; k++) if (lines[k] === 'Where') { where = (lines[k + 1] || '').slice(0, 160); break; }
+    let title = pageTitle, category = dfCategory(fallback.label), k = i - 1;
+    while (k > 0 && i - k < 6 && cats.has(lines[k])) k--;
+    if (k < i - 1 && lines[k].length < 160 && !cats.has(lines[k])) { title = lines[k]; category = dfCategory(lines[i - 1]) || dfCategory(lines[k + 1]) || category; }
+    else for (let q = i - 1; q > Math.max(1, i - 40); q--) if (cats.has(lines[q]) && !cats.has(lines[q - 1]) && lines[q - 1].length < 140) { title = lines[q - 1]; category = dfCategory(lines[q]) || category; break; }
+    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category });
+  }
+  return out;
+}
+async function dfEvents(src, now) {
+  const origin = new URL(src.url).origin, listUrl = /\/events/.test(src.url) ? src.url.split('?')[0] : origin + '/en/events', seen = new Map();
+  for (let p = 0; p < 30; p++) {
+    const items = dfListing(await fetchText(listUrl + '?page=' + p)); let fresh = 0;
+    for (const it of items) if (!seen.has(it.path)) { seen.set(it.path, it); fresh++; }
+    if (!fresh) break;
+  }
+  const todayIso = romeParts(now.getTime()).date, list = [...seen.values()].filter((x) => !x.start || x.start <= addDays(todayIso, 70)), out = [];
+  for (let i = 0; i < list.length; i += 4) {
+    await Promise.all(list.slice(i, i + 4).map(async (it) => {
+      try { for (const e of dfDetail(await fetchText(origin + it.path), it)) out.push({ ...e, uid: (origin + it.path + '|' + e.title + e.date).slice(0, 200), url: origin + it.path }); } catch { /* one broken page does not stop the rest */ }
+    }));
+  }
+  return out;
+}
+
+// Reads whatever the address returns: iCal, RSS/Atom or a web page.
+function parseAny(text, type) {
+  const t = String(text || '');
+  const kind = type && type !== 'auto' ? type : /BEGIN:VCALENDAR/i.test(t) ? 'ics' : /^\s*(<\?xml|<rss|<feed)/i.test(t) ? 'rss' : 'jsonld';
+  if (kind === 'ics') { if (!/BEGIN:VCALENDAR/i.test(t)) throw new Error('not an iCal feed'); return parseIcs(t); }
+  return kind === 'rss' ? rssEvents(t) : jsonLdEvents(t);
+}
+
 function sourceUrls(src, now = new Date()) {
   if (!/\{YYYY-MM\}/.test(src.url)) return [src.url];
   const urls = [];
@@ -62,11 +177,10 @@ function sourceUrls(src, now = new Date()) {
 }
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'user-agent': 'SurfVenturaBar/1.0 (+events page)', accept: 'text/calendar, text/plain, */*' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
+  const r = await fetch(url, { headers: { 'user-agent': 'SurfVenturaBar/1.0 (+events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   if (text.length > 3e6) throw new Error('feed too large');
-  if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error('not an iCal feed');
   return text;
 }
 
@@ -74,25 +188,28 @@ async function fetchText(url) {
 async function syncAll(sources, { maxDays = 60, log = console, now = new Date() } = {}) {
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
-  for (const src of (Array.isArray(sources) ? sources : []).slice(0, 10)) {
-    if (!src || src.type !== 'ics' || !/^https?:\/\//i.test(src.url || '')) continue;
+  for (const src of (Array.isArray(sources) ? sources : []).slice(0, 20)) {
+    if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      for (const url of sourceUrls(src, now)) {
-        for (const e of parseIcs(await fetchText(url))) {
+      const batches = isDF(src) ? [await dfEvents(src, now)] : [];
+      if (!batches.length) for (const url of sourceUrls(src, now)) batches.push(parseAny(await fetchText(url), src.type));
+      for (const evs of batches) {
+        for (const e of evs) {
           if (e.endDate < today || e.date > last) continue;
           if (e.endDate > addDays(e.date, 14)) continue;
           const key = e.title.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date;
           if (seen.has(key)) continue;
           seen.add(key); st.count++;
-          events.push({ ...e, source: st.name });
+          events.push({ ...e, source: st.name, ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
+      if (!st.count) st.note = 'no events found';
     } catch (err) { st.ok = false; st.error = String(err && err.message || err).slice(0, 120); log.warn('Florence feed "' + st.name + '": ' + st.error); }
     status.push(st);
   }
   events.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from));
-  return { updated: now.toISOString(), sources: status, events: events.slice(0, 300) };
+  return { updated: now.toISOString(), sources: status, events: events.slice(0, 400) };
 }
 
-module.exports = { parseIcs, syncAll, sourceUrls };
+module.exports = { dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

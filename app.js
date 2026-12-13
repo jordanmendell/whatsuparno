@@ -354,6 +354,13 @@ const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 if (!fs.existsSync(FLORENCE_FILE)) writeJson(FLORENCE_FILE, readJson(path.join(__dirname, 'florence.default.json'), []));
 const FLORENCE_FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), FLORENCE_SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
 if (!fs.existsSync(FLORENCE_SOURCES_FILE)) writeJson(FLORENCE_SOURCES_FILE, readJson(path.join(__dirname, 'florence-sources.default.json'), []));
+{ // a source added to the defaults in a later release is offered to the saved list once; if the bar removes it, it stays removed
+  const seenFile = path.join(DATA_DIR, 'florence-sources-seen.json'), defs = readJson(path.join(__dirname, 'florence-sources.default.json'), []);
+  const saved = readJson(FLORENCE_SOURCES_FILE, []), seen = new Set(readJson(seenFile, saved.map((x) => x.url)));
+  const add = defs.filter((d) => d && d.url && !seen.has(d.url) && !saved.some((x) => x.url === d.url));
+  if (add.length) writeJson(FLORENCE_SOURCES_FILE, saved.concat(add));
+  writeJson(seenFile, [...new Set([...seen, ...defs.map((d) => d.url)])]);
+}
 const florenceFeed = require('./florence-feed');
 let florenceSyncing = false;
 async function florenceSync() {   // keeps the last good list when a source is down: a failed run never empties the page
@@ -2991,6 +2998,20 @@ async function handleApi(req, res, url) {
       if (interest[id]) { delete interest[id]; saveInterest(); }
       broadcast('events');
       return send(res, 200, { ok: true });
+    }
+    if (pathname === '/api/bar/florence/sources') {   // the places the Florence page reads events from, and how the last read of each went
+      if (method === 'POST') {
+        const b = await readBody(req).catch(() => null), old = readJson(FLORENCE_SOURCES_FILE, []), out = [];
+        for (const x of (b && Array.isArray(b.sources) ? b.sources : []).slice(0, 20)) {
+          const url = String(x && x.url || '').trim().slice(0, 500);
+          if (!/^https?:\/\/[^\s]+$/i.test(url)) continue;
+          const prev = old.find((o) => o.url === url) || {};
+          out.push({ ...prev, name: String(x.name || '').trim().slice(0, 60) || url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0], type: prev.type || 'auto', url });
+        }
+        writeJson(FLORENCE_SOURCES_FILE, out); florenceSync();
+        return send(res, 200, { ok: true, count: out.length });
+      }
+      if (method === 'GET') { const f = readJson(FLORENCE_FEED_FILE, {}); return send(res, 200, { sources: readJson(FLORENCE_SOURCES_FILE, []).map(({ name, url }) => ({ name, url })), status: Array.isArray(f.sources) ? f.sources : [], updated: f.updated || '', checked: f.checked || '', syncing: florenceSyncing }); }
     }
     if (method === 'GET' && pathname === '/api/bar/events') {
       return send(res, 200, upcomingEvents().map((e) => {

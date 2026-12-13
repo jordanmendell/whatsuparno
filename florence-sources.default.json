@@ -4,5 +4,10 @@
     "type": "ics",
     "url": "https://joydellavita.com/events/tag/florence/{YYYY-MM}/?ical=1",
     "months": 2
+  },
+  {
+    "name": "Destination Florence",
+    "type": "destinationflorence",
+    "url": "https://www.destinationflorence.com/en/events"
   }
 ]
