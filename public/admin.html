@@ -110,7 +110,7 @@ async function load() { D = await api('/api/admin/data'); $('app').hidden = fals
 
 // ---------- helpers ----------
 const fmtDate = (d) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
-const when = (e) => fmtDate(e.date) + (e.endDate && e.endDate !== e.date ? ' – ' + fmtDate(e.endDate) : '') + (e.from ? ' · ' + e.from + (e.to ? '–' + e.to : '') : '');
+const when = (e) => (Array.isArray(e.days) && e.days.length ? 'Every ' + e.days.map((d) => WEEKDAYS[d]).join(', ') + ' · ' : '') + fmtDate(e.date) + (e.endDate && e.endDate !== e.date ? ' – ' + fmtDate(e.endDate) : '') + (e.from ? ' · ' + e.from + (e.to ? '–' + e.to : '') : '');
 const euros = (c) => c === undefined || c === null || c === '' ? '' : String(c / 100);
 const toCents = (v) => v === '' ? '' : Math.round(parseFloat(String(v).replace(',', '.')) * 100);
 const merged = (e) => { const o = D.overrides[e.uid]; return o && o.fields ? { ...e, ...o.fields } : e; };
@@ -137,7 +137,8 @@ function render() {
 }
 
 // ---------- suggestions ----------
-const FIELD_NAMES = { title: 'Name', date: 'Date', endDate: 'Last day', from: 'Starts', to: 'Ends', where: 'Where', url: 'Link', desc: 'About', category: 'Type' };
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const FIELD_NAMES = { weekly: 'Repeats', title: 'Name', date: 'Date', endDate: 'Last day', from: 'Starts', to: 'Ends', where: 'Where', url: 'Link', desc: 'About', category: 'Type' };
 function renderSugg() {
   const box = $('t-sugg'); box.textContent = '';
   const list = D.suggestions.filter((s) => showDone || s.status === 'pending');
@@ -150,7 +151,7 @@ function renderSugg() {
     const dl = el('dl', {});
     for (const [k, v] of Object.entries(s.fields || {})) {
       const was = tg && tg.item && (k === 'url' ? tg.item.url || tg.item.link : k === 'desc' ? tg.item.desc || tr(tg.item.blurb) : tr(tg.item[k]));
-      dl.append(el('dt', { textContent: FIELD_NAMES[k] || k }), el('dd', { textContent: v + (s.type === 'edit' && was !== undefined ? '   (now: ' + (was || 'empty') + ')' : '') }));
+      dl.append(el('dt', { textContent: FIELD_NAMES[k] || k }), el('dd', { textContent: (k === 'weekly' ? 'Every ' + (WEEKDAYS[v] || v) : v) + (s.type === 'edit' && was !== undefined ? '   (now: ' + (was || 'empty') + ')' : '') }));
     }
     const head = s.type === 'new' ? 'New event: ' + (s.fields.title || '') : !s.target ? 'Edit to a listing they named: ' + (s.fields.title || '') : 'Edit to: ' + (s.targetTitle || s.target) + (tg ? '' : ' (no longer listed)');
     const c = el('div', { className: 'card' + (s.status !== 'pending' ? ' off' : '') },
@@ -216,6 +217,7 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 // One editor for events: hand-added (own), feed events (saved as changes on top of the feed), and new ones from suggestions.
 function editEvent(own, vals, sugg, feedOrig) {
   const isFeed = !!feedOrig, v = vals || {};
+  if (v.weekly === undefined && Array.isArray(v.days) && v.days.length) v.weekly = String(v.days[0]);
   const f = {}, inp = (name, label, type = 'text', extra = {}) => {
     const i = type === 'textarea' ? el('textarea', { name }) : type === 'select' ? el('select', { name }, ...extra.options.map(([a, b]) => el('option', { value: a, textContent: b }))) : el('input', { name, type, ...extra });
     i.value = v[name] == null ? '' : v[name]; f[name] = i;
@@ -232,7 +234,8 @@ function editEvent(own, vals, sugg, feedOrig) {
     sugg ? el('div', { className: 'sugbox', textContent: 'Suggested by a visitor' + (sugg.contact ? ' (' + sugg.contact + ')' : '') + '. Their changes are filled in below; check them, then save.' + (sugg.note ? '\nNote: ' + sugg.note : '') }) : null,
     isFeed ? el('p', { className: 'muted', textContent: 'From ' + (feedOrig.source || hostOf(feedOrig.url)) + '. Your changes stay when the feed is read again; fields you leave as they are keep following the feed.' }) : null,
     inp('title', 'Name', 'text', { required: true, maxLength: 120 }),
-    el('div', { className: 'row' }, inp('date', 'Date', 'date', { required: true }), inp('endDate', 'Last day (several days)', 'date')),
+    isFeed ? null : inp('weekly', 'Repeats', 'select', { options: [['', 'Does not repeat']].concat(WEEKDAYS.map((d, i) => [String(i), 'Every ' + d])) }),
+    el('div', { className: 'row' }, inp('date', 'Date (first date if it repeats)', 'date', { required: true }), inp('endDate', 'Last day (several days, or when a weekly event stops; empty = 6 months)', 'date')),
     el('div', { className: 'row' }, inp('from', 'Starts', 'time'), inp('to', 'Ends', 'time')),
     inp('where', 'Where (venue and street)', 'text', { maxLength: 160 }),
     inp('url', 'Website or tickets', 'url', { placeholder: 'https://' }),
@@ -253,6 +256,7 @@ function editEvent(own, vals, sugg, feedOrig) {
   form.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = ''; save.disabled = true;
     const ev = {}; for (const k of ['title', 'date', 'endDate', 'from', 'to', 'where', 'url', 'desc', 'category', 'kind', 'area', 'image']) ev[k] = f[k].value.trim();
+    if (f.weekly) ev.weekly = f.weekly.value;
     const pm = f.priceMinE.value.trim(), px = f.priceMaxE.value.trim();
     if (pm && !Number.isFinite(toCents(pm))) { err.textContent = 'The price must be a number.'; save.disabled = false; return; }
     ev.priceMin = pm === '' ? '' : toCents(pm); ev.priceMax = px === '' ? ev.priceMin : toCents(px);

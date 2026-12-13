@@ -7,14 +7,14 @@
       title: 'Name', date: 'Date', endDate: 'Last day (if it runs several days)', from: 'Starts', to: 'Ends', where: 'Where', url: 'Website or ticket link', desc: 'What is it?', category: 'Type', none: 'Not sure',
       note: 'Anything else we should know?', noteEdit: 'What should change?', contact: 'Your email (optional, only if we have a question)', send: 'Send suggestion', cancel: 'Cancel', close: 'Close', sending: 'Sending…',
       thanks: 'Thank you! We will check it and add it soon.', thanksEdit: 'Thank you! We will check it soon.', fail: 'Could not send. Please try again.',
-      which: 'Which listing?', pickT: 'Which listing should we fix?', pickP: 'Search for it and tap it.', pickNone: 'Nothing matches.', notListed: 'Not in the list? Tell us about it',
+      repeats: 'How often?', once: 'Just once', every: 'Every {d}', firstDate: 'First date (optional)', lastDate: 'Last date (optional)', which: 'Which listing?', pickT: 'Which listing should we fix?', pickP: 'Search for it and tap it.', pickNone: 'Nothing matches.', notListed: 'Not in the list? Tell us about it',
       freeP: 'Tell us which listing it is and what should change.', search: 'Search',
       music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', film: 'Film', talks: 'Talk or tour', festival: 'Festival or tradition' },
     it: { newT: 'Segnala un evento', editT: 'Segnala una correzione', newP: 'Conosci qualcosa che dovrebbe esserci? Segnalacelo e lo aggiungiamo dopo un rapido controllo.', editP: 'Correggi qui sotto quello che non va, o scrivicelo nella nota.',
       title: 'Nome', date: 'Data', endDate: 'Ultimo giorno (se dura più giorni)', from: 'Inizio', to: 'Fine', where: 'Dove', url: 'Sito o link ai biglietti', desc: 'Di cosa si tratta?', category: 'Tipo', none: 'Non so',
       note: 'Altro da sapere?', noteEdit: 'Cosa va cambiato?', contact: 'La tua email (facoltativa, solo se abbiamo domande)', send: 'Invia', cancel: 'Annulla', close: 'Chiudi', sending: 'Invio…',
       thanks: 'Grazie! Lo controlliamo e lo aggiungiamo presto.', thanksEdit: 'Grazie! Lo controlliamo presto.', fail: 'Invio non riuscito. Riprova.',
-      which: 'Quale scheda?', pickT: 'Quale scheda va corretta?', pickP: 'Cercala e toccala.', pickNone: 'Nessun risultato.', notListed: 'Non è in elenco? Raccontacelo',
+      repeats: 'Quanto spesso?', once: 'Una volta sola', every: 'Ogni {d}', firstDate: 'Prima data (facoltativa)', lastDate: 'Ultima data (facoltativa)', which: 'Quale scheda?', pickT: 'Quale scheda va corretta?', pickP: 'Cercala e toccala.', pickNone: 'Nessun risultato.', notListed: 'Non è in elenco? Raccontacelo',
       freeP: 'Dicci di quale scheda si tratta e cosa va cambiato.', search: 'Cerca',
       music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', film: 'Cinema', talks: 'Incontro o visita', festival: 'Festa o tradizione' }
   };
@@ -78,7 +78,23 @@
       note.required = true;
       parts.push(h('label', {}, [t.which, which]), h('label', {}, [t.noteEdit, note]), h('label', {}, [t.contact, contact]));
     } else parts.push(field('title', 'text', { required: !edit, maxLength: 120 }));
+    // A new event can repeat every week on one weekday ("weekly": 0 = Sunday … 6 = Saturday); the dates then become optional bounds.
+    var weekly = null;
+    if (!edit) {
+      weekly = h('select', { name: 'weekly' }, [h('option', { value: '', textContent: t.once })].concat([1, 2, 3, 4, 5, 6, 0].map(function (d) {
+        var name = new Date(Date.UTC(2024, 0, 7 + d)).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', timeZone: 'UTC' });   // 7 Jan 2024 was a Sunday
+        return h('option', { value: String(d), textContent: t.every.replace('{d}', name) });
+      })));
+      f.weekly = weekly;
+      parts.push(h('label', {}, [t.repeats, weekly]));
+    }
     if (mode !== 'free' && (!edit || isEvent)) parts.push(h('div', { className: 'row' }, [field('date', 'date', { required: !edit }), field('endDate', 'date')]), h('div', { className: 'row' }, [field('from', 'time'), field('to', 'time')]));
+    if (weekly) weekly.onchange = function () {
+      var wk = weekly.value !== '';
+      f.date.required = !wk;
+      f.date.parentNode.firstChild.textContent = wk ? t.firstDate : t.date;
+      f.endDate.parentNode.firstChild.textContent = wk ? t.lastDate : t.endDate;
+    };
     if (mode !== 'free') {
       parts.push(field('where', 'text', { maxLength: 160 }), field('url', 'url', { maxLength: 500, placeholder: 'https://' }));
       if (!edit) parts.push(field('desc', 'textarea'), h('label', {}, [t.category, cat]));
@@ -93,6 +109,10 @@
       for (var k in f) { var v = f[k].value.trim(); if (edit ? v !== (cur[k] || '') : v) fields[k] = v; }
       msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
       if (mode === 'free') delete fields.category;
+      if (fields.weekly && !fields.date) {   // weekly with no first date: the next one of that weekday, from today in Florence
+        var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date()).split('-').map(Number), d0 = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+        d0.setUTCDate(d0.getUTCDate() + (Number(fields.weekly) - d0.getUTCDay() + 7) % 7); fields.date = d0.toISOString().slice(0, 10);
+      }
       var data = { type: edit ? 'edit' : 'new', fields: fields, note: note.value.trim(), contact: contact.value.trim(), website: hp.value, elapsed: Date.now() - opened };
       if (item) { data.target = String(item.id); data.targetTitle = cur.title; }
       fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })

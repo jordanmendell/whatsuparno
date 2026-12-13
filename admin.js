@@ -2,7 +2,7 @@
 // - Admin (/admin): sign in with ADMIN_PASSWORD, add or edit events and markets, edit or hide feed events, review suggestions.
 // - Public: POST /api/suggest stores a suggested new item or edit in a review queue (with spam checks).
 // Data files (in DATA_DIR, backed up to Spaces like the others):
-//   florence-events.json       events added by hand: [{ uid, title, date, endDate, from, to, where, url, desc, category, kind, area, priceMin, priceMax, image }]
+//   florence-events.json       events added by hand: [{ uid, title, date, endDate, days, from, to, where, url, desc, category, kind, area, priceMin, priceMax, image }]
 //   florence-overrides.json    changes to feed events, by feed uid: { uid: { fields: {...}, hidden, title, updated } }. A feed refresh keeps them.
 //   florence-suggestions.json  the review queue: [{ id, type: 'new'|'edit', target, targetTitle, fields, note, contact, created, status }]
 const crypto = require('crypto');
@@ -46,6 +46,9 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     if (ev.from && !TIME.test(ev.from)) return { error: 'Start time must look like 18:30.' };
     if (ev.to && !TIME.test(ev.to)) return { error: 'End time must look like 22:00.' };
     if (!ev.from) ev.to = '';
+    // Weekly: weekly is a weekday 0-6 (Sunday = 0). It runs from date to endDate on that day; with no last day it runs for six months.
+    const wk = str(x.weekly, 1);
+    if (/^[0-6]$/.test(wk)) { ev.days = [Number(wk)]; if (ev.endDate === ev.date) ev.endDate = addDays(ev.date, 182); }
     const cat = str(x.category, 20); if (CATEGORIES.includes(cat)) ev.category = cat;
     const kind = str(x.kind, 10); if (EVENT_KINDS.includes(kind) && kind !== 'event') ev.kind = kind;
     const area = str(x.area, 30) || areaOf(ev.where); if (area) ev.area = area;
@@ -111,8 +114,9 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     const note = str(x.note, 1000), contact = str(x.contact, 120);
     const f = x.fields && typeof x.fields === 'object' ? x.fields : {};
     const fields = {};
-    for (const [k, max] of [['title', 120], ['date', 10], ['endDate', 10], ['from', 5], ['to', 5], ['where', 160], ['desc', 600], ['category', 20]]) { const v = str(f[k], max); if (v) fields[k] = v; }
+    for (const [k, max] of [['title', 120], ['date', 10], ['endDate', 10], ['from', 5], ['to', 5], ['where', 160], ['desc', 600], ['category', 20], ['weekly', 1]]) { const v = str(f[k], max); if (v) fields[k] = v; }
     const link = url(f.url); if (link) fields.url = link;
+    if (fields.weekly && !/^[0-6]$/.test(fields.weekly)) delete fields.weekly;
     const text = Object.values(fields).join(' ') + ' ' + note;
     if ((text.match(/https?:\/\//gi) || []).length > 3) return send(req, res, 400, { error: 'Please include at most one or two links.' });
     if (/<a\s+href|\[url=/i.test(text)) return send(req, res, 400, { error: 'Links as plain addresses only, please.' });

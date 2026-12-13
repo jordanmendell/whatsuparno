@@ -624,7 +624,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   try { const r = await fetch('/api/florence'); if (!r.ok) throw 0; items = await r.json(); if (!Array.isArray(items)) throw 0; } catch { failed = true; loaded = true; render(); return; }
   try {
     const f = await fetch('/api/florence/feed').then((r) => r.json());
-    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', image: e.image || undefined, cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, priceMax: Number.isFinite(e.priceMax) ? e.priceMax : undefined, title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
+    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', image: e.image || undefined, cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, priceMax: Number.isFinite(e.priceMax) ? e.priceMax : undefined, title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
   } catch {}
   loaded = true; render();
 })();
