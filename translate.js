@@ -11,7 +11,8 @@ const MAX_NEW_PER_RUN = 400;   // a first run with a full feed is done over a fe
 const SYSTEM = 'You translate listings for a Florence events website from Italian into natural English. ' +
   'For each item, give English for its title and its description. Keep names of people, venues, films, shows and works as they are ' +
   'unless they have a well-known English title (a film released in English keeps its English title). Keep it short and plain, the same length as the original. ' +
-  'If a text is already in English, return it unchanged. Return every id you were given.';
+  'If a text is already in English, return it unchanged. Return every id you were given. ' +
+  'Items marked film: true are screenings in the original language; set language to the main spoken language of that film in English (for example "English", "French", "Japanese"), from the title, credits and what you know of the film. Also set language_it to the name of the same language in Italian, lower case ("inglese", "francese"). If you are not sure, set both to empty strings. For other items set both to empty strings.';
 
 const SCHEMA = {
   type: 'object',
@@ -20,8 +21,8 @@ const SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        properties: { id: { type: 'string' }, title: { type: 'string' }, desc: { type: 'string' } },
-        required: ['id', 'title', 'desc'],
+        properties: { id: { type: 'string' }, title: { type: 'string' }, desc: { type: 'string' }, language: { type: 'string' }, language_it: { type: 'string' } },
+        required: ['id', 'title', 'desc', 'language', 'language_it'],
         additionalProperties: false
       }
     }
@@ -47,7 +48,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: JSON.stringify(list.map(({ id, title, desc }) => ({ id, title, desc }))) }]
+      messages: [{ role: 'user', content: JSON.stringify(list.map(({ id, title, desc, film }) => ({ id, title, desc, ...(film ? { film: true } : {}) }))) }]
     });
     if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') throw new Error('translation stopped: ' + response.stop_reason);
     const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
@@ -63,8 +64,8 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
     for (const e of events) {
       if (!e || !e.title || e.kind === 'bar') continue;   // Surf Ventura's own events are written in English already
       const k = keyOf(e.title, e.desc);
-      if (cache[k]) { cached++; continue; }
-      if (!todo.has(k) && todo.size < MAX_NEW_PER_RUN) todo.set(k, { id: k, title: e.title, desc: String(e.desc || '').slice(0, 600) });
+      if (cache[k] && (!e.ov || 'language' in cache[k])) { cached++; continue; }   // films in the original language also need their language
+      if (!todo.has(k) && todo.size < MAX_NEW_PER_RUN) todo.set(k, { id: k, title: e.title, desc: String(e.desc || '').slice(0, 600), film: !!e.ov });
     }
     let translated = 0;
     const list = [...todo.values()];
@@ -72,7 +73,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       try {
         for (const r of await translateBatch(list.slice(i, i + BATCH))) {
           if (!r || !todo.has(r.id)) continue;
-          cache[r.id] = { title: String(r.title || '').slice(0, 160), desc: String(r.desc || '').slice(0, 800), at: new Date().toISOString().slice(0, 10) };
+          cache[r.id] = { title: String(r.title || '').slice(0, 160), desc: String(r.desc || '').slice(0, 800), ...(todo.get(r.id).film ? { language: String(r.language || '').slice(0, 30), language_it: String(r.language_it || '').slice(0, 30) } : {}), at: new Date().toISOString().slice(0, 10) };
           translated++;
         }
       } catch (err) { log.warn('Translation failed: ' + (err && err.message || err)); break; }   // try again at the next refresh
@@ -83,6 +84,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       const tr = cache[keyOf(e.title, e.desc)]; if (!tr) continue;
       if (tr.title && tr.title !== e.title) e.title_en = tr.title;
       if (tr.desc && tr.desc !== e.desc) e.desc_en = tr.desc;
+      if (e.ov && tr.language && !/^ital/i.test(tr.language)) { e.ov_lang = tr.language; if (tr.language_it) e.ov_lang_it = tr.language_it; }
     }
     return { translated, cached };
   }
