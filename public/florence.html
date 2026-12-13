@@ -10,7 +10,6 @@
 <script src="/theme.js"></script>
 <script src="/suggest.js" defer></script>
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta property="og:image" content="%ORIGIN%/icon-512.png">
 <meta property="og:type" content="website">
@@ -38,8 +37,8 @@
   .lang button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
   main { max-width: 680px; margin: 0 auto; padding: 18px 16px 60px; }
   .brand { display: flex; align-items: center; gap: 14px; margin: 10px 0 16px; }
-  .brand .logo { flex: none; width: 56px; height: 56px; color: #e6b872; }   /* the Ponte mark stays the original gold whatever the button color */
-  .brand .logo svg { display: block; width: 100%; height: 100%; }
+  .brand .logo { flex: none; width: 64px; height: 64px; }   /* Dante portrait, public/logo-dante.png (transparent background) */
+  .brand .logo img { display: block; width: 100%; height: 100%; }
   .brand h1 { margin: 0 0 2px; font-family: 'Playfair Display', var(--display); font-weight: 700; } .brand .sub { margin: 0; }
   h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
   h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 28px 0 10px; }
@@ -152,7 +151,7 @@
 </div>
 <main>
   <header class="brand" id="brand">
-    <a class="logo" href="/" aria-label="WhatsUpArno"><svg viewBox="-2 -2 68 68" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 23h56v23H4z M7 46V35a7 7 0 0 1 14 0v11z M25 46V33a7 7 0 0 1 14 0v13z M43 46V35a7 7 0 0 1 14 0v11z"/><path fill="currentColor" d="M9 14h46v7H9z M26 8h12v6H26z"/><path fill="var(--bg)" d="M13 16h3v3h-3z M20 16h3v3h-3z M41 16h3v3h-3z M48 16h3v3h-3z M30.5 10h3v3h-3z"/><path fill="none" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round" d="M5 55q4.5-4 9 0t9 0t9 0t9 0t9 0t9 0"/></svg></a>
+    <a class="logo" href="/" aria-label="WhatsUpArno"><img src="/logo-dante.png" alt="" width="64" height="64"></a>
     <div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
   </header>
   <div class="qwrap" id="qwrap"><input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg"><div class="sugg" id="sugg" role="listbox" hidden></div></div>

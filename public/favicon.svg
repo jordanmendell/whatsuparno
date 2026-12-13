@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 68 68">
-<style>.b{fill:#c45f33}.w{fill:#f6efe4}.r{stroke:#2b1d14}@media (prefers-color-scheme:dark){.b{fill:#e07a4a}.w{fill:#1a1410}.r{stroke:#f3e8da}}</style>
-<path class="b" fill-rule="evenodd" d="M4 23h56v23H4z M7 46V35a7 7 0 0 1 14 0v11z M25 46V33a7 7 0 0 1 14 0v13z M43 46V35a7 7 0 0 1 14 0v11z"/>
-<path class="b" d="M9 14h46v7H9z M26 8h12v6H26z"/>
-<path class="w" d="M13 16h3v3h-3z M20 16h3v3h-3z M41 16h3v3h-3z M48 16h3v3h-3z M30.5 10h3v3h-3z"/>
-<path class="r" fill="none" stroke-width="3.5" stroke-linecap="round" d="M5 55q4.5-4 9 0t9 0t9 0t9 0t9 0t9 0"/>
-</svg>
