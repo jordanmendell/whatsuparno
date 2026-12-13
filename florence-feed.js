@@ -113,7 +113,7 @@ const isDF = (src) => src.type === 'destinationflorence' || (!src.type || src.ty
 const dmy = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
 const pageLines = (h) => decode0(decode0(String(h).replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, '\n'))).split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
 const decode0 = (v) => String(v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch { return m; } } return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : /^[a-z](acute|grave|tilde|circ|uml|cedil)$/i.test(e) ? e[0].normalize('NFC') && ({ acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()] ? (e[0] + { acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()]).normalize('NFC') : m) : ({ agrave: 'à', egrave: 'è', eacute: 'é', igrave: 'ì', ograve: 'ò', ugrave: 'ù', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', lsquo: '‘', ndash: '–', mdash: '—', euro: '€' }[e.toLowerCase()] || m); });
-const DF_CAT = [[/classical|opera|ballet|rock|jazz|pop|music|dance/i, 'music'], [/theatre|theater/i, 'theatre'], [/exhibition/i, 'exhibition'], [/film/i, 'film'], [/festival|fair|market|folk/i, 'festival']];
+const DF_CAT = [[/classical|opera|ballet|rock|jazz|pop|music|dance/i, 'music'], [/theatre|theater/i, 'theatre'], [/exhibition/i, 'exhibition'], [/film/i, 'film'], [/reading|conference|opening|tour|workshop/i, 'talks'], [/festival|fair|market|folk/i, 'festival']];
 function dfCategory(label) { const m = DF_CAT.find(([r]) => r.test(label || '')); return m ? m[1] : ''; }
 function dfListing(html) {
   const out = [];
@@ -138,7 +138,7 @@ function dfDetail(html, fallback) {
     while (k > 0 && i - k < 6 && cats.has(lines[k])) k--;
     if (k < i - 1 && lines[k].length < 160 && !cats.has(lines[k])) { title = lines[k]; category = dfCategory(lines[i - 1]) || dfCategory(lines[k + 1]) || category; }
     else for (let q = i - 1; q > Math.max(1, i - 40); q--) if (cats.has(lines[q]) && !cats.has(lines[q - 1]) && lines[q - 1].length < 140) { title = lines[q - 1]; category = dfCategory(lines[q]) || category; break; }
-    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category });
+    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category, ...(/market|fair/i.test(fallback.label || '') || /market|fair/i.test(title) ? { kind: 'market' } : {}) });
   }
   return out;
 }
@@ -201,7 +201,7 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
           const key = e.title.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date;
           if (seen.has(key)) continue;
           seen.add(key); st.count++;
-          events.push({ ...e, source: st.name, ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          events.push({ ...e, ...(src.hideSource || isDF(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
