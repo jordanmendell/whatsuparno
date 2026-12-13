@@ -1,9 +1,141 @@
-// Entry point. If Spaces storage is configured, restore the data files from the bucket first,
-// then start the app. Without Spaces settings this simply starts the app.
+// Florence markets and events. No dependencies: needs only Node 18+.
+// Run:  node server.js   then open http://localhost:3000/
+const http = require('http');
+const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const zlib = require('zlib');
+
+const PORT = parseInt(process.env.PORT || '3000', 10);
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
-const storage = require('./storage').create(process.env, DATA_DIR);
-storage.restore().then(() => require('./app.js')).catch((e) => {
-  console.error('Startup stopped: ' + e.message);
-  process.exit(1);
-});
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const SYNC_HOURS = Math.max(1, Number(process.env.FLORENCE_SYNC_HOURS) || 6);
+const TLS_CERT = process.env.TLS_CERT || '', TLS_KEY = process.env.TLS_KEY || '';   // optional HTTPS: paths to PEM files
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const storage = require('./storage').create(process.env, DATA_DIR);   // optional off-site copy (DigitalOcean Spaces)
+const florenceFeed = require('./florence-feed');
+
+function readJson(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+}
+function writeJson(file, obj) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2));
+  fs.renameSync(tmp, file);   // atomic, so a crash never leaves half a file
+  storage.queue(path.basename(file), fs.readFileSync(file, 'utf8'));   // no-op unless Spaces is configured
+}
+
+// ---------- data ----------
+// data/florence.json: the markets (and any hand-written events). Starts as a copy of florence.default.json.
+// data/florence-sources.json: where the events feed reads from. Starts as a copy of florence-sources.default.json.
+// data/florence-feed.json: the events read from those sources, refreshed every SYNC_HOURS.
+const DEFAULT_FILE = path.join(__dirname, 'florence.default.json'), DEFAULT_SOURCES_FILE = path.join(__dirname, 'florence-sources.default.json');
+const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
+const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
+
+async function setup() {
+  await storage.restore();
+  if (!fs.existsSync(FLORENCE_FILE)) writeJson(FLORENCE_FILE, readJson(DEFAULT_FILE, []));
+  if (!fs.existsSync(SOURCES_FILE)) writeJson(SOURCES_FILE, readJson(DEFAULT_SOURCES_FILE, []));
+  // A source added to the defaults in a later release is added to the saved list once; if it is removed by hand, it stays removed.
+  const seenFile = path.join(DATA_DIR, 'florence-sources-seen.json'), defs = readJson(DEFAULT_SOURCES_FILE, []);
+  const saved = readJson(SOURCES_FILE, []), seen = new Set(readJson(seenFile, saved.map((x) => x.url)));
+  const add = defs.filter((d) => d && d.url && !seen.has(d.url) && !saved.some((x) => x.url === d.url));
+  if (add.length) writeJson(SOURCES_FILE, saved.concat(add));
+  writeJson(seenFile, [...new Set([...seen, ...defs.map((d) => d.url)])]);
+}
+
+let syncing = false;
+async function sync() {   // keeps the last good list when every source is down: a failed run never empties the page
+  if (syncing) return; syncing = true;
+  try {
+    const prev = readJson(FEED_FILE, { events: [] });
+    const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []));
+    const anyOk = next.sources.some((x) => x.ok);
+    writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
+    console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count : 'failed (' + s.error + ')')).join(', '));
+  } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }
+}
+
+// Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
+function florenceList() {
+  const l = readJson(FLORENCE_FILE, []);
+  const defs = new Map((readJson(DEFAULT_FILE, []) || []).map((d) => [d.id, d]));
+  const out = (Array.isArray(l) ? l : []).map((it) => {
+    const d = it && defs.get(it.id); if (!d) return it;
+    const o = { ...it };
+    if (o.q == null && d.q != null) o.q = d.q;
+    if (o.area == null && d.area != null) o.area = d.area;
+    if (o.icon == null && d.icon != null) o.icon = d.icon;
+    if (Array.isArray(o.schedules) && Array.isArray(d.schedules)) o.schedules = o.schedules.map((sc, i) => (sc && sc.q == null && d.schedules[i] && d.schedules[i].q != null ? { ...sc, q: d.schedules[i].q } : sc));
+    return o;
+  });
+  for (const d of defs.values()) if (d.sync && !out.some((o) => o && o.id === d.id)) out.push(d);   // new default entries marked sync reach saved lists too
+  return out;
+}
+
+// ---------- http ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const BUILD_ID = process.env.BUILD_ID || (() => {
+  const h = crypto.createHash('sha1');
+  for (const f of ['server.js', 'florence-feed.js']) h.update(fs.readFileSync(path.join(__dirname, f)));
+  for (const n of fs.readdirSync(PUBLIC_DIR).sort()) h.update(n).update(fs.readFileSync(path.join(PUBLIC_DIR, n)));
+  return h.digest('hex').slice(0, 10);
+})();
+const etagOf = (buf) => '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 22) + '"';
+
+function sendBody(req, res, code, headers, buf) {
+  if (buf.length > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '') && /^(text|application\/json|image\/svg)/.test(headers['Content-Type'] || '')) {
+    buf = zlib.gzipSync(buf); headers = { ...headers, 'Content-Encoding': 'gzip' };
+  }
+  res.writeHead(code, { ...headers, Vary: 'Accept-Encoding', 'Content-Length': buf.length });
+  res.end(buf);
+}
+function send(req, res, code, body) {
+  const json = typeof body !== 'string';
+  sendBody(req, res, code, { 'Content-Type': json ? 'application/json' : 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }, Buffer.from(json ? JSON.stringify(body) : body));
+}
+function sendFile(req, res, full) {
+  const ext = path.extname(full), type = MIME[ext] || 'application/octet-stream';
+  let body = fs.readFileSync(full);
+  if (ext === '.html') {
+    const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
+    const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
+    body = Buffer.from(body.toString('utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : ''));
+  }
+  const tag = etagOf(body), cache = ext === '.png' || ext === '.jpg' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': cache }); return res.end(); }
+  sendBody(req, res, 200, { 'Content-Type': type, 'Cache-Control': cache, ETag: tag }, body);
+}
+
+async function handler(req, res) {
+  try {
+    const url = new URL(req.url, 'http://x'), p = url.pathname;
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
+    if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
+    if (p === '/api/florence') return send(req, res, 200, florenceList());
+    if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return send(req, res, 200, { updated: f.updated || '', events: Array.isArray(f.events) ? f.events : [] }); }
+    const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p;
+    const full = path.normalize(path.join(PUBLIC_DIR, file));
+    if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
+    return sendFile(req, res, full);
+  } catch (e) {
+    console.warn('Request error:', e && e.message);
+    send(req, res, 500, 'Server error');
+  }
+}
+
+setup().then(() => {
+  const server = TLS_CERT || TLS_KEY
+    ? require('https').createServer({ cert: fs.readFileSync(TLS_CERT), key: fs.readFileSync(TLS_KEY) }, handler)
+    : http.createServer(handler);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log('Florence markets and events: ' + (TLS_CERT ? 'https' : 'http') + '://localhost:' + PORT + '/');
+    if (storage.enabled) console.log('  Storage: Spaces sync on (data is backed up to the bucket and restored at startup)');
+  });
+  setTimeout(sync, 3000);
+  setInterval(sync, SYNC_HOURS * 3600 * 1000);
+  // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { storage.flush().finally(() => process.exit(0)); });
+}).catch((e) => { console.error('Startup stopped: ' + e.message); process.exit(1); });

@@ -1,5 +1,3 @@
-bar.yourdomain.com {
-	reverse_proxy localhost:3000 {
-		flush_interval -1
-	}
+events.yourdomain.com {
+	reverse_proxy localhost:3000
 }

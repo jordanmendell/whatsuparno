@@ -251,6 +251,22 @@ async function fosEvents(src, now) {
   return out.map((e) => ({ ...e, uid: (e.url + '|' + e.date + e.from).slice(0, 200) }));
 }
 
+// Surf Ventura's own events, read from the bar site's public list (/api/upcoming). Each one links back to its sign-up page there.
+// A weekly event comes with its next date and the week after; both are listed.
+const isSV = (src) => src.type === 'surfventura';
+const svText = (v) => (v && typeof v === 'object') ? (v.en || Object.values(v)[0] || '') : String(v || '');
+async function svEvents(src) {
+  const origin = new URL(src.url).origin, list = JSON.parse(await fetchText(src.url));
+  if (!Array.isArray(list)) throw new Error('not an event list');
+  return list.filter((e) => e && e.id && /^\d{4}-\d{2}-\d{2}$/.test(e.nextDate || '') && !e.tbd).map((e) => ({
+    uid: 'sv-' + e.id + '-' + e.nextDate, kind: 'bar', title: svText(e.title).slice(0, 120), date: e.nextDate, endDate: e.nextDate,
+    from: /^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '', to: '', where: svText(e.location) || 'Surf Ventura, Via Ser Ventura Monachi 21',
+    url: origin + '/e/' + encodeURIComponent(e.id), desc: shortText(svText(e.description)),
+    ...(e.image ? { image: origin + '/uploads/' + encodeURIComponent(e.image) } : {}),
+    ...(e.price > 0 ? { priceMin: Math.round(e.price), priceMax: Math.round(e.price) } : {})
+  }));
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -270,7 +286,7 @@ function sourceUrls(src, now = new Date()) {
 }
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'user-agent': 'SurfVenturaBar/1.0 (+events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
+  const r = await fetch(url, { headers: { 'user-agent': 'WhatsUpArno/1.0 (+Florence events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   if (text.length > 3e6) throw new Error('feed too large');
@@ -285,7 +301,7 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : [];
       if (!batches.length) for (const url of sourceUrls(src, now)) batches.push(parseAny(await fetchText(url), src.type));
       for (const evs of batches) {
         for (const e of evs) {
@@ -295,7 +311,7 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          events.push({ ...e, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          events.push({ ...e, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';

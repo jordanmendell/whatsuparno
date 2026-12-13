@@ -1,0 +1,16 @@
+[Unit]
+Description=WhatsUpArno: Florence markets and events
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/whatsuparno
+ExecStart=/usr/bin/node server.js
+Environment=PORT=3000
+Environment=TZ=Europe/Rome
+Environment=DATA_DIR=/var/lib/whatsuparno
+DynamicUser=yes
+StateDirectory=whatsuparno
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

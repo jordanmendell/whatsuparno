@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const FILES = ['menu.json', 'state.json', 'events.json', 'florence.json', 'florence-feed.json', 'florence-sources.json', 'rsvps.json', 'interest.json', 'mailing.json', 'photos.json', 'photos-seeded.json', 'going.json', 'track.json', 'luma.json', 'profiles.json', 'costs.json'];
+const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json'];
 const hmac = (key, s) => crypto.createHmac('sha256', key).update(s).digest();
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -36,7 +36,7 @@ function create(env, dataDir, log = console) {
 
   const u = new URL(endpoint);
   const region = clean(env.SPACES_REGION) || u.hostname.split('.')[0];
-  const prefix = (env.SPACES_PREFIX === undefined ? 'surfventura/' : env.SPACES_PREFIX).replace(/^\/+/, '');
+  const prefix = (env.SPACES_PREFIX === undefined ? 'whatsuparno/' : env.SPACES_PREFIX).replace(/^\/+/, '');
   const pathStyle = env.SPACES_PATH_STYLE === '1'; // virtual-hosted (bucket.region.digitaloceanspaces.com) is the default
 
   async function request(method, name, body, type) {

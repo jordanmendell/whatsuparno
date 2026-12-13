@@ -1,8 +1,8 @@
 {
-  "name": "surf-ventura-bar",
+  "name": "whatsuparno",
   "version": "1.0.0",
   "private": true,
-  "description": "Bar ordering app",
+  "description": "Florence markets and events",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
