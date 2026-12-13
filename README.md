@@ -43,6 +43,12 @@ The markets and their schedules are in `florence.default.json`. On first run it 
 edit that copy to change what the live site shows (no restart needed). Entries in the default file marked
 `"sync": true` are added to an existing saved copy automatically.
 
+The museums are in `florence-museums.json` (all marked `sync`). Hours come from the Comune di Firenze tourist
+office sheet (destinationflorence.com, "Orario musei") and the museums' own sites. Besides `days`, `from`/`to`
+and `exceptDates` (`"12-25"`), a schedule can carry `season: ["MM-DD", "MM-DD"]` (every year, may wrap past
+New Year) and `exceptNth: [[weekday, n]]` (closed on the nth such weekday of the month; -1 is the last).
+Museums only show under the Museums filter or in a search, so they don't bury the day's markets and events.
+
 ## Event sources
 
 The event feed reads the sources in `data/florence-sources.json` (copied from `florence-sources.default.json` on

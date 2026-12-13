@@ -212,6 +212,8 @@ function schedMatches(s, ms) {
   if (Array.isArray(s.months) && !s.months.includes(m)) return false;
   if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(m)) return false;
   if (Array.isArray(s.exceptDates) && s.exceptDates.includes(key.slice(5))) return false;   // closed on these days every year, as "12-25"
+  if (Array.isArray(s.season)) { const md = key.slice(5), [a, b] = s.season; if (a <= b ? md < a || md > b : md < a && md > b) return false; }   // every year between these days, as ["03-28", "05-31"]; ["11-01", "02-29"] runs over New Year
+  if (Array.isArray(s.exceptNth) && s.exceptNth.some(([wd, n]) => wd === dow && (n > 0 ? Math.ceil(dom / 7) === n : dom + 7 > daysIn(y, m)))) return false;   // closed on, say, the first and last Monday of the month: [[1, 1], [1, -1]]
   if (Array.isArray(s.dates)) return s.dates.includes(key);
   if (Array.isArray(s.range) && (key < s.range[0] || key > s.range[1])) return false;
   if (Array.isArray(s.days) && !s.days.includes(dow)) return false;
@@ -475,7 +477,8 @@ function render() {
     drawCal([], t0); $('gh').hidden = true; $('fine').hidden = true;
     daysEl.append(mkHead(selDay, Math.round((selDay - t0) / 864e5)), skelList(3)); return;
   }
-  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it));
+  // Museums are open nearly every day, so under All they would bury the day's markets and events: they show with the Museums button or a search.
+  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it) && (it.cat !== 'museum' || cat === 'museum' || query.trim()));
   drawCal(all, t0);
   if (calMode === 'month' && picked === null) {
     // Month view: every day of the month that has something, each under its own heading; tapping a day in the grid scrolls to it.

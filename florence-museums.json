@@ -1,0 +1,2616 @@
+[
+ {
+  "id": "uffizi",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Uffizi Gallery",
+   "it": "Galleria degli Uffizi"
+  },
+  "where": "Piazzale degli Uffizi",
+  "q": "Galleria degli Uffizi, Piazzale degli Uffizi, Firenze",
+  "blurb": {
+   "en": "The great Medici collection in Vasari's palace by the Arno: Botticelli's Birth of Venus and Primavera, Leonardo, Michelangelo's Doni Tondo, Raphael, Titian and Caravaggio. Booking a time slot is recommended.",
+   "it": "La grande collezione medicea nel palazzo del Vasari sull'Arno: la Nascita di Venere e la Primavera di Botticelli, Leonardo, il Tondo Doni di Michelangelo, Raffaello, Tiziano e Caravaggio. Consigliata la prenotazione dell'orario."
+  },
+  "text": {
+   "en": "Tue–Sun 8:15am–6:30pm, closed Mondays",
+   "it": "Mar–Dom 8:15–18:30, chiuso il lunedì"
+  },
+  "link": "https://www.uffizi.it/en/the-uffizi",
+  "price": 2500,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:15",
+    "to": "18:30",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "corridoio-vasariano",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Vasari Corridor",
+   "it": "Corridoio Vasariano"
+  },
+  "where": "Piazzale degli Uffizi",
+  "q": "Galleria degli Uffizi, Piazzale degli Uffizi, Firenze",
+  "blurb": {
+   "en": "The private passage built for the Medici in 1565, running from the Uffizi over the Ponte Vecchio to Palazzo Pitti. Visits at a booked time only; the ticket includes the Uffizi.",
+   "it": "Il passaggio privato costruito per i Medici nel 1565, dagli Uffizi sopra Ponte Vecchio fino a Palazzo Pitti. Visite solo su prenotazione a orario; il biglietto comprende gli Uffizi."
+  },
+  "text": {
+   "en": "Tue–Sun, timed entries 10:15am–4:35pm, booking required",
+   "it": "Mar–Dom, ingressi a orario 10:15–16:35, prenotazione obbligatoria"
+  },
+  "link": "https://www.uffizi.it/",
+  "price": 4300,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:15",
+    "to": "16:35",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "palazzo-pitti",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Pitti Palace",
+   "it": "Palazzo Pitti"
+  },
+  "where": "Piazza de' Pitti 1",
+  "q": "Palazzo Pitti, Piazza de' Pitti 1, Firenze",
+  "blurb": {
+   "en": "The Medici and later royal palace across the Arno, with the Palatine Gallery (Raphael, Titian), the royal apartments, the Gallery of Modern Art and the Museum of Fashion and Costume.",
+   "it": "La reggia dei Medici e poi dei Savoia in Oltrarno, con la Galleria Palatina (Raffaello, Tiziano), gli appartamenti reali, la Galleria d'arte moderna e il Museo della Moda e del Costume."
+  },
+  "text": {
+   "en": "Tue–Sun 8:15am–6:30pm, closed Mondays",
+   "it": "Mar–Dom 8:15–18:30, chiuso il lunedì"
+  },
+  "link": "https://www.uffizi.it/",
+  "price": 1600,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:15",
+    "to": "18:30",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "giardino-boboli",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Boboli Gardens",
+   "it": "Giardino di Boboli"
+  },
+  "where": "Piazza de' Pitti 1",
+  "q": "Giardino di Boboli, Piazza de' Pitti 1, Firenze",
+  "blurb": {
+   "en": "The Medici gardens behind Palazzo Pitti: avenues, grottoes, fountains and statues climbing the hill, with views over the city. The Porcelain Museum at the top is currently closed.",
+   "it": "Il giardino mediceo alle spalle di Palazzo Pitti: viali, grotte, fontane e statue che salgono sulla collina, con vista sulla città. Il Museo delle Porcellane in cima è al momento chiuso."
+  },
+  "text": {
+   "en": "Daily from 8:15am, closing 4:30pm in winter and 7:10pm in summer; closed the first and last Monday of the month",
+   "it": "Tutti i giorni dalle 8:15, chiusura alle 16:30 d'inverno e alle 19:10 d'estate; chiuso il primo e l'ultimo lunedì del mese"
+  },
+  "link": "https://www.uffizi.it/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "16:30",
+    "season": [
+     "11-01",
+     "02-29"
+    ],
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "exceptDates": [
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "17:30",
+    "season": [
+     "03-01",
+     "03-27"
+    ],
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "exceptDates": [
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "18:30",
+    "season": [
+     "03-28",
+     "05-31"
+    ],
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "exceptDates": [
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "19:10",
+    "season": [
+     "06-01",
+     "08-31"
+    ],
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "exceptDates": [
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "18:30",
+    "season": [
+     "09-01",
+     "10-23"
+    ],
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "exceptDates": [
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "17:30",
+    "season": [
+     "10-24",
+     "10-31"
+    ],
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "exceptDates": [
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "galleria-accademia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Accademia Gallery",
+   "it": "Galleria dell'Accademia"
+  },
+  "where": "Via Ricasoli 58/60",
+  "q": "Galleria dell'Accademia, Via Ricasoli 58, Firenze",
+  "blurb": {
+   "en": "Home of Michelangelo's David and his unfinished Prisoners, with Florentine gold-ground paintings, the plaster cast gallery and a museum of musical instruments. Booking recommended.",
+   "it": "La casa del David di Michelangelo e dei suoi Prigioni non finiti, con dipinti fiorentini su fondo oro, la gipsoteca e il museo degli strumenti musicali. Consigliata la prenotazione."
+  },
+  "text": {
+   "en": "Tue–Sun 8:15am–6:50pm, closed Mondays",
+   "it": "Mar–Dom 8:15–18:50, chiuso il lunedì"
+  },
+  "link": "https://www.galleriaaccademiafirenze.it/",
+  "price": 2000,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:15",
+    "to": "18:50"
+   }
+  ]
+ },
+ {
+  "id": "museo-bargello",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Bargello Museum",
+   "it": "Museo Nazionale del Bargello"
+  },
+  "where": "Via del Proconsolo 4",
+  "q": "Museo Nazionale del Bargello, Via del Proconsolo 4, Firenze",
+  "blurb": {
+   "en": "Florence's great sculpture museum in its medieval police headquarters: Donatello's David, Michelangelo's Bacchus, Cellini, Giambologna and the della Robbia.",
+   "it": "Il grande museo della scultura nell'antico palazzo del Podestà: il David di Donatello, il Bacco di Michelangelo, Cellini, Giambologna e i della Robbia."
+  },
+  "text": {
+   "en": "Tue–Sun 8:15am–6:50pm, closed Mondays",
+   "it": "Mar–Dom 8:15–18:50, chiuso il lunedì"
+  },
+  "link": "https://www.bargellomusei.it/",
+  "price": 1200,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:15",
+    "to": "18:50"
+   }
+  ]
+ },
+ {
+  "id": "cappelle-medicee",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Medici Chapels",
+   "it": "Cappelle Medicee"
+  },
+  "where": "Piazza di Madonna degli Aldobrandini 6",
+  "q": "Cappelle Medicee, Piazza di Madonna degli Aldobrandini 6, Firenze",
+  "blurb": {
+   "en": "The Medici mausoleum at San Lorenzo: the vast inlaid-marble Chapel of the Princes and Michelangelo's New Sacristy with his tombs for Lorenzo and Giuliano de' Medici.",
+   "it": "Il mausoleo dei Medici a San Lorenzo: la grande Cappella dei Principi in marmi intarsiati e la Sagrestia Nuova di Michelangelo con le tombe di Lorenzo e Giuliano de' Medici."
+  },
+  "text": {
+   "en": "Tue–Sun 8:15am–6:50pm, closed Mondays",
+   "it": "Mar–Dom 8:15–18:50, chiuso il lunedì"
+  },
+  "link": "https://www.bargellomusei.it/",
+  "price": 1100,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:15",
+    "to": "18:50"
+   }
+  ]
+ },
+ {
+  "id": "palazzo-davanzati",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Davanzati",
+   "it": "Palazzo Davanzati"
+  },
+  "where": "Via Porta Rossa 13",
+  "q": "Palazzo Davanzati, Via Porta Rossa 13, Firenze",
+  "blurb": {
+   "en": "The Museum of the Old Florentine House: a merchant family's 14th-century palace, furnished as it was, with painted rooms, lace and everyday objects.",
+   "it": "Il Museo della Casa Fiorentina Antica: il palazzo trecentesco di una famiglia di mercanti, arredato com'era, con stanze dipinte, merletti e oggetti di vita quotidiana."
+  },
+  "text": {
+   "en": "Tue–Sun 8:15am–6:50pm, closed Mondays",
+   "it": "Mar–Dom 8:15–18:50, chiuso il lunedì"
+  },
+  "link": "https://www.bargellomusei.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:15",
+    "to": "18:50"
+   }
+  ]
+ },
+ {
+  "id": "orsanmichele",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Orsanmichele",
+   "it": "Complesso di Orsanmichele"
+  },
+  "where": "Via dell'Arte della Lana",
+  "q": "Chiesa di Orsanmichele, Via dell'Arte della Lana, Firenze",
+  "blurb": {
+   "en": "The grain hall turned guild church, with Orcagna's tabernacle inside and, upstairs, the original statues the guilds commissioned from Donatello, Ghiberti and Verrocchio.",
+   "it": "L'antico granaio diventato chiesa delle Arti, con il tabernacolo dell'Orcagna e, al piano superiore, le statue originali commissionate dalle corporazioni a Donatello, Ghiberti e Verrocchio."
+  },
+  "text": {
+   "en": "Tue–Sat 8:30am–6:30pm, Sun 8:30am–12:20pm and 1:30–6:30pm, closed Mondays",
+   "it": "Mar–Sab 8:30–18:30, Dom 8:30–12:20 e 13:30–18:30, chiuso il lunedì"
+  },
+  "link": "https://www.bargellomusei.it/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "18:30"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "18:30"
+   }
+  ]
+ },
+ {
+  "id": "museo-san-marco",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "San Marco Museum",
+   "it": "Museo di San Marco"
+  },
+  "where": "Piazza San Marco 3",
+  "q": "Museo di San Marco, Piazza San Marco 3, Firenze",
+  "blurb": {
+   "en": "The Dominican convent painted by Fra Angelico: his Annunciation at the top of the stairs, a fresco in every friar's cell, and the largest collection of his panel paintings.",
+   "it": "Il convento domenicano affrescato dal Beato Angelico: l'Annunciazione in cima alle scale, un affresco in ogni cella e la più grande raccolta delle sue tavole."
+  },
+  "text": {
+   "en": "Tue–Sun 8:30am–1:50pm, closed Mondays and the 5th Sunday of the month",
+   "it": "Mar–Dom 8:30–13:50, chiuso il lunedì e la quinta domenica del mese"
+  },
+  "link": "https://cultura.gov.it/luogo/museo-di-san-marco",
+  "price": 1100,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "13:50",
+    "exceptNth": [
+     [
+      0,
+      5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "museo-archeologico",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "National Archaeological Museum",
+   "it": "Museo Archeologico Nazionale"
+  },
+  "where": "Via della Colonna 38",
+  "q": "Museo Archeologico Nazionale, Via della Colonna 38, Firenze",
+  "blurb": {
+   "en": "Etruscan, Greek, Roman and Egyptian collections, with the bronze Chimera of Arezzo, the Arringatore and the François Vase.",
+   "it": "Collezioni etrusche, greche, romane ed egizie, con la Chimera di Arezzo, l'Arringatore e il Vaso François."
+  },
+  "text": {
+   "en": "Mon, Wed, Fri, Sat 8:30am–2pm, Tue and Thu 8:30am–7pm, open only the 1st Sunday of the month",
+   "it": "Lun, Mer, Ven, Sab 8:30–14, Mar e Gio 8:30–19, aperto solo la prima domenica del mese"
+  },
+  "link": "https://cultura.gov.it/luogo/maf-museo-archeologico-nazionale-di-firenze",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     2,
+     4
+    ],
+    "from": "08:30",
+    "to": "19:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "14:00",
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "opificio-pietre-dure",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Opificio delle Pietre Dure Museum",
+   "it": "Museo dell'Opificio delle Pietre Dure"
+  },
+  "where": "Via degli Alfani 78",
+  "q": "Museo dell'Opificio delle Pietre Dure, Via degli Alfani 78, Firenze",
+  "blurb": {
+   "en": "The museum of the Medici hardstone workshop: tables, panels and portraits made of inlaid semi-precious stones, with the tools and the stone samples used to make them.",
+   "it": "Il museo della manifattura medicea delle pietre dure: tavoli, pannelli e ritratti in commesso di pietre semipreziose, con gli attrezzi e i campioni di pietra usati per realizzarli."
+  },
+  "text": {
+   "en": "Mon–Sat 8:15am–2pm, closed Sundays and holidays",
+   "it": "Lun–Sab 8:15–14, chiuso domenica e festivi"
+  },
+  "link": "https://www.opificiodellepietredure.it/",
+  "price": 600,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "14:00"
+   }
+  ]
+ },
+ {
+  "id": "cenacolo-sant-apollonia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Last Supper of Sant'Apollonia",
+   "it": "Cenacolo di Sant'Apollonia"
+  },
+  "where": "Via XXVII Aprile 1",
+  "q": "Cenacolo di Sant'Apollonia, Via XXVII Aprile 1, Firenze",
+  "blurb": {
+   "en": "Andrea del Castagno's Last Supper, painted around 1447 on the refectory wall of a former Benedictine convent, with his Crucifixion and Resurrection above it.",
+   "it": "L'Ultima Cena di Andrea del Castagno, dipinta verso il 1447 nel refettorio di un antico convento benedettino, con sopra la Crocifissione e la Resurrezione."
+  },
+  "text": {
+   "en": "Tue–Sat 8:30am–1:50pm, also the 1st and 3rd Sunday and most Mondays (not the Monday after the 1st and 3rd Sunday)",
+   "it": "Mar–Sab 8:30–13:50, anche la prima e la terza domenica e quasi tutti i lunedì (non il lunedì dopo la prima e la terza domenica)"
+  },
+  "link": "https://museitoscana.cultura.gov.it/",
+  "price": 300,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "13:50"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "13:50",
+    "nth": 1
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "13:50",
+    "nth": 3
+   }
+  ]
+ },
+ {
+  "id": "chiostro-dello-scalzo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Chiostro dello Scalzo",
+   "it": "Chiostro dello Scalzo"
+  },
+  "where": "Via Cavour 69",
+  "q": "Chiostro dello Scalzo, Via Cavour 69, Firenze",
+  "blurb": {
+   "en": "A small cloister painted in grisaille by Andrea del Sarto with the life of St John the Baptist, a quiet stop near San Marco.",
+   "it": "Un piccolo chiostro dipinto a monocromo da Andrea del Sarto con le storie di San Giovanni Battista, una sosta tranquilla vicino a San Marco."
+  },
+  "text": {
+   "en": "Tue–Sat 8:30am–2pm, also the 1st and 3rd Sunday and most Mondays (not the Monday after the 1st and 3rd Sunday)",
+   "it": "Mar–Sab 8:30–14, anche la prima e la terza domenica e quasi tutti i lunedì (non il lunedì dopo la prima e la terza domenica)"
+  },
+  "link": "https://museitoscana.cultura.gov.it/",
+  "price": 500,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "14:00",
+    "nth": 1
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "14:00",
+    "nth": 3
+   }
+  ]
+ },
+ {
+  "id": "cenacolo-andrea-del-sarto",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Andrea del Sarto's Last Supper",
+   "it": "Cenacolo di Andrea del Sarto"
+  },
+  "where": "Via di San Salvi 16",
+  "q": "Cenacolo di Andrea del Sarto, Via di San Salvi 16, Firenze",
+  "blurb": {
+   "en": "Andrea del Sarto's luminous Last Supper in the refectory of the San Salvi abbey, with a gallery of 16th-century Florentine paintings.",
+   "it": "La luminosa Ultima Cena di Andrea del Sarto nel refettorio dell'abbazia di San Salvi, con una galleria di dipinti fiorentini del Cinquecento."
+  },
+  "text": {
+   "en": "Tue–Sun 8:30am–1:50pm, closed Mondays",
+   "it": "Mar–Dom 8:30–13:50, chiuso il lunedì"
+  },
+  "link": "https://museitoscana.cultura.gov.it/",
+  "price": 500,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "13:50"
+   }
+  ]
+ },
+ {
+  "id": "cenacolo-fuligno",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Last Supper of Fuligno",
+   "it": "Cenacolo di Fuligno"
+  },
+  "where": "Via Faenza 40",
+  "q": "Cenacolo di Fuligno, Via Faenza 40, Firenze",
+  "blurb": {
+   "en": "Perugino's Last Supper, painted with his workshop around 1490 in the refectory of a former Franciscan convent near the station.",
+   "it": "L'Ultima Cena del Perugino, dipinta con la bottega verso il 1490 nel refettorio di un antico convento francescano vicino alla stazione."
+  },
+  "text": {
+   "en": "Thu–Sat 9am–1pm",
+   "it": "Gio–Sab 9–13"
+  },
+  "link": "https://museitoscana.cultura.gov.it/",
+  "price": 500,
+  "schedules": [
+   {
+    "days": [
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "villa-la-petraia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Villa La Petraia",
+   "it": "Villa medicea La Petraia"
+  },
+  "where": "Via della Petraia 40",
+  "q": "Villa medicea La Petraia, Via della Petraia 40, Firenze",
+  "blurb": {
+   "en": "A Medici villa in Castello, later a royal residence, with terraced gardens and a park. The villa itself is seen on accompanied visits through the day.",
+   "it": "Una villa medicea a Castello, poi residenza reale, con giardini a terrazze e un parco. La villa si visita con visite accompagnate durante la giornata."
+  },
+  "text": {
+   "en": "Tue–Sun 8:30am–4:30pm (winter hours), closed Mondays",
+   "it": "Mar–Dom 8:30–16:30 (orario invernale), chiuso il lunedì"
+  },
+  "link": "https://museitoscana.cultura.gov.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "16:30"
+   }
+  ]
+ },
+ {
+  "id": "giardino-villa-castello",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Garden of Villa di Castello",
+   "it": "Giardino della Villa medicea di Castello"
+  },
+  "where": "Via di Castello 44",
+  "q": "Giardino della Villa medicea di Castello, Via di Castello 44, Firenze",
+  "blurb": {
+   "en": "The Renaissance garden of the Medici villa at Castello, with its lemon trees, the Grotto of the Animals and Ammannati's fountain of the giant Appennino.",
+   "it": "Il giardino rinascimentale della villa medicea di Castello, con i limoni, la Grotta degli Animali e la fontana dell'Appennino dell'Ammannati."
+  },
+  "text": {
+   "en": "Tue–Sun 8:30am–4:30pm (winter hours), closed Mondays",
+   "it": "Mar–Dom 8:30–16:30 (orario invernale), chiuso il lunedì"
+  },
+  "link": "https://cultura.gov.it/luogo/giardino-della-villa-medicea-di-castello",
+  "price": 500,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "16:30"
+   }
+  ]
+ },
+ {
+  "id": "museo-opera-duomo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Opera del Duomo Museum",
+   "it": "Museo dell'Opera del Duomo"
+  },
+  "where": "Piazza del Duomo 9",
+  "q": "Museo dell'Opera del Duomo, Piazza del Duomo 9, Firenze",
+  "blurb": {
+   "en": "The museum of the cathedral works: Ghiberti's original Gates of Paradise, Michelangelo's Bandini Pietà, Donatello's Mary Magdalene and a full-size model of the old cathedral front. Entry with a Duomo pass.",
+   "it": "Il museo dell'Opera del Duomo: le Porte del Paradiso originali del Ghiberti, la Pietà Bandini di Michelangelo, la Maddalena di Donatello e la ricostruzione dell'antica facciata. Ingresso con un pass del Duomo."
+  },
+  "text": {
+   "en": "Daily 8:30am–6pm, closed the 1st Tuesday of the month",
+   "it": "Tutti i giorni 8:30–18, chiuso il primo martedì del mese"
+  },
+  "link": "https://duomo.firenze.it/",
+  "price": 1500,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "18:00",
+    "exceptNth": [
+     [
+      2,
+      1
+     ]
+    ],
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cupola-brunelleschi",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Brunelleschi's Dome",
+   "it": "Cupola del Brunelleschi"
+  },
+  "where": "Piazza del Duomo",
+  "q": "Cattedrale di Santa Maria del Fiore, Piazza del Duomo, Firenze",
+  "blurb": {
+   "en": "463 steps up between the two shells of Brunelleschi's dome, past Vasari's Last Judgement frescoes, to the lantern and the best view of Florence. Timed booking required (Brunelleschi Pass).",
+   "it": "463 gradini tra le due calotte della cupola del Brunelleschi, accanto al Giudizio Universale del Vasari, fino alla lanterna e alla vista più bella su Firenze. Prenotazione a orario obbligatoria (Pass Brunelleschi)."
+  },
+  "text": {
+   "en": "Mon–Fri 8:15am–6:45pm, Sat 8:15am–4:30pm, Sun 12:45–4:30pm, booking required",
+   "it": "Lun–Ven 8:15–18:45, Sab 8:15–16:30, Dom 12:45–16:30, prenotazione obbligatoria"
+  },
+  "link": "https://duomo.firenze.it/",
+  "price": 3000,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "08:15",
+    "to": "18:45",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "08:15",
+    "to": "16:30",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "12:45",
+    "to": "16:30",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "campanile-giotto",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Giotto's Bell Tower",
+   "it": "Campanile di Giotto"
+  },
+  "where": "Piazza del Duomo",
+  "q": "Campanile di Giotto, Piazza del Duomo, Firenze",
+  "blurb": {
+   "en": "Giotto's marble bell tower beside the cathedral: 414 steps to the top for a close view of the dome. Entry with a timed booking on the Giotto or Brunelleschi Pass.",
+   "it": "Il campanile marmoreo di Giotto accanto alla cattedrale: 414 gradini fino in cima, con la cupola a due passi. Ingresso a orario con il Pass Giotto o Brunelleschi."
+  },
+  "text": {
+   "en": "Daily 8:15am–6:45pm, booking required",
+   "it": "Tutti i giorni 8:15–18:45, prenotazione obbligatoria"
+  },
+  "link": "https://duomo.firenze.it/",
+  "price": 2000,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:15",
+    "to": "18:45",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "battistero",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Baptistery of San Giovanni",
+   "it": "Battistero di San Giovanni"
+  },
+  "where": "Piazza San Giovanni",
+  "q": "Battistero di San Giovanni, Piazza San Giovanni, Firenze",
+  "blurb": {
+   "en": "Florence's octagonal baptistery, where Dante was baptised, with its golden 13th-century mosaic ceiling and Ghiberti's bronze doors (copies outside, originals in the museum). Entry with a Duomo pass.",
+   "it": "Il battistero ottagonale dove fu battezzato Dante, con la cupola a mosaici d'oro del Duecento e le porte bronzee del Ghiberti (copie all'esterno, originali al museo). Ingresso con un pass del Duomo."
+  },
+  "text": {
+   "en": "Daily 8:30am–7:30pm, 1st Sunday of the month 8:30am–1:30pm",
+   "it": "Tutti i giorni 8:30–19:30, la prima domenica del mese 8:30–13:30"
+  },
+  "link": "https://duomo.firenze.it/",
+  "price": 1500,
+  "schedules": [
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "13:30",
+    "nth": 1,
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "19:30",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "palazzo-vecchio",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Vecchio",
+   "it": "Museo di Palazzo Vecchio"
+  },
+  "where": "Piazza della Signoria",
+  "q": "Palazzo Vecchio, Piazza della Signoria, Firenze",
+  "blurb": {
+   "en": "Florence's town hall since the 1300s: the Salone dei Cinquecento, the Medici apartments, Michelangelo's Genius of Victory and the map room. The Arnolfo tower is open 9am–5pm (Thu to 2pm) and closes in the rain.",
+   "it": "Il municipio di Firenze dal Trecento: il Salone dei Cinquecento, i quartieri medicei, il Genio della Vittoria di Michelangelo e la Sala delle Carte geografiche. La Torre di Arnolfo è aperta 9–17 (gio fino alle 14) e chiude in caso di pioggia."
+  },
+  "text": {
+   "en": "Daily 9am–7pm, Thursdays 9am–2pm",
+   "it": "Tutti i giorni 9–19, giovedì 9–14"
+  },
+  "link": "https://musefirenze.it/musei/museo-di-palazzo-vecchio/",
+  "price": 1800,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "19:00"
+   },
+   {
+    "days": [
+     4
+    ],
+    "from": "09:00",
+    "to": "14:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-novecento",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo Novecento",
+   "it": "Museo Novecento"
+  },
+  "where": "Piazza di Santa Maria Novella 10",
+  "q": "Museo Novecento, Piazza di Santa Maria Novella 10, Firenze",
+  "blurb": {
+   "en": "Italian art of the 20th century and today in the former Leopoldine hospital on Piazza Santa Maria Novella, with changing exhibitions.",
+   "it": "L'arte italiana del Novecento e contemporanea nell'antico Spedale delle Leopoldine in piazza Santa Maria Novella, con mostre temporanee."
+  },
+  "text": {
+   "en": "11am–8pm, closed Thursdays",
+   "it": "11–20, chiuso il giovedì"
+  },
+  "link": "https://www.museonovecento.it/",
+  "price": 1300,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "palazzo-strozzi",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Strozzi",
+   "it": "Palazzo Strozzi"
+  },
+  "where": "Piazza degli Strozzi",
+  "q": "Palazzo Strozzi, Piazza degli Strozzi, Firenze",
+  "blurb": {
+   "en": "The Strozzi family's Renaissance palace, now Florence's main venue for big modern and contemporary exhibitions. The courtyard is free to walk into. Now showing: Broken, the Power of the Fragment (until 24 January 2027). On 24 and 31 December it closes at 8pm.",
+   "it": "Il palazzo rinascimentale degli Strozzi, oggi la principale sede fiorentina delle grandi mostre d'arte moderna e contemporanea. Il cortile è ad accesso libero. In corso: Broken. Il potere del frammento (fino al 24 gennaio 2027). Il 24 e il 31 dicembre chiude alle 20."
+  },
+  "text": {
+   "en": "Daily 10am–8pm, Thursdays until 11pm",
+   "it": "Tutti i giorni 10–20, giovedì fino alle 23"
+  },
+  "link": "https://www.palazzostrozzi.org/en/tickets-opening-hours/",
+  "price": 1500,
+  "priceMax": 2000,
+  "schedules": [
+   {
+    "range": [
+     "2026-09-25",
+     "2027-01-24"
+    ],
+    "days": [
+     4
+    ],
+    "from": "10:00",
+    "to": "23:00",
+    "exceptDates": [
+     "12-24",
+     "12-31"
+    ]
+   },
+   {
+    "range": [
+     "2026-09-25",
+     "2027-01-24"
+    ],
+    "from": "10:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-bardini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Stefano Bardini Museum",
+   "it": "Museo Stefano Bardini"
+  },
+  "where": "Via dei Renai 37",
+  "q": "Museo Stefano Bardini, Via dei Renai 37, Firenze",
+  "blurb": {
+   "en": "The palazzo of the great antiques dealer Stefano Bardini, its blue rooms crowded with sculpture, paintings, armour, carpets and furniture as he arranged them.",
+   "it": "Il palazzo del grande antiquario Stefano Bardini, con le sale blu piene di sculture, dipinti, armi, tappeti e mobili come li aveva disposti lui."
+  },
+  "text": {
+   "en": "Fri–Mon 11am–5pm, closed Tue–Thu",
+   "it": "Ven–Lun 11–17, chiuso mar–gio"
+  },
+  "link": "https://musefirenze.it/musei/museo-stefano-bardini/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     5,
+     6,
+     0,
+     1
+    ],
+    "from": "11:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "cappella-brancacci",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Brancacci Chapel",
+   "it": "Cappella Brancacci"
+  },
+  "where": "Piazza del Carmine 14",
+  "q": "Cappella Brancacci, Piazza del Carmine 14, Firenze",
+  "blurb": {
+   "en": "Masaccio and Masolino's frescoes of the life of St Peter in the church of the Carmine, finished by Filippino Lippi: where Renaissance painting began. Booking recommended; the ticket includes the Fondazione Salvatore Romano.",
+   "it": "Gli affreschi di Masaccio e Masolino con le storie di San Pietro nella chiesa del Carmine, completati da Filippino Lippi: dove nasce la pittura del Rinascimento. Consigliata la prenotazione; il biglietto comprende la Fondazione Salvatore Romano."
+  },
+  "text": {
+   "en": "Mon, Wed–Sat 10am–5pm, Sun 1–5pm, closed Tuesdays",
+   "it": "Lun, Mer–Sab 10–17, Dom 13–17, chiuso il martedì"
+  },
+  "link": "https://musefirenze.it/musei/cappella-brancacci/",
+  "price": 1500,
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "17:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "13:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "fondazione-salvatore-romano",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Fondazione Salvatore Romano",
+   "it": "Fondazione Salvatore Romano"
+  },
+  "where": "Piazza Santo Spirito 29",
+  "q": "Fondazione Salvatore Romano, Piazza Santo Spirito 29, Firenze",
+  "blurb": {
+   "en": "Romanesque and Gothic sculpture collected by the antiques dealer Salvatore Romano, shown in the old refectory of Santo Spirito under Orcagna's Last Supper and Crucifixion.",
+   "it": "Sculture romaniche e gotiche raccolte dall'antiquario Salvatore Romano, nel cenacolo di Santo Spirito sotto l'Ultima Cena e la Crocifissione dell'Orcagna."
+  },
+  "text": {
+   "en": "Sat and Mon 10am–5pm, Sun 1–5pm",
+   "it": "Sab e Lun 10–17, Dom 13–17"
+  },
+  "link": "https://musefirenze.it/musei/fondazione-salvatore-romano/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     6,
+     1
+    ],
+    "from": "10:00",
+    "to": "17:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "13:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-galileo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo Galileo",
+   "it": "Museo Galileo"
+  },
+  "where": "Piazza dei Giudici 1",
+  "q": "Museo Galileo, Piazza dei Giudici 1, Firenze",
+  "blurb": {
+   "en": "The museum of the history of science beside the Uffizi: Galileo's own telescopes and his preserved finger, Medici globes, astrolabes, clocks and scientific instruments.",
+   "it": "Il museo di storia della scienza accanto agli Uffizi: i telescopi di Galileo e il suo dito conservato, globi medicei, astrolabi, orologi e strumenti scientifici."
+  },
+  "text": {
+   "en": "Wed–Mon 9:30am–6pm, Tue 9:30am–1pm",
+   "it": "Mer–Lun 9:30–18, Mar 9:30–13"
+  },
+  "link": "https://www.museogalileo.it/",
+  "price": 1400,
+  "schedules": [
+   {
+    "days": [
+     3,
+     4,
+     5,
+     6,
+     0,
+     1
+    ],
+    "from": "09:30",
+    "to": "18:00",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     2
+    ],
+    "from": "09:30",
+    "to": "13:00",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "la-specola",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "La Specola",
+   "it": "La Specola"
+  },
+  "where": "Via Romana 17",
+  "q": "Museo La Specola, Via Romana 17, Firenze",
+  "blurb": {
+   "en": "The natural history museum's zoology collection, the oldest public science museum in Europe, with its famous 18th-century anatomical waxes (extra ticket, booking required).",
+   "it": "La sezione di zoologia del Museo di Storia Naturale, il più antico museo scientifico pubblico d'Europa, con le celebri cere anatomiche del Settecento (biglietto aggiuntivo, prenotazione obbligatoria)."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–5pm, closed Mondays",
+   "it": "Mar–Dom 9–17, chiuso il lunedì"
+  },
+  "link": "https://www.sma.unifi.it/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "orto-botanico",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Botanical Garden (Giardino dei Semplici)",
+   "it": "Orto Botanico (Giardino dei Semplici)"
+  },
+  "where": "Via Pier Antonio Micheli 3",
+  "q": "Orto Botanico Giardino dei Semplici, Via Micheli 3, Firenze",
+  "blurb": {
+   "en": "The Medici herb garden founded in 1545, now part of the university's natural history museum, with old trees, greenhouses and medicinal plants.",
+   "it": "Il giardino dei semplici fondato dai Medici nel 1545, oggi parte del Museo di Storia Naturale dell'Università, con alberi secolari, serre e piante medicinali."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–4pm (winter hours), closed Mondays",
+   "it": "Mar–Dom 10–16 (orario invernale), chiuso il lunedì"
+  },
+  "link": "https://www.sma.unifi.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "16:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-antropologia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museum of Anthropology and Ethnology",
+   "it": "Museo di Antropologia ed Etnologia"
+  },
+  "where": "Via del Proconsolo 12",
+  "q": "Museo di Antropologia ed Etnologia, Via del Proconsolo 12, Firenze",
+  "blurb": {
+   "en": "Italy's first anthropology museum, in Palazzo Nonfinito: objects from peoples around the world gathered by 19th-century explorers, including Captain Cook's voyages.",
+   "it": "Il primo museo di antropologia d'Italia, in Palazzo Nonfinito: oggetti di popoli di tutto il mondo raccolti dagli esploratori dell'Ottocento, anche dai viaggi di James Cook."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–5pm, closed Mondays",
+   "it": "Mar–Dom 9–17, chiuso il lunedì"
+  },
+  "link": "https://www.sma.unifi.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-geologia-paleontologia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museum of Geology and Palaeontology",
+   "it": "Museo di Geologia e Paleontologia"
+  },
+  "where": "Via Giorgio La Pira 4",
+  "q": "Museo di Geologia e Paleontologia, Via La Pira 4, Firenze",
+  "blurb": {
+   "en": "Fossils from Tuscany and beyond, with the skeletons of the mammoths, elephants and hippos that once lived in the Arno valley.",
+   "it": "Fossili della Toscana e non solo, con gli scheletri di mammut, elefanti e ippopotami che un tempo vivevano nel Valdarno."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–5pm, closed Mondays",
+   "it": "Mar–Dom 9–17, chiuso il lunedì"
+  },
+  "link": "https://www.sma.unifi.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-preistoria",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museum of Prehistory",
+   "it": "Museo Fiorentino di Preistoria"
+  },
+  "where": "Via dell'Oriuolo 24",
+  "q": "Museo Fiorentino di Preistoria, Via dell'Oriuolo 24, Firenze",
+  "blurb": {
+   "en": "A small museum of prehistoric tools, bones and finds from Tuscany, Europe and Africa, run by the Paolo Graziosi institute.",
+   "it": "Un piccolo museo di strumenti, ossa e reperti preistorici della Toscana, dell'Europa e dell'Africa, curato dall'istituto Paolo Graziosi."
+  },
+  "text": {
+   "en": "Mon 2–6:30pm, Tue and Thu 9:30am–12:30pm and 3:30–6:30pm, Wed and Fri 9:30am–12:30pm, Sat 10am–1pm",
+   "it": "Lun 14–18:30, Mar e Gio 9:30–12:30 e 15:30–18:30, Mer e Ven 9:30–12:30, Sab 10–13"
+  },
+  "link": "https://www.destinationflorence.com/en/points-interest/museo-e-istituto-fiorentino-di-preistoria",
+  "price": 450,
+  "schedules": [
+   {
+    "days": [
+     1
+    ],
+    "from": "14:00",
+    "to": "18:30"
+   },
+   {
+    "days": [
+     2,
+     4
+    ],
+    "from": "09:30",
+    "to": "18:30"
+   },
+   {
+    "days": [
+     3,
+     5
+    ],
+    "from": "09:30",
+    "to": "12:30"
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "10:00",
+    "to": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "fondazione-scienza-tecnica",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Fondazione Scienza e Tecnica",
+   "it": "Fondazione Scienza e Tecnica"
+  },
+  "where": "Via Giusti 29",
+  "q": "Fondazione Scienza e Tecnica, Via Giusti 29, Firenze",
+  "blurb": {
+   "en": "The 19th-century physics cabinet of the Istituto Tecnico Toscano, with hundreds of original instruments, plus a planetarium with workshops on booking.",
+   "it": "Il Gabinetto di Fisica ottocentesco dell'Istituto Tecnico Toscano, con centinaia di strumenti originali, e un planetario con attività su prenotazione."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–1pm and 2–5:30pm, closed Mondays",
+   "it": "Mar–Dom 9–13 e 14–17:30, chiuso il lunedì"
+  },
+  "link": "https://www.fstfirenze.it/en/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "17:30"
+   }
+  ]
+ },
+ {
+  "id": "santa-croce",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of Santa Croce",
+   "it": "Basilica di Santa Croce"
+  },
+  "where": "Piazza di Santa Croce 16",
+  "q": "Basilica di Santa Croce, Piazza di Santa Croce, Firenze",
+  "blurb": {
+   "en": "The great Franciscan church with the tombs of Michelangelo, Galileo and Machiavelli, Giotto's frescoes, Brunelleschi's Pazzi Chapel and Cimabue's Crucifix in the museum.",
+   "it": "La grande chiesa francescana con le tombe di Michelangelo, Galileo e Machiavelli, gli affreschi di Giotto, la Cappella Pazzi del Brunelleschi e il Crocifisso di Cimabue nel museo."
+  },
+  "text": {
+   "en": "Mon–Sat 9:30am–5:30pm, Sun and holidays 2–5:30pm",
+   "it": "Lun–Sab 9:30–17:30, domenica e festivi 14–17:30"
+  },
+  "link": "https://www.santacroceopera.it/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:30",
+    "to": "17:30"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "14:00",
+    "to": "17:30"
+   }
+  ]
+ },
+ {
+  "id": "santa-maria-novella",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Santa Maria Novella",
+   "it": "Santa Maria Novella"
+  },
+  "where": "Piazza di Santa Maria Novella",
+  "q": "Basilica di Santa Maria Novella, Piazza di Santa Maria Novella, Firenze",
+  "blurb": {
+   "en": "The Dominican basilica and museum: Masaccio's Trinity, Giotto's Crucifix, Ghirlandaio's Tornabuoni Chapel and the frescoed Spanish Chapel and Green Cloister.",
+   "it": "La basilica e il museo domenicano: la Trinità di Masaccio, il Crocifisso di Giotto, la Cappella Tornabuoni del Ghirlandaio, il Cappellone degli Spagnoli e il Chiostro Verde."
+  },
+  "text": {
+   "en": "Mon–Thu 9am–5:30pm, Fri 11am–5:30pm, Sat 9am–5pm, Sun and holidays 1–5pm",
+   "it": "Lun–Gio 9–17:30, Ven 11–17:30, Sab 9–17, domenica e festivi 13–17"
+  },
+  "link": "https://www.smn.it/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "from": "09:00",
+    "to": "17:30"
+   },
+   {
+    "days": [
+     5
+    ],
+    "from": "11:00",
+    "to": "17:30"
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "09:00",
+    "to": "17:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "13:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "basilica-san-lorenzo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of San Lorenzo",
+   "it": "Basilica di San Lorenzo"
+  },
+  "where": "Piazza San Lorenzo 9",
+  "q": "Basilica di San Lorenzo, Piazza San Lorenzo 9, Firenze",
+  "blurb": {
+   "en": "The Medici parish church by Brunelleschi, with his Old Sacristy, Donatello's pulpits and the Treasury museum. Michelangelo's Laurentian Library is next door.",
+   "it": "La chiesa di famiglia dei Medici, del Brunelleschi, con la Sagrestia Vecchia, i pulpiti di Donatello e il Museo del Tesoro. Accanto c'è la Biblioteca Laurenziana di Michelangelo."
+  },
+  "text": {
+   "en": "Mon–Sat 10am–5:30pm, closed Sundays",
+   "it": "Lun–Sab 10–17:30, chiuso la domenica"
+  },
+  "link": "https://www.operamedicealaurenziana.it/",
+  "price": 900,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "17:30"
+   }
+  ]
+ },
+ {
+  "id": "biblioteca-laurenziana",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Laurentian Library",
+   "it": "Biblioteca Medicea Laurenziana"
+  },
+  "where": "Piazza San Lorenzo 9",
+  "q": "Biblioteca Medicea Laurenziana, Piazza San Lorenzo 9, Firenze",
+  "blurb": {
+   "en": "Michelangelo's library for the Medici in the San Lorenzo cloister, with its sculptural staircase and reading room, and exhibitions of rare manuscripts.",
+   "it": "La biblioteca progettata da Michelangelo per i Medici nel chiostro di San Lorenzo, con il celebre scalone e la sala di lettura, e mostre di manoscritti rari."
+  },
+  "text": {
+   "en": "Mon–Fri 10am–1:30pm, closed weekends and holidays",
+   "it": "Lun–Ven 10–13:30, chiuso sabato, domenica e festivi"
+  },
+  "link": "https://bml.firenze.sbn.it/",
+  "price": 700,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "10:00",
+    "to": "13:30"
+   }
+  ]
+ },
+ {
+  "id": "palazzo-medici-riccardi",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Medici Riccardi",
+   "it": "Palazzo Medici Riccardi"
+  },
+  "where": "Via Cavour 3",
+  "q": "Palazzo Medici Riccardi, Via Cavour 3, Firenze",
+  "blurb": {
+   "en": "The first Medici palace, by Michelozzo, with Benozzo Gozzoli's Procession of the Magi in the chapel and Luca Giordano's gilded gallery.",
+   "it": "Il primo palazzo dei Medici, di Michelozzo, con il Corteo dei Magi di Benozzo Gozzoli nella cappella e la galleria dorata di Luca Giordano."
+  },
+  "text": {
+   "en": "9am–7pm, closed Wednesdays",
+   "it": "9–19, chiuso il mercoledì"
+  },
+  "link": "https://www.palazzomediciriccardi.it/",
+  "price": 1000,
+  "priceMax": 1500,
+  "schedules": [
+   {
+    "days": [
+     4,
+     5,
+     6,
+     0,
+     1,
+     2
+    ],
+    "from": "09:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "casa-buonarroti",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Casa Buonarroti",
+   "it": "Casa Buonarroti"
+  },
+  "where": "Via Ghibellina 70",
+  "q": "Casa Buonarroti, Via Ghibellina 70, Firenze",
+  "blurb": {
+   "en": "The house Michelangelo bought for his family, with two of his earliest sculptures, the Madonna of the Stairs and the Battle of the Centaurs, and his drawings.",
+   "it": "La casa che Michelangelo acquistò per la famiglia, con due delle sue prime sculture, la Madonna della Scala e la Battaglia dei Centauri, e i suoi disegni."
+  },
+  "text": {
+   "en": "10am–4:30pm, closed Tuesdays",
+   "it": "10–16:30, chiuso il martedì"
+  },
+  "link": "https://www.casabuonarroti.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     3,
+     4,
+     5,
+     6,
+     0,
+     1
+    ],
+    "from": "10:00",
+    "to": "16:30",
+    "exceptDates": [
+     "01-01",
+     "08-15",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "casa-di-dante",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Casa di Dante Museum",
+   "it": "Museo Casa di Dante"
+  },
+  "where": "Via Santa Margherita 1",
+  "q": "Museo Casa di Dante, Via Santa Margherita 1, Firenze",
+  "blurb": {
+   "en": "A museum of Dante's life and Florence in his time, in the medieval quarter where he was born, a few steps from the little church where he first saw Beatrice.",
+   "it": "Un museo sulla vita di Dante e la Firenze del suo tempo, nel quartiere medievale dove nacque, a pochi passi dalla chiesetta dove vide per la prima volta Beatrice."
+  },
+  "text": {
+   "en": "Daily 10am–6pm",
+   "it": "Tutti i giorni 10–18"
+  },
+  "link": "https://www.museocasadidante.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "18:00",
+    "exceptDates": [
+     "12-24",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "museo-innocenti",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo degli Innocenti",
+   "it": "Museo degli Innocenti"
+  },
+  "where": "Piazza della Santissima Annunziata 13",
+  "q": "Museo degli Innocenti, Piazza della Santissima Annunziata 13, Firenze",
+  "blurb": {
+   "en": "Brunelleschi's foundling hospital, with della Robbia's babies on the loggia, Ghirlandaio's Adoration of the Magi, the story of the children raised there and a rooftop café.",
+   "it": "L'Ospedale degli Innocenti del Brunelleschi, con i putti dei della Robbia sulla loggia, l'Adorazione dei Magi del Ghirlandaio, la storia dei bambini accolti e la caffetteria sulla terrazza."
+  },
+  "text": {
+   "en": "Daily 9:30am–7pm",
+   "it": "Tutti i giorni 9:30–19"
+  },
+  "link": "https://www.museodeglinnocenti.it/",
+  "price": 1100,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:30",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-stibbert",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Stibbert Museum",
+   "it": "Museo Stibbert"
+  },
+  "where": "Via Federico Stibbert 26",
+  "q": "Museo Stibbert, Via Federico Stibbert 26, Firenze",
+  "blurb": {
+   "en": "Frederick Stibbert's villa on the Montughi hill, packed with his collection of arms and armour from Europe, the Middle East and Japan, plus paintings, costumes and furniture, with a romantic garden. From November to early April visits are guided, leaving every half hour.",
+   "it": "La villa di Frederick Stibbert sulla collina di Montughi, con la sua collezione di armi e armature europee, islamiche e giapponesi, dipinti, costumi e arredi, e un giardino romantico. Da novembre all'inizio di aprile le visite sono guidate, con partenze ogni mezz'ora."
+  },
+  "text": {
+   "en": "Mon–Wed 10am–2pm, Fri–Sun 10am–6pm, closed Thursdays",
+   "it": "Lun–Mer 10–14, Ven–Dom 10–18, chiuso il giovedì"
+  },
+  "link": "https://www.museostibbert.it/",
+  "price": 1200,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3
+    ],
+    "from": "10:00",
+    "to": "14:00",
+    "exceptDates": [
+     "01-01",
+     "05-01",
+     "08-15",
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "18:00",
+    "exceptDates": [
+     "01-01",
+     "05-01",
+     "08-15",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "museo-horne",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo Horne",
+   "it": "Museo Horne"
+  },
+  "where": "Via de' Benci 6",
+  "q": "Museo Horne, Via de' Benci 6, Firenze",
+  "blurb": {
+   "en": "The Renaissance palazzo of the English art historian Herbert Horne, furnished with his collection of paintings, drawings, furniture and household objects, including a Giotto.",
+   "it": "Il palazzo rinascimentale dello storico dell'arte inglese Herbert Horne, arredato con la sua collezione di dipinti, disegni, mobili e oggetti, tra cui un Giotto."
+  },
+  "text": {
+   "en": "10am–2pm, closed Wednesdays and holidays",
+   "it": "10–14, chiuso il mercoledì e i festivi"
+  },
+  "link": "https://www.museohorne.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     4,
+     5,
+     6,
+     0,
+     1,
+     2
+    ],
+    "from": "10:00",
+    "to": "14:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-marino-marini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo Marino Marini and Rucellai Chapel",
+   "it": "Museo Marino Marini e Cappella Rucellai"
+  },
+  "where": "Piazza San Pancrazio 1",
+  "q": "Museo Marino Marini, Piazza San Pancrazio 1, Firenze",
+  "blurb": {
+   "en": "Marino Marini's horses and riders in the deconsecrated church of San Pancrazio, with Leon Battista Alberti's Holy Sepulchre in the Rucellai Chapel.",
+   "it": "I cavalli e cavalieri di Marino Marini nell'ex chiesa di San Pancrazio, con il Sacello del Santo Sepolcro di Leon Battista Alberti nella Cappella Rucellai."
+  },
+  "text": {
+   "en": "Sat–Mon 10am–7pm",
+   "it": "Sab–Lun 10–19"
+  },
+  "link": "https://www.museomarinomarini.it/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     6,
+     0,
+     1
+    ],
+    "from": "10:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-misericordia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo della Misericordia",
+   "it": "Museo della Misericordia"
+  },
+  "where": "Piazza del Duomo 19/20",
+  "q": "Museo della Misericordia, Piazza del Duomo 20, Firenze",
+  "blurb": {
+   "en": "The art and history of the Misericordia, the world's oldest lay volunteer brotherhood, founded in 1244 and still running ambulances from Piazza del Duomo.",
+   "it": "Arte e storia della Misericordia, la più antica confraternita di volontariato laico al mondo, fondata nel 1244 e ancora attiva in piazza del Duomo."
+  },
+  "text": {
+   "en": "Mon, Wed, Fri, Sat 10am–1pm",
+   "it": "Lun, Mer, Ven, Sab 10–13"
+  },
+  "link": "https://www.misericordia.firenze.it/",
+  "price": 800,
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "13:00"
+   }
+  ]
+ },
+ {
+  "id": "sinagoga-museo-ebraico",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Synagogue and Jewish Museum",
+   "it": "Sinagoga e Museo Ebraico"
+  },
+  "where": "Via Luigi Carlo Farini 6",
+  "q": "Sinagoga di Firenze, Via Luigi Carlo Farini 6, Firenze",
+  "blurb": {
+   "en": "Florence's great 19th-century synagogue, with its green copper dome and Moorish interior, and a museum of the city's Jewish history upstairs.",
+   "it": "La grande sinagoga ottocentesca di Firenze, con la cupola verde di rame e gli interni in stile moresco, e al piano superiore un museo sulla storia ebraica della città."
+  },
+  "text": {
+   "en": "Sun–Thu 10am–5:30pm (October to May), closed Fridays, Saturdays and Jewish holidays",
+   "it": "Dom–Gio 10–17:30 (da ottobre a maggio), chiuso venerdì, sabato e festività ebraiche"
+  },
+  "link": "https://www.firenzebraica.it/",
+  "price": 900,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "from": "10:00",
+    "to": "17:30"
+   }
+  ]
+ },
+ {
+  "id": "museo-ferragamo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo Salvatore Ferragamo",
+   "it": "Museo Salvatore Ferragamo"
+  },
+  "where": "Via de' Tornabuoni 2",
+  "q": "Museo Salvatore Ferragamo, Piazza Santa Trinita 5r, Firenze",
+  "blurb": {
+   "en": "The shoemaker to the stars' museum in Palazzo Spini Feroni, his company headquarters, with changing exhibitions drawn from thousands of his shoes and designs.",
+   "it": "Il museo del calzolaio delle dive in Palazzo Spini Feroni, sede dell'azienda, con mostre a rotazione tratte da migliaia di sue scarpe e modelli."
+  },
+  "text": {
+   "en": "Daily 10:30am–7:30pm",
+   "it": "Tutti i giorni 10:30–19:30"
+  },
+  "link": "https://museo.ferragamo.com/en",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:30",
+    "to": "19:30"
+   }
+  ]
+ },
+ {
+  "id": "palazzo-gucci",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Gucci",
+   "it": "Palazzo Gucci"
+  },
+  "where": "Piazza della Signoria 10",
+  "q": "Palazzo Gucci, Piazza della Signoria 10, Firenze",
+  "blurb": {
+   "en": "Gucci's house in the 14th-century Palazzo della Mercanzia on Piazza della Signoria, with exhibitions on the brand's history, a boutique and a restaurant.",
+   "it": "La casa di Gucci nel trecentesco Palazzo della Mercanzia in piazza della Signoria, con mostre sulla storia del marchio, una boutique e un ristorante."
+  },
+  "text": {
+   "en": "Daily 10am–7pm",
+   "it": "Tutti i giorni 10–19"
+  },
+  "link": "https://www.gucci.com/",
+  "price": 1200,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "officina-santa-maria-novella",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Officina Profumo-Farmaceutica di Santa Maria Novella",
+   "it": "Officina Profumo-Farmaceutica di Santa Maria Novella"
+  },
+  "where": "Via della Scala 16",
+  "q": "Officina Profumo-Farmaceutica di Santa Maria Novella, Via della Scala 16, Firenze",
+  "blurb": {
+   "en": "The Dominican friars' pharmacy, selling perfumes and remedies since 1612, with frescoed historic rooms and a small museum of old jars and tools. Free to visit.",
+   "it": "L'antica spezieria dei frati domenicani, che vende profumi e rimedi dal 1612, con sale storiche affrescate e un piccolo museo di vasi e strumenti. Ingresso libero."
+  },
+  "text": {
+   "en": "Daily 9:30am–8pm",
+   "it": "Tutti i giorni 9:30–20"
+  },
+  "link": "https://www.smnovella.com/",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:30",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "collezione-casamonti",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Collezione Roberto Casamonti",
+   "it": "Collezione Roberto Casamonti"
+  },
+  "where": "Lungarno Serristori 17",
+  "q": "Collezione Roberto Casamonti, Lungarno Serristori 17, Firenze",
+  "blurb": {
+   "en": "A private collection of 20th-century and contemporary art, from Picasso, Klee and de Chirico to Fontana, Burri and Warhol.",
+   "it": "Una collezione privata d'arte del Novecento e contemporanea, da Picasso, Klee e de Chirico a Fontana, Burri e Warhol."
+  },
+  "text": {
+   "en": "Tue–Sat 10am–7pm, closed Sundays, Mondays and holidays",
+   "it": "Mar–Sab 10–19, chiuso domenica, lunedì e festivi"
+  },
+  "link": "https://www.collezionerobertocasamonti.com/",
+  "price": 1500,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-zeffirelli",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Franco Zeffirelli Foundation",
+   "it": "Museo della Fondazione Franco Zeffirelli"
+  },
+  "where": "Piazza San Firenze 5",
+  "q": "Fondazione Franco Zeffirelli, Piazza San Firenze 5, Firenze",
+  "blurb": {
+   "en": "The Florentine director's sketches, costumes and set designs for opera, theatre and film, in the San Firenze complex.",
+   "it": "Bozzetti, costumi e scenografie del regista fiorentino per l'opera, il teatro e il cinema, nel complesso di San Firenze."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–6pm, closed Mondays",
+   "it": "Mar–Dom 10–18, chiuso il lunedì"
+  },
+  "link": "https://www.fondazionefrancozeffirelli.com/",
+  "price": 1200,
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-de-medici",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo de' Medici",
+   "it": "Museo de' Medici"
+  },
+  "where": "Via degli Alfani (Rotonda del Brunelleschi)",
+  "q": "Museo de' Medici, Rotonda del Brunelleschi, Via degli Alfani, Firenze",
+  "blurb": {
+   "en": "A museum about the Medici family, their portraits, stories and objects, in Brunelleschi's Rotonda near the Accademia.",
+   "it": "Un museo dedicato alla famiglia Medici, con ritratti, storie e oggetti, nella Rotonda del Brunelleschi vicino all'Accademia."
+  },
+  "text": {
+   "en": "Daily 10am–6pm",
+   "it": "Tutti i giorni 10–18"
+  },
+  "link": "https://www.visittuscany.com/en/attractions/museum-de-medici/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "leonardo-interactive-museum",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Leonardo Interactive Museum",
+   "it": "Leonardo Interactive Museum"
+  },
+  "where": "Via dei Servi 66/68r",
+  "q": "Leonardo Interactive Museum, Via dei Servi 66, Firenze",
+  "blurb": {
+   "en": "Working models of Leonardo da Vinci's machines built from his notebooks, many of them hands-on, between the Duomo and the Accademia. Good with children.",
+   "it": "Modelli funzionanti delle macchine di Leonardo da Vinci costruiti dai suoi codici, molti da toccare con mano, tra il Duomo e l'Accademia. Adatto ai bambini."
+  },
+  "text": {
+   "en": "Mon–Fri 10am–7pm, Sat 9:30am–7:30pm, Sun 9:30am–7pm, open every day",
+   "it": "Lun–Ven 10–19, Sab 9:30–19:30, Dom 9:30–19, aperto tutti i giorni"
+  },
+  "link": "https://www.leonardointeractivemuseum.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "10:00",
+    "to": "19:00"
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "09:30",
+    "to": "19:30"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "09:30",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "hzero",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "HZERO Model Railway Museum",
+   "it": "HZERO Museo del treno"
+  },
+  "where": "Piazza degli Ottaviani 2r",
+  "q": "HZERO, Piazza degli Ottaviani 2, Firenze",
+  "blurb": {
+   "en": "One of Europe's largest model railways, a 280-square-metre layout of Italian landscapes with trains running through, near Santa Maria Novella.",
+   "it": "Uno dei più grandi plastici ferroviari d'Europa, 280 metri quadrati di paesaggi italiani attraversati dai treni, vicino a Santa Maria Novella."
+  },
+  "text": {
+   "en": "Wed–Sun 10am–7pm, closed Mondays and Tuesdays",
+   "it": "Mer–Dom 10–19, chiuso lunedì e martedì"
+  },
+  "link": "https://www.hzero.com/",
+  "price": 1400,
+  "schedules": [
+   {
+    "days": [
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-del-calcio",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Football Museum, Coverciano",
+   "it": "Museo del Calcio, Coverciano"
+  },
+  "where": "Viale Aldo Palazzeschi 20",
+  "q": "Museo del Calcio, Viale Aldo Palazzeschi 20, Firenze",
+  "blurb": {
+   "en": "The Italian national team's museum at its Coverciano training centre, with shirts, trophies and the four World Cups' memorabilia.",
+   "it": "Il museo della Nazionale italiana al centro tecnico di Coverciano, con maglie, trofei e i cimeli dei quattro Mondiali."
+  },
+  "text": {
+   "en": "Daily 10am–6pm",
+   "it": "Tutti i giorni 10–18"
+  },
+  "link": "https://www.figc.it/en/museum/",
+  "price": 1200,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "casa-guidi",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Casa Guidi",
+   "it": "Casa Guidi"
+  },
+  "where": "Piazza San Felice 8",
+  "q": "Casa Guidi, Piazza San Felice 8, Firenze",
+  "blurb": {
+   "en": "The apartment where the poets Elizabeth Barrett and Robert Browning lived from 1847 to 1861, restored with their furniture. Closed December to March.",
+   "it": "L'appartamento dove i poeti Elizabeth Barrett e Robert Browning vissero dal 1847 al 1861, restaurato con i loro arredi. Chiuso da dicembre a marzo."
+  },
+  "text": {
+   "en": "Apr–Nov: Mon, Wed, Fri 3–6pm",
+   "it": "Apr–Nov: Lun, Mer, Ven 15–18"
+  },
+  "link": "https://www.landmarktrust.org.uk/news-and-events/visiting-landmarks/visiting-casa-guidi",
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     5
+    ],
+    "from": "15:00",
+    "to": "18:00",
+    "months": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ {
+  "id": "giardino-bardini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Bardini Garden",
+   "it": "Giardino Bardini"
+  },
+  "where": "Costa San Giorgio 2",
+  "q": "Giardino Bardini, Costa San Giorgio 2, Firenze",
+  "blurb": {
+   "en": "A terraced garden on the hill below the Belvedere fort, with a baroque staircase, a wisteria tunnel and one of the best views of the city. A combined ticket with Boboli is available.",
+   "it": "Un giardino a terrazze sulla collina sotto il Forte di Belvedere, con la scalinata barocca, il pergolato di glicine e una delle viste più belle sulla città. Biglietto cumulativo con Boboli."
+  },
+  "text": {
+   "en": "Daily 10am–4pm (winter hours), closed the first and last Monday of the month",
+   "it": "Tutti i giorni 10–16 (orario invernale), chiuso il primo e l'ultimo lunedì del mese"
+  },
+  "link": "https://www.visittuscany.com/it/attrazioni/villa-e-giardino-bardini/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "16:00",
+    "exceptNth": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      -1
+     ]
+    ]
+   }
+  ]
+ }
+]

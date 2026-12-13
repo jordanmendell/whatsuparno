@@ -30,6 +30,8 @@ function writeJson(file, obj) {
 // data/florence.json: the markets (and any hand-written events). Starts as a copy of florence.default.json.
 // data/florence-sources.json: where the events feed reads from. Starts as a copy of florence-sources.default.json.
 // data/florence-feed.json: the events read from those sources, refreshed every SYNC_HOURS.
+// florence-museums.json: the museums, open most days. Each is marked sync, so it reaches saved lists too (see florenceList).
+const MUSEUMS_FILE = path.join(__dirname, 'florence-museums.json');
 const DEFAULT_FILE = path.join(__dirname, 'florence.default.json'), DEFAULT_SOURCES_FILE = path.join(__dirname, 'florence-sources.default.json');
 const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
@@ -77,7 +79,7 @@ async function sync() {   // keeps the last good list when every source is down:
 // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
 function florenceList() {
   const l = readJson(FLORENCE_FILE, []);
-  const defs = new Map((readJson(DEFAULT_FILE, []) || []).map((d) => [d.id, d]));
+  const defs = new Map([].concat(readJson(DEFAULT_FILE, []) || [], readJson(MUSEUMS_FILE, []) || []).map((d) => [d.id, d]));
   const out = (Array.isArray(l) ? l : []).map((it) => {
     const d = it && defs.get(it.id); if (!d) return it;
     const o = { ...it };
