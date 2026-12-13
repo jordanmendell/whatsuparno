@@ -141,6 +141,7 @@
   .tab .line.owedit { font-size: 14px; opacity: .85; }
   .tab .line.owedgrand { border-top: 2px dashed #e0705f; margin-top: 8px; padding-top: 8px; }
   .owedbanner button { margin-top: 12px; width: 100%; min-height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink, #fff); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .paybanner.withrate .ratebox { margin: 10px 0 0; border: 0; padding: 4px 0 0; background: transparent; font-weight: 400; }
   .paybanner { position: sticky; top: 0; z-index: 30; margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--card, #fff); border: 2px solid var(--accent); font-weight: 600; text-align: center; }
   .tabline { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin: 0 0 8px; padding: 11px 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink, #fff); font: inherit; cursor: pointer; text-align: left; transition: box-shadow .3s; }
   .tabline .tlwrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -2092,7 +2093,7 @@ function renderTable() {
     if (lastTable.fun) tb.append(cheersButton());
   }
   if (Date.now() < thanksUntil) tb.prepend(el('div', { className: 'ratebox' }, el('b', { textContent: t('rateThanks'), style: 'margin:0' })));
-  else if (lastTable.rate && !ratedIds.has(lastTable.rate.id)) tb.prepend(rateBox(lastTable.rate.id));
+  else if (lastTable.rate && !ratedIds.has(lastTable.rate.id) && lastTable.rate.id !== rateInBanner) tb.prepend(rateBox(lastTable.rate.id));
   renderOwedAll();
   renderReorder();
   updateNav();
@@ -2100,7 +2101,14 @@ function renderTable() {
 // After an open tab is paid (online or at the bar) ask once how the service was: three faces and an optional note.
 const ratedIds = (() => { try { return new Set(JSON.parse(localStorage.getItem('ratedTabs') || '[]')); } catch { return new Set(); } })();
 function markRated(id) { ratedIds.add(id); try { localStorage.setItem('ratedTabs', JSON.stringify([...ratedIds].slice(-20))); } catch {} }
-let ratePick = 0, rateNoteMem = '', thanksUntil = 0;
+let ratePick = 0, rateNoteMem = '', thanksUntil = 0, rateInBanner = null;
+// Right after a tab is paid: the rating question sits in the green "paid" banner at the top, where the guest is already looking
+function endBannerRate(thanks) { if (rateInBanner === null) return; rateInBanner = null; if (thanks) { payBanner(t('rateThanks')); clearTimeout(payBannerTimer); payBannerTimer = setTimeout(hidePayBanner, 4000); } else hidePayBanner(); }
+function payRated(msg, id) {
+  payBanner(msg, true); clearTimeout(payBannerTimer);
+  rateInBanner = id; payBannerEl.classList.add('withrate'); payBannerEl.append(rateBox(id));
+  payBannerTimer = setTimeout(() => { rateInBanner = null; hidePayBanner(); renderTable(); }, 60000);   // unanswered: the same question stays in Your table
+}
 function rateBox(id) {
   const box = el('div', { className: 'ratebox', role: 'group', 'aria-label': t('rateQ') });
   box.append(el('b', { textContent: t('rateQ') }));
@@ -2112,11 +2120,11 @@ function rateBox(id) {
     b.onclick = () => { ratePick = v; for (const x of faces.children) x.setAttribute('aria-pressed', String(x === b)); note.hidden = false; btns.hidden = false; };
     faces.append(b);
   }
-  skip.onclick = () => { markRated(id); ratePick = 0; rateNoteMem = ''; renderTable(); };
+  skip.onclick = () => { markRated(id); ratePick = 0; rateNoteMem = ''; endBannerRate(); renderTable(); };
   send.onclick = async () => {
     send.disabled = true;
     try { await fetch('/api/rating', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: table, id, score: ratePick, note: note.value }) }); } catch {}
-    markRated(id); ratePick = 0; rateNoteMem = '';
+    markRated(id); ratePick = 0; rateNoteMem = ''; endBannerRate(true);
     thanksUntil = Date.now() + 4000; renderTable(); setTimeout(renderTable, 4100);
   };
   box.append(faces, note, btns);
@@ -2144,7 +2152,7 @@ const PAY_BANNER_SECS = 15;   // result messages (paid, failed, ...) disappear o
 function hidePayBanner() { clearTimeout(payBannerTimer); if (payBannerEl) payBannerEl.hidden = true; }   // e.g. when a new order makes "Paid" no longer the whole story
 function payBanner(msg, keep) {
   if (!payBannerEl) { payBannerEl = el('div', { className: 'paybanner', role: 'status' }); document.body.prepend(payBannerEl); }
-  payBannerEl.textContent = msg; payBannerEl.hidden = false;
+  payBannerEl.textContent = msg; payBannerEl.classList.remove('withrate'); payBannerEl.hidden = false;
   clearTimeout(payBannerTimer);
   if (!keep) payBannerTimer = setTimeout(() => { payBannerEl.hidden = true; }, PAY_BANNER_SECS * 1000);
 }
@@ -2158,7 +2166,7 @@ function payBanner(msg, keep) {
     let j = null;
     try { const r = await fetch('/api/pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref }) }); if (r.ok) j = await r.json(); } catch (e) {}
     if (j && j.status === 'paid' && j.kind === 'order') { payBanner(''); hidePayBanner(); cart = {}; renderMenu(); updateCart(); enqueuePopup('sent', (j.lines || []).map((l) => `${l.qty} \u00d7 ${tr(l.name)}`)); return; }
-    if (j && j.status === 'paid') { payBanner(t('payDone')); refreshTable(); loadOwed(); return; }
+    if (j && j.status === 'paid') { payBanner(t('payDone')); await refreshTable(); loadOwed(); if (lastTable && lastTable.rate && !ratedIds.has(lastTable.rate.id)) payRated(t('payDone'), lastTable.rate.id); renderTable(); return; }
     if (j && j.status === 'review') { payBanner(t('payReview')); refreshTable(); return; }
     if (j && j.status === 'failed') { payBanner(t('payFail')); return; }
     await new Promise((r) => setTimeout(r, 3000));
