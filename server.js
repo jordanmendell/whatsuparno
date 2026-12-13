@@ -95,7 +95,7 @@ function florenceList() {
 }
 
 // ---------- http ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 const BUILD_ID = process.env.BUILD_ID || (() => {
   const h = crypto.createHash('sha1');
   for (const f of ['server.js', 'florence-feed.js']) h.update(fs.readFileSync(path.join(__dirname, f)));
@@ -115,6 +115,16 @@ function send(req, res, code, body) {
   const json = typeof body !== 'string';
   sendBody(req, res, code, { 'Content-Type': json ? 'application/json' : 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }, Buffer.from(json ? JSON.stringify(body) : body));
 }
+// Public listings: an ETag lets a returning visitor get "not changed" instead of the whole list, and the gzipped copy is kept so it isn't recompressed for every visitor.
+const zipped = new Map();
+function sendListing(req, res, body) {
+  const raw = Buffer.from(JSON.stringify(body)), tag = etagOf(raw);
+  const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', ETag: tag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304, headers); return res.end(); }
+  if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, { ...headers, 'Content-Length': raw.length }); return res.end(raw); }
+  let z = zipped.get(tag); if (!z) { z = zlib.gzipSync(raw); if (zipped.size > 8) zipped.clear(); zipped.set(tag, z); }
+  res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': z.length }); res.end(z);
+}
 function sendFile(req, res, full) {
   const ext = path.extname(full), type = MIME[ext] || 'application/octet-stream';
   let body = fs.readFileSync(full);
@@ -123,7 +133,8 @@ function sendFile(req, res, full) {
     const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
     body = Buffer.from(body.toString('utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : ''));
   }
-  const tag = etagOf(body), cache = ext === '.png' || ext === '.jpg' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
+  // Files the page asks for with ?v=<build> change name on every release, so browsers may keep them for a year.
+  const tag = etagOf(body), cache = /[?&]v=/.test(req.url) && ext !== '.html' ? 'public, max-age=31536000, immutable' : ext === '.png' || ext === '.jpg' || ext === '.woff2' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
   if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': cache }); return res.end(); }
   sendBody(req, res, 200, { 'Content-Type': type, 'Cache-Control': cache, ETag: tag }, body);
 }
@@ -144,8 +155,8 @@ async function handler(req, res) {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
     if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
-    if (p === '/api/florence') return send(req, res, 200, florenceList());
-    if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return send(req, res, 200, { updated: f.updated || '', events: admin.feedForPage(f) }); }
+    if (p === '/api/florence') return sendListing(req, res, florenceList());
+    if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
     const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
