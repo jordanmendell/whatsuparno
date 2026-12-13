@@ -64,6 +64,7 @@ async function sync() {   // keeps the last good list when every source is down:
     }
     next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
     if (anyOk) {
+      if (!(prev.events || []).length) writeJson(FEED_FILE, next);   // first run after a fresh start: show the events now, English follows when translation finishes
       let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
       next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
       console.log('Florence feed translation: ' + JSON.stringify(tr));
