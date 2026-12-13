@@ -1,0 +1,27 @@
+{
+  "appId": "com.danteknows.app",
+  "appName": "DanteKnows",
+  "webDir": "www",
+  "server": {
+    "url": "https://danteknows.com",
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#121212",
+    "scheme": "DanteKnows"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": true,
+      "backgroundColor": "#121212",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#121212",
+      "overlaysWebView": false
+    }
+  }
+}

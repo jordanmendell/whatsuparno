@@ -1,0 +1,24 @@
+{
+  "name": "danteknows-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DanteKnows iPhone app: a Capacitor shell that opens danteknows.com with native share, calendar, links and offline fallback",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios",
+    "assets": "capacitor-assets generate --ios --iconBackgroundColor '#121212' --splashBackgroundColor '#121212' --splashBackgroundColorDark '#121212'"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

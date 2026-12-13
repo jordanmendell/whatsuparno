@@ -95,7 +95,7 @@ function florenceList() {
 }
 
 // ---------- http ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const BUILD_ID = process.env.BUILD_ID || (() => {
   const h = crypto.createHash('sha1');
   for (const f of ['server.js', 'florence-feed.js']) h.update(fs.readFileSync(path.join(__dirname, f)));
@@ -155,9 +155,17 @@ async function handler(req, res) {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
     if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
+    // Add to calendar inside the iPhone app: the page can't download a file there, so it opens this link (the event's .ics, built by the page) in Safari's sheet, which offers "Add to Calendar".
+    if (p === '/api/ics') {
+      const raw = String(url.searchParams.get('d') || ''), ics = raw.length < 12000 ? Buffer.from(raw, 'base64url').toString('utf8') : '';
+      if (!/^BEGIN:VCALENDAR\r?\n/.test(ics) || !/END:VCALENDAR\s*$/.test(ics)) return send(req, res, 400, 'Bad calendar file');
+      const name = String(url.searchParams.get('n') || 'event').replace(/[^\w-]/g, '').slice(0, 60) || 'event';
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="' + name + '.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(ics);
+    }
     if (p === '/api/florence') return sendListing(req, res, florenceList());
     if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
-    const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p;
+    const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
     return sendFile(req, res, full);

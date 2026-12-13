@@ -13,6 +13,12 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
 <script src="/suggest.js?v=%BUILD%" defer></script>
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="DanteKnows">
+<script src="/native.js?v=%BUILD%" defer></script>
 <meta property="og:image" content="%ORIGIN%/icon-512.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DanteKnows">
@@ -394,9 +400,11 @@ function renderDetail(it) {
   if (it.link) box.append(el('a', { className: 'dbtn', href: it.link, target: '_blank', rel: 'noopener', textContent: t(it.kind === 'bar' ? 'signUp' : 'website') + ' \u2197' }));
   if (dest) box.append(el('a', { className: 'dbtn2', href: dirUrl(dest), target: '_blank', rel: 'noopener', textContent: t('directions') }));
   if (nd.length) box.append(el('button', { className: 'dbtn2', type: 'button', textContent: t('cal'), onclick: () => {
+    if (window.DKNative && DKNative.on) return DKNative.addToCalendar(icsFor(it, nd[0].ms, nd[0].s), String(it.id).replace(/[^\w-]/g, ''));
     const u = URL.createObjectURL(new Blob([icsFor(it, nd[0].ms, nd[0].s)], { type: 'text/calendar' })), l = el('a', { href: u, download: String(it.id).replace(/[^\w-]/g, '') + '.ics' });
     document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   } }));
+  if (window.DKNative && DKNative.on) box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Condividi' : 'Share', onclick: () => DKNative.share(tr(it.title || ''), location.origin + '/?e=' + encodeURIComponent(it.id)) }));
   box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Segnala una correzione' : 'Suggest an edit', onclick: () => window.WASuggest && WASuggest.open(it, lang) }));
   box.append(el('p', { className: 'fine', style: 'margin-top:12px', textContent: t('fine') }));
 }
@@ -618,6 +626,7 @@ function renderAbout() {
     }
     box.append(p);
   }
+  box.append(el('p', {}, el('a', { href: '/privacy', textContent: lang === 'it' ? 'Privacy' : 'Privacy policy' })));
 }
 
 // Navigation bar.

@@ -87,3 +87,9 @@ the `whatsuparno/` prefix; set `SPACES_PREFIX` to change it. Optional: `SPACES_R
 
 `deploy/whatsuparno.service` is a systemd unit (copy the repo to `/opt/whatsuparno`), and `deploy/Caddyfile`
 puts HTTPS in front of it. Change the domain name in the Caddyfile to yours.
+
+## iPhone app
+
+`app/` holds the DanteKnows iPhone app (Capacitor), which opens the live site with a native share sheet, calendar
+sheet and offline screen. See [app/README.md](app/README.md) for building it and putting it on the App Store.
+The site is also installable from Safari (Share > Add to Home Screen): `public/manifest.webmanifest` and `public/sw.js`.
