@@ -308,7 +308,7 @@ function clcProgramme(html, origin) {
       const desc = shortText(decode0((credits ? credits[1] + '. ' : '') + synText).replace(/<[^>]+>/g, ' '));
       const url = link ? link[1].replace(/^http:/, 'https:').replace('//cinemalacompagnia', '//www.cinemalacompagnia') : origin + '/programma/';
       const p = price ? Math.round(parseFloat(price[1].replace(',', '.')) * 100) : undefined;
-      out.push({ ...(/concert|filarmonic|orchestra|live (symphony|simphony)/i.test(name) ? { category: 'music' } : {}), uid: ('clc|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Cinema La Compagnia, Via Cavour 50r', url, desc, ...(p ? { priceMin: p, priceMax: p } : {}) });
+      out.push({ ...(/concert|filarmonic|orchestra|live (symphony|simphony)/i.test(name) ? { category: 'music' } : {}), uid: ('clc|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Cinema La Compagnia, Via Cavour 50r', url, desc, ...(credits && /\bv\.\s?o\.|versione originale|lingua originale|sottotitol/i.test(credits[1]) ? { ov: true } : {}), ...(p ? { priceMin: p, priceMax: p } : {}) });
     }
   }
   return out;
@@ -333,7 +333,7 @@ function alfieriPosts(posts, url) {
       const name = part.slice(0, at).replace(/\s+/g, ' ').trim();
       for (const m of part.slice(at).matchAll(/(\d{1,2})[.:](\d{2})\s*(?:\((\w+)\))?/g)) {
         const from = m[1].padStart(2, '0') + ':' + m[2], ov = /vos|vo|eng|orig/i.test(m[3] || '');
-        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : '' });
+        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : '', ...(ov ? { ov: true } : {}) });
       }
     }
   }
@@ -357,7 +357,7 @@ function odeonProgramme(html, origin) {
     const start = iso(m[1]), end = iso(m[2]), url = origin + m[3].replace(/^\/(?!it\/|en\/)/, '/it/');
     for (let d = start, n = 0; d <= end && n < 31; d = addDays(d, 1), n++) {
       const key = d + title; if (seen.has(key)) continue; seen.add(key);
-      out.push({ uid: ('odeon|' + d + '|' + title).slice(0, 200), title: title.slice(0, 120), date: d, endDate: d, from, to: '', where: 'Giunti Odeon, Piazza degli Strozzi 2', url, desc: ov ? 'Original language with Italian subtitles.' : /versione italiana/i.test(m[4]) ? 'In Italian.' : '' });
+      out.push({ uid: ('odeon|' + d + '|' + title).slice(0, 200), title: title.slice(0, 120), date: d, endDate: d, from, to: '', where: 'Giunti Odeon, Piazza degli Strozzi 2', url, desc: ov ? 'Original language with Italian subtitles.' : /versione italiana/i.test(m[4]) ? 'In Italian.' : '', ...(ov ? { ov: true } : {}) });
     }
   }
   return out;

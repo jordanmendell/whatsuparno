@@ -1,7 +1,7 @@
 # DanteKnows: Florence markets and events
 
 One page that shows what is on in Florence, day by day: weekly markets, Christmas markets, and events read from
-a few public listings. English and Italian. No dependencies; needs Node 18 or newer.
+a few public listings. English and Italian. One dependency (the Anthropic SDK, for translations; run `npm install`); needs Node 18 or newer.
 
 ## Run it
 
@@ -15,6 +15,9 @@ Settings (all optional):
 - `DATA_DIR`: where the data files live. Default `./data`.
 - `FLORENCE_SYNC_HOURS`: how often the event sources are read. Default 6.
 - `SYNC_TOKEN`: turns on a manual refresh. `curl -X POST -H "Authorization: Bearer <token>" https://<site>/api/florence/sync` re-reads every source now. Each deploy or restart also runs a sync a few seconds after start.
+- `ANTHROPIC_API_KEY`: turns on English versions of Italian listings. At each feed refresh, titles and descriptions not seen
+  before are translated with Claude (`claude-opus-5-5`) and kept in `data/florence-translations.json` (backed up with the
+  other files), so each listing is translated once. Without the key the page shows listings as the sources write them.
 - `TZ`: set `Europe/Rome` on a server so server logs match Florence time (the page itself always uses Florence time).
 - `TLS_CERT`, `TLS_KEY`: paths to PEM files to serve HTTPS directly. Usually a proxy (see `deploy/Caddyfile`) does this instead.
 
