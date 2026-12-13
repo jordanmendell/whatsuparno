@@ -25,6 +25,10 @@
   textarea { min-height: 70px; resize: vertical; } textarea.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; min-height: 160px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 0; } label > input, label > select, label > textarea { margin-top: 3px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; } .row > * { flex: 1; min-width: 130px; }
+  /* iPhone and Android draw date and time boxes their own way: keep them full width, a normal height when empty, and the value on the left. */
+  input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 44px; line-height: 1.3; text-align: left; }
+  input::-webkit-date-and-time-value { text-align: left; min-height: 1.3em; } input::-webkit-datetime-edit { padding: 0; }
+  @media (max-width: 479px) { .row > * { flex-basis: 100%; } }
   .tabs { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; align-items: center; }
   .tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
   .tabs .sp { flex: 1; }
