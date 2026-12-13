@@ -56,8 +56,9 @@
   html[data-theme=dark] .price { background: #1f3326; color: #b7e0c3; }
   .soonp { display: inline-flex; margin-left: 8px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #fbeeda; color: #633806; white-space: nowrap; vertical-align: 1px; }
   html[data-theme=dark] .soonp { background: #3c3418; color: #f0d27a; }
-  .now { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d9e75; color: #fff; white-space: nowrap; vertical-align: 1px; }
+  .now { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #1d9e75; color: #fff; white-space: nowrap; vertical-align: 1px; animation: nowg 2.4s ease-in-out infinite; }
   .now i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: nowp 1.6s infinite; }
+  @keyframes nowg { 0%, 100% { box-shadow: 0 0 0 0 rgba(29,158,117,.55); filter: brightness(1); } 50% { box-shadow: 0 0 0 5px rgba(29,158,117,0); filter: brightness(1.15); } }
   @keyframes nowp { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
   
   .ic-coral { fill: #FAECE7; stroke: #993C1D; } .ic-amber { fill: #FAEEDA; stroke: #854F0B; } .ic-pink { fill: #FBEAF0; stroke: #993556; } .ic-purple { fill: #EEEDFE; stroke: #534AB7; } .ic-green { fill: #EAF3DE; stroke: #3B6D11; } .ic-teal { fill: #E1F5EE; stroke: #0F6E56; } .ic-gray { fill: #F1EFE8; stroke: #5F5E5A; }
@@ -141,8 +142,8 @@
 </main>
 <script>
 const I18N = {
-  en: { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'Florence markets and events', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Opens soon \u00b7 {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
-  it: { music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'Mercati ed eventi a Firenze', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Apre tra {d}', hr: 'h', hrs: 'h', min: 'min' }
+  en: { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', home: 'Back to Surf Ventura', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'Florence markets and events', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
+  it: { music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', home: 'Torna a Surf Ventura', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'Mercati ed eventi a Firenze', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min' }
 };
 let lang = 'en', filter = 'all', cat = 'all', area = 'all', query = '', items = null, barEvents = [], feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -199,14 +200,15 @@ function happeningNow(s, ms) {
 // Prices are cents per person, like the event prices in the app. 0 reads as Free; no price at all shows nothing.
 const priceText = (c) => c === 0 ? t('free') : (c / 100).toLocaleString(LOC(), { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 });
 
-// Minutes until a start time today (Florence time), when it is within the next 2 hours; otherwise null.
+// Minutes until a start time today (Florence time), when it is within the next 12 hours; otherwise null.
 function minutesUntil(s, ms) {
   if (!s || !s.from || iso(ms) !== iso(romeToday())) return null;
   const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
   const [h, m] = s.from.split(':').map(Number), left = (h * 60 + m) * 60 - (+p.hour * 3600 + +p.minute * 60 + +p.second);
   const mins = Math.ceil(left / 60);
-  return mins > 0 && mins <= 120 ? mins : null;
+  return mins > 0 && mins <= 720 ? mins : null;
 }
+const soonText = (n) => t('soon', { d: n >= 120 ? Math.round(n / 60) + ' ' + t('hrs') : durText(n) });
 const durText = (n) => { const h = Math.floor(n / 60), m = n % 60; return (h ? h + ' ' + t(h === 1 ? 'hr' : 'hrs') : '') + (h && m ? ' ' : '') + (m ? m + ' ' + t('min') : ''); };
 
 const T = (cls) => '<rect class="' + cls + '" x="1" y="1" width="62" height="62" rx="12" stroke-width="1"/>';
@@ -246,7 +248,7 @@ function card(it, s, ms, today) {
   const meta = el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || '')));
   if (typeof it.price === 'number' && it.price >= 0) meta.append(el('span', { className: 'price', textContent: priceText(Math.round(it.price)) }));
   const mu = minutesUntil(s, ms);
-  if (mu !== null) meta.append(el('span', { className: 'soonp', textContent: t('soon', { d: durText(mu) }) }));
+  if (mu !== null) meta.append(el('span', { className: 'soonp', textContent: soonText(mu) }));
   if (happeningNow(s, ms)) meta.append(el('span', { className: 'now' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag'))));
   body.append(title, meta);
   const note = s && s.note ? tr(s.note) : '';
@@ -296,6 +298,8 @@ function renderDetail(it) {
   else for (const d of nd) wc.append(el('div', {}, el('span', { className: 'cwhen', textContent: dayLabel(d.ms) + ' \u00b7 ' + hoursText(d.s) })));
   if (it.text && nd.length > 1) wc.append(el('small', { textContent: t('next') + ': ' + nd.map((d) => new Date(d.ms).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (d.s.from ? ' ' + hhmm(d.s.from) : '')).join(' \u00b7 ') }));
   if (now) wc.append(el('div', {}, el('span', { className: 'now', style: 'margin:4px 0 0' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag')))));
+  const mu = nd.length ? minutesUntil(nd[0].s, nd[0].ms) : null;
+  if (mu !== null) wc.append(el('div', {}, el('span', { className: 'soonp', style: 'margin:4px 0 0', textContent: soonText(mu) })));
   box.append(el('div', { className: 'drow' }, el('b', { textContent: t('when') }), wc));
   const a = AREAS.find((x) => [].concat(it.area || []).includes(x[0])), wh = el('div', { textContent: it.where || '' });
   if (a) wh.append(el('small', { textContent: lang === 'it' ? a[2] : a[1] }));
