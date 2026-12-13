@@ -635,6 +635,10 @@
     "q": "Piazza della Calza, Firenze",
     "area": "spirito",
     "icon": "xmas",
-    "price": 0
+    "price": 0,
+    "organizer": {
+      "en": "CCN Boboli with Confesercenti Firenze and the Comune di Firenze",
+      "it": "CCN Boboli con Confesercenti Firenze e Comune di Firenze"
+    }
   }
 ]
