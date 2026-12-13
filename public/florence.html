@@ -420,7 +420,7 @@ function drawCal(all, t0) {
   }
   const lg = el('div', { className: 'legend' });
   for (const [c, k] of [['#d9a45a', 'lgM'], ['#4fae7b', 'lgX'], ['#5a9bd8', 'lgE']]) lg.append(el('span', {}, el('i', { style: 'background:' + c }), document.createTextNode(t(k))));
-  for (const c of CATS) if (all.some((x) => x.cat === c)) lg.append(el('span', {}, el('i', { className: 'lgi c-' + c }), document.createTextNode(t(c))));
+  for (const c of CATS) if (all.some((x) => x.cat === c && !isDaily(x))) lg.append(el('span', {}, el('i', { className: 'lgi c-' + c }), document.createTextNode(t(c))));
   box.append(lg);
 }
 
