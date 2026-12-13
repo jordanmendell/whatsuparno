@@ -14,6 +14,7 @@ Settings (all optional):
 - `PORT`: default 3000.
 - `DATA_DIR`: where the data files live. Default `./data`.
 - `FLORENCE_SYNC_HOURS`: how often the event sources are read. Default 6.
+- `SYNC_TOKEN`: turns on a manual refresh. `curl -X POST -H "Authorization: Bearer <token>" https://<site>/api/florence/sync` re-reads every source now. Each deploy or restart also runs a sync a few seconds after start.
 - `TZ`: set `Europe/Rome` on a server so server logs match Florence time (the page itself always uses Florence time).
 - `TLS_CERT`, `TLS_KEY`: paths to PEM files to serve HTTPS directly. Usually a proxy (see `deploy/Caddyfile`) does this instead.
 
