@@ -25,13 +25,14 @@
     + '.wsg label{display:block;margin:10px 0 0;font-size:14px;color:var(--muted)}'
     + '.wsg input,.wsg textarea,.wsg select{display:block;width:100%;margin-top:4px;padding:9px 12px;font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px}'
     + '.wsg textarea{min-height:70px;resize:vertical}.wsg .row{display:flex;gap:10px}.wsg .row>label{flex:1;min-width:0}'
+    + '@media (max-width:359px){.wsg .row{flex-wrap:wrap}.wsg .row>label{flex-basis:100%}}'
     + '.wsg .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}'
     + '.wsg .acts{display:flex;gap:8px;margin-top:16px}.wsg .acts button{flex:1;padding:12px;border-radius:12px;font:inherit;font-size:16px;cursor:pointer;border:1px solid var(--line);background:none;color:var(--text)}'
     + '.wsg .acts button.go{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--accent-ink);font-weight:700}.wsg .acts button:disabled{opacity:.6}'
     + '.wsg .pl{max-height:min(52vh,420px);overflow-y:auto;margin:10px 0 0;border:1px solid var(--line);border-radius:12px}'
     + '.wsg .pl button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:16px;cursor:pointer}'
     + '.wsg .pl button:first-child{border-top:0}.wsg .pl button:hover,.wsg .pl button:focus-visible{background:var(--line);outline:0}.wsg .pl small{display:block;color:var(--muted);font-size:13px}'
-    + '.wsg .pl .none{padding:12px 14px;color:var(--muted)}.wsg .alt{display:block;margin:12px 0 0;padding:4px 0;border:0;background:none;color:var(--text);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
+    + '.wsg .pl .none{padding:12px 14px;color:var(--muted)}.wsg .alt{display:block;margin:6px 0 0;padding:10px 0;border:0;background:none;color:var(--text);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
     + '.wsg .msg{margin-top:10px;font-size:15px}.wsg .msg.err{color:#e0706a}';
   var styled = false;
 
