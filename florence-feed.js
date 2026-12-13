@@ -128,7 +128,8 @@ const AREA_BY_VENUE = [
   [/cascine|manifattura tabacchi|teatro del maggio|vittorio gui|teatro dell.opera|teatro puccini|novoli|porta al prato/i, 'cascine'],
   [/fortezza da basso/i, 'fortezza']
 ];
-const areaOf = (where) => { const w = String(where || ''); const m = AREA_BY_VENUE.find(([r]) => r.test(w)); return m ? m[1] : ''; };
+// Curly apostrophes and accents match the plain ones, so a venue written Sant’Ambrogio still lands in Sant'Ambrogio.
+const areaOf = (where) => { const w = String(where || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019\u02bc\u00b4`]/g, "'"); const m = AREA_BY_VENUE.find(([r]) => r.test(w)); return m ? m[1] : ''; };
 
 // "from € 5.25 to € 28.00", "€ 20.00", "€13,00", "Free admission", "Ingresso libero": the first price line, in cents. Nothing when no price is stated.
 function parsePrice(lines) {
