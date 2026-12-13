@@ -9,16 +9,16 @@
       thanks: 'Thank you! We will check it and add it soon.', thanksEdit: 'Thank you! We will check it soon.', fail: 'Could not send. Please try again.',
       repeats: 'How often?', once: 'Just once', every: 'Every {d}', firstDate: 'First date (optional)', lastDate: 'Last date (optional)', which: 'Which listing?', pickT: 'Which listing should we fix?', pickP: 'Search for it and tap it.', pickNone: 'Nothing matches.', notListed: 'Not in the list? Tell us about it',
       freeP: 'Tell us which listing it is and what should change.', search: 'Search',
-      music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', film: 'Film', talks: 'Talk or tour', festival: 'Festival or tradition' },
+      music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talk or tour', festival: 'Festival or tradition' },
     it: { newT: 'Segnala un evento', editT: 'Segnala una correzione', newP: 'Conosci qualcosa che dovrebbe esserci? Segnalacelo e lo aggiungiamo dopo un rapido controllo.', editP: 'Correggi qui sotto quello che non va, o scrivicelo nella nota.',
       title: 'Nome', date: 'Data', endDate: 'Ultimo giorno (se dura più giorni)', from: 'Inizio', to: 'Fine', where: 'Dove', url: 'Sito o link ai biglietti', desc: 'Di cosa si tratta?', category: 'Tipo', none: 'Non so',
       note: 'Altro da sapere?', noteEdit: 'Cosa va cambiato?', contact: 'La tua email (facoltativa, solo se abbiamo domande)', send: 'Invia', cancel: 'Annulla', close: 'Chiudi', sending: 'Invio…',
       thanks: 'Grazie! Lo controlliamo e lo aggiungiamo presto.', thanksEdit: 'Grazie! Lo controlliamo presto.', fail: 'Invio non riuscito. Riprova.',
       repeats: 'Quanto spesso?', once: 'Una volta sola', every: 'Ogni {d}', firstDate: 'Prima data (facoltativa)', lastDate: 'Ultima data (facoltativa)', which: 'Quale scheda?', pickT: 'Quale scheda va corretta?', pickP: 'Cercala e toccala.', pickNone: 'Nessun risultato.', notListed: 'Non è in elenco? Raccontacelo',
       freeP: 'Dicci di quale scheda si tratta e cosa va cambiato.', search: 'Cerca',
-      music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', film: 'Cinema', talks: 'Incontro o visita', festival: 'Festa o tradizione' }
+      music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', museum: 'Museo', film: 'Cinema', talks: 'Incontro o visita', festival: 'Festa o tradizione' }
   };
-  var CATS = ['music', 'theatre', 'exhibition', 'film', 'talks', 'festival'];
+  var CATS = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'festival'];
   var css = '.wsg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px}'
     + '.wsg form{width:100%;max-width:520px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;margin:auto 0}'
     + '.wsg h2{margin:0 0 4px}.wsg p{margin:0 0 12px;color:var(--muted);font-size:15px}'

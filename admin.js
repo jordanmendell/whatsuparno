@@ -8,7 +8,7 @@
 const crypto = require('crypto');
 const path = require('path');
 
-const CATEGORIES = ['music', 'theatre', 'exhibition', 'film', 'talks', 'festival'];
+const CATEGORIES = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'festival'];
 const EVENT_KINDS = ['event', 'market', 'bar'];   // bar: Surf Ventura's own events
 const MARKET_KINDS = ['market', 'christmas', 'event'];   // 'event': a museum or venue open most days, listed under Events and its category
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;

@@ -84,9 +84,9 @@
 const $ = (id) => document.getElementById(id);
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === undefined) continue; if (k === 'style') e.style.cssText = v; else if (k.startsWith('data')) e.setAttribute(k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), v); else e[k] = v; } for (const x of kids) if (x != null) e.append(x); return e; }
 const tr = (v) => (v && typeof v === 'object') ? (v.en || v.it || '') : (v || '');
-const CATS = { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', film: 'Film', talks: 'Talks and tours', festival: 'Festival' };
+const CATS = { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talks and tours', festival: 'Festival' };
 const AREAS = { centro: 'Centro', lorenzo: 'San Lorenzo', ambrogio: "Sant'Ambrogio", croce: 'Santa Croce', spirito: 'Santo Spirito', ognissanti: 'Ognissanti', cascine: 'Cascine and Novoli', fortezza: 'Fortezza da Basso' };
-const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event'];
+const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event', 'museum', 'exhibition', 'music', 'theatre', 'film', 'talks', 'festival'];
 let D = null, tab = 'sugg', showDone = false, evQ = '', evF = 'all';
 
 async function api(path, data) {
@@ -317,7 +317,7 @@ function editMarket(m, sugg) {
   form.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = ''; save.disabled = true;
     const g = (k) => f[k].value.trim(), pair = (a, b) => (g(a) || g(b) ? { ...(g(a) ? { en: g(a) } : {}), ...(g(b) ? { it: g(b) } : {}) } : '');
-    const market = { title: g('title'), kind: g('kind'), cat: v.cat || '', icon: g('icon'), area: g('area'), where: g('where'), q: g('q'), link: g('link'), text: pair('textEn', 'textIt'), blurb: pair('blurbEn', 'blurbIt'), organizer: g('organizer'), price: g('price') === '' ? '' : toCents(g('price')), schedules: g('schedules') };
+    const market = { title: g('title'), kind: g('kind'), cat: g('kind') === 'event' ? (v.cat || 'museum') : '', icon: g('icon'), area: g('area'), where: g('where'), q: g('q'), link: g('link'), text: pair('textEn', 'textIt'), blurb: pair('blurbEn', 'blurbIt'), organizer: g('organizer'), price: g('price') === '' ? '' : toCents(g('price')), schedules: g('schedules') };
     try { await api('/api/admin/market', { id: m && m.id, market, suggestion: sugg && sugg.id }); ov.remove(); await load(); } catch (x) { err.textContent = x.message; save.disabled = false; }
   };
   document.body.append(ov); f.title.focus();

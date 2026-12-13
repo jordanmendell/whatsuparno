@@ -644,8 +644,8 @@
   {
     "id": "museo-stibbert",
     "kind": "event",
-    "cat": "exhibition",
-    "icon": "exhibition",
+    "cat": "museum",
+    "icon": "museum",
     "sync": true,
     "title": {
       "en": "Stibbert Museum",
