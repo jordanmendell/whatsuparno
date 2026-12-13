@@ -44,5 +44,11 @@
     "type": "spazioalfieri",
     "url": "https://www.spazioalfieri.it/",
     "category": "film"
+  },
+  {
+    "name": "Giunti Odeon",
+    "type": "giuntiodeon",
+    "url": "https://www.giuntiodeon.com/it/cinema",
+    "category": "film"
   }
 ]

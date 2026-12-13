@@ -345,6 +345,25 @@ async function alfieriEvents(src, now) {
   return alfieriPosts(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/posts?per_page=30&_fields=date,link,title' + (cat ? '&categories=' + cat : '') + '&after=' + since + 'T00:00:00')), src.url);
 }
 
+// ---- Giunti Odeon (/it/cinema): "Programmazione completa", each film with its run "16/12/2026 - 20/12/2026" and one show a night at the time the page gives ----
+const isOdeon = (src) => src.type === 'giuntiodeon' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?giuntiodeon\.com\//i.test(src.url || '');
+function odeonProgramme(html, origin) {
+  const s = String(html).replace(/<script[\s\S]*?<\/script>/gi, ''), at = s.indexOf('Programmazione completa'), body = at < 0 ? s : s.slice(at), out = [], seen = new Set();
+  const hm = /inizieranno alle ore\s*(\d{1,2})[.:](\d{2})/i.exec(body), from = hm ? hm[1].padStart(2, '0') + ':' + hm[2] : '21:00';
+  const iso = (d) => d.slice(6, 10) + '-' + d.slice(3, 5) + '-' + d.slice(0, 2);
+  for (const m of body.matchAll(/(\d{2}\/\d{2}\/\d{4})(?:<!-- -->)?\s*-\s*(?:<!-- -->)?(\d{2}\/\d{2}\/\d{4})[\s\S]{0,300}?<a href="(\/[a-z/]*cinema\/\d+)"><h3[^>]*>([\s\S]*?)<\/h3>/g)) {
+    let title = decode0(m[4].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(); const ov = /versione originale/i.test(title);
+    title = title.replace(/\s*\((?:versione[^)]*)\)\s*$/i, '').trim(); if (!title) continue;
+    const start = iso(m[1]), end = iso(m[2]), url = origin + m[3].replace(/^\/(?!it\/|en\/)/, '/it/');
+    for (let d = start, n = 0; d <= end && n < 31; d = addDays(d, 1), n++) {
+      const key = d + title; if (seen.has(key)) continue; seen.add(key);
+      out.push({ uid: ('odeon|' + d + '|' + title).slice(0, 200), title: title.slice(0, 120), date: d, endDate: d, from, to: '', where: 'Giunti Odeon, Piazza degli Strozzi 2', url, desc: ov ? 'Original language with Italian subtitles.' : /versione italiana/i.test(m[4]) ? 'In Italian.' : '' });
+    }
+  }
+  return out;
+}
+async function odeonEvents(src) { const origin = new URL(src.url).origin; return odeonProgramme(await fetchText(origin + '/it/cinema'), origin); }
+
 // ---- WordPress sites with Modern Events Calendar (Palazzo Strozzi): the event list from the WordPress API, then each event's own iCal file ----
 const isMEC = (src) => src.type === 'mec';
 async function mecEvents(src) {
@@ -396,7 +415,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -416,7 +435,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}) });
+          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) || isOdeon(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
@@ -427,4 +446,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
