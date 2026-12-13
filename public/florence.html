@@ -144,7 +144,8 @@
   .fine { margin-top: 26px; font-size: 14px; color: var(--muted); }
   html[data-theme=dark] h1 { color: var(--text); }
   /* Dante's hood red: #e8322f fills buttons (white text reads on it); text-sized red uses a lighter #ff6b5e so it stays readable on #121212 */
-  html[data-theme=dark] :is(.dayhead, .cwhen, .cal a, .cal button, .grid7 .dc.today b, .chev) { color: var(--accent-text); }
+  html[data-theme=dark] :is(.dayhead, .grid7 .dc.today b, .chev) { color: var(--accent-text); }
+  html[data-theme=dark] :is(.cwhen, .cal a, .cal button) { color: var(--text); }   /* times and the More info / Directions links stay white */
 </style>
 </head>
 <body>
