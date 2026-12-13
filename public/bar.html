@@ -711,6 +711,8 @@
           <div id="repItems"></div>
           <h2 style="margin-top:18px">Speed of service</h2>
           <div id="repSpeed"></div>
+          <h2 style="margin-top:18px">Guest taps</h2>
+          <div id="repUsage"></div>
           <h2 style="margin-top:18px">Recipe lookups</h2>
           <div id="repRecipes"></div>
         </div>
@@ -2013,6 +2015,16 @@ function focusRepRow() {
   row.scrollIntoView({ behavior: 'smooth', block: 'center' });
   row.animate([{ background: 'rgba(228,28,84,.35)' }, { background: 'transparent' }], { duration: 2200 });
 }
+const USAGE_LABELS = { reorder_seen: 'Order again card shown', reorder_tap: 'Order again tapped', pop_add: 'Most popular + tapped', profile_open: 'Profile opened', tab_open: 'Tab opened', pay_tap: 'Pay online tapped', feed_open: 'Orders feed opened', florence_link: 'Florence link', going_link: 'Who\u2019s going link', games_open: 'Games opened', spot_play: 'Spot the difference', event_open: 'Event card opened', lang_en: 'Switched to English', lang_it: 'Switched to Italian', nav_menu: 'Menu button', nav_order: 'Menu: Order', nav_going: 'Menu: Who\u2019s going', nav_events: 'Menu: Events', nav_photos: 'Menu: Photos', nav_bb: 'Menu: Beers & Brains', nav_gallery: 'Menu: Pal\u2019s gallery', nav_florence: 'Menu: Florence', nav_press: 'Menu: Press', nav_find: 'Menu: Find us' };
+function renderUsage(box, u) {   // what guests pressed: that night and the last seven nights, no names
+  box.textContent = '';
+  const rows = Object.keys(USAGE_LABELS).filter((k) => (u && ((u.day[k] || 0) || (u.week[k] || 0)))).sort((a, b) => (u.week[b] || 0) - (u.week[a] || 0));
+  if (!rows.length) { box.append(el('div', { className: 'sm', style: 'margin:0 0 12px', textContent: 'No taps counted yet.' })); return; }
+  box.append(el('div', { className: 'reprow', style: 'font-weight:600' }, el('span', { textContent: 'Button' }), el('span', { textContent: 'This night \u00b7 7 nights' })));
+  for (const k of rows) box.append(el('div', { className: 'reprow' }, el('span', { textContent: USAGE_LABELS[k] }), el('span', { textContent: (u.day[k] || 0) + ' \u00b7 ' + (u.week[k] || 0) })));
+  const sn = u.week.reorder_seen || 0, tp = u.week.reorder_tap || 0;
+  if (sn) box.append(el('div', { className: 'sm', style: 'margin:6px 0 12px', textContent: 'Order again: ' + Math.round(tp / sn * 100) + ' taps per 100 times the card was shown (7 nights)' }));
+}
 function renderService(box, sv) {   // what guests said when they paid their tab: three faces and an optional note
   if (!sv || !sv.n) { box.append(el('div', { className: 'sm', style: 'margin:0 0 12px', textContent: 'Guest rating: none yet. Guests are asked once when they pay an open tab.' })); return; }
   const c = sv.counts, col = sv.pct >= 85 ? 'var(--text-success)' : sv.pct >= 65 ? 'inherit' : 'var(--text-danger)';
@@ -2265,6 +2277,7 @@ async function loadReport() {
   for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
   renderRecipeLooks($('repRecipes'), r.recipes);
   renderSpeed($('repSpeed'), r.speed, r.service);
+  renderUsage($('repUsage'), r.usage);
 }
 $('reportDate').onchange = () => { reportDate = $('reportDate').value; loadReport().catch(() => {}); };
 $('reportToday').onclick = () => { reportDate = ''; loadReport().catch(() => {}); };

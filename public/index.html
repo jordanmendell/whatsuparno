@@ -2043,6 +2043,15 @@ async function refreshTable() {
   renderTable();
   if (hadOrders !== !!lastTable.orders.length) renderTableLine();
 }
+// Anonymous tap counting (no names or ids): which buttons guests use, shown to the bar in Reports
+const track = (e) => { try { const body = JSON.stringify({ e }); if (!(navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })))) fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch {} };
+document.addEventListener('click', (ev) => {
+  const x = ev.target; if (!x || !x.closest) return;
+  for (const [sel, name] of [['#reCard button', 'reorder_tap'], ['.popadd', 'pop_add'], ['#profBtn, .orderingas .who', 'profile_open'], ['#showTab, #tabLine', 'tab_open'], ['.paybtn', 'pay_tap'], ['#feedLink', 'feed_open'], ['#flink', 'florence_link'], ['#goingLink', 'going_link'], ['#games summary', 'games_open'], ['#spotBanner', 'spot_play'], ['#events a.event', 'event_open'], ['.lang button[data-lang]', (n) => 'lang_' + n.dataset.lang]]) {
+    const n = x.closest(sel); if (n) { track(typeof name === 'function' ? name(n) : name); break; }
+  }
+}, true);
+let reSeen = false;
 // Order again: the last order from tonight (or from the guest's profile history) goes back in the cart in one tap.
 const reItems = (items) => (items || []).filter((i) => !i.free && menu.some((m) => m.id === i.id && m.available !== false)).map((i) => ({ id: i.id, qty: i.qty }));
 const reAgo = (ms) => { const m = Math.max(1, Math.round((Date.now() - ms) / 60000)); return m < 60 ? t('reMin', { n: m }) : m < 1440 ? t('reHr', { n: Math.round(m / 60) }) : fmtWhen(ms); };
@@ -2061,6 +2070,7 @@ function renderReorder() {
   btn.onclick = () => { addToCart(add); reDone(btn, '+ ' + t('reAgain')); };
   box.append(el('div', { className: 'rt' }, el('div', { className: 'rl', textContent: t('reLast') }), el('div', { className: 'rn', textContent: names }), el('div', { className: 'rs', textContent: money(price) + (last.at ? ' \u00b7 ' + reAgo(last.at) : '') })), btn);
   box.hidden = false;
+  if (!reSeen) { reSeen = true; track('reorder_seen'); }
 }
 function renderTable() {
   if (!lastTable) return;

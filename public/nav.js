@@ -154,7 +154,11 @@
   var lastFocus = null;
   function openMenu() { youSection(); lastFocus = document.activeElement; ov.hidden = false; burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; xBtn.focus(); }
   function closeMenu() { if (ov.hidden) return; ov.hidden = true; burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
-  burger.onclick = openMenu; xBtn.onclick = closeMenu;
+  function track(e) { try { var body = JSON.stringify({ e: e }); if (!(navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })))) fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {}); } catch (x) {} }
+  var NAVEV = { '/': 'nav_order', '/whos-going': 'nav_going', '/events': 'nav_events', '/photos': 'nav_photos', '/beers-brains': 'nav_bb', '/gallery': 'nav_gallery', '/florence': 'nav_florence', '/press': 'nav_press' };
+  function trackLink(e) { var a = e.target.closest && e.target.closest('a[href]'); if (!a || !(bar.contains(a) || ov.contains(a))) return; var u; try { u = new URL(a.href, location.href); } catch (x) { return; } var ev = u.origin !== location.origin ? 'nav_find' : NAVEV[u.pathname.replace(/\/+$/, '') || '/']; if (ev) track(ev); }
+  document.addEventListener('click', trackLink, true);
+  burger.onclick = function () { track('nav_menu'); openMenu(); }; xBtn.onclick = closeMenu;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); var m = links.querySelector('.nmenu2'); if (m) { m.hidden = true; } } });
   document.addEventListener('click', function (e) { var m = links.querySelector('.nmenu2'); if (m && !m.hidden && !m.contains(e.target)) m.hidden = true; });
 

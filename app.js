@@ -185,6 +185,20 @@ const dropUpload = (name) => { if (!name) return; try { fs.unlinkSync(path.join(
 const MAILING_FILE = path.join(DATA_DIR, 'mailing.json');
 
 // "Who's going tonight": guests say yes and roughly when. One list per opening night, kept only until that night is over.
+// Anonymous tap counters: which buttons guests press, counted per bar night. No names, no profile ids, no addresses are kept.
+const TRACK_FILE = path.join(DATA_DIR, 'track.json');
+const TRACK_EVENTS = ['reorder_seen', 'reorder_tap', 'pop_add', 'profile_open', 'tab_open', 'pay_tap', 'feed_open', 'florence_link', 'going_link', 'games_open', 'spot_play', 'event_open', 'lang_en', 'lang_it', 'nav_menu', 'nav_order', 'nav_going', 'nav_events', 'nav_photos', 'nav_bb', 'nav_gallery', 'nav_florence', 'nav_press', 'nav_find'];
+let track = readJson(TRACK_FILE, { days: {} });
+if (!track || typeof track.days !== 'object') track = { days: {} };
+let trackT = null;
+const saveTrackSoon = () => { if (trackT) return; trackT = setTimeout(() => { trackT = null; writeJson(TRACK_FILE, track); }, 10000); };
+const trackHits = new Map();
+const trackNight = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms - 6 * 3600e3));
+const usageIn = (date) => {   // that night's taps, and the seven nights up to it
+  const day = track.days[date] || {}, week = {}, end = new Date(date + 'T12:00:00Z').getTime();
+  for (let i = 0; i < 7; i++) { const d = track.days[new Date(end - i * 86400e3).toISOString().slice(0, 10)]; if (d) for (const [k, n] of Object.entries(d)) week[k] = (week[k] || 0) + n; }
+  return { day, week };
+};
 const GOING_FILE = path.join(DATA_DIR, 'going.json');
 const GOING_SLOTS = ['19', '20', '21', '22', '23', '?'];   // around 7, 8, 9, 10, 11 or later, not sure yet
 const GOING_MIN_SHOWN = 1;                           // the public list shows from the first person (raise this to hide names until a few have joined)
@@ -647,7 +661,7 @@ function buildReport(asked) {
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
     items: [...counts.values()].sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
-    speed: speedIn(date), service: serviceIn(date), going: goingNight().night === date ? goingSummary() : null,
+    speed: speedIn(date), service: serviceIn(date), usage: usageIn(date), going: goingNight().night === date ? goingSummary() : null,
   };
 }
 
@@ -2112,6 +2126,16 @@ async function handleApi(req, res, url) {
   if (method === 'GET' && pathname === '/api/doodle/status') {   // how many doodles these order keys can still draw
     const c = doodleCredits(doodleKeys(url.searchParams.get('k')));
     return send(res, 200, { on: doodleOn(), credits: c.n, name: c.name, w: DOODLE_W, h: DOODLE_H, colors: DOODLE_COLORS });
+  }
+  if (method === 'POST' && pathname === '/api/track') {   // a guest pressed a button we count; the answer is always empty and quick
+    const ip = clientIp(req), now = Date.now(), hits = (trackHits.get(ip) || []).filter((t) => now - t < 60000);
+    if (hits.length >= 120) return send(res, 429, { error: 'Slow down' });
+    hits.push(now); trackHits.set(ip, hits); if (trackHits.size > 5000) trackHits.clear();
+    let b = {}; try { b = await readBody(req); } catch { return send(res, 400, { error: 'Bad request' }); }
+    if (!TRACK_EVENTS.includes(b.e)) return send(res, 400, { error: 'Unknown event' });
+    const day = trackNight(now); track.days[day] = track.days[day] || {}; track.days[day][b.e] = (track.days[day][b.e] || 0) + 1;
+    const keys = Object.keys(track.days).sort(); if (keys.length > 120) for (const k of keys.slice(0, keys.length - 120)) delete track.days[k];
+    saveTrackSoon(); return send(res, 200, { ok: true });
   }
   if (method === 'GET' && pathname === '/api/splashes') { palSplashesInit(); return send(res, 200, splashView(Number(url.searchParams.get('after')) || 0)); }
   if (method === 'GET' && pathname === '/api/doodles') {   // what the wall draws: everything after id N (or all of it, when N is 0)
