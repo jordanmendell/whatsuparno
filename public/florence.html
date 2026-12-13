@@ -340,7 +340,8 @@ function drawCal(all, t0) {
   const kinds = (ms) => { const k = new Set(); for (const it of all) if (!isDaily(it) && occursOn(it, ms)) k.add(it.kind === 'market' ? 'm' : it.kind === 'christmas' ? 'x' : CATS.includes(it.cat) ? it.cat : 'e'); return ['m', 'x', 'e'].concat(CATS).filter((c) => k.has(c)); };
   const dots = (ms) => el('div', { className: 'dots' }, ...kinds(ms).map((c) => el('i', { className: c === 'm' ? '' : CATS.includes(c) ? 'c-' + c : c })));
   const full = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const pick = (ms) => { selDay = ms; if (calMode === 'month') { picked = ms; render(); const ids = [...document.querySelectorAll('#days [data-day]')].map((x) => +x.dataset.day), at = ids.find((v) => v >= ms), tg = at !== undefined && document.querySelector('#days [data-day="' + at + '"]'); if (tg) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else render(); };
+  // Week view: the list follows the picked day. Month view: tapping a day shows only that date below; tapping it again goes back to the whole month.
+  const pick = (ms) => { selDay = ms; if (calMode === 'month') { picked = picked === ms ? null : ms; render(); const tg = $('days'); if (tg && tg.getBoundingClientRect().top > window.innerHeight * 0.6) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else render(); };
   const seg = el('div', { className: 'seg', role: 'group' });
   for (const m of ['week', 'month']) { const b = el('button', { type: 'button', textContent: t(m), onclick: () => { calMode = m; try { localStorage.setItem('flMode', m); } catch {} monthMs = null; picked = null; render(); } }); b.setAttribute('aria-pressed', String(calMode === m)); seg.append(b); }
   box.append(seg);
@@ -437,7 +438,7 @@ function render() {
   }
   const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it) && inArea(it));
   drawCal(all, t0);
-  if (calMode === 'month') {
+  if (calMode === 'month' && picked === null) {
     // Month view: every day of the month that has something, each under its own heading; tapping a day in the grid scrolls to it.
     const fm = new Date(monthMs), y = fm.getUTCFullYear(), m = fm.getUTCMonth(), n = daysIn(y, m + 1); let any = false;
     // The markets that run almost every day are listed once at the top, not under every date, so a filter that only matches them (an area with just a daily market, say) still shows something.
