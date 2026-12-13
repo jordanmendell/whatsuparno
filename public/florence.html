@@ -124,6 +124,12 @@
   .dbtn { display: block; text-align: center; background: var(--accent-strong); color: var(--accent-ink); padding: 14px; border-radius: 12px; font-weight: 700; text-decoration: none; margin: 16px 0 8px; }
   .dbtn2 { display: block; width: 100%; text-align: center; border: 1px solid var(--line); background: none; color: var(--text); padding: 12px; border-radius: 12px; text-decoration: none; margin-bottom: 8px; font: inherit; font-size: 16px; cursor: pointer; }
   .empty { padding: 20px 16px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); }
+  /* Loading placeholders: grey bars shaped like the cards that are coming, so nothing jumps when the list arrives. */
+  .sk { display: block; background: var(--line); border-radius: 6px; animation: skp 1.4s ease-in-out infinite; }
+  .card.skc { pointer-events: none; } .skc .thumb { background: var(--line); animation: skp 1.4s ease-in-out infinite; }
+  .skc .sk + .sk { margin-top: 8px; }
+  @keyframes skp { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .sk, .skc .thumb { animation: none; } }
   .fine { margin-top: 26px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
@@ -370,14 +376,26 @@ function drawCal(all, t0) {
   box.append(lg);
 }
 
+const skBar = (w, h) => el('span', { className: 'sk', style: 'width:' + w + ';height:' + (h || 12) + 'px' });
+function skelList(n) {
+  const box = el('div', { className: 'list', ariaBusy: 'true' });
+  for (let i = 0; i < n; i++) box.append(el('div', { className: 'card skc', ariaHidden: 'true' }, el('div', { className: 'thumb' }), el('div', { className: 'cmain' }, skBar(['70%', '55%', '62%'][i % 3], 16), skBar('45%'), skBar('80%'))));
+  return box;
+}
+function skelDetail() {
+  const box = $('detail'); box.textContent = '';
+  box.append(el('div', { className: 'back' }, skBar('110px', 14)), el('div', { className: 'hero skc' }, el('div', { className: 'thumb' }), el('div', { className: 'cmain' }, skBar('75%', 24), skBar('40%', 14))), el('div', { style: 'margin-top:20px' }, skBar('100%'), skBar('92%'), skBar('60%')));
+  for (const b of box.lastChild.children) b.style.marginTop = '8px';
+}
 function render() {
   $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine');
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search'));
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   document.title = t('title') + ' · ' + t('sub').replace(/\.$/, '');
   const vid = new URLSearchParams(location.search).get('e'), det = vid && items ? [].concat(items, feedItems).find((x) => x.id === vid && !x.href) : null;
-  for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = !!(vid && !loaded) || !!det;
-  $('detail').hidden = !det; if (vid && !loaded) { $('areas').hidden = true; $('gh').hidden = true; }
+  const waitDet = !!(vid && !loaded);
+  for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = waitDet || !!det;
+  $('detail').hidden = !det && !waitDet; if (waitDet) { $('areas').hidden = true; $('gh').hidden = true; skelDetail(); return; }
   if (det) { $('gh').hidden = true; $('guide').textContent = ''; $('areas').hidden = true; renderDetail(det); return; }
   // A filter button that would give no results with the other filters as they are (type, category, area, search) is disabled. "All" and the one already picked stay enabled.
   const pool = items ? items.concat(feedItems).filter(matches) : null;
@@ -407,13 +425,18 @@ function render() {
     b.setAttribute('aria-pressed', String(id === area)); dim(b, id, area, { area: id }); ar.append(b);
   }
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
-  if (failed) { daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
-  if (!items) return;
-  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it) && inArea(it));
+  if (failed) { $('calbox').textContent = ''; $('gh').hidden = true; daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   const t0 = romeToday();
   if (selDay === null || selDay < t0) selDay = t0;
-  drawCal(all, t0);
   const mkHead = (ms, i) => { const h = el('div', { className: 'dayhead', textContent: i === 0 ? t('today') : i === 1 ? t('tomorrow') : '' }, el('small', { textContent: dayLabel(ms) })); if (i > 1) { h.textContent = ''; h.append(el('span', { textContent: dayLabel(ms) })); } h.dataset.day = String(ms); return h; };
+  if (!loaded) {
+    // Still loading: the real calendar (dates need no data) and grey placeholder cards under the day heading. The guide heading and footnote wait for the list.
+    drawCal([], t0); $('gh').hidden = true; $('fine').hidden = true;
+    ar.hidden = false; for (const w of [78, 64, 88, 74, 96]) { const b = skBar(w + 'px', 29); b.style.borderRadius = '99px'; ar.append(b); }
+    daysEl.append(mkHead(selDay, Math.round((selDay - t0) / 864e5)), skelList(3)); return;
+  }
+  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it) && inArea(it));
+  drawCal(all, t0);
   if (calMode === 'month') {
     // Month view: every day of the month that has something, each under its own heading; tapping a day in the grid scrolls to it.
     const fm = new Date(monthMs), y = fm.getUTCFullYear(), m = fm.getUTCMonth(), n = daysIn(y, m + 1); let any = false;
