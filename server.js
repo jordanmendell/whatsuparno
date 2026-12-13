@@ -34,6 +34,8 @@ const DEFAULT_FILE = path.join(__dirname, 'florence.default.json'), DEFAULT_SOUR
 const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
 
+const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, sync });
+
 async function setup() {
   await storage.restore();
   if (!fs.existsSync(FLORENCE_FILE)) writeJson(FLORENCE_FILE, readJson(DEFAULT_FILE, []));
@@ -112,15 +114,18 @@ function sendFile(req, res, full) {
 async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
+    if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, FEED_FILE);
+    if (p === '/api/suggest' && req.method === 'POST') return await admin.suggest(req, res);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
     if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
     if (p === '/api/florence') return send(req, res, 200, florenceList());
-    if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return send(req, res, 200, { updated: f.updated || '', events: Array.isArray(f.events) ? f.events : [] }); }
-    const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p;
+    if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return send(req, res, 200, { updated: f.updated || '', events: admin.feedForPage(f) }); }
+    const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
     return sendFile(req, res, full);
   } catch (e) {
+    if (e && e.code >= 400 && e.code < 500) return send(req, res, e.code, { error: e.message });   // a bad request body
     console.warn('Request error:', e && e.message);
     send(req, res, 500, 'Server error');
   }
@@ -132,6 +137,7 @@ setup().then(() => {
     : http.createServer(handler);
   server.listen(PORT, '0.0.0.0', () => {
     console.log('Florence markets and events: ' + (TLS_CERT ? 'https' : 'http') + '://localhost:' + PORT + '/');
+    console.log('  Admin: ' + (admin.enabled ? '/admin (password from ADMIN_PASSWORD)' : 'off (set ADMIN_PASSWORD to turn on /admin)'));
     if (storage.enabled) console.log('  Storage: Spaces sync on (data is backed up to the bucket and restored at startup)');
   });
   setTimeout(sync, 3000);

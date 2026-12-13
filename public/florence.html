@@ -8,6 +8,7 @@
 <meta name="description" content="WhatsUpArno: Florence, finally in one place. Markets, Christmas markets and events, day by day.">
 <meta name="theme-color" content="#f3f4f3">
 <script src="/theme.js"></script>
+<script src="/suggest.js" defer></script>
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -339,6 +340,7 @@ function renderDetail(it) {
     const u = URL.createObjectURL(new Blob([icsFor(it, nd[0].ms, nd[0].s)], { type: 'text/calendar' })), l = el('a', { href: u, download: String(it.id).replace(/[^\w-]/g, '') + '.ics' });
     document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   } }));
+  box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Segnala una correzione' : 'Suggest an edit', onclick: () => window.WASuggest && WASuggest.open(it, lang) }));
   box.append(el('p', { className: 'fine', style: 'margin-top:12px', textContent: t('fine') }));
 }
 
@@ -397,7 +399,7 @@ function skelDetail() {
   for (const b of box.lastChild.children) b.style.marginTop = '8px';
 }
 function render() {
-  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine');
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } }));
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search'));
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   document.title = t('title') + ' · ' + t('sub').replace(/\.$/, '');

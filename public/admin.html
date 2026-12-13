@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>WhatsUpArno · Admin</title>
+<meta name="theme-color" content="#f3f4f3">
+<script src="/theme.js"></script>
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63; --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --bad: #c0392b;
+    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html[data-theme=dark] { color-scheme: dark; --bg: #13110f; --panel: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --good: #9bbf8f; --bad: #e0706a; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.4; }
+  main { max-width: 820px; margin: 0 auto; padding: 16px 14px 80px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 6px 0 12px; color: var(--accent-strong); }
+  h1 a { color: inherit; text-decoration: none; } h1 small { font-family: var(--body); font-size: 15px; color: var(--muted); margin-left: 8px; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0 0 10px; }
+  button, .btn { font: inherit; font-size: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 7px 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.go { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); font-weight: 600; }
+  button.bad { color: var(--bad); } button:disabled { opacity: .5; cursor: default; }
+  input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; width: 100%; }
+  textarea { min-height: 70px; resize: vertical; } textarea.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; min-height: 160px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 0; } label > input, label > select, label > textarea { margin-top: 3px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; } .row > * { flex: 1; min-width: 130px; }
+  .tabs { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; align-items: center; }
+  .tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .tabs .sp { flex: 1; }
+  .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--accent-strong); color: var(--accent-ink); font-size: 12px; font-weight: 700; text-align: center; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; } .bar input, .bar select { width: auto; flex: 1; min-width: 140px; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .item { display: flex; gap: 10px; align-items: center; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .item.off { opacity: .55; }
+  .item .m { flex: 1; min-width: 0; } .item .t { font-weight: 600; overflow-wrap: anywhere; } .item .s { font-size: 13px; color: var(--muted); }
+  .item .a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .item .a button { padding: 5px 10px; font-size: 14px; }
+  .tag { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-left: 6px; vertical-align: 1px; background: var(--line); color: var(--text); }
+  .tag.me { background: #e1f3e8; color: #1b5a37; } .tag.ed { background: #fbeeda; color: #633806; } .tag.hid { background: #f5d8d4; color: #7a2018; }
+  .card { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; font-size: 14px; } .card dt { color: var(--muted); } .card dd { margin: 0; overflow-wrap: anywhere; }
+  .card .note { white-space: pre-wrap; margin: 6px 0; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 14px; }
+  .card .a { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 14px; } .err { color: var(--bad); font-size: 14px; margin-top: 8px; } .ok { color: var(--good); font-size: 14px; }
+  .login { max-width: 360px; margin: 60px auto; } .login button { width: 100%; margin-top: 12px; padding: 11px; }
+  .ov { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5); overflow-y: auto; padding: 18px 10px; display: flex; justify-content: center; align-items: flex-start; }
+  .ov form { width: 100%; max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 14px; }
+  .ov .acts { display: flex; gap: 8px; margin-top: 14px; position: sticky; bottom: 0; background: var(--panel); padding-top: 8px; } .ov .acts .sp { flex: 1; }
+  .sugbox { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #fbeeda; color: #633806; font-size: 14px; white-space: pre-wrap; }
+  html[data-theme=dark] .sugbox { background: #3c3418; color: #f0d27a; }
+  .orig { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+  .orig.diff { color: var(--accent-strong); }
+  .src { font-size: 13px; color: var(--muted); margin: 0 0 10px; } .src b { font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1><a href="/">WhatsUpArno</a><small>Admin</small></h1>
+  <div id="login" class="login" hidden>
+    <h2>Sign in</h2>
+    <form id="lf"><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="go" type="submit">Sign in</button><div class="err" id="lerr"></div></form>
+  </div>
+  <div id="off" hidden><p>The admin is turned off. Set the <code>ADMIN_PASSWORD</code> setting on the server and restart it.</p></div>
+  <div id="app" hidden>
+    <div class="tabs" id="tabs">
+      <button type="button" data-tab="sugg">Suggestions<span class="badge" id="nb" hidden></span></button>
+      <button type="button" data-tab="events">Events</button>
+      <button type="button" data-tab="markets">Markets</button>
+      <span class="sp"></span>
+      <a class="btn" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button type="button" id="logout">Sign out</button>
+    </div>
+    <section id="t-sugg"></section>
+    <section id="t-events"></section>
+    <section id="t-markets"></section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === undefined) continue; if (k === 'style') e.style.cssText = v; else if (k.startsWith('data')) e.setAttribute(k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), v); else e[k] = v; } for (const x of kids) if (x != null) e.append(x); return e; }
+const tr = (v) => (v && typeof v === 'object') ? (v.en || v.it || '') : (v || '');
+const CATS = { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', film: 'Film', talks: 'Talks and tours', festival: 'Festival' };
+const AREAS = { centro: 'Centro', lorenzo: 'San Lorenzo', ambrogio: "Sant'Ambrogio", croce: 'Santa Croce', spirito: 'Santo Spirito', ognissanti: 'Ognissanti', cascine: 'Cascine and Novoli', fortezza: 'Fortezza da Basso' };
+const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event'];
+let D = null, tab = 'sugg', showDone = false, evQ = '', evF = 'all';
+
+async function api(path, data) {
+  const r = await fetch(path, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/api/admin/login') { showLogin(); throw new Error('Please sign in again.'); }
+  if (!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')');
+  return j;
+}
+function showLogin() { $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
+$('lf').onsubmit = async (e) => {
+  e.preventDefault(); $('lerr').textContent = '';
+  try { await api('/api/admin/login', { password: $('pw').value }); $('pw').value = ''; $('login').hidden = true; await load(); } catch (err) { $('lerr').textContent = err.message; }
+};
+$('logout').onclick = async () => { await api('/api/admin/logout', {}).catch(() => {}); showLogin(); };
+$('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); render(); } };
+
+async function load() { D = await api('/api/admin/data'); $('app').hidden = false; render(); }
+(async () => {
+  const me = await api('/api/admin/me').catch(() => ({}));
+  if (!me.enabled) { $('off').hidden = false; return; }
+  if (!me.signedIn) return showLogin();
+  if (/^#(sugg|events|markets)$/.test(location.hash)) tab = location.hash.slice(1);
+  load();
+})();
+
+// ---------- helpers ----------
+const fmtDate = (d) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+const when = (e) => fmtDate(e.date) + (e.endDate && e.endDate !== e.date ? ' – ' + fmtDate(e.endDate) : '') + (e.from ? ' · ' + e.from + (e.to ? '–' + e.to : '') : '');
+const euros = (c) => c === undefined || c === null || c === '' ? '' : String(c / 100);
+const toCents = (v) => v === '' ? '' : Math.round(parseFloat(String(v).replace(',', '.')) * 100);
+const merged = (e) => { const o = D.overrides[e.uid]; return o && o.fields ? { ...e, ...o.fields } : e; };
+function feedRows() {
+  const out = D.events.map((e) => ({ e, own: true }));
+  for (const e of D.feed) { const o = D.overrides[e.uid]; out.push({ e: merged(e), orig: e, edited: !!(o && o.fields && Object.keys(o.fields).length), hidden: !!(o && o.hidden) }); }
+  return out.sort((a, b) => a.e.date.localeCompare(b.e.date) || String(a.e.from || '').localeCompare(String(b.e.from || '')));
+}
+// Finds what an edit suggestion is about: the page calls feed and hand-added events "feed-<uid>" and markets by their id.
+function findTarget(id) {
+  const uid = String(id || '').replace(/^feed-/, '');
+  const own = D.events.find((e) => e.uid === uid); if (own) return { type: 'own', item: own };
+  const fe = D.feed.find((e) => e.uid === uid); if (fe) return { type: 'feed', item: fe };
+  if (D.overrides[uid]) return { type: 'feed', item: { uid, title: D.overrides[uid].title, date: D.overrides[uid].date, ...D.overrides[uid].fields }, gone: true };
+  const m = D.markets.find((x) => x.id === id); if (m) return { type: 'market', item: m };
+  return null;
+}
+
+function render() {
+  for (const b of $('tabs').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+  for (const k of ['sugg', 'events', 'markets']) $('t-' + k).hidden = k !== tab;
+  const n = D.suggestions.filter((s) => s.status === 'pending').length; $('nb').hidden = !n; $('nb').textContent = n;
+  if (tab === 'sugg') renderSugg(); else if (tab === 'events') renderEvents(); else renderMarkets();
+}
+
+// ---------- suggestions ----------
+const FIELD_NAMES = { title: 'Name', date: 'Date', endDate: 'Last day', from: 'Starts', to: 'Ends', where: 'Where', url: 'Link', desc: 'About', category: 'Type' };
+function renderSugg() {
+  const box = $('t-sugg'); box.textContent = '';
+  const list = D.suggestions.filter((s) => showDone || s.status === 'pending');
+  box.append(el('div', { className: 'bar' }, el('h2', { textContent: 'Suggestions from visitors', style: 'margin:0;flex:1' }),
+    el('button', { type: 'button', textContent: showDone ? 'Hide handled' : 'Show handled', onclick: () => { showDone = !showDone; render(); } })));
+  if (!list.length) box.append(el('p', { className: 'muted', textContent: 'Nothing waiting. Suggestions people send from the site appear here.' }));
+  const l = el('div', { className: 'list' }); box.append(l);
+  for (const s of list) {
+    const tg = s.type === 'edit' ? findTarget(s.target) : null;
+    const dl = el('dl', {});
+    for (const [k, v] of Object.entries(s.fields || {})) {
+      const was = tg && tg.item && (k === 'url' ? tg.item.url || tg.item.link : k === 'desc' ? tg.item.desc || tr(tg.item.blurb) : tr(tg.item[k]));
+      dl.append(el('dt', { textContent: FIELD_NAMES[k] || k }), el('dd', { textContent: v + (s.type === 'edit' && was !== undefined ? '   (now: ' + (was || 'empty') + ')' : '') }));
+    }
+    const head = s.type === 'new' ? 'New event: ' + (s.fields.title || '') : 'Edit to: ' + (s.targetTitle || s.target) + (tg ? '' : ' (no longer listed)');
+    const c = el('div', { className: 'card' + (s.status !== 'pending' ? ' off' : '') },
+      el('div', { className: 't' }, el('b', { textContent: head }), s.status !== 'pending' ? el('span', { className: 'tag' + (s.status === 'approved' ? ' me' : ' hid'), textContent: s.status }) : null),
+      el('div', { className: 'muted', textContent: new Date(s.created).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }) + (s.contact ? ' · from ' + s.contact : '') }),
+      Object.keys(s.fields || {}).length ? dl : null, s.note ? el('div', { className: 'note', textContent: s.note }) : null);
+    if (s.status === 'pending') {
+      const acts = el('div', { className: 'a' });
+      if (s.type === 'new') acts.append(el('button', { type: 'button', className: 'go', textContent: 'Review and add', onclick: () => editEvent(null, { ...s.fields }, s) }));
+      else if (tg) acts.append(el('button', { type: 'button', className: 'go', textContent: 'Review and apply', onclick: () => tg.type === 'market' ? editMarket(tg.item, s) : tg.type === 'own' ? editEvent(tg.item, { ...tg.item, ...s.fields }, s) : editFeed(tg.item, s) }));
+      acts.append(el('button', { type: 'button', className: 'bad', textContent: 'Reject', onclick: () => setSugg(s, 'rejected') }));
+      if (s.type === 'edit' && !tg) acts.append(el('button', { type: 'button', textContent: 'Mark done', onclick: () => setSugg(s, 'approved') }));
+      c.append(acts);
+    } else c.append(el('div', { className: 'a' }, el('button', { type: 'button', textContent: 'Move back to waiting', onclick: () => setSugg(s, 'pending') })));
+    l.append(c);
+  }
+  if (showDone && D.suggestions.some((s) => s.status !== 'pending')) box.append(el('p', {}, el('button', { type: 'button', className: 'bad', textContent: 'Clear handled suggestions', onclick: async () => { await api('/api/admin/suggestion', { purge: true }); load(); } })));
+}
+async function setSugg(s, status) { try { await api('/api/admin/suggestion', { id: s.id, status }); await load(); } catch (e) { alert(e.message); } }
+
+// ---------- events ----------
+function renderEvents() {
+  const box = $('t-events'); box.textContent = '';
+  const q = el('input', { type: 'search', placeholder: 'Search events', value: evQ, oninput: () => { evQ = q.value; drawList(); } });
+  const f = el('select', { onchange: () => { evF = f.value; drawList(); } }, ...[['all', 'All events'], ['own', 'Added by me'], ['feed', 'From the feeds'], ['edited', 'Edited by me'], ['hidden', 'Hidden']].map(([v, t]) => el('option', { value: v, textContent: t })));
+  f.value = evF;
+  box.append(el('div', { className: 'bar' }, el('button', { type: 'button', className: 'go', textContent: '+ Add event', onclick: () => editEvent(null, {}) }), q, f));
+  const st = el('div', { className: 'src' }, 'Feeds read ' + (D.feedUpdated ? new Date(D.feedUpdated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }) : 'never') + ': ');
+  D.sources.forEach((s, i) => st.append((i ? ', ' : ''), el('b', { textContent: s.name }), ' ' + (s.ok ? s.count : 'failed')));
+  st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', style: 'padding:2px 8px;font-size:13px', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
+  box.append(st);
+  const l = el('div', { className: 'list' }); box.append(l);
+  function drawList() {
+    l.textContent = '';
+    const words = evQ.toLowerCase().split(/\s+/).filter(Boolean);
+    const gone = Object.entries(D.overrides).filter(([uid]) => !D.feed.some((e) => e.uid === uid));
+    const rows = feedRows().filter((r) => (evF === 'all' || (evF === 'own' && r.own) || (evF === 'feed' && !r.own) || (evF === 'edited' && r.edited) || (evF === 'hidden' && r.hidden))
+      && words.every((w) => (r.e.title + ' ' + (r.e.where || '') + ' ' + (r.e.source || '') + ' ' + r.e.date).toLowerCase().includes(w)));
+    if (!rows.length) l.append(el('p', { className: 'muted', textContent: 'No events match.' }));
+    for (const r of rows.slice(0, 300)) {
+      const e = r.e, a = el('div', { className: 'a' });
+      if (r.own) {
+        a.append(el('button', { type: 'button', textContent: 'Edit', onclick: () => editEvent(e, e) }), el('button', { type: 'button', className: 'bad', textContent: 'Delete', onclick: async () => { if (!confirm('Delete "' + e.title + '"?')) return; await api('/api/admin/event', { uid: e.uid, delete: true }); load(); } }));
+      } else {
+        a.append(el('button', { type: 'button', textContent: 'Edit', onclick: () => editFeed(r.orig) }),
+          el('button', { type: 'button', textContent: r.hidden ? 'Show' : 'Hide', onclick: async () => { await api('/api/admin/override', { uid: e.uid, hidden: !r.hidden }); load(); } }));
+        if (r.edited) a.append(el('button', { type: 'button', textContent: 'Undo edits', onclick: async () => { if (!confirm('Go back to the feed\'s version of "' + r.orig.title + '"?')) return; await api('/api/admin/override', { uid: e.uid, clearFields: true }); load(); } }));
+      }
+      l.append(el('div', { className: 'item' + (r.hidden ? ' off' : '') }, el('div', { className: 'm' },
+        el('div', { className: 't' }, e.title, r.own ? el('span', { className: 'tag me', textContent: 'mine' }) : null, r.edited ? el('span', { className: 'tag ed', textContent: 'edited' }) : null, r.hidden ? el('span', { className: 'tag hid', textContent: 'hidden' }) : null),
+        el('div', { className: 's', textContent: when(e) + (e.where ? ' · ' + e.where : '') + (r.own ? '' : ' · ' + (e.source || (e.kind === 'bar' ? 'Surf Ventura' : hostOf(e.url)))) })), a));
+    }
+    if (gone.length && (evF === 'all' || evF === 'edited' || evF === 'hidden')) {
+      l.append(el('p', { className: 'muted', textContent: 'Edits to events that are no longer in the feeds (they ended or the source changed them):' }));
+      for (const [uid, o] of gone) l.append(el('div', { className: 'item off' }, el('div', { className: 'm' }, el('div', { className: 't', textContent: o.title || uid }), el('div', { className: 's', textContent: fmtDate(o.date) + (o.hidden ? ' · hidden' : ' · edited') })),
+        el('div', { className: 'a' }, el('button', { type: 'button', textContent: 'Remove', onclick: async () => { await api('/api/admin/override', { uid, reset: true }); load(); } }))));
+    }
+  }
+  drawList();
+}
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'feed'; } };
+
+// One editor for events: hand-added (own), feed events (saved as changes on top of the feed), and new ones from suggestions.
+function editEvent(own, vals, sugg, feedOrig) {
+  const isFeed = !!feedOrig, v = vals || {};
+  const f = {}, inp = (name, label, type = 'text', extra = {}) => {
+    const i = type === 'textarea' ? el('textarea', { name }) : type === 'select' ? el('select', { name }, ...extra.options.map(([a, b]) => el('option', { value: a, textContent: b }))) : el('input', { name, type, ...extra });
+    i.value = v[name] == null ? '' : v[name]; f[name] = i;
+    const lab = el('label', {}, label, i);
+    if (isFeed) { const o = feedOrig[name] == null ? '' : String(feedOrig[name]); const hint = el('div', { className: 'orig' }); const upd = () => { const same = i.value === o; hint.className = 'orig' + (same ? '' : ' diff'); hint.textContent = same ? '' : 'Feed says: ' + (o || 'empty'); }; i.addEventListener('input', upd); upd(); lab.append(hint); }
+    return lab;
+  };
+  if (v.priceMin !== undefined && v.priceMin !== null) v.priceMinE = euros(v.priceMin);
+  if (v.priceMax !== undefined && v.priceMax !== null && v.priceMax !== v.priceMin) v.priceMaxE = euros(v.priceMax);
+  const title = isFeed ? 'Edit feed event' : own ? 'Edit event' : 'Add event';
+  const err = el('div', { className: 'err' });
+  const form = el('form', {},
+    el('h2', { textContent: title }),
+    sugg ? el('div', { className: 'sugbox', textContent: 'Suggested by a visitor' + (sugg.contact ? ' (' + sugg.contact + ')' : '') + '. Their changes are filled in below; check them, then save.' + (sugg.note ? '\nNote: ' + sugg.note : '') }) : null,
+    isFeed ? el('p', { className: 'muted', textContent: 'From ' + (feedOrig.source || hostOf(feedOrig.url)) + '. Your changes stay when the feed is read again; fields you leave as they are keep following the feed.' }) : null,
+    inp('title', 'Name', 'text', { required: true, maxLength: 120 }),
+    el('div', { className: 'row' }, inp('date', 'Date', 'date', { required: true }), inp('endDate', 'Last day (several days)', 'date')),
+    el('div', { className: 'row' }, inp('from', 'Starts', 'time'), inp('to', 'Ends', 'time')),
+    inp('where', 'Where (venue and street)', 'text', { maxLength: 160 }),
+    inp('url', 'Website or tickets', 'url', { placeholder: 'https://' }),
+    inp('desc', 'Description', 'textarea'),
+    el('div', { className: 'row' },
+      inp('category', 'Type', 'select', { options: [['', 'Other event']].concat(Object.entries(CATS)) }),
+      inp('kind', 'Shows as', 'select', { options: [['event', 'Event'], ['market', 'Market'], ...(v.kind === 'bar' ? [['bar', 'Surf Ventura']] : [])] }),
+      inp('area', 'Area', 'select', { options: [['', 'Work it out from the address']].concat(Object.entries(AREAS)) })),
+    el('div', { className: 'row' }, inp('priceMinE', 'Price € (0 = free, empty = not stated)', 'text', { inputMode: 'decimal' }), inp('priceMaxE', 'Up to € (if a range)', 'text', { inputMode: 'decimal' })),
+    inp('image', 'Picture link (optional)', 'url', { placeholder: 'https://' }),
+    err);
+  if (!f.kind.value) f.kind.value = 'event';
+  const acts = el('div', { className: 'acts' });
+  const save = el('button', { type: 'submit', className: 'go', textContent: sugg ? 'Save and approve' : 'Save' });
+  acts.append(el('button', { type: 'button', textContent: 'Cancel', onclick: () => ov.remove() }), el('span', { className: 'sp' }), save);
+  form.append(acts);
+  const ov = el('div', { className: 'ov' }, form);
+  form.onsubmit = async (e) => {
+    e.preventDefault(); err.textContent = ''; save.disabled = true;
+    const ev = {}; for (const k of ['title', 'date', 'endDate', 'from', 'to', 'where', 'url', 'desc', 'category', 'kind', 'area', 'image']) ev[k] = f[k].value.trim();
+    const pm = f.priceMinE.value.trim(), px = f.priceMaxE.value.trim();
+    if (pm && !Number.isFinite(toCents(pm))) { err.textContent = 'The price must be a number.'; save.disabled = false; return; }
+    ev.priceMin = pm === '' ? '' : toCents(pm); ev.priceMax = px === '' ? ev.priceMin : toCents(px);
+    try {
+      if (isFeed) await api('/api/admin/override', { uid: feedOrig.uid, event: ev, suggestion: sugg && sugg.id });
+      else await api('/api/admin/event', { uid: own && own.uid, event: ev, suggestion: sugg && sugg.id });
+      ov.remove(); await load();
+    } catch (x) { err.textContent = x.message; save.disabled = false; }
+  };
+  document.body.append(ov); f.title.focus();
+}
+function editFeed(orig, sugg) { const cur = merged(orig); editEvent(null, sugg ? { ...cur, ...sugg.fields } : { ...cur }, sugg, orig); }
+
+// ---------- markets ----------
+function renderMarkets() {
+  const box = $('t-markets'); box.textContent = '';
+  box.append(el('div', { className: 'bar' }, el('button', { type: 'button', className: 'go', textContent: '+ Add market', onclick: () => editMarket(null) }),
+    el('span', { className: 'muted', textContent: 'Weekly and seasonal markets, listed in the guide at the bottom of the page and on the days they run.' })));
+  const l = el('div', { className: 'list' }); box.append(l);
+  for (const m of D.markets) l.append(el('div', { className: 'item' }, el('div', { className: 'm' },
+    el('div', { className: 't' }, tr(m.title), m.kind === 'christmas' ? el('span', { className: 'tag me', textContent: 'Christmas' }) : null),
+    el('div', { className: 's', textContent: tr(m.text) + (m.where ? ' · ' + m.where : '') })),
+    el('div', { className: 'a' }, el('button', { type: 'button', textContent: 'Edit', onclick: () => editMarket(m) }),
+      el('button', { type: 'button', className: 'bad', textContent: 'Delete', onclick: async () => { if (!confirm('Delete "' + tr(m.title) + '"?')) return; await api('/api/admin/market', { id: m.id, delete: true }); load(); } }))));
+}
+function editMarket(m, sugg) {
+  const v = m || { kind: 'market', schedules: [{ days: [6], from: '09:00', to: '18:00' }] };
+  const sf = (sugg && sugg.fields) || {};
+  const f = {}, inp = (name, label, val, type = 'text', extra = {}) => {
+    const i = type === 'textarea' ? el('textarea', { name, ...extra }) : type === 'select' ? el('select', { name }, ...extra.options.map(([a, b]) => el('option', { value: a, textContent: b }))) : el('input', { name, type, ...extra });
+    i.value = val == null ? '' : val; f[name] = i; return el('label', {}, label, i);
+  };
+  const loc = (x, l) => (x && typeof x === 'object' ? x[l] : l === 'en' ? x : '') || '';
+  const err = el('div', { className: 'err' });
+  const form = el('form', {},
+    el('h2', { textContent: m ? 'Edit market' : 'Add market' }),
+    sugg ? el('div', { className: 'sugbox', textContent: 'Suggested by a visitor' + (sugg.contact ? ' (' + sugg.contact + ')' : '') + ':' + Object.entries(sf).map(([k, x]) => '\n' + (FIELD_NAMES[k] || k) + ': ' + x).join('') + (sugg.note ? '\nNote: ' + sugg.note : '') + '\nName, where and link are filled in below; change the rest by hand.' }) : null,
+    inp('title', 'Name', sf.title || tr(v.title), 'text', { required: true }),
+    el('div', { className: 'row' }, inp('kind', 'Kind', v.kind, 'select', { options: [['market', 'Market'], ['christmas', 'Christmas market']] }), inp('icon', 'Picture', v.icon, 'select', { options: [['', 'Default']].concat(ICONS.map((x) => [x, x])) }), inp('area', 'Area', v.area, 'select', { options: [['', 'None']].concat(Object.entries(AREAS)) })),
+    inp('where', 'Where (shown)', sf.where || v.where), inp('q', 'Address for directions', v.q),
+    inp('link', 'Website', sf.url || v.link, 'url'),
+    el('div', { className: 'row' }, inp('textEn', 'When, in words (English)', loc(v.text, 'en')), inp('textIt', 'When, in words (Italian)', loc(v.text, 'it'))),
+    el('div', { className: 'row' }, inp('blurbEn', 'About (English)', loc(v.blurb, 'en'), 'textarea'), inp('blurbIt', 'About (Italian)', loc(v.blurb, 'it'), 'textarea')),
+    el('div', { className: 'row' }, inp('price', 'Price € (empty = not stated)', euros(v.price)), inp('organizer', 'Run by', tr(v.organizer))),
+    inp('schedules', 'Schedules (JSON)', JSON.stringify(v.schedules || [], null, 1), 'textarea', { className: 'code', spellcheck: false }),
+    el('p', { className: 'muted', textContent: 'Each schedule: "days" (0 = Sunday … 6 = Saturday), or "dates": ["2026-12-20"], or "range": ["2026-11-28", "2026-12-24"]; "from" and "to" as "08:00". Optional: "months": [12], "nth": [1] (first week of the month), "exceptMonths": [8], "note": {"en": "...", "it": "..."}, "where" and "q" when it moves.' }),
+    err);
+  const save = el('button', { type: 'submit', className: 'go', textContent: sugg ? 'Save and approve' : 'Save' });
+  form.append(el('div', { className: 'acts' }, el('button', { type: 'button', textContent: 'Cancel', onclick: () => ov.remove() }), el('span', { className: 'sp' }), save));
+  const ov = el('div', { className: 'ov' }, form);
+  form.onsubmit = async (e) => {
+    e.preventDefault(); err.textContent = ''; save.disabled = true;
+    const g = (k) => f[k].value.trim(), pair = (a, b) => (g(a) || g(b) ? { ...(g(a) ? { en: g(a) } : {}), ...(g(b) ? { it: g(b) } : {}) } : '');
+    const market = { title: g('title'), kind: g('kind'), icon: g('icon'), area: g('area'), where: g('where'), q: g('q'), link: g('link'), text: pair('textEn', 'textIt'), blurb: pair('blurbEn', 'blurbIt'), organizer: g('organizer'), price: g('price') === '' ? '' : toCents(g('price')), schedules: g('schedules') };
+    try { await api('/api/admin/market', { id: m && m.id, market, suggestion: sugg && sugg.id }); ov.remove(); await load(); } catch (x) { err.textContent = x.message; save.disabled = false; }
+  };
+  document.body.append(ov); f.title.focus();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = document.querySelector('.ov'); if (o) o.remove(); } });
+</script>
+</body>
+</html>

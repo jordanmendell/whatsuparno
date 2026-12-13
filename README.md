@@ -17,6 +17,22 @@ Settings (all optional):
 - `TZ`: set `Europe/Rome` on a server so server logs match Florence time (the page itself always uses Florence time).
 - `TLS_CERT`, `TLS_KEY`: paths to PEM files to serve HTTPS directly. Usually a proxy (see `deploy/Caddyfile`) does this instead.
 
+## Admin and suggestions
+
+Set `ADMIN_PASSWORD` to turn on the admin at `/admin` (without it the admin is off). Signing in keeps you signed in
+for 30 days on that device; changing the password signs everyone out. Eight wrong tries lock that address out for 15 minutes.
+
+- **Events**: add events by hand (`data/florence-events.json`), and edit or hide any event from the feeds. Feed edits
+  are kept in `data/florence-overrides.json` by the event's id, so they survive every feed refresh; fields you did
+  not change keep following the feed. "Undo edits" goes back to the feed's version.
+- **Markets**: add, edit or delete the markets in `data/florence.json`, including their schedules.
+- **Suggestions**: visitors can send "Suggest an event" (link at the bottom of the page) or "Suggest an edit" (on any
+  listing's page). They wait in `data/florence-suggestions.json` until you open one, check it in the editor and save
+  (approves it), or reject it. Spam checks: a hidden field bots fill in, a minimum time to fill in the form, a limit of
+  5 suggestions an hour per address, a cap on links, and at most 300 waiting.
+
+All three files are backed up to Spaces with the others.
+
 ## Markets
 
 The markets and their schedules are in `florence.default.json`. On first run it is copied to `data/florence.json`;

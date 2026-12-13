@@ -1,0 +1,232 @@
+// Admin tool and public suggestions.
+// - Admin (/admin): sign in with ADMIN_PASSWORD, add or edit events and markets, edit or hide feed events, review suggestions.
+// - Public: POST /api/suggest stores a suggested new item or edit in a review queue (with spam checks).
+// Data files (in DATA_DIR, backed up to Spaces like the others):
+//   florence-events.json       events added by hand: [{ uid, title, date, endDate, from, to, where, url, desc, category, kind, area, priceMin, priceMax, image }]
+//   florence-overrides.json    changes to feed events, by feed uid: { uid: { fields: {...}, hidden, title, updated } }. A feed refresh keeps them.
+//   florence-suggestions.json  the review queue: [{ id, type: 'new'|'edit', target, targetTitle, fields, note, contact, created, status }]
+const crypto = require('crypto');
+const path = require('path');
+
+const CATEGORIES = ['music', 'theatre', 'exhibition', 'film', 'talks', 'festival'];
+const EVENT_KINDS = ['event', 'market', 'bar'];   // bar: Surf Ventura's own events
+const MARKET_KINDS = ['market', 'christmas'];
+const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;
+const SESSION_DAYS = 30;
+
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, sync, env = process.env }) {
+  const EVENTS_FILE = path.join(dataDir, 'florence-events.json');
+  const OVERRIDES_FILE = path.join(dataDir, 'florence-overrides.json');
+  const SUGGESTIONS_FILE = path.join(dataDir, 'florence-suggestions.json');
+  const password = String(env.ADMIN_PASSWORD || '').trim();
+  const key = password ? crypto.createHash('sha256').update('whatsuparno-admin|' + password).digest() : null;   // a new password signs everyone out
+
+  // ---------- helpers ----------
+  const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+  const url = (v) => { const s = str(v, 500); return /^https?:\/\/[^\s]+$/i.test(s) ? s : ''; };
+  const cents = (v) => { if (v === '' || v == null) return undefined; const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n < 1e7 ? n : undefined; };
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
+  const newId = (p) => p + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+  const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
+  const cookie = (req, name) => { const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : ''; };
+
+  async function body(req, max = 64 * 1024) {
+    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) { const e = new Error('Send JSON'); e.code = 415; throw e; }   // also stops plain cross-site form posts
+    const chunks = []; let n = 0;
+    for await (const c of req) { n += c.length; if (n > max) { const e = new Error('Too large'); e.code = 413; throw e; } chunks.push(c); }
+    try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { const e = new Error('Bad JSON'); e.code = 400; throw e; }
+  }
+
+  // Cleans an event from the admin form or a suggestion into the feed event shape. Returns { ev } or { error }.
+  function cleanEvent(x) {
+    const ev = { title: str(x.title, 120), date: str(x.date, 10), endDate: str(x.endDate, 10), from: str(x.from, 5), to: str(x.to, 5), where: str(x.where, 160), url: url(x.url), desc: str(x.desc, 600) };
+    if (!ev.title) return { error: 'A title is needed.' };
+    if (!DATE.test(ev.date)) return { error: 'A date is needed (YYYY-MM-DD).' };
+    if (!DATE.test(ev.endDate) || ev.endDate < ev.date) ev.endDate = ev.date;
+    if (ev.from && !TIME.test(ev.from)) return { error: 'Start time must look like 18:30.' };
+    if (ev.to && !TIME.test(ev.to)) return { error: 'End time must look like 22:00.' };
+    if (!ev.from) ev.to = '';
+    const cat = str(x.category, 20); if (CATEGORIES.includes(cat)) ev.category = cat;
+    const kind = str(x.kind, 10); if (EVENT_KINDS.includes(kind) && kind !== 'event') ev.kind = kind;
+    const area = str(x.area, 30) || areaOf(ev.where); if (area) ev.area = area;
+    const pMin = cents(x.priceMin), pMax = cents(x.priceMax);
+    if (pMin !== undefined) { ev.priceMin = pMin; ev.priceMax = pMax !== undefined && pMax >= pMin ? pMax : pMin; }
+    const img = url(x.image); if (img) ev.image = img;
+    if (!ev.url) delete ev.url; if (!ev.desc) delete ev.desc;
+    return { ev };
+  }
+
+  function cleanMarket(x) {
+    const loc = (v, max) => { if (v && typeof v === 'object') { const o = {}; for (const l of ['en', 'it']) { const s = str(v[l], max); if (s) o[l] = s; } return Object.keys(o).length ? o : undefined; } const s = str(v, max); return s || undefined; };
+    const m = { title: str(x.title, 120), kind: MARKET_KINDS.includes(x.kind) ? x.kind : 'market', where: str(x.where, 160) };
+    if (!m.title) return { error: 'A title is needed.' };
+    let sch = x.schedules;
+    if (typeof sch === 'string') { try { sch = JSON.parse(sch); } catch { return { error: 'The schedules are not valid JSON.' }; } }
+    if (!Array.isArray(sch) || !sch.length || sch.some((s) => !s || typeof s !== 'object' || Array.isArray(s))) return { error: 'At least one schedule is needed, as a JSON list of objects.' };
+    m.schedules = sch.slice(0, 40);
+    for (const [k, max] of [['blurb', 600], ['text', 200], ['organizer', 120]]) { const v = loc(x[k], max); if (v) m[k] = v; }
+    const link = url(x.link); if (link) m.link = link;
+    for (const [k, max] of [['q', 200], ['area', 30], ['icon', 20]]) { const v = str(x[k], max); if (v) m[k] = v; }
+    const p = cents(x.price); if (p !== undefined) m.price = p;
+    const pm = cents(x.priceMax); if (pm !== undefined && p !== undefined && pm > p) m.priceMax = pm;
+    return { m };
+  }
+
+  // ---------- data the public page reads ----------
+  // Feed events with the admin's changes applied and hidden ones left out, plus the hand-added events that have not ended.
+  function feedForPage(feed) {
+    const ov = readJson(OVERRIDES_FILE, {}), t = today();
+    const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => (ov[e.uid] && ov[e.uid].fields ? { ...e, ...ov[e.uid].fields } : e));
+    for (const e of readJson(EVENTS_FILE, [])) if (e && e.endDate >= t) out.push(e);
+    return out.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
+  }
+
+  // ---------- auth ----------
+  const sign = (exp) => crypto.createHmac('sha256', key).update(String(exp)).digest('base64url');
+  function signedIn(req) {
+    if (!key) return false;
+    const [exp, sig] = decodeURIComponent(cookie(req, 'wa_admin')).split('.');
+    if (!exp || !sig || Number(exp) < Date.now()) return false;
+    const want = Buffer.from(sign(exp)), got = Buffer.from(sig);
+    return want.length === got.length && crypto.timingSafeEqual(want, got);
+  }
+  const secure = (req) => req.socket.encrypted || /^https/i.test(String(req.headers['x-forwarded-proto'] || ''));
+  const setSession = (req, value, maxAge) => 'wa_admin=' + value + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + maxAge + (secure(req) ? '; Secure' : '');
+
+  const tries = new Map();   // ip -> { n, until } for failed sign-ins
+  const posts = new Map();   // ip -> [times] for suggestions
+  setInterval(() => { const n = Date.now(); for (const [k, v] of tries) if (v.until < n) tries.delete(k); for (const [k, v] of posts) if (!v.some((x) => x > n - 3600e3)) posts.delete(k); }, 600e3).unref();
+
+  // ---------- public suggestions ----------
+  async function suggest(req, res) {
+    const ip = ipOf(req), now = Date.now();
+    const recent = (posts.get(ip) || []).filter((x) => x > now - 3600e3);
+    if (recent.length >= 5) return send(req, res, 429, { error: 'Too many suggestions from here in the last hour. Please try again later.' });
+    const x = await body(req, 16 * 1024);
+    // Spam checks: a hidden field people never fill in, a form filled in faster than a person can, too many links.
+    const ok = { ok: true };
+    if (str(x.website, 200)) return send(req, res, 200, ok);   // pretend it worked so bots do not adapt
+    if (!(Number(x.elapsed) >= 3000)) return send(req, res, 400, { error: 'That was quick. Please check the form and send it again.' });
+    const type = x.type === 'edit' ? 'edit' : 'new';
+    const note = str(x.note, 1000), contact = str(x.contact, 120);
+    const f = x.fields && typeof x.fields === 'object' ? x.fields : {};
+    const fields = {};
+    for (const [k, max] of [['title', 120], ['date', 10], ['endDate', 10], ['from', 5], ['to', 5], ['where', 160], ['desc', 600], ['category', 20]]) { const v = str(f[k], max); if (v) fields[k] = v; }
+    const link = url(f.url); if (link) fields.url = link;
+    const text = Object.values(fields).join(' ') + ' ' + note;
+    if ((text.match(/https?:\/\//gi) || []).length > 3) return send(req, res, 400, { error: 'Please include at most one or two links.' });
+    if (/<a\s+href|\[url=/i.test(text)) return send(req, res, 400, { error: 'Links as plain addresses only, please.' });
+    if (type === 'new') {
+      if (!fields.title) return send(req, res, 400, { error: 'Please give the event a name.' });
+      if (!DATE.test(fields.date || '')) return send(req, res, 400, { error: 'Please give a date.' });
+    } else if (!note && Object.keys(fields).length === 0) return send(req, res, 400, { error: 'Please say what should change.' });
+    const list = readJson(SUGGESTIONS_FILE, []);
+    if (list.filter((s) => s.status === 'pending').length >= 300) return send(req, res, 503, { error: 'The review queue is full right now. Please try again in a few days.' });
+    const sig = crypto.createHash('sha1').update(type + JSON.stringify(fields) + note).digest('hex').slice(0, 12);
+    if (list.some((s) => s.sig === sig && s.status === 'pending')) return send(req, res, 200, ok);   // the same suggestion twice
+    const s = { id: newId('s'), type, created: new Date().toISOString(), status: 'pending', sig, fields };
+    if (type === 'edit') { s.target = str(x.target, 220); s.targetTitle = str(x.targetTitle, 120); }
+    if (note) s.note = note; if (contact) s.contact = contact;
+    list.unshift(s);
+    writeJson(SUGGESTIONS_FILE, list.filter((y) => y.status === 'pending' || y.created > new Date(now - 90 * 864e5).toISOString()).slice(0, 1000));   // done ones are kept 90 days
+    recent.push(now); posts.set(ip, recent);
+    return send(req, res, 200, ok);
+  }
+
+  // ---------- admin api ----------
+  async function admin(req, res, p, feedFile) {
+    if (p === '/api/admin/login' && req.method === 'POST') {
+      if (!key) return send(req, res, 503, { error: 'The admin is off. Set ADMIN_PASSWORD on the server to turn it on.' });
+      const ip = ipOf(req), tr = tries.get(ip);
+      if (tr && tr.n >= 8 && tr.until > Date.now()) return send(req, res, 429, { error: 'Too many tries. Wait 15 minutes.' });
+      const x = await body(req, 2048);
+      const a = crypto.createHash('sha256').update(String(x.password || '')).digest(), b = crypto.createHash('sha256').update(password).digest();
+      if (!crypto.timingSafeEqual(a, b)) { tries.set(ip, { n: (tr && tr.until > Date.now() ? tr.n : 0) + 1, until: Date.now() + 15 * 60e3 }); return send(req, res, 401, { error: 'Wrong password.' }); }
+      tries.delete(ip);
+      const exp = Date.now() + SESSION_DAYS * 864e5;
+      res.setHeader('Set-Cookie', setSession(req, encodeURIComponent(exp + '.' + sign(exp)), SESSION_DAYS * 86400));
+      return send(req, res, 200, { ok: true });
+    }
+    if (p === '/api/admin/logout' && req.method === 'POST') { res.setHeader('Set-Cookie', setSession(req, '', 0)); return send(req, res, 200, { ok: true }); }
+    if (p === '/api/admin/me') return send(req, res, 200, { enabled: !!key, signedIn: signedIn(req) });
+    if (!signedIn(req)) return send(req, res, 401, { error: 'Please sign in.' });
+
+    if (p === '/api/admin/data' && req.method === 'GET') {
+      const feed = readJson(feedFile, { events: [] });
+      return send(req, res, 200, {
+        events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [],
+        overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today()
+      });
+    }
+    if (req.method !== 'POST') return send(req, res, 405, { error: 'Method not allowed' });
+    const x = await body(req);
+    const done = (sid, status) => {   // marks a suggestion as handled
+      if (!sid) return; const list = readJson(SUGGESTIONS_FILE, []), s = list.find((y) => y.id === sid);
+      if (s) { s.status = status; s.handled = new Date().toISOString(); writeJson(SUGGESTIONS_FILE, list); }
+    };
+
+    if (p === '/api/admin/event') {   // add or change a hand-added event
+      const list = readJson(EVENTS_FILE, []);
+      if (x.delete) { writeJson(EVENTS_FILE, list.filter((e) => e.uid !== x.uid)); return send(req, res, 200, { ok: true }); }
+      const r = cleanEvent(x.event || {}); if (r.error) return send(req, res, 400, { error: r.error });
+      const i = list.findIndex((e) => e.uid === x.uid);
+      const ev = { uid: i >= 0 ? list[i].uid : newId('m-'), ...r.ev, manual: true, updated: new Date().toISOString() };
+      if (i >= 0) list[i] = ev; else list.push(ev);
+      writeJson(EVENTS_FILE, list.filter((e) => e.endDate >= addDays(today(), -30)));   // ended over a month ago: dropped
+      done(x.suggestion, 'approved');
+      return send(req, res, 200, { ok: true, event: ev });
+    }
+    if (p === '/api/admin/override') {   // change, hide or restore a feed event
+      const ov = readJson(OVERRIDES_FILE, {}), uid = str(x.uid, 220);
+      if (!uid) return send(req, res, 400, { error: 'Missing uid' });
+      if (x.reset) { delete ov[uid]; writeJson(OVERRIDES_FILE, ov); return send(req, res, 200, { ok: true }); }
+      const orig = (readJson(feedFile, { events: [] }).events || []).find((e) => e.uid === uid);
+      const cur = ov[uid] || { fields: {} };
+      if (typeof x.hidden === 'boolean') cur.hidden = x.hidden;
+      if (x.clearFields) cur.fields = {};
+      if (x.event) {
+        const r = cleanEvent(x.event); if (r.error) return send(req, res, 400, { error: r.error });
+        const fields = {};   // keep only what differs from the feed, so the feed can still update the rest
+        for (const k of ['title', 'date', 'endDate', 'from', 'to', 'where', 'url', 'desc', 'category', 'kind', 'area', 'priceMin', 'priceMax', 'image']) {
+          const v = r.ev[k] === undefined ? (k === 'kind' ? 'event' : '') : r.ev[k], o = orig ? (orig[k] === undefined ? (k === 'kind' ? 'event' : '') : orig[k]) : undefined;
+          if (!orig || v !== o) fields[k] = r.ev[k] === undefined ? (k === 'priceMin' || k === 'priceMax' ? null : k === 'kind' ? 'event' : '') : r.ev[k];
+        }
+        cur.fields = fields;
+      }
+      cur.title = (orig && orig.title) || cur.title || ''; cur.date = (orig && orig.date) || cur.date || ''; cur.updated = new Date().toISOString();
+      if (!cur.hidden && !Object.keys(cur.fields || {}).length) delete ov[uid]; else ov[uid] = cur;
+      writeJson(OVERRIDES_FILE, ov);
+      done(x.suggestion, 'approved');
+      return send(req, res, 200, { ok: true });
+    }
+    if (p === '/api/admin/market') {   // add, change or remove a market in florence.json
+      const list = readJson(marketsFile, []).filter(Boolean);
+      if (x.delete) { writeJson(marketsFile, list.filter((m) => m.id !== x.id)); return send(req, res, 200, { ok: true }); }
+      const r = cleanMarket(x.market || {}); if (r.error) return send(req, res, 400, { error: r.error });
+      const full = florenceList(), i = list.findIndex((m) => m.id === x.id), base = i < 0 ? full.find((m) => m.id === x.id) : null;
+      let id = i >= 0 || base ? x.id : r.m.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'market';
+      if (i < 0 && !base) { const b = id; let n = 2; while (full.some((m) => m.id === id)) id = b + '-' + n++; }
+      const m = { id, ...r.m };
+      if (i >= 0) list[i] = m; else list.push(m);
+      writeJson(marketsFile, list);
+      done(x.suggestion, 'approved');
+      return send(req, res, 200, { ok: true, market: m });
+    }
+    if (p === '/api/admin/suggestion') {
+      const list = readJson(SUGGESTIONS_FILE, []);
+      if (x.purge) { writeJson(SUGGESTIONS_FILE, list.filter((s) => s.status === 'pending')); return send(req, res, 200, { ok: true }); }
+      const s = list.find((y) => y.id === x.id); if (!s) return send(req, res, 404, { error: 'Not found' });
+      s.status = ['pending', 'approved', 'rejected'].includes(x.status) ? x.status : s.status; s.handled = new Date().toISOString();
+      writeJson(SUGGESTIONS_FILE, list);
+      return send(req, res, 200, { ok: true });
+    }
+    if (p === '/api/admin/sync') { sync(); return send(req, res, 200, { ok: true }); }
+    return send(req, res, 404, { error: 'Not found' });
+  }
+
+  return { enabled: !!key, feedForPage, suggest, admin };
+}
+
+function addDays(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+
+module.exports = { create };
