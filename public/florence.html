@@ -65,12 +65,12 @@
   .sugg .sk { flex: none; font-size: 12px; color: var(--muted); }
   .sugg .cic { flex: none; width: 20px; height: 20px; border-radius: 5px; overflow: hidden; } .sugg .cic svg { display: block; width: 100%; height: 100%; }
   .search:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 1px; }
-  .chips.areas button { font-size: 14px; padding: 5px 12px; }
+  .chips.sub button { font-size: 14px; padding: 5px 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
   .chips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 15px; cursor: pointer; }
   .chips button { display: inline-flex; align-items: center; gap: 6px; }
   .chips .cic { flex: none; width: 20px; height: 20px; margin-left: -6px; border-radius: 5px; overflow: hidden; } .chips .cic svg { display: block; width: 100%; height: 100%; }
-  .chips.areas .cic { width: 18px; height: 18px; margin-left: -5px; }
+  .chips.sub .cic { width: 18px; height: 18px; margin-left: -5px; }
   .chips button:disabled { opacity: .4; cursor: default; }
   .chips button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
   .dayhead { margin: 22px 0 8px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: var(--accent-strong); display: flex; align-items: baseline; gap: 8px; }
@@ -180,8 +180,7 @@
   <div class="qwrap" id="qwrap"><input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg"><div class="sugg" id="sugg" role="listbox" hidden></div></div>
   <div class="cal2" id="calbox"></div>
   <div class="chips" id="chips" role="group"></div>
-  <div class="chips areas" id="cats" role="group" hidden></div>
-  <div class="chips areas" id="areas" role="group" hidden></div>
+  <div class="chips sub" id="cats" role="group" hidden></div>
   <div id="detail" hidden></div>
   <div id="aboutp" class="about-p" hidden></div>
   <div id="today"></div>
@@ -192,10 +191,10 @@
 </main>
 <script>
 const I18N = {
-  en: { sgArea: 'Area', sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', sub: 'Florence, finally in one place.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit' },
-  it: { sgArea: 'Zona', sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore' }
+  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit' },
+  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore' }
 };
-let picked = null, lang = 'en', filter = 'all', cat = 'all', area = 'all', query = '', items = null, feedItems = [], failed = false;
+let picked = null, lang = 'en', filter = 'all', cat = 'all', query = '', items = null, feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
 const tr = (v) => (v && typeof v === 'object') ? (v[lang] || v.en || Object.values(v)[0] || '') : (v || '');
@@ -231,9 +230,9 @@ function matches(it) {
   const hay = fold([both(it.title), it.where, both(it.blurb), both(it.text), it.source, it.desc, it.q, ...(it.schedules || []).map((x) => (x.where || '') + ' ' + (x.q || ''))].join(' '));
   return words.every((w) => hay.includes(w));
 }
-const AREAS = [['centro', 'Centro', 'Centro'], ['lorenzo', 'San Lorenzo', 'San Lorenzo'], ['ambrogio', "Sant'Ambrogio", "Sant'Ambrogio"], ['croce', 'Santa Croce', 'Santa Croce'], ['spirito', 'Santo Spirito', 'Santo Spirito'], ['ognissanti', 'Ognissanti', 'Ognissanti'], ['cascine', 'Cascine and Novoli', 'Cascine e Novoli'], ['fortezza', 'Fortezza da Basso', 'Fortezza da Basso']];
-const inArea = (it) => area === 'all' || [].concat(it.area || []).includes(area);
 const kindOk = (k) => filter === 'all' || filter === k;
+// Area names for the label under Where on a listing (not a filter).
+const AREAS = [['centro', 'Centro', 'Centro'], ['lorenzo', 'San Lorenzo', 'San Lorenzo'], ['ambrogio', "Sant'Ambrogio", "Sant'Ambrogio"], ['croce', 'Santa Croce', 'Santa Croce'], ['spirito', 'Santo Spirito', 'Santo Spirito'], ['ognissanti', 'Ognissanti', 'Ognissanti'], ['cascine', 'Cascine and Novoli', 'Cascine e Novoli'], ['fortezza', 'Fortezza da Basso', 'Fortezza da Basso']];
 const CATS = ['music', 'theatre', 'exhibition', 'film', 'talks', 'festival'], catOk = (it) => cat === 'all' || it.cat === cat;
 
 const dirUrl = (q) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
@@ -435,20 +434,20 @@ function render() {
   if (onAbout) $('nAbout').setAttribute('aria-current', 'page'); else $('nAbout').removeAttribute('aria-current');
   $('aboutp').hidden = !onAbout;
   if (onAbout) {
-    for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'areas', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
+    for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
     renderAbout(); return;
   }
   const vid = new URLSearchParams(location.search).get('e'), det = vid && items ? [].concat(items, feedItems).find((x) => x.id === vid && !x.href) : null;
   const waitDet = !!(vid && !loaded);
   for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = waitDet || !!det;
   $('guide').hidden = false;
-  $('detail').hidden = !det && !waitDet; if (waitDet) { $('areas').hidden = true; $('gh').hidden = true; skelDetail(); return; }
-  if (det) { $('gh').hidden = true; $('guide').textContent = ''; $('areas').hidden = true; renderDetail(det); return; }
-  // A filter button that would give no results with the other filters as they are (type, category, area, search) is disabled. "All" and the one already picked stay enabled.
+  $('detail').hidden = !det && !waitDet; if (waitDet) { $('gh').hidden = true; skelDetail(); return; }
+  if (det) { $('gh').hidden = true; $('guide').textContent = ''; renderDetail(det); return; }
+  // A filter button that would give no results with the other filters as they are (type, category, search) is disabled. "All" and the one already picked stay enabled.
   const pool = items ? items.concat(feedItems).filter(matches) : null;
   const can = (o) => !pool || pool.some((it) => {
-    const f = o.filter || filter, c = o.cat || cat, a = o.area || area;
-    return (f === 'all' || f === (it.kind === 'bar' ? 'event' : it.kind)) && (c === 'all' || it.cat === c) && (a === 'all' || [].concat(it.area || []).includes(a));
+    const f = o.filter || filter, c = o.cat || cat;
+    return (f === 'all' || f === (it.kind === 'bar' ? 'event' : it.kind)) && (c === 'all' || it.cat === c);
   });
   const dim = (b, k, cur, o) => { if (k !== 'all' && k !== cur && !can(o)) b.disabled = true; };
   const chips = $('chips'); chips.textContent = '';
@@ -464,13 +463,6 @@ function render() {
     const b = el('button', { type: 'button', textContent: k === 'all' ? t('all') : t(k), onclick: () => { cat = k; render(); } });
     b.setAttribute('aria-pressed', String(k === cat)); dim(b, k, cat, { cat: k }); cr.append(chipIcon(b, k));
   }
-  const ar = $('areas'); ar.textContent = '';
-  const present = AREAS.filter((a) => (items || []).concat(feedItems).some((x) => [].concat(x.area || []).includes(a[0])));
-  ar.hidden = !present.length;
-  for (const [id, en, it_] of [['all', t('allAreas'), t('allAreas')]].concat(present)) {
-    const b = el('button', { type: 'button', textContent: lang === 'it' ? it_ : en, onclick: () => { area = id === area ? 'all' : id; render(); } });
-    b.setAttribute('aria-pressed', String(id === area)); dim(b, id, area, { area: id }); ar.append(b);
-  }
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
   if (failed) { $('calbox').textContent = ''; $('gh').hidden = true; daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   const t0 = romeToday();
@@ -479,15 +471,14 @@ function render() {
   if (!loaded) {
     // Still loading: the real calendar (dates need no data) and grey placeholder cards under the day heading. The guide heading and footnote wait for the list.
     drawCal([], t0); $('gh').hidden = true; $('fine').hidden = true;
-    ar.hidden = false; for (const w of [78, 64, 88, 74, 96]) { const b = skBar(w + 'px', 29); b.style.borderRadius = '99px'; ar.append(b); }
     daysEl.append(mkHead(selDay, Math.round((selDay - t0) / 864e5)), skelList(3)); return;
   }
-  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it) && inArea(it));
+  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it));
   drawCal(all, t0);
   if (calMode === 'month' && picked === null) {
     // Month view: every day of the month that has something, each under its own heading; tapping a day in the grid scrolls to it.
     const fm = new Date(monthMs), y = fm.getUTCFullYear(), m = fm.getUTCMonth(), n = daysIn(y, m + 1); let any = false;
-    // The markets that run almost every day are listed once at the top, not under every date, so a filter that only matches them (an area with just a daily market, say) still shows something.
+    // The markets that run almost every day are listed once at the top, not under every date, so a filter that only matches them (a category with just a daily market, say) still shows something.
     const daily = []; for (const it of all.filter(isDaily)) for (let k = 0; k < 7; k++) { const d = Math.max(t0, Date.UTC(y, m, 1)) + k * 864e5, s = occursOn(it, d); if (s) { daily.push({ it, s, d }); break; } }
     if (daily.length) { any = true; daysEl.append(el('div', { className: 'dayhead', textContent: t('everyDay') })); const box = el('div', { className: 'list' }); for (const r of daily) box.append(card(r.it, r.s, r.d, r.d === t0)); daysEl.append(box); }
     for (let d = 1; d <= n; d++) {
@@ -496,7 +487,7 @@ function render() {
       any = true; daysEl.append(mkHead(ms, Math.round((ms - t0) / 864e5)));
       const box = el('div', { className: 'list' }); for (const r of list) box.append(card(r.it, r.s, ms, ms === t0)); daysEl.append(box);
     }
-    if (!any) daysEl.append(el('div', { className: 'empty', textContent: query.trim() || area !== 'all' || cat !== 'all' ? t('noMatch') : t('nothingDay') }));
+    if (!any) daysEl.append(el('div', { className: 'empty', textContent: query.trim() || cat !== 'all' ? t('noMatch') : t('nothingDay') }));
   } else {
   // The list shows the picked day: the specials first, then the markets that run almost every day.
   const ms = selDay, rows = all.map((it) => ({ it, s: occursOn(it, ms) })).filter((r) => r.s);
@@ -504,9 +495,9 @@ function render() {
   const i = Math.round((ms - t0) / 864e5);
   daysEl.append(mkHead(ms, i));
   if (list.length) { const box = el('div', { className: 'list' }); for (const r of list) box.append(card(r.it, r.s, ms, i === 0)); daysEl.append(box); }
-  else daysEl.append(el('div', { className: 'empty', textContent: query.trim() || area !== 'all' ? t('noMatch') : t('nothingDay') }));
+  else daysEl.append(el('div', { className: 'empty', textContent: query.trim() ? t('noMatch') : t('nothingDay') }));
   }
-  for (const it of items.filter((x) => kindOk(x.kind) && catOk(x) && matches(x) && inArea(x))) {
+  for (const it of items.filter((x) => kindOk(x.kind) && catOk(x) && matches(x))) {
     const c = el('div', { className: 'card' }), main = el('div', { className: 'cmain' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
     if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
     main.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: tr(it.text) })), el('div', { className: 'cmeta', textContent: it.where || '' }));
@@ -518,7 +509,7 @@ function render() {
 }
 $('q').addEventListener('input', (e) => { query = e.target.value; render(); suggest(); });
 
-// Search suggestions: listings, places, areas and types from what is loaded, matched the same way as the search (accents and either apostrophe ignored).
+// Search suggestions: listings, places and types from what is loaded, matched the same way as the search (accents and either apostrophe ignored).
 let sugg = [], sel = -1;
 function suggest() {
   const box = $('sugg'), q = $('q'), words = fold(q.value).split(/\s+/).filter(Boolean);
@@ -534,7 +525,6 @@ function suggest() {
       const isCat = CATS.includes(k); if (isCat && !feedItems.some((x) => x.cat === k)) continue;
       add(t(k), 'sgType', () => { if (isCat) cat = k; else filter = k; }, c);
     }
-    for (const [id, en, itn] of AREAS) if ([].concat(items, feedItems).some((x) => [].concat(x.area || []).includes(id))) add(lang === 'it' ? itn : en, 'sgArea', () => { area = id; });
     for (const it of [].concat(items, feedItems)) {
       const title = tr(it.title), own = !it.href && it.id;
       add(title, '', own ? () => openDetail(it.id) : () => { query = title; q.value = title; return true; }, it.kind === 'christmas' ? 'xmas' : it.icon || (it.kind === 'market' ? 'food' : it.cat || 'event'));
