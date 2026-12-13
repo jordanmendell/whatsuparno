@@ -382,7 +382,7 @@ function render() {
     b.setAttribute('aria-pressed', String(k === cat)); cr.append(b);
   }
   const ar = $('areas'); ar.textContent = '';
-  const present = AREAS.filter((a) => (items || []).some((x) => [].concat(x.area || []).includes(a[0])));
+  const present = AREAS.filter((a) => (items || []).concat(feedItems).some((x) => [].concat(x.area || []).includes(a[0])));
   ar.hidden = !present.length;
   for (const [id, en, it_] of [['all', t('allAreas'), t('allAreas')]].concat(present)) {
     const b = el('button', { type: 'button', textContent: lang === 'it' ? it_ : en, onclick: () => { area = id === area ? 'all' : id; render(); } });
@@ -439,7 +439,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   } catch {}
   try {
     const f = await fetch('/api/florence/feed').then((r) => r.json());
-    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' ? 'market' : 'event', cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
+    if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' ? 'market' : 'event', cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, title: e.title, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
   } catch {}
   loaded = true; render();
 })();

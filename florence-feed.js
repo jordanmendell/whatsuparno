@@ -117,6 +117,19 @@ function shortText(markup, max = 400) {
   return dot > max * 0.5 ? cut.slice(0, dot + 1) : cut.replace(/\s+\S*$/, '') + '…';
 }
 
+// Which neighbourhood chip a venue belongs to, by name. Venues not listed stay untagged (they still show, just not under an area chip).
+const AREA_BY_VENUE = [
+  [/niccolini|ricasoli|strozzi|palazzo vecchio|signoria|repubblica|duomo|uffizi|accademia|san marco|san carlo dei lombardi|orsanmichele|bargello/i, 'centro'],
+  [/medici riccardi|san lorenzo|mercato centrale|cappelle medicee/i, 'lorenzo'],
+  [/pergola|san filippo neri|gherardesca|four seasons|innocenti|santissima annunziata|sant'?\s*ambrogio|borgo pinti/i, 'ambrogio'],
+  [/santa croce|teatro verdi|le murate|murate|ghibellina|museo horne|bardini/i, 'croce'],
+  [/santo spirito|pitti|boboli|goldoni|cestello|carmine|brancacci|oltrarno/i, 'spirito'],
+  [/ognissanti|french institute|institut fran|lungarno vespucci/i, 'ognissanti'],
+  [/cascine|manifattura tabacchi|teatro del maggio|vittorio gui|teatro dell.opera|teatro puccini|novoli|porta al prato/i, 'cascine'],
+  [/fortezza da basso/i, 'fortezza']
+];
+const areaOf = (where) => { const w = String(where || ''); const m = AREA_BY_VENUE.find(([r]) => r.test(w)); return m ? m[1] : ''; };
+
 // ---- Destination Florence (the city's tourism site): no feed or markup, so read its event list and each event's "When / Where" blocks --------
 const isDF = (src) => src.type === 'destinationflorence' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?destinationflorence\.com\//i.test(src.url || '');
 const dmy = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
@@ -269,7 +282,7 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          events.push({ ...e, ...(src.hideSource || isDF(src) || isFOS(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          events.push({ ...e, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
@@ -280,4 +293,4 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 400) };
 }
 
-module.exports = { shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
