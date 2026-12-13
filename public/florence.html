@@ -573,16 +573,12 @@ $('q').addEventListener('blur', closeSugg);
 $('q').addEventListener('focus', suggest);
 // About page (?p=about).
 const ABOUT = {
-  en: ['DanteKnows exists for one simple reason: to make it easy to know what is going on in Florence, without having to visit lots of different websites.',
-    'Markets, concerts, exhibitions, theatre, film, talks and festivals are all here, day by day, in one place. Filter by type or neighbourhood, and get directions in one tap.',
-    'It was built by someone who lives here, who got tired of hunting across a dozen sites to find out what was on, and wanted to make it easier for everyone.',
-    'Hours can change with holidays and the weather, so follow the official link before you go.',
-    'Know something that should be here? {event}. Spotted a mistake? {edit}. Anything else, write to {mail}.'],
-  it: ['DanteKnows esiste per un motivo semplice: sapere cosa succede a Firenze senza dover visitare tanti siti diversi.',
-    'Mercati, concerti, mostre, teatro, cinema, incontri e feste sono tutti qui, giorno per giorno, in un unico posto. Filtra per tipo o per quartiere e trova la strada con un tocco.',
-    'L\u2019ha creato una persona che vive qui, stanca di cercare fra decine di siti per sapere cosa c\u2019era in programma, per renderlo più facile a tutti.',
-    'Gli orari possono cambiare con le feste e il meteo: prima di andare segui il link ufficiale.',
-    'Conosci qualcosa che dovrebbe esserci? {event}. Hai trovato un errore? {edit}. Per tutto il resto scrivi a {mail}.']
+  en: ['DanteKnows makes it easy to know what is going on in Florence, without visiting lots of different websites.',
+    'It was built by someone who lives here, to make it easier for everyone.',
+    'Know something that should be here? {event}. Spotted a mistake? {edit}. Anything else: {mail}.'],
+  it: ['DanteKnows ti fa sapere cosa succede a Firenze, senza dover visitare tanti siti diversi.',
+    'L\u2019ha creato una persona che vive qui, per renderlo più facile a tutti.',
+    'Conosci qualcosa che dovrebbe esserci? {event}. Hai trovato un errore? {edit}. Per tutto il resto: {mail}.']
 };
 function renderAbout() {
   const box = $('aboutp'); box.textContent = '';
