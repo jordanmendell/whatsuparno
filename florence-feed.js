@@ -291,6 +291,60 @@ function arteListing(html, origin, todayIso) {
 }
 async function arteEvents(src, now) { return arteListing(await fetchText(src.url), new URL(src.url).origin, romeParts(now.getTime()).date); }
 
+// ---- Cinema La Compagnia (/programma/?date=YYYYMMDD): a week per page, a tab per day ("13/12/2026"), each screening with its hour, title and notes ----
+const isCLC = (src) => src.type === 'lacompagnia' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?cinemalacompagnia\.it\//i.test(src.url || '');
+function clcProgramme(html, origin) {
+  const s = String(html), day = new Map(), out = [], seen = new Set();
+  for (const m of s.matchAll(/data-id="#(\d+)"[^>]*>\s*<h4[^>]*>[^<]*<\/h4>\s*<h3 class="date">(\d{2})\/(\d{2})\/(\d{4})</g)) day.set(m[1], m[4] + '-' + m[3] + '-' + m[2]);
+  const parts = s.split(/<div class="tab\s+w-100" id="(\d+)">/);
+  for (let k = 1; k < parts.length; k += 2) {
+    const date = day.get(parts[k]); if (!date) continue;
+    for (const b of parts[k + 1].split(/<div class="hour">/).slice(1)) {
+      const hour = /^(\d{1,2})[:.](\d{2})</.exec(b), title = /class="film_titolo">([\s\S]*?)<\/h3>/.exec(b); if (!hour || !title) continue;
+      const from = hour[1].padStart(2, '0') + ':' + hour[2], name = decode0(title[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(); if (!name) continue;
+      const key = date + from + name; if (seen.has(key)) continue; seen.add(key);
+      const credits = /class="film-credits">([\s\S]*?)<\/p>/.exec(b), syn = /film_sinossi">([\s\S]*?)<\/div>/.exec(b), link = /href="(https?:\/\/(?:www\.)?cinemalacompagnia\.it\/evento\/[^"]+)"/.exec(b);
+      const synText = syn ? syn[1].replace(/<p><strong>INGRESSO:[\s\S]*?<\/p>/i, ' ') : '', price = /INGRESSO:\s*<\/strong>\s*€\s*(\d+(?:[.,]\d+)?)/i.exec(b);
+      const desc = shortText(decode0((credits ? credits[1] + '. ' : '') + synText).replace(/<[^>]+>/g, ' '));
+      const url = link ? link[1].replace(/^http:/, 'https:').replace('//cinemalacompagnia', '//www.cinemalacompagnia') : origin + '/programma/';
+      const p = price ? Math.round(parseFloat(price[1].replace(',', '.')) * 100) : undefined;
+      out.push({ ...(/concert|filarmonic|orchestra|live (symphony|simphony)/i.test(name) ? { category: 'music' } : {}), uid: ('clc|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Cinema La Compagnia, Via Cavour 50r', url, desc, ...(p ? { priceMin: p, priceMax: p } : {}) });
+    }
+  }
+  return out;
+}
+async function clcEvents(src, now) {
+  const origin = new URL(src.url).origin, out = [];
+  for (let w = 0; w < 3; w++) {   // this week and the next two; only the first has to load
+    const d = romeParts(now.getTime() + w * 7 * 864e5).date.replace(/-/g, '');
+    try { out.push(...clcProgramme(await fetchText(origin + '/programma/?date=' + d), origin)); } catch (e) { if (!w) throw e; }
+  }
+  return out;
+}
+
+// ---- Spazio Alfieri: one WordPress post per day in the Cinema category, dated that day, titled "Fjord, 14.15 (ita) e 21.15 (vos); Radio Praga, 16.45 (ita)" ----
+const isAlfieri = (src) => src.type === 'spazioalfieri';
+function alfieriPosts(posts, url) {
+  const out = [];
+  for (const p of Array.isArray(posts) ? posts : []) {
+    const date = String(p && p.date || '').slice(0, 10), link = (p && p.link) || url; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    for (const part of decode0(decode0(String(p.title && p.title.rendered || ''))).split(';')) {
+      const at = part.search(/,\s*\d{1,2}[.:]\d{2}/); if (at < 1) continue;
+      const name = part.slice(0, at).replace(/\s+/g, ' ').trim();
+      for (const m of part.slice(at).matchAll(/(\d{1,2})[.:](\d{2})\s*(?:\((\w+)\))?/g)) {
+        const from = m[1].padStart(2, '0') + ':' + m[2], ov = /vos|vo|eng|orig/i.test(m[3] || '');
+        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : '' });
+      }
+    }
+  }
+  return out;
+}
+async function alfieriEvents(src, now) {
+  const origin = new URL(src.url).origin, since = romeParts(now.getTime() - 864e5).date;
+  const cats = JSON.parse(await fetchText(origin + '/wp-json/wp/v2/categories?search=cinema&_fields=id,slug')), cat = (Array.isArray(cats) && (cats.find((c) => c.slug === 'cinema') || cats[0]) || {}).id;
+  return alfieriPosts(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/posts?per_page=30&_fields=date,link,title' + (cat ? '&categories=' + cat : '') + '&after=' + since + 'T00:00:00')), src.url);
+}
+
 // ---- WordPress sites with Modern Events Calendar (Palazzo Strozzi): the event list from the WordPress API, then each event's own iCal file ----
 const isMEC = (src) => src.type === 'mec';
 async function mecEvents(src) {
@@ -342,7 +396,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now)] : isMEC(src) ? [await mecEvents(src)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -362,7 +416,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
@@ -373,4 +427,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

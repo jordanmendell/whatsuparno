@@ -32,5 +32,17 @@
     "url": "https://www.palazzostrozzi.org/",
     "category": "talks",
     "where": "Palazzo Strozzi, Piazza degli Strozzi"
+  },
+  {
+    "name": "Cinema La Compagnia",
+    "type": "lacompagnia",
+    "url": "https://www.cinemalacompagnia.it/programma/",
+    "category": "film"
+  },
+  {
+    "name": "Spazio Alfieri",
+    "type": "spazioalfieri",
+    "url": "https://www.spazioalfieri.it/",
+    "category": "film"
   }
 ]

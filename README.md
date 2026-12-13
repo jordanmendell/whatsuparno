@@ -56,6 +56,8 @@ A source looks like `{ "name": "...", "url": "...", "type": "..." }`. Types:
 - `destinationflorence`, `firenzeonstage`: readers made for those two sites.
 - `artecalendario`: arte.it's exhibition calendar for a city (`https://www.arte.it/calendario-arte/firenze`). Exhibitions can run
   for months; they are listed after the day's one-off events with "Until <date>" instead of a time.
+- `lacompagnia`: Cinema La Compagnia's programme page (this week and the next two). Concerts there go under Music.
+- `spazioalfieri`: Spazio Alfieri's daily cinema posts ("Fjord, 14.15 (ita) e 21.15 (vos); ..."), one listing per screening.
 - `mec`: a WordPress site using Modern Events Calendar (Palazzo Strozzi): reads the event list from the WordPress API and
   each event's iCal file. Optional `where` fills in the venue when an event has none.
 - `surfventura`: Surf Ventura's own events, read from the bar site's public list (`https://bar.surfventura.club/api/upcoming`).
