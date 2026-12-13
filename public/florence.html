@@ -4,16 +4,16 @@
 <script>window.__BUILD__='%BUILD%';</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Florence markets and events</title>
-<meta name="description" content="What is on in Florence: markets, Christmas markets and events, day by day.">
+<title>WhatsUpArno · Florence, finally in one place</title>
+<meta name="description" content="WhatsUpArno: Florence, finally in one place. Markets, Christmas markets and events, day by day.">
 <meta name="theme-color" content="#f3f4f3">
 <script src="/theme.js"></script>
 <link rel="icon" href="/icon-porthole.png">
 <link rel="apple-touch-icon" href="/icon-porthole.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Florence markets and events">
-<meta property="og:title" content="Florence markets and events">
-<meta property="og:description" content="What is on in Florence: markets, Christmas markets and events, day by day.">
+<meta property="og:site_name" content="WhatsUpArno">
+<meta property="og:title" content="WhatsUpArno · Florence, finally in one place">
+<meta property="og:description" content="Markets, Christmas markets and events in Florence, day by day.">
 <meta property="og:url" content="%ORIGIN%/">
 <style>
   html, body, button, a, label, select, summary, [role=button] { touch-action: manipulation; }   /* quick taps must not trigger the phone's double-tap zoom (pinch zoom still works) */
@@ -31,6 +31,10 @@
   .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .lang button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
   main { max-width: 680px; margin: 0 auto; padding: 18px 16px 60px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin: 10px 0 16px; }
+  .brand .logo { flex: none; width: 56px; height: 56px; color: var(--accent-strong); }
+  .brand .logo svg { display: block; width: 100%; height: 100%; }
+  .brand h1 { margin: 0 0 2px; } .brand .sub { margin: 0; }
   h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
   h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 28px 0 10px; }
   .sub { margin: 0 0 16px; color: var(--muted); }
@@ -122,8 +126,11 @@
   <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
 </div>
 <main>
-  <h1 id="h1"></h1>
-  <p class="sub" id="sub"></p>
+  <header class="brand" id="brand">
+    <!-- Logo spot: swap this placeholder mark for the chosen WhatsUpArno logo. It takes the accent colour through currentColor. -->
+    <a class="logo" href="/" aria-label="WhatsUpArno"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="currentColor"/><path fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round" d="M14 36q4.5-6 9 0t9 0t9 0t9 0"/></svg></a>
+    <div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
+  </header>
   <input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   <div class="cal2" id="calbox"></div>
   <div class="chips" id="chips" role="group"></div>
@@ -138,8 +145,8 @@
 </main>
 <script>
 const I18N = {
-  en: { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'Florence markets and events', sub: 'What is on in Florence, day by day.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'Florence markets and events', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
-  it: { music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'Mercati ed eventi a Firenze', sub: 'Cosa c’è a Firenze, giorno per giorno.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'Mercati ed eventi a Firenze', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min' }
+  en: { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'WhatsUpArno', sub: 'Florence, finally in one place.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'WhatsUpArno', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
+  it: { music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'WhatsUpArno', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'WhatsUpArno', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min' }
 };
 let picked = null, lang = 'en', filter = 'all', cat = 'all', area = 'all', query = '', items = null, feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -359,9 +366,9 @@ function render() {
   $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine');
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search'));
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
-  document.title = t('title');
+  document.title = t('title') + ' · ' + t('sub').replace(/\.$/, '');
   const vid = new URLSearchParams(location.search).get('e'), det = vid && items ? [].concat(items, feedItems).find((x) => x.id === vid && !x.href) : null;
-  for (const id of ['h1', 'sub', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = !!(vid && !loaded) || !!det;
+  for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = !!(vid && !loaded) || !!det;
   $('detail').hidden = !det; if (vid && !loaded) { $('areas').hidden = true; $('gh').hidden = true; }
   if (det) { $('gh').hidden = true; $('guide').textContent = ''; $('areas').hidden = true; renderDetail(det); return; }
   const chips = $('chips'); chips.textContent = '';
