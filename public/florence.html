@@ -211,6 +211,7 @@ function schedMatches(s, ms) {
   const d = new Date(ms), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dom = d.getUTCDate(), dow = d.getUTCDay(), key = iso(ms);
   if (Array.isArray(s.months) && !s.months.includes(m)) return false;
   if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(m)) return false;
+  if (Array.isArray(s.exceptDates) && s.exceptDates.includes(key.slice(5))) return false;   // closed on these days every year, as "12-25"
   if (Array.isArray(s.dates)) return s.dates.includes(key);
   if (Array.isArray(s.range) && (key < s.range[0] || key > s.range[1])) return false;
   if (Array.isArray(s.days) && !s.days.includes(dow)) return false;
@@ -225,7 +226,8 @@ const ovText = (it, long) => it.ovLang ? t(long ? 'ovInLong' : 'ovIn', { l: tr(i
 const untilText = (s) => t('until', { d: new Date(Date.parse(s.range[1])).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) });
 const hoursText = (s) => !s.from && Array.isArray(s.range) && Date.parse(s.range[1]) - Date.parse(s.range[0]) > 14 * 864e5 ? untilText(s) : !s.from ? t('allDay') : (s.to ? hhmm(s.from) + '–' + hhmm(s.to) : t('from', { t: hhmm(s.from) }));
 // Markets open most days, and exhibitions running for weeks, are listed after the day's one-off events (and once at the top of the month), not as calendar dots.
-const isDaily = (it) => (it.schedules || []).some((s) => (Array.isArray(s.days) && s.days.length >= 5 && !s.nth && !s.dates && !s.range) || (Array.isArray(s.range) && !s.days && Date.parse(s.range[1]) - Date.parse(s.range[0]) > 14 * 864e5));
+const weekly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months;
+const isDaily = (it) => new Set((it.schedules || []).filter(weekly).flatMap((s) => s.days)).size >= 5 || (it.schedules || []).some((s) => (Array.isArray(s.range) && !s.days && Date.parse(s.range[1]) - Date.parse(s.range[0]) > 14 * 864e5));
 const dayLabel = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 // Search: every word typed must appear somewhere in the listing's text (either language), ignoring accents and capitals.
 const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2018\u2019\u02bc\u00b4`]/g, '').replace(/[\u2010-\u2015]/g, '-').toLowerCase();   // straight and curly apostrophes match each other, and a missing one too
@@ -566,7 +568,7 @@ function renderMarkets() {
   document.title = t('navMarkets') + ' · ' + t('title');
   const back = $('mback'); back.textContent = '\u2039 ' + t('back'); back.onclick = (e) => { e.preventDefault(); history.pushState({}, '', location.pathname); render(); };
   const guide = $('guide'); guide.textContent = ''; $('gh').textContent = t('guide');
-  for (const it of (items || []).slice().sort((a, b) => (a.kind === 'christmas') - (b.kind === 'christmas'))) {
+  for (const it of (items || []).filter((x) => x.kind === 'market' || x.kind === 'christmas').sort((a, b) => (a.kind === 'christmas') - (b.kind === 'christmas'))) {
     const main = el('div', { className: 'cmain' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
     if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
     main.append(title, el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: tr(it.text) })), el('div', { className: 'cmeta', textContent: it.where || '' }));

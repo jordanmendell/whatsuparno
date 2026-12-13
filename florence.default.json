@@ -640,5 +640,60 @@
       "en": "CCN Boboli with Confesercenti Firenze and the Comune di Firenze",
       "it": "CCN Boboli con Confesercenti Firenze e Comune di Firenze"
     }
+  },
+  {
+    "id": "museo-stibbert",
+    "kind": "event",
+    "cat": "exhibition",
+    "icon": "exhibition",
+    "sync": true,
+    "title": {
+      "en": "Stibbert Museum",
+      "it": "Museo Stibbert"
+    },
+    "where": "Via Federico Stibbert 26",
+    "q": "Museo Stibbert, Via Federico Stibbert 26, Firenze",
+    "blurb": {
+      "en": "Frederick Stibbert's villa on the Montughi hill, packed with his collection of arms and armour from Europe, the Middle East and Japan, plus paintings, costumes and furniture, with a romantic garden. From November to early April visits are guided, leaving every half hour.",
+      "it": "La villa di Frederick Stibbert sulla collina di Montughi, con la sua collezione di armi e armature europee, islamiche e giapponesi, dipinti, costumi e arredi, e un giardino romantico. Da novembre all'inizio di aprile le visite sono guidate, con partenze ogni mezz'ora."
+    },
+    "text": {
+      "en": "Mon–Wed 10am–2pm, Fri–Sun 10am–6pm, closed Thursdays",
+      "it": "Lun–Mer 10–14, Ven–Dom 10–18, chiuso il giovedì"
+    },
+    "link": "https://www.museostibbert.it/",
+    "price": 1200,
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3
+        ],
+        "from": "10:00",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "05-01",
+          "08-15",
+          "12-25"
+        ]
+      },
+      {
+        "days": [
+          5,
+          6,
+          0
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "05-01",
+          "08-15",
+          "12-25"
+        ]
+      }
+    ]
   }
 ]

@@ -302,7 +302,7 @@ function editMarket(m, sugg) {
     el('h2', { textContent: m ? 'Edit market' : 'Add market' }),
     sugg ? el('div', { className: 'sugbox', textContent: 'Suggested by a visitor' + (sugg.contact ? ' (' + sugg.contact + ')' : '') + ':' + Object.entries(sf).map(([k, x]) => '\n' + (FIELD_NAMES[k] || k) + ': ' + x).join('') + (sugg.note ? '\nNote: ' + sugg.note : '') + '\nName, where and link are filled in below; change the rest by hand.' }) : null,
     inp('title', 'Name', sf.title || tr(v.title), 'text', { required: true }),
-    el('div', { className: 'row' }, inp('kind', 'Kind', v.kind, 'select', { options: [['market', 'Market'], ['christmas', 'Christmas market']] }), inp('icon', 'Picture', v.icon, 'select', { options: [['', 'Default']].concat(ICONS.map((x) => [x, x])) }), inp('area', 'Area', v.area, 'select', { options: [['', 'None']].concat(Object.entries(AREAS)) })),
+    el('div', { className: 'row' }, inp('kind', 'Kind', v.kind, 'select', { options: [['market', 'Market'], ['christmas', 'Christmas market'], ['event', 'Museum or venue (open most days)']] }), inp('icon', 'Picture', v.icon, 'select', { options: [['', 'Default']].concat(ICONS.map((x) => [x, x])) }), inp('area', 'Area', v.area, 'select', { options: [['', 'None']].concat(Object.entries(AREAS)) })),
     inp('where', 'Where (shown)', sf.where || v.where), inp('q', 'Address for directions', v.q),
     inp('link', 'Website', sf.url || v.link, 'url'),
     el('div', { className: 'row' }, inp('textEn', 'When, in words (English)', loc(v.text, 'en')), inp('textIt', 'When, in words (Italian)', loc(v.text, 'it'))),
@@ -317,7 +317,7 @@ function editMarket(m, sugg) {
   form.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = ''; save.disabled = true;
     const g = (k) => f[k].value.trim(), pair = (a, b) => (g(a) || g(b) ? { ...(g(a) ? { en: g(a) } : {}), ...(g(b) ? { it: g(b) } : {}) } : '');
-    const market = { title: g('title'), kind: g('kind'), icon: g('icon'), area: g('area'), where: g('where'), q: g('q'), link: g('link'), text: pair('textEn', 'textIt'), blurb: pair('blurbEn', 'blurbIt'), organizer: g('organizer'), price: g('price') === '' ? '' : toCents(g('price')), schedules: g('schedules') };
+    const market = { title: g('title'), kind: g('kind'), cat: v.cat || '', icon: g('icon'), area: g('area'), where: g('where'), q: g('q'), link: g('link'), text: pair('textEn', 'textIt'), blurb: pair('blurbEn', 'blurbIt'), organizer: g('organizer'), price: g('price') === '' ? '' : toCents(g('price')), schedules: g('schedules') };
     try { await api('/api/admin/market', { id: m && m.id, market, suggestion: sugg && sugg.id }); ov.remove(); await load(); } catch (x) { err.textContent = x.message; save.disabled = false; }
   };
   document.body.append(ov); f.title.focus();

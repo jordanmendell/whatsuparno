@@ -10,7 +10,7 @@ const path = require('path');
 
 const CATEGORIES = ['music', 'theatre', 'exhibition', 'film', 'talks', 'festival'];
 const EVENT_KINDS = ['event', 'market', 'bar'];   // bar: Surf Ventura's own events
-const MARKET_KINDS = ['market', 'christmas'];
+const MARKET_KINDS = ['market', 'christmas', 'event'];   // 'event': a museum or venue open most days, listed under Events and its category
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;
 const SESSION_DAYS = 30;
 
@@ -70,6 +70,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     for (const [k, max] of [['blurb', 600], ['text', 200], ['organizer', 120]]) { const v = loc(x[k], max); if (v) m[k] = v; }
     const link = url(x.link); if (link) m.link = link;
     for (const [k, max] of [['q', 200], ['area', 30], ['icon', 20]]) { const v = str(x[k], max); if (v) m[k] = v; }
+    const cat = str(x.cat, 20); if (m.kind === 'event' && CATEGORIES.includes(cat)) m.cat = cat;
     const p = cents(x.price); if (p !== undefined) m.price = p;
     const pm = cents(x.priceMax); if (pm !== undefined && p !== undefined && pm > p) m.priceMax = pm;
     return { m };
