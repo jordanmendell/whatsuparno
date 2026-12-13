@@ -116,6 +116,15 @@ async function handler(req, res) {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
     if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, FEED_FILE);
     if (p === '/api/suggest' && req.method === 'POST') return await admin.suggest(req, res);
+    // Manual feed refresh: POST /api/florence/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
+    if (p === '/api/florence/sync' && req.method === 'POST') {
+      const want = process.env.SYNC_TOKEN || '', got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      if (!want) return send(req, res, 404, 'Not found');
+      const a = Buffer.from(got), b = Buffer.from(want);
+      if (a.length !== b.length || !require('crypto').timingSafeEqual(a, b)) return send(req, res, 401, 'Unauthorized');
+      const running = syncing; if (!running) sync();
+      return send(req, res, 202, { started: !running, running: true, note: 'Check /api/florence/feed for the new "updated" time in a few minutes.' });
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
     if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
     if (p === '/api/florence') return send(req, res, 200, florenceList());

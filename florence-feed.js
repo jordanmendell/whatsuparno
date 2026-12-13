@@ -1,7 +1,7 @@
 // Pulls Florence events from iCal (.ics) feeds, RSS/Atom feeds with event dates, and web pages that embed schema.org Event data (JSON-LD),
 // on a timer, and saves them to data/florence-feed.json. No dependencies. Sources live in data/florence-sources.json (see florence-sources.default.json).
 // A source is { name, url, type: 'auto' | 'ics' | 'rss' | 'jsonld', kind?: 'event', category?, months? }; 'auto' (the default) looks at what the address returns.
-// A source URL may contain {YYYY-MM}; it is fetched for this month and the next `months - 1` months.
+// A source URL may contain {YYYY-MM}; it is fetched for this month and the months after, enough to cover HORIZON_DAYS (or `months` if that is more, up to 7).
 const TZ = 'Europe/Rome';
 
 function romeParts(ms) {
@@ -9,6 +9,8 @@ function romeParts(ms) {
   for (const x of new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms))) p[x.type] = x.value;
   return { date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute };
 }
+// How far ahead events are kept: about six months, so the month view has something to show past the next few weeks.
+const HORIZON_DAYS = 180;
 const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 const unesc = (s) => String(s || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim();
 
@@ -186,7 +188,7 @@ async function dfEvents(src, now) {
     for (const it of items) if (!seen.has(it.path)) { seen.set(it.path, it); fresh++; }
     if (!fresh) break;
   }
-  const todayIso = romeParts(now.getTime()).date, list = [...seen.values()].filter((x) => !x.start || x.start <= addDays(todayIso, 70)), out = [];
+  const todayIso = romeParts(now.getTime()).date, list = [...seen.values()].filter((x) => !x.start || x.start <= addDays(todayIso, HORIZON_DAYS + 10)), out = [];
   for (let i = 0; i < list.length; i += 4) {
     await Promise.all(list.slice(i, i + 4).map(async (it) => {
       try { for (const e of dfDetail(await fetchText(origin + it.path), it)) out.push({ ...e, uid: (origin + it.path + '|' + e.title + e.date).slice(0, 200), url: origin + it.path }); } catch { /* one broken page does not stop the rest */ }
@@ -237,13 +239,13 @@ function fosReplicas(html) {
 }
 async function fosEvents(src, now) {
   const base = src.url.split('?')[0], todayIso = romeParts(now.getTime()).date, out = [], seen = new Set();
-  for (let p = 1; p <= 10; p++) {
+  for (let p = 1; p <= 25; p++) {
     const cards = fosCards(await fetchText(p === 1 ? base : base + '?e-page-328950d=' + p), todayIso); let fresh = 0;
     for (const c of cards) { const key = c.url + c.date + c.from; if (seen.has(key)) continue; seen.add(key); fresh++; out.push(c); }
     if (!fresh) break;
   }
-  const last = addDays(todayIso, 70), pages = new Map();   // one fetch per show page: its description, and its other dates
-  for (const url of [...new Set(out.filter((x) => x.url && x.date <= last).map((x) => x.url))].slice(0, 60)) { try { pages.set(url, await fetchText(url)); } catch { /* the card still shows */ } }
+  const last = addDays(todayIso, HORIZON_DAYS + 10), pages = new Map();   // one fetch per show page: its description, and its other dates
+  for (const url of [...new Set(out.filter((x) => x.url && x.date <= last).map((x) => x.url))].slice(0, 200)) { try { pages.set(url, await fetchText(url)); } catch { /* the card still shows */ } }
   for (const c of out.slice()) {
     const pg = pages.get(c.url); if (!pg) continue;
     c.desc = fosDesc(pg);
@@ -280,7 +282,7 @@ function parseAny(text, type) {
 function sourceUrls(src, now = new Date()) {
   if (!/\{YYYY-MM\}/.test(src.url)) return [src.url];
   const urls = [];
-  for (let i = 0; i < Math.max(1, Math.min(6, src.months || 2)); i++) {
+  for (let i = 0; i < Math.min(7, Math.max(src.months || 0, Math.ceil(HORIZON_DAYS / 30) + 1)); i++) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
     urls.push(src.url.replace('{YYYY-MM}', d.toISOString().slice(0, 7)));
   }
@@ -296,7 +298,7 @@ async function fetchText(url) {
 }
 
 // Returns { updated, sources: [{name, ok, count, error}], events }. Events outside the window, over 14 days long, or duplicated are dropped.
-async function syncAll(sources, { maxDays = 60, log = console, now = new Date() } = {}) {
+async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date() } = {}) {
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
   for (const src of (Array.isArray(sources) ? sources : []).slice(0, 20)) {
@@ -321,7 +323,7 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
     status.push(st);
   }
   events.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from));
-  return { updated: now.toISOString(), sources: status, events: events.slice(0, 400) };
+  return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
 module.exports = { parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
