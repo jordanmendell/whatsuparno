@@ -14,5 +14,10 @@
     "name": "Teatro Niccolini (FirenzeOnStage)",
     "type": "firenzeonstage",
     "url": "https://firenzeonstage.com/stagione/"
+  },
+  {
+    "name": "Surf Ventura",
+    "type": "surfventura",
+    "url": "https://bar.surfventura.club/api/upcoming"
   }
 ]
