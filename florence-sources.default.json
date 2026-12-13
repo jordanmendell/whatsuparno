@@ -19,5 +19,18 @@
     "name": "Surf Ventura",
     "type": "surfventura",
     "url": "https://bar.surfventura.club/api/upcoming"
+  },
+  {
+    "name": "arte.it (Florence exhibitions)",
+    "type": "artecalendario",
+    "url": "https://www.arte.it/calendario-arte/firenze",
+    "category": "exhibition"
+  },
+  {
+    "name": "Palazzo Strozzi",
+    "type": "mec",
+    "url": "https://www.palazzostrozzi.org/",
+    "category": "talks",
+    "where": "Palazzo Strozzi, Piazza degli Strozzi"
   }
 ]

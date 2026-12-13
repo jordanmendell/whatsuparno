@@ -274,6 +274,40 @@ async function svEvents(src) {
   }));
 }
 
+// ---- arte.it (calendario-arte/<city>): the city's current art exhibitions, "Dal 24 Novembre 2026 al 28 Febbraio 2027", venue after "Firenze |" ----
+const isArte = (src) => src.type === 'artecalendario' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?arte\.it\/calendario-arte\//i.test(src.url || '');
+function arteListing(html, origin, todayIso) {
+  const body = String(html), at = body.indexOf('id="tutte-le-mostre"'), out = [];
+  for (const m of (at < 0 ? '' : body.slice(at)).matchAll(/<li class="clearfix">([\s\S]*?)<\/li>/g)) {
+    const a = m[1], href = /href="([^"]+)"/.exec(a), title = /<h2>([\s\S]*?)<\/h2>/.exec(a);
+    const when = /class="data">\s*(?:Dal\s+)?(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s+al\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i.exec(a);
+    if (!href || !title || !when) continue;
+    const date = itDate(when[1], when[2], when[3], todayIso), endDate = itDate(when[4], when[5], when[6], todayIso); if (!date || !endDate) continue;
+    const occ = /class="occhiello">([\s\S]*?)<\/span>\s*<span class="title/.exec(a), where = occ ? decode0(occ[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/^\s*[^|]*\|\s*/, '').trim() : '';
+    const sum = /class="sommario">([\s\S]*?)<\/span>/.exec(a), url = new URL(href[1], origin).href;
+    out.push({ uid: url.slice(0, 200), title: decode0(title[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 120), date, endDate, from: '', to: '', where: where.slice(0, 160), url, category: 'exhibition', long: true, desc: sum ? shortText(decode0(decode0(sum[1].replace(/<[^>]+>/g, ' ')))) : '' });
+  }
+  return out;
+}
+async function arteEvents(src, now) { return arteListing(await fetchText(src.url), new URL(src.url).origin, romeParts(now.getTime()).date); }
+
+// ---- WordPress sites with Modern Events Calendar (Palazzo Strozzi): the event list from the WordPress API, then each event's own iCal file ----
+const isMEC = (src) => src.type === 'mec';
+async function mecEvents(src) {
+  const origin = new URL(src.url).origin, list = JSON.parse(await fetchText(origin + '/wp-json/wp/v2/mec-events?per_page=100&_fields=id,link,excerpt&orderby=date'));
+  if (!Array.isArray(list)) throw new Error('not an event list');
+  const out = [];
+  for (let i = 0; i < Math.min(list.length, 100); i += 4) {
+    await Promise.all(list.slice(i, i + 4).map(async (p) => {
+      try {
+        const desc = p.excerpt && p.excerpt.rendered ? shortText(decode0(p.excerpt.rendered.replace(/<[^>]+>/g, ' '))) : '';
+        for (const e of parseIcs(await fetchText(origin + '/?method=ical&id=' + encodeURIComponent(p.id)))) out.push({ ...e, url: e.url || p.link, desc: e.desc || desc, where: e.where || src.where || '' });
+      } catch { /* one broken event does not stop the rest */ }
+    }));
+  }
+  return out;
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -308,7 +342,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now)] : isMEC(src) ? [await mecEvents(src)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -323,12 +357,12 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
       for (const evs of batches) {
         for (const e of evs) {
           if (e.endDate < today || e.date > last) continue;
-          if (e.endDate > addDays(e.date, 14)) continue;
+          if (e.endDate > addDays(e.date, e.long || src.long ? 400 : 14)) continue;   // exhibitions (long) can run for months; other long ranges are usually season passes
           const key = e.title.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date;
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          events.push({ ...e, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
@@ -339,4 +373,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

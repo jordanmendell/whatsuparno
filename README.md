@@ -54,6 +54,10 @@ A source looks like `{ "name": "...", "url": "...", "type": "..." }`. Types:
 - `jsonld`: a web page that marks up its events with schema.org Event data.
 - `auto` (default): works out which of the three above the address returns.
 - `destinationflorence`, `firenzeonstage`: readers made for those two sites.
+- `artecalendario`: arte.it's exhibition calendar for a city (`https://www.arte.it/calendario-arte/firenze`). Exhibitions can run
+  for months; they are listed after the day's one-off events with "Until <date>" instead of a time.
+- `mec`: a WordPress site using Modern Events Calendar (Palazzo Strozzi): reads the event list from the WordPress API and
+  each event's iCal file. Optional `where` fills in the venue when an event has none.
 - `surfventura`: Surf Ventura's own events, read from the bar site's public list (`https://bar.surfventura.club/api/upcoming`).
   They show with an "At Surf Ventura" tag and link to each event's sign-up page on the bar site.
 
