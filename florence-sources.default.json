@@ -9,5 +9,10 @@
     "name": "Destination Florence",
     "type": "destinationflorence",
     "url": "https://www.destinationflorence.com/en/events"
+  },
+  {
+    "name": "Teatro Niccolini (FirenzeOnStage)",
+    "type": "firenzeonstage",
+    "url": "https://firenzeonstage.com/stagione/"
   }
 ]

@@ -158,6 +158,54 @@ async function dfEvents(src, now) {
   return out;
 }
 
+// ---- FirenzeOnStage (Teatro Niccolini's season page): cards with "11 DICEMBRE ore 21:00", no year; a card marked "E ALTRE REPLICHE" lists its other dates on its own page ----
+const isFOS = (src) => src.type === 'firenzeonstage' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?firenzeonstage\.com\//i.test(src.url || '');
+const IT_MONTHS = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
+// Cards give no year: take the first year in which the date is not more than 60 days in the past.
+function itDate(day, month, year, todayIso) {
+  const mo = IT_MONTHS[String(month || '').toLowerCase()]; if (!mo) return '';
+  const pad = (n) => String(n).padStart(2, '0'), y0 = +String(todayIso).slice(0, 4);
+  if (year) return year + '-' + pad(mo) + '-' + pad(+day);
+  for (const y of [y0, y0 + 1]) { const d = y + '-' + pad(mo) + '-' + pad(+day); if (d >= addDays(todayIso, -60)) return d; }
+  return '';
+}
+const fosCategory = (title) => /concert|violoncell|pianofort|violin|quartett|cuarteto|quartet|trio\b|duo\b|orchestra|music|jazz|singalong|canto|recital|ballet|danza|opera/i.test(title) ? 'music' : 'theatre';
+function fosCards(html, todayIso) {
+  const out = [];
+  for (const chunk of String(html).split('data-elementor-type="loop-item"').slice(1)) {
+    const when = /elementor-shortcode">\s*(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\s+ore\s+(\d{1,2}[:.]\d{2})([^<]*)</i.exec(chunk), h2 = /<h2[^>]*>([\s\S]*?)<\/h2>/i.exec(chunk), link = /href="(https:\/\/[^"]*\/evento\/[^"]+)"/i.exec(chunk);
+    if (!when || !h2) continue;
+    const date = itDate(when[1], when[2], '', todayIso); if (!date) continue;
+    const venue = /fos-card-venue[\s\S]*?elementor-shortcode">\s*([^<]+?)\s*</i.exec(chunk), title = decode0(decode0(h2[1].replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim();
+    out.push({ title: title.slice(0, 120), date, endDate: date, from: when[3].replace('.', ':').padStart(5, '0'), to: '', where: venue ? decode0(venue[1]).slice(0, 160) : '', url: link ? link[1] : '', category: fosCategory(title + ' ' + (link ? link[1] : '')), more: /repliche/i.test(when[4]) });
+  }
+  return out;
+}
+// "Prossime Repliche" on an event page: date lines ("31 DICEMBRE 2026") each followed by a time line.
+function fosReplicas(html) {
+  const lines = pageLines(html), i = lines.findIndex((l) => /^Prossime Repliche$/i.test(l)), out = [];
+  if (i < 0) return out;
+  for (let k = i + 1; k < lines.length - 1 && k < i + 40; k++) {
+    if (/^Prossimi Spettacoli$/i.test(lines[k])) break;
+    const d = /^(\d{1,2})\s+([A-Za-zÀ-ÿ]+)\s+(\d{4})$/.exec(lines[k]), t = /^(\d{1,2}[:.]\d{2})$/.exec(lines[k + 1] || '');
+    if (d && t) { const date = itDate(d[1], d[2], d[3], ''); if (date) out.push({ date, from: t[1].replace('.', ':').padStart(5, '0') }); }
+  }
+  return out;
+}
+async function fosEvents(src, now) {
+  const base = src.url.split('?')[0], todayIso = romeParts(now.getTime()).date, out = [], seen = new Set();
+  for (let p = 1; p <= 10; p++) {
+    const cards = fosCards(await fetchText(p === 1 ? base : base + '?e-page-328950d=' + p), todayIso); let fresh = 0;
+    for (const c of cards) { const key = c.url + c.date + c.from; if (seen.has(key)) continue; seen.add(key); fresh++; out.push(c); }
+    if (!fresh) break;
+  }
+  const last = addDays(todayIso, 70);
+  for (const c of out.filter((x) => x.more && x.url && x.date <= last).slice()) {
+    try { for (const r of fosReplicas(await fetchText(c.url))) if (!seen.has(c.url + r.date + r.from)) { seen.add(c.url + r.date + r.from); out.push({ ...c, date: r.date, endDate: r.date, from: r.from, more: false }); } } catch { /* the first date still shows */ }
+  }
+  return out.map((e) => ({ ...e, uid: (e.url + '|' + e.date + e.from).slice(0, 200) }));
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -192,16 +240,17 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : [];
       if (!batches.length) for (const url of sourceUrls(src, now)) batches.push(parseAny(await fetchText(url), src.type));
       for (const evs of batches) {
         for (const e of evs) {
           if (e.endDate < today || e.date > last) continue;
           if (e.endDate > addDays(e.date, 14)) continue;
           const key = e.title.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date;
-          if (seen.has(key)) continue;
-          seen.add(key); st.count++;
-          events.push({ ...e, ...(src.hideSource || isDF(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
+          if (seen.has(key) || (slot && seen.has(slot))) continue;
+          seen.add(key); if (slot) seen.add(slot); st.count++;
+          events.push({ ...e, ...(src.hideSource || isDF(src) || isFOS(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
@@ -212,4 +261,4 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 400) };
 }
 
-module.exports = { dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
