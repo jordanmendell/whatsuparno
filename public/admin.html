@@ -185,7 +185,7 @@ function renderEvents() {
   f.value = evF;
   box.append(el('div', { className: 'bar' }, el('button', { type: 'button', className: 'go', textContent: '+ Add event', onclick: () => editEvent(null, {}) }), q, f));
   const st = el('div', { className: 'src' }, 'Feeds read ' + (D.feedUpdated ? new Date(D.feedUpdated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }) : 'never') + ': ');
-  D.sources.forEach((s, i) => st.append((i ? ', ' : ''), el('b', { textContent: s.name }), ' ' + (s.ok ? s.count : 'failed')));
+  D.sources.forEach((s, i) => st.append((i ? ', ' : ''), el('b', { textContent: s.name }), ' ' + (s.ok ? s.count : 'failed') + (s.kept ? ' (showing ' + s.kept + ' from last time)' : '')));
   st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', style: 'padding:8px 10px;font-size:13px', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
   box.append(st);
   const l = el('div', { className: 'list' }); box.append(l);

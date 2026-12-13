@@ -55,8 +55,15 @@ async function sync() {   // keeps the last good list when every source is down:
     const prev = readJson(FEED_FILE, { events: [] });
     const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []));
     const anyOk = next.sources.some((x) => x.ok);
+    // A source that fails this time, or suddenly finds nothing (a site half down), keeps its events from the last good run (still upcoming ones), so one broken site doesn't empty a whole category.
+    const today = new Date(Date.now() + 36e5).toISOString().slice(0, 10);
+    for (const st of next.sources) if (!st.ok || !st.count) {
+      const kept = (prev.events || []).filter((e) => e.feed === st.name && (e.endDate || e.date) >= today);
+      if (kept.length) { next.events.push(...kept); st.kept = kept.length; }
+    }
+    next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
     writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
-    console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')')).join(', '));
+    console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));
   } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }
 }
 

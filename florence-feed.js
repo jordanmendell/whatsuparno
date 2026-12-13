@@ -184,7 +184,9 @@ function dfDetail(html, fallback) {
 async function dfEvents(src, now) {
   const origin = new URL(src.url).origin, listUrl = /\/events/.test(src.url) ? src.url.split('?')[0] : origin + '/en/events', seen = new Map();
   for (let p = 0; p < 30; p++) {
-    const items = dfListing(await fetchText(listUrl + '?page=' + p)); let fresh = 0;
+    // Only the first page has to load: a later page that fails (a 404 past the last page, a slow reply) ends the list there instead of losing the whole source.
+    let html; try { html = await fetchText(listUrl + '?page=' + p); } catch (e) { if (!p) throw e; break; }
+    const items = dfListing(html); let fresh = 0;
     for (const it of items) if (!seen.has(it.path)) { seen.set(it.path, it); fresh++; }
     if (!fresh) break;
   }
@@ -240,7 +242,8 @@ function fosReplicas(html) {
 async function fosEvents(src, now) {
   const base = src.url.split('?')[0], todayIso = romeParts(now.getTime()).date, out = [], seen = new Set();
   for (let p = 1; p <= 25; p++) {
-    const cards = fosCards(await fetchText(p === 1 ? base : base + '?e-page-328950d=' + p), todayIso); let fresh = 0;
+    let html; try { html = await fetchText(p === 1 ? base : base + '?e-page-328950d=' + p); } catch (e) { if (p === 1) throw e; break; }   // as above: only page 1 must load
+    const cards = fosCards(html, todayIso); let fresh = 0;
     for (const c of cards) { const key = c.url + c.date + c.from; if (seen.has(key)) continue; seen.add(key); fresh++; out.push(c); }
     if (!fresh) break;
   }
@@ -290,7 +293,7 @@ function sourceUrls(src, now = new Date()) {
 }
 
 async function fetchText(url) {
-  const r = await fetch(url, { headers: { 'user-agent': 'DanteKnows/1.0 (+Florence events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
+  const r = await fetch(url, { headers: { 'user-agent': 'DanteKnows/1.0 (+Florence events page)', accept: 'text/calendar, application/rss+xml, application/xml, text/html, */*', 'accept-language': 'en,it;q=0.8' }, signal: AbortSignal.timeout(45000), redirect: 'follow' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const text = await r.text();
   if (text.length > 3e6) throw new Error('feed too large');
@@ -325,7 +328,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          events.push({ ...e, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
+          events.push({ ...e, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(src.category || e.category ? { category: String(src.category || e.category) } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
