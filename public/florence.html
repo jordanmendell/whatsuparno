@@ -65,12 +65,10 @@
   .sugg .sk { flex: none; font-size: 12px; color: var(--muted); }
   .sugg .cic { flex: none; width: 20px; height: 20px; border-radius: 5px; overflow: hidden; } .sugg .cic svg { display: block; width: 100%; height: 100%; }
   .search:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 1px; }
-  .chips.sub button { font-size: 14px; padding: 5px 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
   .chips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 15px; cursor: pointer; }
   .chips button { display: inline-flex; align-items: center; gap: 6px; }
   .chips .cic { flex: none; width: 20px; height: 20px; margin-left: -6px; border-radius: 5px; overflow: hidden; } .chips .cic svg { display: block; width: 100%; height: 100%; }
-  .chips.sub .cic { width: 18px; height: 18px; margin-left: -5px; }
   .chips button:disabled { opacity: .4; cursor: default; }
   .chips button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
   .dayhead { margin: 22px 0 8px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: var(--accent-strong); display: flex; align-items: baseline; gap: 8px; }
@@ -180,7 +178,6 @@
   <div class="qwrap" id="qwrap"><input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg"><div class="sugg" id="sugg" role="listbox" hidden></div></div>
   <div class="cal2" id="calbox"></div>
   <div class="chips" id="chips" role="group"></div>
-  <div class="chips sub" id="cats" role="group" hidden></div>
   <div id="detail" hidden></div>
   <div id="aboutp" class="about-p" hidden></div>
   <div id="today"></div>
@@ -434,34 +431,26 @@ function render() {
   if (onAbout) $('nAbout').setAttribute('aria-current', 'page'); else $('nAbout').removeAttribute('aria-current');
   $('aboutp').hidden = !onAbout;
   if (onAbout) {
-    for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
+    for (const id of ['brand', 'q', 'calbox', 'chips', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
     renderAbout(); return;
   }
   const vid = new URLSearchParams(location.search).get('e'), det = vid && items ? [].concat(items, feedItems).find((x) => x.id === vid && !x.href) : null;
   const waitDet = !!(vid && !loaded);
-  for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = waitDet || !!det;
+  for (const id of ['brand', 'q', 'calbox', 'chips', 'today', 'days', 'fine']) $(id).hidden = waitDet || !!det;
   $('guide').hidden = false;
   $('detail').hidden = !det && !waitDet; if (waitDet) { $('gh').hidden = true; skelDetail(); return; }
   if (det) { $('gh').hidden = true; $('guide').textContent = ''; renderDetail(det); return; }
-  // A filter button that would give no results with the other filters as they are (type, category, search) is disabled. "All" and the one already picked stay enabled.
+  // One row of filter buttons: All, the listing types (Markets, Christmas markets, Events) and the event categories (Music, Theatre…). Picking one clears the others.
+  // A button that would give no results with the search as it is is disabled. "All" and the one already picked stay enabled.
   const pool = items ? items.concat(feedItems).filter(matches) : null;
-  const can = (o) => !pool || pool.some((it) => {
-    const f = o.filter || filter, c = o.cat || cat;
-    return (f === 'all' || f === (it.kind === 'bar' ? 'event' : it.kind)) && (c === 'all' || it.cat === c);
-  });
-  const dim = (b, k, cur, o) => { if (k !== 'all' && k !== cur && !can(o)) b.disabled = true; };
-  const chips = $('chips'); chips.textContent = '';
-  for (const k of ['all', 'market', 'christmas', 'event']) {
-    const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = k; render(); } });
-    b.setAttribute('aria-pressed', String(k === filter)); dim(b, k, filter, { filter: k }); chips.append(chipIcon(b, k));
-  }
-  const cr = $('cats'); cr.textContent = '';
+  const can = (f, c) => !pool || pool.some((it) => (f === 'all' || f === (it.kind === 'bar' ? 'event' : it.kind)) && (c === 'all' || it.cat === c));
   const haveCats = CATS.filter((c) => feedItems.some((x) => x.cat === c));
   if (cat !== 'all' && !haveCats.includes(cat)) cat = 'all';
-  cr.hidden = !haveCats.length;
-  for (const k of ['all'].concat(haveCats)) {
-    const b = el('button', { type: 'button', textContent: k === 'all' ? t('all') : t(k), onclick: () => { cat = k; render(); } });
-    b.setAttribute('aria-pressed', String(k === cat)); dim(b, k, cat, { cat: k }); cr.append(chipIcon(b, k));
+  const chips = $('chips'); chips.textContent = '';
+  for (const k of ['all', 'market', 'christmas', 'event'].concat(haveCats)) {
+    const isCat = CATS.includes(k), f = isCat ? 'all' : k, c = isCat ? k : 'all', on = filter === f && cat === c;
+    const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = f; cat = c; render(); } });
+    b.setAttribute('aria-pressed', String(on)); if (k !== 'all' && !on && !can(f, c)) b.disabled = true; chips.append(chipIcon(b, k));
   }
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
   if (failed) { $('calbox').textContent = ''; $('gh').hidden = true; daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
@@ -523,7 +512,7 @@ function suggest() {
     };
     for (const [k, c] of [['market', 'market'], ['christmas', 'christmas'], ['event', 'event']].concat(CATS.map((x) => [x, x]))) {
       const isCat = CATS.includes(k); if (isCat && !feedItems.some((x) => x.cat === k)) continue;
-      add(t(k), 'sgType', () => { if (isCat) cat = k; else filter = k; }, c);
+      add(t(k), 'sgType', () => { if (isCat) { cat = k; filter = 'all'; } else { filter = k; cat = 'all'; } }, c);
     }
     for (const it of [].concat(items, feedItems)) {
       const title = tr(it.title), own = !it.href && it.id;
