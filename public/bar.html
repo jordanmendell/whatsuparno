@@ -2025,6 +2025,12 @@ function renderUsage(box, u) {   // what guests pressed: that night and the last
   const sn = u.week.reorder_seen || 0, tp = u.week.reorder_tap || 0;
   if (sn) box.append(el('div', { className: 'sm', style: 'margin:6px 0 12px', textContent: 'Order again: ' + Math.round(tp / sn * 100) + ' taps per 100 times the card was shown (7 nights)' }));
 }
+const faceFor = (pct) => (pct >= 80 ? '\u{1F604}' : pct >= 50 ? '\u{1F610}' : '\u{1F61E}');
+function itemRow(i) {   // a drink sold, with how happy the guests were on the rated tabs that had it (a tab's rating is about the service, so this is a hint, not a verdict on the drink)
+  const name = el('span', { textContent: `${i.qty} \u00d7 ${tr(i.name)}` });
+  if (i.rated) name.append(el('span', { className: 'sm', style: 'margin-left:8px', title: i.rated + ' rated ' + (i.rated === 1 ? 'tab' : 'tabs') + ' with this drink', textContent: faceFor(i.happy) + ' ' + i.happy + '% \u00b7 ' + i.rated }));
+  return el('div', { className: 'reprow' }, name, el('span', { textContent: money(i.revenue) }));
+}
 function renderService(box, sv) {   // what guests said when they paid their tab: three faces and an optional note
   if (!sv || !sv.n) { box.append(el('div', { className: 'sm', style: 'margin:0 0 12px', textContent: 'Guest rating: none yet. Guests are asked once when they pay an open tab.' })); return; }
   const c = sv.counts, col = sv.pct >= 85 ? 'var(--text-success)' : sv.pct >= 65 ? 'inherit' : 'var(--text-danger)';
@@ -2110,7 +2116,7 @@ async function loadRangeReport() {
   else for (const d of r.days.filter((x) => x.date <= r.today)) list.append(el('div', { className: 'reprow rowbtn', onclick: openDay(d.date) }, el('span', { textContent: longDay(d.date) }), el('span', { className: 'sm', textContent: d.tabs + ' tabs' }), el('strong', { textContent: money(d.total) })));
   const it = $('ritems'); it.textContent = '';
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
-  for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
+  for (const i of r.items) it.append(itemRow(i));
   renderRecipeLooks($('rrecipes'), r.recipes);
 }
 const REP_SVG = {
@@ -2251,6 +2257,7 @@ async function loadReport() {
     const methodBtns = open || x.online ? [] : x.payMethod ? [setM(x.payMethod === 'card' ? 'cash' : 'card')] : [setM('card'), setM('cash')];
     const dateBtn = open || x.online ? [] : [el('button', { className: 'act', textContent: 'Change date', onclick: () => changeDate([{ x, open }]) })];
     const del = el('button', { className: 'act danger', textContent: 'Delete', onclick: () => deleteTabs([{ x, open }]) });
+    if (x.rating) { const rf = x.rating.score === 3 ? '\u{1F604}' : x.rating.score === 2 ? '\u{1F610}' : '\u{1F61E}'; left.lastChild.firstChild.append(el('span', { style: 'margin-left:8px;font-size:18px', title: 'Guest rating: ' + (x.rating.score === 3 ? 'Great' : x.rating.score === 2 ? 'Fine' : 'Not good'), textContent: rf })); if (x.rating.note) left.lastChild.append(el('div', { className: 'sm', style: 'font-style:italic', textContent: '\u201c' + x.rating.note + '\u201d' })); }
     const prow = el('div', { className: 'reprow' + (nomatch ? ' nomatch' : '') }, left, el('div', { className: 'end' }, el('strong', { textContent: money(x.total) }), ...methodBtns, ...dateBtn, del));
     prow.dataset.key = key;
     t.append(prow);
@@ -2274,7 +2281,7 @@ async function loadReport() {
 
   const it = $('repItems'); it.textContent = '';
   if (!r.items.length) it.append(el('p', { className: 'empty', textContent: 'Nothing sold.' }));
-  for (const i of r.items) it.append(el('div', { className: 'reprow' }, el('span', { textContent: `${i.qty} × ${tr(i.name)}` }), el('span', { textContent: money(i.revenue) })));
+  for (const i of r.items) it.append(itemRow(i));
   renderRecipeLooks($('repRecipes'), r.recipes);
   renderSpeed($('repSpeed'), r.speed, r.service);
   renderUsage($('repUsage'), r.usage);

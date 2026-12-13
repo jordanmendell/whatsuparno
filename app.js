@@ -648,6 +648,8 @@ function buildReport(asked) {
     for (const i of t.items) {
       const c = counts.get(i.id) || { id: i.id, name: i.name, qty: 0, revenue: 0 };
       c.qty += i.qty; c.revenue += i.price * i.qty;
+      if (t.rating && !c.seen) c.seen = new Set();
+      if (t.rating && !c.seen.has(t.id)) { c.seen.add(t.id); c.rn = (c.rn || 0) + 1; c.rs = (c.rs || 0) + (t.rating.score === 3 ? 100 : t.rating.score === 2 ? 60 : 0); }   // the tab's rating counts once toward each drink on it
       counts.set(i.id, c);
     }
   }
@@ -659,7 +661,7 @@ function buildReport(asked) {
     date, today, closed, open, deleted, owed, owedTotal, paid, card, online, remote, cash, unpaid, total: paid + unpaid,
     tickets: paidTickets(date, date), needed: goalNeeded(),
     peak: state.peak && state.peak.day === date ? { n: state.peak.n, at: state.peak.at } : null,
-    items: [...counts.values()].sort((a, b) => b.qty - a.qty),
+    items: [...counts.values()].map((c) => ({ id: c.id, name: c.name, qty: c.qty, revenue: c.revenue, rated: c.rn || 0, happy: c.rn ? Math.round(c.rs / c.rn) : null })).sort((a, b) => b.qty - a.qty),
     recipes: recipeLooksIn(date, date),
     speed: speedIn(date), service: serviceIn(date), usage: usageIn(date), going: goingNight().night === date ? goingSummary() : null,
   };
