@@ -108,11 +108,20 @@ function rssEvents(xml) {
 }
 
 
+// A short plain-text description from page markup: tags removed, entities decoded, cut at a sentence or word to about 400 characters.
+function shortText(markup, max = 400) {
+  let t = decode0(decode0(String(markup || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<\/(p|div|li|h\d)>/gi, ' ').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ''))).replace(/\*/g, '').replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+  if (t.length < 90 && /visit the website|please visit|to be defin|programma da definire|per informazioni/i.test(t)) return '';   // filler, not a description
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max), dot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+  return dot > max * 0.5 ? cut.slice(0, dot + 1) : cut.replace(/\s+\S*$/, '') + '…';
+}
+
 // ---- Destination Florence (the city's tourism site): no feed or markup, so read its event list and each event's "When / Where" blocks --------
 const isDF = (src) => src.type === 'destinationflorence' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?destinationflorence\.com\//i.test(src.url || '');
 const dmy = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
 const pageLines = (h) => decode0(decode0(String(h).replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, '\n'))).split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
-const decode0 = (v) => String(v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch { return m; } } return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : /^[a-z](acute|grave|tilde|circ|uml|cedil)$/i.test(e) ? e[0].normalize('NFC') && ({ acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()] ? (e[0] + { acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()]).normalize('NFC') : m) : ({ agrave: 'à', egrave: 'è', eacute: 'é', igrave: 'ì', ograve: 'ò', ugrave: 'ù', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', lsquo: '‘', ndash: '–', mdash: '—', euro: '€' }[e.toLowerCase()] || m); });
+const decode0 = (v) => String(v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch { return m; } } return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : /^[a-z](acute|grave|tilde|circ|uml|cedil)$/i.test(e) ? e[0].normalize('NFC') && ({ acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()] ? (e[0] + { acute: '\u0301', grave: '\u0300', tilde: '\u0303', circ: '\u0302', uml: '\u0308', cedil: '\u0327' }[e.slice(1).toLowerCase()]).normalize('NFC') : m) : ({ agrave: 'à', egrave: 'è', eacute: 'é', igrave: 'ì', ograve: 'ò', ugrave: 'ù', rsquo: '’', bull: '·', middot: '·', laquo: '«', raquo: '»', ldquo: '“', rdquo: '”', hellip: '…', lsquo: '‘', ndash: '–', mdash: '—', euro: '€' }[e.toLowerCase()] || m); });
 const DF_CAT = [[/classical|opera|ballet|rock|jazz|pop|music|dance/i, 'music'], [/theatre|theater/i, 'theatre'], [/exhibition/i, 'exhibition'], [/film/i, 'film'], [/reading|conference|opening|tour|workshop/i, 'talks'], [/festival|fair|market|folk/i, 'festival']];
 function dfCategory(label) { const m = DF_CAT.find(([r]) => r.test(label || '')); return m ? m[1] : ''; }
 function dfListing(html) {
@@ -127,18 +136,18 @@ function dfListing(html) {
 function dfDetail(html, fallback) {
   const lines = pageLines(html), h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html), pageTitle = h1 ? decode0(decode0(h1[1].replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim() : fallback.title || '';
   const cats = new Set([fallback.label, 'Other events', 'Special Openings, tours and workshops', 'Exhibitions', 'Theatre', 'Markets, fairs', 'Folk traditions', 'Film festival', 'Readings, Conferences, Meetings', 'Classical music, opera and ballet', 'Rock, jazz, pop, ethnic music, Modern dance'].filter(Boolean));
-  const out = [];
+  const out = [], di = String(html).indexOf('field--name-field-description'), pageDesc = di < 0 ? '' : shortText(String(html).slice(di, di + 6000).split('field--name-field-photo-credit')[0].replace(/^[^>]*>/, ''));
   for (let i = 0; i < lines.length; i++) {
     if (lines[i] !== 'When' || !lines[i + 1]) continue;
     const [a, b] = lines[i + 1].split(/\s+-\s+/), date = dmy(a), endDate = b ? dmy(b) : date; if (!date || !endDate) continue;
     let from = '', to = '', where = '', j = i + 2;
     for (; j < lines.length && j < i + 8 && lines[j] !== 'Where'; j++) { const t = /(\d{1,2}[:.]\d{2})\s*-\s*(\d{1,2}[:.]\d{2})/.exec(lines[j]) || /^(?:from|dalle|alle|ore)?\s*(\d{1,2}[:.]\d{2})$/i.exec(lines[j]); if (t) { from = t[1].replace('.', ':').padStart(5, '0'); to = (t[2] || '').replace('.', ':').padStart(t[2] ? 5 : 0, '0'); break; } }
     for (let k = i + 2; k < lines.length && k < i + 10; k++) if (lines[k] === 'Where') { where = (lines[k + 1] || '').slice(0, 160); break; }
-    let title = pageTitle, category = dfCategory(fallback.label), k = i - 1;
+    let title = pageTitle, category = dfCategory(fallback.label), k = i - 1, subDesc = '';
     while (k > 0 && i - k < 6 && cats.has(lines[k])) k--;
     if (k < i - 1 && lines[k].length < 160 && !cats.has(lines[k])) { title = lines[k]; category = dfCategory(lines[i - 1]) || dfCategory(lines[k + 1]) || category; }
-    else for (let q = i - 1; q > Math.max(1, i - 40); q--) if (cats.has(lines[q]) && !cats.has(lines[q - 1]) && lines[q - 1].length < 140) { title = lines[q - 1]; category = dfCategory(lines[q]) || category; break; }
-    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category, ...(/market|fair/i.test(fallback.label || '') || /market|fair/i.test(title) ? { kind: 'market' } : {}) });
+    else for (let q = i - 1; q > Math.max(1, i - 40); q--) if (cats.has(lines[q]) && !cats.has(lines[q - 1]) && lines[q - 1].length < 140) { title = lines[q - 1]; category = dfCategory(lines[q]) || category; subDesc = lines.slice(q + 1, i).filter((l) => !cats.has(l)).join(' '); break; }
+    out.push({ title: title.slice(0, 120), date, endDate: endDate < date ? date : endDate, from, to, where, category, desc: subDesc ? shortText(subDesc) : pageDesc, ...(/market|fair/i.test(fallback.label || '') || /market|fair/i.test(title) ? { kind: 'market' } : {}) });
   }
   return out;
 }
@@ -181,6 +190,12 @@ function fosCards(html, todayIso) {
   }
   return out;
 }
+// "Lo Spettacolo": the paragraphs under that heading, up to the next heading (STORIA and so on).
+function fosDesc(html) {
+  const i = String(html).search(/>\s*Lo Spettacolo\s*</i); if (i < 0) return '';
+  const rest = String(html).slice(i).replace(/^[^>]*>[^<]*<\/h\d>/i, ''), end = rest.search(/<h[1-6][\s>]/i);
+  return shortText(end < 0 ? rest.slice(0, 5000) : rest.slice(0, end));
+}
 // "Prossime Repliche" on an event page: date lines ("31 DICEMBRE 2026") each followed by a time line.
 function fosReplicas(html) {
   const lines = pageLines(html), i = lines.findIndex((l) => /^Prossime Repliche$/i.test(l)), out = [];
@@ -199,9 +214,13 @@ async function fosEvents(src, now) {
     for (const c of cards) { const key = c.url + c.date + c.from; if (seen.has(key)) continue; seen.add(key); fresh++; out.push(c); }
     if (!fresh) break;
   }
-  const last = addDays(todayIso, 70);
-  for (const c of out.filter((x) => x.more && x.url && x.date <= last).slice()) {
-    try { for (const r of fosReplicas(await fetchText(c.url))) if (!seen.has(c.url + r.date + r.from)) { seen.add(c.url + r.date + r.from); out.push({ ...c, date: r.date, endDate: r.date, from: r.from, more: false }); } } catch { /* the first date still shows */ }
+  const last = addDays(todayIso, 70), pages = new Map();   // one fetch per show page: its description, and its other dates
+  for (const url of [...new Set(out.filter((x) => x.url && x.date <= last).map((x) => x.url))].slice(0, 60)) { try { pages.set(url, await fetchText(url)); } catch { /* the card still shows */ } }
+  for (const c of out.slice()) {
+    const pg = pages.get(c.url); if (!pg) continue;
+    c.desc = fosDesc(pg);
+    if (!c.more) continue;
+    for (const r of fosReplicas(pg)) if (!seen.has(c.url + r.date + r.from)) { seen.add(c.url + r.date + r.from); out.push({ ...c, date: r.date, endDate: r.date, from: r.from, more: false }); }
   }
   return out.map((e) => ({ ...e, uid: (e.url + '|' + e.date + e.from).slice(0, 200) }));
 }
@@ -261,4 +280,4 @@ async function syncAll(sources, { maxDays = 60, log = console, now = new Date() 
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 400) };
 }
 
-module.exports = { fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
