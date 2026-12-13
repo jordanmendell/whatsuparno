@@ -306,7 +306,17 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
       const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : [];
-      if (!batches.length) for (const url of sourceUrls(src, now)) batches.push(parseAny(await fetchText(url), src.type));
+      if (!batches.length) {
+        // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
+        // is skipped instead of failing the whole source; only the current month has to work.
+        const urls = sourceUrls(src, now), skipped = [];
+        for (let i = 0; i < urls.length; i++) {
+          if (i) await new Promise((r) => setTimeout(r, 400));   // a short pause so a small site isn't hit with seven requests at once
+          try { batches.push(parseAny(await fetchText(urls[i]), src.type)); }
+          catch (e) { if (i === 0) throw e; skipped.push(urls[i].match(/\d{4}-\d{2}/) ? urls[i].match(/\d{4}-\d{2}/)[0] : String(i)); }
+        }
+        if (skipped.length) st.skipped = skipped.join(', ');
+      }
       for (const evs of batches) {
         for (const e of evs) {
           if (e.endDate < today || e.date > last) continue;

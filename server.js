@@ -56,7 +56,7 @@ async function sync() {   // keeps the last good list when every source is down:
     const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []));
     const anyOk = next.sources.some((x) => x.ok);
     writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
-    console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count : 'failed (' + s.error + ')')).join(', '));
+    console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')')).join(', '));
   } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }
 }
 
