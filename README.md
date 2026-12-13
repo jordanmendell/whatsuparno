@@ -47,7 +47,7 @@ The museums are in `florence-museums.json` (all marked `sync`). Hours come from 
 office sheet (destinationflorence.com, "Orario musei") and the museums' own sites. Besides `days`, `from`/`to`
 and `exceptDates` (`"12-25"`), a schedule can carry `season: ["MM-DD", "MM-DD"]` (every year, may wrap past
 New Year) and `exceptNth: [[weekday, n]]` (closed on the nth such weekday of the month; -1 is the last).
-Museums only show under the Museums filter or in a search, so they don't bury the day's markets and events.
+Under All (no search) the museums are folded into one "Museums open" box after the day's markets and events.
 
 ## Event sources
 
