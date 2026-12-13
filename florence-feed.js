@@ -54,7 +54,8 @@ function parseIcs(text) {
 
 // ---- web pages with schema.org Event data -------------------------------------------------------------------------------------------
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const decode = (v) => String(v == null ? '' : v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(n); } catch { return m; } } return ENT[e.toLowerCase()] !== undefined ? ENT[e.toLowerCase()] : m; }).replace(/\s+/g, ' ').trim();
+// Same entity table as decode0 below, so &rsquo; &lsquo; and the accented letters come out right in feed titles and venues too.
+const decode = (v) => decode0(v == null ? '' : v).replace(/\s+/g, ' ').trim();
 const CATEGORY = [[/Theat|Play|Opera|Ballet|Dance/i, 'theatre'], [/Music|Concert/i, 'music'], [/Exhibition|Visual|Museum/i, 'exhibition'], [/Screening|Film|Movie/i, 'film'], [/Festival/i, 'festival']];
 const typesOf = (n) => [].concat(n && n['@type'] || []).map(String);
 const isEvent = (n) => typesOf(n).some((t) => /(^|[:/])(\w*Event|Festival)$/.test(t));
@@ -101,7 +102,7 @@ function rssEvents(xml) {
     const title = tag(it, ['title']).slice(0, 120), when = isoWhen(tag(it, ['ev:startdate', 'event:startdate', 'xcal:dtstart', 'startDate', 'dtstart']));
     if (!title || !when) continue;
     const end = isoWhen(tag(it, ['ev:enddate', 'event:enddate', 'xcal:dtend', 'endDate', 'dtend']));
-    let link = tag(it, ['link']); if (!link) { const m = /<link[^>]+href=["']([^"']+)/i.exec(it); link = m ? m[1] : ''; }
+    let link = tag(it, ['link']); if (!link) { const m = /<link[^>]+href=(["'])(.*?)\1/i.exec(it); link = m ? decode(m[2]) : ''; }
     out.push({ uid: (link || title + when.date).slice(0, 200), title, date: when.date, endDate: end && end.date >= when.date ? end.date : when.date, from: when.time, to: end && end.date === when.date && !end.allDay ? end.time : '', where: tag(it, ['ev:location', 'event:location', 'xcal:location', 'location']).slice(0, 160), url: /^https?:\/\//i.test(link) ? link.slice(0, 500) : '', category: '' });
   }
   return out;
