@@ -1930,6 +1930,7 @@ async function handleApi(req, res, url) {
       if (Array.isArray(o.schedules) && Array.isArray(d.schedules)) o.schedules = o.schedules.map((sc, i) => (sc && sc.q == null && d.schedules[i] && d.schedules[i].q != null ? { ...sc, q: d.schedules[i].q } : sc));
       return o;
     });
+    for (const d of defs.values()) if (d.sync && !out.some((o) => o && o.id === d.id)) out.push(d);   // new default entries marked sync reach saved lists too
     return send(res, 200, out);
   }
   if (method === 'GET' && pathname === '/api/upcoming') {

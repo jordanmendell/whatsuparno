@@ -607,5 +607,34 @@
     "q": "Manifattura Tabacchi, Via delle Cascine 35, Firenze",
     "area": "cascine",
     "icon": "xmas"
+  },
+  {
+    "id": "xmas-boboli",
+    "kind": "christmas",
+    "sync": true,
+    "title": "Boboli Christmas",
+    "where": "Via Romana and Piazza della Calza",
+    "blurb": {
+      "en": "Via Romana closes to traffic for a day of Christmas stalls: small antiques, crafts, flowers, local food, plus the historic shops open and entertainment.",
+      "it": "Via Romana chiusa al traffico per una giornata di bancarelle natalizie: piccolo antiquariato, artigianato, fiori, prodotti tipici, botteghe storiche aperte e animazione."
+    },
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-13"
+        ],
+        "from": "09:00",
+        "to": "20:00"
+      }
+    ],
+    "text": {
+      "en": "Sun 13 Dec, 9am–8pm",
+      "it": "Dom 13 dic, 9–20"
+    },
+    "link": "https://www.firenzetoday.it/eventi/boboli-christmas-mercatini-natale-via-romana-firenze-13-dicembre-2026.html",
+    "q": "Piazza della Calza, Firenze",
+    "area": "spirito",
+    "icon": "xmas",
+    "price": 0
   }
 ]
