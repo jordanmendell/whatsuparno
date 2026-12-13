@@ -63,7 +63,11 @@ async function sync() {   // keeps the last good list when every source is down:
       if (kept.length) { next.events.push(...kept); st.kept = kept.length; }
     }
     next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
-    if (anyOk && translator.enabled) { const tr = await translator.translateEvents(next.events); if (tr.translated) console.log('Florence feed: translated ' + tr.translated + ' listings into English'); }
+    if (anyOk) {
+      let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
+      next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
+      console.log('Florence feed translation: ' + JSON.stringify(tr));
+    }
     writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
     console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));
   } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }

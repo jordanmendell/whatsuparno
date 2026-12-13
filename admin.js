@@ -159,7 +159,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     if (p === '/api/admin/data' && req.method === 'GET') {
       const feed = readJson(feedFile, { events: [] });
       return send(req, res, 200, {
-        events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [],
+        events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [], translation: feed.translation || null,
         overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today()
       });
     }

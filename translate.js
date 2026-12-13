@@ -58,7 +58,8 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
 
   // Adds title_en / desc_en to the events in place (only where the English differs), using and filling the cache.
   async function translateEvents(events) {
-    if (!enabled || !Array.isArray(events) || !events.length) return { translated: 0, cached: 0 };
+    if (!enabled) return { off: true };
+    if (!Array.isArray(events) || !events.length) return { translated: 0, cached: 0 };
     const cache = readJson(file, {}), todo = new Map();
     let cached = 0;
     for (const e of events) {
@@ -67,7 +68,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       if (cache[k] && (!e.ov || 'language' in cache[k])) { cached++; continue; }   // films in the original language also need their language
       if (!todo.has(k) && todo.size < MAX_NEW_PER_RUN) todo.set(k, { id: k, title: e.title, desc: String(e.desc || '').slice(0, 600), film: !!e.ov });
     }
-    let translated = 0;
+    let translated = 0, error = '';
     const list = [...todo.values()];
     for (let i = 0; i < list.length; i += BATCH) {
       try {
@@ -76,7 +77,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
           cache[r.id] = { title: String(r.title || '').slice(0, 160), desc: String(r.desc || '').slice(0, 800), ...(todo.get(r.id).film ? { language: String(r.language || '').slice(0, 30), language_it: String(r.language_it || '').slice(0, 30) } : {}), at: new Date().toISOString().slice(0, 10) };
           translated++;
         }
-      } catch (err) { log.warn('Translation failed: ' + (err && err.message || err)); break; }   // try again at the next refresh
+      } catch (err) { error = String(err && err.message || err).slice(0, 300); log.warn('Translation failed: ' + error); break; }   // try again at the next refresh
     }
     if (translated) writeJson(file, cache);
     for (const e of events) {
@@ -86,7 +87,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       if (tr.desc && tr.desc !== e.desc) e.desc_en = tr.desc;
       if (e.ov && tr.language && !/^ital/i.test(tr.language)) { e.ov_lang = tr.language; if (tr.language_it) e.ov_lang_it = tr.language_it; }
     }
-    return { translated, cached };
+    return { translated, cached, left: Math.max(0, todo.size - translated), ...(error ? { error } : {}) };
   }
 
   return { enabled, translateEvents, file };

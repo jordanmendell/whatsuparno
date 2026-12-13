@@ -186,6 +186,8 @@ function renderEvents() {
   box.append(el('div', { className: 'bar' }, el('button', { type: 'button', className: 'go', textContent: '+ Add event', onclick: () => editEvent(null, {}) }), q, f));
   const st = el('div', { className: 'src' }, 'Feeds read ' + (D.feedUpdated ? new Date(D.feedUpdated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }) : 'never') + ': ');
   D.sources.forEach((s, i) => st.append((i ? ', ' : ''), el('b', { textContent: s.name }), ' ' + (s.ok ? s.count : 'failed') + (s.kept ? ' (showing ' + s.kept + ' from last time)' : '')));
+  // English translations: whether they ran at the last refresh, and the error if not
+  const T = D.translation; st.append(el('br'), el('b', { textContent: 'English translations: ' }), !T ? 'not run yet' : T.off ? 'off (ANTHROPIC_API_KEY is not set)' : T.error ? 'failed: ' + T.error + (T.translated ? ' (' + T.translated + ' done before it failed)' : '') : (T.translated || 0) + ' new, ' + (T.cached || 0) + ' already done' + (T.left ? ', ' + T.left + ' still to do' : ''));
   st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', style: 'padding:8px 10px;font-size:13px', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
   box.append(st);
   const l = el('div', { className: 'list' }); box.append(l);

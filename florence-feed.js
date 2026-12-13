@@ -324,16 +324,30 @@ async function clcEvents(src, now) {
 
 // ---- Spazio Alfieri: one WordPress post per day in the Cinema category, dated that day, titled "Fjord, 14.15 (ita) e 21.15 (vos); Radio Praga, 16.45 (ita)" ----
 const isAlfieri = (src) => src.type === 'spazioalfieri';
+// The post body has a block per screening, headed "CINEMA 15.30 (ita)" (or "16.15 (ita) e 21.00 (vos)"), then the film's credits and plot: keyed by each time it lists.
+function alfieriBlurbs(html) {
+  const by = new Map(), parts = String(html || '').split(/CINEMA\s+/i).slice(1);
+  for (const part of parts) {
+    const head = part.slice(0, 80), times = [...head.matchAll(/(\d{1,2})[.:](\d{2})/g)].map((m) => m[1].padStart(2, '0') + ':' + m[2]); if (!times.length) continue;
+    const body = part.split(/ACQUISTA BIGLIETTO|<div style="background/i)[0].replace(/^[^<]*<\/strong>/, '');
+    const text = shortText(decode0(body.replace(/<br\s*\/?>/gi, '. ').replace(/<\/p>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/^[\s\/()a-z]*?\)\s*/i, ''));
+    if (text) for (const t of times) if (!by.has(t)) by.set(t, text);
+  }
+  return by;
+}
+// Drops what the card already shows from the start of a plot: stray dots, the time, and the title in capitals.
+const alfieriClean = (text, name) => { let t = String(text || '').replace(/^[\s.|]+/, '').replace(/^\d{1,2}[.:]\d{2}\s*(\(\w+\))?\s*/, ''); const up = name.toUpperCase().replace(/[“”"]/g, ''); if (t.replace(/[“”"]/g, '').toUpperCase().startsWith(up)) t = t.slice(t.length - t.replace(/[“”"]/g, '').length + up.length).replace(/^[\s.,|]+/, ''); return t.length > 3 ? t[0].toUpperCase() + t.slice(1) : ''; };
 function alfieriPosts(posts, url) {
   const out = [];
   for (const p of Array.isArray(posts) ? posts : []) {
     const date = String(p && p.date || '').slice(0, 10), link = (p && p.link) || url; if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const blurbs = alfieriBlurbs(p.content && p.content.rendered);
     for (const part of decode0(decode0(String(p.title && p.title.rendered || ''))).split(';')) {
       const at = part.search(/,\s*\d{1,2}[.:]\d{2}/); if (at < 1) continue;
       const name = part.slice(0, at).replace(/\s+/g, ' ').trim();
       for (const m of part.slice(at).matchAll(/(\d{1,2})[.:](\d{2})\s*(?:\((\w+)\))?/g)) {
         const from = m[1].padStart(2, '0') + ':' + m[2], ov = /vos|vo|eng|orig/i.test(m[3] || '');
-        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : '', ...(ov ? { ov: true } : {}) });
+        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: alfieriClean(blurbs.get(from), name) || (m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : ''), ...(ov ? { ov: true } : {}) });
       }
     }
   }
@@ -342,7 +356,7 @@ function alfieriPosts(posts, url) {
 async function alfieriEvents(src, now) {
   const origin = new URL(src.url).origin, since = romeParts(now.getTime() - 864e5).date;
   const cats = JSON.parse(await fetchText(origin + '/wp-json/wp/v2/categories?search=cinema&_fields=id,slug')), cat = (Array.isArray(cats) && (cats.find((c) => c.slug === 'cinema') || cats[0]) || {}).id;
-  return alfieriPosts(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/posts?per_page=30&_fields=date,link,title' + (cat ? '&categories=' + cat : '') + '&after=' + since + 'T00:00:00')), src.url);
+  return alfieriPosts(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/posts?per_page=30&_fields=date,link,title,content' + (cat ? '&categories=' + cat : '') + '&after=' + since + 'T00:00:00')), src.url);
 }
 
 // ---- Giunti Odeon (/it/cinema): "Programmazione completa", each film with its run "16/12/2026 - 20/12/2026" and one show a night at the time the page gives ----
@@ -362,7 +376,18 @@ function odeonProgramme(html, origin) {
   }
   return out;
 }
-async function odeonEvents(src) { const origin = new URL(src.url).origin; return odeonProgramme(await fetchText(origin + '/it/cinema'), origin); }
+// Each film's own page has the plot under the ticket button.
+function odeonSynopsis(html) {
+  const s = String(html).replace(/<script[\s\S]*?<\/script>/gi, ''), at = s.search(/BIGLIETTI<\/button>/i); if (at < 0) return '';
+  const m = /<div class="text-xs md:text-base">([\s\S]*?)<\/div>/.exec(s.slice(at));
+  return m ? shortText(decode0(m[1].replace(/<\/p>/gi, ' ').replace(/<[^>]+>/g, ' '))) : '';
+}
+async function odeonEvents(src) {
+  const origin = new URL(src.url).origin, out = odeonProgramme(await fetchText(origin + '/it/cinema'), origin), plot = new Map();
+  for (const u of [...new Set(out.map((e) => e.url))].slice(0, 30)) { try { plot.set(u, odeonSynopsis(await fetchText(u))); } catch { /* the listing still shows */ } }
+  for (const e of out) if (plot.get(e.url)) e.desc = plot.get(e.url);
+  return out;
+}
 
 // ---- WordPress sites with Modern Events Calendar (Palazzo Strozzi): the event list from the WordPress API, then each event's own iCal file ----
 const isMEC = (src) => src.type === 'mec';
@@ -446,4 +471,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
