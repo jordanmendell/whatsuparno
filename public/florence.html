@@ -45,6 +45,9 @@
   .chips.areas button { font-size: 14px; padding: 5px 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
   .chips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .chips button { display: inline-flex; align-items: center; gap: 6px; }
+  .chips .cic { flex: none; width: 20px; height: 20px; margin-left: -6px; border-radius: 5px; overflow: hidden; } .chips .cic svg { display: block; width: 100%; height: 100%; }
+  .chips.areas .cic { width: 18px; height: 18px; margin-left: -5px; }
   .chips button:disabled { opacity: .4; cursor: default; }
   .chips button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
   .dayhead { margin: 22px 0 8px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: var(--accent-strong); display: flex; align-items: baseline; gap: 8px; }
@@ -234,6 +237,9 @@ const ICONS = {
   festival: '<svg viewBox="0 0 64 64">' + T('ic-amber') + '<path d="M16 44l8-26 14 14Z" fill="#fff" stroke="#854F0B" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 16v4M48 24h-4M46 40l-3-3M44 14l-2 3" stroke="#854F0B" stroke-width="2.5" stroke-linecap="round"/></svg>'
 };
 // The picture on the left of a card: a photo when the listing has one (Surf Ventura events), otherwise its drawn icon.
+// The small icon on a type or category filter button: the same drawing the listings of that type use.
+const CHIP_ICON = { market: 'food', christmas: 'xmas', event: 'event' };
+function chipIcon(b, k) { const ic = ICONS[CHIP_ICON[k] || k]; if (!ic) return b; const w = el('span', { className: 'cic', 'aria-hidden': 'true' }); w.innerHTML = ic; b.prepend(w); return b; }   // fixed strings from this file
 function thumb(it) {
   const w = el('span', { className: 'thumb', 'aria-hidden': 'true' });
   if (it.image) w.append(el('img', { src: /^(\/|https?:\/\/)/.test(it.image) ? it.image : '/uploads/' + it.image, alt: '', loading: 'lazy' }));
@@ -383,7 +389,7 @@ function render() {
   const chips = $('chips'); chips.textContent = '';
   for (const k of ['all', 'market', 'christmas', 'event']) {
     const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = k; render(); } });
-    b.setAttribute('aria-pressed', String(k === filter)); dim(b, k, filter, { filter: k }); chips.append(b);
+    b.setAttribute('aria-pressed', String(k === filter)); dim(b, k, filter, { filter: k }); chips.append(chipIcon(b, k));
   }
   const cr = $('cats'); cr.textContent = '';
   const haveCats = CATS.filter((c) => feedItems.some((x) => x.cat === c));
@@ -391,7 +397,7 @@ function render() {
   cr.hidden = !haveCats.length;
   for (const k of ['all'].concat(haveCats)) {
     const b = el('button', { type: 'button', textContent: k === 'all' ? t('all') : t(k), onclick: () => { cat = k; render(); } });
-    b.setAttribute('aria-pressed', String(k === cat)); dim(b, k, cat, { cat: k }); cr.append(b);
+    b.setAttribute('aria-pressed', String(k === cat)); dim(b, k, cat, { cat: k }); cr.append(chipIcon(b, k));
   }
   const ar = $('areas'); ar.textContent = '';
   const present = AREAS.filter((a) => (items || []).concat(feedItems).some((x) => [].concat(x.area || []).includes(a[0])));
