@@ -151,7 +151,8 @@ function drawNext() {   // every published Beers & Brains event, dated ones firs
     else if (ev.note) when = (ev.note[lang] || ev.note.en || when);
     const kids = []; if (i === 0) kids.push(el('span', { textContent: t('next'), style: 'color:var(--muted);font-weight:400;font-size:13px;text-transform:uppercase;letter-spacing:.08em' }));
     kids.push(el('b', { textContent: ttl }), el('span', { textContent: when }));
-    b.append(el('a', { className: 'box next', href: '/e/' + encodeURIComponent(ev.id), style: i ? 'margin-top:10px' : '' }, ...kids));
+    const th = el('img', { src: ev.image ? '/uploads/' + ev.image : '/beers-brains.png', alt: '', loading: 'lazy', style: 'flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover' });   // the event's own picture, else the series logo
+    b.append(el('a', { className: 'box next', href: '/e/' + encodeURIComponent(ev.id), style: 'display:flex;gap:12px;align-items:center;' + (i ? 'margin-top:10px' : '') }, th, el('div', { style: 'min-width:0;flex:1' }, ...kids)));
   });
 }
 function render() {
