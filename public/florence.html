@@ -41,6 +41,14 @@
   h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 28px 0 10px; }
   .sub { margin: 0 0 16px; color: var(--muted); }
   .search { width: 100%; margin: 0 0 10px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; -webkit-appearance: none; appearance: none; }
+  .qwrap { position: relative; }
+  .sugg { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% - 6px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); overflow: hidden; }
+  .sugg div { display: flex; align-items: center; gap: 10px; padding: 9px 14px; cursor: pointer; }
+  .sugg div + div { border-top: 1px solid var(--line); }
+  .sugg div[aria-selected=true], .sugg div:hover { background: var(--line); }
+  .sugg .sl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sugg .sk { flex: none; font-size: 12px; color: var(--muted); }
+  .sugg .cic { flex: none; width: 20px; height: 20px; border-radius: 5px; overflow: hidden; } .sugg .cic svg { display: block; width: 100%; height: 100%; }
   .search:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 1px; }
   .chips.areas button { font-size: 14px; padding: 5px 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
@@ -142,7 +150,7 @@
     <a class="logo" href="/" aria-label="WhatsUpArno"><svg viewBox="-2 -2 68 68" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 23h56v23H4z M7 46V35a7 7 0 0 1 14 0v11z M25 46V33a7 7 0 0 1 14 0v13z M43 46V35a7 7 0 0 1 14 0v11z"/><path fill="currentColor" d="M9 14h46v7H9z M26 8h12v6H26z"/><path fill="var(--bg)" d="M13 16h3v3h-3z M20 16h3v3h-3z M41 16h3v3h-3z M48 16h3v3h-3z M30.5 10h3v3h-3z"/><path fill="none" stroke="var(--text)" stroke-width="3.5" stroke-linecap="round" d="M5 55q4.5-4 9 0t9 0t9 0t9 0t9 0t9 0"/></svg></a>
     <div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
   </header>
-  <input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div class="qwrap" id="qwrap"><input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg"><div class="sugg" id="sugg" role="listbox" hidden></div></div>
   <div class="cal2" id="calbox"></div>
   <div class="chips" id="chips" role="group"></div>
   <div class="chips areas" id="cats" role="group" hidden></div>
@@ -156,8 +164,8 @@
 </main>
 <script>
 const I18N = {
-  en: { everyDay: 'Open most days', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'WhatsUpArno', sub: 'Florence, finally in one place.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'WhatsUpArno', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
-  it: { everyDay: 'Aperti quasi tutti i giorni', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'WhatsUpArno', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'WhatsUpArno', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min' }
+  en: { sgArea: 'Area', sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'WhatsUpArno', sub: 'Florence, finally in one place.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'WhatsUpArno', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
+  it: { sgArea: 'Zona', sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'WhatsUpArno', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'WhatsUpArno', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min' }
 };
 let picked = null, lang = 'en', filter = 'all', cat = 'all', area = 'all', query = '', items = null, feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -470,7 +478,62 @@ function render() {
   }
   $('gh').hidden = !guide.children.length;
 }
-$('q').addEventListener('input', (e) => { query = e.target.value; render(); });
+$('q').addEventListener('input', (e) => { query = e.target.value; render(); suggest(); });
+
+// Search suggestions: listings, places, areas and types from what is loaded, matched the same way as the search (accents and either apostrophe ignored).
+let sugg = [], sel = -1;
+function suggest() {
+  const box = $('sugg'), q = $('q'), words = fold(q.value).split(/\s+/).filter(Boolean);
+  sugg = []; sel = -1; box.textContent = '';
+  if (words.join('').length >= 2 && items && !q.hidden) {
+    const seen = new Set(), out = [];
+    const add = (label, kind, act, icon) => {
+      const f = fold(label); if (!label || !words.every((w) => f.includes(w))) return;
+      const key = kind + '|' + f; if (seen.has(key)) return; seen.add(key);
+      out.push({ label, kind, act, icon, score: f.startsWith(words[0]) ? 0 : (' ' + f).includes(' ' + words[0]) ? 1 : 2 });
+    };
+    for (const [k, c] of [['market', 'market'], ['christmas', 'christmas'], ['event', 'event']].concat(CATS.map((x) => [x, x]))) {
+      const isCat = CATS.includes(k); if (isCat && !feedItems.some((x) => x.cat === k)) continue;
+      add(t(k), 'sgType', () => { if (isCat) cat = k; else filter = k; }, c);
+    }
+    for (const [id, en, itn] of AREAS) if ([].concat(items, feedItems).some((x) => [].concat(x.area || []).includes(id))) add(lang === 'it' ? itn : en, 'sgArea', () => { area = id; });
+    for (const it of [].concat(items, feedItems)) {
+      const title = tr(it.title), own = !it.href && it.id;
+      add(title, '', own ? () => openDetail(it.id) : () => { query = title; q.value = title; return true; }, it.kind === 'christmas' ? 'xmas' : it.icon || (it.kind === 'market' ? 'food' : it.cat || 'event'));
+      for (const w of [it.where].concat((it.schedules || []).map((x) => x.where))) if (w) add(w, 'sgPlace', () => { query = w; q.value = w; return true; });
+    }
+    sugg = out.sort((a, b) => a.score - b.score || a.label.length - b.label.length).slice(0, 7);
+  }
+  sugg.forEach((x, i) => {
+    const row = el('div', { role: 'option', id: 'sg' + i });
+    if (x.icon && ICONS[CHIP_ICON[x.icon] || x.icon]) { const ic = el('span', { className: 'cic' }); ic.innerHTML = ICONS[CHIP_ICON[x.icon] || x.icon]; ic.setAttribute('aria-hidden', 'true'); row.append(ic); }   // fixed strings from this file
+    row.append(el('span', { className: 'sl', textContent: x.label }));
+    if (x.kind) row.append(el('span', { className: 'sk', textContent: t(x.kind) }));
+    row.setAttribute('aria-selected', 'false');
+    row.addEventListener('mousedown', (e) => e.preventDefault());   // keep the focus in the box until the tap lands
+    row.addEventListener('click', () => choose(i));
+    box.append(row);
+  });
+  box.hidden = !sugg.length; q.setAttribute('aria-expanded', String(!!sugg.length)); q.removeAttribute('aria-activedescendant');
+}
+function choose(i) {
+  const x = sugg[i]; if (!x) return;
+  const q = $('q'), keep = x.act();
+  if (!keep) { query = ''; q.value = ''; }
+  closeSugg(); render(); if (keep) q.blur();
+}
+function closeSugg() { sugg = []; sel = -1; $('sugg').hidden = true; $('sugg').textContent = ''; $('q').setAttribute('aria-expanded', 'false'); $('q').removeAttribute('aria-activedescendant'); }
+$('q').addEventListener('keydown', (e) => {
+  if (!sugg.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); const n = sugg.length; sel = e.key === 'ArrowDown' ? (sel + 1 >= n ? -1 : sel + 1) : (sel - 1 < -1 ? n - 1 : sel - 1);
+    [...$('sugg').children].forEach((r, i) => r.setAttribute('aria-selected', String(i === sel)));
+    if (sel >= 0) $('q').setAttribute('aria-activedescendant', 'sg' + sel); else $('q').removeAttribute('aria-activedescendant');
+  } else if (e.key === 'Enter') { if (sel >= 0) { e.preventDefault(); choose(sel); } else closeSugg(); }
+  else if (e.key === 'Escape') closeSugg();
+});
+$('q').addEventListener('blur', closeSugg);
+$('q').addEventListener('focus', suggest);
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
 $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
 render();
