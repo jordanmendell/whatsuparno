@@ -8,8 +8,9 @@
   // just the menu button (or the links on a wide screen), and the language switch inside the menu presses the page's own buttons.
   var brandHdr = !old && document.querySelector('header .brand');   // the ordering page: its logo, table name, profile and language move into this bar
   var menuPg = !!brandHdr;
-  var compact = !old && !menuPg;
-  var ownLang = compact && !document.querySelector('.lang button[data-lang]');   // a page with no language switch of its own (Pal's gallery): the menu keeps the language itself
+  var full = !old && !menuPg && !!document.body && document.body.getAttribute('data-nav') === 'full';   // a page with no header of its own that wants the same bar as the others (logo, name, line under it)
+  var compact = !old && !menuPg && !full;
+  var ownLang = (compact || full) && !document.querySelector('.lang button[data-lang]');   // a page with no language switch of its own (Pal's gallery): the menu keeps the language itself
   var K = ''; try { K = new URLSearchParams(location.search).get('k') || sessionStorage.getItem('svk') || ''; if (K) sessionStorage.setItem('svk', K); } catch (e) {}
   var lang = function () { var l = document.documentElement.lang; if (ownLang) { try { l = localStorage.getItem('lang') || l; } catch (e) {} } return l === 'it' ? 'it' : 'en'; };
   var T = {
@@ -109,7 +110,7 @@
       ovLang.append(b);
     });
   }
-  function placeLang() { if (compact) { proxyLang(); return; } if (!langEl) return; var wide = window.matchMedia('(min-width:860px)').matches; (wide ? langBox : ovLang).append(langEl); }
+  function placeLang() { if (compact || full) { proxyLang(); return; } if (!langEl) return; var wide = window.matchMedia('(min-width:860px)').matches; (wide ? langBox : ovLang).append(langEl); }
 
   function youSection() {   // ordering page only: the guest's own things, reached from the page's own buttons
     ovYou.textContent = '';
@@ -173,5 +174,5 @@
   document.body.append(ov);
   build(); placeLang();
   window.matchMedia('(min-width:860px)').addEventListener('change', function () { placeLang(); closeMenu(); });
-  new MutationObserver(function () { build(); if (compact) proxyLang(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  new MutationObserver(function () { build(); if (compact || full) proxyLang(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
