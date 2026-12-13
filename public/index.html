@@ -111,7 +111,9 @@
   .ratebox { margin: 0 0 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card, #fff); text-align: center; }
   .ratebox b { display: block; font-size: 17px; margin-bottom: 10px; }
   .ratebox .faces { display: flex; gap: 8px; } .ratebox .faces button { flex: 1; padding: 10px 4px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer; min-height: 72px; }
-  .ratebox .faces button span { display: block; font-size: 30px; line-height: 1.2; }
+  .ratebox .faces button span { display: block; font-size: 36px; line-height: 1.2; }
+  .ratebox .faces button.fv1 { border-bottom: 4px solid #d9534f; } .ratebox .faces button.fv2 { border-bottom: 4px solid #e0a526; } .ratebox .faces button.fv3 { border-bottom: 4px solid #3fa56b; }
+  .ratebox .faces button.fv1[aria-pressed=true] { border-color: #d9534f; background: rgba(217,83,79,.16); } .ratebox .faces button.fv2[aria-pressed=true] { border-color: #e0a526; background: rgba(224,165,38,.16); } .ratebox .faces button.fv3[aria-pressed=true] { border-color: #3fa56b; background: rgba(63,165,107,.16); }
   .ratebox .faces button[aria-pressed=true] { border-color: var(--accent); background: rgba(127,127,127,.12); }
   .ratebox textarea { width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 15px; box-sizing: border-box; resize: none; }
   .ratebox .rbtns { display: flex; gap: 8px; margin-top: 10px; } .ratebox .rbtns button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; cursor: pointer; } .ratebox .rbtns .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
@@ -2115,8 +2117,8 @@ function rateBox(id) {
   const faces = el('div', { className: 'faces' }), note = el('textarea', { rows: 2, maxLength: 300, placeholder: t('rateNote'), hidden: !ratePick, value: rateNoteMem });
   note.addEventListener('input', () => { rateNoteMem = note.value; });
   const send = el('button', { type: 'button', className: 'go', textContent: t('rateSend') }), skip = el('button', { type: 'button', textContent: t('rateSkip') }), btns = el('div', { className: 'rbtns', hidden: !ratePick }, skip, send);
-  for (const [v, em, k] of [[3, '\u{1F60A}', 'rateGreat'], [2, '\u{1F642}', 'rateOk'], [1, '\u{1F615}', 'ratePoor']]) {
-    const b = el('button', { type: 'button', 'aria-pressed': String(ratePick === v) }, el('span', { textContent: em, 'aria-hidden': 'true' }), document.createTextNode(t(k)));
+  for (const [v, em, k] of [[1, '\u{1F61E}', 'ratePoor'], [2, '\u{1F610}', 'rateOk'], [3, '\u{1F604}', 'rateGreat']]) {
+    const b = el('button', { type: 'button', className: 'fv' + v, 'aria-pressed': String(ratePick === v) }, el('span', { textContent: em, 'aria-hidden': 'true' }), document.createTextNode(t(k)));
     b.onclick = () => { ratePick = v; for (const x of faces.children) x.setAttribute('aria-pressed', String(x === b)); note.hidden = false; btns.hidden = false; };
     faces.append(b);
   }
