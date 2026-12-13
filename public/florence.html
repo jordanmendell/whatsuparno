@@ -31,7 +31,18 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; }
-  .top { max-width: 680px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: flex-end; }
+  .top { max-width: 680px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 8px; }
+  /* Navigation bar: About and Contact as plain links, the two suggestion buttons as outlined pills. On a phone the pills get a full-width row of their own. */
+  .nav { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .nav > a { color: var(--text); font-size: 15px; text-decoration: none; padding: 6px 0; }
+  .nav > a:hover, .nav > a[aria-current=page] { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent-strong); text-decoration-thickness: 2px; }
+  .sgn { display: flex; gap: 8px; margin-left: auto; }
+  .sgn button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .sgn button:hover { border-color: var(--accent-strong); }
+  .sgn svg { flex: none; width: 15px; height: 15px; stroke: var(--accent-text, var(--accent-strong)); }
+  :is(.nav > a, .sgn button, .lang button):focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  @media (max-width: 620px) { .top { align-items: flex-start; } .sgn { order: 3; flex-basis: 100%; margin-left: 0; } .sgn button { flex: 1; min-width: 0; padding: 8px 10px; } }
+  .about-p h1 { margin: 4px 0 14px; } .about-p p { margin: 0 0 14px; } .about-p a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
   .lang { display: flex; gap: 4px; }
   .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .lang button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -150,6 +161,14 @@
 </head>
 <body>
 <div class="top">
+  <nav class="nav" id="nav" aria-label="Site">
+    <a href="?p=about" id="nAbout"></a>
+    <a href="mailto:jordan@danteknows.com" id="nContact"></a>
+    <span class="sgn">
+      <button type="button" id="nEvent"><svg viewBox="0 0 16 16" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg><span></span></button>
+      <button type="button" id="nEdit"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg><span></span></button>
+    </span>
+  </nav>
   <div class="lang" role="group" aria-label="Language"><button type="button" id="lEn" aria-pressed="true">EN</button><button type="button" id="lIt" aria-pressed="false">IT</button></div>
 </div>
 <main>
@@ -163,6 +182,7 @@
   <div class="chips areas" id="cats" role="group" hidden></div>
   <div class="chips areas" id="areas" role="group" hidden></div>
   <div id="detail" hidden></div>
+  <div id="aboutp" class="about-p" hidden></div>
   <div id="today"></div>
   <div id="days"></div>
   <h2 id="gh"></h2>
@@ -171,8 +191,8 @@
 </main>
 <script>
 const I18N = {
-  en: { sgArea: 'Area', sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', sub: 'Florence, finally in one place.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min' },
-  it: { sgArea: 'Zona', sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min' }
+  en: { sgArea: 'Area', sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', sub: 'Florence, finally in one place.', all: 'All', allAreas: 'All areas', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit' },
+  it: { sgArea: 'Zona', sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', allAreas: 'Tutte le zone', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore' }
 };
 let picked = null, lang = 'en', filter = 'all', cat = 'all', area = 'all', query = '', items = null, feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -409,9 +429,18 @@ function render() {
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search'));
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   document.title = t('title') + ' · ' + t('sub').replace(/\.$/, '');
+  $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
+  const onAbout = new URLSearchParams(location.search).get('p') === 'about';
+  if (onAbout) $('nAbout').setAttribute('aria-current', 'page'); else $('nAbout').removeAttribute('aria-current');
+  $('aboutp').hidden = !onAbout;
+  if (onAbout) {
+    for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'areas', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
+    renderAbout(); return;
+  }
   const vid = new URLSearchParams(location.search).get('e'), det = vid && items ? [].concat(items, feedItems).find((x) => x.id === vid && !x.href) : null;
   const waitDet = !!(vid && !loaded);
   for (const id of ['brand', 'q', 'calbox', 'chips', 'cats', 'today', 'days', 'fine']) $(id).hidden = waitDet || !!det;
+  $('guide').hidden = false;
   $('detail').hidden = !det && !waitDet; if (waitDet) { $('areas').hidden = true; $('gh').hidden = true; skelDetail(); return; }
   if (det) { $('gh').hidden = true; $('guide').textContent = ''; $('areas').hidden = true; renderDetail(det); return; }
   // A filter button that would give no results with the other filters as they are (type, category, area, search) is disabled. "All" and the one already picked stay enabled.
@@ -542,6 +571,55 @@ $('q').addEventListener('keydown', (e) => {
 });
 $('q').addEventListener('blur', closeSugg);
 $('q').addEventListener('focus', suggest);
+// About page (?p=about).
+const ABOUT = {
+  en: ['DanteKnows exists for one simple reason: to make it easy to know what is going on in Florence, without having to visit lots of different websites.',
+    'Markets, concerts, exhibitions, theatre, film, talks and festivals are all here, day by day, in one place. Filter by type or neighbourhood, and get directions in one tap.',
+    'It was built by someone who lives here, who got tired of hunting across a dozen sites to find out what was on, and wanted to make it easier for everyone.',
+    'Hours can change with holidays and the weather, so follow the official link before you go.',
+    'Know something that should be here? {event}. Spotted a mistake? {edit}. Anything else, write to {mail}.'],
+  it: ['DanteKnows esiste per un motivo semplice: sapere cosa succede a Firenze senza dover visitare tanti siti diversi.',
+    'Mercati, concerti, mostre, teatro, cinema, incontri e feste sono tutti qui, giorno per giorno, in un unico posto. Filtra per tipo o per quartiere e trova la strada con un tocco.',
+    'L\u2019ha creato una persona che vive qui, stanca di cercare fra decine di siti per sapere cosa c\u2019era in programma, per renderlo più facile a tutti.',
+    'Gli orari possono cambiare con le feste e il meteo: prima di andare segui il link ufficiale.',
+    'Conosci qualcosa che dovrebbe esserci? {event}. Hai trovato un errore? {edit}. Per tutto il resto scrivi a {mail}.']
+};
+function renderAbout() {
+  const box = $('aboutp'); box.textContent = '';
+  document.title = t('navAbout') + ' · ' + t('title');
+  box.append(el('a', { className: 'back', href: '/', textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); history.pushState({}, '', location.pathname); render(); } }), el('h1', { textContent: t('navAbout') }));
+  for (const para of ABOUT[lang]) {
+    const p = el('p', {});
+    for (const part of para.split(/(\{\w+\})/)) {
+      if (part === '{event}') p.append(el('a', { href: '#suggest', textContent: t('navEvent'), onclick: (e) => { e.preventDefault(); suggestEvent(); } }));
+      else if (part === '{edit}') p.append(el('a', { href: '#suggest-edit', textContent: t('navEdit'), onclick: (e) => { e.preventDefault(); suggestEdit(); } }));
+      else if (part === '{mail}') p.append(el('a', { href: 'mailto:jordan@danteknows.com', textContent: 'jordan@danteknows.com' }));
+      else p.append(part);
+    }
+    box.append(p);
+  }
+}
+
+// Navigation bar.
+function suggestEvent() { if (window.WASuggest) WASuggest.open(null, lang); }
+// On a listing's own page, "Suggest an edit" is about that listing; elsewhere the visitor picks one from what is listed.
+function suggestEdit() {
+  if (!window.WASuggest) return;
+  const all = [].concat(items || [], feedItems), vid = new URLSearchParams(location.search).get('e'), cur = vid && all.find((x) => x.id === vid && !x.href);
+  if (cur) return WASuggest.open(cur, lang);
+  const seen = new Set(), list = [];
+  for (const it of all) {
+    if (it.href || !it.id || seen.has(it.id)) continue; seen.add(it.id);
+    const kind = it.kind === 'market' ? t('lgM') : it.kind === 'christmas' ? t('lgX') : CATS.includes(it.cat) ? t(it.cat) : t('lgE');
+    const nd = (it.kind === 'market' || it.kind === 'christmas') ? null : nextDates(it, 1)[0];
+    list.push({ item: it, title: tr(it.title), sub: [kind, nd ? new Date(nd.ms).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '', it.where || ''].filter(Boolean).join(' \u00b7 ') });
+  }
+  list.sort((a, b) => a.title.localeCompare(b.title, LOC()));
+  WASuggest.pick(list, lang);
+}
+$('nAbout').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState({}, '', '?p=about'); window.scrollTo(0, 0); render(); };
+$('nEvent').onclick = suggestEvent;
+$('nEdit').onclick = suggestEdit;
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
 $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
 render();

@@ -146,13 +146,13 @@ function renderSugg() {
   if (!list.length) box.append(el('p', { className: 'muted', textContent: 'Nothing waiting. Suggestions people send from the site appear here.' }));
   const l = el('div', { className: 'list' }); box.append(l);
   for (const s of list) {
-    const tg = s.type === 'edit' ? findTarget(s.target) : null;
+    const tg = s.type === 'edit' && s.target ? findTarget(s.target) : null;
     const dl = el('dl', {});
     for (const [k, v] of Object.entries(s.fields || {})) {
       const was = tg && tg.item && (k === 'url' ? tg.item.url || tg.item.link : k === 'desc' ? tg.item.desc || tr(tg.item.blurb) : tr(tg.item[k]));
       dl.append(el('dt', { textContent: FIELD_NAMES[k] || k }), el('dd', { textContent: v + (s.type === 'edit' && was !== undefined ? '   (now: ' + (was || 'empty') + ')' : '') }));
     }
-    const head = s.type === 'new' ? 'New event: ' + (s.fields.title || '') : 'Edit to: ' + (s.targetTitle || s.target) + (tg ? '' : ' (no longer listed)');
+    const head = s.type === 'new' ? 'New event: ' + (s.fields.title || '') : !s.target ? 'Edit to a listing they named: ' + (s.fields.title || '') : 'Edit to: ' + (s.targetTitle || s.target) + (tg ? '' : ' (no longer listed)');
     const c = el('div', { className: 'card' + (s.status !== 'pending' ? ' off' : '') },
       el('div', { className: 't' }, el('b', { textContent: head }), s.status !== 'pending' ? el('span', { className: 'tag' + (s.status === 'approved' ? ' me' : ' hid'), textContent: s.status }) : null),
       el('div', { className: 'muted', textContent: new Date(s.created).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }) + (s.contact ? ' · from ' + s.contact : '') }),
