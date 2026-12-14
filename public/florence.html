@@ -6,8 +6,11 @@
 window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; return r.json(); }), f: fetch('/api/florence/feed').then((r) => r.json()) }; window.__pre.m.catch(() => {}); window.__pre.f.catch(() => {});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--meta: the server writes this listing's or view's own title, description, preview picture and schema.org data here (meta.js)-->
 <title>DanteKnows · Florence, finally in one place</title>
 <meta name="description" content="Markets, events, theater, music - everything in one place, day by day.">
+<meta property="og:image" content="%ORIGIN%/share/share.png">
+<!--/meta-->
 <meta name="theme-color" content="#121212">
 <script src="/theme.js?v=%BUILD%"></script>
 <script src="/suggest.js?v=%BUILD%" defer></script>
@@ -19,12 +22,6 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="DanteKnows">
 <script src="/native.js?v=%BUILD%" defer></script>
-<meta property="og:image" content="%ORIGIN%/icon-512.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="DanteKnows">
-<meta property="og:title" content="DanteKnows · Florence, finally in one place">
-<meta property="og:description" content="Markets, events, theater, music - everything in one place, day by day.">
-<meta property="og:url" content="%ORIGIN%/">
 <link rel="preload" href="/marcellus.woff2?v=%BUILD%" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/logo-dante-128.png?v=%BUILD%" as="image">
 <style>

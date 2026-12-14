@@ -24,7 +24,9 @@ function writeJson(file, obj) {
   fs.writeFileSync(tmp, JSON.stringify(obj, null, 2));
   fs.renameSync(tmp, file);   // atomic, so a crash never leaves half a file
   storage.queue(path.basename(file), fs.readFileSync(file, 'utf8'));   // no-op unless Spaces is configured
+  if (meta) meta.invalidate();   // a feed refresh or an admin edit: listing pages get new metadata
 }
+let meta = null;
 
 // ---------- data ----------
 // data/florence.json: the markets (and any hand-written events). Starts as a copy of florence.default.json.
@@ -38,6 +40,8 @@ const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path
 
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
 const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status(), updatesStatus: () => updates.status() });
+// Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
+meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: pageListings });
 // "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
 const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing });
 // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
@@ -48,6 +52,17 @@ function allListings() {
   const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
     id: 'feed-' + e.uid, feed: true, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '',
     ov: !!e.ov, ov_lang: e.ov_lang || '', ov_lang_it: e.ov_lang_it || '', in_it: !e.ov && !!e.in_it,
+    schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
+  }));
+  return florenceList().filter(Boolean).concat(feed);
+}
+
+// Every listing as the page builds it (feed events with their description, picture and price too), for page metadata.
+function pageListings() {
+  const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
+    id: 'feed-' + e.uid, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
+    title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || undefined,
+    price: Number.isFinite(e.priceMin) ? e.priceMin : undefined,
     schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
   }));
   return florenceList().filter(Boolean).concat(feed);
@@ -122,11 +137,11 @@ function florenceList() {
 }
 
 // ---------- http ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const BUILD_ID = process.env.BUILD_ID || (() => {
   const h = crypto.createHash('sha1');
   for (const f of ['server.js', 'florence-feed.js']) h.update(fs.readFileSync(path.join(__dirname, f)));
-  for (const n of fs.readdirSync(PUBLIC_DIR).sort()) h.update(n).update(fs.readFileSync(path.join(PUBLIC_DIR, n)));
+  for (const n of fs.readdirSync(PUBLIC_DIR).sort()) if (fs.statSync(path.join(PUBLIC_DIR, n)).isFile()) h.update(n).update(fs.readFileSync(path.join(PUBLIC_DIR, n)));
   return h.digest('hex').slice(0, 10);
 })();
 const etagOf = (buf) => '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 22) + '"';
@@ -152,13 +167,24 @@ function sendListing(req, res, body) {
   let z = zipped.get(tag); if (!z) { z = zlib.gzipSync(raw); if (zipped.size > 8) zipped.clear(); zipped.set(tag, z); }
   res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': z.length }); res.end(z);
 }
-function sendFile(req, res, full) {
+function originOf(req) {
+  if (process.env.PUBLIC_ORIGIN) return process.env.PUBLIC_ORIGIN;
+  const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
+  const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
+  return host ? proto + '://' + host : '';
+}
+function sendFile(req, res, full, url) {
   const ext = path.extname(full), type = MIME[ext] || 'application/octet-stream';
   let body = fs.readFileSync(full);
   if (ext === '.html') {
-    const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:\-\[\]]/g, '');
-    const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
-    body = Buffer.from(body.toString('utf8').replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, host ? proto + '://' + host : ''));
+    const origin = originOf(req);
+    let html = body.toString('utf8');
+    if (url && path.basename(full) === 'florence.html') {   // this listing's or view's own <head> tags, and the page language
+      const m = meta.head(url, origin);
+      html = html.replace(/<!--meta:[^>]*-->[\s\S]*?<!--\/meta-->/, () => m.html);
+      if (m.lang === 'it') html = html.replace('<html lang="en">', '<html lang="it">');
+    }
+    body = Buffer.from(html.replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, origin));
   }
   // Files the page asks for with ?v=<build> change name on every release, so browsers may keep them for a year.
   const tag = etagOf(body), cache = /[?&]v=/.test(req.url) && ext !== '.html' ? 'public, max-age=31536000, immutable' : ext === '.png' || ext === '.jpg' || ext === '.woff2' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
@@ -198,13 +224,15 @@ async function handler(req, res) {
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="' + name + '.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(ics);
     }
+    if (p === '/sitemap.xml') return sendBody(req, res, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, Buffer.from(meta.sitemap(originOf(req))));
+    if (p === '/robots.txt') return sendBody(req, res, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, Buffer.from('User-agent: *\nDisallow: /admin\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'));
     if (p === '/api/florence') return sendListing(req, res, florenceList());
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
     if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
     const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
-    return sendFile(req, res, full);
+    return sendFile(req, res, full, url);
   } catch (e) {
     if (e && e.code >= 400 && e.code < 500) return send(req, res, e.code, { error: e.message });   // a bad request body
     console.warn('Request error:', e && e.message);
