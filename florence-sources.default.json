@@ -84,5 +84,25 @@
     "type": "leadershipacademy",
     "url": "https://florenceleadershipacademy.com/events/",
     "category": "talks"
+  },
+  {
+    "name": "British Institute of Florence",
+    "type": "britishinstitute",
+    "url": "https://www.britishinstitute.it/en/whats-on/wednesday-lectures",
+    "category": "talks",
+    "pages": [
+      {
+        "url": "https://www.britishinstitute.it/en/whats-on/music-al-british",
+        "category": "music"
+      },
+      {
+        "url": "https://www.britishinstitute.it/en/whats-on/special-events",
+        "category": ""
+      },
+      {
+        "url": "https://www.britishinstitute.it/en/whats-on/meet-the-author",
+        "category": "talks"
+      }
+    ]
   }
 ]

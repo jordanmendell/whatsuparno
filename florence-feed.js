@@ -126,7 +126,7 @@ const AREA_BY_VENUE = [
   [/medici riccardi|san lorenzo|mercato centrale|cappelle medicee/i, 'lorenzo'],
   [/pergola|san filippo neri|gherardesca|four seasons|innocenti|santissima annunziata|sant'?\s*ambrogio|borgo pinti/i, 'ambrogio'],
   [/santa croce|teatro verdi|le murate|murate|ghibellina|museo horne|bardini/i, 'croce'],
-  [/santo spirito|pitti|boboli|goldoni|cestello|carmine|brancacci|oltrarno/i, 'spirito'],
+  [/santo spirito|pitti|boboli|goldoni|cestello|carmine|brancacci|oltrarno|lungarno guicciardini|lanfredini/i, 'spirito'],
   [/ognissanti|french institute|institut fran|lungarno vespucci/i, 'ognissanti'],
   [/cascine|manifattura tabacchi|teatro del maggio|vittorio gui|teatro dell.opera|teatro puccini|novoli|porta al prato/i, 'cascine'],
   [/fortezza da basso/i, 'fortezza']
@@ -659,6 +659,90 @@ async function flaEvents(src, now, known = new Map()) {
   return out;
 }
 
+// ---- British Institute of Florence (britishinstitute.it): "What's on" pages (Wednesday Lectures, Music al British, Special Events), then each event's own page ----
+// Cards give "13 January - 18.00", "16 December - 18:30" or "17 dicembre - 15:30-19:30", with no year. The event page gives the text, registration, fee and Zoom.
+// Events are in the Institute's Library (Palazzo Lanfredini) unless the page names another place; online-only events and ones with no time ("Until 16 December") are left out.
+const isBIF = (src) => src.type === 'britishinstitute';
+const BIF_PLACE = 'British Institute Library, Palazzo Lanfredini, Lungarno Guicciardini 9';
+const ANY_MONTH = (m) => EN_MONTHS[String(m || '').slice(0, 3).toLowerCase()] || IT_MONTHS[String(m || '').toLowerCase()] || 0;
+// No year on the site: the first year in which the date is not more than a week past; a weekday on the event's page ("Wednesday 13th January") settles it.
+function bifWhen(text, todayIso, weekday) {
+  const m = /^\s*(\d{1,2})\s+([A-Za-zàèéìòù]+)\s*(\d{4})?\s*[-–]\s*(\d{1,2})[.:](\d{2})(?:\s*[-–]\s*(\d{1,2})[.:](\d{2}))?/.exec(String(text || '')), mo = m && ANY_MONTH(m[2]);
+  if (!mo) return null;
+  const pad = (n) => String(n).padStart(2, '0'), y0 = +String(todayIso).slice(0, 4), md = '-' + pad(mo) + '-' + pad(+m[1]);
+  const years = m[3] ? [+m[3]] : [y0, y0 + 1].filter((y) => y + md >= addDays(todayIso, -7));
+  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], wd = days.indexOf(String(weekday || '').toLowerCase());
+  const y = (wd >= 0 && years.find((yy) => new Date(yy + md + 'T12:00:00Z').getUTCDay() === wd)) || years[0];
+  if (!y) return null;
+  return { date: y + md, from: pad(+m[4]) + ':' + m[5], to: m[6] ? pad(+m[6]) + ':' + m[7] : '' };
+}
+function bifListing(html, origin) {
+  const out = [];
+  for (const m of String(html).matchAll(/<a href="([^"]*\/events\/[^"]+)"[^>]*class="[^"]*event__item[^"]*"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const t = /<time[^>]*>([\s\S]*?)<\/time>/.exec(m[2]), h = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(m[2]), sub = /<\/h3>([\s\S]*?)(?:<!--|$)/.exec(m[2]);
+    // The lines under the title: a subtitle ("A lecture by …") and sometimes a place ("SOTTO AL BRITISH, Lungarno Guicciardini n.15").
+    const lines = String(sub ? sub[1] : '').split(/<\/?p[^>]*>|<br\s*\/?>/i).map(cleanText).filter(Boolean);
+    const addr = lines.find((x) => /\b(lungarno|via|piazza|borgo|viale|piazzale)\s+[^,]*\d/i.test(x));
+    const place = addr ? addr.replace(/\b[A-Z]{2,}\b/g, (w) => /^(AL|DI|DEL|DELLA|DA|LA|IL|E)$/.test(w) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()).replace(/\b(n\.|n°)\s*(\d)/gi, '$2').replace(/\s+/g, ' ').trim() : '';
+    if (t && h) out.push({ url: new URL(decode0(m[1]), origin).href, when: cleanText(t[1]), title: cleanText(h[1]).slice(0, 160), sub: (lines.find((x) => x !== addr && !/^at the british ins\w*tute/i.test(x)) || '').slice(0, 200), place: place.slice(0, 160) });
+  }
+  return out;
+}
+// The event page: its text up to the practical part (how to attend), plus what that part says about registration, fee, Zoom and the place.
+function bifDetail(html) {
+  const s = String(html), w = [...s.matchAll(/<div class="strip__widget">([\s\S]*?)<\/div>\s*<\/div>\s*<!-- \/ \.strip__text/g)].map((x) => x[1]);
+  const i = w.findIndex((x) => /<time/.test(x)), body = (i >= 0 ? w.slice(i + 1) : w).join(' ');
+  const all = cleanText(body.replace(/<\/p>/gi, ' </p>')).replace(/\S+@\S+\.[a-z]{2,}/gi, 'email');
+  const cut = body.search(/<p[^>]*>\s*(?:<[^>]+>\s*)*(?:If you (?:are in Florence|would like to (?:attend|join))|To join this (?:lecture|event|talk) online|Registration fee|Per partecipare|Se desideri)/i);
+  const text = (cut > 0 ? body.slice(0, cut) : body).replace(/<p[^>]*font-size:\s*7pt[^>]*>[\s\S]*?<\/p>/gi, '').replace(/<a [^>]*href="https?:\/\/(?:www\.)?youtube[^>]*>[\s\S]*?<\/a>/gi, '').replace(/<p>\s*Here's a clip[\s\S]*?<\/p>/gi, '')
+    .replace(/<h4[^>]*>\s*(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+\d[^<]*<\/h4>/gi, '')   // "Thursday 17 December, 15:30-19:30": the date is shown anyway
+    .replace(/<p[^>]*>\s*(?:<[^>]+>\s*)*(?:Programme|Program|Programma)\s*(?:<[^>]+>\s*)*<\/p>[\s\S]*$/i, '');   // a concert's programme list reads badly as running text
+  const wd = /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+/.exec(all);
+  // The fee sentence, as the page words it ("The registration fee is 15 Euro per person.", "Suggested donation €20.", "Admission is free if you buy a raffle ticket.")
+  const feeRe = /registration fee|suggested donation|admission is free|free (?:entry|admission)|ingresso (?:libero|gratuito)|€\s*\d+[^.!]*per (?:head|person)/i;
+  const feePara = body.split(/<\/p>|<\/h\d>|<br\s*\/?>/i).map(cleanText).find((x) => feeRe.test(x)) || '';
+  const fee = feePara && /[^.!]*$/.exec(feePara.slice(0, feePara.search(feeRe)))[0] + feePara.slice(feePara.search(feeRe)).replace(/([.!]).*$/, '$1');
+  const zoom = /\bzoom\b|join this (?:lecture|event|talk) online/i.test(all);
+  return {
+    desc: shortText(text.replace(/<\/p>/gi, ' </p>').replace(/<\/h4>/gi, '. </h4>').replace(/\.\.\s/g, '. ')),
+    weekday: wd ? wd[1] : '',
+    fee: fee ? fee.replace(/\s+([.,;!])/g, '$1').replace(/\s+/g, ' ').trim().replace(/[^.!]$/, '$&.').slice(0, 140) : '',
+    register: /register\s*here|registration (?:is )?required|book(?:ing)? (?:is )?required|prenotazione/i.test(all),
+    zoom, online: zoom && !/in person|at the british institute|in our (?:beautiful )?library|library desk|in sede|in presenza/i.test(all),
+    closed: closedEvent(all) || /members only|riservato ai soci/i.test(all)
+  };
+}
+const bifCategory = (title, fallback) => fallback === 'music' || /concert|recital|music|choir|carols?\b|quartet|trio\b|sonata/i.test(title) ? 'music' : 'talks';
+async function bifEvents(src, now, known = new Map()) {
+  const origin = new URL(src.url).origin, today = romeParts(now.getTime()).date, byUrl = new Map();
+  // Music first, so a concert also listed under Special Events is filed under Music.
+  const lists = [...(Array.isArray(src.pages) ? src.pages : []), { url: src.url, category: src.category || 'talks' }].sort((a, b) => (b.category === 'music') - (a.category === 'music'));
+  let firstErr = null, anyOk = false;
+  for (const l of lists) {
+    try { for (const e of bifListing(await fetchText(new URL(l.url, origin).href), origin)) if (!byUrl.has(e.url)) byUrl.set(e.url, { ...e, category: l.category || '' }); anyOk = true; }
+    catch (err) { firstErr = firstErr || err; }
+  }
+  if (!anyOk) throw firstErr || new Error('no event lists');
+  const out = [];
+  let fetched = 0;
+  for (const e of byUrl.values()) {
+    if (!bifWhen(e.when, today)) continue;   // no time given: a raffle or a deadline, not an event to go to
+    let d = known.get(e.url);
+    if (!d && fetched < 25) { fetched++; try { d = bifDetail(await fetchText(e.url)); d.src = e.url; } catch { d = null; } }
+    if (d && (d.online || d.closed)) continue;
+    const w = bifWhen(e.when, today, d && d.weekday);
+    if (w.date < today) continue;
+    const notes = [];
+    if (d && d.register) notes.push('Registration required to attend in person (on the Institute\'s page).');
+    if (d && d.fee) notes.push(d.fee);
+    if (d && d.zoom) notes.push('Also on Zoom.');
+    const lead = e.sub && !(d && d.desc.toLowerCase().includes(e.sub.toLowerCase().slice(0, 30))) ? e.sub.replace(/[.!]?$/, '. ') : '';
+    out.push({ uid: e.url.slice(0, 200), title: e.title, date: w.date, endDate: w.date, from: w.from, to: w.to, where: e.place || BIF_PLACE, url: e.url,
+      category: bifCategory(e.title, e.category), desc: [lead + (d && d.desc || ''), notes.join(' ')].map((x) => x.trim()).filter(Boolean).join(' '), ...(d ? { page: d } : {}) });
+  }
+  return out;
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -727,7 +811,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -759,4 +843,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
