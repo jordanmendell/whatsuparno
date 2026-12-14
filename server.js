@@ -161,6 +161,9 @@ async function handler(req, res) {
     if (p === '/api/recommend' && req.method === 'POST') return await admin.recommend(req, res);
     if (p === '/api/remind' && req.method === 'POST') return await reminders.add(req, res, admin.body);
     if (p === '/reminders' && (req.method === 'GET' || req.method === 'POST')) return await reminders.cancelPage(req, res, url);
+    if (p === '/api/reminders/mine' && req.method === 'POST') return await reminders.mine(req, res, admin.body);
+    if (p === '/api/reminders/remove' && req.method === 'POST') return await reminders.removeOne(req, res, admin.body);
+    if (p === '/api/reminders/link' && req.method === 'POST') return await reminders.sendLink(req, res, admin.body);
     // Manual feed refresh: POST /api/florence/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
     if (p === '/api/florence/sync' && req.method === 'POST') {
       const want = process.env.SYNC_TOKEN || '', got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');

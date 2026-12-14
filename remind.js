@@ -137,7 +137,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     writeJson(FILE, d);
     recent.push(now); posts.set(ip, recent);
     confirm(r.id);   // in the background; the visitor doesn't wait for the email provider
-    return send(req, res, 200, { ...ok, fireAt: r.fireAt, confirm: !!apiKey });
+    return send(req, res, 200, { ...ok, fireAt: r.fireAt, confirm: !!apiKey, rid: r.id, rt: oneToken(d.secret, r.id) });   // this browser keeps id + token for the My reminders page
   }
 
   // What the email needs, kept with the reminder in case the listing has gone from the feed by then.
@@ -147,47 +147,153 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
   }
 
   // ---------- cancel page ----------
+  // ---------- "My reminders" page: /reminders ----------
+  // No accounts, so the page only lists reminders behind a signed link:
+  //   ?t=<address token>          every reminder waiting for that address, each with Remove, and Remove all (link in every email)
+  //   ?r=<id>&t=<reminder token>  one reminder (the confirmation's "Cancel this reminder")
+  //   no token                    the reminders set from this browser (their own tokens, kept in localStorage), and a form
+  //                               that emails the address link; it answers the same whatever the address, so it reveals nothing.
+  const fireText = (r, lang) => { const f = Date.parse(r.fireAt), fl = new Date(f + romeOffset(f)).toISOString(); return dateText(fl.slice(0, 10), fl.slice(11, 16), lang); };
+  const T = {
+    en: { h: 'My reminders', none: 'There are no reminders waiting for this address. Once a reminder is sent, we delete your address.', gone: 'This reminder has already been sent or cancelled.',
+      emailOn: 'Email on {w}', remove: 'Remove', removeAll: 'Remove all', removed: 'Removed.', allGone: 'Done. Your reminders are removed and your address is deleted from our list.',
+      count1: 'You have 1 reminder waiting.', countN: 'You have {n} reminders waiting.', seeAll: 'See all {n} reminders for this address',
+      device: 'Set on this device', deviceNone: 'No reminders set from this device are waiting.', linkH: 'All reminders for your email',
+      linkP: 'Enter your email and we will send you a private link to see and remove every reminder for it.', email: 'Your email', send: 'Email me my link',
+      sent: 'If there are reminders for that address, we have emailed it a link. It can take a minute to arrive.', fail: 'Could not send. Please try again.', sending: 'Sending…', home: 'Back to DanteKnows' },
+    it: { h: 'I miei promemoria', none: 'Non ci sono promemoria in attesa per questo indirizzo. Dopo l’invio di un promemoria cancelliamo il tuo indirizzo.', gone: 'Questo promemoria è già stato inviato o annullato.',
+      emailOn: 'Email {w}', remove: 'Rimuovi', removeAll: 'Rimuovi tutti', removed: 'Rimosso.', allGone: 'Fatto. I tuoi promemoria sono rimossi e il tuo indirizzo è stato cancellato.',
+      count1: 'Hai 1 promemoria in attesa.', countN: 'Hai {n} promemoria in attesa.', seeAll: 'Vedi tutti i {n} promemoria per questo indirizzo',
+      device: 'Impostati su questo dispositivo', deviceNone: 'Nessun promemoria impostato da questo dispositivo è in attesa.', linkH: 'Tutti i promemoria della tua email',
+      linkP: 'Inserisci la tua email e ti mandiamo un link privato per vedere e rimuovere tutti i suoi promemoria.', email: 'La tua email', send: 'Mandami il link',
+      sent: 'Se ci sono promemoria per quell’indirizzo, gli abbiamo mandato un link. Può volerci un minuto.', fail: 'Invio non riuscito. Riprova.', sending: 'Invio…', home: 'Torna a DanteKnows' }
+  };
+  const ok1 = (secret, id, t) => t.length === 32 && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(oneToken(secret, id)));
+  const okAddr = (secret, email, t) => t.length === 32 && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(tokenFor(secret, email)));
+  function row(r, lang, form) {
+    const L = T[lang], href = '/?e=' + encodeURIComponent(r.listing) + (lang === 'it' ? '&lang=it' : '');
+    return '<li><div><a href="' + esc(href) + '">' + esc(loc(r.snap && r.snap.title, lang)) + '</a><small>' + esc(dateText(r.date, r.from, lang)) + '</small><small class="e">' + esc(L.emailOn.replace('{w}', fireText(r, lang))) + '</small></div>' + form + '</li>';
+  }
   async function cancelPage(req, res, url) {
     const d = read(), t = String(url.searchParams.get('t') || '').slice(0, 64);
-    const lang = url.searchParams.get('lang') === 'it' ? 'it' : 'en', E = (en, it) => (lang === 'it' ? it : en);
+    const lang = url.searchParams.get('lang') === 'it' ? 'it' : 'en', L = T[lang];
     const rid = String(url.searchParams.get('r') || '').slice(0, 40);
-    let msg, button = '';
-    if (rid) {   // one reminder, from the confirmation email
-      const good = t.length === 32 && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(oneToken(d.secret, rid)));
-      const r = good ? d.reminders.find((x) => x.id === rid) : null;
+    const form = req.method === 'POST' ? new URLSearchParams(await rawBody(req)) : null;
+    const oneClick = form && form.get('List-Unsubscribe') === 'One-Click';   // a mail app's one-click unsubscribe (RFC 8058)
+    const qs = (o) => '?' + new URLSearchParams({ ...o, ...(lang === 'it' ? { lang: 'it' } : {}) }).toString();
+    let body = '';
+    if (rid) {   // one reminder
+      const r = ok1(d.secret, rid, t) ? d.reminders.find((x) => x.id === rid) : null;
       const rest = r ? d.reminders.filter((x) => x !== r && x.email === r.email).length : 0;
-      if (req.method === 'POST') {
+      if (form) {
         if (r) { d.reminders = d.reminders.filter((x) => x !== r); d.stats.cancelled += 1; writeJson(FILE, d); }
-        msg = r ? E('Done. That reminder is cancelled' + (rest ? '.' : ' and your address is deleted from our list.'), 'Fatto. Il promemoria è annullato' + (rest ? '.' : ' e il tuo indirizzo è stato cancellato.')) : E('This reminder has already been sent or cancelled.', 'Questo promemoria è già stato inviato o annullato.');
-        if (/List-Unsubscribe=One-Click/i.test(await rawBody(req))) return send(req, res, 200, { ok: true });
-      } else if (r) {
-        msg = '<p>' + esc(loc(r.snap.title, lang)) + ' <small>' + esc(dateText(r.date, r.from, lang)) + '</small></p>';
-        button = '<form method="post"><button type="submit">' + E('Cancel this reminder', 'Annulla questo promemoria') + '</button></form>'
-          + (rest ? '<p><a href="' + esc(cancelUrl(d.secret, r.email, lang)) + '">' + E('See all ' + (rest + 1) + ' reminders for this address', 'Vedi tutti i ' + (rest + 1) + ' promemoria per questo indirizzo') + '</a></p>' : '');
-      } else msg = E('This reminder has already been sent or cancelled.', 'Questo promemoria è già stato inviato o annullato.');
-      return page(res, lang, msg, button);
+        if (oneClick) return send(req, res, 200, { ok: true });
+        body = '<p>' + (r ? L.removed + (rest ? '' : ' ' + L.allGone.split('. ')[1]) : L.gone) + '</p>';
+      } else if (r) body = '<ul>' + row(r, lang, '<form method="post"><button type="submit">' + L.remove + '</button></form>') + '</ul>';
+      else body = '<p>' + L.gone + '</p>';
+      if (r && rest) body += '<p><a href="' + esc(qs({ t: tokenFor(d.secret, r.email) })) + '">' + esc(L.seeAll.replace('{n}', rest + (form ? 0 : 1))) + '</a></p>';
+      return page(res, lang, body);
     }
-    const mine = t.length === 32 ? d.reminders.filter((r) => tokenFor(d.secret, r.email) === t) : [];
-    if (req.method === 'POST') {
-      if (mine.length) { d.reminders = d.reminders.filter((r) => !mine.includes(r)); d.stats.cancelled += mine.length; writeJson(FILE, d); }
-      msg = mine.length ? E('Done. Your reminders are cancelled and your address is deleted from our list.', 'Fatto. I tuoi promemoria sono annullati e il tuo indirizzo è stato cancellato.') : E('There is nothing waiting for this address, so there is nothing more to cancel.', 'Non c\u2019è niente in attesa per questo indirizzo: non c\u2019è altro da annullare.');
-      // One-click unsubscribe from a mail app (RFC 8058) gets a short answer.
-      if (/List-Unsubscribe=One-Click/i.test(await rawBody(req))) return send(req, res, 200, { ok: true });
-    } else if (mine.length) {
-      msg = E(mine.length === 1 ? 'You have 1 reminder waiting:' : 'You have ' + mine.length + ' reminders waiting:', mine.length === 1 ? 'Hai 1 promemoria in attesa:' : 'Hai ' + mine.length + ' promemoria in attesa:');
-      msg += '<ul>' + mine.slice(0, 20).map((r) => '<li>' + esc(loc(r.snap.title, lang)) + ' <small>' + esc(dateText(r.date, r.from, lang)) + '</small></li>').join('') + '</ul>';
-      button = '<form method="post"><button type="submit">' + E('Cancel them all', 'Annullali tutti') + '</button></form>';
-    } else msg = E('There are no reminders waiting for this address. Once a reminder is sent, we delete your address.', 'Non ci sono promemoria in attesa per questo indirizzo. Dopo l\u2019invio di un promemoria cancelliamo il tuo indirizzo.');
-    return page(res, lang, msg, button);
+    if (t) {   // every reminder for one address
+      let mine = d.reminders.filter((r) => okAddr(d.secret, r.email, t));
+      let note = '';
+      if (form) {
+        const which = oneClick ? 'all' : String(form.get('remove') || '');
+        const gone = which === 'all' ? mine : mine.filter((r) => r.id === which);
+        if (gone.length) { d.reminders = d.reminders.filter((r) => !gone.includes(r)); d.stats.cancelled += gone.length; writeJson(FILE, d); mine = mine.filter((r) => !gone.includes(r)); }
+        if (oneClick) return send(req, res, 200, { ok: true });
+        note = '<p class="ok">' + (mine.length ? L.removed : L.allGone) + '</p>';
+        if (!mine.length) return page(res, lang, note);
+      }
+      if (!mine.length) return page(res, lang, '<p>' + L.none + '</p>');
+      body = note + '<p>' + (mine.length === 1 ? L.count1 : L.countN.replace('{n}', mine.length)) + '</p><ul>'
+        + mine.map((r) => row(r, lang, '<form method="post"><input type="hidden" name="remove" value="' + esc(r.id) + '"><button type="submit">' + L.remove + '</button></form>')).join('') + '</ul>'
+        + (mine.length > 1 ? '<form method="post"><input type="hidden" name="remove" value="all"><button type="submit" class="all">' + L.removeAll + '</button></form>' : '');
+      return page(res, lang, body);
+    }
+    // No token: this browser's reminders, and the form for the address link.
+    body = '<h2>' + L.device + '</h2><div id="dev"><p class="m">…</p></div>'
+      + '<h2>' + L.linkH + '</h2><p class="m">' + L.linkP + '</p>'
+      + '<form id="lf"><label>' + L.email + '<input id="em" type="email" autocomplete="email" required maxlength="120"></label><input id="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">' + L.send + '</button><p id="lm" role="status"></p></form>'
+      + '<script>(function(){var L=' + JSON.stringify({ remove: L.remove, none: L.deviceNone, sent: L.sent, fail: L.fail, sending: L.sending, removed: L.removed }) + ',lang=' + JSON.stringify(lang) + ',t0=Date.now(),list=[];'
+      + 'try{list=JSON.parse(localStorage.getItem("dkRem")||"[]")}catch(e){}try{document.getElementById("em").value=localStorage.getItem("dkEmail")||""}catch(e){}'
+      + 'var dev=document.getElementById("dev");function h(t,p,k){var e=document.createElement(t);for(var x in p||{})e[x]=p[x];(k||[]).forEach(function(c){e.append(c)});return e}'
+      + 'function draw(rows){dev.textContent="";if(!rows.length){dev.append(h("p",{className:"m",textContent:L.none}));return}var ul=h("ul");rows.forEach(function(r){var b=h("button",{type:"button",textContent:L.remove});'
+      + 'b.onclick=function(){b.disabled=true;fetch("/api/reminders/remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.id,t:r.t})}).then(function(){li.remove();list=list.filter(function(x){return x.id!==r.id});try{localStorage.setItem("dkRem",JSON.stringify(list))}catch(e){}if(!ul.children.length)draw([])}).catch(function(){b.disabled=false})};'
+      + 'var li=h("li",{},[h("div",{},[h("a",{href:"/?e="+encodeURIComponent(r.listing)+(lang==="it"?"&lang=it":""),textContent:r.title}),h("small",{textContent:r.when}),h("small",{className:"e",textContent:r.fire})]),b]);ul.append(li)});dev.append(ul)}'
+      + 'fetch("/api/reminders/mine",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lang:lang,items:list.slice(-50)})}).then(function(r){return r.json()}).then(function(j){var keep=(j.rows||[]).map(function(r){return r.id});list=list.filter(function(x){return keep.indexOf(x.id)>=0});try{localStorage.setItem("dkRem",JSON.stringify(list))}catch(e){}draw(j.rows||[])}).catch(function(){draw([])});'
+      + 'document.getElementById("lf").onsubmit=function(e){e.preventDefault();var m=document.getElementById("lm");m.textContent=L.sending;fetch("/api/reminders/link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("em").value.trim(),lang:lang,website:document.getElementById("hp").value,elapsed:Date.now()-t0})}).then(function(r){return r.json().then(function(j){m.textContent=r.ok?L.sent:(j.error||L.fail)})}).catch(function(){m.textContent=L.fail})}'
+      + '})()</script>';
+    return page(res, lang, body);
   }
-  function page(res, lang, msg, button) {
-    const E = (en, it) => (lang === 'it' ? it : en);
-    const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + E('Your reminders', 'I tuoi promemoria') + ' \u00b7 DanteKnows</title>'
-      + '<style>body{margin:0;background:#121212;color:#fff;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}main{max-width:520px;margin:0 auto;padding:28px 18px}a{color:#fff}img{display:block;margin-bottom:10px}h1{font-family:Georgia,serif;font-weight:400;margin:0 0 14px}small{color:#a6a6a6}ul{padding-left:20px}li{margin:6px 0}button{width:100%;padding:14px;border:0;border-radius:12px;background:#e8322f;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}p.f{color:#a6a6a6;font-size:14px;margin-top:24px}</style></head>'
-      + '<body><main><a href="/"><img src="/logo-dante-128.png" width="56" height="56" alt="DanteKnows"></a><h1>' + E('Your reminders', 'I tuoi promemoria') + '</h1><div>' + msg + '</div>' + button
-      + '<p class="f"><a href="/' + (lang === 'it' ? '?lang=it' : '') + '">DanteKnows</a></p></main></body></html>';
+  function page(res, lang, body) {
+    const L = T[lang];
+    const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>' + L.h + ' · DanteKnows</title>'
+      + '<style>body{margin:0;background:#121212;color:#fff;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}main{max-width:560px;margin:0 auto;padding:24px 16px 40px}a{color:#fff;text-underline-offset:3px;text-decoration-color:#e8322f}'
+      + '.top{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:6px}.top span{font-family:Georgia,serif;font-size:22px}h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:8px 0 14px}h2{font-size:15px;font-weight:600;color:#a6a6a6;margin:26px 0 8px}'
+      + 'ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 8px;background:#1c1c1c;border:1px solid #2e2e2e;border-radius:12px}li>div{flex:1;min-width:0}li a{font-weight:600;text-decoration:none}li small{display:block;color:#a6a6a6;font-size:14px}li small.e{color:#ff6b5e}'
+      + 'li button{flex:none;width:auto;margin:0;padding:9px 14px;background:none;border:1px solid #3a3a3a;font-weight:500;font-size:15px}button{width:100%;padding:14px;border:0;border-radius:12px;background:#e8322f;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}button:disabled{opacity:.6}'
+      + 'button.all{background:none;border:1px solid #3a3a3a}.m{color:#a6a6a6;font-size:15px}.ok{color:#9bbf8f}label{display:block;font-size:14px;color:#a6a6a6}input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-size:16px;color:#fff;background:#121212;border:1px solid #2e2e2e;border-radius:10px}.hp{position:absolute;left:-9999px;width:1px;height:1px}#lm{font-size:15px}'
+      + 'p.f{color:#a6a6a6;font-size:14px;margin-top:28px}</style></head>'
+      + '<body><main><a class="top" href="/' + (lang === 'it' ? '?lang=it' : '') + '"><img src="/logo-dante-128.png" width="44" height="44" alt=""><span>DanteKnows</span></a><h1>' + L.h + '</h1>' + body
+      + '<p class="f"><a href="/' + (lang === 'it' ? '?lang=it' : '') + '">' + L.home + '</a> · <a href="/privacy">Privacy</a></p></main></body></html>';
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
     res.end(html);
+  }
+
+  // This browser's reminders: the page sends the ids and tokens it kept when each was set; only those with a valid token come back.
+  async function mine(req, res, body) {
+    const x = await body(req, 8192), lang = x.lang === 'it' ? 'it' : 'en', d = read();
+    const items = Array.isArray(x.items) ? x.items.slice(-50) : [];
+    const rows = [];
+    for (const it of items) {
+      const id = String(it && it.id || '').slice(0, 40), t = String(it && it.t || '').slice(0, 64);
+      const r = ok1(d.secret, id, t) ? d.reminders.find((y) => y.id === id) : null;
+      if (r) rows.push({ id, t, listing: r.listing, title: loc(r.snap && r.snap.title, lang), when: dateText(r.date, r.from, lang), fire: T[lang].emailOn.replace('{w}', fireText(r, lang)) + ' \u00b7 ' + r.email });
+    }
+    return send(req, res, 200, { rows });
+  }
+  async function removeOne(req, res, body) {
+    const x = await body(req, 1024), d = read(), id = String(x.id || '').slice(0, 40), t = String(x.t || '').slice(0, 64);
+    const r = ok1(d.secret, id, t) ? d.reminders.find((y) => y.id === id) : null;
+    if (r) { d.reminders = d.reminders.filter((y) => y !== r); d.stats.cancelled += 1; writeJson(FILE, d); }
+    return send(req, res, 200, { ok: true, removed: !!r });
+  }
+  // "Email me my link": the same answer for every address, so it tells nobody which addresses have reminders.
+  const linkIps = new Map(), linkSent = new Map();
+  async function sendLink(req, res, body) {
+    const ip = ipOf(req), now = Date.now(), recent = (linkIps.get(ip) || []).filter((v) => v > now - 3600e3);
+    if (recent.length >= 5) return send(req, res, 429, { error: 'Too many tries from here. Please try again later.' });
+    recent.push(now); linkIps.set(ip, recent);
+    const x = await body(req, 2048), ok = { ok: true }, lang = x.lang === 'it' ? 'it' : 'en';
+    const email = str(x.email, 200).toLowerCase();
+    if (str(x.website, 200) || !(Number(x.elapsed) >= 1500) || !EMAIL.test(email)) return send(req, res, 200, ok);
+    for (const [k, v] of linkSent) if (v < now - 15 * 60e3) linkSent.delete(k);
+    const d = read(), key = tokenFor(d.secret, email);
+    if (!apiKey || linkSent.has(key) || !d.reminders.some((r) => r.email === email)) return send(req, res, 200, ok);   // at most one link per address every 15 minutes
+    linkSent.set(key, now);
+    const m = linkEmail(email, lang, d.secret);
+    resend({ from, to: [email], subject: m.subject, html: m.html, text: m.text }).catch((e) => { lastError = 'link: ' + String(e.message || e).slice(0, 220); });
+    return send(req, res, 200, ok);
+  }
+  function linkEmail(email, lang, secret) {
+    const E = (en, it) => (lang === 'it' ? it : en), url = cancelUrl(secret, email, lang);
+    const subject = E('Your DanteKnows reminders', 'I tuoi promemoria DanteKnows');
+    const html = shell(lang, subject, E('My reminders', 'I miei promemoria'), subject,
+      '<p style="margin:0 0 16px;color:#d6d6d6;font-size:16px;line-height:1.5">' + E('Here is your private link to see the reminders waiting for this address and remove any of them.', 'Ecco il tuo link privato per vedere i promemoria in attesa per questo indirizzo e rimuoverli.') + '</p>'
+      + '<a href="' + esc(url) + '" style="display:block;padding:14px 18px;border-radius:12px;text-align:center;text-decoration:none;font-size:16px;font-weight:700;background:#e8322f;color:#ffffff">' + E('See my reminders', 'Vedi i miei promemoria') + '</a>',
+      E('You get this email because someone asked for a link to the DanteKnows reminders of this address. If it wasn’t you, you can ignore it.', 'Ricevi questa email perché qualcuno ha chiesto il link ai promemoria DanteKnows di questo indirizzo. Se non sei stato tu, puoi ignorarla.'));
+    return { subject, html, text: subject + '\n\n' + E('See and remove your reminders', 'Vedi e rimuovi i tuoi promemoria') + ': ' + url + '\n\nDanteKnows' };
+  }
+  // The branded frame shared by the short emails.
+  function shell(lang, title, kicker, h1, inner, foot) {
+    const E = (en, it) => (lang === 'it' ? it : en);
+    return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>' + esc(title) + '</title></head><body style="margin:0;padding:0;background:#121212">'
+      + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#121212"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#ffffff">'
+      + '<tr><td style="padding:0 4px 18px"><img src="' + esc(site) + '/logo-dante-128.png" width="48" height="48" alt="" style="vertical-align:middle;border:0"> <span style="font-family:Georgia,\'Times New Roman\',serif;font-size:24px;vertical-align:middle;color:#ffffff">DanteKnows</span></td></tr>'
+      + '<tr><td style="background:#1c1c1c;border:1px solid #2e2e2e;border-top:3px solid #e8322f;border-radius:16px;padding:22px 20px"><p style="margin:0 0 6px;color:#ff6b5e;font-size:13px;letter-spacing:.06em;text-transform:uppercase">' + esc(kicker) + '</p>'
+      + '<h1 style="margin:0 0 12px;font-family:Georgia,\'Times New Roman\',serif;font-weight:400;font-size:26px;line-height:1.2;color:#ffffff">' + esc(h1) + '</h1>' + inner + '</td></tr>'
+      + '<tr><td style="padding:18px 6px 0;color:#a6a6a6;font-size:13px;line-height:1.5">' + esc(foot) + '<br><br><span style="font-family:Georgia,serif;color:#ffffff">DanteKnows</span> · ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.') + '</td></tr></table></td></tr></table></body></html>';
   }
   async function rawBody(req) { const c = []; let n = 0; for await (const b of req) { n += b.length; if (n > 2048) break; c.push(b); } return Buffer.concat(c).toString('utf8'); }
 
@@ -245,13 +351,13 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
       + '<tr><td style="padding:18px 6px 0;color:#a6a6a6;font-size:13px;line-height:1.5">'
       + (conf
         ? E('You get this email because someone (we hope you) asked DanteKnows for a reminder at this address. If it wasn\u2019t you, cancel it and we will delete your address. We use it only for this reminder and delete it once it is sent.', 'Ricevi questa email perché qualcuno (speriamo tu) ha chiesto a DanteKnows un promemoria a questo indirizzo. Se non sei stato tu, annullalo e cancelleremo il tuo indirizzo. Lo usiamo solo per questo promemoria e lo cancelliamo dopo l\u2019invio.')
-          + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('Cancel all reminders to this address', 'Annulla tutti i promemoria a questo indirizzo') + '</a>.'
+          + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('See or remove all your reminders', 'Vedi o rimuovi tutti i tuoi promemoria') + '</a>.'
         : E('You get this email because someone (we hope you) asked DanteKnows for a reminder at this address. We used your address only for this and have now deleted it, unless you have other reminders waiting.', 'Ricevi questa email perché qualcuno (speriamo tu) ha chiesto a DanteKnows un promemoria a questo indirizzo. Lo abbiamo usato solo per questo e ora lo abbiamo cancellato, a meno che tu non abbia altri promemoria in attesa.')
-          + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('Cancel any other reminders', 'Annulla gli altri promemoria') + '</a>.')
+          + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('See or remove your other reminders', 'Vedi o rimuovi gli altri promemoria') + '</a>.')
       + '<br><br><span style="font-family:Georgia,serif;color:#ffffff">DanteKnows</span> \u00b7 ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.')
       + '</td></tr></table></td></tr></table></body></html>';
     const text = [(conf ? E('Reminder set', 'Promemoria impostato') : E('Your reminder', 'Il tuo promemoria')) + ': ' + title, '', intro, '', E('When', 'Quando') + ': ' + when, s.where ? E('Where', 'Dove') + ': ' + s.where : '', '', E('Details', 'Dettagli') + ': ' + page,
-      conf ? E('Cancel this reminder', 'Annulla questo promemoria') + ': ' + one : '', !conf && dir ? E('Directions', 'Indicazioni') + ': ' + dir : '', !conf && s.link ? E('Official website', 'Sito ufficiale') + ': ' + s.link : '', '', (conf ? E('Cancel all reminders to this address', 'Annulla tutti i promemoria a questo indirizzo') : E('Cancel any other reminders', 'Annulla gli altri promemoria')) + ': ' + cancel, '', 'DanteKnows \u00b7 ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.')].filter((l, i, a) => l || a[i - 1]).join('\n');
+      conf ? E('Cancel this reminder', 'Annulla questo promemoria') + ': ' + one : '', !conf && dir ? E('Directions', 'Indicazioni') + ': ' + dir : '', !conf && s.link ? E('Official website', 'Sito ufficiale') + ': ' + s.link : '', '', (conf ? E('See or remove all your reminders', 'Vedi o rimuovi tutti i tuoi promemoria') : E('See or remove your other reminders', 'Vedi o rimuovi gli altri promemoria')) + ': ' + cancel, '', 'DanteKnows \u00b7 ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.')].filter((l, i, a) => l || a[i - 1]).join('\n');
     return { subject, html, text, cancel };
   }
 
@@ -338,7 +444,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     };
   }
 
-  return { add, cancelPage, start, tick, status, buildEmail, _read: read };
+  return { add, cancelPage, mine, removeOne, sendLink, start, tick, status, buildEmail, _read: read };
 }
 
 module.exports = { create, fireTime, romeToUtc, schedMatches, LEADS };

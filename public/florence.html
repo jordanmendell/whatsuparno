@@ -568,7 +568,7 @@ function skelDetail() {
   for (const b of box.lastChild.children) b.style.marginTop = '8px';
 }
 function render() {
-  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } }));
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' }));
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search'));
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   document.title = t('title') + ' · ' + t('sub').replace(/\.$/, '');

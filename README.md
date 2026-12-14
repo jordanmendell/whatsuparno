@@ -54,8 +54,13 @@ reminder will arrive, with a button that cancels just that reminder. Code: `remi
 
 Reminders are kept in `data/florence-reminders.json` (backed up to Spaces) and checked every minute. A sent reminder
 is deleted with its address; only counts are kept. Each send uses the reminder's id as Resend's Idempotency-Key, so a
-restart mid-send never emails twice. Every email has a link (and a List-Unsubscribe header) to `/reminders?t=...`,
-which cancels every reminder still waiting for that address. Spam limits: a hidden field, a minimum fill time,
+restart mid-send never emails twice. **My reminders** (`/reminders`, linked from the page footer, the form and every email): with no token it lists the
+reminders set from this browser (the browser keeps each reminder's id and signed token in localStorage, and the email
+address only in localStorage) and offers "Email me my link", which emails a signed link for the address only if it has
+reminders, at most once per 15 minutes per address and 5 tries an hour per IP, and answers the same either way. With
+`?t=<address token>` (in every email) it lists every reminder for that address with Remove buttons and Remove all;
+`?r=<id>&t=<token>` shows one reminder. Nothing is ever listed from a typed address alone. Every email also carries a
+one-click List-Unsubscribe header to the address link. Spam limits: a hidden field, a minimum fill time,
 10 reminders an hour per IP, 5 new reminders (so 5 confirmations) an hour per address, 20 waiting per address,
 5000 waiting in all; a confirmation is sent once per reminder (Idempotency-Key `dk-confirm-<id>`). The admin Events tab shows waiting, sent,
 cancelled and missed counts.
