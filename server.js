@@ -39,7 +39,7 @@ const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
 
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
-const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status(), updatesStatus: () => updates.status() });
+const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status(), updatesStatus: () => updates.status(), people: () => ({ updates, reminders }), backupStatus: () => storage.status() });
 // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
 meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: pageListings });
 // "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
@@ -239,6 +239,7 @@ async function handler(req, res) {
     const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
+    if (file === '/admin.html') { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Referrer-Policy', 'no-referrer'); }   // never in search results
     return sendFile(req, res, full, url);
   } catch (e) {
     if (e && e.code >= 400 && e.code < 500) return send(req, res, e.code, { error: e.message });   // a bad request body

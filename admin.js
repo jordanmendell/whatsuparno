@@ -17,7 +17,7 @@ const SESSION_DAYS = 30;
 const REC_SHOW = 5;   // a listing's recommend count is shown once it has this many
 const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, env = process.env }) {
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, people, backupStatus, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, 'florence-events.json');
   const OVERRIDES_FILE = path.join(dataDir, 'florence-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, 'florence-suggestions.json');
@@ -213,8 +213,24 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
         updates: updatesStatus ? updatesStatus() : null
       });
     }
+    // The Subscribers tab: email addresses, so only here behind the sign-in, never in the public API or in a URL. Fetched only when the tab opens.
+    if (p === '/api/admin/subscribers' && req.method === 'GET') {
+      const pp = people ? people() : null;
+      res.setHeader('X-Robots-Tag', 'noindex');
+      return send(req, res, 200, { updates: pp ? pp.updates.adminList() : null, reminders: pp ? pp.reminders.adminList() : null, backup: backupStatus ? backupStatus() : null, now: new Date().toISOString() });
+    }
     if (req.method !== 'POST') return send(req, res, 405, { error: 'Method not allowed' });
     const x = await body(req);
+    if (p === '/api/admin/subscriber' && people) {   // { id, action: 'remove' | 'resend' }
+      const id = str(x.id, 80), u = people().updates;
+      if (x.action === 'remove') return u.adminRemove(id) ? send(req, res, 200, { ok: true }) : send(req, res, 404, { error: 'Not found. They may have unsubscribed already.' });
+      if (x.action === 'resend') { const r = await u.adminResend(id); return send(req, res, r.ok ? 200 : 400, r); }
+      return send(req, res, 400, { error: 'Unknown action' });
+    }
+    if (p === '/api/admin/reminder' && people) {   // { id, action: 'remove' }
+      if (x.action !== 'remove') return send(req, res, 400, { error: 'Unknown action' });
+      return people().reminders.adminRemove(str(x.id, 80)) ? send(req, res, 200, { ok: true }) : send(req, res, 404, { error: 'Not found. It may have been sent or cancelled already.' });
+    }
     const done = (sid, status) => {   // marks a suggestion as handled
       if (!sid) return; const list = readJson(SUGGESTIONS_FILE, []), s = list.find((y) => y.id === sid);
       if (s) { s.status = status; s.handled = new Date().toISOString(); writeJson(SUGGESTIONS_FILE, list); }

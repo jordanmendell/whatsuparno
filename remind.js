@@ -446,7 +446,24 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     };
   }
 
-  return { add, cancelPage, mine, removeOne, sendLink, start, tick, status, buildEmail, _read: read };
+  // ---------- admin: the Subscribers tab ----------
+  // Reminders still waiting (a sent one is deleted with its address, so sent and cancelled are counts only).
+  function adminList() {
+    const d = read();
+    return {
+      reminders: d.reminders.map((r) => ({ id: r.id, email: r.email, lang: r.lang, listing: r.listing, title: loc(r.snap && r.snap.title, 'en'), date: r.date, from: r.from || '', lead: r.lead,
+        fireAt: r.fireAt, created: r.created || '', confirmed: r.confirmed || '', tries: r.tries || 0 })),
+      stats: d.stats, on: !!apiKey
+    };
+  }
+  function adminRemove(id) {
+    const d = read(), r = d.reminders.find((x) => x.id === id);
+    if (!r) return false;
+    d.reminders = d.reminders.filter((x) => x !== r); d.stats.cancelled += 1; writeJson(FILE, d);
+    return true;
+  }
+
+  return { add, cancelPage, mine, removeOne, sendLink, start, tick, status, buildEmail, adminList, adminRemove, _read: read };
 }
 
 module.exports = { create, fireTime, romeToUtc, schedMatches, LEADS };

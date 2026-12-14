@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json', 'florence-events.json', 'florence-overrides.json', 'florence-suggestions.json', 'florence-translations.json', 'florence-sources-seen.json', 'florence-recs.json', 'florence-reminders.json'];
+const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json', 'florence-events.json', 'florence-overrides.json', 'florence-suggestions.json', 'florence-translations.json', 'florence-sources-seen.json', 'florence-recs.json', 'florence-reminders.json', 'florence-updates.json', 'florence-seen.json'];
 const hmac = (key, s) => crypto.createHmac('sha256', key).update(s).digest();
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -32,7 +32,7 @@ function create(env, dataDir, log = console) {
   const clean = (v) => String(v || '').replace(/^[\s"']+|[\s"']+$/g, ''); // pasted values often carry spaces, quotes or a line break
   const endpoint = clean(env.SPACES_ENDPOINT).replace(/\/+$/, '');
   const bucket = clean(env.SPACES_BUCKET), key = clean(env.SPACES_KEY), secret = clean(env.SPACES_SECRET);
-  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, queueFile() {}, deleteFile: async () => {}, getFile: async () => null, flush: async () => {} };
+  if (!endpoint || !bucket || !key || !secret) return { enabled: false, restore: async () => {}, queue() {}, queueFile() {}, deleteFile: async () => {}, getFile: async () => null, flush: async () => {}, status: () => ({ enabled: false }) };
 
   const u = new URL(endpoint);
   const region = clean(env.SPACES_REGION) || u.hostname.split('.')[0];
@@ -51,6 +51,7 @@ function create(env, dataDir, log = console) {
   const sent = new Map();     // name -> last content known to be in the bucket
   const pending = new Map();  // name -> content waiting to upload
   let timer = null, running = null;
+  let restoredAt = '', restoredFiles = 0, lastSaved = '', lastSavedFile = '', lastError = '', lastErrorAt = '';   // for the admin page
 
   // S3 error replies carry a <Code> such as SignatureDoesNotMatch or NoSuchBucket; show it (never any secret).
   async function reason(r) {
@@ -74,7 +75,9 @@ function create(env, dataDir, log = console) {
       JSON.parse(text); // refuse a corrupt copy rather than run on it
       fs.writeFileSync(path.join(dataDir, name), text);
       sent.set(name, text);
+      restoredFiles++;
     }
+    restoredAt = new Date().toISOString();
     log.log('  Storage: restored data from bucket "' + bucket + '"');
   }
 
@@ -86,7 +89,9 @@ function create(env, dataDir, log = console) {
         const r = await request('PUT', name, bin ? text.buf : text, bin ? text.type : undefined);
         if (!r.ok) throw new Error('HTTP ' + r.status + (await reason(r)));
         if (!bin) sent.set(name, text);
+        lastSaved = new Date().toISOString(); lastSavedFile = name;
       } catch (e) {
+        lastError = String(e.message || e).slice(0, 200); lastErrorAt = new Date().toISOString();
         log.error('  Storage: upload of ' + name + ' failed (' + e.message + '), will retry');
         if (!pending.has(name)) pending.set(name, text);
       }
@@ -126,7 +131,11 @@ function create(env, dataDir, log = console) {
     if (running) await running;
     if (pending.size) await upload();
   }
-  return { enabled: true, restore, queue, queueFile, deleteFile, getFile, flush };
+  // What the admin page shows: whether the copy is on, when it last restored and saved, and anything waiting or failing (never a key or secret).
+  function status() {
+    return { enabled: true, bucket, restoredAt, restoredFiles, lastSaved, lastSavedFile, waiting: pending.size, lastError: lastErrorAt > lastSaved ? lastError : '', lastErrorAt: lastErrorAt > lastSaved ? lastErrorAt : '' };
+  }
+  return { enabled: true, restore, queue, queueFile, deleteFile, getFile, flush, status };
 }
 
 module.exports = { create, signV4, FILES };

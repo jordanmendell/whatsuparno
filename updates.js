@@ -139,8 +139,8 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     return send(req, res, 200, { ok: true, email: apiKey ? 'sent' : 'off' });
   }
 
-  async function mailConfirm(id) {
-    if (!apiKey) return;
+  async function mailConfirm(id, strict) {
+    if (!apiKey) { if (strict) throw new Error('Emails are off (RESEND_API_KEY is not set).'); return; }
     try {
       const d = read(), s = d.subs.find((y) => y.id === id); if (!s) return;
       const lang = s.lang, E = (en, it) => (lang === 'it' ? it : en), url = manageUrl(d.secret, s);
@@ -156,7 +156,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
       const text = subject + '\n\n' + (active ? E('Manage updates', 'Gestisci aggiornamenti') : E('Confirm', 'Conferma')) + ': ' + url + '\n\nDanteKnows';
       await resend({ from, to: [s.email], subject, html, text }, 'dk-upd-confirm-' + s.id + '-' + (s.confirmSent || []).length + '-' + romeDate(Date.now()));
       const cur = read(), x = cur.subs.find((y) => y.id === id); if (x && !x.mailed) { x.mailed = true; writeJson(FILE, cur); }
-    } catch (e) { lastError = 'confirm: ' + String(e.message || e).slice(0, 220); log.warn('Updates confirm email ' + id + ' not sent: ' + lastError); }
+    } catch (e) { lastError = 'confirm: ' + String(e.message || e).slice(0, 220); log.warn('Updates confirm email ' + id + ' not sent: ' + lastError); if (strict) throw e; }
   }
 
   async function rawBody(req) { const c = []; let n = 0; for await (const b of req) { n += b.length; if (n > 4096) break; c.push(b); } return Buffer.concat(c).toString('utf8'); }
@@ -345,7 +345,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
       const now = Date.now(), { keys, list } = recordSeen(), d = read();
       // Unconfirmed sign-ups go after a week.
       const stale = new Date(now - PENDING_DAYS * 864e5).toISOString(), before = d.subs.length;
-      d.subs = d.subs.filter((s) => s.status === 'active' || s.created > stale);
+      d.subs = d.subs.filter((s) => s.status === 'active' || (s.renewed || s.created) > stale);
       if (d.subs.length !== before) writeJson(FILE, d);
       if (!apiKey) return;
       for (const s of d.subs.filter((x) => x.status === 'pending' && !x.mailed).slice(0, 20)) await mailConfirm(s.id);   // signed up while email was off
@@ -360,7 +360,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
         try {
           await resend({ from, to: [s.email], subject: m.subject, html: m.html, text: m.text, headers: { 'List-Unsubscribe': '<' + m.manage + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }, m.key);
           const after = read(), x = after.subs.find((y) => y.id === s.id);
-          if (x) { x.lastSlot = slot.key; x.since = new Date(now).toISOString(); }
+          if (x) { x.lastSlot = slot.key; x.since = new Date(now).toISOString(); x.lastDigest = new Date().toISOString(); }
           after.stats.digests += 1; lastSent = new Date().toISOString(); writeJson(FILE, after);
         } catch (e) {
           lastError = String(e.message || e).slice(0, 240); log.warn('Updates digest ' + s.id + ' not sent: ' + lastError);
@@ -377,7 +377,41 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     return { on: !!apiKey, active: d.subs.filter((x) => x.status === 'active').length, pending: d.subs.filter((x) => x.status === 'pending').length, weekly: d.subs.filter((x) => x.status === 'active' && x.freq === 'week').length, tracked: Object.keys(s.keys || {}).length, ...d.stats, lastError, lastSent };
   }
 
-  return { subscribe, page, tick, start, status, recordSeen, newFor, digest, _read: read, slotOf };
+  // ---------- admin: the Subscribers tab ----------
+  // The list, for the signed-in admin only (admin.js checks that). Unsubscribed people are deleted, so only their count is kept.
+  function adminList() {
+    const d = read(), now = Date.now();
+    return {
+      subs: d.subs.map((s) => ({ id: s.id, email: s.email, lang: s.lang, cats: s.cats || [], freq: s.freq,
+        status: s.status === 'pending' ? 'pending' : s.pausedUntil && Date.parse(s.pausedUntil) > now ? 'paused' : 'confirmed',
+        created: s.created || '', confirmed: s.confirmed || '', pausedUntil: s.pausedUntil || '', lastDigest: s.lastDigest || '', lastSlot: s.lastSlot || '',
+        confirmSent: (s.confirmSent || []).length, lastConfirmSent: (s.confirmSent || []).slice(-1)[0] || '' })),
+      stats: d.stats, on: !!apiKey, pendingDays: PENDING_DAYS
+    };
+  }
+  function adminRemove(id) {
+    const d = read(), n = d.subs.length;
+    d.subs = d.subs.filter((s) => s.id !== id);
+    if (d.subs.length === n) return false;
+    d.stats.removed = (d.stats.removed || 0) + 1; writeJson(FILE, d);
+    return true;
+  }
+  // Sends the confirm email again to someone who hasn't confirmed yet (same daily limit as the sign-up form).
+  async function adminResend(id) {
+    const d = read(), s = d.subs.find((y) => y.id === id), now = Date.now();
+    if (!s) return { error: 'Not found. They may have unsubscribed.' };
+    if (s.status !== 'pending') return { error: 'Already confirmed.' };
+    if (!apiKey) return { error: 'Emails are off (RESEND_API_KEY is not set).' };
+    const day = new Date(now - 864e5).toISOString();
+    if ((s.confirmSent || []).filter((t) => t > day).length >= CONFIRMS_PER_DAY) return { error: 'Already sent ' + CONFIRMS_PER_DAY + ' times in the last 24 hours. Try again tomorrow.' };
+    s.confirmSent = (s.confirmSent || []).filter((t) => t > day).concat(new Date(now).toISOString());
+    s.renewed = new Date(now).toISOString();   // the link works for another PENDING_DAYS days
+    writeJson(FILE, d);
+    try { await mailConfirm(id, true); } catch (e) { return { error: 'Not sent: ' + String(e.message || e).slice(0, 200) }; }
+    return { ok: true };
+  }
+
+  return { subscribe, page, tick, start, status, recordSeen, newFor, digest, adminList, adminRemove, adminResend, _read: read, slotOf };
 }
 
 module.exports = { create, catOf, keyOf, CATS };
