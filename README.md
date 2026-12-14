@@ -43,7 +43,8 @@ Every listing with dates ahead has a bell on its card and a "Remind me" button o
 (any open day for museums and long exhibitions, otherwise one of the next dates), when to be emailed (a week before,
 the day before or the evening before, the morning of at 8:00, 3 hours or 1 hour before; only times still ahead are
 offered) and their email. At that time they get one email in the language they used, with the title, date, place,
-directions and links. Code: `remind.js` (server, scheduler, email) and `WASuggest.remind` in `public/suggest.js` (form).
+directions and links. Right after setting it they get a confirmation email (same look, their language) saying when the
+reminder will arrive, with a button that cancels just that reminder. Code: `remind.js` (server, scheduler, email) and `WASuggest.remind` in `public/suggest.js` (form).
 
 - `RESEND_API_KEY`: turns sending on (Resend REST API, no extra dependency). Without it reminders are still stored and
   wait, and the admin page says email is off. A reminder whose listing has already started is dropped, never sent late.
@@ -55,7 +56,8 @@ Reminders are kept in `data/florence-reminders.json` (backed up to Spaces) and c
 is deleted with its address; only counts are kept. Each send uses the reminder's id as Resend's Idempotency-Key, so a
 restart mid-send never emails twice. Every email has a link (and a List-Unsubscribe header) to `/reminders?t=...`,
 which cancels every reminder still waiting for that address. Spam limits: a hidden field, a minimum fill time,
-10 reminders an hour per IP, 20 waiting per address, 5000 waiting in all. The admin Events tab shows waiting, sent,
+10 reminders an hour per IP, 5 new reminders (so 5 confirmations) an hour per address, 20 waiting per address,
+5000 waiting in all; a confirmation is sent once per reminder (Idempotency-Key `dk-confirm-<id>`). The admin Events tab shows waiting, sent,
 cancelled and missed counts.
 
 ## Markets

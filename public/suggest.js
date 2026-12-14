@@ -198,12 +198,12 @@
   var R = {
     en: { h: 'Remind me', p: 'We will email you about {t}.', which: 'Which date?', day: 'Which day are you going?', closed: 'It is not open that day. Please pick another.',
       when: 'When should we email you?', l1h: '1 hour before', l3h: '3 hours before', lmorning: 'The morning of', l1d: 'The day before', leve: 'The evening before', l1w: 'A week before',
-      none: 'It is too soon for a reminder on this date.', email: 'Your email', priv: 'We use your email only to send this one reminder, and delete it once it is sent. Every email has a link to cancel.',
-      send: 'Remind me', ok: 'Reminder set', okP: 'We will email {e} on {w}.', bad: 'Please check your email address.' },
+      none: 'It is too soon for a reminder on this date.', email: 'Your email', priv: 'We use your email only for this reminder (a confirmation now, the reminder later) and delete it once it is sent. Every email has a link to cancel.',
+      send: 'Remind me', ok: 'Reminder set', okP: 'We will email {e} on {w}.', conf: 'We have sent you a confirmation with a link to cancel it.', bad: 'Please check your email address.' },
     it: { h: 'Ricordamelo', p: 'Ti mandiamo un’email per {t}.', which: 'Quale data?', day: 'In che giorno ci vai?', closed: 'Quel giorno è chiuso. Scegline un altro.',
       when: 'Quando vuoi l’email?', l1h: '1 ora prima', l3h: '3 ore prima', lmorning: 'La mattina stessa', l1d: 'Il giorno prima', leve: 'La sera prima', l1w: 'Una settimana prima',
-      none: 'È troppo presto per un promemoria in questa data.', email: 'La tua email', priv: 'Usiamo la tua email solo per questo promemoria e la cancelliamo appena inviato. Ogni email ha un link per annullare.',
-      send: 'Ricordamelo', ok: 'Promemoria impostato', okP: 'Ti scriviamo a {e} {w}.', bad: 'Controlla il tuo indirizzo email.' }
+      none: 'È troppo presto per un promemoria in questa data.', email: 'La tua email', priv: 'Usiamo la tua email solo per questo promemoria (una conferma ora, il promemoria poi) e la cancelliamo dopo l\u2019invio. Ogni email ha un link per annullare.',
+      send: 'Ricordamelo', ok: 'Promemoria impostato', okP: 'Ti scriviamo a {e} {w}.', conf: 'Ti abbiamo mandato una conferma con un link per annullarlo.', bad: 'Controlla il tuo indirizzo email.' }
   };
   css += '.wsg .lead{display:flex;flex-direction:column;gap:6px;margin-top:6px}'
     + '.wsg .lead label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:16px;cursor:pointer}'
@@ -300,7 +300,7 @@
           var done = h('button', { type: 'button', className: 'go', textContent: t.close, onclick: close });
           var p2 = h('p', {}); var bits = r.okP.split(/(\{e\}|\{w\})/);
           bits.forEach(function (b) { p2.append(b === '{e}' ? h('b', { textContent: em }) : b === '{w}' ? h('b', { textContent: w }) : b); });
-          form.append(h('h2', { textContent: r.ok }), h('p', { textContent: title }), p2, h('div', { className: 'acts' }, [done]));
+          form.append(h('h2', { textContent: r.ok }), h('p', { textContent: title }), p2); if (x.j.confirm) form.append(h('p', { textContent: r.conf })); form.append(h('div', { className: 'acts' }, [done]));
           done.focus();
         })
         .catch(function () { go.disabled = false; msg.className = 'msg err'; msg.textContent = t.fail; });
