@@ -85,7 +85,8 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       const tr = cache[keyOf(e.title, e.desc)]; if (!tr) continue;
       if (tr.title && tr.title !== e.title) e.title_en = tr.title;
       if (tr.desc && tr.desc !== e.desc) e.desc_en = tr.desc;
-      if (e.ov && tr.language && !/^ital/i.test(tr.language)) { e.ov_lang = tr.language; if (tr.language_it) e.ov_lang_it = tr.language_it; }
+      if (e.ov && !e.ov_lang && tr.language && !/^ital/i.test(tr.language)) {   // a language the listing names wins
+        e.ov_lang = tr.language; if (tr.language_it) e.ov_lang_it = tr.language_it; }
     }
     return { translated, cached, left: Math.max(0, todo.size - translated), ...(error ? { error } : {}) };
   }

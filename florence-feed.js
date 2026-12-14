@@ -347,7 +347,7 @@ function alfieriPosts(posts, url) {
       const name = part.slice(0, at).replace(/\s+/g, ' ').trim();
       for (const m of part.slice(at).matchAll(/(\d{1,2})[.:](\d{2})\s*(?:\((\w+)\))?/g)) {
         const from = m[1].padStart(2, '0') + ':' + m[2], ov = /vos|vo|eng|orig/i.test(m[3] || '');
-        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: alfieriClean(blurbs.get(from), name) || (m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : ''), ...(ov ? { ov: true } : {}) });
+        out.push({ uid: ('alfieri|' + date + '|' + from + '|' + name).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from, to: '', where: 'Spazio Alfieri, Via dell\'Ulivo 6', url: link, desc: alfieriClean(blurbs.get(from), name) || (m[3] ? (ov ? 'Original language with Italian subtitles.' : 'In Italian.') : ''), ...(ov ? { ov: true } : /^ita/i.test(m[3] || '') ? { in_it: true } : {}) });
       }
     }
   }
@@ -371,7 +371,7 @@ function odeonProgramme(html, origin) {
     const start = iso(m[1]), end = iso(m[2]), url = origin + m[3].replace(/^\/(?!it\/|en\/)/, '/it/');
     for (let d = start, n = 0; d <= end && n < 31; d = addDays(d, 1), n++) {
       const key = d + title; if (seen.has(key)) continue; seen.add(key);
-      out.push({ uid: ('odeon|' + d + '|' + title).slice(0, 200), title: title.slice(0, 120), date: d, endDate: d, from, to: '', where: 'Giunti Odeon, Piazza degli Strozzi 2', url, desc: ov ? 'Original language with Italian subtitles.' : /versione italiana/i.test(m[4]) ? 'In Italian.' : '', ...(ov ? { ov: true } : {}) });
+      out.push({ uid: ('odeon|' + d + '|' + title).slice(0, 200), title: title.slice(0, 120), date: d, endDate: d, from, to: '', where: 'Giunti Odeon, Piazza degli Strozzi 2', url, desc: ov ? 'Original language with Italian subtitles.' : /versione italiana/i.test(m[4]) ? 'In Italian.' : '', ...(ov ? { ov: true } : /versione italiana/i.test(m[4]) ? { in_it: true } : {}) });
     }
   }
   return out;
@@ -433,6 +433,35 @@ async function fetchText(url) {
 }
 
 // Returns { updated, sources: [{name, ok, count, error}], events }. Events outside the window, over 14 days long, or duplicated are dropped.
+// ---- A film's language, from what its own listing says (credits, notes, plot). Only explicit wording counts: nothing is guessed from the country. ----
+const LANGS = { inglese: ['English', 'inglese'], francese: ['French', 'francese'], spagnolo: ['Spanish', 'spagnolo'], spagnola: ['Spanish', 'spagnolo'], tedesco: ['German', 'tedesco'], tedesca: ['German', 'tedesco'], giapponese: ['Japanese', 'giapponese'], coreano: ['Korean', 'coreano'], cinese: ['Chinese', 'cinese'], mandarino: ['Mandarin', 'mandarino'], portoghese: ['Portuguese', 'portoghese'], russo: ['Russian', 'russo'], rumeno: ['Romanian', 'rumeno'], romeno: ['Romanian', 'rumeno'], polacco: ['Polish', 'polacco'], arabo: ['Arabic', 'arabo'], persiano: ['Persian', 'persiano'], farsi: ['Persian', 'persiano'], danese: ['Danish', 'danese'], svedese: ['Swedish', 'svedese'], norvegese: ['Norwegian', 'norvegese'], olandese: ['Dutch', 'olandese'], greco: ['Greek', 'greco'], turco: ['Turkish', 'turco'], ceco: ['Czech', 'ceco'], ungherese: ['Hungarian', 'ungherese'], ebraico: ['Hebrew', 'ebraico'], hindi: ['Hindi', 'hindi'], ucraino: ['Ukrainian', 'ucraino'], finlandese: ['Finnish', 'finlandese'] };
+const EN_LANGS = Object.fromEntries(Object.values(LANGS).map(([en, it]) => [en.toLowerCase(), [en, it]]));
+const LANG_IT = Object.keys(LANGS).join('|'), LANG_EN = Object.keys(EN_LANGS).join('|');
+function filmLanguage(text) {
+  const s = String(text || '').replace(/\s+/g, ' ');
+  // "v.o. inglese", "versione originale in inglese", "in lingua francese", "lingua originale: giapponese", "in English", "original English version"
+  const named = new RegExp('(?:\\bv\\.\\s?o\\.?|\\bversione originale|\\blingua originale|\\bin lingua)\\s*(?:[:\\-–]\\s*)?(?:in\\s+)?(' + LANG_IT + ')\\b', 'i').exec(s)
+    || new RegExp('\\b(?:in|original)\\s+(' + LANG_EN + ')\\b(?!\\s+subtitles)', 'i').exec(s);
+  if (named) { const k = named[1].toLowerCase(), l = LANGS[k] || EN_LANGS[k]; if (l) return { ov: true, lang: l[0], lang_it: l[1] }; }
+  if (/\bv\.\s?o\.|\bv\.o\.s\b|\bversione originale\b|\blingua originale\b|\boriginal (?:language|version)\b|\(vos\)|\bvos\b|\bsottotitoli in italiano\b|\bsott\.\s?ita\b/i.test(s)) return { ov: true };
+  // Dubbed: "– in italiano.", "versione italiana", "doppiato in italiano" (but not the subtitles' "sottotitoli in italiano");
+  // only in the credits' notes ("132' – in italiano."), not in a plot that mentions the word
+  if (/(?:^|[–\-,(|]\s*)in italiano\s*(?:[.)|,]|$)|\bdoppiato in italiano\b|\bversione italiana\b|^in italian\.?$/i.test(s.replace(/sott(?:otitol\w*|\.)\s*(?:in\s+)?italiano/gi, ''))) return { it: true };
+  return null;
+}
+// Marks films whose listing says the language: ov (original version) with the language when it is named, or in_it when shown in Italian.
+function markFilmLanguages(events) {
+  let n = 0;
+  for (const e of events) {
+    if (!e || e.category !== 'film') continue;
+    const f = filmLanguage(e.desc);
+    if (!f) continue;
+    if (f.ov) { if (!e.ov) { e.ov = true; n++; } if (f.lang && !e.ov_lang && !/^ital/i.test(f.lang)) { e.ov_lang = f.lang; e.ov_lang_it = f.lang_it; e.lang_from = 'listing'; } }
+    else if (f.it && !e.ov && !e.in_it) { e.in_it = true; n++; }
+  }
+  return n;
+}
+
 async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date() } = {}) {
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
@@ -467,8 +496,9 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     } catch (err) { st.ok = false; st.error = String(err && err.message || err).slice(0, 120); log.warn('Florence feed "' + st.name + '": ' + st.error); }
     status.push(st);
   }
+  markFilmLanguages(events);
   events.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from));
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
