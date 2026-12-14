@@ -112,6 +112,7 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
   html[data-theme=dark] .tag.xmas { background: #1f3326; color: #b7e0c3; }
   .guide a.card { cursor: pointer; }
   .mbox { margin-top: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .mbox + .list { margin-top: 12px; }
   .mbox > summary { cursor: pointer; padding: 12px 14px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 10px; }
   .mbox > summary::-webkit-details-marker { display: none; }
   .mbox > summary::after { content: '\203A'; margin-left: auto; color: var(--accent-text); font-size: 22px; line-height: 1; transition: transform .15s; }
@@ -779,9 +780,10 @@ function render() {
   const list = rows.filter((r) => !isMus(r.it) && !isDaily(r.it)).concat(rows.filter((r) => !isMus(r.it) && isDaily(r.it)));
   const i = Math.round((ms - t0) / 864e5);
   daysEl.append(mkHead(ms, i));
-  if (list.length) { const box = el('div', { className: 'list' }); for (const r of list) box.append(card(r.it, r.s, ms, i === 0)); daysEl.append(box); }
+  // The museums box comes first: folded it is one line, and below a long day of listings it was easy to miss.
   if (mus.length) daysEl.append(museumBox(mus.map((r) => ({ it: r.it, s: r.s, ms })), t('musOpen')));
-  else if (!list.length) daysEl.append(el('div', { className: 'empty', textContent: query.trim() ? t('noMatch') : t('nothingDay') }));
+  if (list.length) { const box = el('div', { className: 'list' }); for (const r of list) box.append(card(r.it, r.s, ms, i === 0)); daysEl.append(box); }
+  if (!mus.length && !list.length) daysEl.append(el('div', { className: 'empty', textContent: query.trim() ? t('noMatch') : t('nothingDay') }));
   }
 }
 $('q').addEventListener('input', (e) => { query = e.target.value; render(); suggest(); });
