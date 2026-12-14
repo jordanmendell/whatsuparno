@@ -835,10 +835,10 @@
     "sync": true
   },
   {
-    "id": "mercato-san-jacopino",
+    "id": "mercato-brozzi",
     "kind": "market",
-    "title": "San Jacopino Market",
-    "where": "Via Benedetto Marcello",
+    "title": "Brozzi Market",
+    "where": "Piazza Primo Maggio, Brozzi",
     "blurb": {
       "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
       "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
@@ -846,46 +846,27 @@
     "schedules": [
       {
         "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
           6
         ],
         "from": "08:00",
         "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
       }
     ],
     "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+      "en": "Saturdays, mornings",
+      "it": "Sabato mattina"
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via Benedetto Marcello, Firenze",
+    "q": "Piazza Primo Maggio, Brozzi, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
   },
   {
-    "id": "mercato-ponte-alle-mosse",
+    "id": "mercato-castello",
     "kind": "market",
-    "title": "Ponte alle Mosse Market",
-    "where": "Piazza Puccini",
+    "title": "Castello Market",
+    "where": "Via Sestese, in the car park by Castello station",
     "blurb": {
       "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
       "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
@@ -893,225 +874,24 @@
     "schedules": [
       {
         "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
+          5
         ],
         "from": "08:00",
         "to": "14:00"
       },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza Puccini, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-cure",
-    "kind": "market",
-    "title": "Le Cure Market",
-    "where": "Piazza delle Cure",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
       {
         "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
+          2
         ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
+        "from": "14:00"
       }
     ],
     "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+      "en": "Tuesday afternoons and Friday mornings",
+      "it": "Martedì pomeriggio e venerdì mattina"
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza delle Cure, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-viale-fanti",
-    "kind": "market",
-    "title": "Viale Fanti Market (Campo di Marte)",
-    "where": "Viale Manfredo Fanti",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Viale Manfredo Fanti, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-varlungo",
-    "kind": "market",
-    "title": "Varlungo Market",
-    "where": "Largo Monzani, corner of Via Aretina",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Largo Monzani, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-ponte-rosso",
-    "kind": "market",
-    "title": "Ponte Rosso Market",
-    "where": "Via del Ponte Rosso, inside the Parterre area",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via del Ponte Rosso, Firenze",
+    "q": "Stazione di Firenze Castello, Via Sestese, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
@@ -1159,53 +939,6 @@
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
     "q": "Via Salvi Cristiani, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-de-amicis",
-    "kind": "market",
-    "title": "Via De Amicis Market",
-    "where": "Via Edmondo De Amicis",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via Edmondo De Amicis, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
@@ -1291,10 +1024,10 @@
     "sync": true
   },
   {
-    "id": "mercato-sorgane",
+    "id": "mercato-isolotto",
     "kind": "market",
-    "title": "Sorgane Market",
-    "where": "Via Benedetto Croce",
+    "title": "Isolotto Market (Piazza dell'Isolotto)",
+    "where": "Piazza dell'Isolotto",
     "blurb": {
       "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
       "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
@@ -1332,7 +1065,7 @@
       "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via Benedetto Croce, Firenze",
+    "q": "Piazza dell'Isolotto, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
@@ -1385,10 +1118,10 @@
     "sync": true
   },
   {
-    "id": "mercato-isolotto",
+    "id": "mercato-cure",
     "kind": "market",
-    "title": "Isolotto Market (Piazza dell'Isolotto)",
-    "where": "Piazza dell'Isolotto",
+    "title": "Le Cure Market",
+    "where": "Piazza delle Cure",
     "blurb": {
       "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
       "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
@@ -1426,345 +1159,7 @@
       "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza dell'Isolotto, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-legnaia",
-    "kind": "market",
-    "title": "Legnaia Market",
-    "where": "Piazza Piero della Francesca",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza Piero della Francesca, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-san-bartolo",
-    "kind": "market",
-    "title": "San Bartolo a Cintoia Market",
-    "where": "Via Simone Martini, corner of Via L. Signorelli",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          5
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      }
-    ],
-    "text": {
-      "en": "Fridays, mornings",
-      "it": "Venerdì mattina"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via Simone Martini, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-novoli",
-    "kind": "market",
-    "title": "Novoli Market",
-    "where": "Via Giardino della Bizzarria",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via del Giardino della Bizzarria, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-viale-cadorna",
-    "kind": "market",
-    "title": "Viale Cadorna Market",
-    "where": "Viale Luigi Cadorna",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Viale Luigi Cadorna, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-peretola",
-    "kind": "market",
-    "title": "Peretola Market",
-    "where": "Piazza Garibaldi, Peretola",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          4
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      }
-    ],
-    "text": {
-      "en": "Thursdays, mornings",
-      "it": "Giovedì mattina"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza Garibaldi, Peretola, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-via-jervis",
-    "kind": "market",
-    "title": "Via Jervis Market",
-    "where": "Via Guglielmo Jervis",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Via Guglielmo Jervis, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-viale-lami",
-    "kind": "market",
-    "title": "Rifredi Market (Viale Lami)",
-    "where": "Viale Corrado Lami",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Viale Corrado Lami, Firenze",
-    "icon": "food",
-    "group": "rionale",
-    "sync": true
-  },
-  {
-    "id": "mercato-dalmazia",
-    "kind": "market",
-    "title": "Rifredi Market (Piazza Dalmazia)",
-    "where": "Via di Rifredi, Piazza Dalmazia",
-    "blurb": {
-      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
-      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
-    },
-    "schedules": [
-      {
-        "days": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "from": "08:00",
-        "to": "14:00"
-      },
-      {
-        "dates": [
-          "2026-12-13",
-          "2026-12-20",
-          "2027-12-12",
-          "2027-12-19"
-        ],
-        "from": "08:00",
-        "to": "14:00",
-        "note": {
-          "en": "Open the two Sundays before Christmas",
-          "it": "Aperto le due domeniche prima di Natale"
-        }
-      }
-    ],
-    "text": {
-      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
-      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
-    },
-    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza Dalmazia, Firenze",
+    "q": "Piazza delle Cure, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
@@ -1830,10 +1225,320 @@
     "sync": true
   },
   {
-    "id": "mercato-castello",
+    "id": "mercato-legnaia",
     "kind": "market",
-    "title": "Castello Market",
-    "where": "Via Sestese, in the car park by Castello station",
+    "title": "Legnaia Market",
+    "where": "Piazza Piero della Francesca",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Piazza Piero della Francesca, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-novoli",
+    "kind": "market",
+    "title": "Novoli Market",
+    "where": "Via Giardino della Bizzarria",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Via del Giardino della Bizzarria, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-peretola",
+    "kind": "market",
+    "title": "Peretola Market",
+    "where": "Piazza Garibaldi, Peretola",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          4
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      }
+    ],
+    "text": {
+      "en": "Thursdays, mornings",
+      "it": "Giovedì mattina"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Piazza Garibaldi, Peretola, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-ponte-alle-mosse",
+    "kind": "market",
+    "title": "Ponte alle Mosse Market",
+    "where": "Piazza Puccini",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Piazza Puccini, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-ponte-rosso",
+    "kind": "market",
+    "title": "Ponte Rosso Market",
+    "where": "Via del Ponte Rosso, inside the Parterre area",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Via del Ponte Rosso, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-dalmazia",
+    "kind": "market",
+    "title": "Rifredi Market (Piazza Dalmazia)",
+    "where": "Via di Rifredi, Piazza Dalmazia",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Piazza Dalmazia, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-viale-lami",
+    "kind": "market",
+    "title": "Rifredi Market (Viale Lami)",
+    "where": "Viale Corrado Lami",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Viale Corrado Lami, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-san-bartolo",
+    "kind": "market",
+    "title": "San Bartolo a Cintoia Market",
+    "where": "Via Simone Martini, corner of Via L. Signorelli",
     "blurb": {
       "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
       "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
@@ -1845,29 +1550,23 @@
         ],
         "from": "08:00",
         "to": "14:00"
-      },
-      {
-        "days": [
-          2
-        ],
-        "from": "14:00"
       }
     ],
     "text": {
-      "en": "Tuesday afternoons and Friday mornings",
-      "it": "Martedì pomeriggio e venerdì mattina"
+      "en": "Fridays, mornings",
+      "it": "Venerdì mattina"
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Stazione di Firenze Castello, Via Sestese, Firenze",
+    "q": "Via Simone Martini, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
   },
   {
-    "id": "mercato-brozzi",
+    "id": "mercato-san-jacopino",
     "kind": "market",
-    "title": "Brozzi Market",
-    "where": "Piazza Primo Maggio, Brozzi",
+    "title": "San Jacopino Market",
+    "where": "Via Benedetto Marcello",
     "blurb": {
       "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
       "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
@@ -1875,18 +1574,319 @@
     "schedules": [
       {
         "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
           6
         ],
         "from": "08:00",
         "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
       }
     ],
     "text": {
-      "en": "Saturdays, mornings",
-      "it": "Sabato mattina"
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
     },
     "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
-    "q": "Piazza Primo Maggio, Brozzi, Firenze",
+    "q": "Via Benedetto Marcello, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-sorgane",
+    "kind": "market",
+    "title": "Sorgane Market",
+    "where": "Via Benedetto Croce",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Via Benedetto Croce, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-varlungo",
+    "kind": "market",
+    "title": "Varlungo Market",
+    "where": "Largo Monzani, corner of Via Aretina",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Largo Monzani, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-de-amicis",
+    "kind": "market",
+    "title": "Via De Amicis Market",
+    "where": "Via Edmondo De Amicis",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Via Edmondo De Amicis, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-via-jervis",
+    "kind": "market",
+    "title": "Via Jervis Market",
+    "where": "Via Guglielmo Jervis",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Via Guglielmo Jervis, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-viale-cadorna",
+    "kind": "market",
+    "title": "Viale Cadorna Market",
+    "where": "Viale Luigi Cadorna",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Viale Luigi Cadorna, Firenze",
+    "icon": "food",
+    "group": "rionale",
+    "sync": true
+  },
+  {
+    "id": "mercato-viale-fanti",
+    "kind": "market",
+    "title": "Viale Fanti Market (Campo di Marte)",
+    "where": "Viale Manfredo Fanti",
+    "blurb": {
+      "en": "Neighbourhood market: mostly fruit and vegetables, clothes and household goods.",
+      "it": "Mercato rionale: soprattutto frutta e verdura, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-13",
+          "2026-12-20",
+          "2027-12-12",
+          "2027-12-19"
+        ],
+        "from": "08:00",
+        "to": "14:00",
+        "note": {
+          "en": "Open the two Sundays before Christmas",
+          "it": "Aperto le due domeniche prima di Natale"
+        }
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat mornings, about 8am–2pm. Also the two Sundays before Christmas",
+      "it": "Lun–Sab la mattina, circa 8–14. Anche le due domeniche prima di Natale"
+    },
+    "link": "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali",
+    "q": "Viale Manfredo Fanti, Firenze",
     "icon": "food",
     "group": "rionale",
     "sync": true
