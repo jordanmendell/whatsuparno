@@ -262,6 +262,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
       let id = i >= 0 || base ? x.id : r.m.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'market';
       if (i < 0 && !base) { const b = id; let n = 2; while (full.some((m) => m.id === id)) id = b + '-' + n++; }
       const m = { id, ...r.m };
+      const was = full.find((o) => o && o.id === id); if (was && was.rev) m.rev = was.rev;   // an edit by hand keeps the default's rev, so a later release doesn't overwrite it with the same correction
       if (i >= 0) list[i] = m; else list.push(m);
       writeJson(marketsFile, list);
       done(x.suggestion, 'approved');

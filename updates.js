@@ -41,7 +41,8 @@ function catOf(it) {
   return CATS.includes(it.cat) && it.cat !== 'market' && it.cat !== 'christmas' ? it.cat : 'event';
 }
 // The key that decides whether something is new: one per film or show (category + title), one per market or hand-added listing.
-const keyOf = (it) => (it.feed ? catOf(it) + ':' + norm(loc(it.title, 'it') || loc(it.title, 'en')) : 'id:' + it.id);
+// The neighbourhood markets were one listing ("neighbourhood") until 2026-12-14, when each got its own: they keep that one key, so the split doesn't email them all out as new.
+const keyOf = (it) => (it.feed ? catOf(it) + ':' + norm(loc(it.title, 'it') || loc(it.title, 'en')) : it.group === 'rionale' ? 'id:neighbourhood' : 'id:' + it.id);
 
 // The dates a listing is on in the next `days` days (page schedules), with the start time of each.
 function upcoming(it, from, days) {

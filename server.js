@@ -117,12 +117,16 @@ async function sync() {   // keeps the last good list when every source is down:
   } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }
 }
 
+// Entries split up or removed in a later release: dropped from saved lists, and their old links go to the Markets page.
+// "neighbourhood" was one entry for all the neighbourhood markets; each now has its own (2026-12-14).
+const RETIRED = new Set(['neighbourhood']);
 // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
 function florenceList() {
   const l = readJson(FLORENCE_FILE, []);
   const defs = new Map([].concat(readJson(DEFAULT_FILE, []) || [], readJson(MUSEUMS_FILE, []) || []).map((d) => [d.id, d]));
   const out = (Array.isArray(l) ? l : []).map((it) => {
     const d = it && defs.get(it.id); if (!d) return it;
+    if ((d.rev || 0) > (it.rev || 0)) return d;   // the default was corrected in a later release (its rev went up): it replaces the saved copy
     const o = { ...it };
     if (o.q == null && d.q != null) o.q = d.q;
     if (o.area == null && d.area != null) o.area = d.area;
@@ -133,7 +137,9 @@ function florenceList() {
     return o;
   });
   for (const d of defs.values()) if (d.sync && !out.some((o) => o && o.id === d.id)) out.push(d);   // new default entries marked sync reach saved lists too
-  return out;
+  // Listed in the same order as the default file (markets grouped: city centre, fairs, farmers', neighbourhood, Christmas); ones added by hand keep their place after them.
+  const at = new Map([...defs.keys()].map((id, i) => [id, i]));
+  return out.filter((o) => !(o && RETIRED.has(o.id))).map((o, i) => [o, o && at.has(o.id) ? at.get(o.id) : defs.size + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
 }
 
 // ---------- http ----------
@@ -229,6 +235,7 @@ async function handler(req, res) {
     if (p === '/api/florence') return sendListing(req, res, florenceList());
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
     if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
+    if ((p === '/' || p === '/florence' || p === '/florence/') && RETIRED.has(url.searchParams.get('e') || '')) { res.writeHead(301, { Location: '/?p=markets' + (url.searchParams.get('lang') === 'it' ? '&lang=it' : '') }); return res.end(); }
     const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
