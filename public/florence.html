@@ -421,18 +421,26 @@ async function toggleRec(id) {
   const before = recs.n[id];
   if (on) mine.add(id); else mine.delete(id);
   if (before) recs.n[id] = before + (on ? 1 : -1);
-  saveMine(); render();
+  saveMine(); paintRec(id);
   try {
     const r = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on, device: deviceId() }) });
     const j = await r.json(); if (!r.ok) throw 0;
     if (j.n) recs.n[id] = j.n; else delete recs.n[id];
   } catch { if (on) mine.delete(id); else mine.add(id); if (before) recs.n[id] = before; else delete recs.n[id]; saveMine(); }
-  render();
+  paintRec(id);
+}
+// A vote only swaps the thumbs (and the listing page's recommend row) for that listing in place. Redrawing the whole page here
+// made iPhones jump to the top: while the list is rebuilt the page is briefly short and Safari clamps the scroll position.
+function paintRec(id) {
+  const it = [].concat(items || [], feedItems || []).find((x) => x.id === id); if (!it) return;
+  const f = document.activeElement;
+  for (const b of document.querySelectorAll('button.rec[data-id]')) if (b.dataset.id === id) { const nb = recButton(it); b.replaceWith(nb); if (b === f) nb.focus({ preventScroll: true }); }
+  for (const r of document.querySelectorAll('.recrow[data-id]')) if (r.dataset.id === id) { const nr = recRow(it), had = r.contains(f); r.replaceWith(nr); if (had) nr.querySelector('.recbtn').focus({ preventScroll: true }); }
 }
 function recButton(it) {
   const on = mine.has(it.id), n = recs.n[it.id];
   const b = el('button', { type: 'button', className: 'rec' + (on ? ' on' : ''), title: t(on ? 'recd' : 'rec'), onclick: (e) => { e.preventDefault(); e.stopPropagation(); toggleRec(it.id); } });
-  b.innerHTML = THUMB(on); if (n) b.append(el('span', { className: 'n', textContent: String(n) }));
+  b.dataset.id = it.id; b.innerHTML = THUMB(on); if (n) b.append(el('span', { className: 'n', textContent: String(n) }));
   b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'recd' : 'rec') + (n ? ' (' + n + ')' : ''));
   return b;
 }
@@ -442,7 +450,7 @@ function recRow(it) {
   b.innerHTML = THUMB(on); b.append(document.createTextNode(t(on ? 'recd' : 'rec'))); b.setAttribute('aria-pressed', String(on));
   const note = el('small', { textContent: on ? (n ? t('recYou', { n: n - 1 }) : t('recThanks')) : n ? t('recN', { n }) : t('recNew') });
   if (on) note.append(el('br'), el('button', { type: 'button', textContent: t('addTip'), onclick: () => window.WASuggest && WASuggest.tip(it, lang) }));
-  return el('div', { className: 'recrow' }, b, note);
+  const row = el('div', { className: 'recrow' }, b, note); row.dataset.id = it.id; return row;
 }
 function tipsBox(it) {
   const list = recs.tips[it.id]; if (!list || !list.length) return null;
@@ -725,7 +733,16 @@ function drawUpdBanner() {
   box.append(el('div', { className: 'updban' }, img, el('div', {}, el('b', { textContent: c ? t('updHc').replace('{c}', noun) : t('updH') }), el('p', { textContent: c ? t('updPc') : t('updP') }),
     el('button', { type: 'button', className: 'go', textContent: c ? t('updGoc').replace('{c}', noun) : t('updGo'), onclick: () => openUpdates(c) }))));
 }
+// Every redraw keeps the page where it is. The list is emptied and rebuilt, and the calendar strip reads its layout in between;
+// at that moment the page is only a screen tall, and iPhone Safari clamps the scroll to it, so the page jumped to the top.
+// Holding the page's height while it is rebuilt, then putting the scroll back, stops that. Moves that are meant to change
+// the scroll (opening a listing, back) scroll before or after the redraw, so they are unaffected.
 function render() {
+  const de = document.documentElement, b = document.body, y = window.scrollY, locked = de.dataset.lockY != null;
+  if (!locked) b.style.minHeight = de.scrollHeight + 'px';
+  try { draw(); } finally { if (!locked) { b.style.minHeight = ''; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); } }
+}
+function draw() {
   $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' })); $('fine').append(' \u00b7 ', el('a', { href: '#updates', textContent: t('updLink'), style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); openUpdates(); } }));
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search')); $('qx').setAttribute('aria-label', t('clearQ')); $('qwrap').classList.toggle('has', !!$('q').value);
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
