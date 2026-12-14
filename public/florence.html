@@ -358,9 +358,33 @@ function card(it, s, ms, today) {
 // The page for one listing: details, a button to the official site, directions and a calendar file.
 let loaded = false, calMode = 'week', selDay = null, monthMs = null;
 try { if (localStorage.getItem('flMode') === 'month') calMode = 'month'; } catch {}
-function openDetail(id) { history.pushState({}, '', '?e=' + encodeURIComponent(id)); window.scrollTo(0, 0); render(); }
-function closeDetail() { history.pushState({}, '', location.pathname); render(); }
-window.addEventListener('popstate', render);
+// Back returns to the same spot: each history entry keeps its scroll position and the list's filters, search, day and view,
+// so going back from a listing (or from another site, or after the page was reloaded) puts the list back where it was.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+let pendingY = null, saveT = 0;
+function saveView() {
+  clearTimeout(saveT);
+  try { history.replaceState(Object.assign({}, history.state, { dk: 1, y: Math.round(window.scrollY), filter, cat, query, selDay, picked, monthMs, calMode }), ''); } catch {}
+}
+function restoreView(s) {
+  if (!s || !s.dk) return;
+  if (typeof s.filter === 'string') { filter = s.filter; cat = s.cat; query = s.query || ''; selDay = s.selDay; picked = s.picked; monthMs = s.monthMs; calMode = s.calMode === 'month' ? 'month' : 'week'; $('q').value = query; }
+  pendingY = typeof s.y === 'number' ? s.y : null;
+}
+// Scrolls once the list is drawn; again on the next frames in case images or fonts were still settling.
+function applyScroll() {
+  if (pendingY === null || !loaded) return;
+  const y = pendingY; pendingY = null;
+  window.scrollTo(0, y); requestAnimationFrame(() => { window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 60); });
+}
+function go(url, saved) { if (!saved) saveView(); history.pushState({ dk: 1, back: 1 }, '', url); window.scrollTo(0, 0); render(); }
+// "Back" links inside the site: a real step back when we came from this page, so the list is where it was left.
+function goBack(url) { if (history.state && history.state.back) history.back(); else go(url); }
+function openDetail(id) { go('?e=' + encodeURIComponent(id)); }
+function closeDetail() { goBack(location.pathname); }
+window.addEventListener('popstate', (e) => { restoreView(e.state); closeSugg(); render(); applyScroll(); });
+window.addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(saveView, 250); }, { passive: true });
+window.addEventListener('pagehide', saveView);
 function nextDates(it, n) {
   const out = [], t0 = romeToday();
   for (let i = 0; i < 90 && out.length < n; i++) { const ms = t0 + i * 864e5, s = occursOn(it, ms); if (s) out.push({ ms, s }); }
@@ -599,7 +623,7 @@ const ABOUT = {
 // Markets page: every market and when it runs, whatever the filters on the home page. Tapping one opens its own page.
 function renderMarkets() {
   document.title = t('navMarkets') + ' · ' + t('title');
-  const back = $('mback'); back.textContent = '\u2039 ' + t('back'); back.onclick = (e) => { e.preventDefault(); history.pushState({}, '', location.pathname); render(); };
+  const back = $('mback'); back.textContent = '\u2039 ' + t('back'); back.onclick = (e) => { e.preventDefault(); goBack(location.pathname); };
   const guide = $('guide'); guide.textContent = ''; $('gh').textContent = t('guide');
   for (const it of (items || []).filter((x) => x.kind === 'market' || x.kind === 'christmas').sort((a, b) => (a.kind === 'christmas') - (b.kind === 'christmas'))) {
     const main = el('div', { className: 'cmain' }), title = el('div', { className: 'ctitle', textContent: tr(it.title) });
@@ -615,7 +639,7 @@ function renderMarkets() {
 function renderAbout() {
   const box = $('aboutp'); box.textContent = '';
   document.title = t('navAbout') + ' · ' + t('title');
-  box.append(el('a', { className: 'back', href: '/', textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); history.pushState({}, '', location.pathname); render(); } }), el('h1', { textContent: t('navAbout') }));
+  box.append(el('a', { className: 'back', href: '/', textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(location.pathname); } }), el('h1', { textContent: t('navAbout') }));
   for (const para of ABOUT[lang]) {
     const p = el('p', {});
     for (const part of para.split(/(\{\w+\})/)) {
@@ -647,13 +671,14 @@ function suggestEdit() {
   WASuggest.pick(list, lang);
 }
 // Home: back to the main list from About or a listing, with filters, search and the picked day reset to today.
-$('nHome').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); filter = 'all'; cat = 'all'; query = ''; selDay = null; picked = null; monthMs = null; $('q').value = ''; history.pushState({}, '', location.pathname); window.scrollTo(0, 0); render(); };
-$('nMarkets').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState({}, '', '?p=markets'); window.scrollTo(0, 0); render(); };
-$('nAbout').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); history.pushState({}, '', '?p=about'); window.scrollTo(0, 0); render(); };
+$('nHome').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); saveView(); filter = 'all'; cat = 'all'; query = ''; selDay = null; picked = null; monthMs = null; $('q').value = ''; go(location.pathname, true); };
+$('nMarkets').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go('?p=markets'); };
+$('nAbout').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go('?p=about'); };
 $('nEvent').onclick = suggestEvent;
 $('nEdit').onclick = suggestEdit;
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
 $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
+restoreView(history.state);
 render();
 setInterval(() => { if (items && !document.hidden) render(); }, 60000);
 (async () => {
@@ -662,7 +687,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
     const f = await window.__pre.f;
     if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', image: e.image || undefined, cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, priceMax: Number.isFinite(e.priceMax) ? e.priceMax : undefined, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc_en: e.desc_en || undefined, ov: !!e.ov, ovLang: e.ov_lang ? { en: e.ov_lang, it: e.ov_lang_it || e.ov_lang } : null, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
   } catch {}
-  loaded = true; render();
+  loaded = true; render(); applyScroll();
 })();
 </script>
 </body>
