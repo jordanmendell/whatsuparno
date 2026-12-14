@@ -17,7 +17,7 @@ const SESSION_DAYS = 30;
 const REC_SHOW = 5;   // a listing's recommend count is shown once it has this many
 const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, env = process.env }) {
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, 'florence-events.json');
   const OVERRIDES_FILE = path.join(dataDir, 'florence-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, 'florence-suggestions.json');
@@ -209,7 +209,8 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
         events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [], translation: feed.translation || null,
         overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today(),
         recs: Object.fromEntries(Object.entries(readRecs().votes).map(([id, v]) => [id, Array.isArray(v) ? v.length : 0])), recShow: REC_SHOW,
-        reminders: remindStatus ? remindStatus() : null
+        reminders: remindStatus ? remindStatus() : null,
+        updates: updatesStatus ? updatesStatus() : null
       });
     }
     if (req.method !== 'POST') return send(req, res, 405, { error: 'Method not allowed' });

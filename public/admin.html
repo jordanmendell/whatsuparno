@@ -204,6 +204,8 @@ function renderEvents() {
   // "Remind me" emails: on or off, and how many wait, went out, were cancelled or missed
   const R = D.reminders, fmt = (v) => new Date(v).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' });
   if (R) st.append(el('br'), el('b', { textContent: 'Reminder emails: ' }), (R.on ? 'on (from ' + R.from + ')' : 'off (RESEND_API_KEY is not set; reminders are kept and wait)') + '. ' + R.pending + ' waiting' + (R.next ? ' (next ' + fmt(R.next) + ')' : '') + ', ' + R.sent + ' sent, ' + R.cancelled + ' cancelled, ' + R.missed + ' missed' + (R.failed ? ', ' + R.failed + ' failed' : '') + '.' + (R.lastError ? ' Last error: ' + R.lastError : ''));
+  const U = D.updates;
+  if (U) st.append(el('br'), el('b', { textContent: 'Get updates emails: ' }), (U.on ? 'on' : 'off (RESEND_API_KEY is not set; sign-ups are kept, no emails go out)') + '. ' + U.active + ' subscribed (' + U.weekly + ' weekly, ' + (U.active - U.weekly) + ' daily), ' + U.pending + ' waiting to confirm, ' + U.digests + ' digests sent, ' + U.unsubscribed + ' unsubscribed. ' + U.tracked + ' listings tracked for "new".' + (U.lastError ? ' Last error: ' + U.lastError : ''));
   st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', style: 'padding:8px 10px;font-size:13px', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
   box.append(st);
   const l = el('div', { className: 'list' }); box.append(l);

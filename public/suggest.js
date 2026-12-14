@@ -308,5 +308,85 @@
     };
     if (!email.value && window.matchMedia && matchMedia('(pointer:fine)').matches) email.focus();   // no keyboard popping up over the choices on a phone
   }
-  window.WASuggest = { open: open, pick: pick, tip: tip, remind: remind };
+
+  // WASuggest.updates(lang, preset, onDone): sign up for emails of new listings in chosen categories (weekly or daily).
+  // The server sends a confirm email; nothing else is sent until the link in it is used. preset: categories ticked to start with.
+  var U = {
+    en: { h: 'Get updates', p: 'Tell us what you like. We email you when new things are added to DanteKnows.', what: 'What should we tell you about?', all: 'Select all', none: 'Clear',
+      how: 'How often?', week: 'Weekly digest', weekS: 'Thursday morning, plans for the weekend', day: 'Daily digest', dayS: '8am, only on days with something new', rec: 'Suggested',
+      email: 'Your email', priv: 'Only used for these updates. Every email has a one-click unsubscribe.', send: 'Subscribe', pick: 'Pick at least one thing to hear about.', bad: 'Please check your email address.',
+      doneH: 'Check your email', doneP: 'We sent a link to {e}. Tap it to start your updates. Nothing is sent until you do.', doneS: 'Not there? Look in spam, or try again in a few minutes.', off: 'Thanks! Our email isn’t switched on yet. As soon as it is, we will send you a link to confirm.', ok: 'Done',
+      market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals' },
+    it: { h: 'Ricevi le novità', p: 'Dicci cosa ti piace. Ti scriviamo quando aggiungiamo qualcosa di nuovo su DanteKnows.', what: 'Di cosa vuoi sapere?', all: 'Seleziona tutto', none: 'Deseleziona',
+      how: 'Ogni quanto?', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina, per organizzare il weekend', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', rec: 'Consigliato',
+      email: 'La tua email', priv: 'Usata solo per questi aggiornamenti. Ogni email ha un link per annullare l’iscrizione con un tocco.', send: 'Iscriviti', pick: 'Scegli almeno una categoria.', bad: 'Controlla il tuo indirizzo email.',
+      doneH: 'Controlla la tua email', doneP: 'Abbiamo inviato un link a {e}. Toccalo per attivare gli aggiornamenti. Finché non lo fai, non inviamo nulla.', doneS: 'Non è arrivata? Guarda nello spam, o riprova tra qualche minuto.', off: 'Grazie! Le nostre email non sono ancora attive. Appena lo saranno, ti mandiamo un link per confermare.', ok: 'Fatto',
+      market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni' }
+  };
+  var UCATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'festival'], UICON = { market: 'food', christmas: 'xmas', event: 'event' };
+  var ucss = '.wsg .ucats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
+    + '.wsg .ucats label{position:relative;display:inline-flex;align-items:center;gap:6px;margin:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:6px 12px 6px 8px;font-size:15px;cursor:pointer}'
+    + '.wsg .ucats input{position:absolute;opacity:0;width:1px;height:1px;margin:0}.wsg .ucats label:has(input:focus-visible){outline:3px solid var(--accent-strong);outline-offset:2px}'
+    + '.wsg .ucats .cic{width:20px;height:20px;border-radius:5px;overflow:hidden;flex:none}.wsg .ucats .cic svg{display:block;width:100%;height:100%}'
+    + '.wsg .ucats label:has(input:checked){background:var(--accent-strong);border-color:var(--accent-strong);color:var(--accent-ink)}.wsg .ucats label:has(input:checked)::after{content:"✓";font-weight:700;margin-left:2px}'
+    + '.wsg .usa{display:inline-block;margin:8px 0 0;padding:4px 0;border:0;background:none;color:var(--text);font:inherit;font-size:14px;text-decoration:underline;text-decoration-color:var(--accent-strong);text-underline-offset:3px;cursor:pointer}'
+    + '.wsg .lead label span small{display:block;margin:0;text-align:left}.wsg .lead em{font-style:normal;margin-left:4px;vertical-align:2px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-text,#ff6b5e);border:1px solid rgba(232,50,47,.5);border-radius:99px;padding:2px 7px;white-space:nowrap}'
+    + '.wsg .udone{text-align:center;padding:8px 4px 0}.wsg .udone .env{width:64px;height:64px;margin:4px auto 10px;border-radius:50%;background:rgba(232,50,47,.14);display:flex;align-items:center;justify-content:center}.wsg .udone p b{color:var(--text)}';
+  var ustyled = false;
+  function updates(lang, preset, onDone) {
+    lang = lang === 'it' ? 'it' : 'en';
+    var u = U[lang], t = T[lang], opened = Date.now();
+    if (!ustyled) { document.head.append(h('style', { textContent: ucss })); ustyled = true; }
+    var boxes = UCATS.map(function (c) {
+      var inp = h('input', { type: 'checkbox', name: 'cat', value: c, checked: (preset || []).indexOf(c) >= 0 });
+      var ic = h('span', { className: 'cic', ariaHidden: 'true' });
+      try { var svg = typeof ICONS !== 'undefined' && ICONS[UICON[c] || c]; if (svg) ic.innerHTML = svg; } catch (e) {}   // fixed drawings from the page
+      return h('label', {}, [inp, ic, u[c]]);
+    });
+    var cats = h('div', { className: 'ucats' }, boxes);
+    var sa = h('button', { type: 'button', className: 'usa' });
+    function saText() { var all = boxes.every(function (b) { return b.firstChild.checked; }); sa.textContent = all ? u.none : u.all; return all; }
+    sa.onclick = function () { var all = saText(); boxes.forEach(function (b) { b.firstChild.checked = !all; }); saText(); };
+    cats.addEventListener('change', saText); saText();
+    var freq = h('div', { className: 'lead', role: 'radiogroup' }, [['week', u.week, u.weekS, true], ['day', u.day, u.dayS]].map(function (o) {
+      return h('label', {}, [h('input', { type: 'radio', name: 'freq', value: o[0], checked: o[0] === 'week' }), h('span', {}, [o[1]].concat(o[3] ? [' ', h('em', { textContent: u.rec })] : []).concat([h('small', { textContent: o[2] })]))]);
+    }));
+    var email = h('input', { name: 'email', type: 'email', autocomplete: 'email', required: true, maxLength: 120, inputMode: 'email', spellcheck: false });
+    try { email.value = localStorage.getItem('dkEmail') || ''; } catch (e) {}
+    var hp = h('input', { name: 'website', type: 'text', tabIndex: -1, autocomplete: 'off' });
+    var msg = h('div', { className: 'msg', role: 'status' }), go = h('button', { type: 'submit', className: 'go', textContent: u.send }), cancel = h('button', { type: 'button', textContent: t.cancel });
+    var form = h('form', { noValidate: true }, [h('h2', { textContent: u.h }), h('p', { textContent: u.p }),
+      h('fieldset', {}, [h('legend', { textContent: u.what }), cats, sa]),
+      h('fieldset', {}, [h('legend', { textContent: u.how }), freq]),
+      h('label', {}, [u.email, email]), h('p', { className: 'priv' }, [u.priv + ' ', h('a', { href: '/privacy', textContent: 'Privacy', style: 'color:var(--text)' })]),
+      h('label', { className: 'hp', ariaHidden: 'true' }, ['Website', hp]), msg, h('div', { className: 'acts' }, [cancel, go])]);
+    var close = shell(u.h, form);
+    cancel.onclick = close;
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var picked = boxes.filter(function (b) { return b.firstChild.checked; }).map(function (b) { return b.firstChild.value; }), em = email.value.trim();
+      if (!picked.length) { msg.className = 'msg err'; msg.textContent = u.pick; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.className = 'msg err'; msg.textContent = u.bad; email.focus(); return; }
+      msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
+      var data = { email: em, cats: picked, freq: (freq.querySelector('input:checked') || {}).value || 'week', lang: lang, website: hp.value, elapsed: Date.now() - opened };
+      fetch('/api/updates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { return { ok: x.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = x.j.error || t.fail; return; }
+          try { localStorage.setItem('dkEmail', em); } catch (e2) {}
+          if (typeof onDone === 'function') onDone();
+          form.textContent = '';
+          var env = h('div', { className: 'env', ariaHidden: 'true' });
+          env.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff6b5e" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>';
+          var pp = h('p', {}); var parts = u.doneP.split('{e}'); pp.append(parts[0], h('b', { textContent: em }), parts[1] || '');
+          var ok = h('button', { type: 'button', className: 'go', textContent: u.ok }); ok.onclick = close;
+          var off = x.j.email === 'off';
+          form.append(h('div', { className: 'udone' }, [env, h('h2', { textContent: u.doneH }), off ? h('p', { textContent: u.off }) : pp, off ? '' : h('p', { textContent: u.doneS })]), h('div', { className: 'acts' }, [ok]));
+          ok.focus();
+        })
+        .catch(function () { go.disabled = false; msg.className = 'msg err'; msg.textContent = t.fail; });
+    };
+  }
+
+  window.WASuggest = { open: open, pick: pick, tip: tip, remind: remind, updates: updates };
 })();

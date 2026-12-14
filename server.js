@@ -37,9 +37,21 @@ const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
 
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
-const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status() });
+const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status(), updatesStatus: () => updates.status() });
 // "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
 const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing });
+// "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
+const updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings });
+
+// Every listing in the page's shape: markets, museums and hand-written ones, then the feed events (marked feed: true).
+function allListings() {
+  const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
+    id: 'feed-' + e.uid, feed: true, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '',
+    ov: !!e.ov, ov_lang: e.ov_lang || '', ov_lang_it: e.ov_lang_it || '', in_it: !e.ov && !!e.in_it,
+    schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
+  }));
+  return florenceList().filter(Boolean).concat(feed);
+}
 
 // One listing by the id the page uses, in the page's shape (schedules), for reminders: markets and museums by id, feed events as 'feed-' + uid.
 function findListing(id) {
@@ -164,6 +176,8 @@ async function handler(req, res) {
     if (p === '/api/reminders/mine' && req.method === 'POST') return await reminders.mine(req, res, admin.body);
     if (p === '/api/reminders/remove' && req.method === 'POST') return await reminders.removeOne(req, res, admin.body);
     if (p === '/api/reminders/link' && req.method === 'POST') return await reminders.sendLink(req, res, admin.body);
+    if (p === '/api/updates' && req.method === 'POST') return await updates.subscribe(req, res, admin.body);
+    if (p === '/updates' && (req.method === 'GET' || req.method === 'POST')) return await updates.page(req, res, url);
     // Manual feed refresh: POST /api/florence/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
     if (p === '/api/florence/sync' && req.method === 'POST') {
       const want = process.env.SYNC_TOKEN || '', got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -207,6 +221,7 @@ setup().then(() => {
     if (storage.enabled) console.log('  Storage: Spaces sync on (data is backed up to the bucket and restored at startup)');
   });
   reminders.start();
+  updates.start();
   setTimeout(sync, 3000);
   setInterval(sync, SYNC_HOURS * 3600 * 1000);
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
