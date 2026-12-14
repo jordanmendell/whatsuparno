@@ -1,100 +1,166 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>DanteKnows · Admin</title>
-<meta name="theme-color" content="#f3f4f3">
-<script src="/theme.js"></script>
+<title>Admin · DanteKnows</title>
+<meta name="theme-color" content="#121212">
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/marcellus.woff2?v=%BUILD%" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --bg: #f3f4f3; --panel: #ffffff; --line: #dfe3e1; --text: #1d2b27; --muted: #556b63; --accent: #e41c54; --accent-strong: #c2123f; --accent-ink: #ffffff; --good: #2b7a4b; --bad: #c0392b;
-    --display: Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  html[data-theme=dark] { color-scheme: dark; --bg: #13110f; --panel: #1c1916; --line: #2d2924; --text: #f1ece4; --muted: #a29a8c; --accent: #d9a45a; --accent-strong: #e6b872; --accent-ink: #1a1205; --good: #9bbf8f; --bad: #e0706a; }
+  /* The customer site's look (florence.html, dark): near-black #121212, white text, Dante's hood red, Marcellus titles. Same tokens, same pills, cards and focus rings. */
+  @font-face { font-family: 'Marcellus'; font-style: normal; font-weight: 400; font-display: swap; src: url(/marcellus.woff2?v=%BUILD%) format('woff2'); }
+  :root { color-scheme: dark; --bg: #121212; --panel: #1c1c1c; --line: #2e2e2e; --field: #3d3d3d; --text: #ffffff; --muted: #a6a6a6;
+    --accent-strong: #e8322f; --accent-ink: #ffffff; --accent-text: #ff6b5e;
+    --accent-fill: #d92b28;   /* the hood red a shade deeper on buttons, so white button text passes AA (4.9:1) */
+    --good: #9bbf8f; --bad: #ff6b5e;
+    --title: 'Marcellus', Georgia, "Times New Roman", serif; --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html, body, button, a, label, select, summary { touch-action: manipulation; }
   * { box-sizing: border-box; } [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
-  main { max-width: 820px; margin: 0 auto; padding: 16px 14px 80px; }
-  h1 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 6px 0 12px; color: var(--accent-strong); }
-  h1 a { color: inherit; text-decoration: none; } h1 small { font-family: var(--body); font-size: 15px; color: var(--muted); margin-left: 8px; }
-  h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0 0 10px; }
-  button, .btn { font: inherit; font-size: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 7px 12px; cursor: pointer; text-decoration: none; display: inline-block; }
-  button.go { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); font-weight: 600; }
-  button.bad { color: var(--bad); } button:disabled { opacity: .5; cursor: default; }
-  input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; width: 100%; }
-  textarea { min-height: 70px; resize: vertical; } textarea.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; min-height: 160px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 0; } label > input, label > select, label > textarea { margin-top: 3px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+  a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
+  :focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 80px; }
+  main:has(#t-subs:not([hidden])) { max-width: 1180px; }
+
+  /* Header: Dante, the wordmark and a red Admin tag, so it is never mistaken for the public site */
+  .hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 0 12px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+  .hd .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); text-decoration: none; border-radius: 10px; }
+  .hd .brand img { flex: none; width: 44px; height: 44px; display: block; }
+  .hd h1 { margin: 0; font-family: var(--title); font-weight: 400; font-size: 26px; line-height: 1.1; white-space: nowrap; }
+  .admtag { flex: none; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--accent-strong); color: var(--accent-text); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .hd .sp { flex: 1; }
+  .hacts { display: none; gap: 8px; } body:has(#app:not([hidden])) .hacts { display: flex; }
+  .hacts > * { font-size: 14px; padding: 8px 14px; min-height: 40px; }
+  @media (max-width: 520px) { .hd .brand img { width: 38px; height: 38px; } .hd h1 { font-size: 22px; } .hacts { flex-basis: 100%; } .hacts > * { flex: 1; text-align: center; min-height: 44px; } }
+
+  h2 { font-family: var(--title); font-weight: 400; font-size: 22px; line-height: 1.2; margin: 0 0 10px; }
+
+  /* Buttons: outlined pills like the site's; the main action filled red, destructive ones red text */
+  button, .btn { font: inherit; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 8px 16px; cursor: pointer; text-decoration: none; line-height: 1.2; }
+  button:hover, .btn:hover { border-color: #5a5a5a; }
+  button.go { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); font-weight: 700; }
+  button.go:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  button.bad { color: var(--bad); } button.bad:hover { border-color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  /* Fields: as in the site's suggest form and search box */
+  input, select, textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--field); border-radius: 12px; padding: 10px 12px; width: 100%; min-height: 44px; }
+  input:focus, select:focus, textarea:focus { border-color: #6a6a6a; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .85; }
+  textarea { min-height: 80px; resize: vertical; } textarea.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; min-height: 160px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 0; } label > input, label > select, label > textarea { margin-top: 4px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; } .row > * { flex: 1; min-width: 130px; }
   /* iPhone and Android draw date and time boxes their own way: keep them full width, a normal height when empty, and the value on the left. */
-  input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 44px; line-height: 1.3; text-align: left; }
+  input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 46px; line-height: 1.3; text-align: left; }
   input::-webkit-date-and-time-value { text-align: left; min-height: 1.3em; } input::-webkit-datetime-edit { padding: 0; }
   @media (max-width: 479px) { .row > * { flex-basis: 100%; } }
-  .tabs { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; align-items: center; }
-  .tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; background: var(--panel); padding: 1px 5px; border-radius: 5px; }
+
+  /* Tabs: the site's category chips (red when picked) */
+  .tabs { display: flex; gap: 6px; margin: 0 0 16px; flex-wrap: wrap; align-items: center; }
+  .tabs button[aria-pressed=true] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); font-weight: 600; }
+  .tabs button[aria-pressed=true] .badge { background: var(--accent-ink); color: var(--accent-fill); }
   .tabs .sp { flex: 1; }
-  .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--accent-strong); color: var(--accent-ink); font-size: 12px; font-weight: 700; text-align: center; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; } .bar input, .bar select { width: auto; flex: 1; min-width: 140px; }
-  .list { display: flex; flex-direction: column; gap: 6px; }
-  .item { display: flex; gap: 10px; align-items: center; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-  .item.off { opacity: .55; }
-  .item .m { flex: 1; min-width: 0; } .item .t { font-weight: 600; overflow-wrap: anywhere; } .item .s { font-size: 13px; color: var(--muted); }
-  .item .a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .item .a button { padding: 9px 12px; font-size: 14px; }
-  @media (max-width: 480px) { .item { flex-wrap: wrap; } .item .m { flex-basis: 100%; } .item .a { justify-content: flex-start; } }
-  .tag { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-left: 6px; vertical-align: 1px; background: var(--line); color: var(--text); }
-  .tag.me { background: #e1f3e8; color: #1b5a37; } .tag.ed { background: #fbeeda; color: #633806; } .tag.hid { background: #f5d8d4; color: #7a2018; }
-  .card { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; font-size: 14px; } .card dt { color: var(--muted); } .card dd { margin: 0; overflow-wrap: anywhere; }
-  .card .note { white-space: pre-wrap; margin: 6px 0; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 14px; }
-  .card .a { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  #tabs > button { min-height: 44px; }
+  @media (max-width: 520px) { #tabs { display: grid; grid-template-columns: 1fr 1fr; } #tabs > button { padding: 8px 10px; } }
+  .badge { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--accent-fill); color: var(--accent-ink); font-size: 12px; font-weight: 700; text-align: center; line-height: 1.4; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; } .bar input, .bar select { width: auto; flex: 1; min-width: 140px; }
+  @media (max-width: 479px) { .bar input, .bar select { flex-basis: 100%; } .bar > .go { flex: 1 1 100%; min-height: 46px; } }
+
+  /* Lists and cards: the site's listing cards */
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .item.off, .card.off { opacity: .6; }
+  .item .m { flex: 1; min-width: 0; } .item .t { font-weight: 600; overflow-wrap: anywhere; } .item .s { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .item .a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .item .a button { font-size: 14px; padding: 8px 14px; }
+  @media (max-width: 520px) { .item { flex-wrap: wrap; } .item .m { flex-basis: 100%; } .item .a { justify-content: flex-start; width: 100%; } .item .a button { flex: 1; min-height: 44px; } }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; margin-left: 6px; vertical-align: 1px; background: #2e2e2e; color: #d6d6d6; }
+  .tag.me { background: #1f3326; color: #b7e0c3; } .tag.ed { background: #3c3418; color: #f0d27a; } .tag.hid { background: #3d1c1a; color: #ffb4ab; }
+  .card { padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .card > .t { font-size: 16px; } .card > .t b { font-weight: 600; }
+  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 10px 0; font-size: 14px; } .card dt { color: var(--muted); } .card dd { margin: 0; overflow-wrap: anywhere; }
+  .card .note { white-space: pre-wrap; margin: 8px 0; padding: 9px 12px; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 8px; font-size: 15px; }
+  .card .a { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  @media (max-width: 520px) { .card .a button { flex: 1; min-height: 44px; } }
   .muted { color: var(--muted); font-size: 14px; } .err { color: var(--bad); font-size: 14px; margin-top: 8px; } .ok { color: var(--good); font-size: 14px; }
-  .login { max-width: 360px; margin: 60px auto; } .login button { width: 100%; margin-top: 12px; padding: 11px; }
-  .ov { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.5); overflow-y: auto; padding: 18px 10px; display: flex; justify-content: center; align-items: flex-start; }
-  .ov form { width: 100%; max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 14px; }
-  .ov .acts { display: flex; gap: 8px; margin-top: 14px; position: sticky; bottom: 0; background: var(--panel); padding-top: 8px; } .ov .acts .sp { flex: 1; }
-  .sugbox { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #fbeeda; color: #633806; font-size: 14px; white-space: pre-wrap; }
-  html[data-theme=dark] .sugbox { background: #3c3418; color: #f0d27a; }
-  .orig { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-  .orig.diff { color: var(--accent-strong); }
-  .src { font-size: 13px; color: var(--muted); margin: 0 0 10px; } .src b { font-weight: 600; }
-  .tabs.sub { margin: 4px 0 10px; } .tabs.sub button { font-size: 14px; }
-  .backup { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); } .backup.warn { border-color: var(--bad); }
-  .stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
-  .stat { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 12px; min-width: 92px; line-height: 1.2; } .stat b { font-size: 20px; } .stat span { font-size: 12px; color: var(--muted); }
-  .stat:disabled { opacity: 1; cursor: default; } .stat.on { border-color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent-strong); }
+
+  /* Sign in: a centred card with Dante, as on the site's forms */
+  .login { max-width: 380px; margin: 40px auto; padding: 24px 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; text-align: center; }
+  .login img { width: 88px; height: 88px; display: block; margin: 0 auto 6px; }
+  .login h2 { margin: 0 0 4px; font-size: 26px; } .login p { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+  .login form { text-align: left; } .login button { width: 100%; margin-top: 16px; min-height: 48px; font-size: 16px; border-radius: 12px; }
+  #off { margin: 40px auto; max-width: 480px; } #off p { padding: 16px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 12px; }
+
+  /* Edit dialogs: like the site's suggest form */
+  html:has(.ov) { overflow: hidden; }
+  .ov { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); overflow-y: auto; overscroll-behavior: contain; padding: 20px 12px; display: flex; justify-content: center; align-items: flex-start; }
+  .ov form { width: 100%; max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 14px; margin: auto 0; }
+  .ov h2 { margin-bottom: 6px; }
+  .ov .acts { display: flex; gap: 8px; margin-top: 16px; position: sticky; bottom: -20px; background: var(--panel); padding: 10px 0 24px; margin-bottom: -14px; border-top: 1px solid var(--line); } .ov .acts .sp { flex: 1; }
+  .ov .acts button { min-height: 46px; padding: 10px 20px; border-radius: 12px; font-size: 16px; white-space: nowrap; }
+  @media (max-width: 479px) { .ov { padding: 8px 6px; } .ov form { padding: 16px 14px 10px; } .ov .acts { bottom: -8px; padding-bottom: 14px; } .ov .acts .sp { display: none; } .ov .acts button { flex: 1; padding: 10px 12px; } }
+  .sugbox { margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; background: #3c3418; color: #f0d27a; font-size: 14px; white-space: pre-wrap; }
+  .orig { font-size: 12px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+  .orig.diff { color: var(--accent-text); }
+
+  /* Status lines (feeds, translations, emails, backup) */
+  .src { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 0 0 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; } .src b { font-weight: 600; color: var(--text); }
+  .src button { font-size: 14px; padding: 6px 14px; margin-top: 4px; }
+  .backup { border-left: 3px solid var(--good); } .backup.warn { border-color: var(--bad); border-left-width: 3px; }
+  .tabs.sub { margin: 4px 0 12px; } .tabs.sub button { font-size: 14px; }
+  .tabs.sub button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: var(--bg); }   /* like the site's EN/IT switch */
+
+  /* Counts: the site's day boxes */
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .stat { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 8px 12px; min-width: 96px; border-radius: 12px; line-height: 1.2; }
+  .stat b { font-size: 20px; font-weight: 600; } .stat span { font-size: 12px; color: var(--muted); }
+  .stat:disabled { opacity: 1; cursor: default; } .stat:disabled:hover { border-color: var(--line); }
+  .stat.on { border-color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent-strong); } .stat.on span { color: var(--text); }
+  .stat span { overflow-wrap: normal; }
+  @media (max-width: 479px) { .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .stat { min-width: 0; } }
+
+  /* Tables: rows become cards on phones, with the column name beside each value */
   table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
-  .tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; } .tbl tr:last-child td { border-bottom: 0; }
-  .tbl td.e { font-weight: 600; overflow-wrap: normal; word-break: normal; } .tbl .a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .tbl .a button { font-size: 13px; padding: 6px 10px; white-space: nowrap; }
+  .tbl th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px; border-bottom: 1px solid var(--line); white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; }
+  .tbl td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; } .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td.e { font-weight: 600; overflow-wrap: normal; word-break: normal; } .tbl .a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; } .tbl .a button { font-size: 13px; padding: 6px 12px; min-height: 36px; white-space: nowrap; }
   .tbl .tag { margin-left: 0; white-space: nowrap; }
-  main:has(#t-subs:not([hidden])) { max-width: 1180px; }
-  /* Phones: each row becomes a card, with the column name beside each value. */
   @media (max-width: 760px) {
     table.tbl, .tbl tbody, .tbl tr, .tbl td { display: block; } .tbl thead { display: none; } table.tbl { background: none; border: 0; }
-    .tbl tr { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-    .tbl td { border: 0; padding: 2px 0; display: flex; gap: 10px; } .tbl td::before { content: attr(data-l); flex: 0 0 96px; color: var(--muted); font-size: 13px; }
-    .tbl td.e { font-size: 15px; padding-bottom: 4px; } .tbl td.e::before, .tbl td.acts::before { display: none; }
-    .tbl td.acts { padding-top: 8px; } .tbl .a { justify-content: flex-start; } .tbl .a button { padding: 9px 12px; font-size: 14px; }
+    .tbl tr { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+    .tbl td { border: 0; padding: 3px 0; display: flex; gap: 10px; } .tbl td::before { content: attr(data-l); flex: 0 0 96px; color: var(--muted); font-size: 13px; }
+    .tbl td.e { font-size: 15px; padding-bottom: 6px; overflow-wrap: anywhere; } .tbl td.e::before, .tbl td.acts::before { display: none; }
+    .tbl td.acts { padding-top: 10px; } .tbl .a { justify-content: flex-start; width: 100%; } .tbl .a button { flex: 1; padding: 9px 12px; font-size: 14px; min-height: 44px; }
   }
+  @media (max-width: 359px) { .tbl td::before { flex-basis: 84px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1><a href="/">DanteKnows</a><small>Admin</small></h1>
+  <header class="hd">
+    <a class="brand" href="/" title="Open the public site"><img src="/logo-dante-128.png?v=%BUILD%" alt="" width="44" height="44"><h1>DanteKnows</h1></a>
+    <span class="admtag">Admin</span>
+    <span class="sp"></span>
+    <span class="hacts"><a class="btn" href="/" target="_blank" rel="noopener">View site ↗</a><button type="button" id="logout">Sign out</button></span>
+  </header>
   <div id="login" class="login" hidden>
-    <h2>Sign in</h2>
-    <form id="lf"><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="go" type="submit">Sign in</button><div class="err" id="lerr"></div></form>
+    <img src="/logo-dante-128.png?v=%BUILD%" alt="" width="88" height="88">
+    <h2>Admin sign in</h2>
+    <p>For the DanteKnows team only.</p>
+    <form id="lf"><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="go" type="submit">Sign in</button><div class="err" id="lerr" role="alert"></div></form>
   </div>
   <div id="off" hidden><p>The admin is turned off. Set the <code>ADMIN_PASSWORD</code> setting on the server and restart it.</p></div>
   <div id="app" hidden>
-    <div class="tabs" id="tabs">
+    <nav class="tabs" id="tabs" aria-label="Admin sections">
       <button type="button" data-tab="sugg">Suggestions<span class="badge" id="nb" hidden></span></button>
       <button type="button" data-tab="events">Events</button>
       <button type="button" data-tab="markets">Markets</button>
       <button type="button" data-tab="subs">Subscribers</button>
-      <span class="sp"></span>
-      <a class="btn" href="/" target="_blank" rel="noopener">View site ↗</a>
-      <button type="button" id="logout">Sign out</button>
-    </div>
+    </nav>
     <section id="t-sugg"></section>
     <section id="t-events"></section>
     <section id="t-markets"></section>
@@ -227,7 +293,7 @@ function renderEvents() {
   if (R) st.append(el('br'), el('b', { textContent: 'Reminder emails: ' }), (R.on ? 'on (from ' + R.from + ')' : 'off (RESEND_API_KEY is not set; reminders are kept and wait)') + '. ' + R.pending + ' waiting' + (R.next ? ' (next ' + fmt(R.next) + ')' : '') + ', ' + R.sent + ' sent, ' + R.cancelled + ' cancelled, ' + R.missed + ' missed' + (R.failed ? ', ' + R.failed + ' failed' : '') + '.' + (R.lastError ? ' Last error: ' + R.lastError : ''));
   const U = D.updates;
   if (U) st.append(el('br'), el('b', { textContent: 'Get updates emails: ' }), (U.on ? 'on' : 'off (RESEND_API_KEY is not set; sign-ups are kept, no emails go out)') + '. ' + U.active + ' subscribed (' + U.weekly + ' weekly, ' + (U.active - U.weekly) + ' daily), ' + U.pending + ' waiting to confirm, ' + U.digests + ' digests sent, ' + U.unsubscribed + ' unsubscribed. ' + U.tracked + ' listings tracked for "new".' + (U.lastError ? ' Last error: ' + U.lastError : ''));
-  st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', style: 'padding:8px 10px;font-size:13px', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
+  st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
   box.append(st);
   const l = el('div', { className: 'list' }); box.append(l);
   function drawList() {
@@ -298,7 +364,7 @@ function editEvent(own, vals, sugg, feedOrig) {
   const save = el('button', { type: 'submit', className: 'go', textContent: sugg ? 'Save and approve' : 'Save' });
   acts.append(el('button', { type: 'button', textContent: 'Cancel', onclick: () => ov.remove() }), el('span', { className: 'sp' }), save);
   form.append(acts);
-  const ov = el('div', { className: 'ov' }, form);
+  const ov = el('div', { className: 'ov' }, form); dialog(ov, form);
   form.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = ''; save.disabled = true;
     const ev = {}; for (const k of ['title', 'date', 'endDate', 'from', 'to', 'where', 'url', 'desc', 'category', 'kind', 'area', 'image']) ev[k] = f[k].value.trim();
@@ -352,7 +418,7 @@ function editMarket(m, sugg) {
     err);
   const save = el('button', { type: 'submit', className: 'go', textContent: sugg ? 'Save and approve' : 'Save' });
   form.append(el('div', { className: 'acts' }, el('button', { type: 'button', textContent: 'Cancel', onclick: () => ov.remove() }), el('span', { className: 'sp' }), save));
-  const ov = el('div', { className: 'ov' }, form);
+  const ov = el('div', { className: 'ov' }, form); dialog(ov, form);
   form.onsubmit = async (e) => {
     e.preventDefault(); err.textContent = ''; save.disabled = true;
     const g = (k) => f[k].value.trim(), pair = (a, b) => (g(a) || g(b) ? { ...(g(a) ? { en: g(a) } : {}), ...(g(b) ? { it: g(b) } : {}) } : '');
@@ -481,6 +547,8 @@ function downloadCsv(list) {
   const a = el('a', { href: URL.createObjectURL(blob), download: 'danteknows-subscribers-' + new Date().toISOString().slice(0, 10) + '.csv' });
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
+// Edit forms are dialogs: screen readers announce them by their title.
+function dialog(ov, form) { const h = form.querySelector('h2'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); if (h) ov.setAttribute('aria-label', h.textContent); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = document.querySelector('.ov'); if (o) o.remove(); } });
 </script>
 </body>
