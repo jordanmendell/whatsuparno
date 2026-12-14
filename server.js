@@ -112,6 +112,7 @@ function florenceList() {
     if (o.q == null && d.q != null) o.q = d.q;
     if (o.area == null && d.area != null) o.area = d.area;
     if (o.icon == null && d.icon != null) o.icon = d.icon;
+    if (o.freeDays == null && d.freeDays != null) o.freeDays = d.freeDays;   // free-entry days (state museums: first Sunday), from florence-museums.json
     if (d.id === 'museo-stibbert' && o.cat === 'exhibition') { o.cat = 'museum'; if (o.icon === 'exhibition') o.icon = 'museum'; }   // saved before the Museums category existed
     if (Array.isArray(o.schedules) && Array.isArray(d.schedules)) o.schedules = o.schedules.map((sc, i) => (sc && sc.q == null && d.schedules[i] && d.schedules[i].q != null ? { ...sc, q: d.schedules[i].q } : sc));
     return o;
