@@ -230,12 +230,12 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     const L = T[lang];
     const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>' + L.h + ' · DanteKnows</title>'
       + '<style>body{margin:0;background:#121212;color:#fff;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}main{max-width:560px;margin:0 auto;padding:24px 16px 40px}a{color:#fff;text-underline-offset:3px;text-decoration-color:#e8322f}'
-      + '.top{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:6px}.top span{font-family:Georgia,serif;font-size:22px}h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:8px 0 14px}h2{font-size:15px;font-weight:600;color:#a6a6a6;margin:26px 0 8px}'
+      + 'img.hero{display:block;width:100%;height:auto;margin:6px 0 0}.top{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:6px}.top span{font-family:Georgia,serif;font-size:22px}h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:8px 0 14px}h2{font-size:15px;font-weight:600;color:#a6a6a6;margin:26px 0 8px}'
       + 'ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 8px;background:#1c1c1c;border:1px solid #2e2e2e;border-radius:12px}li>div{flex:1;min-width:0}li a{font-weight:600;text-decoration:none}li small{display:block;color:#a6a6a6;font-size:14px}li small.e{color:#ff6b5e}'
       + 'li button{flex:none;width:auto;margin:0;padding:9px 14px;background:none;border:1px solid #3a3a3a;font-weight:500;font-size:15px}button{width:100%;padding:14px;border:0;border-radius:12px;background:#e8322f;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}button:disabled{opacity:.6}'
       + 'button.all{background:none;border:1px solid #3a3a3a}.m{color:#a6a6a6;font-size:15px}.ok{color:#9bbf8f}label{display:block;font-size:14px;color:#a6a6a6}input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-size:16px;color:#fff;background:#121212;border:1px solid #2e2e2e;border-radius:10px}.hp{position:absolute;left:-9999px;width:1px;height:1px}#lm{font-size:15px}'
       + 'p.f{color:#a6a6a6;font-size:14px;margin-top:28px}</style></head>'
-      + '<body><main><a class="top" href="/' + (lang === 'it' ? '?lang=it' : '') + '"><img src="/logo-dante-128.png" width="44" height="44" alt=""><span>DanteKnows</span></a><h1>' + L.h + '</h1>' + body
+      + '<body><main><a class="top" href="/' + (lang === 'it' ? '?lang=it' : '') + '"><img src="/logo-dante-128.png" width="44" height="44" alt=""><span>DanteKnows</span></a><img class="hero" src="/dante-remind.jpg?v=1" width="900" height="595" alt="' + esc(lang === 'it' ? 'Dante: \u00abMi hai chiesto di ricordartelo\u00bb' : 'Dante: \u201cYou asked me to remind you about this\u201d') + '"><h1>' + L.h + '</h1>' + body
       + '<p class="f"><a href="/' + (lang === 'it' ? '?lang=it' : '') + '">' + L.home + '</a> · <a href="/privacy">Privacy</a></p></main></body></html>';
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
     res.end(html);
@@ -318,8 +318,8 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     const dir = s.q ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(s.q) : '';
     const cancel = cancelUrl(secret, r.email, lang);
     const lead = LEAD_TEXT[lang][r.lead] || '';
-    const fire = Date.parse(r.fireAt), fl = new Date(fire + romeOffset(fire)).toISOString();
-    const fireText = dateText(fl.slice(0, 10), fl.slice(11, 16), lang);
+    const fire = Date.parse(r.fireAt), fl = Number.isFinite(fire) ? new Date(fire + romeOffset(fire)).toISOString() : '';
+    const fireText = fl ? dateText(fl.slice(0, 10), fl.slice(11, 16), lang) : '';
     const one = conf ? cancelOneUrl(secret, r) : '';
     const intro = conf
       ? E('Your reminder is set. We will email you on ' + fireText + '. Changed your mind? Cancel it with the button below.', 'Il tuo promemoria è impostato. Ti scriviamo ' + fireText + '. Hai cambiato idea? Annullalo con il pulsante qui sotto.')
@@ -334,6 +334,8 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#121212"><tr><td align="center" style="padding:24px 12px">'
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#ffffff">'
       + '<tr><td style="padding:0 4px 18px"><a href="' + esc(site + (lang === 'it' ? '/?lang=it' : '/')) + '" style="text-decoration:none;color:#ffffff"><img src="' + esc(site) + '/logo-dante-128.png" width="48" height="48" alt="" style="vertical-align:middle;border:0"> <span style="font-family:Georgia,\'Times New Roman\',serif;font-size:24px;vertical-align:middle;color:#ffffff">DanteKnows</span></a></td></tr>'
+      // Jordan's Dante with the speech bubble "You asked me to remind you about this" (transparent background flattened onto #121212). Reminder emails only; the text below says the same for anyone with images off.
+      + (conf ? '' : '<tr><td style="padding:0 0 14px"><img src="' + esc(site) + '/dante-remind.jpg" width="520" alt="' + esc(E('Dante: \u201cYou asked me to remind you about this\u201d', 'Dante: \u00abMi hai chiesto di ricordartelo\u00bb')) + '" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;color:#a6a6a6;font-size:14px"></td></tr>')
       + '<tr><td style="background:#1c1c1c;border:1px solid #2e2e2e;border-top:3px solid #e8322f;border-radius:16px;padding:22px 20px">'
       + '<p style="margin:0 0 6px;color:#ff6b5e;font-size:13px;letter-spacing:.06em;text-transform:uppercase">' + (conf ? E('Reminder set', 'Promemoria impostato') : E('Your reminder', 'Il tuo promemoria')) + '</p>'
       + '<h1 style="margin:0 0 12px;font-family:Georgia,\'Times New Roman\',serif;font-weight:400;font-size:26px;line-height:1.2;color:#ffffff">' + esc(title) + '</h1>'
