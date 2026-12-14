@@ -101,6 +101,7 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
   .ic-coral { fill: #FAECE7; stroke: #993C1D; } .ic-amber { fill: #FAEEDA; stroke: #854F0B; } .ic-pink { fill: #FBEAF0; stroke: #993556; } .ic-purple { fill: #EEEDFE; stroke: #534AB7; } .ic-green { fill: #EAF3DE; stroke: #3B6D11; } .ic-teal { fill: #E1F5EE; stroke: #0F6E56; } .ic-gray { fill: #F1EFE8; stroke: #5F5E5A; }
   html[data-theme=dark] .ic-coral { fill: #712B13; } html[data-theme=dark] .ic-amber { fill: #633806; } html[data-theme=dark] .ic-pink { fill: #72243E; } html[data-theme=dark] .ic-purple { fill: #3C3489; } html[data-theme=dark] .ic-green { fill: #27500A; } html[data-theme=dark] .ic-teal { fill: #085041; } html[data-theme=dark] .ic-gray { fill: #444441; }
   .thumb { flex: none; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; }
+  a.tlink { display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; } a.tlink:active { opacity: .75; }
   .thumb svg, .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .cmain { min-width: 0; flex: 1; }
   .cbody { display: block; color: inherit; text-decoration: none; }
@@ -481,7 +482,15 @@ function card(it, s, ms, today) {
   if (q) acts.push(el('a', { href: dirUrl(q), target: '_blank', rel: 'noopener', textContent: t('directions') }));
   if (own) acts.push(el('span', { className: 'cic2' }, ...(canRemind(it) ? [remindIcon(it)] : []), recButton(it)));   // bell and thumb stay together at the right
   if (acts.length) main.append(el('div', { className: 'cal' }, ...acts));
-  wrap.append(thumb(it), main);
+  // The picture opens the same page as the title. It is a second link to the same place, so it stays out of the tab order and
+  // screen readers (the title link already covers both); a listing that links nowhere keeps a plain picture.
+  let pic = thumb(it);
+  if (body.tagName === 'A') {
+    pic = el('a', { className: 'thumb tlink', href: body.getAttribute('href'), tabIndex: -1, onclick: body.onclick }); pic.setAttribute('aria-hidden', 'true');
+    if (body.target) { pic.target = body.target; pic.rel = 'noopener'; }
+    pic.append(...thumb(it).childNodes);
+  }
+  wrap.append(pic, main);
   if (own || it.href) wrap.append(el('span', { className: 'chev', 'aria-hidden': 'true', textContent: '\u203a' }));
   return wrap;
 }
