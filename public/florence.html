@@ -625,7 +625,7 @@ function drawUpdBanner() {
   let off = false; try { off = !!(localStorage.getItem('dkUpd') || localStorage.getItem('dkUpdHide')); } catch {}
   if (off || !loaded) return;
   const c = updCat(), noun = c ? UPD_NOUN[lang][c] : '';
-  const img = el('img', { src: '/logo-dante-128.png?v=%BUILD%', alt: '', width: 46, height: 46 });
+  const img = el('img', { src: '/dante-face-128.png?v=%BUILD%', alt: '', width: 46, height: 46 });
   const x = el('button', { type: 'button', className: 'x', textContent: '\u00d7', onclick: () => { try { localStorage.setItem('dkUpdHide', '1'); } catch {} box.textContent = ''; } }); x.setAttribute('aria-label', t('close'));
   box.append(el('div', { className: 'updban' }, img, el('div', {}, el('b', { textContent: c ? t('updHc').replace('{c}', noun) : t('updH') }), el('p', { textContent: c ? t('updPc') : t('updP') }),
     el('button', { type: 'button', className: 'go', textContent: c ? t('updGoc').replace('{c}', noun) : t('updGo'), onclick: () => openUpdates(c) })),
