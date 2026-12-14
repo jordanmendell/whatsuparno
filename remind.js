@@ -105,7 +105,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     const E = (en, itx) => (lang === 'it' ? itx : en);
     const ok = { ok: true };
     if (str(x.website, 200)) return send(req, res, 200, ok);   // honeypot: pretend it worked
-    if (!(Number(x.elapsed) >= 2000)) return send(req, res, 400, { error: E('That was quick. Please check the form and send it again.', 'Troppo veloce. Controlla il modulo e invialo di nuovo.') });
+    if (!(Number(x.elapsed) >= 2000)) return send(req, res, 400, { error: E('That was quick, even for me. Please check the form and send it again.', 'Troppo veloce, persino per me. Controlla il modulo e invialo di nuovo.') });
     const email = str(x.email, 200).toLowerCase();
     if (!EMAIL.test(email) || email.length > 120) return send(req, res, 400, { error: E('Please check your email address.', 'Controlla il tuo indirizzo email.') });
     const id = str(x.id, 220), date = str(x.date, 10), lead = str(x.lead, 10);
@@ -118,11 +118,11 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     if (!sc) return send(req, res, 400, { error: E('It is not on that day. Please pick another.', 'Quel giorno non c\u2019è. Scegline un altro.') });
     const start = sc.from && TIME.test(sc.from) ? sc.from : '';
     const fire = fireTime(date, start, lead);
-    if (fire == null || fire < now + 60e3) return send(req, res, 400, { error: E('That time has already passed. Please pick a later reminder.', 'Quell\u2019orario è già passato. Scegli un altro promemoria.') });
+    if (fire == null || fire < now + 60e3) return send(req, res, 400, { error: E('That moment has passed, and even I can\u2019t go back. Please pick a later reminder.', 'Quel momento è passato, e nemmeno io torno indietro. Scegli un promemoria più tardi.') });
 
     const d = read();
     const pending = d.reminders;
-    if (pending.length >= MAX_PENDING) return send(req, res, 503, { error: E('Reminders are full right now. Please try again in a few days.', 'Al momento i promemoria sono al completo. Riprova tra qualche giorno.') });
+    if (pending.length >= MAX_PENDING) return send(req, res, 503, { error: E('My list is full right now. Please try again in a few days.', 'La mia lista è piena. Riprova tra qualche giorno.') });
     if (pending.some((r) => r.email === email && r.listing === id && r.date === date && r.lead === lead)) return send(req, res, 200, { ...ok, fireAt: new Date(fire).toISOString() });   // the same one twice
     // Each new reminder sends a confirmation to the typed address, so one address gets at most PER_EMAIL_HOUR of them an hour.
     if (pending.filter((r) => r.email === email && Date.parse(r.created) > now - 3600e3).length >= PER_EMAIL_HOUR) return send(req, res, 429, { error: E('That address has had several reminders set in the last hour. Please try again later.', 'Per questo indirizzo sono stati impostati diversi promemoria nell\u2019ultima ora. Riprova più tardi.') });
@@ -155,18 +155,18 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
   //                               that emails the address link; it answers the same whatever the address, so it reveals nothing.
   const fireText = (r, lang) => { const f = Date.parse(r.fireAt), fl = new Date(f + romeOffset(f)).toISOString(); return dateText(fl.slice(0, 10), fl.slice(11, 16), lang); };
   const T = {
-    en: { h: 'My reminders', none: 'There are no reminders waiting for this address. Once a reminder is sent, we delete your address.', gone: 'This reminder has already been sent or cancelled.',
-      emailOn: 'Email on {w}', remove: 'Remove', removeAll: 'Remove all', removed: 'Removed.', allGone: 'Done. Your reminders are removed and your address is deleted from our list.',
+    en: { h: 'My reminders', none: 'Nothing waiting for this address. Once I’ve sent a reminder, I delete your address.', gone: 'This reminder has already been sent or cancelled.',
+      emailOn: 'Email on {w}', remove: 'Remove', removeAll: 'Remove all', removed: 'Removed.', allGone: 'Done. Your reminders are removed and I’ve deleted your address.',
       count1: 'You have 1 reminder waiting.', countN: 'You have {n} reminders waiting.', seeAll: 'See all {n} reminders for this address',
       device: 'Set on this device', deviceNone: 'No reminders set from this device are waiting.', linkH: 'All reminders for your email',
-      linkP: 'Enter your email and we will send you a private link to see and remove every reminder for it.', email: 'Your email', send: 'Email me my link',
-      sent: 'If there are reminders for that address, we have emailed it a link. It can take a minute to arrive.', fail: 'Could not send. Please try again.', sending: 'Sending…', home: 'Back to DanteKnows' },
-    it: { h: 'I miei promemoria', none: 'Non ci sono promemoria in attesa per questo indirizzo. Dopo l’invio di un promemoria cancelliamo il tuo indirizzo.', gone: 'Questo promemoria è già stato inviato o annullato.',
-      emailOn: 'Email {w}', remove: 'Rimuovi', removeAll: 'Rimuovi tutti', removed: 'Rimosso.', allGone: 'Fatto. I tuoi promemoria sono rimossi e il tuo indirizzo è stato cancellato.',
+      linkP: 'Enter your email and I’ll send you a private link to see and remove every reminder for it.', email: 'Your email', send: 'Email me my link',
+      sent: 'If there are reminders for that address, I’ve emailed it a link. It can take a minute to arrive.', fail: 'Could not send. Please try again.', sending: 'Sending…', home: 'Back to DanteKnows' },
+    it: { h: 'I miei promemoria', none: 'Nessun promemoria in attesa per questo indirizzo. Dopo l’invio, cancello il tuo indirizzo.', gone: 'Questo promemoria è già stato inviato o annullato.',
+      emailOn: 'Email {w}', remove: 'Rimuovi', removeAll: 'Rimuovi tutti', removed: 'Rimosso.', allGone: 'Fatto. I tuoi promemoria sono rimossi e ho cancellato il tuo indirizzo.',
       count1: 'Hai 1 promemoria in attesa.', countN: 'Hai {n} promemoria in attesa.', seeAll: 'Vedi tutti i {n} promemoria per questo indirizzo',
       device: 'Impostati su questo dispositivo', deviceNone: 'Nessun promemoria impostato da questo dispositivo è in attesa.', linkH: 'Tutti i promemoria della tua email',
-      linkP: 'Inserisci la tua email e ti mandiamo un link privato per vedere e rimuovere tutti i suoi promemoria.', email: 'La tua email', send: 'Mandami il link',
-      sent: 'Se ci sono promemoria per quell’indirizzo, gli abbiamo mandato un link. Può volerci un minuto.', fail: 'Invio non riuscito. Riprova.', sending: 'Invio…', home: 'Torna a DanteKnows' }
+      linkP: 'Inserisci la tua email e ti mando un link privato per vedere e rimuovere tutti i suoi promemoria.', email: 'La tua email', send: 'Mandami il link',
+      sent: 'Se ci sono promemoria per quell’indirizzo, gli ho mandato un link. Può volerci un minuto.', fail: 'Invio non riuscito. Riprova.', sending: 'Invio…', home: 'Torna a DanteKnows' }
   };
   const ok1 = (secret, id, t) => t.length === 32 && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(oneToken(secret, id)));
   const okAddr = (secret, email, t) => t.length === 32 && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(tokenFor(secret, email)));
@@ -322,8 +322,8 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     const fireText = fl ? dateText(fl.slice(0, 10), fl.slice(11, 16), lang) : '';
     const one = conf ? cancelOneUrl(secret, r) : '';
     const intro = conf
-      ? E('Your reminder is set. We will email you on ' + fireText + '. Changed your mind? Cancel it with the button below.', 'Il tuo promemoria è impostato. Ti scriviamo ' + fireText + '. Hai cambiato idea? Annullalo con il pulsante qui sotto.')
-      : E('You asked us to remind you about this.', 'Ci hai chiesto di ricordartelo.') + ' ' + lead;
+      ? E('Noted. I\u2019ll write to you on ' + fireText + '. Changed your mind? Cancel it with the button below.', 'Segnato. Ti scrivo ' + fireText + '. Hai cambiato idea? Annullalo con il pulsante qui sotto.')
+      : E('You asked me to remind you, so here I am.', 'Mi hai chiesto di ricordartelo, ed eccomi qui.') + ' ' + lead;
     const hours = loc(s.text, lang);
     const subject = conf ? E('Reminder set: ', 'Promemoria impostato: ') + title : (r.lead === '1h' || r.lead === '3h' || r.lead === 'morning' ? E('Today: ', 'Oggi: ') : r.lead === '1d' || r.lead === 'eve' ? E('Tomorrow: ', 'Domani: ') : E('Coming up: ', 'In arrivo: ')) + title;
     const row = (label, value) => '<tr><td style="padding:6px 0;width:72px;vertical-align:top;color:#a6a6a6;font-size:14px">' + esc(label) + '</td><td style="padding:6px 0;color:#ffffff;font-size:16px;line-height:1.4">' + value + '</td></tr>';
@@ -352,9 +352,9 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
       + '</td></tr>'
       + '<tr><td style="padding:18px 6px 0;color:#a6a6a6;font-size:13px;line-height:1.5">'
       + (conf
-        ? E('You get this email because someone (we hope you) asked DanteKnows for a reminder at this address. If it wasn\u2019t you, cancel it and we will delete your address. We use it only for this reminder and delete it once it is sent.', 'Ricevi questa email perché qualcuno (speriamo tu) ha chiesto a DanteKnows un promemoria a questo indirizzo. Se non sei stato tu, annullalo e cancelleremo il tuo indirizzo. Lo usiamo solo per questo promemoria e lo cancelliamo dopo l\u2019invio.')
+        ? E('You get this email because someone (I hope you) asked me for a reminder at this address. If it wasn\u2019t you, cancel it and I will delete your address. I use it only for this reminder and delete it once it is sent.', 'Ricevi questa email perché qualcuno (spero tu) mi ha chiesto un promemoria a questo indirizzo. Se non sei stato tu, annullalo e cancellerò il tuo indirizzo. Lo uso solo per questo promemoria e lo cancello dopo l\u2019invio.')
           + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('See or remove all your reminders', 'Vedi o rimuovi tutti i tuoi promemoria') + '</a>.'
-        : E('You get this email because someone (we hope you) asked DanteKnows for a reminder at this address. We used your address only for this and have now deleted it, unless you have other reminders waiting.', 'Ricevi questa email perché qualcuno (speriamo tu) ha chiesto a DanteKnows un promemoria a questo indirizzo. Lo abbiamo usato solo per questo e ora lo abbiamo cancellato, a meno che tu non abbia altri promemoria in attesa.')
+        : E('You get this because someone (I hope you) asked me for a reminder at this address. I used it only for this and have now deleted it, unless you have other reminders waiting.', 'Ricevi questa email perché qualcuno (spero tu) mi ha chiesto un promemoria a questo indirizzo. L\u2019ho usato solo per questo e ora l\u2019ho cancellato, a meno che tu non abbia altri promemoria in attesa.')
           + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('See or remove your other reminders', 'Vedi o rimuovi gli altri promemoria') + '</a>.')
       + '<br><br><span style="font-family:Georgia,serif;color:#ffffff">DanteKnows</span> \u00b7 ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.')
       + '</td></tr></table></td></tr></table></body></html>';

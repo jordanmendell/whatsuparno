@@ -196,14 +196,14 @@
   // Ongoing listings (museums, long exhibitions) get a date box; others a choice of their next dates.
   // Lead times match fireTime in remind.js on the server.
   var R = {
-    en: { h: 'Remind me', p: 'We will email you about {t}.', which: 'Which date?', day: 'Which day are you going?', closed: 'It is not open that day. Please pick another.',
-      when: 'When should we email you?', l1h: '1 hour before', l3h: '3 hours before', lmorning: 'The morning of', l1d: 'The day before', leve: 'The evening before', l1w: 'A week before',
-      none: 'It is too soon for a reminder on this date.', email: 'Your email', priv: 'We use your email only for this reminder (a confirmation now, the reminder later) and delete it once it is sent. Every email has a link to cancel.',
-      send: 'Remind me', ok: 'Reminder set', okP: 'We will email {e} on {w}.', conf: 'We have sent you a confirmation with a link to cancel it.', mine: 'See all my reminders', bad: 'Please check your email address.' },
-    it: { h: 'Ricordamelo', p: 'Ti mandiamo un’email per {t}.', which: 'Quale data?', day: 'In che giorno ci vai?', closed: 'Quel giorno è chiuso. Scegline un altro.',
-      when: 'Quando vuoi l’email?', l1h: '1 ora prima', l3h: '3 ore prima', lmorning: 'La mattina stessa', l1d: 'Il giorno prima', leve: 'La sera prima', l1w: 'Una settimana prima',
-      none: 'È troppo presto per un promemoria in questa data.', email: 'La tua email', priv: 'Usiamo la tua email solo per questo promemoria (una conferma ora, il promemoria poi) e la cancelliamo dopo l\u2019invio. Ogni email ha un link per annullare.',
-      send: 'Ricordamelo', ok: 'Promemoria impostato', okP: 'Ti scriviamo a {e} {w}.', conf: 'Ti abbiamo mandato una conferma con un link per annullarlo.', mine: 'Vedi tutti i miei promemoria', bad: 'Controlla il tuo indirizzo email.' }
+    en: { h: 'Remind me', p: 'I’ll email you about {t}.', which: 'Which date?', day: 'Which day are you going?', closed: 'It is not open that day. Please pick another.',
+      when: 'When shall I write to you?', l1h: '1 hour before', l3h: '3 hours before', lmorning: 'The morning of', l1d: 'The day before', leve: 'The evening before', l1w: 'A week before',
+      none: 'It is too soon for a reminder on this date.', email: 'Your email', priv: 'I use your email only for this reminder (a confirmation now, the reminder later) and delete it once it’s sent. Every email has a link to cancel.',
+      send: 'Remind me', ok: 'Reminder set', okP: 'I’ll write to {e} on {w}.', conf: 'I’ve sent a confirmation too, with a link to cancel.', mine: 'See all my reminders', bad: 'Please check your email address.' },
+    it: { h: 'Ricordamelo', p: 'Ti scrivo per ricordarti {t}.', which: 'Quale data?', day: 'In che giorno ci vai?', closed: 'Quel giorno è chiuso. Scegline un altro.',
+      when: 'Quando vuoi che ti scriva?', l1h: '1 ora prima', l3h: '3 ore prima', lmorning: 'La mattina stessa', l1d: 'Il giorno prima', leve: 'La sera prima', l1w: 'Una settimana prima',
+      none: 'È troppo presto per un promemoria in questa data.', email: 'La tua email', priv: 'Uso la tua email solo per questo promemoria (una conferma ora, il promemoria poi) e la cancello dopo l\u2019invio. Ogni email ha un link per annullare.',
+      send: 'Ricordamelo', ok: 'Promemoria impostato', okP: 'Scriverò a {e} {w}.', conf: 'Ti ho mandato anche una conferma, con un link per annullare.', mine: 'Vedi tutti i miei promemoria', bad: 'Controlla il tuo indirizzo email.' }
   };
   css += '.wsg .lead{display:flex;flex-direction:column;gap:6px;margin-top:6px}'
     + '.wsg .lead label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:16px;cursor:pointer}'
@@ -312,15 +312,15 @@
   // WASuggest.updates(lang, preset, onDone): sign up for emails of new listings in chosen categories (weekly or daily).
   // The server sends a confirm email; nothing else is sent until the link in it is used. preset: categories ticked to start with.
   var U = {
-    en: { h: 'Get updates', p: 'Tell us what you like. We email you when new things are added to DanteKnows.', what: 'What should we tell you about?', all: 'Select all', none: 'Clear',
+    en: { h: 'Get updates', p: 'Tell me what you like, and I’ll write when something new turns up.', what: 'What shall I tell you about?', all: 'Select all', none: 'Clear',
       how: 'How often?', week: 'Weekly digest', weekS: 'Thursday morning, plans for the weekend', day: 'Daily digest', dayS: '8am, only on days with something new', rec: 'Suggested',
       email: 'Your email', priv: 'Only used for these updates. Every email has a one-click unsubscribe.', send: 'Subscribe', pick: 'Pick at least one thing to hear about.', bad: 'Please check your email address.',
-      doneH: 'Check your email', doneP: 'We sent a link to {e}. Tap it to start your updates. Nothing is sent until you do.', doneS: 'Not there? Look in spam, or try again in a few minutes.', off: 'Thanks! Our email isn’t switched on yet. As soon as it is, we will send you a link to confirm.', ok: 'Done',
+      doneH: 'Check your email', doneP: 'I’ve sent a link to {e}. Tap it and we’re on. Until then, I won’t write a word.', doneS: 'Not there? Look in spam, or try again in a few minutes.', off: 'Thanks! My email isn’t switched on yet. As soon as it is, I’ll send you a link to confirm.', ok: 'Done',
       market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals' },
-    it: { h: 'Ricevi le novità', p: 'Dicci cosa ti piace. Ti scriviamo quando aggiungiamo qualcosa di nuovo su DanteKnows.', what: 'Di cosa vuoi sapere?', all: 'Seleziona tutto', none: 'Deseleziona',
+    it: { h: 'Ricevi le novità', p: 'Dimmi cosa ti piace e ti scrivo quando arriva qualcosa di nuovo.', what: 'Di cosa vuoi che ti scriva?', all: 'Seleziona tutto', none: 'Deseleziona',
       how: 'Ogni quanto?', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina, per organizzare il weekend', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', rec: 'Consigliato',
       email: 'La tua email', priv: 'Usata solo per questi aggiornamenti. Ogni email ha un link per annullare l’iscrizione con un tocco.', send: 'Iscriviti', pick: 'Scegli almeno una categoria.', bad: 'Controlla il tuo indirizzo email.',
-      doneH: 'Controlla la tua email', doneP: 'Abbiamo inviato un link a {e}. Toccalo per attivare gli aggiornamenti. Finché non lo fai, non inviamo nulla.', doneS: 'Non è arrivata? Guarda nello spam, o riprova tra qualche minuto.', off: 'Grazie! Le nostre email non sono ancora attive. Appena lo saranno, ti mandiamo un link per confermare.', ok: 'Fatto',
+      doneH: 'Controlla la tua email', doneP: 'Ho mandato un link a {e}. Toccalo e si parte. Fino ad allora non ti scrivo una parola.', doneS: 'Non è arrivata? Guarda nello spam, o riprova tra qualche minuto.', off: 'Grazie! Le mie email non sono ancora attive. Appena lo saranno, ti mando un link per confermare.', ok: 'Fatto',
       market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni' }
   };
   var UCATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'festival'], UICON = { market: 'food', christmas: 'xmas', event: 'event' };

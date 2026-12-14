@@ -117,7 +117,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     const x = await body(req, 4096);
     const lang = x.lang === 'it' ? 'it' : 'en', E = (en, it) => (lang === 'it' ? it : en);
     if (str(x.website, 200)) return send(req, res, 200, { ok: true });   // honeypot
-    if (!(Number(x.elapsed) >= 2000)) return send(req, res, 400, { error: E('That was quick. Please check the form and send it again.', 'Troppo veloce. Controlla il modulo e invialo di nuovo.') });
+    if (!(Number(x.elapsed) >= 2000)) return send(req, res, 400, { error: E('That was quick, even for me. Please check the form and send it again.', 'Troppo veloce, persino per me. Controlla il modulo e invialo di nuovo.') });
     const email = str(x.email, 200).toLowerCase();
     if (!EMAIL.test(email) || email.length > 120) return send(req, res, 400, { error: E('Please check your email address.', 'Controlla il tuo indirizzo email.') });
     const cats = pickCats(x.cats), freq = FREQS.includes(x.freq) ? x.freq : 'week';
@@ -128,7 +128,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     const day = new Date(now - 864e5).toISOString();
     if (s && (s.confirmSent || []).filter((t) => t > day).length >= CONFIRMS_PER_DAY) return send(req, res, 200, { ok: true });   // same answer; no more emails today
     if (!s) {
-      if (d.subs.length >= MAX_SUBS) return send(req, res, 503, { error: E('Sign-ups are full right now. Please try again in a few days.', 'Al momento le iscrizioni sono al completo. Riprova tra qualche giorno.') });
+      if (d.subs.length >= MAX_SUBS) return send(req, res, 503, { error: E('My list is full right now. Please try again in a few days.', 'La mia lista è piena. Riprova tra qualche giorno.') });
       s = { id: 'u' + now.toString(36) + crypto.randomBytes(5).toString('hex'), email, lang, cats, freq, status: 'pending', created: new Date(now).toISOString(), confirmSent: [] };
       d.subs.push(s);
     } else if (s.status === 'pending') Object.assign(s, { lang, cats, freq });   // an active one keeps its choices: the email links to the page that changes them
@@ -148,10 +148,10 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
       const what = listText(s.cats, lang), how = s.freq === 'day' ? E('a daily email, at 8am on days with something new', 'un’email al giorno, alle 8, solo quando c’è qualcosa di nuovo') : E('a weekly email, on Thursday mornings', 'un’email a settimana, il giovedì mattina');
       const inner = active
         ? p(E('You are already getting updates at this address. Use the button to change what you get, or to stop them.', 'Ricevi già gli aggiornamenti a questo indirizzo. Usa il pulsante per cambiare cosa ricevi, o per smettere.')) + btn(url, E('Manage updates', 'Gestisci aggiornamenti'), true)
-        : p(E('Tap the button to start getting new ', 'Tocca il pulsante per ricevere le novità in ') + '<b style="color:#ffffff">' + esc(what) + '</b>' + E(' in ', ' con ') + esc(how) + '.') + btn(url, E('Yes, send me updates', 'Sì, inviami gli aggiornamenti'), true)
-          + '<p style="margin:4px 0 0;color:#a6a6a6;font-size:14px;line-height:1.5">' + E('Didn’t ask for this? Ignore this email and we won’t write again. The link works for ' + PENDING_DAYS + ' days.', 'Non sei stato tu? Ignora questa email e non ti scriveremo più. Il link vale ' + PENDING_DAYS + ' giorni.') + '</p>';
+        : p(E('Just checking it was you. Tap the button and I’ll start sending you new ', 'Solo per essere sicuro che sei tu. Tocca il pulsante e comincio a mandarti le novità in ') + '<b style="color:#ffffff">' + esc(what) + '</b>' + E(' in ', ' con ') + esc(how) + '.') + btn(url, E('Yes, send me updates', 'Sì, inviami gli aggiornamenti'), true)
+          + '<p style="margin:4px 0 0;color:#a6a6a6;font-size:14px;line-height:1.5">' + E('Didn’t ask for this? Ignore this email and I won’t write again. The link works for ' + PENDING_DAYS + ' days.', 'Non sei stato tu? Ignora questa email e non ti scriverò più. Il link vale ' + PENDING_DAYS + ' giorni.') + '</p>';
       const html = shell(lang, subject, active ? E('Your updates', 'I tuoi aggiornamenti') : E('One more step', 'Ultimo passo'), active ? E('Manage your updates', 'Gestisci i tuoi aggiornamenti') : E('Confirm your updates', 'Conferma i tuoi aggiornamenti'), inner,
-        E('Someone (we hope you) asked for DanteKnows updates at this address on danteknows.com.', 'Qualcuno (speriamo tu) ha chiesto gli aggiornamenti di DanteKnows per questo indirizzo su danteknows.com.'));
+        E('Someone (I hope you) asked me for DanteKnows updates at this address on danteknows.com.', 'Qualcuno (spero tu) mi ha chiesto gli aggiornamenti di DanteKnows per questo indirizzo su danteknows.com.'));
       const text = subject + '\n\n' + (active ? E('Manage updates', 'Gestisci aggiornamenti') : E('Confirm', 'Conferma')) + ': ' + url + '\n\nDanteKnows';
       await resend({ from, to: [s.email], subject, html, text }, 'dk-upd-confirm-' + s.id + '-' + (s.confirmSent || []).length + '-' + romeDate(Date.now()));
       const cur = read(), x = cur.subs.find((y) => y.id === id); if (x && !x.mailed) { x.mailed = true; writeJson(FILE, cur); }
@@ -162,14 +162,14 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
 
   // ---------- the manage page: /updates ----------
   const T = {
-    en: { h: 'Your updates', hPending: 'Confirm your updates', what: 'What we tell you about', how: 'How often', week: 'Weekly digest', weekS: 'Thursday morning', day: 'Daily digest', dayS: '8am, only on days with something new', lang: 'Language',
-      save: 'Save', saved: 'Saved.', confirm: 'Yes, send me updates', confirmP: 'Tap the button to start your updates. You can change them here any time.', youre: 'You’re in', next: 'Your first email comes on {d}, with anything new in {c}.',
-      breakH: 'Take a break', pause: 'Pause for a month', paused: 'Paused until {d}.', resume: 'Start again now', unsub: 'Unsubscribe from everything', unsubP: 'Unsubscribing deletes your address from our list straight away.',
-      gone: 'You are unsubscribed and your address is deleted from our list. Sorry to see you go.', bad: 'This link doesn’t work any more. If you unsubscribed, your address is already deleted.', for: 'For {e}.', pickOne: 'Pick at least one.', home: 'Back to DanteKnows', see: 'See what’s on now' },
-    it: { h: 'I tuoi aggiornamenti', hPending: 'Conferma gli aggiornamenti', what: 'Di cosa ti scriviamo', how: 'Ogni quanto', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', lang: 'Lingua',
-      save: 'Salva', saved: 'Salvato.', confirm: 'Sì, inviami gli aggiornamenti', confirmP: 'Tocca il pulsante per attivare gli aggiornamenti. Puoi cambiarli qui quando vuoi.', youre: 'Fatto', next: 'La prima email arriva {d}, con le novità in {c}.',
-      breakH: 'Fai una pausa', pause: 'Pausa di un mese', paused: 'In pausa fino al {d}.', resume: 'Riprendi ora', unsub: 'Annulla l’iscrizione', unsubP: 'Annullando l’iscrizione cancelliamo subito il tuo indirizzo.',
-      gone: 'Iscrizione annullata: il tuo indirizzo è stato cancellato. Ci dispiace vederti andare.', bad: 'Questo link non è più valido. Se hai annullato l’iscrizione, il tuo indirizzo è già stato cancellato.', for: 'Per {e}.', pickOne: 'Scegline almeno una.', home: 'Torna a DanteKnows', see: 'Guarda cosa c’è ora' }
+    en: { h: 'Your updates', hPending: 'Confirm your updates', what: 'What I tell you about', how: 'How often', week: 'Weekly digest', weekS: 'Thursday morning', day: 'Daily digest', dayS: '8am, only on days with something new', lang: 'Language',
+      save: 'Save', saved: 'Saved.', confirm: 'Yes, send me updates', confirmP: 'Tap the button to start your updates. You can change them here any time.', youre: 'You’re in', next: 'I’ll write first on {d}, with anything new in {c}.',
+      breakH: 'Take a break', pause: 'Pause for a month', paused: 'Paused until {d}.', resume: 'Start again now', unsub: 'Unsubscribe from everything', unsubP: 'Unsubscribing deletes your address from my list straight away.',
+      gone: 'You’re unsubscribed and I’ve deleted your address. Sorry to see you go. The door stays open.', bad: 'This link doesn’t work any more. If you unsubscribed, your address is already deleted.', for: 'For {e}.', pickOne: 'Pick at least one.', home: 'Back to DanteKnows', see: 'See what’s on now' },
+    it: { h: 'I tuoi aggiornamenti', hPending: 'Conferma gli aggiornamenti', what: 'Di cosa ti scrivo', how: 'Ogni quanto', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', lang: 'Lingua',
+      save: 'Salva', saved: 'Salvato.', confirm: 'Sì, inviami gli aggiornamenti', confirmP: 'Tocca il pulsante per attivare gli aggiornamenti. Puoi cambiarli qui quando vuoi.', youre: 'Fatto', next: 'Ti scrivo per la prima volta {d}, con le novità in {c}.',
+      breakH: 'Fai una pausa', pause: 'Pausa di un mese', paused: 'In pausa fino al {d}.', resume: 'Riprendi ora', unsub: 'Annulla l’iscrizione', unsubP: 'Annullando l’iscrizione cancello subito il tuo indirizzo.',
+      gone: 'Iscrizione annullata e indirizzo cancellato. Mi dispiace vederti andare. La porta resta aperta.', bad: 'Questo link non è più valido. Se hai annullato l’iscrizione, il tuo indirizzo è già stato cancellato.', for: 'Per {e}.', pickOne: 'Scegline almeno una.', home: 'Torna a DanteKnows', see: 'Guarda cosa c’è ora' }
   };
   const longDate = (ms, lang) => new Date(ms).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
 
@@ -292,11 +292,11 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     }
     const kicker = (weekly ? E('This week', 'Questa settimana') : E('Today', 'Oggi')) + ' · ' + new Date().toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
     const h1 = n === 1 ? E('1 new thing in Florence for you', '1 novità a Firenze per te') : n + E(' new things in Florence for you', ' novità a Firenze per te');
-    const inner = '<p style="margin:0;color:#d6d6d6;font-size:15px;line-height:1.5">' + esc((weekly ? E('Added to DanteKnows this past week, in ', 'Aggiunte a DanteKnows nell’ultima settimana, in ') : E('Added to DanteKnows since yesterday, in ', 'Aggiunte a DanteKnows da ieri, in ')) + listText(sub.cats, lang) + '.') + '</p>'
+    const inner = '<p style="margin:0;color:#d6d6d6;font-size:15px;line-height:1.5">' + esc((weekly ? E('Here’s what I found this past week in ', 'Ecco cosa ho trovato nell’ultima settimana per ') : E('Here’s what I found since yesterday in ', 'Ecco cosa ho trovato da ieri per ')) + listText(sub.cats, lang) + '.') + '</p>'
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0">' + rows + '</table>'
       + (more > 0 ? '<p style="margin:12px 0 0;color:#a6a6a6;font-size:15px">' + esc(E('And ' + more + ' more on the site.', 'E altre ' + more + ' sul sito.')) + '</p>' : '')
       + '<div style="height:16px"></div>' + btn(site + (lang === 'it' ? '/?lang=it' : '/'), E('See everything on DanteKnows', 'Vedi tutto su DanteKnows'), true);
-    const foot = esc(E('You get this because you asked for ' + (weekly ? 'weekly' : 'daily') + ' ' + listText(sub.cats, lang) + ' updates.', 'Ricevi questa email perché hai chiesto gli aggiornamenti ' + (weekly ? 'settimanali' : 'giornalieri') + ' per ' + listText(sub.cats, lang) + '.'))
+    const foot = esc(E('You asked me for ' + (weekly ? 'weekly' : 'daily') + ' ' + listText(sub.cats, lang) + ' updates, so here they are.', 'Mi hai chiesto gli aggiornamenti ' + (weekly ? 'settimanali' : 'giornalieri') + ' per ' + listText(sub.cats, lang) + ': eccoli.'))
       + '<br><a href="' + esc(manage) + '" style="color:#ffffff">' + E('Manage updates', 'Gestisci aggiornamenti') + '</a> · <a href="' + esc(manage) + '" style="color:#ffffff">' + E('Unsubscribe', 'Annulla l’iscrizione') + '</a>';
     const html = shell(lang, subject, kicker, h1, inner, foot, true, shown.slice(0, 3).map((g) => loc(g.it.title, lang)).join(', '));
     const text = [h1, ''].concat(shown.map((g) => '- ' + loc(g.it.title, lang) + ' (' + whenText(g, lang) + (g.it.where ? ', ' + g.it.where : '') + ')\n  ' + site + '/?e=' + encodeURIComponent(g.it.id)), more > 0 ? E('And ' + more + ' more: ', 'E altre ' + more + ': ') + site : '', '', E('Manage or unsubscribe', 'Gestisci o annulla') + ': ' + manage, '', 'DanteKnows').join('\n');
