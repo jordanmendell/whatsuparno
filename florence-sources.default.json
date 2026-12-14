@@ -50,5 +50,27 @@
     "type": "giuntiodeon",
     "url": "https://www.giuntiodeon.com/it/cinema",
     "category": "film"
+  },
+  {
+    "name": "Villa I Tatti (Harvard)",
+    "type": "itatti",
+    "url": "https://itatti.harvard.edu/calendar/upcoming",
+    "category": "talks",
+    "pages": [
+      {
+        "url": "https://itatti.harvard.edu/concerts",
+        "category": "music"
+      },
+      {
+        "url": "https://itatti.harvard.edu/rinascimenti",
+        "category": "talks"
+      }
+    ]
+  },
+  {
+    "name": "Villa La Pietra (NYU Florence)",
+    "type": "lapietra",
+    "url": "https://lapietra.nyu.edu/events/",
+    "category": "talks"
   }
 ]

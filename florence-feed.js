@@ -423,6 +423,115 @@ async function mecEvents(src) {
   return out;
 }
 
+// ---- Villa I Tatti (Harvard, itatti.harvard.edu, a Drupal/OpenScholar site): event lists (upcoming, concerts, Rinascimenti), then each event's own page ----
+// The lists give date, hours and place; the event's page gives the text, the full date (multi-day conferences) and whether it is on Zoom or needs sign-up.
+// Events that are only online (Zoom, no room) are left out.
+const isTatti = (src) => src.type === 'itatti';
+const EN_MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const ampm = (t) => { const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t || ''); if (!m) return ''; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return String(h).padStart(2, '0') + ':' + (m[2] || '00'); };
+const cleanText = (h) => decode0(decode0(String(h || '').replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim();
+const TATTI_ADDRESS = 'Villa I Tatti, Via di Vincigliata 26';
+// Events closed to the public (students, fellows or staff only) are left out.
+const closedEvent = (text) => /\b(students|fellows|appointees|staff|community members)\s+only\b|only (open )?(to|for) (nyu|harvard|i tatti) |not open to the public|riservat[oa] agli studenti/i.test(text);
+function tattiListing(html, origin) {
+  const out = [];
+  for (const m of String(html).matchAll(/<article\b[^>]*class="[^"]*node-event[^"]*"[\s\S]*?<\/article>/g)) {
+    const a = m[0], y = /event-year">(\d{4})</.exec(a), mo = /event-start-month">([A-Za-z]{3})/.exec(a), d = /event-start-day">(\d{1,2})</.exec(a);
+    const link = /<h1 class="node-title"[\s\S]*?<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(a);
+    if (!y || !mo || !d || !link || !EN_MONTHS[mo[1].toLowerCase()]) continue;
+    const from = /date-display-start">([^<]+)</.exec(a) || /date-display-single">\s*([^<]*\d(?:am|pm))\s*</i.exec(a), to = /date-display-end">([^<]+)</.exec(a);
+    const loc = /field-name-field-event-location[\s\S]*?field-item even">([\s\S]*?)<\/div>/.exec(a);
+    const date = y[1] + '-' + String(EN_MONTHS[mo[1].toLowerCase()]).padStart(2, '0') + '-' + d[1].padStart(2, '0');
+    out.push({ url: new URL(link[2] && link[1], origin).href, title: cleanText(link[2]).replace(/[:,–-]\s*(monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\s+[a-z]+\s+\d{1,2},\s*\d{4}\s*$/i, '').slice(0, 160), date, endDate: date, from: ampm(from && from[1]), to: ampm(to && to[1]), place: loc ? cleanText(loc[1]) : '' });
+  }
+  return out;
+}
+const onlineOnly = (place) => /zoom|online|webinar|livestream|streaming/i.test(place) && !/tatti|villa|hall|via |piazza|chiesa|church|limonaia|istituto|palazzo|firenze|florence|room|sala/i.test(place.replace(/i tatti \/ zoom/i, 'I Tatti'));
+function tattiWhere(place) {
+  const p = String(place || '').replace(/\s*\/\s*zoom\s*$/i, '').replace(/\s*\(?\s*(and|&|\+)\s*(on\s*)?zoom\s*\)?\s*$/i, '').trim();
+  if (!p || /^(villa\s+)?i\s*tatti$/i.test(p)) return TATTI_ADDRESS;
+  if (/gould hall|berenson|limonaia|i tatti/i.test(p) && !/via |piazza|istituto|palazzo|kunsthist/i.test(p)) return (p.replace(/,?\s*(villa\s+)?i\s*tatti\s*$/i, '') + ', ' + TATTI_ADDRESS).replace(/^,\s*/, '');
+  return p;
+}
+// The event page: the text (without the image, calendar buttons and image credits), the full date range, and the sign-up / Zoom buttons.
+function tattiDetail(html) {
+  const s = String(html), body = /field-name-body[\s\S]*?field-item even">([\s\S]*?)(?:<p[^>]*>\s*Add event to calendar|<div class="field field-name-og-vocabulary|<\/article>)/i.exec(s);
+  const dateField = /field-name-field-date[\s\S]*?field-items">([\s\S]*?)<\/section>/.exec(s), dates = [];
+  for (const m of cleanText(dateField ? dateField[1] : '').matchAll(/([A-Z][a-z]+)\s+(\d{1,2}),\s*(\d{4})/g)) { const n = EN_MONTHS[m[1].slice(0, 3).toLowerCase()]; if (n) dates.push(m[3] + '-' + String(n).padStart(2, '0') + '-' + m[2].padStart(2, '0')); }
+  let text = body ? body[1].replace(/<div class="event-grid-image-div">[\s\S]*?<\/div>/gi, '').replace(/<div class="same-line">[\s\S]*$/i, '').replace(/<p[^>]*>\s*Image(s)?\s*:[\s\S]*?<\/p>/gi, '').replace(/<!--[\s\S]*?-->/g, '') : '';
+  const all = cleanText(body ? body[1] : '');
+  return {
+    desc: shortText(text.replace(/<\/p>/gi, ' </p>').replace(/<br\s*\/?>/gi, ' · ').replace(/<strong>\s*(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})\s*<\/strong>/gi, '$1–$2 ')),
+    endDate: dates.length > 1 ? dates[dates.length - 1] : '',
+    signUp: /sign[\s-]*up to attend|registration (is )?required|register to attend|registrati|prenotazione/i.test(all),
+    invite: /by invitation|invitation only|su invito/i.test(all),
+    zoom: /zoom/i.test(all),
+    closed: closedEvent(all)
+  };
+}
+async function tattiEvents(src, now, known = new Map()) {
+  const origin = new URL(src.url).origin, today = romeParts(now.getTime()).date, byUrl = new Map();
+  // Concerts first, so a concert that is also on the general calendar is filed under Music.
+  const lists = [...(Array.isArray(src.pages) ? src.pages : []), { url: src.url, category: src.category || 'talks' }];
+  let firstErr = null, anyOk = false;
+  for (const l of lists) {
+    try { for (const e of tattiListing(await fetchText(new URL(l.url, origin).href), origin)) if (e.date >= today && !byUrl.has(e.url)) byUrl.set(e.url, { ...e, category: l.category || 'talks' }); anyOk = true; }
+    catch (err) { firstErr = firstErr || err; }
+  }
+  if (!anyOk) throw firstErr || new Error('no event lists');
+  const out = [];
+  let fetched = 0;
+  for (const e of byUrl.values()) {
+    if (onlineOnly(e.place)) continue;
+    let d = known.get(e.url);   // what an earlier run read from this event's page
+    if (!d && fetched < 30) { fetched++; try { d = tattiDetail(await fetchText(e.url)); } catch { d = null; } }
+    if (d && d.closed) continue;
+    const notes = [];
+    if (d && d.invite) notes.push('By invitation.');
+    else if (d && d.signUp) notes.push('In person with sign-up (on I Tatti\'s page).');
+    if (/zoom/i.test(e.place) || (d && d.zoom)) notes.push('Also on Zoom.');
+    const where = tattiWhere(e.place);
+    out.push({ uid: e.url.slice(0, 200), title: e.title, date: e.date, endDate: d && d.endDate > e.date ? d.endDate : e.date, from: e.from, to: e.to, where: where.slice(0, 160), url: e.url, category: /concert|recital/i.test(e.title) ? 'music' : e.category,
+      desc: [d && d.desc || '', notes.join(' ')].filter(Boolean).join(' '), ...(d ? { page: d } : {}) });
+  }
+  return out;
+}
+
+// ---- Villa La Pietra (NYU Florence, lapietra.nyu.edu, WordPress): upcoming events from the site's own JSON API, the same query its events page makes ----
+// Each event has its text, date, hours, place and an RSVP link, so no page is fetched.
+const isLaPietra = (src) => src.type === 'lapietra';
+const titleCase = (s) => String(s || '').toLowerCase().replace(/(^|[\s'(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+function laPietraPosts(posts, today) {
+  const out = [];
+  for (const p of Array.isArray(posts) ? posts : []) {
+    const cf = p && p.custom_fields || {}, sd = /^([A-Za-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})$/.exec(String(cf.start_date || '').trim());
+    if (!sd || !EN_MONTHS[sd[1].toLowerCase()] || !p.link) continue;
+    const date = sd[3] + '-' + String(EN_MONTHS[sd[1].toLowerCase()]).padStart(2, '0') + '-' + sd[2].padStart(2, '0');
+    const ed = /^([A-Za-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})$/.exec(String(cf.end_date || '').trim()), endDate = ed && EN_MONTHS[ed[1].toLowerCase()] ? ed[3] + '-' + String(EN_MONTHS[ed[1].toLowerCase()]).padStart(2, '0') + '-' + ed[2].padStart(2, '0') : date;
+    if (endDate < today) continue;
+    const place = cleanText(cf.location || ''), addr = String(cf.address || '').split(/<br\s*\/?>/i).map(cleanText).filter(Boolean);
+    if (onlineOnly(place) && !addr.length || closedEvent(cleanText(p.content))) continue;
+    const venue = place ? titleCase(place) : '', street = addr.find((x) => /\d/.test(x) && !/^\d{5}/.test(x)) || '';
+    const where = [venue, venue && !/la pietra/i.test(venue) && !addr.some((x) => /la pietra/i.test(x)) && /bolognese,?\s*120/i.test(street) ? 'Villa La Pietra' : '', street].filter(Boolean).join(', ');
+    const tags = Object.values(p.terms || {}).flat().map((t) => t && t.name || '').join(' ');
+    const text = shortText(p.content || p.excerpt || ''), notes = [];
+    if (/by invitation|invitation only|su invito/i.test(cleanText(p.content))) notes.push('By invitation.');
+    else if (cf.rsvp_link) notes.push('RSVP required (on NYU\'s events page).');
+    if (/zoom|livestream|streaming/i.test(place)) notes.push('Also online.');
+    const tm = (t) => /^\d{1,2}[:.]\d{2}$/.test(String(t || '').trim()) ? String(t).trim().replace('.', ':').padStart(5, '0') : ampm(t);
+    out.push({ uid: p.link.slice(0, 200), title: cleanText(p.title).slice(0, 160), date, endDate: endDate > date ? endDate : date, from: tm(cf.start_time), to: tm(cf.end_time), where: where.slice(0, 160), url: p.link,
+      category: /concert|recital|music|jazz|choir|coro/i.test(p.title + ' ' + tags) ? 'music' : 'talks', desc: [text, notes.join(' ')].filter(Boolean).join(' ') });
+  }
+  return out;
+}
+async function laPietraEvents(src, now) {
+  const origin = new URL(src.url).origin, since = Math.floor(now.getTime() / 1000) - 86400;
+  const q = '/wp-json/posts/?filter[posts_per_page]=100&type=event&filter[orderby]=meta_value_num&filter[meta_key]=start_date&filter[order]=ASC&filter[meta_query][relation]=AND&filter[meta_query][key2]=start_date&filter[meta_query][compare2]=%3E%3D&filter[meta_query][value2]=' + since;
+  const posts = JSON.parse(await fetchText(origin + q));
+  if (!Array.isArray(posts)) throw new Error('not an event list');
+  return laPietraPosts(posts, romeParts(now.getTime()).date);
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -482,13 +591,14 @@ function markFilmLanguages(events) {
 // `previous`: last run's events; descriptions already read from a source's own detail pages are reused from it.
 async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date(), previous = [] } = {}) {
   const known = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.pageDesc && e.url).map((e) => [e.url, e.desc || '']));
+  const tattiKnown = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.page && e.url).map((e) => [e.url, e.page]));
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
   for (const src of (Array.isArray(sources) ? sources : []).slice(0, 20)) {
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -520,4 +630,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
