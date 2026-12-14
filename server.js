@@ -70,7 +70,7 @@ async function sync() {   // keeps the last good list when every source is down:
   if (syncing) return; syncing = true;
   try {
     const prev = readJson(FEED_FILE, { events: [] });
-    const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []));
+    const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []), { previous: prev.events });
     const anyOk = next.sources.some((x) => x.ok);
     // A source that fails this time, or suddenly finds nothing (a site half down), keeps its events from the last good run (still upcoming ones), so one broken site doesn't empty a whole category.
     const today = new Date(Date.now() + 36e5).toISOString().slice(0, 10);

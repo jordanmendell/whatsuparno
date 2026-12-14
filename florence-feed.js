@@ -289,7 +289,24 @@ function arteListing(html, origin, todayIso) {
   }
   return out;
 }
-async function arteEvents(src, now) { return arteListing(await fetchText(src.url), new URL(src.url).origin, romeParts(now.getTime()).date); }
+// Each show's own page carries the press text (the list often has no summary at all, e.g. Palazzo Strozzi's shows).
+function arteDetail(html) {
+  const s = String(html), at = s.search(/<!--\s*<span class="lato">Comunicato Stampa:<\/span>\s*-->/i); if (at < 0) return '';
+  const end = s.slice(at).search(/<\/div>/i);
+  return end < 0 ? '' : shortText(s.slice(at, at + end).replace(/<!--[\s\S]*?-->/g, ''));
+}
+// `known` maps a show's page to the text already read from it on an earlier run, so each page is fetched once, not on every refresh.
+async function arteEvents(src, now, known = new Map()) {
+  const out = arteListing(await fetchText(src.url), new URL(src.url).origin, romeParts(now.getTime()).date);
+  let fetched = 0;
+  for (const e of out) {
+    if (known.has(e.url)) { const d = known.get(e.url); if (d) e.desc = d; e.pageDesc = true; continue; }
+    if (fetched >= 40) continue;
+    fetched++;
+    try { const d = arteDetail(await fetchText(e.url)); if (d) e.desc = d; e.pageDesc = true; } catch { /* the list's own summary, if any, still shows; tried again next run */ }
+  }
+  return out;
+}
 
 // ---- Cinema La Compagnia (/programma/?date=YYYYMMDD): a week per page, a tab per day ("13/12/2026"), each screening with its hour, title and notes ----
 const isCLC = (src) => src.type === 'lacompagnia' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?cinemalacompagnia\.it\//i.test(src.url || '');
@@ -462,14 +479,16 @@ function markFilmLanguages(events) {
   return n;
 }
 
-async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date() } = {}) {
+// `previous`: last run's events; descriptions already read from a source's own detail pages are reused from it.
+async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date(), previous = [] } = {}) {
+  const known = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.pageDesc && e.url).map((e) => [e.url, e.desc || '']));
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
   for (const src of (Array.isArray(sources) ? sources : []).slice(0, 20)) {
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -501,4 +520,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
