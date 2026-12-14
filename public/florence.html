@@ -651,16 +651,17 @@ function render() {
   if (calMode === 'month' && picked === null) {
     // Month view: every day of the month that has something, each under its own heading; tapping a day in the grid scrolls to it.
     const fm = new Date(monthMs), y = fm.getUTCFullYear(), m = fm.getUTCMonth(), n = daysIn(y, m + 1); let any = false;
-    // The markets that run almost every day are listed once at the top, not under every date, so a filter that only matches them (a category with just a daily market, say) still shows something.
+    // The markets that run almost every day are listed once (after the dated days, below), not under every date, so a filter that only matches them (a category with just a daily market, say) still shows something.
     const daily = []; for (const it of all.filter((x) => isDaily(x) && !isMus(x))) for (let k = 0; k < 7; k++) { const d = Math.max(t0, Date.UTC(y, m, 1)) + k * 864e5, s = occursOn(it, d); if (s) { daily.push({ it, s, d }); break; } }
-    if (daily.length) { any = true; daysEl.append(el('div', { className: 'dayhead', textContent: t('everyDay') })); const box = el('div', { className: 'list' }); for (const r of daily) box.append(card(r.it, r.s, r.d, r.d === t0)); daysEl.append(box); }
-    const mus = all.filter(isMus); if (mus.length) { any = true; daysEl.append(museumBox(mus.map((it) => ({ it, s: null })), t('musMonth'))); }
     for (let d = 1; d <= n; d++) {
       const ms = Date.UTC(y, m, d); if (ms < t0) continue;
       const list = all.filter((it) => !isDaily(it) && !isMus(it)).map((it) => ({ it, s: occursOn(it, ms) })).filter((r) => r.s); if (!list.length) continue;
       any = true; daysEl.append(mkHead(ms, Math.round((ms - t0) / 864e5)));
       const box = el('div', { className: 'list' }); for (const r of list) box.append(card(r.it, r.s, ms, ms === t0)); daysEl.append(box);
     }
+    // After the dated days, so the list opens on today: the places open most days, then the museums.
+    if (daily.length) { any = true; daysEl.append(el('div', { className: 'dayhead', textContent: t('everyDay') })); const box = el('div', { className: 'list' }); for (const r of daily) box.append(card(r.it, r.s, r.d, r.d === t0)); daysEl.append(box); }
+    const mus = all.filter(isMus); if (mus.length) { any = true; daysEl.append(museumBox(mus.map((it) => ({ it, s: null })), t('musMonth'))); }
     if (!any) daysEl.append(el('div', { className: 'empty', textContent: query.trim() || cat !== 'all' ? t('noMatch') : t('nothingDay') }));
   } else {
   // The list shows the picked day: the specials first, then the markets that run almost every day.
