@@ -158,6 +158,7 @@ function renderSugg() {
       const was = tg && tg.item && (k === 'url' ? tg.item.url || tg.item.link : k === 'desc' ? tg.item.desc || tr(tg.item.blurb) : tr(tg.item[k]));
       dl.append(el('dt', { textContent: FIELD_NAMES[k] || k }), el('dd', { textContent: (k === 'weekly' ? 'Every ' + (WEEKDAYS[v] || v) : v) + (s.type === 'edit' && was !== undefined ? '   (now: ' + (was || 'empty') + ')' : '') }));
     }
+    if (s.type === 'tip') { l.append(tipCard(s)); continue; }
     const head = s.type === 'new' ? 'New event: ' + (s.fields.title || '') : !s.target ? 'Edit to a listing they named: ' + (s.fields.title || '') : 'Edit to: ' + (s.targetTitle || s.target) + (tg ? '' : ' (no longer listed)');
     const c = el('div', { className: 'card' + (s.status !== 'pending' ? ' off' : '') },
       el('div', { className: 't' }, el('b', { textContent: head }), s.status !== 'pending' ? el('span', { className: 'tag' + (s.status === 'approved' ? ' me' : ' hid'), textContent: s.status }) : null),
@@ -174,6 +175,18 @@ function renderSugg() {
     l.append(c);
   }
   if (showDone && D.suggestions.some((s) => s.status !== 'pending')) box.append(el('p', {}, el('button', { type: 'button', className: 'bad', textContent: 'Clear handled suggestions', onclick: async () => { await api('/api/admin/suggestion', { purge: true }); load(); } })));
+}
+// A visitor's one-line tip for a listing: approving it puts it on the listing's page, moving it back or rejecting takes it off.
+function tipCard(s) {
+  const n = (D.recs || {})[s.target] || 0, show = D.recShow || 5;
+  const c = el('div', { className: 'card' + (s.status !== 'pending' ? ' off' : '') },
+    el('div', { className: 't' }, el('b', { textContent: 'Tip for: ' + (s.targetTitle || s.target) }), el('span', { className: 'tag', style: 'background:#3c3418;color:#f0d27a', textContent: 'Tip' }), s.status !== 'pending' ? el('span', { className: 'tag' + (s.status === 'approved' ? ' me' : ' hid'), textContent: s.status === 'approved' ? 'on the page' : s.status }) : null),
+    el('div', { className: 'muted', textContent: new Date(s.created).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }) + ' · listing has ' + n + ' recommend' + (n === 1 ? '' : 's') + (n < show ? ' (count hidden on the site)' : '') }),
+    el('div', { className: 'note', textContent: s.note || '' }));
+  c.append(s.status === 'pending'
+    ? el('div', { className: 'a' }, el('button', { type: 'button', className: 'go', textContent: 'Approve tip', onclick: () => setSugg(s, 'approved') }), el('button', { type: 'button', className: 'bad', textContent: 'Reject', onclick: () => setSugg(s, 'rejected') }))
+    : el('div', { className: 'a' }, el('button', { type: 'button', textContent: s.status === 'approved' ? 'Take off the page' : 'Move back to waiting', onclick: () => setSugg(s, 'pending') })));
+  return c;
 }
 async function setSugg(s, status) { try { await api('/api/admin/suggestion', { id: s.id, status }); await load(); } catch (e) { alert(e.message); } }
 

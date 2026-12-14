@@ -9,6 +9,7 @@
       thanks: 'Thank you! We will check it and add it soon.', thanksEdit: 'Thank you! We will check it soon.', fail: 'Could not send. Please try again.',
       repeats: 'How often?', once: 'Just once', every: 'Every {d}', firstDate: 'First date (optional)', lastDate: 'Last date (optional)', which: 'Which listing?', pickT: 'Which listing should we fix?', pickP: 'Search for it and tap it.', pickNone: 'Nothing matches.', notListed: 'Not in the list? Tell us about it',
       freeP: 'Tell us which listing it is and what should change.', search: 'Search',
+      tipT: 'Add a tip', tipP: 'One line that would help someone going to {t}. We read every tip before it shows on the page.', tipL: 'Your tip', tipSend: 'Send tip', tipThanks: 'Thank you! Your tip will show once we have checked it.',
       music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talk or tour', festival: 'Festival or tradition' },
     it: { newT: 'Segnala un evento', editT: 'Segnala una correzione', newP: 'Conosci qualcosa che dovrebbe esserci? Segnalacelo e lo aggiungiamo dopo un rapido controllo.', editP: 'Correggi qui sotto quello che non va, o scrivicelo nella nota.',
       title: 'Nome', date: 'Data', endDate: 'Ultimo giorno (se dura più giorni)', from: 'Inizio', to: 'Fine', where: 'Dove', url: 'Sito o link ai biglietti', desc: 'Di cosa si tratta?', category: 'Tipo', none: 'Non so',
@@ -16,6 +17,7 @@
       thanks: 'Grazie! Lo controlliamo e lo aggiungiamo presto.', thanksEdit: 'Grazie! Lo controlliamo presto.', fail: 'Invio non riuscito. Riprova.',
       repeats: 'Quanto spesso?', once: 'Una volta sola', every: 'Ogni {d}', firstDate: 'Prima data (facoltativa)', lastDate: 'Ultima data (facoltativa)', which: 'Quale scheda?', pickT: 'Quale scheda va corretta?', pickP: 'Cercala e toccala.', pickNone: 'Nessun risultato.', notListed: 'Non è in elenco? Raccontacelo',
       freeP: 'Dicci di quale scheda si tratta e cosa va cambiato.', search: 'Cerca',
+      tipT: 'Aggiungi un suggerimento', tipP: 'Una riga utile per chi va a {t}. Leggiamo ogni suggerimento prima di pubblicarlo.', tipL: 'Il tuo suggerimento', tipSend: 'Invia', tipThanks: 'Grazie! Il tuo suggerimento apparirà dopo un controllo.',
       music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', museum: 'Museo', film: 'Cinema', talks: 'Incontro o visita', festival: 'Festa o tradizione' }
   };
   var CATS = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'festival'];
@@ -36,7 +38,8 @@
     + '.wsg .pl button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:16px;cursor:pointer}'
     + '.wsg .pl button:first-child{border-top:0}.wsg .pl button:hover,.wsg .pl button:focus-visible{background:var(--line);outline:0}.wsg .pl small{display:block;color:var(--muted);font-size:13px}'
     + '.wsg .pl .none{padding:12px 14px;color:var(--muted)}.wsg .alt{display:block;margin:6px 0 0;padding:10px 0;border:0;background:none;color:var(--text);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}'
-    + '.wsg .msg{margin-top:10px;font-size:15px}.wsg .msg.err{color:#e0706a}';
+    + '.wsg .msg{margin-top:10px;font-size:15px}.wsg .msg.err{color:#e0706a}'
+    + '.wsg .cnt{text-align:right;font-size:12px;color:var(--muted);margin-top:4px}.wsg p b{color:var(--text);font-weight:600}';
   var styled = false;
 
   function h(tag, props, kids) { var e = document.createElement(tag); for (var k in props || {}) e[k] = props[k]; (kids || []).forEach(function (x) { e.append(x); }); return e; }
@@ -154,5 +157,37 @@
     }
     q.addEventListener('input', draw); draw(); q.focus();
   }
-  window.WASuggest = { open: open, pick: pick };
+
+  // A one-line tip for a listing, offered after recommending it. It goes to the review queue and shows on the listing's page once approved.
+  function tip(item, lang) {
+    lang = lang === 'it' ? 'it' : 'en';
+    var t = T[lang], opened = Date.now(), title = tr(item.title, lang);
+    var p = h('p', {}), parts = t.tipP.split('{t}');
+    p.append(parts[0], h('b', { textContent: title }), parts[1] || '');
+    var text = h('textarea', { name: 'note', maxLength: 140, required: true, rows: 3 }), cnt = h('div', { className: 'cnt', textContent: '0 / 140' });
+    text.addEventListener('input', function () { cnt.textContent = text.value.length + ' / 140'; });
+    var hp = h('input', { name: 'website', type: 'text', tabIndex: -1, autocomplete: 'off' });
+    var msg = h('div', { className: 'msg', role: 'status' }), go = h('button', { type: 'submit', className: 'go', textContent: t.tipSend }), cancel = h('button', { type: 'button', textContent: t.cancel });
+    var form = h('form', {}, [h('h2', { textContent: t.tipT }), p, h('label', {}, [t.tipL, text]), cnt, h('label', { className: 'hp', ariaHidden: 'true' }, ['Website', hp]), msg, h('div', { className: 'acts' }, [cancel, go])]);
+    var close = shell(t.tipT, form);
+    cancel.onclick = close;
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var note = text.value.trim(); if (!note) return;
+      msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
+      var data = { type: 'tip', note: note, target: String(item.id), targetTitle: title, website: hp.value, elapsed: Date.now() - opened };
+      fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (r) {
+          if (!r.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = r.j.error || t.fail; return; }
+          form.textContent = '';
+          var done = h('button', { type: 'button', className: 'go', textContent: t.close, onclick: close });
+          form.append(h('h2', { textContent: t.tipT }), h('p', { textContent: t.tipThanks }), h('div', { className: 'acts' }, [done]));
+          done.focus();
+        })
+        .catch(function () { go.disabled = false; msg.className = 'msg err'; msg.textContent = t.fail; });
+    };
+    text.focus();
+  }
+  window.WASuggest = { open: open, pick: pick, tip: tip };
 })();

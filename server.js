@@ -37,7 +37,7 @@ const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
 
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
-const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, sync });
+const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync });
 
 async function setup() {
   await storage.restore();
@@ -144,6 +144,7 @@ async function handler(req, res) {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
     if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, FEED_FILE);
     if (p === '/api/suggest' && req.method === 'POST') return await admin.suggest(req, res);
+    if (p === '/api/recommend' && req.method === 'POST') return await admin.recommend(req, res);
     // Manual feed refresh: POST /api/florence/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
     if (p === '/api/florence/sync' && req.method === 'POST') {
       const want = process.env.SYNC_TOKEN || '', got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -164,6 +165,7 @@ async function handler(req, res) {
       return res.end(ics);
     }
     if (p === '/api/florence') return sendListing(req, res, florenceList());
+    if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
     if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
     const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));

@@ -173,6 +173,22 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
   /* Dante's hood red: #e8322f fills buttons (white text reads on it); text-sized red uses a lighter #ff6b5e so it stays readable on #121212 */
   html[data-theme=dark] :is(.dayhead, .grid7 .dc.today b, .chev) { color: var(--accent-text); }
   html[data-theme=dark] :is(.cwhen, .cal a, .cal button) { color: var(--text); }   /* times and the More info / Directions links stay white */
+  /* Recommend: a thumb on each card (count shown from 5 up, red once this device has recommended), a button and visitors' tips on a listing's page. */
+  html[data-theme=dark] .cal .rec, .cal .rec { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 10px 0 10px 8px; color: var(--text); text-decoration: none; }
+  .cal .rec svg, .recbtn svg { flex: none; width: 17px; height: 17px; }
+  .cal .rec .n { color: var(--muted); }
+  html[data-theme=dark] .cal .rec.on, .cal .rec.on, .cal .rec.on .n { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
+  .cal .rec:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 6px; }
+  .recrow { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; }
+  .recbtn { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 10px 18px; font: inherit; font-size: 16px; cursor: pointer; }
+  .recbtn.on { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); font-weight: 600; }
+  .recbtn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .recrow small { color: var(--muted); font-size: 14px; line-height: 1.35; }
+  .recrow small button { display: inline; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-strong); cursor: pointer; }
+  .tips { padding: 12px 0 4px; border-top: 1px solid var(--line); }
+  .tips h3 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .tips blockquote { margin: 0 0 8px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 8px; font-size: 15px; }
+  .tips blockquote small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -208,8 +224,8 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
 </main>
 <script>
 const I18N = {
-  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit' },
-  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore' }
+  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Happening now', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', cal: 'Add to calendar', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', noMatch: 'No matches. Try another word or clear the filters.', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors' },
+  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'In corso', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', cal: 'Aggiungi al calendario', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori' }
 };
 let picked = null, lang = 'en', filter = 'all', cat = 'all', query = '', items = null, feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
@@ -323,6 +339,51 @@ function museumBox(rows, label) {
   }
   return box;
 }
+// ---------- recommends ----------
+// One tap, no accounts. This device's picks are kept in localStorage; the server counts each device once and only reports counts of 5 or more.
+let recs = { show: 5, n: {}, tips: {} }, mine = new Set();
+try { mine = new Set(JSON.parse(localStorage.getItem('dkRecs') || '[]')); } catch {}
+function deviceId() {
+  let d = ''; try { d = localStorage.getItem('dkDev') || ''; } catch {}
+  if (!/^[A-Za-z0-9_-]{12,64}$/.test(d)) { const a = new Uint8Array(16); crypto.getRandomValues(a); d = Array.from(a, (x) => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('dkDev', d); } catch {} }
+  return d;
+}
+const THUMB = (on) => '<svg viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0l4-8a2.2 2.2 0 0 1 3.2 2.2L13.5 10H19a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 20H7"/></svg>';
+async function toggleRec(id) {
+  const on = !mine.has(id), saveMine = () => { try { localStorage.setItem('dkRecs', JSON.stringify([...mine].slice(-500))); } catch {} };
+  const before = recs.n[id];
+  if (on) mine.add(id); else mine.delete(id);
+  if (before) recs.n[id] = before + (on ? 1 : -1);
+  saveMine(); render();
+  try {
+    const r = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on, device: deviceId() }) });
+    const j = await r.json(); if (!r.ok) throw 0;
+    if (j.n) recs.n[id] = j.n; else delete recs.n[id];
+  } catch { if (on) mine.delete(id); else mine.add(id); if (before) recs.n[id] = before; else delete recs.n[id]; saveMine(); }
+  render();
+}
+function recButton(it) {
+  const on = mine.has(it.id), n = recs.n[it.id];
+  const b = el('button', { type: 'button', className: 'rec' + (on ? ' on' : ''), title: t(on ? 'recd' : 'rec'), onclick: (e) => { e.preventDefault(); e.stopPropagation(); toggleRec(it.id); } });
+  b.innerHTML = THUMB(on); if (n) b.append(el('span', { className: 'n', textContent: String(n) }));
+  b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'recd' : 'rec') + (n ? ' (' + n + ')' : ''));
+  return b;
+}
+function recRow(it) {
+  const on = mine.has(it.id), n = recs.n[it.id];
+  const b = el('button', { type: 'button', className: 'recbtn' + (on ? ' on' : ''), onclick: () => toggleRec(it.id) });
+  b.innerHTML = THUMB(on); b.append(document.createTextNode(t(on ? 'recd' : 'rec'))); b.setAttribute('aria-pressed', String(on));
+  const note = el('small', { textContent: on ? (n ? t('recYou', { n: n - 1 }) : t('recThanks')) : n ? t('recN', { n }) : t('recNew') });
+  if (on) note.append(el('br'), el('button', { type: 'button', textContent: t('addTip'), onclick: () => window.WASuggest && WASuggest.tip(it, lang) }));
+  return el('div', { className: 'recrow' }, b, note);
+}
+function tipsBox(it) {
+  const list = recs.tips[it.id]; if (!list || !list.length) return null;
+  const box = el('div', { className: 'tips' }, el('h3', { textContent: t('tipsH') }));
+  for (const x of list) box.append(el('blockquote', {}, document.createTextNode(x.t), x.at ? el('small', { textContent: new Date(x.at + 'T12:00:00Z').toLocaleDateString(LOC(), { month: 'short', year: 'numeric', timeZone: 'UTC' }) }) : ''));
+  return box;
+}
+
 function card(it, s, ms, today) {
   const wrap = el('div', { className: 'card' + (it.kind === 'bar' ? ' bar' : '') });
   const href = it.href || it.link || '';
@@ -349,6 +410,7 @@ function card(it, s, ms, today) {
   const acts = [];
   if (own) acts.push(el('a', { href: '?e=' + encodeURIComponent(it.id), textContent: t('more'), onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); openDetail(it.id); } }));
   if (q) acts.push(el('a', { href: dirUrl(q), target: '_blank', rel: 'noopener', textContent: t('directions') }));
+  if (own) acts.push(recButton(it));
   if (acts.length) main.append(el('div', { className: 'cal' }, ...acts));
   wrap.append(thumb(it), main);
   if (own || it.href) wrap.append(el('span', { className: 'chev', 'aria-hidden': 'true', textContent: '\u203a' }));
@@ -407,6 +469,7 @@ function renderDetail(it) {
   box.append(back, el('div', { className: 'hero' }, thumb(it), el('div', {}, h, tags)));
   if (it.blurb) box.append(el('p', { className: 'about', textContent: tr(it.blurb) }));
   else if (it.desc) box.append(el('p', { className: 'about', textContent: lang === 'en' && it.desc_en ? it.desc_en : it.desc }));
+  box.append(recRow(it));
   const nd = nextDates(it, 3), now = nd.length && happeningNow(nd[0].s, nd[0].ms);
   const wc = el('div', {});
   if (it.text) wc.append(el('span', { className: 'cwhen', textContent: tr(it.text) }));
@@ -420,6 +483,7 @@ function renderDetail(it) {
   if (a) wh.append(el('small', { textContent: lang === 'it' ? a[2] : a[1] }));
   if (it.where) box.append(el('div', { className: 'drow' }, el('b', { textContent: t('where') }), wh));
   if (it.organizer) box.append(el('div', { className: 'drow' }, el('b', { textContent: t('runBy') }), el('div', { textContent: tr(it.organizer) })));
+  const tips = tipsBox(it); if (tips) box.append(tips);
   const dest = (nd[0] && nd[0].s.q) || it.q;
   if (it.link) box.append(el('a', { className: 'dbtn', href: it.link, target: '_blank', rel: 'noopener', textContent: t(it.kind === 'bar' ? 'signUp' : 'website') + ' \u2197' }));
   if (dest) box.append(el('a', { className: 'dbtn2', href: dirUrl(dest), target: '_blank', rel: 'noopener', textContent: t('directions') }));
@@ -689,6 +753,7 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   } catch {}
   loaded = true; render(); applyScroll();
 })();
+fetch('/api/recs').then((r) => r.json()).then((j) => { if (j && j.n) { recs = j; if (loaded) render(); } }).catch(() => {});
 </script>
 </body>
 </html>

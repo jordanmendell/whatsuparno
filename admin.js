@@ -4,7 +4,8 @@
 // Data files (in DATA_DIR, backed up to Spaces like the others):
 //   florence-events.json       events added by hand: [{ uid, title, date, endDate, days, from, to, where, url, desc, category, kind, area, priceMin, priceMax, image }]
 //   florence-overrides.json    changes to feed events, by feed uid: { uid: { fields: {...}, hidden, title, updated } }. A feed refresh keeps them.
-//   florence-suggestions.json  the review queue: [{ id, type: 'new'|'edit', target, targetTitle, fields, note, contact, created, status }]
+//   florence-suggestions.json  the review queue: [{ id, type: 'new'|'edit'|'tip', target, targetTitle, fields, note, contact, created, status }]
+//   florence-recs.json         recommends and approved tips: { votes: { listingId: [device hashes] }, tips: { listingId: [{ sid, text, at }] } }
 const crypto = require('crypto');
 const path = require('path');
 
@@ -13,11 +14,14 @@ const EVENT_KINDS = ['event', 'market', 'bar'];   // bar: Surf Ventura's own eve
 const MARKET_KINDS = ['market', 'christmas', 'event'];   // 'event': a museum or venue open most days, listed under Events and its category
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;
 const SESSION_DAYS = 30;
+const REC_SHOW = 5;   // a listing's recommend count is shown once it has this many
+const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, sync, env = process.env }) {
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, 'florence-events.json');
   const OVERRIDES_FILE = path.join(dataDir, 'florence-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, 'florence-suggestions.json');
+  const RECS_FILE = path.join(dataDir, 'florence-recs.json');
   const password = String(env.ADMIN_PASSWORD || '').trim();
   const key = password ? crypto.createHash('sha256').update('whatsuparno-admin|' + password).digest() : null;   // a new password signs everyone out
 
@@ -100,7 +104,45 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
 
   const tries = new Map();   // ip -> { n, until } for failed sign-ins
   const posts = new Map();   // ip -> [times] for suggestions
-  setInterval(() => { const n = Date.now(); for (const [k, v] of tries) if (v.until < n) tries.delete(k); for (const [k, v] of posts) if (!v.some((x) => x > n - 3600e3)) posts.delete(k); }, 600e3).unref();
+  const taps = new Map();    // ip -> [times] for recommends
+  setInterval(() => { const n = Date.now(); for (const [k, v] of tries) if (v.until < n) tries.delete(k); for (const m of [posts, taps]) for (const [k, v] of m) if (!v.some((x) => x > n - 3600e3)) m.delete(k); }, 600e3).unref();
+
+  // ---------- recommends and tips ----------
+  // No accounts: the page makes a random id for the device and keeps it; the server stores a short hash of it per listing, so one device counts once.
+  const readRecs = () => { const r = readJson(RECS_FILE, {}); return { votes: r.votes && typeof r.votes === 'object' ? r.votes : {}, tips: r.tips && typeof r.tips === 'object' ? r.tips : {} }; };
+  const listed = (id) => florenceList().some((m) => m && m.id === id) || (/^feed-/.test(id) && feedForPage(readJson(feedFile, { events: [] })).some((e) => 'feed-' + e.uid === id));
+  // What the page shows: counts only from REC_SHOW up, and the newest tips.
+  function recsForPage() {
+    const r = readRecs(), n = {}, tips = {};
+    for (const [id, v] of Object.entries(r.votes)) if (Array.isArray(v) && v.length >= REC_SHOW) n[id] = v.length;
+    for (const [id, v] of Object.entries(r.tips)) if (Array.isArray(v) && v.length) tips[id] = v.slice(0, TIPS_SHOWN).map((x) => ({ t: x.text, at: x.at }));
+    return { show: REC_SHOW, n, tips };
+  }
+  async function recommend(req, res) {
+    const ip = ipOf(req), now = Date.now();
+    const recent = (taps.get(ip) || []).filter((x) => x > now - 3600e3);
+    if (recent.length >= 60) return send(req, res, 429, { error: 'Too many taps from here. Please try again later.' });
+    const x = await body(req, 2048);
+    const id = str(x.id, 220), device = str(x.device, 64);
+    if (!id || !/^[A-Za-z0-9_-]{12,64}$/.test(device)) return send(req, res, 400, { error: 'Bad request' });
+    if (!listed(id)) return send(req, res, 404, { error: 'That listing is gone.' });
+    recent.push(now); taps.set(ip, recent);
+    const r = readRecs(), h = crypto.createHash('sha256').update('dk-rec|' + device).digest('base64url').slice(0, 12);
+    const v = Array.isArray(r.votes[id]) ? r.votes[id] : [], had = v.includes(h);
+    if (x.on && !had) v.push(h);
+    if (!x.on && had) v.splice(v.indexOf(h), 1);
+    if (had !== !!x.on) { if (v.length) r.votes[id] = v; else delete r.votes[id]; writeJson(RECS_FILE, r); }
+    return send(req, res, 200, { ok: true, on: !!x.on, n: v.length >= REC_SHOW ? v.length : null });
+  }
+  // A tip goes on the page once approved; moving it back to waiting or rejecting takes it off.
+  function syncTip(s) {
+    if (!s || s.type !== 'tip' || !s.target) return;
+    const r = readRecs(), list = (Array.isArray(r.tips[s.target]) ? r.tips[s.target] : []).filter((t) => t.sid !== s.id);
+    if (s.status === 'approved') list.push({ sid: s.id, text: s.note || '', at: (s.created || '').slice(0, 10) });
+    list.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    if (list.length) r.tips[s.target] = list.slice(0, 20); else delete r.tips[s.target];
+    writeJson(RECS_FILE, r);
+  }
 
   // ---------- public suggestions ----------
   async function suggest(req, res) {
@@ -112,9 +154,9 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     const ok = { ok: true };
     if (str(x.website, 200)) return send(req, res, 200, ok);   // pretend it worked so bots do not adapt
     if (!(Number(x.elapsed) >= 3000)) return send(req, res, 400, { error: 'That was quick. Please check the form and send it again.' });
-    const type = x.type === 'edit' ? 'edit' : 'new';
-    const note = str(x.note, 1000), contact = str(x.contact, 120);
-    const f = x.fields && typeof x.fields === 'object' ? x.fields : {};
+    const type = x.type === 'edit' ? 'edit' : x.type === 'tip' ? 'tip' : 'new';
+    const note = str(x.note, type === 'tip' ? 140 : 1000), contact = type === 'tip' ? '' : str(x.contact, 120);
+    const f = type !== 'tip' && x.fields && typeof x.fields === 'object' ? x.fields : {};
     const fields = {};
     for (const [k, max] of [['title', 120], ['date', 10], ['endDate', 10], ['from', 5], ['to', 5], ['where', 160], ['desc', 600], ['category', 20], ['weekly', 1]]) { const v = str(f[k], max); if (v) fields[k] = v; }
     const link = url(f.url); if (link) fields.url = link;
@@ -125,16 +167,20 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     if (type === 'new') {
       if (!fields.title) return send(req, res, 400, { error: 'Please give the event a name.' });
       if (!DATE.test(fields.date || '')) return send(req, res, 400, { error: 'Please give a date.' });
+    } else if (type === 'tip') {
+      if (!note) return send(req, res, 400, { error: 'Please write your tip.' });
+      if (/https?:\/\/|www\./i.test(note)) return send(req, res, 400, { error: 'Please leave links out of tips.' });
+      if (!listed(str(x.target, 220))) return send(req, res, 404, { error: 'That listing is gone.' });
     } else if (!note && Object.keys(fields).length === 0) return send(req, res, 400, { error: 'Please say what should change.' });
     const list = readJson(SUGGESTIONS_FILE, []);
     if (list.filter((s) => s.status === 'pending').length >= 300) return send(req, res, 503, { error: 'The review queue is full right now. Please try again in a few days.' });
     const sig = crypto.createHash('sha1').update(type + JSON.stringify(fields) + note).digest('hex').slice(0, 12);
     if (list.some((s) => s.sig === sig && s.status === 'pending')) return send(req, res, 200, ok);   // the same suggestion twice
     const s = { id: newId('s'), type, created: new Date().toISOString(), status: 'pending', sig, fields };
-    if (type === 'edit') { s.target = str(x.target, 220); s.targetTitle = str(x.targetTitle, 120); }
+    if (type !== 'new') { s.target = str(x.target, 220); s.targetTitle = str(x.targetTitle, 120); }
     if (note) s.note = note; if (contact) s.contact = contact;
     list.unshift(s);
-    writeJson(SUGGESTIONS_FILE, list.filter((y) => y.status === 'pending' || y.created > new Date(now - 90 * 864e5).toISOString()).slice(0, 1000));   // done ones are kept 90 days
+    writeJson(SUGGESTIONS_FILE, list.filter((y) => y.status === 'pending' || (y.type === 'tip' && y.status === 'approved') || y.created > new Date(now - 90 * 864e5).toISOString()).slice(0, 1000));   // done ones are kept 90 days; approved tips stay, so they can be taken off the page later
     recent.push(now); posts.set(ip, recent);
     return send(req, res, 200, ok);
   }
@@ -161,7 +207,8 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
       const feed = readJson(feedFile, { events: [] });
       return send(req, res, 200, {
         events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [], translation: feed.translation || null,
-        overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today()
+        overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today(),
+        recs: Object.fromEntries(Object.entries(readRecs().votes).map(([id, v]) => [id, Array.isArray(v) ? v.length : 0])), recShow: REC_SHOW
       });
     }
     if (req.method !== 'POST') return send(req, res, 405, { error: 'Method not allowed' });
@@ -220,17 +267,18 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     }
     if (p === '/api/admin/suggestion') {
       const list = readJson(SUGGESTIONS_FILE, []);
-      if (x.purge) { writeJson(SUGGESTIONS_FILE, list.filter((s) => s.status === 'pending')); return send(req, res, 200, { ok: true }); }
+      if (x.purge) { writeJson(SUGGESTIONS_FILE, list.filter((s) => s.status === 'pending' || (s.type === 'tip' && s.status === 'approved'))); return send(req, res, 200, { ok: true }); }
       const s = list.find((y) => y.id === x.id); if (!s) return send(req, res, 404, { error: 'Not found' });
       s.status = ['pending', 'approved', 'rejected'].includes(x.status) ? x.status : s.status; s.handled = new Date().toISOString();
       writeJson(SUGGESTIONS_FILE, list);
+      syncTip(s);
       return send(req, res, 200, { ok: true });
     }
     if (p === '/api/admin/sync') { sync(); return send(req, res, 200, { ok: true }); }
     return send(req, res, 404, { error: 'Not found' });
   }
 
-  return { enabled: !!key, feedForPage, suggest, admin };
+  return { enabled: !!key, feedForPage, suggest, admin, recommend, recsForPage };
 }
 
 function addDays(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
