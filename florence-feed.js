@@ -614,6 +614,20 @@ function flaListing(html) {
   }
   return out;
 }
+// The "Upcoming events" strip: month, "day(s), year" and a title for each date of the season, linked when the event has a page.
+// Dates still marked "Coming soon", and ones with a title but no page yet (the Summit), are shown as placeholders: speaker to be announced, no time or place.
+function flaStrip(html) {
+  const out = [], seen = new Set();
+  for (const m of String(html).matchAll(/<a class="elementor-element[^"]*e-con-full[^"]*"([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const h = [...m[2].matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map((x) => cleanText(x[1]));
+    const mo = EN_MONTHS[String(h[0] || '').slice(0, 3).toLowerCase()], dy = /^(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?,\s*(\d{4})$/.exec(h[1] || '');
+    if (h.length < 3 || !mo || !dy) continue;
+    const ym = dy[3] + '-' + String(mo).padStart(2, '0') + '-', date = ym + dy[1].padStart(2, '0'), href = /href="([^"]+)"/.exec(m[1]);
+    if (seen.has(date)) continue; seen.add(date);
+    out.push({ date, endDate: dy[2] && +dy[2] > +dy[1] ? ym + dy[2].padStart(2, '0') : date, title: h[2], url: href ? decode0(href[1]) : '', soon: /^coming soon$/i.test(h[2]) });
+  }
+  return out;
+}
 function flaDetail(html) {
   const l = flsLines(html), after = (re) => { const i = l.findIndex((x) => re.test(x)); return i >= 0 ? l[i + 1] || '' : ''; };
   const fee = after(/^Attendance fee$/i), ages = l.find((x) => /^Ages?\s+\d{1,2}\s*[-–]\s*\d{1,2}/i.test(x)) || '';
@@ -623,7 +637,14 @@ function flaDetail(html) {
 async function flaEvents(src, now, known = new Map()) {
   const today = romeParts(now.getTime()).date, out = [];
   let fetched = 0;
-  for (const e of flaListing(await fetchText(src.url))) {
+  const html = await fetchText(src.url), cards = flaListing(html);
+  // Placeholders for season dates with no event page yet; a date that already has a real event is not repeated.
+  for (const p of flaStrip(html)) {
+    if (p.endDate < today || (!p.soon && p.url) || cards.some((c) => c.date === p.date)) continue;
+    out.push({ uid: 'fla-' + p.date, title: p.soon ? 'Florence Leadership Academy evening (speaker TBD)' : p.title + ' (speakers TBD)', date: p.date, endDate: p.endDate, from: '', to: '', where: '', url: src.url, category: src.category || 'talks', placeholder: true,
+      desc: 'Date set by the Florence Leadership Academy; speaker, theme and place are announced about a month before.' });
+  }
+  for (const e of cards) {
     if (e.date < today) continue;
     let d = known.get(e.url);
     if (!d && fetched < 15) { fetched++; try { d = flaDetail(await fetchText(e.url)); d.src = e.url; } catch { d = null; } }
@@ -738,4 +759,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
