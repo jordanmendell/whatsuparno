@@ -743,6 +743,99 @@ async function bifEvents(src, now, known = new Map()) {
   return out;
 }
 
+// ---- FirenzeToday (firenzetoday.it/eventi/): a local news site's event listings, pages /eventi/pag/N/. Cards give a type ("Concerti", "Mostre") and a link;
+// each event's page has schema.org Event data (headline, dates, place with its town) and a "Quando" block with the hour. Jordan asked for it on 2026-12-14
+// knowing the site's notice says its content may not be scraped without Citynews' permission: so only the facts are kept (title, date, hour, place, price)
+// plus the site's own short teaser, no pictures, and each listing links back to the article. Events outside Florence itself are left out.
+const isFT = (src) => src.type === 'firenzetoday';
+// Card type → category. Types not listed (markets, which the curated list covers, promotions, sport, food, parties, courses…) are left out.
+const FT_CATS = { concerti: 'music', teatri: 'theatre', mostre: 'exhibition', cinema: 'film', incontri: 'talks', escursioni: 'talks', turismo: 'talks', manifestazioni: 'festival', sagre: 'festival', fiere: 'festival' };
+function ftListing(html, origin) {
+  const out = [];
+  for (const a of decode0(String(html)).split('<article class="c-card').slice(1)) {
+    const href = /href="(\/eventi\/[^"#?]+\.html)"/.exec(a); if (!href) continue;
+    const kicker = /c-card__kicker[^>]*>([^<]*)</.exec(a), type = kicker ? kicker[1].trim().toLowerCase() : '';
+    out.push({ url: new URL(href[1], origin).href, type });
+  }
+  return out;
+}
+const ftDay = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+// The event page: its Event data, the "Quando" dates and hour ("20:45", "21", "ore 18:30", "10:00-13:00"; free text such as opening hours gives no hour), and the price line.
+function ftDetail(html) {
+  let ev = null;
+  for (const m of String(html).matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { for (const n of [].concat(JSON.parse(m[1].trim()))) if (n && n['@type'] === 'Event') ev = n; } catch { /* skipped */ }
+  }
+  if (!ev) return null;
+  const s = String(html), qi = s.indexOf('>Quando<'), pi = s.indexOf('>Prezzo<', qi);
+  const when = qi < 0 ? '' : s.slice(qi, pi > qi ? pi : qi + 3000);
+  const days = [...when.matchAll(/(\d{2}\/\d{2}\/\d{4})/g)].map((x) => ftDay(x[1]));
+  const hourTxt = (/<span class="u-label-011[^"]*">([\s\S]*?)<\/span>/.exec(when) || [])[1];
+  const h = /^(?:ore\s*)?(\d{1,2})(?:\s*[:.]\s*(\d{2}))?(?:\s*[-–]\s*(\d{1,2})\s*[:.]\s*(\d{2}))?$/i.exec(cleanText(hourTxt));
+  const pad = (n) => String(n).padStart(2, '0');
+  const priceTxt = pi < 0 ? '' : cleanText((/<span class="u-label-011[^"]*">([\s\S]*?)<\/span>/.exec(s.slice(pi, pi + 1500)) || [])[1]);
+  const euros = [...priceTxt.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|€)|€\s*(\d+(?:[.,]\d{1,2})?)/gi)].map((x) => Math.round(parseFloat((x[1] || x[2]).replace(',', '.')) * 100));
+  const loc = ev.location || {}, addr = decode(typeof loc.address === 'string' ? loc.address : loc.address && [loc.address.streetAddress, loc.address.addressLocality].filter(Boolean).join(', '));
+  const city = /,\s*([^,]+?)(?:,\s*[^,]*)?$/.exec(addr), street = addr.replace(/,\s*Firenze\b.*$/i, '').trim();
+  return {
+    title: decode(ev.name).slice(0, 120), date: days[0] || (isoWhen(ev.startDate) || {}).date || '', endDate: days[1] || (isoWhen(ev.endDate) || {}).date || '',
+    from: h && +h[1] < 24 ? pad(+h[1]) + ':' + (h[2] || '00') : '', to: h && h[3] ? pad(+h[3]) + ':' + h[4] : '',
+    place: decode(loc.name), street: /firenze/i.test(street) ? '' : street, inFlorence: /(^|,)\s*Firenze\b/i.test(addr) || /^firenze$/i.test(decode(loc.name)),
+    city: city ? city[1] : '', desc: shortText(decode(ev.description).replace(/\.{3}$/, '…')),
+    ...(/^gratis|ingresso (libero|gratuito)|^gratuito/i.test(priceTxt) ? { priceMin: 0, priceMax: 0 } : euros.length ? { priceMin: Math.min(...euros), priceMax: Math.max(...euros) } : {})
+  };
+}
+// Pages that were read and left out (outside Florence, no Event data): not read again until the server restarts.
+const ftSkipped = new Set();
+async function ftEvents(src, now, known = new Map()) {
+  const origin = new URL(src.url).origin, base = src.url.replace(/\/?$/, '/'), today = romeParts(now.getTime()).date, items = new Map();
+  for (let p = 1; p <= 8; p++) {
+    let html; try { html = await fetchText(p === 1 ? base : base + 'pag/' + p + '/'); } catch (e) { if (p === 1) throw e; break; }   // past the last page the site redirects to the first
+    let fresh = 0;
+    for (const it of ftListing(html, origin)) if (!items.has(it.url)) { items.set(it.url, it); fresh++; }
+    if (!fresh) break;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  const out = [];
+  let fetched = 0;
+  for (const it of items.values()) {
+    let category = FT_CATS[it.type]; if (!category || ftSkipped.has(it.url)) continue;
+    let d = known.get(it.url);
+    if (!d) {
+      if (fetched >= 100) continue;   // the rest are read on the next run
+      fetched++;
+      await new Promise((r) => setTimeout(r, 400));
+      try { d = ftDetail(await fetchText(it.url)); } catch { continue; }
+      if (!d) { ftSkipped.add(it.url); continue; }
+      d.src = it.url;
+    }
+    if (!d.inFlorence || !d.place || /^(vari[ea]|firenze)$/i.test(d.place)) { ftSkipped.add(it.url); continue; }   // another town, or a round-up of many places across the city
+    if (category === 'talks' && /aperitiv|single|speed.?dat|\bcena\b/i.test(d.title)) continue;   // social evenings filed under "Incontri"
+    if (!d.date || (d.endDate || d.date) < today) continue;
+    const endDate = d.endDate && d.endDate >= d.date ? d.endDate : d.date;
+    if (category === 'theatre' && /concert|\brock\b|jazz|gospel|orchestra|recital/i.test(d.title)) category = 'music';   // a concert in a theatre
+    const hour = category !== 'exhibition' || endDate === d.date;   // an exhibition's hour is its opening or opening times, not when to go
+    out.push({ uid: ('ft|' + it.url).slice(0, 200), title: d.title, date: d.date, endDate, from: hour ? d.from : '', to: hour && endDate === d.date ? d.to : '',
+      where: [d.place, d.street].filter(Boolean).join(', ').slice(0, 160), url: it.url, category, desc: d.desc,
+      ...(Number.isFinite(d.priceMin) ? { priceMin: d.priceMin, priceMax: d.priceMax } : {}), ...(category === 'exhibition' ? { long: true } : {}), page: d });
+  }
+  return out;
+}
+// The same event already listed by another source (or twice on FirenzeToday): dates overlap, the place shares a name word,
+// and either the hour is the same or a name word of one title is in the other's title or web address ("Broken", "Stimmung", "Capossela").
+const FUZZ_STOP = new Set('della delle dello degli dell teatro palazzo museo chiesa basilica galleria centro cinema piazza firenze florence via viale lungarno spazio sala nuovo nuova concerto concert mostra show spettacolo natale christmas eventi event evento with from alla allo agli nella nelle presso the and per con dal dalla mostra mostre arriva torna tornano grande anni html eventi'.split(' '));
+const fuzzWords = (s) => new Set(String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^\d+$/.test(w) && !FUZZ_STOP.has(w)));
+function sameEvent(a, b) {
+  if (a.date > (b.endDate || b.date) || b.date > (a.endDate || a.date)) return false;
+  const wa = fuzzWords(a.where), wb = fuzzWords(b.where);
+  if (![...wa].some((w) => wb.has(w))) return false;
+  if (a.from && a.from === b.from && a.date === b.date) return true;
+  const ta = fuzzWords(a.title + ' ' + String(a.url || '').replace(/^.*\//, '')), tb = fuzzWords(b.title + ' ' + String(b.url || '').replace(/^.*\//, ''));
+  const [small, big] = ta.size <= tb.size ? [ta, tb] : [tb, ta];
+  const hits = [...small].filter((w) => big.has(w) && !wa.has(w) && !wb.has(w)).length;   // words that are only the place's name don't count
+  return hits > 0;
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -811,7 +904,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -830,6 +923,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
           const key = e.title.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date;
           const slot = e.from && e.where ? 'at|' + e.where.toLowerCase().replace(/\W+/g, ' ').trim() + '|' + e.date + '|' + e.from : '';   // the same show listed by two sites under different titles
           if (seen.has(key) || (slot && seen.has(slot))) continue;
+          if ((src.fuzzyDedupe || isFT(src)) && events.some((x) => sameEvent(e, x))) { st.dupes = (st.dupes || 0) + 1; continue; }   // a news site lists the same show under a headline
           seen.add(key); if (slot) seen.add(slot); st.count++;
           const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(e.area || areaOf(e.where) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) || isOdeon(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}) });
         }
@@ -843,4 +937,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { ftListing, ftDetail, sameEvent, bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
