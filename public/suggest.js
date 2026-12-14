@@ -21,7 +21,9 @@
       music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', museum: 'Museo', film: 'Cinema', talks: 'Incontro o visita', festival: 'Festa o tradizione' }
   };
   var CATS = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'festival'];
-  var css = '.wsg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px}'
+  var css = '.wsg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}'
+    // While a form is open the page behind is pinned in place (see lock), so only the form scrolls.
+    + 'html.wsg-on,html.wsg-on body{overflow:hidden;overscroll-behavior:none}'
     + '.wsg form{width:100%;max-width:520px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;margin:auto 0}'
     + '.wsg h2{margin:0 0 4px}.wsg p{margin:0 0 12px;color:var(--muted);font-size:15px}'
     + '.wsg label{display:block;margin:10px 0 0;font-size:14px;color:var(--muted)}'
@@ -47,14 +49,49 @@
 
   function style() { if (!styled) { document.head.append(h('style', { textContent: css })); styled = true; } }
   // A dialog shell: the backdrop, Escape and a click outside close it, and the focus goes back where it was.
+  // Page scroll lock for phones. overflow:hidden alone does not stop iPhone Safari from scrolling the page behind a fixed
+  // layer, so the body is pinned with position:fixed at its current offset and put back at exactly that spot on close.
+  // The page reads data-lock-y (instead of scrollY, which is 0 while pinned) when it saves where the list was.
+  var locks = 0, lockY = 0;
+  function lock() {
+    if (locks++) return;
+    var de = document.documentElement, b = document.body;
+    lockY = window.scrollY || de.scrollTop || 0;
+    de.dataset.lockY = String(Math.round(lockY));
+    de.classList.add('wsg-on');
+    b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+  }
+  function unlock() {
+    if (!locks || --locks) return;
+    var de = document.documentElement, b = document.body;
+    b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = '';
+    de.classList.remove('wsg-on');
+    var sb = de.style.scrollBehavior; de.style.scrollBehavior = 'auto';
+    window.scrollTo(0, lockY);
+    de.style.scrollBehavior = sb;
+    delete de.dataset.lockY;
+  }
+  // When the on-screen keyboard opens, the layer is fitted to the part of the screen that is still visible, so the form
+  // scrolls inside it instead of the browser sliding the whole page up.
+  function fitViewport(wrap) {
+    var vv = window.visualViewport;
+    if (!vv) return function () {};
+    function fit() { wrap.style.top = vv.offsetTop + 'px'; wrap.style.height = vv.height + 'px'; wrap.style.bottom = 'auto'; }
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+    return function () { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+  }
   function shell(label, form) {
-    var last = document.activeElement, wrap = h('div', { className: 'wsg', role: 'dialog', ariaModal: 'true' }, [form]);
+    var last = document.activeElement, wrap = h('div', { className: 'wsg', role: 'dialog', ariaModal: 'true' }, [form]), unfit, closed = false;
     wrap.setAttribute('aria-label', label);
-    function close() { wrap.remove(); document.removeEventListener('keydown', esc); if (last && last.focus) last.focus(); }
+    function close() {
+      if (closed) return; closed = true;
+      wrap.remove(); unfit(); unlock(); document.removeEventListener('keydown', esc);
+      if (last && last.focus) try { last.focus({ preventScroll: true }); } catch (e) { last.focus(); }
+    }
     function esc(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', esc);
     wrap.addEventListener('mousedown', function (e) { if (e.target === wrap) close(); });
-    style(); document.body.append(wrap);
+    style(); lock(); document.body.append(wrap); unfit = fitViewport(wrap);
     return close;
   }
 

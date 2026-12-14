@@ -495,7 +495,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 let pendingY = null, saveT = 0;
 function saveView() {
   clearTimeout(saveT);
-  try { history.replaceState(Object.assign({}, history.state, { dk: 1, y: Math.round(window.scrollY), filter, cat, query, selDay, picked, monthMs, calMode }), ''); } catch {}
+  try { history.replaceState(Object.assign({}, history.state, { dk: 1, y: document.documentElement.dataset.lockY != null ? +document.documentElement.dataset.lockY : Math.round(window.scrollY), filter, cat, query, selDay, picked, monthMs, calMode }), ''); } catch {}
 }
 function restoreView(s) {
   if (!s || !s.dk) return;
