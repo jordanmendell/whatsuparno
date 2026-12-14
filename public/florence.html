@@ -560,6 +560,39 @@ function go(url, saved) { if (!saved) saveView(); history.pushState({ dk: 1, bac
 function goBack(url) { if (history.state && history.state.back) history.back(); else go(url); }
 function openDetail(id) { go('?e=' + encodeURIComponent(id)); }
 function closeDetail() { goBack(location.pathname); }
+// The address bar follows the list (day, week or month, the month shown, the filter, the search, Italian), so the link can be
+// copied into an email and opens on the same view: /?d=2026-12-20&cat=film&q=jazz, /?view=month&m=2027-01, /?view=month&d=2027-01-06&lang=it.
+// Only replaceState: tapping days and filters adds no extra steps to the back button. Bad, past or far-off values fall back to today / this month.
+const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+const parseDay = (s) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s || ''); if (!m) return null; const ms = Date.UTC(+m[1], m[2] - 1, m[3] ? +m[3] : 1); return isoDay(ms).slice(0, s.length) === s ? ms : null; };
+let urlJump = false;
+function readUrl() {
+  const u = new URLSearchParams(location.search);
+  if (u.get('e') || u.get('p')) return;
+  const t0 = romeToday(), td = new Date(t0), m0 = Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), 1), mMax = Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + 11, 1);
+  const c = u.get('cat');
+  if (['market', 'christmas', 'event'].includes(c)) { filter = c; cat = 'all'; } else if (CATS.includes(c)) { filter = 'all'; cat = c; }
+  const q = (u.get('q') || '').slice(0, 100); if (q.trim()) { query = q; $('q').value = q; }
+  let d = parseDay(u.get('d')); if (d !== null && (d < t0 || d >= Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + 12, 1))) d = null;
+  const v = u.get('view');
+  if (v === 'month' || v === 'week') calMode = v; else if (u.has('d')) calMode = 'week';
+  if (d !== null) selDay = d;
+  if (calMode === 'month') {
+    if (d !== null) { picked = d; monthMs = Date.UTC(new Date(d).getUTCFullYear(), new Date(d).getUTCMonth(), 1); urlJump = true; }
+    else { const m = parseDay(u.get('m')); if (m !== null && m >= m0 && m <= mMax && /^\d{4}-\d{2}$/.test(u.get('m'))) monthMs = m; }
+  }
+}
+function urlFor() {
+  const u = new URLSearchParams(), t0 = romeToday();
+  if (calMode === 'month') { u.set('view', 'month'); if (picked !== null) u.set('d', isoDay(picked)); else u.set('m', isoDay(monthMs !== null ? monthMs : (selDay !== null ? selDay : t0)).slice(0, 7)); }
+  else if (selDay !== null && selDay !== t0) u.set('d', isoDay(selDay));
+  const c = cat !== 'all' ? cat : filter !== 'all' ? filter : ''; if (c) u.set('cat', c);
+  if (query.trim()) u.set('q', query.trim());
+  if (lang === 'it') u.set('lang', 'it');
+  const s = u.toString().replace(/%2C/g, ',');
+  return location.pathname + (s ? '?' + s : '') + location.hash;
+}
+function syncUrl() { const want = urlFor(); if (want !== location.pathname + location.search + location.hash) try { history.replaceState(history.state, '', want); } catch {} }
 window.addEventListener('popstate', (e) => { restoreView(e.state); closeSugg(); render(); applyScroll(); });
 window.addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(saveView, 250); }, { passive: true });
 window.addEventListener('pagehide', saveView);
@@ -608,7 +641,7 @@ function renderDetail(it) {
 
 // The calendar above the list: a week strip or a month grid, with a dot for each kind of thing on a day (markets that run nearly every day are left out).
 function drawCal(all, t0) {
-  const box = $('calbox'); box.textContent = '';
+  const box = $('calbox'), oldStrip = box.querySelector('.strip'), oldLeft = oldStrip ? oldStrip.scrollLeft : null; box.textContent = '';
   const kinds = (ms) => { const k = new Set(); for (const it of all) if (!isDaily(it) && occursOn(it, ms)) k.add(it.kind === 'market' ? 'm' : it.kind === 'christmas' ? 'x' : CATS.includes(it.cat) ? it.cat : 'e'); return ['m', 'x', 'e'].concat(CATS).filter((c) => k.has(c)); };
   const dots = (ms) => el('div', { className: 'dots' }, ...kinds(ms).map((c) => el('i', { className: c === 'm' ? '' : CATS.includes(c) ? 'c-' + c : c })));
   const full = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -625,6 +658,10 @@ function drawCal(all, t0) {
       b.append(el('span', { textContent: d.toLocaleDateString(LOC(), { weekday: 'short', timeZone: 'UTC' }) }), el('b', { textContent: d.getUTCDate() }), dots(ms)); strip.append(b);
     }
     box.append(strip);
+    // A redraw keeps the strip where it was; if the picked day is out of sight (opened from a link, say), it is brought into view.
+    if (oldLeft !== null) strip.scrollLeft = oldLeft;
+    const on = strip.querySelector('[aria-pressed="true"]');
+    if (on && (on.offsetLeft - strip.offsetLeft < strip.scrollLeft || on.offsetLeft - strip.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = Math.max(0, on.offsetLeft - strip.offsetLeft - 12);
   } else {
     const d0 = new Date(t0);
     if (monthMs === null) { const sd = new Date(selDay); monthMs = Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), 1); }
@@ -711,6 +748,7 @@ function render() {
   if (failed) { $('calbox').textContent = ''; $('gh').hidden = true; daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   const t0 = romeToday();
   if (selDay === null || selDay < t0) selDay = t0;
+  syncUrl();
   const mkHead = (ms, i) => { const h = el('div', { className: 'dayhead', textContent: i === 0 ? t('today') : i === 1 ? t('tomorrow') : '' }, el('small', { textContent: dayLabel(ms) })); if (i > 1) { h.textContent = ''; h.append(el('span', { textContent: dayLabel(ms) })); } h.dataset.day = String(ms); return h; };
   if (!loaded) {
     // Still loading: the real calendar (dates need no data) and grey placeholder cards under the day heading. The guide heading and footnote wait for the list.
@@ -869,6 +907,7 @@ $('nEvent').onclick = suggestEvent;
 $('nEdit').onclick = suggestEdit;
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
 $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
+readUrl();
 restoreView(history.state);
 render();
 setInterval(() => { if (items && !document.hidden) render(); }, 60000);
@@ -878,7 +917,10 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
     const f = await window.__pre.f;
     if (f && Array.isArray(f.events)) feedItems = f.events.map((e) => ({ id: 'feed-' + e.uid, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', image: e.image || undefined, cat: e.category || '', icon: e.category || undefined, desc: e.desc || '', area: e.area || undefined, price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, priceMax: Number.isFinite(e.priceMax) ? e.priceMax : undefined, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc_en: e.desc_en || undefined, ov: !!e.ov, inIt: !e.ov && !!e.in_it, ovLang: e.ov_lang ? { en: e.ov_lang, it: e.ov_lang_it || e.ov_lang } : null, where: e.where, link: e.url, source: e.source, schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})] }));
   } catch {}
-  loaded = true; render(); applyScroll();
+  loaded = true; render();
+  // Opened from a link to one day in the month view: the grid is tall on a phone, so the list for that day is brought up.
+  if (urlJump && pendingY === null) { const tg = $('days'); if (tg && tg.getBoundingClientRect().top > window.innerHeight * 0.6) tg.scrollIntoView({ block: 'start' }); }
+  applyScroll();
 })();
 remSync();
 fetch('/api/recs').then((r) => r.json()).then((j) => { if (j && j.n) { recs = j; if (loaded) render(); } }).catch(() => {});
