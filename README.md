@@ -37,6 +37,27 @@ for 30 days on that device; changing the password signs everyone out. Eight wron
 
 All three files are backed up to Spaces with the others.
 
+## Reminder emails ("Remind me")
+
+Every listing with dates ahead has a bell on its card and a "Remind me" button on its page. The visitor picks a date
+(any open day for museums and long exhibitions, otherwise one of the next dates), when to be emailed (a week before,
+the day before or the evening before, the morning of at 8:00, 3 hours or 1 hour before; only times still ahead are
+offered) and their email. At that time they get one email in the language they used, with the title, date, place,
+directions and links. Code: `remind.js` (server, scheduler, email) and `WASuggest.remind` in `public/suggest.js` (form).
+
+- `RESEND_API_KEY`: turns sending on (Resend REST API, no extra dependency). Without it reminders are still stored and
+  wait, and the admin page says email is off. A reminder whose listing has already started is dropped, never sent late.
+- `EMAIL_FROM`: the sender, e.g. `DanteKnows <hello@danteknows.com>` (the domain must be verified in Resend).
+- `EMAIL_TO` (optional): gets a short note when a reminder is dropped after repeated send failures.
+- `SITE_URL` (optional): the address used for links in emails. Default `https://danteknows.com`.
+
+Reminders are kept in `data/florence-reminders.json` (backed up to Spaces) and checked every minute. A sent reminder
+is deleted with its address; only counts are kept. Each send uses the reminder's id as Resend's Idempotency-Key, so a
+restart mid-send never emails twice. Every email has a link (and a List-Unsubscribe header) to `/reminders?t=...`,
+which cancels every reminder still waiting for that address. Spam limits: a hidden field, a minimum fill time,
+10 reminders an hour per IP, 20 waiting per address, 5000 waiting in all. The admin Events tab shows waiting, sent,
+cancelled and missed counts.
+
 ## Markets
 
 The markets and their schedules are in `florence.default.json`. On first run it is copied to `data/florence.json`;

@@ -189,5 +189,123 @@
     };
     text.focus();
   }
-  window.WASuggest = { open: open, pick: pick, tip: tip };
+
+  // ---------- Remind me ----------
+  // WASuggest.remind(item, lang, ctx): an email reminder for one listing. ctx comes from the page:
+  //   { dates: [{ date: 'YYYY-MM-DD', from: 'HH:MM' | '' }], ongoing: bool, check(date) -> { from } | null, min, max }
+  // Ongoing listings (museums, long exhibitions) get a date box; others a choice of their next dates.
+  // Lead times match fireTime in remind.js on the server.
+  var R = {
+    en: { h: 'Remind me', p: 'We will email you about {t}.', which: 'Which date?', day: 'Which day are you going?', closed: 'It is not open that day. Please pick another.',
+      when: 'When should we email you?', l1h: '1 hour before', l3h: '3 hours before', lmorning: 'The morning of', l1d: 'The day before', leve: 'The evening before', l1w: 'A week before',
+      none: 'It is too soon for a reminder on this date.', email: 'Your email', priv: 'We use your email only to send this one reminder, and delete it once it is sent. Every email has a link to cancel.',
+      send: 'Remind me', ok: 'Reminder set', okP: 'We will email {e} on {w}.', bad: 'Please check your email address.' },
+    it: { h: 'Ricordamelo', p: 'Ti mandiamo un’email per {t}.', which: 'Quale data?', day: 'In che giorno ci vai?', closed: 'Quel giorno è chiuso. Scegline un altro.',
+      when: 'Quando vuoi l’email?', l1h: '1 ora prima', l3h: '3 ore prima', lmorning: 'La mattina stessa', l1d: 'Il giorno prima', leve: 'La sera prima', l1w: 'Una settimana prima',
+      none: 'È troppo presto per un promemoria in questa data.', email: 'La tua email', priv: 'Usiamo la tua email solo per questo promemoria e la cancelliamo appena inviato. Ogni email ha un link per annullare.',
+      send: 'Ricordamelo', ok: 'Promemoria impostato', okP: 'Ti scriviamo a {e} {w}.', bad: 'Controlla il tuo indirizzo email.' }
+  };
+  css += '.wsg .lead{display:flex;flex-direction:column;gap:6px;margin-top:6px}'
+    + '.wsg .lead label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:16px;cursor:pointer}'
+    + '.wsg .lead label:has(input:checked){border-color:var(--accent-strong);background:rgba(232,50,47,.12)}'
+    + '.wsg .lead input{display:inline;width:auto;margin:0;accent-color:var(--accent-strong);flex:none}.wsg .lead small{margin-left:auto;color:var(--muted);font-size:14px;text-align:right}'
+    + '.wsg .priv{font-size:13px;color:var(--muted);margin:8px 0 0}.wsg fieldset{border:0;margin:10px 0 0;padding:0;min-width:0}.wsg legend{padding:0;font-size:14px;color:var(--muted)}';
+  function romeOffset(ms) {
+    var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+  }
+  function romeToUtc(date, time) {
+    var a = date.split('-').map(Number), b = (time || '00:00').split(':').map(Number), g = Date.UTC(a[0], a[1] - 1, a[2], b[0], b[1]);
+    return g - romeOffset(g - romeOffset(g));
+  }
+  function romeDate(ms) { return new Date(ms + romeOffset(ms)).toISOString().slice(0, 10); }
+  function addDays(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function fireTime(date, from, lead) {
+    if (from) {
+      var st = romeToUtc(date, from);
+      return lead === '1h' ? st - 36e5 : lead === '3h' ? st - 108e5 : lead === 'morning' ? (from >= '10:00' ? romeToUtc(date, '08:00') : null) : lead === '1d' ? romeToUtc(addDays(date, -1), from) : lead === '1w' ? romeToUtc(addDays(date, -7), from) : null;
+    }
+    return lead === 'morning' ? romeToUtc(date, '08:00') : lead === 'eve' ? romeToUtc(addDays(date, -1), '18:00') : lead === '1w' ? romeToUtc(addDays(date, -7), '08:00') : null;
+  }
+  // The lead times still ahead for one date, furthest first. "3 hours before" is left out for a morning start (it would come before 8am).
+  function leadsFor(d, now) {
+    var out = [];
+    (d.from ? ['1w', '1d', 'morning', '3h', '1h'] : ['1w', 'eve', 'morning']).forEach(function (k) {
+      if (k === '3h' && d.from < '11:00') return;
+      var f = fireTime(d.date, d.from, k); if (f != null && f > now + 5 * 60e3) out.push([k, f]);
+    });
+    return out;
+  }
+  function remind(item, lang, ctx) {
+    lang = lang === 'it' ? 'it' : 'en';
+    var t = T[lang], r = R[lang], L = lang === 'it' ? 'it-IT' : 'en-GB', opened = Date.now(), title = tr(item.title, lang);
+    var tm = function (ms) { var o = { timeZone: 'Europe/Rome', hour: 'numeric', minute: '2-digit' }; if (lang === 'it') o.hourCycle = 'h23'; else o.hour12 = true; return new Date(ms).toLocaleTimeString(L, o).replace(/\s?([ap])\.?m\.?/i, function (_, x) { return x.toLowerCase() + 'm'; }).replace(':00', lang === 'it' ? ':00' : ''); };
+    var dl = function (d, long) { return new Date(d + 'T12:00:00Z').toLocaleDateString(L, { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', timeZone: 'UTC' }); };
+    var hm = function (v) { return tm(romeToUtc('2025-01-15', v)); };
+    var sel = null, dateIn = null, cur = null, err = h('div', { className: 'msg err' });
+    var parts = [h('h2', { textContent: r.h }), h('p', {}, [r.p.split('{t}')[0], h('b', { textContent: title }), r.p.split('{t}')[1] || ''])];
+    var dates = ctx.dates, live = dates.filter(function (d) { return leadsFor(d, Date.now()).length; });
+    if (ctx.ongoing) {
+      dateIn = h('input', { type: 'date', name: 'date', required: true, min: ctx.min, max: ctx.max });
+      dateIn.value = (live[0] || dates[0] || {}).date || '';   // the first open day that still has a reminder time left (today is often too late)
+      parts.push(h('label', {}, [r.day, dateIn]), err);
+    } else {
+      if (live.length) dates = live;   // dates too close for any reminder are left out
+      if (dates.length > 1) {
+        sel = h('select', { name: 'date' }, dates.map(function (d, i) { return h('option', { value: String(i), textContent: dl(d.date) + (d.from ? ', ' + hm(d.from) : '') }); }));
+        parts.push(h('label', {}, [r.which, sel]));
+      } else if (dates[0]) parts.push(h('p', { textContent: dl(dates[0].date, true) + (dates[0].from ? ', ' + hm(dates[0].from) : '') }));
+    }
+    var leads = h('div', { className: 'lead', role: 'radiogroup' }), fs = h('fieldset', {}, [h('legend', { textContent: r.when }), leads]);
+    var email = h('input', { name: 'email', type: 'email', autocomplete: 'email', required: true, maxLength: 120, inputMode: 'email', spellcheck: false });
+    try { email.value = localStorage.getItem('dkEmail') || ''; } catch (e) {}
+    var hp = h('input', { name: 'website', type: 'text', tabIndex: -1, autocomplete: 'off' });
+    var msg = h('div', { className: 'msg', role: 'status' }), go = h('button', { type: 'submit', className: 'go', textContent: r.send }), cancel = h('button', { type: 'button', textContent: t.cancel });
+    parts.push(fs, h('label', {}, [r.email, email]), h('p', { className: 'priv', textContent: r.priv }), h('label', { className: 'hp', ariaHidden: 'true' }, ['Website', hp]), msg, h('div', { className: 'acts' }, [cancel, go]));
+    var form = h('form', {}, parts), close = shell(r.h, form);
+    cancel.onclick = close;
+    // The lead times still in the future for the chosen date, each with when it would arrive.
+    function draw() {
+      var keep = (leads.querySelector('input:checked') || {}).value;
+      leads.textContent = ''; err.textContent = ''; cur = null;
+      if (dateIn) { var s = dateIn.value && ctx.check(dateIn.value); if (dateIn.value && !s) err.textContent = r.closed; cur = s ? { date: dateIn.value, from: s.from || '' } : null; }
+      else cur = dates[sel ? Number(sel.value) : 0] || null;
+      var now = Date.now(), opts = cur ? leadsFor(cur, now) : [];
+      var pref = ['1d', 'eve', 'morning', '3h', '1h', '1w'].filter(function (k) { return opts.some(function (o) { return o[0] === k; }); })[0];
+      opts.forEach(function (o) {
+        var fd = romeDate(o[1]), hint = fd === cur.date || fd === romeDate(now) ? tm(o[1]) : dl(fd) + ', ' + tm(o[1]);
+        var inp = h('input', { type: 'radio', name: 'lead', value: o[0], checked: (keep && opts.some(function (x) { return x[0] === keep; }) ? keep : pref) === o[0] });
+        leads.append(h('label', {}, [inp, r['l' + o[0]], h('small', { textContent: hint })]));
+      });
+      if (cur && !opts.length) leads.append(h('div', { className: 'msg', textContent: r.none }));
+      go.disabled = !opts.length;
+    }
+    if (dateIn) dateIn.addEventListener('change', draw); if (sel) sel.addEventListener('change', draw);
+    draw();
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var lead = (leads.querySelector('input:checked') || {}).value, em = email.value.trim();
+      if (!cur || !lead) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.className = 'msg err'; msg.textContent = r.bad; email.focus(); return; }
+      msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
+      var data = { id: String(item.id), date: cur.date, lead: lead, email: em, lang: lang, website: hp.value, elapsed: Date.now() - opened };
+      fetch('/api/remind', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        .then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { return { ok: x.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = x.j.error || t.fail; return; }
+          try { localStorage.setItem('dkEmail', em); } catch (e2) {}
+          var f = Date.parse(x.j.fireAt) || fireTime(cur.date, cur.from, lead), fd = romeDate(f);
+          var w = (lang === 'it' ? dl(fd, true) + ' alle ' : dl(fd, true) + ' at ') + tm(f);
+          form.textContent = '';
+          var done = h('button', { type: 'button', className: 'go', textContent: t.close, onclick: close });
+          var p2 = h('p', {}); var bits = r.okP.split(/(\{e\}|\{w\})/);
+          bits.forEach(function (b) { p2.append(b === '{e}' ? h('b', { textContent: em }) : b === '{w}' ? h('b', { textContent: w }) : b); });
+          form.append(h('h2', { textContent: r.ok }), h('p', { textContent: title }), p2, h('div', { className: 'acts' }, [done]));
+          done.focus();
+        })
+        .catch(function () { go.disabled = false; msg.className = 'msg err'; msg.textContent = t.fail; });
+    };
+    if (!email.value && window.matchMedia && matchMedia('(pointer:fine)').matches) email.focus();   // no keyboard popping up over the choices on a phone
+  }
+  window.WASuggest = { open: open, pick: pick, tip: tip, remind: remind };
 })();

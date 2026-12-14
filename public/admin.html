@@ -201,6 +201,9 @@ function renderEvents() {
   D.sources.forEach((s, i) => st.append((i ? ', ' : ''), el('b', { textContent: s.name }), ' ' + (s.ok ? s.count : 'failed') + (s.kept ? ' (showing ' + s.kept + ' from last time)' : '')));
   // English translations: whether they ran at the last refresh, and the error if not
   const T = D.translation; st.append(el('br'), el('b', { textContent: 'English translations: ' }), !T ? 'not run yet' : T.off ? 'off (ANTHROPIC_API_KEY is not set)' : T.error ? 'failed: ' + T.error + (T.translated ? ' (' + T.translated + ' done before it failed)' : '') : (T.translated || 0) + ' new, ' + (T.cached || 0) + ' already done' + (T.left ? ', ' + T.left + ' still to do' : ''));
+  // "Remind me" emails: on or off, and how many wait, went out, were cancelled or missed
+  const R = D.reminders, fmt = (v) => new Date(v).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' });
+  if (R) st.append(el('br'), el('b', { textContent: 'Reminder emails: ' }), (R.on ? 'on (from ' + R.from + ')' : 'off (RESEND_API_KEY is not set; reminders are kept and wait)') + '. ' + R.pending + ' waiting' + (R.next ? ' (next ' + fmt(R.next) + ')' : '') + ', ' + R.sent + ' sent, ' + R.cancelled + ' cancelled, ' + R.missed + ' missed' + (R.failed ? ', ' + R.failed + ' failed' : '') + '.' + (R.lastError ? ' Last error: ' + R.lastError : ''));
   st.append(' ', el('button', { type: 'button', textContent: 'Read feeds now', style: 'padding:8px 10px;font-size:13px', onclick: async (e) => { e.target.disabled = true; await api('/api/admin/sync', {}); e.target.textContent = 'Reading… reload in a minute'; setTimeout(load, 45000); } }));
   box.append(st);
   const l = el('div', { className: 'list' }); box.append(l);

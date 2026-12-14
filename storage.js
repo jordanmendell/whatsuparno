@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json', 'florence-events.json', 'florence-overrides.json', 'florence-suggestions.json', 'florence-translations.json', 'florence-sources-seen.json', 'florence-recs.json'];
+const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json', 'florence-events.json', 'florence-overrides.json', 'florence-suggestions.json', 'florence-translations.json', 'florence-sources-seen.json', 'florence-recs.json', 'florence-reminders.json'];
 const hmac = (key, s) => crypto.createHmac('sha256', key).update(s).digest();
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());

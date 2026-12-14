@@ -37,7 +37,21 @@ const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
 const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
 
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
-const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync });
+const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status() });
+// "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
+const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing });
+
+// One listing by the id the page uses, in the page's shape (schedules), for reminders: markets and museums by id, feed events as 'feed-' + uid.
+function findListing(id) {
+  if (!id) return null;
+  if (/^feed-/.test(id)) {
+    const e = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === id);
+    if (!e) return null;
+    const sc = Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {});
+    return { id, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '', link: e.url || '', schedules: [sc] };
+  }
+  return florenceList().find((m) => m && m.id === id) || null;
+}
 
 async function setup() {
   await storage.restore();
@@ -145,6 +159,8 @@ async function handler(req, res) {
     if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, FEED_FILE);
     if (p === '/api/suggest' && req.method === 'POST') return await admin.suggest(req, res);
     if (p === '/api/recommend' && req.method === 'POST') return await admin.recommend(req, res);
+    if (p === '/api/remind' && req.method === 'POST') return await reminders.add(req, res, admin.body);
+    if (p === '/reminders' && (req.method === 'GET' || req.method === 'POST')) return await reminders.cancelPage(req, res, url);
     // Manual feed refresh: POST /api/florence/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
     if (p === '/api/florence/sync' && req.method === 'POST') {
       const want = process.env.SYNC_TOKEN || '', got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -187,6 +203,7 @@ setup().then(() => {
     console.log('  Admin: ' + (admin.enabled ? '/admin (password from ADMIN_PASSWORD)' : 'off (set ADMIN_PASSWORD to turn on /admin)'));
     if (storage.enabled) console.log('  Storage: Spaces sync on (data is backed up to the bucket and restored at startup)');
   });
+  reminders.start();
   setTimeout(sync, 3000);
   setInterval(sync, SYNC_HOURS * 3600 * 1000);
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
