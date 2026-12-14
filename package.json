@@ -5,7 +5,8 @@
   "description": "Florence markets and events",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test:deploy": "node tools/test-deploy.js"
   },
   "engines": {
     "node": ">=18"

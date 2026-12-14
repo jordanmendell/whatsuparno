@@ -110,6 +110,14 @@ App Platform wipes local files on every deploy. To keep the data files, set `SPA
 (for example `https://fra1.digitaloceanspaces.com`), `SPACES_BUCKET`, `SPACES_KEY` and `SPACES_SECRET`.
 The files are restored from the bucket at startup and copied back after every change. They are stored under
 the `whatsuparno/` prefix; set `SPACES_PREFIX` to change it. Optional: `SPACES_REGION`, `SPACES_PATH_STYLE=1`.
+Set the four variables with **runtime** scope (build-time only is not enough).
+
+Every change is saved within a second, and on SIGTERM the server saves anything still waiting before it exits.
+During a deploy the old and the new server run side by side: each one reads the people files (subscribers,
+reminders, votes, suggestions, admin edits) back from the bucket every 10 seconds for 15 minutes after start, then
+every minute, and merges the other server's changes (by record id; an unsubscribe stays) before every save.
+If saving fails, the log says `Storage: ERROR` and the admin Subscribers tab shows it in red; with the variables
+missing, the log says `Spaces backup is OFF`. `npm run test:deploy` simulates deploys against a fake bucket.
 
 ## Running on a server
 

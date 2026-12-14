@@ -255,12 +255,21 @@ setup().then(() => {
   server.listen(PORT, '0.0.0.0', () => {
     console.log('Florence markets and events: ' + (TLS_CERT ? 'https' : 'http') + '://localhost:' + PORT + '/');
     console.log('  Admin: ' + (admin.enabled ? '/admin (password from ADMIN_PASSWORD)' : 'off (set ADMIN_PASSWORD to turn on /admin)'));
-    if (storage.enabled) console.log('  Storage: Spaces sync on (data is backed up to the bucket and restored at startup)');
+    if (storage.enabled) console.log('  Storage: Spaces sync on (every change is saved to the bucket within a second and restored at startup)');
+    else console.error('  Storage: WARNING Spaces backup is OFF (missing ' + storage.missing.join(', ') + '). Subscribers, reminders and admin edits are only on this server and a deploy WILL lose them.');
   });
+  storage.onChange(() => { if (meta) meta.invalidate(); });   // another server's change merged in during a deploy
+  storage.startPull();
   reminders.start();
   updates.start();
   setTimeout(sync, 3000);
   setInterval(sync, SYNC_HOURS * 3600 * 1000);
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
-  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { storage.flush().finally(() => process.exit(0)); });
+  let stopping = false;
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {
+    if (stopping) return; stopping = true;
+    console.log('  ' + sig + ': saving data before exit');
+    const cap = setTimeout(() => { console.error('  Storage: ERROR gave up saving after 25s'); process.exit(1); }, 25000);
+    storage.flush().catch((e) => console.error('  Storage: ERROR ' + e.message)).finally(() => { clearTimeout(cap); process.exit(0); });
+  });
 }).catch((e) => { console.error('Startup stopped: ' + e.message); process.exit(1); });

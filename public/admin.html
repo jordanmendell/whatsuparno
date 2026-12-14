@@ -376,10 +376,11 @@ function renderSubs() {
   box.append(el('div', { className: 'bar' }, el('h2', { textContent: 'Subscribers', style: 'margin:0;flex:1' }), el('button', { type: 'button', textContent: 'Refresh', onclick: () => { S = null; renderSubs(); loadSubs().catch((e) => alert(e.message)); } })));
   if (!S) { box.append(el('p', { className: 'muted', textContent: 'Loading…' })); loadSubs().catch((e) => { box.append(el('p', { className: 'err', textContent: e.message })); }); return; }
   // Is the data safe across deploys?
-  const B = S.backup, bk = el('div', { className: 'src backup' + (B && B.enabled ? '' : ' warn') });
-  if (!B || !B.enabled) bk.append(el('b', { textContent: 'Backup: off. ' }), 'Subscribers and reminders are only on the server, so a deploy can lose them. Set SPACES_ENDPOINT, SPACES_BUCKET, SPACES_KEY and SPACES_SECRET to turn it on.');
-  else bk.append(el('b', { textContent: 'Backup: on' }), ' (Spaces, ' + B.bucket + '). ' + (B.lastSaved ? 'Last saved ' + when2(B.lastSaved) + '. ' : 'Nothing changed since the server started. ') + (B.restoredAt ? 'Restored at startup ' + when2(B.restoredAt) + '. ' : '') + (B.waiting ? B.waiting + ' file(s) waiting to save. ' : ''),
-    B.lastError ? el('span', { className: 'err', textContent: 'Last save failed ' + when2(B.lastErrorAt) + ': ' + B.lastError + ' (retrying).' }) : '');
+  const B = S.backup, bad = !B || !B.enabled || !!B.lastError, bk = el('div', { className: 'src backup' + (bad ? ' warn' : '') });
+  if (!B || !B.enabled) bk.append(el('b', { className: 'err', textContent: 'Backup: OFF. ' }), el('span', { className: 'err', textContent: 'Subscribers and reminders are only on the server, so the next deploy WILL lose them. ' + (B && B.missing && B.missing.length ? 'Missing: ' + B.missing.join(', ') + '. ' : '') + 'Set SPACES_ENDPOINT, SPACES_BUCKET, SPACES_KEY and SPACES_SECRET (runtime scope) on DigitalOcean.' }));
+  else bk.append(el('b', { textContent: 'Backup: on' }), ' (Spaces, ' + B.bucket + '/' + (B.prefix || '') + '). ' + (B.lastSaved ? 'Last saved ' + when2(B.lastSaved) + '. ' : 'Nothing changed since the server started. ') + (B.restoredAt ? 'Restored ' + (B.restoredFiles || 0) + ' files at startup ' + when2(B.restoredAt) + '. ' : '') + (B.lastPull ? 'Checked ' + when2(B.lastPull) + '. ' : '') + (B.waiting ? B.waiting + ' file(s) waiting to save. ' : ''),
+    B.lastError ? el('span', { className: 'err', textContent: 'SAVING FAILED ' + when2(B.lastErrorAt) + ': ' + B.lastError + ' Changes since then are only on this server; a deploy now would lose them (retrying every 10s).' }) : '',
+    B.restoredAt && !B.restoredFiles ? el('span', { className: 'err', textContent: ' Nothing was found in the bucket at startup: check SPACES_BUCKET and SPACES_PREFIX.' }) : '');
   box.append(bk);
   const U = S.updates || { subs: [], stats: {} }, R = S.reminders || { reminders: [], stats: {} };
   const sw = el('div', { className: 'tabs sub' },
