@@ -155,13 +155,13 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
   //                               that emails the address link; it answers the same whatever the address, so it reveals nothing.
   const fireText = (r, lang) => { const f = Date.parse(r.fireAt), fl = new Date(f + romeOffset(f)).toISOString(); return dateText(fl.slice(0, 10), fl.slice(11, 16), lang); };
   const T = {
-    en: { h: 'My reminders', none: 'Nothing waiting for this address. Once I’ve sent a reminder, I delete your address.', gone: 'This reminder has already been sent or cancelled.',
+    en: { h: 'What I’ll remind you about', none: 'Nothing waiting for this address. Once I’ve sent a reminder, I delete your address.', gone: 'This reminder has already been sent or cancelled.',
       emailOn: 'Email on {w}', remove: 'Remove', removeAll: 'Remove all', removed: 'Removed.', allGone: 'Done. Your reminders are removed and I’ve deleted your address.',
       count1: 'You have 1 reminder waiting.', countN: 'You have {n} reminders waiting.', seeAll: 'See all {n} reminders for this address',
       device: 'Set on this device', deviceNone: 'No reminders set from this device are waiting.', linkH: 'All reminders for your email',
       linkP: 'Enter your email and I’ll send you a private link to see and remove every reminder for it.', email: 'Your email', send: 'Email me my link',
       sent: 'If there are reminders for that address, I’ve emailed it a link. It can take a minute to arrive.', fail: 'Could not send. Please try again.', sending: 'Sending…', home: 'Back to DanteKnows' },
-    it: { h: 'I miei promemoria', none: 'Nessun promemoria in attesa per questo indirizzo. Dopo l’invio, cancello il tuo indirizzo.', gone: 'Questo promemoria è già stato inviato o annullato.',
+    it: { h: 'Cosa ti ricorderò', none: 'Nessun promemoria in attesa per questo indirizzo. Dopo l’invio, cancello il tuo indirizzo.', gone: 'Questo promemoria è già stato inviato o annullato.',
       emailOn: 'Email {w}', remove: 'Rimuovi', removeAll: 'Rimuovi tutti', removed: 'Rimosso.', allGone: 'Fatto. I tuoi promemoria sono rimossi e ho cancellato il tuo indirizzo.',
       count1: 'Hai 1 promemoria in attesa.', countN: 'Hai {n} promemoria in attesa.', seeAll: 'Vedi tutti i {n} promemoria per questo indirizzo',
       device: 'Impostati su questo dispositivo', deviceNone: 'Nessun promemoria impostato da questo dispositivo è in attesa.', linkH: 'Tutti i promemoria della tua email',
@@ -278,8 +278,8 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
   }
   function linkEmail(email, lang, secret) {
     const E = (en, it) => (lang === 'it' ? it : en), url = cancelUrl(secret, email, lang);
-    const subject = E('Your DanteKnows reminders', 'I tuoi promemoria DanteKnows');
-    const html = shell(lang, subject, E('My reminders', 'I miei promemoria'), subject,
+    const subject = E('Your link to the reminders I’m keeping', 'Il link ai promemoria che custodisco per te');
+    const html = shell(lang, subject, E('My reminders', 'I miei promemoria'), E('Here’s your link', 'Ecco il tuo link'),
       '<p style="margin:0 0 16px;color:#d6d6d6;font-size:16px;line-height:1.5">' + E('Here is your private link to see the reminders waiting for this address and remove any of them.', 'Ecco il tuo link privato per vedere i promemoria in attesa per questo indirizzo e rimuoverli.') + '</p>'
       + '<a href="' + esc(url) + '" style="display:block;padding:14px 18px;border-radius:12px;text-align:center;text-decoration:none;font-size:16px;font-weight:700;background:#e8322f;color:#ffffff">' + E('See my reminders', 'Vedi i miei promemoria') + '</a>',
       E('You get this email because someone asked for a link to the DanteKnows reminders of this address. If it wasn’t you, you can ignore it.', 'Ricevi questa email perché qualcuno ha chiesto il link ai promemoria DanteKnows di questo indirizzo. Se non sei stato tu, puoi ignorarla.'));
@@ -325,7 +325,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
       ? E('Noted. I\u2019ll write to you on ' + fireText + '. Changed your mind? Cancel it with the button below.', 'Segnato. Ti scrivo ' + fireText + '. Hai cambiato idea? Annullalo con il pulsante qui sotto.')
       : E('You asked me to remind you, so here I am.', 'Mi hai chiesto di ricordartelo, ed eccomi qui.') + ' ' + lead;
     const hours = loc(s.text, lang);
-    const subject = conf ? E('Reminder set: ', 'Promemoria impostato: ') + title : (r.lead === '1h' || r.lead === '3h' || r.lead === 'morning' ? E('Today: ', 'Oggi: ') : r.lead === '1d' || r.lead === 'eve' ? E('Tomorrow: ', 'Domani: ') : E('Coming up: ', 'In arrivo: ')) + title;
+    const subject = conf ? E('I’ll remind you: ', 'Te lo ricorderò: ') + title : title + (r.lead === '1h' || r.lead === '3h' || r.lead === 'morning' ? E(' is today, as promised', ' è oggi, come promesso') : r.lead === '1d' || r.lead === 'eve' ? E(' is tomorrow, as promised', ' è domani, come promesso') : E(' is a week away, as promised', ' è tra una settimana, come promesso'));
     const row = (label, value) => '<tr><td style="padding:6px 0;width:72px;vertical-align:top;color:#a6a6a6;font-size:14px">' + esc(label) + '</td><td style="padding:6px 0;color:#ffffff;font-size:16px;line-height:1.4">' + value + '</td></tr>';
     const btn = (href, text, solid) => '<a href="' + esc(href) + '" style="display:block;margin:0 0 10px;padding:14px 18px;border-radius:12px;text-align:center;text-decoration:none;font-size:16px;font-weight:700;' + (solid ? 'background:#e8322f;color:#ffffff' : 'border:1px solid #3a3a3a;color:#ffffff') + '">' + esc(text) + '</a>';
     const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>' + esc(subject) + '</title></head>'
@@ -337,7 +337,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
       // Jordan's Dante with the speech bubble "You asked me to remind you about this" (transparent background flattened onto #121212). Reminder emails only; the text below says the same for anyone with images off.
       + (conf ? '' : '<tr><td style="padding:0 0 14px"><img src="' + esc(site) + '/dante-remind.jpg" width="520" alt="' + esc(E('Dante: \u201cYou asked me to remind you about this\u201d', 'Dante: \u00abMi hai chiesto di ricordartelo\u00bb')) + '" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;color:#a6a6a6;font-size:14px"></td></tr>')
       + '<tr><td style="background:#1c1c1c;border:1px solid #2e2e2e;border-top:3px solid #e8322f;border-radius:16px;padding:22px 20px">'
-      + '<p style="margin:0 0 6px;color:#ff6b5e;font-size:13px;letter-spacing:.06em;text-transform:uppercase">' + (conf ? E('Reminder set', 'Promemoria impostato') : E('Your reminder', 'Il tuo promemoria')) + '</p>'
+      + '<p style="margin:0 0 6px;color:#ff6b5e;font-size:13px;letter-spacing:.06em;text-transform:uppercase">' + (conf ? E('I’ll remind you', 'Te lo ricorderò') : E('As promised', 'Come promesso')) + '</p>'
       + '<h1 style="margin:0 0 12px;font-family:Georgia,\'Times New Roman\',serif;font-weight:400;font-size:26px;line-height:1.2;color:#ffffff">' + esc(title) + '</h1>'
       + '<p style="margin:0 0 16px;color:#d6d6d6;font-size:16px;line-height:1.5">' + esc(intro) + '</p>'
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 18px;border-top:1px solid #2e2e2e">'
@@ -358,7 +358,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
           + ' <a href="' + esc(cancel) + '" style="color:#ffffff">' + E('See or remove your other reminders', 'Vedi o rimuovi gli altri promemoria') + '</a>.')
       + '<br><br><span style="font-family:Georgia,serif;color:#ffffff">DanteKnows</span> \u00b7 ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.')
       + '</td></tr></table></td></tr></table></body></html>';
-    const text = [(conf ? E('Reminder set', 'Promemoria impostato') : E('Your reminder', 'Il tuo promemoria')) + ': ' + title, '', intro, '', E('When', 'Quando') + ': ' + when, s.where ? E('Where', 'Dove') + ': ' + s.where : '', '', E('Details', 'Dettagli') + ': ' + page,
+    const text = [(conf ? E('I’ll remind you', 'Te lo ricorderò') : E('As promised', 'Come promesso')) + ': ' + title, '', intro, '', E('When', 'Quando') + ': ' + when, s.where ? E('Where', 'Dove') + ': ' + s.where : '', '', E('Details', 'Dettagli') + ': ' + page,
       conf ? E('Cancel this reminder', 'Annulla questo promemoria') + ': ' + one : '', !conf && dir ? E('Directions', 'Indicazioni') + ': ' + dir : '', !conf && s.link ? E('Official website', 'Sito ufficiale') + ': ' + s.link : '', '', (conf ? E('See or remove all your reminders', 'Vedi o rimuovi tutti i tuoi promemoria') : E('See or remove your other reminders', 'Vedi o rimuovi gli altri promemoria')) + ': ' + cancel, '', 'DanteKnows \u00b7 ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.')].filter((l, i, a) => l || a[i - 1]).join('\n');
     return { subject, html, text, cancel };
   }
