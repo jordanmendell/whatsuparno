@@ -85,7 +85,7 @@
   .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 10px 0; font-size: 14px; } .card dt { color: var(--muted); } .card dd { margin: 0; overflow-wrap: anywhere; }
   .card .note { white-space: pre-wrap; margin: 8px 0; padding: 9px 12px; background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 8px; font-size: 15px; }
   .card .a { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  @media (max-width: 520px) { .card .a button { flex: 1; min-height: 44px; } }
+  @media (max-width: 520px) { .card .a button { flex: 1; min-height: 44px; white-space: nowrap; padding: 8px 12px; } }
   .muted { color: var(--muted); font-size: 14px; } .err { color: var(--bad); font-size: 14px; margin-top: 8px; } .ok { color: var(--good); font-size: 14px; }
 
   /* Sign in: a centred card with Dante, as on the site's forms */
