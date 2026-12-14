@@ -202,12 +202,11 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
   .tips h3 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
   .tips blockquote { margin: 0 0 8px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 8px; font-size: 15px; }
   .tips blockquote small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
-  .updban { display: flex; gap: 12px; align-items: center; margin: 10px 0 16px; padding: 12px 34px 12px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 14px; position: relative; }
+  .updban { display: flex; gap: 12px; align-items: center; margin: 10px 0 16px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 14px; }
   .updban img { width: 46px; height: 46px; flex: none; }
   .updban b { display: block; font-family: Marcellus, Georgia, serif; font-weight: 400; font-size: 18px; line-height: 1.2; margin-bottom: 2px; }
   .updban p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
   .updban .go { margin-top: 8px; padding: 7px 14px; border-radius: 99px; border: 0; background: #fff; color: #121212; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-  .updban .x { position: absolute; top: 4px; right: 4px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; padding: 6px 10px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -623,7 +622,7 @@ function skelDetail() {
   for (const b of box.lastChild.children) b.style.marginTop = '8px';
 }
 // ---------- "Get updates" ----------
-// A banner under the filters (closed for good with ×, and gone once this browser has signed up) and a footer link open the form in suggest.js.
+// A banner under the filters (always shown until this browser has signed up; it used to have a × that set dkUpdHide, which is now cleared) and a footer link open the form in suggest.js.
 // With a filter on, the banner speaks about that category and the form opens with it ticked. Museums have no updates (rarely new).
 const UPD_NOUN = { en: { market: 'markets', christmas: 'Christmas markets', event: 'events', music: 'music', theatre: 'theatre', exhibition: 'exhibitions', film: 'films', talks: 'talks and tours', festival: 'festivals' },
   it: { market: 'mercati', christmas: 'mercatini di Natale', event: 'eventi', music: 'musica', theatre: 'teatro', exhibition: 'mostre', film: 'film', talks: 'incontri e visite', festival: 'feste' } };
@@ -631,14 +630,12 @@ const updCat = () => (cat !== 'all' ? (cat === 'museum' ? '' : cat) : filter !==
 function openUpdates(c) { if (window.WASuggest && WASuggest.updates) WASuggest.updates(lang, c ? [c] : [], () => { try { localStorage.setItem('dkUpd', '1'); } catch {} drawUpdBanner(); }); }
 function drawUpdBanner() {
   const box = $('updban'); box.textContent = '';
-  let off = false; try { off = !!(localStorage.getItem('dkUpd') || localStorage.getItem('dkUpdHide')); } catch {}
+  let off = false; try { localStorage.removeItem('dkUpdHide'); off = !!localStorage.getItem('dkUpd'); } catch {}
   if (off || !loaded) return;
   const c = updCat(), noun = c ? UPD_NOUN[lang][c] : '';
   const img = el('img', { src: '/dante-face-128.png?v=%BUILD%', alt: '', width: 46, height: 46 });
-  const x = el('button', { type: 'button', className: 'x', textContent: '\u00d7', onclick: () => { try { localStorage.setItem('dkUpdHide', '1'); } catch {} box.textContent = ''; } }); x.setAttribute('aria-label', t('close'));
   box.append(el('div', { className: 'updban' }, img, el('div', {}, el('b', { textContent: c ? t('updHc').replace('{c}', noun) : t('updH') }), el('p', { textContent: c ? t('updPc') : t('updP') }),
-    el('button', { type: 'button', className: 'go', textContent: c ? t('updGoc').replace('{c}', noun) : t('updGo'), onclick: () => openUpdates(c) })),
-    x));
+    el('button', { type: 'button', className: 'go', textContent: c ? t('updGoc').replace('{c}', noun) : t('updGo'), onclick: () => openUpdates(c) }))));
 }
 function render() {
   $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' })); $('fine').append(' \u00b7 ', el('a', { href: '#updates', textContent: t('updLink'), style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); openUpdates(); } }));
