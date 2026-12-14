@@ -293,9 +293,10 @@
         .then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { return { ok: x.ok, j: j }; }); })
         .then(function (x) {
           if (!x.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = x.j.error || t.fail; return; }
-          try { localStorage.setItem('dkEmail', em); if (x.j.rid && x.j.rt) { var kept = JSON.parse(localStorage.getItem('dkRem') || '[]').filter(function (k) { return k.id !== x.j.rid; }); kept.push({ id: x.j.rid, t: x.j.rt }); localStorage.setItem('dkRem', JSON.stringify(kept.slice(-50))); } } catch (e2) {}   // My reminders lists what this browser set
+          try { localStorage.setItem('dkEmail', em); if (x.j.rid && x.j.rt) { var kept = JSON.parse(localStorage.getItem('dkRem') || '[]').filter(function (k) { return k.id !== x.j.rid; }); kept.push({ id: x.j.rid, t: x.j.rt, listing: String(item.id), date: cur.date, fireAt: x.j.fireAt, lead: lead }); localStorage.setItem('dkRem', JSON.stringify(kept.slice(-50))); } } catch (e2) {}   // My reminders lists what this browser set
           var f = Date.parse(x.j.fireAt) || fireTime(cur.date, cur.from, lead), fd = romeDate(f);
           var w = (lang === 'it' ? dl(fd, true) + ' alle ' : dl(fd, true) + ' at ') + tm(f);
+          if (typeof ctx.onSet === 'function') ctx.onSet();
           form.textContent = '';
           var done = h('button', { type: 'button', className: 'go', textContent: t.close, onclick: close });
           var p2 = h('p', {}); var bits = r.okP.split(/(\{e\}|\{w\})/);

@@ -249,7 +249,7 @@ function create({ dataDir, readJson, writeJson, send, findListing, env = process
     for (const it of items) {
       const id = String(it && it.id || '').slice(0, 40), t = String(it && it.t || '').slice(0, 64);
       const r = ok1(d.secret, id, t) ? d.reminders.find((y) => y.id === id) : null;
-      if (r) rows.push({ id, t, listing: r.listing, title: loc(r.snap && r.snap.title, lang), when: dateText(r.date, r.from, lang), fire: T[lang].emailOn.replace('{w}', fireText(r, lang)) + ' \u00b7 ' + r.email });
+      if (r) rows.push({ id, t, listing: r.listing, date: r.date, fireAt: r.fireAt, lead: r.lead, title: loc(r.snap && r.snap.title, lang), when: dateText(r.date, r.from, lang), fire: T[lang].emailOn.replace('{w}', fireText(r, lang)) + ' \u00b7 ' + r.email });
     }
     return send(req, res, 200, { rows });
   }
