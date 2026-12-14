@@ -532,6 +532,112 @@ async function laPietraEvents(src, now) {
   return laPietraPosts(posts, romeParts(now.getTime()).date);
 }
 
+// ---- Florence Literary Society (florenceliterarysociety.com, WordPress): the "Events YYYY" page, one block per event (date heading, title, text, Eventbrite button) ----
+// The page gives no time or place, so each event's Eventbrite page (schema.org data) is read once and kept. Events with no Eventbrite page are left out,
+// as are online ones. Most workshops are for members only, with membership payable at the door: that is said on the event, not hidden.
+const isFLS = (src) => src.type === 'literarysociety';
+const flsLines = (html) => decode0(decode0(String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d|span|a)>/gi, '\n').replace(/<[^>]+>/g, ' '))).split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+// "Thursday, January 22", "October 3rd", "February 27th-March 1st" → first and last day, in the page's year.
+function flsDates(heading, year) {
+  const ds = [];
+  for (const m of String(heading).matchAll(/\b([A-Z][a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/g)) { const n = EN_MONTHS[m[1].slice(0, 3).toLowerCase()]; if (n) ds.push(year + '-' + String(n).padStart(2, '0') + '-' + m[2].padStart(2, '0')); }
+  return ds.length ? { date: ds[0], endDate: ds[ds.length - 1] >= ds[0] ? ds[ds.length - 1] : ds[0] } : null;
+}
+function flsListing(html, pageUrl) {
+  const s = String(html), year = (/<h1 class="entry-title">\s*Events\s+(\d{4})/i.exec(s) || /<title>\s*Events\s+(\d{4})/i.exec(s) || [])[1];
+  if (!year) return [];
+  const parts = s.split(/<h1 class="wp-block-heading"[^>]*>/i).slice(1), out = [];
+  for (const p of parts) {
+    const head = cleanText((/^([\s\S]*?)<\/h1>/.exec(p) || [])[1] || ''), when = flsDates(head, year), t = /<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/i.exec(p);
+    if (!when || !t) continue;
+    const body = p.slice(t.index + t[0].length).replace(/<footer[\s\S]*$/i, '').replace(/<\/main>[\s\S]*$/i, '');
+    const links = [...body.matchAll(/<a\b[^>]*href="(https:\/\/www\.eventbrite\.[a-z.]+\/e\/[^"?#]+)[^"]*"/gi)].map((m) => m[1]);
+    const all = cleanText(body);
+    // The text: paragraphs up to the membership / ticket notes and the button.
+    const paras = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1]), keep = [];
+    for (const x of paras) { const c = cleanText(x); if (/open only to members|^free ticketed|ticketed event:|^this (first )?fls event|^click (below|here)/i.test(c)) break; if (c) keep.push(x); }
+    out.push({ title: cleanText(t[1].replace(/<br\s*\/?>/gi, ' ')).slice(0, 160), ...when, heading: head, ticket: links[0] || '', pageUrl,
+      desc: shortText(keep.join(' </p> ')), membersOnly: /open only to members/i.test(all), freeTicket: /free ticket|ticketed event/i.test(all), extraCost: /additional cost/i.test(all), full: /\(full\)|sold out|esaurit/i.test(all) && !links.length });
+  }
+  return out;
+}
+// The Eventbrite page: start and end (Florence time), venue, and whether it is online.
+function flsTicketPage(html) {
+  const e = jsonLdEvents(html)[0];
+  if (!e) return null;
+  const where = e.where.replace(/,\s*(Firenze|Florence)$/i, (m, c, i, str) => new RegExp(c, 'i').test(str.slice(0, i)) ? '' : m);   // "…, 50123 Firenze, Firenze"
+  return { src: '', date: e.date, endDate: e.endDate, from: e.from, to: e.to, where, online: /OnlineEventAttendanceMode/i.test(html) && !/MixedEventAttendanceMode|OfflineEventAttendanceMode/i.test(html) };
+}
+async function flsEvents(src, now, known = new Map()) {
+  const today = romeParts(now.getTime()).date, year = +today.slice(0, 4);
+  const first = await fetchText(src.url), pages = [[src.url, first]];
+  // The menu has one "Events YYYY" page a year: also read this year's and next year's when they are not the one configured.
+  for (const m of first.matchAll(/<a href="([^"]+)"[^>]*>\s*Events\s+(\d{4})\s*<\/a>/gi)) {
+    const u = decode0(m[1]);
+    if (+m[2] >= year && !pages.some(([x]) => x === u) && pages.length < 3) { try { pages.push([u, await fetchText(u)]); } catch { /* a missing year page is skipped */ } }
+  }
+  const out = [], seen = new Set();
+  let fetched = 0;
+  for (const [pageUrl, html] of pages) {
+    for (const e of flsListing(html, pageUrl)) {
+      if (e.endDate < today || !e.ticket || seen.has(e.ticket)) continue;
+      seen.add(e.ticket);
+      let d = known.get(e.ticket);
+      if (!d && fetched < 15) { fetched++; try { d = flsTicketPage(await fetchText(e.ticket)); if (d) d.src = e.ticket; } catch { d = null; } }
+      if (!d || d.online || !d.from) continue;   // no time or place to show, or online only
+      const notes = [];
+      if (e.membersOnly) notes.push('Members only: free for Florence Literary Society members; membership (€40) can be paid at the event. Sign-up on Eventbrite.');
+      else if (e.freeTicket) notes.push('Free, ticket required (on Eventbrite).');
+      if (e.extraCost) notes.push('Extra cost on top of membership.');
+      out.push({ uid: e.ticket.slice(0, 200), title: e.title, date: d.date || e.date, endDate: d.endDate > (d.date || e.date) ? d.endDate : d.date || e.date, from: d.from, to: d.to, where: (d.where || '').slice(0, 160), url: e.ticket, category: src.category || 'talks',
+        desc: [e.desc, notes.join(' ')].filter(Boolean).join(' '), page: d });
+    }
+  }
+  return out;
+}
+
+// ---- Florence Leadership Academy (florenceleadershipacademy.com, WordPress/Elementor): event cards on /events/, then each event's own page ----
+// The card gives the date and hours; the event's page gives the venue, ages, fee and registration, read once and kept. "Coming soon" dates have no page and are left out.
+const isFLA = (src) => src.type === 'leadershipacademy';
+// "November 18, 2026 from 6:30 pm to 9:45 pm", "May 21st, 2025 from 6:30 PM - 10:30 PM", "October 4th, 2024 from 6:30pm-10:30pm"
+function flaWhen(text) {
+  const m = /([A-Z][a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,\s*(\d{4})(.*)$/i.exec(String(text || '').trim()), n = m && EN_MONTHS[m[1].slice(0, 3).toLowerCase()];
+  if (!n) return null;
+  const times = [...m[4].matchAll(/\d{1,2}(?::\d{2})?\s*(?:am|pm)/gi)].map((x) => ampm(x[0]));
+  return { date: m[3] + '-' + String(n).padStart(2, '0') + '-' + m[2].padStart(2, '0'), from: times[0] || '', to: times[1] || '' };
+}
+function flaListing(html) {
+  const out = [];
+  for (const m of String(html).matchAll(/<h4 class="elementor-heading-title[^"]*">([^<]+)<\/h4>[\s\S]{0,600}?<h2 class="elementor-heading-title[^"]*"><a href="([^"]+)">([\s\S]*?)<\/a><\/h2>([\s\S]{0,1500}?)View Event/g)) {
+    const w = flaWhen(decode0(m[1])), sum = /<p>([\s\S]*?)(?:<\/p>|<\/span>)/i.exec(m[4]);
+    if (w) out.push({ url: decode0(m[2]), title: cleanText(m[3]).slice(0, 160), ...w, desc: sum ? shortText(sum[1]) : '' });
+  }
+  return out;
+}
+function flaDetail(html) {
+  const l = flsLines(html), after = (re) => { const i = l.findIndex((x) => re.test(x)); return i >= 0 ? l[i + 1] || '' : ''; };
+  const fee = after(/^Attendance fee$/i), ages = l.find((x) => /^Ages?\s+\d{1,2}\s*[-–]\s*\d{1,2}/i.test(x)) || '';
+  return { where: after(/^The event will be held at$/i) || after(/^Where$/i), when: after(/^The event starts on$/i) || after(/^When$/i), fee, ages: (/\d{1,2}\s*[-–]\s*\d{1,2}/.exec(ages) || [''])[0].replace('-', '–'),
+    register: l.some((x) => /^Register online$/i.test(x)), online: /\bzoom\b|online event|webinar/i.test(l.join(' ')) && !after(/^Where$/i), closed: closedEvent(l.join(' ')) || /members only|invitation only|by invitation/i.test(l.join(' ')) };
+}
+async function flaEvents(src, now, known = new Map()) {
+  const today = romeParts(now.getTime()).date, out = [];
+  let fetched = 0;
+  for (const e of flaListing(await fetchText(src.url))) {
+    if (e.date < today) continue;
+    let d = known.get(e.url);
+    if (!d && fetched < 15) { fetched++; try { d = flaDetail(await fetchText(e.url)); d.src = e.url; } catch { d = null; } }
+    if (d && (d.online || d.closed)) continue;
+    const w = d && flaWhen(d.when), notes = [];
+    if (d && d.ages) notes.push('For ages ' + d.ages + '.');
+    if (d && d.fee) notes.push(/^free$/i.test(d.fee) ? 'Free.' : 'Fee: ' + d.fee + '.');
+    if (d && d.register) notes.push('Registration required (on the Academy\'s page).');
+    out.push({ uid: e.url.slice(0, 200), title: e.title, date: w && w.date === e.date ? w.date : e.date, endDate: e.date, from: (w && w.date === e.date && w.from) || e.from, to: (w && w.date === e.date && w.to) || e.to, where: (d && d.where || '').replace(/\s+[–-]\s+(?=Florence|Firenze)/g, ' ').replace(/\s+[–-]\s+/g, ', ').slice(0, 160), url: e.url, category: src.category || 'talks',
+      desc: [e.desc, notes.join(' ')].filter(Boolean).join(' '), ...(d ? { page: d } : {}) });
+  }
+  return out;
+}
+
 // Reads whatever the address returns: iCal, RSS/Atom or a web page.
 function parseAny(text, type) {
   const t = String(text || '');
@@ -592,13 +698,15 @@ function markFilmLanguages(events) {
 async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date(), previous = [] } = {}) {
   const known = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.pageDesc && e.url).map((e) => [e.url, e.desc || '']));
   const tattiKnown = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.page && e.url).map((e) => [e.url, e.page]));
+  // Literary Society / Leadership Academy: what an earlier run read from each event's own page (Eventbrite or the Academy's), by that page's address.
+  const pageKnown = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.page && e.page.src).map((e) => [e.page.src, e.page]));
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
   for (const src of (Array.isArray(sources) ? sources : []).slice(0, 20)) {
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : [];
+      const batches = isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -630,4 +738,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

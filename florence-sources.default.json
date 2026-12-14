@@ -72,5 +72,17 @@
     "type": "lapietra",
     "url": "https://lapietra.nyu.edu/events/",
     "category": "talks"
+  },
+  {
+    "name": "Florence Literary Society",
+    "type": "literarysociety",
+    "url": "https://www.florenceliterarysociety.com/?page_id=605",
+    "category": "talks"
+  },
+  {
+    "name": "Florence Leadership Academy",
+    "type": "leadershipacademy",
+    "url": "https://florenceleadershipacademy.com/events/",
+    "category": "talks"
   }
 ]
