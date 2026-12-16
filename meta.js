@@ -129,7 +129,7 @@ function create({ origin: fixedOrigin, listings }) {
     if (typeof it.price === 'number' && it.price >= 0) {
       o.isAccessibleForFree = it.price === 0;
       o.offers = { '@type': 'Offer', price: (it.price / 100).toFixed(2), priceCurrency: 'EUR', url: it.link || url, availability: 'https://schema.org/InStock' };
-    }
+    } else if (it.link && /^https?:\/\//.test(it.link)) o.offers = { '@type': 'Offer', url: it.link };   // where to get tickets or sign up; no price is made up
     if (it.organizer) o.organizer = { '@type': 'Organization', name: clean(pick(it.organizer, lang)) };
     return o;
   }

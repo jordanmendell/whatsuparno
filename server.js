@@ -61,7 +61,7 @@ function allListings() {
 function pageListings() {
   const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
     id: 'feed-' + e.uid, slug: e.slug, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
-    title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || undefined,
+    title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || e.source || undefined,
     price: Number.isFinite(e.priceMin) ? e.priceMin : undefined,
     schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
   }));
