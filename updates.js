@@ -286,7 +286,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
         cur = g.cat; const c = shown.filter((x) => x.cat === cur).length;
         rows += '<tr><td colspan="2" style="padding:20px 2px 6px"><span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ff6b5e;font-weight:600">' + esc(LABEL[lang][cur]) + '</span> <span style="color:#a6a6a6;font-size:13px">· ' + c + E(' new', ' novità') + '</span></td></tr>';
       }
-      const it = g.it, href = site + '/?e=' + encodeURIComponent(it.id) + (lang === 'it' ? '&lang=it' : ''), tg = tag(it);
+      const it = g.it, href = site + '/?e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : ''), tg = tag(it);
       rows += '<tr><td style="padding:12px 0;border-top:1px solid #2e2e2e"><a href="' + esc(href) + '" style="color:#ffffff;text-decoration:none;font-family:Georgia,serif;font-size:18px;line-height:1.25">' + esc(loc(it.title, lang)) + '</a>'
         + (tg ? ' <span style="display:inline-block;font-size:12px;color:#c9cdf2;background:#2a2c44;border-radius:6px;padding:1px 6px;vertical-align:2px">' + esc(tg) + '</span>' : '')
         + '<div style="color:#d6d6d6;font-size:15px;margin-top:3px"><b style="color:#ffffff;font-weight:600">' + esc(whenText(g, lang)) + '</b>' + (it.where ? ' · ' + esc(it.where) : '') + '</div></td></tr>';
@@ -300,7 +300,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     const foot = esc(E('You asked me for ' + (weekly ? 'weekly' : 'daily') + ' ' + listText(sub.cats, lang) + ' updates, so here they are.', 'Mi hai chiesto gli aggiornamenti ' + (weekly ? 'settimanali' : 'giornalieri') + ' per ' + listText(sub.cats, lang) + ': eccoli.'))
       + '<br><a href="' + esc(manage) + '" style="color:#ffffff">' + E('Manage updates', 'Gestisci aggiornamenti') + '</a> · <a href="' + esc(manage) + '" style="color:#ffffff">' + E('Unsubscribe', 'Annulla l’iscrizione') + '</a>';
     const html = shell(lang, subject, kicker, h1, inner, foot, true, shown.slice(0, 3).map((g) => loc(g.it.title, lang)).join(', '));
-    const text = [h1, ''].concat(shown.map((g) => '- ' + loc(g.it.title, lang) + ' (' + whenText(g, lang) + (g.it.where ? ', ' + g.it.where : '') + ')\n  ' + site + '/?e=' + encodeURIComponent(g.it.id)), more > 0 ? E('And ' + more + ' more: ', 'E altre ' + more + ': ') + site : '', '', E('Manage or unsubscribe', 'Gestisci o annulla') + ': ' + manage, '', 'DanteKnows').join('\n');
+    const text = [h1, ''].concat(shown.map((g) => '- ' + loc(g.it.title, lang) + ' (' + whenText(g, lang) + (g.it.where ? ', ' + g.it.where : '') + ')\n  ' + site + '/?e=' + encodeURIComponent(g.it.slug || g.it.id)), more > 0 ? E('And ' + more + ' more: ', 'E altre ' + more + ': ') + site : '', '', E('Manage or unsubscribe', 'Gestisci o annulla') + ': ' + manage, '', 'DanteKnows').join('\n');
     return { subject, html, text, manage, key: 'dk-dig-' + sub.id + '-' + slotKey };
   }
 

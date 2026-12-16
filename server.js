@@ -50,7 +50,7 @@ const updates = require('./updates').create({ dataDir: DATA_DIR, readJson, write
 // Every listing in the page's shape: markets, museums and hand-written ones, then the feed events (marked feed: true).
 function allListings() {
   const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
-    id: 'feed-' + e.uid, feed: true, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '',
+    id: 'feed-' + e.uid, slug: e.slug, feed: true, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '',
     ov: !!e.ov, ov_lang: e.ov_lang || '', ov_lang_it: e.ov_lang_it || '', in_it: !e.ov && !!e.in_it,
     schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
   }));
@@ -60,7 +60,7 @@ function allListings() {
 // Every listing as the page builds it (feed events with their description, picture and price too), for page metadata.
 function pageListings() {
   const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
-    id: 'feed-' + e.uid, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
+    id: 'feed-' + e.uid, slug: e.slug, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
     title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || undefined,
     price: Number.isFinite(e.priceMin) ? e.priceMin : undefined,
     schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
@@ -71,11 +71,12 @@ function pageListings() {
 // One listing by the id the page uses, in the page's shape (schedules), for reminders: markets and museums by id, feed events as 'feed-' + uid.
 function findListing(id) {
   if (!id) return null;
-  if (/^feed-/.test(id)) {
-    const e = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === id);
-    if (!e) return null;
+  if (/^feed-|-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(id)) {
+    const e = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === id || x.slug === id);
+    if (e) {
     const sc = Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {});
-    return { id, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '', link: e.url || '', schedules: [sc] };
+    return { id: 'feed-' + e.uid, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '', link: e.url || '', schedules: [sc] };
+    }
   }
   return florenceList().find((m) => m && m.id === id) || null;
 }
@@ -143,7 +144,7 @@ function florenceList() {
 }
 
 // ---------- http ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
 const BUILD_ID = process.env.BUILD_ID || (() => {
   const h = crypto.createHash('sha1');
   for (const f of ['server.js', 'florence-feed.js']) h.update(fs.readFileSync(path.join(__dirname, f)));
@@ -195,7 +196,7 @@ function sendFile(req, res, full, url) {
     body = Buffer.from(html.replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, origin));
   }
   // Files the page asks for with ?v=<build> change name on every release, so browsers may keep them for a year.
-  const tag = etagOf(body), cache = /[?&]v=/.test(req.url) && ext !== '.html' ? 'public, max-age=31536000, immutable' : ext === '.png' || ext === '.jpg' || ext === '.woff2' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
+  const tag = etagOf(body), cache = /[?&]v=/.test(req.url) && ext !== '.html' ? 'public, max-age=31536000, immutable' : ext === '.png' || ext === '.jpg' || ext === '.woff2' || ext === '.ico' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'no-cache';
   if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': cache }); return res.end(); }
   sendBody(req, res, 200, { 'Content-Type': type, 'Cache-Control': cache, ETag: tag }, body);
 }
@@ -242,6 +243,11 @@ async function handler(req, res) {
     if (p === '/api/florence') return sendListing(req, res, florenceList());
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
     if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
+    // An event's old address (?e=feed-<source link>) moves to its readable one (?e=<title>-<date>).
+    if (p === '/' && /^feed-/.test(url.searchParams.get('e') || '') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const old = url.searchParams.get('e'), ev = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === old);
+      if (ev && ev.slug) { url.searchParams.set('e', ev.slug); res.writeHead(301, { Location: '/?' + url.searchParams.toString() }); return res.end(); }
+    }
     if ((p === '/' || p === '/florence' || p === '/florence/') && RETIRED.has(url.searchParams.get('e') || '')) { res.writeHead(301, { Location: '/?p=markets' + (url.searchParams.get('lang') === 'it' ? '&lang=it' : '') }); return res.end(); }
     const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));

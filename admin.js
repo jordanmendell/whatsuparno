@@ -87,7 +87,15 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     // An edit to the title or description drops the automatic English for it, so the page never shows a translation of the old text.
     const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => { const f = ov[e.uid] && ov[e.uid].fields; if (!f) return e; const o = { ...e, ...f }; if ('title' in f) delete o.title_en; if ('desc' in f) delete o.desc_en; return o; });
     for (const e of readJson(EVENTS_FILE, [])) if (e && e.endDate >= t) out.push(e);
-    return out.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
+    out.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
+    // A readable address for each event: "machiavelli-the-immortal-2027-04-07" (title and first day; a second one with the same title and day gets "-2").
+    const used = new Map();
+    for (const e of [...out].sort((a, b) => String(a.uid).localeCompare(String(b.uid)))) {
+      const base = (String(e.title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(.{70}).+$/, (x, a) => a.replace(/-[^-]*$/, '')) || 'event') + '-' + e.date;
+      const n = (used.get(base) || 0) + 1; used.set(base, n);
+      e.slug = n > 1 ? base + '-' + n : base;
+    }
+    return out;
   }
 
   // ---------- auth ----------
