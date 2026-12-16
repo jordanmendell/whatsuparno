@@ -189,6 +189,8 @@ function sendFile(req, res, full, url) {
       const m = meta.head(url, origin);
       html = html.replace(/<!--meta:[^>]*-->[\s\S]*?<!--\/meta-->/, () => m.html);
       if (m.lang === 'it') html = html.replace('<html lang="en">', '<html lang="it">');
+      const b = meta.body(url, origin);   // the page's text and links as plain HTML, for search engines (the script swaps in its own view)
+      if (b) html = html.replace('<main>', () => '<main>\n' + b);
     }
     body = Buffer.from(html.replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, origin));
   }
@@ -201,6 +203,11 @@ function sendFile(req, res, full, url) {
 async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
+    // www.danteknows.com → danteknows.com, so search engines see one site
+    const host = String(req.headers.host || '').toLowerCase();
+    if (/^www\.[a-z0-9.-]+$/.test(host.split(':')[0]) && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(301, { Location: 'https://' + host.split(':')[0].slice(4) + req.url, 'Cache-Control': 'public, max-age=86400' }); return res.end();
+    }
     if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, FEED_FILE);
     if (p === '/api/suggest' && req.method === 'POST') return await admin.suggest(req, res);
     if (p === '/api/recommend' && req.method === 'POST') return await admin.recommend(req, res);

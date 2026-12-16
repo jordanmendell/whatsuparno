@@ -56,14 +56,14 @@ const weeklyOnly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.rang
 
 function create({ origin: fixedOrigin, listings }) {
   let index = null;
-  const heads = new Map();
+  const heads = new Map(), bodies = new Map();
   function getIndex() {
     if (index) return index;
     index = new Map();
     for (const it of listings()) if (it && it.id && !it.href && !index.has(it.id)) index.set(it.id, it);
     return index;
   }
-  function invalidate() { index = null; heads.clear(); }
+  function invalidate() { index = null; heads.clear(); bodies.clear(); }
 
   const hhmm = (s, lang) => { if (!s) return ''; const [h, m] = s.split(':').map(Number); return lang === 'it' ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
   const shortDay = (ms, lang) => new Date(ms).toLocaleDateString(LOC(lang), { weekday: 'short', day: 'numeric', month: 'short', year: new Date(ms).getUTCFullYear() !== new Date(romeToday()).getUTCFullYear() ? 'numeric' : undefined, timeZone: 'UTC' });
@@ -167,7 +167,9 @@ function create({ origin: fixedOrigin, listings }) {
     if (id) { const it = getIndex().get(id); if (it) return { lang, html: listingHead(it, origin, lang) }; }
     const img = { url: origin + '/share/share.png', w: 1200, h: 630 }, imgAlt = SITE + ' \u00b7 ' + TAGLINE[lang];
     const keep = new URLSearchParams(), p = u.get('p');
-    const page = (title, desc, extra) => ({ lang, html: render(Object.assign({ title, desc, img, imgAlt, url: origin + '/' + (keep.toString() ? '?' + keep.toString().replace(/%2C/g, ',') : '') }, extra || {}), origin, lang) });
+    const qs = (k) => k.toString() ? '?' + k.toString().replace(/%2C/g, ',') : '';
+    const alts = () => { const en = new URLSearchParams(keep), it = new URLSearchParams(keep); en.delete('lang'); it.set('lang', 'it'); it.sort(); return [['en', origin + '/' + qs(en)], ['it', origin + '/' + qs(it)], ['x-default', origin + '/' + qs(en)]]; };
+    const page = (title, desc, extra) => ({ lang, html: render(Object.assign({ title, desc, img, imgAlt, url: origin + '/' + qs(keep), alt: alts() }, extra || {}), origin, lang) });
     if (lang === 'it') keep.set('lang', 'it');
     if (p === 'markets') { keep.set('p', 'markets'); keep.sort(); return page((li ? 'Mercati a Firenze' : 'Markets in Florence') + ' \u00b7 ' + SITE, li ? 'I mercati di Firenze, con giorni e orari: alimentari, antiquariato, artigianato e mercatini di Natale.' : 'Florence\u2019s markets with their days and hours: food, antiques, crafts and Christmas markets.'); }
     if (p === 'about') { keep.set('p', 'about'); keep.sort(); return page((li ? 'Chi siamo' : 'About') + ' \u00b7 ' + SITE, SITE_DESC[lang]); }
@@ -186,12 +188,58 @@ function create({ origin: fixedOrigin, listings }) {
     return page(title + ' \u00b7 ' + SITE, (li ? 'Tutto quello che succede a Firenze' : 'Everything happening in Florence') + (when ? ', ' + when : '') + (li ? ': mercati, eventi, teatro, musica e mostre.' : ': markets, events, theatre, music and exhibitions.'), { noindex });
   }
 
-  function sitemap(reqOrigin) {
-    const origin = fixedOrigin || reqOrigin || '', urls = [origin + '/', origin + '/?p=markets', origin + '/?p=about'];
-    for (const id of getIndex().keys()) urls.push(origin + '/?e=' + encodeURIComponent(id));
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>' + esc(u) + '</loc></url>').join('\n') + '\n</urlset>\n';
+  // Listings that still have a date ahead (markets and museums always do; a past event drops out).
+  const upcoming = () => [...getIndex().values()].map((it) => ({ it, nd: nextDate(it) })).filter((x) => x.nd);
+  const isMarket = (it) => it.kind === 'market' || it.kind === 'christmas';
+
+  // The page's text as plain HTML in the <body>, for search engines that read the page before (or without) running its script.
+  // The script removes it as soon as it runs, and then draws the same things itself.
+  function body(url, reqOrigin) {
+    const origin = fixedOrigin || reqOrigin || '', u = url.searchParams, lang = u.get('lang') === 'it' ? 'it' : 'en', li = lang === 'it' ? 1 : 0;
+    const id = u.get('e'), p = id ? '' : u.get('p') || '', key = (id ? 'e:' + id : 'p:' + p) + '|' + lang;
+    if (u.get('q') || u.get('d') || u.get('m') || u.get('cat')) return '';   // searches and day/month/category views: the script draws them
+    if (bodies.has(key)) return bodies.get(key);
+    const ql = lang === 'it' ? '&lang=it' : '', home = '/' + (lang === 'it' ? '?lang=it' : '');
+    const link = (it) => '<a href="/?e=' + esc(encodeURIComponent(it.id)) + ql + '">' + esc(cut(pick(it.title, lang), 110)) + '</a>';
+    const row = (it) => { const w = cut(whenText(it, lang), 90), where = clean(it.where); return '<li>' + link(it) + (w || where ? ' <span>' + esc([w, where].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</li>'; };
+    const list = (title, arr) => arr.length ? '<h2>' + esc(title) + '</h2><ul>' + arr.map(row).join('') + '</ul>' : '';
+    const byName = (a, b) => clean(pick(a.title, lang)).localeCompare(clean(pick(b.title, lang)));
+    let out = '';
+    if (id) {
+      const it = getIndex().get(id);
+      if (!it) return '';
+      const w = whenText(it, lang), where = clean(it.where), d = clean(descOf(it, lang));
+      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(where) + ', Firenze</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') +
+        (it.link && /^https?:\/\//.test(it.link) ? '<p><a href="' + esc(it.link) + '" rel="noopener">' + (li ? 'Sito ufficiale' : 'Official page') + '</a></p>' : '') + '</article>' +
+        '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a Firenze' : 'Everything on in Florence') + '</a> \u00b7 <a href="/?p=markets' + ql + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
+    } else if (p === 'markets') {
+      out = '<h1>' + (li ? 'Mercati a Firenze' : 'Markets in Florence') + '</h1>' + list(li ? 'Mercati' : 'Markets', upcoming().map((x) => x.it).filter(isMarket).sort(byName));
+    } else if (p === 'about') {
+      return '';
+    } else if (!p) {
+      const up = upcoming(), today = romeToday(), ev = up.filter((x) => !isMarket(x.it) && x.it.cat !== 'museum' && x.nd.ms <= today + 21 * 864e5).sort((a, b) => a.nd.ms - b.nd.ms);
+      out = '<h1>DanteKnows \u00b7 ' + esc(TAGLINE[lang]) + '</h1><p>' + esc(SITE_DESC[lang]) + '</p>' +
+        list(li ? 'Prossimi eventi a Firenze' : 'Coming up in Florence', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
+        list(li ? 'Mostre in corso' : 'Exhibitions on now', ev.filter((x) => x.it.cat === 'exhibition').map((x) => x.it).sort(byName)) +
+        list(li ? 'Mercati' : 'Markets', up.map((x) => x.it).filter(isMarket).sort(byName)) +
+        list(li ? 'Musei' : 'Museums', up.map((x) => x.it).filter((it) => it.cat === 'museum').sort(byName));
+    } else return '';
+    out = '<div id="ssr" class="ssr">' + out + '</div>';
+    if (bodies.size > 2000) bodies.clear();
+    bodies.set(key, out);
+    return out;
   }
-  return { head, sitemap, invalidate };
+
+  // Every page with a future date, in English and Italian; the Italian address is listed as the English page's alternate.
+  function sitemap(reqOrigin) {
+    const origin = fixedOrigin || reqOrigin || '', paths = ['/', '/?p=markets', '/?p=about'];
+    for (const { it } of upcoming()) paths.push('/?e=' + encodeURIComponent(it.id));
+    const itOf = (pth) => pth === '/' ? '/?lang=it' : /^\/\?p=/.test(pth) ? '/?lang=it&' + pth.slice(2) : pth + '&lang=it';   // the same address as that page's canonical link
+    const entry = (loc, pth) => '<url><loc>' + esc(loc) + '</loc>' + ['en', 'it', 'x-default'].map((hl) => '<xhtml:link rel="alternate" hreflang="' + hl + '" href="' + esc(origin + (hl === 'it' ? itOf(pth) : pth)) + '"/>').join('') + '</url>';
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+      paths.map((pth) => entry(origin + pth, pth) + '\n' + entry(origin + itOf(pth), pth)).join('\n') + '\n</urlset>\n';
+  }
+  return { head, body, sitemap, invalidate };
 }
 
 module.exports = { create, esc, jsonLd };
