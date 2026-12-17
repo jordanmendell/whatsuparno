@@ -248,8 +248,10 @@ async function handler(req, res) {
       const old = url.searchParams.get('e'), ev = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === old);
       if (ev && ev.slug) { url.searchParams.set('e', ev.slug); res.writeHead(301, { Location: '/?' + url.searchParams.toString() }); return res.end(); }
     }
-    if ((p === '/' || p === '/florence' || p === '/florence/') && RETIRED.has(url.searchParams.get('e') || '')) { res.writeHead(301, { Location: '/?p=markets' + (url.searchParams.get('lang') === 'it' ? '&lang=it' : '') }); return res.end(); }
-    const file = p === '/' || p === '/florence' || p === '/florence/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
+    // The page's old addresses (/florence, /florence/, /florence.html) move to the home address, so search engines see one copy of each page.
+    if ((p === '/florence' || p === '/florence/' || p === '/florence.html') && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: '/' + url.search, 'Cache-Control': 'public, max-age=86400' }); return res.end(); }
+    if (p === '/' && RETIRED.has(url.searchParams.get('e') || '')) { res.writeHead(301, { Location: '/?p=markets' + (url.searchParams.get('lang') === 'it' ? '&lang=it' : '') }); return res.end(); }
+    const file = p === '/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
     if (file === '/admin.html') { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Referrer-Policy', 'no-referrer'); }   // never in search results

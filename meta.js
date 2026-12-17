@@ -201,7 +201,8 @@ function create({ origin: fixedOrigin, listings }) {
     else if (mo) { when = new Date(Date.parse(mo + '-01')).toLocaleDateString(LOC(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }); keep.set('view', 'month'); keep.set('m', mo); }
     if (catL) keep.set('cat', cat);
     keep.sort();
-    const noindex = !!u.get('q') || !!(id);   // searches, and links to a listing that no longer exists
+    const past = d && !(Date.parse(d) >= romeToday() && Date.parse(d) < romeToday() + 366 * 864e5);   // a day that is over (or more than a year away): nothing to go to
+    const noindex = !!u.get('q') || !!(id) || !!past;   // searches, links to a listing that no longer exists, and days that are over
     if (!when && !catL) {
       const ld = noindex ? undefined : [
         { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: 'Dante Knows', url: origin + '/', inLanguage: ['en', 'it'], description: HOME_DESC[lang],
