@@ -895,7 +895,7 @@ function markFilmLanguages(events) {
 
 // `previous`: last run's events; descriptions already read from a source's own detail pages are reused from it.
 async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = new Date(), previous = [], areas = true } = {}) {   // areas: tag Florence neighbourhoods (off for other cities)
-  const known = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.pageDesc && e.url).map((e) => [e.url, e.desc || '']));
+  const known = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.pageDesc && e.url).map((e) => [e.url, (e.src_desc != null ? e.src_desc : e.desc) || '']));   // the page's own text, not our rewrite of it
   const tattiKnown = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.page && e.url).map((e) => [e.url, e.page]));
   // Literary Society / Leadership Academy: what an earlier run read from each event's own page (Eventbrite or the Academy's), by that page's address.
   const pageKnown = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.page && e.page.src).map((e) => [e.page.src, e.page]));

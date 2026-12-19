@@ -42,6 +42,8 @@ const cityInfo = (c) => ({ ...cityForPage(c), all: cities.CITIES.map((x) => ({ .
 // <city museums file>: the museums, open most days. Each is marked sync, so it reaches saved lists too (see list()).
 const cities = require('./cities');
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY (one cache for every city)
+const rewrite = require('./rewrite');
+const rewriter = rewrite.create({ dataDir: DATA_DIR, readJson, writeJson });   // feed descriptions in our own words, English and Italian (same key, one cache)
 // "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then). One list for every city; each reminder knows its city.
 const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing: (id, c) => cityOf(c).findListing(id) });
 
@@ -153,11 +155,16 @@ function makeCity(c) {
         if (kept.length) { next.events.push(...kept); st.kept = kept.length; }
       }
       next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
+      rewrite.restoreSource(next.events);   // events kept from last time carry last time's rewrite: back to the source text, which the caches are keyed by
       if (anyOk) {
-        if (!(prev.events || []).length) writeJson(FEED_FILE, next);   // first run after a fresh start: show the events now, English follows when translation finishes
+        if (!(prev.events || []).length) { rewriter.apply(next.events); writeJson(FEED_FILE, next); rewrite.restoreSource(next.events); }   // first run after a fresh start: show the events now (with the rewrites already known), English follows when translation finishes
         let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
         next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
         console.log(label + ' translation: ' + JSON.stringify(tr));
+        // After translation: the rewrite replaces desc (Italian) and desc_en (English); a listing without one yet keeps the source text and its translation.
+        let rw; try { rw = await rewriter.rewriteEvents(next.events); } catch (e) { rw = { error: String(e && e.message || e).slice(0, 300) }; }
+        next.rewrite = { ...rw, at: new Date().toISOString() };
+        console.log(label + ' rewrite: ' + JSON.stringify(rw));
       }
       writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
       console.log(label + ': ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));

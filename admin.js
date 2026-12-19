@@ -85,7 +85,8 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
   function feedForPage(feed) {
     const ov = readJson(OVERRIDES_FILE, {}), t = today();
     // An edit to the title or description drops the automatic English for it, so the page never shows a translation of the old text.
-    const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => { const f = ov[e.uid] && ov[e.uid].fields; if (!f) return e; const o = { ...e, ...f }; if ('title' in f) delete o.title_en; if ('desc' in f) delete o.desc_en; return o; });
+    const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => { const f = ov[e.uid] && ov[e.uid].fields; const { src_desc, ...ev } = e; if (!f) return ev; const o = { ...ev, ...f };   // src_desc: the source's own text, kept for the next refresh only
+      if ('title' in f) delete o.title_en; if ('desc' in f) delete o.desc_en; return o; });
     for (const e of readJson(EVENTS_FILE, [])) if (e && e.endDate >= t) out.push(e);
     out.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
     // A readable address for each event: "machiavelli-the-immortal-2027-04-07" (title and first day; a second one with the same title and day gets "-2").
@@ -214,7 +215,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     if (p === '/api/admin/data' && req.method === 'GET') {
       const feed = readJson(feedFile, { events: [] });
       return send(req, res, 200, {
-        events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [], translation: feed.translation || null,
+        events: readJson(EVENTS_FILE, []), feed: Array.isArray(feed.events) ? feed.events : [], feedUpdated: feed.updated || '', sources: feed.sources || [], translation: feed.translation || null, rewrite: feed.rewrite || null,
         overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today(),
         recs: Object.fromEntries(Object.entries(readRecs().votes).map(([id, v]) => [id, Array.isArray(v) ? v.length : 0])), recShow: REC_SHOW,
         reminders: remindStatus ? remindStatus() : null,
