@@ -7,7 +7,7 @@
 const CITIES = [
   { id: 'florence', base: '/', prefix: 'florence', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI', tz: 'Europe/Rome', listed: true,
     defaults: 'florence.default.json', museums: 'florence-museums.json', sources: 'florence-sources.default.json', areas: true },
-  { id: 'rome', base: '/rome', prefix: 'rome', name: { en: 'Rome', it: 'Roma' }, locality: 'Roma', region: 'RM', tz: 'Europe/Rome', listed: false, fresh: true,
+  { id: 'rome', base: '/rome', prefix: 'rome', name: { en: 'Rome', it: 'Roma' }, locality: 'Roma', region: 'RM', tz: 'Europe/Rome', listed: true, fresh: true,
     defaults: 'rome.default.json', museums: 'rome-museums.json', sources: 'rome-sources.default.json', areas: false },
 ];
 const byId = new Map(CITIES.map((c) => [c.id, c]));
