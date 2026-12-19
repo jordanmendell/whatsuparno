@@ -41,7 +41,9 @@ const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
 const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status(), updatesStatus: () => updates.status(), people: () => ({ updates, reminders }), backupStatus: () => storage.status() });
 // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: pageListings });
+meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: pageListings, summary: () => dailySummary.today() });
+// "Today in Florence": a short note about the day's listings at the top of the home page, written by Claude (on only with ANTHROPIC_API_KEY).
+const dailySummary = require('./daily-summary').create({ dataDir: DATA_DIR, readJson, writeJson, listings: pageListings });
 // "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
 const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing });
 // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
@@ -116,6 +118,7 @@ async function sync() {   // keeps the last good list when every source is down:
     writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
     console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));
   } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }
+  dailySummary.ensure().catch(() => {});   // the day's note follows the new list (written only when it is new or changed a lot)
 }
 
 // Entries split up or removed in a later release: dropped from saved lists, and their old links go to the Markets page.
@@ -241,6 +244,7 @@ async function handler(req, res) {
     if (p === '/sitemap.xml') return sendBody(req, res, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, Buffer.from(meta.sitemap(originOf(req))));
     if (p === '/robots.txt') return sendBody(req, res, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, Buffer.from('User-agent: *\nDisallow: /admin\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'));
     if (p === '/api/florence') return sendListing(req, res, florenceList());
+    if (p === '/api/florence/summary') return sendListing(req, res, dailySummary.today() || {});
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
     if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
     // An event's old address (?e=feed-<source link>) moves to its readable one (?e=<title>-<date>).
@@ -279,6 +283,7 @@ setup().then(() => {
   updates.start();
   setTimeout(sync, 3000);
   setInterval(sync, SYNC_HOURS * 3600 * 1000);
+  setInterval(() => dailySummary.ensure().catch(() => {}), 15 * 60 * 1000);   // a new note soon after midnight in Florence
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
   let stopping = false;
   for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {

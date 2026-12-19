@@ -67,7 +67,7 @@ function nextDate(it) {
 }
 const weeklyOnly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months && !s.season;
 
-function create({ origin: fixedOrigin, listings }) {
+function create({ origin: fixedOrigin, listings, summary = () => null }) {
   let index = null;
   const heads = new Map(), bodies = new Map();
   function getIndex() {
@@ -262,7 +262,13 @@ function create({ origin: fixedOrigin, listings }) {
     } else if (!p) {
       const up = upcoming(), today = romeToday(), ev = up.filter((x) => !isMarket(x.it) && x.it.cat !== 'museum' && x.nd.ms <= today + 21 * 864e5).sort((a, b) => a.nd.ms - b.nd.ms);
       const t0 = romeToday(), dl = (n) => '<a href="/?d=' + isoDay(t0 + n * 864e5) + ql + '">' + esc(new Date(t0 + n * 864e5).toLocaleDateString(LOC(lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })) + '</a>';
-      out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' +
+      // Today's note ("Today in Florence"), when there is one: its [name](id) links become links to those listings.
+      const sum = summary(), paras = sum && (sum[lang] || sum.en) || [];
+      const sumHtml = paras.length ? '<h2>' + (li ? 'Oggi a Firenze' : 'Today in Florence') + '</h2>' + paras.map((x) => '<p>' + String(x).split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
+        const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part), it = m && getIndex().get(sum.refs && sum.refs[m[2]]);
+        return m ? (it ? '<a href="/?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(m[1]) + '</a>' : esc(m[1])) : esc(part);
+      }).join('') + '</p>').join('') : '';
+      out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' + sumHtml +
         '<p><a href="/?p=weekend' + ql + '">' + (li ? 'Questo fine settimana a Firenze' : 'This weekend in Florence') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' +
         list(li ? 'Prossimi eventi a Firenze' : 'Coming up in Florence', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
         list(li ? 'Mostre in corso' : 'Exhibitions on now', ev.filter((x) => x.it.cat === 'exhibition').map((x) => x.it).sort(byName)) +
@@ -288,4 +294,4 @@ function create({ origin: fixedOrigin, listings }) {
   return { head, body, sitemap, invalidate };
 }
 
-module.exports = { create, esc, jsonLd };
+module.exports = { create, esc, jsonLd, schedMatches, romeToday };
