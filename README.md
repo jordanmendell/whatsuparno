@@ -1,7 +1,7 @@
 # DanteKnows: Florence markets and events
 
 One page that shows what is on in Florence, day by day: weekly markets, Christmas markets, and events read from
-a few public listings. English and Italian. One dependency (the Anthropic SDK, for translations; run `npm install`); needs Node 18 or newer.
+a few public listings. English and Italian. Two dependencies (the Anthropic SDK, for translations, and sharp, for small copies of card photos at `/thumb`; run `npm install`); needs Node 18 or newer.
 
 ## Run it
 

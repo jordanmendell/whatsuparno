@@ -16,6 +16,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 const storage = require('./storage').create(process.env, DATA_DIR);   // optional off-site copy (DigitalOcean Spaces)
 const florenceFeed = require('./florence-feed');
 const { SITEMAP_HEAD } = require('./meta');
+const thumbs = require('./thumbs');   // small copies of card photos
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
@@ -267,6 +268,7 @@ async function handler(req, res) {
       return send(req, res, 202, { started: !running, running: true, note: 'Check /api/florence/feed for the new "updated" time in a few minutes.' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
+    if (p === '/thumb' && (req.method === 'GET' || req.method === 'HEAD')) return await thumbs.handle(req, res, url);
     if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
     // Add to calendar inside the iPhone app: the page can't download a file there, so it opens this link (the event's .ics, built by the page) in Safari's sheet, which offers "Add to Calendar".
     if (p === '/api/ics') {

@@ -339,9 +339,17 @@ const LOC = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 const $ = (id) => document.getElementById(id);
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'style') e.style.cssText = v; else e[k] = v; } for (const x of kids) e.append(x); return e; }
 
+// Date and number formatters are built once and reused: building one (toLocaleDateString, new Intl.DateTimeFormat) costs far more
+// than using it, and a page draw formats hundreds of dates, which slowed the cards (and their icons) appearing on phones.
+const FMT = new Map();
+const fmtOf = (K, loc, o) => { const k = K.name + loc + JSON.stringify(o); let f = FMT.get(k); if (!f) FMT.set(k, f = new K(loc, o)); return f; };
+const dtf = (loc, o) => fmtOf(Intl.DateTimeFormat, loc, o);
+const ld = (d, o) => dtf(LOC(), o).format(d);
+const ln = (n, o) => fmtOf(Intl.NumberFormat, LOC(), o).format(n);
 // Dates are handled as plain y/m/d in Florence time, using UTC maths so the phone's own timezone never shifts a day.
-const romeToday = () => { try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date()).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); } catch { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); } };
-const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+const romeToday = () => { try { const p = dtf('en-CA', { timeZone: 'Europe/Rome' }).format(new Date()).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); } catch { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); } };
+const ISO = new Map();   // remembered: a draw asks for the same few days thousands of times
+const iso = (ms) => { let v = ISO.get(ms); if (v === undefined) { if (ISO.size > 5000) ISO.clear(); ISO.set(ms, v = new Date(ms).toISOString().slice(0, 10)); } return v; };
 const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 function schedMatches(s, ms) {
   const d = new Date(ms), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dom = d.getUTCDate(), dow = d.getUTCDay(), key = iso(ms);
@@ -361,12 +369,14 @@ const hhmm = (s) => { if (!s) return ''; const [h, m] = s.split(':').map(Number)
 // Films in the original language: "In English" when the language is known, otherwise "Original language".
 const ovText = (it, long) => it.ovLang ? t(long ? 'ovInLong' : 'ovIn', { l: tr(it.ovLang) }) : t(long ? 'ovLong' : 'ov');
 // A long run (an exhibition) without set hours says how long it is on instead of "All day".
-const untilText = (s) => t('until', { d: new Date(Date.parse(s.range[1])).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) });
+const untilText = (s) => t('until', { d: ld(new Date(Date.parse(s.range[1])), { day: 'numeric', month: 'short', timeZone: 'UTC' }) });
 const hoursText = (s) => !s.from && Array.isArray(s.range) && Date.parse(s.range[1]) - Date.parse(s.range[0]) > 14 * 864e5 ? untilText(s) : !s.from ? t('allDay') : (s.to ? hhmm(s.from) + '–' + hhmm(s.to) : t('from', { t: hhmm(s.from) }));
 // Markets open most days, and exhibitions running for weeks, are listed after the day's one-off events (and once at the top of the month), not as calendar dots.
 const weekly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months;
-const isDaily = (it) => new Set((it.schedules || []).filter(weekly).flatMap((s) => s.days)).size >= 5 || (it.schedules || []).some((s) => (Array.isArray(s.range) && !s.days && Date.parse(s.range[1]) - Date.parse(s.range[0]) > 14 * 864e5));
-const dayLabel = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const DAILY = new WeakMap();   // per listing; its schedules don't change once loaded
+const isDaily = (it) => { let v = DAILY.get(it); if (v === undefined) DAILY.set(it, v = isDaily0(it)); return v; };
+const isDaily0 = (it) => new Set((it.schedules || []).filter(weekly).flatMap((s) => s.days)).size >= 5 || (it.schedules || []).some((s) => (Array.isArray(s.range) && !s.days && Date.parse(s.range[1]) - Date.parse(s.range[0]) > 14 * 864e5));
+const dayLabel = (ms) => ld(new Date(ms), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 // Search: every word typed must appear somewhere in the listing's text (either language), ignoring accents and capitals.
 const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2018\u2019\u02bc\u00b4`]/g, '').replace(/[\u2010-\u2015]/g, '-').toLowerCase();   // straight and curly apostrophes match each other, and a missing one too
 const both = (v) => (v && typeof v === 'object') ? Object.values(v).join(' ') : (v || '');
@@ -447,7 +457,7 @@ const dirUrl = (q) => 'https://www.google.com/maps/dir/?api=1&destination=' + en
 // Is this occurrence on right now (Florence time)? Needs a start time; with no end time it counts as 3 hours, like the event pages.
 function happeningNow(s, ms) {
   if (!s || !s.from || iso(ms) !== iso(romeToday())) return false;
-  const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
+  const p = {}; for (const x of dtf('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
   const now = +p.hour * 60 + +p.minute, mins = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + m; };
   const start = mins(s.from), end = s.to ? mins(s.to) : start + 180;
   return now >= start && now < end;
@@ -455,7 +465,7 @@ function happeningNow(s, ms) {
 
 // A museum's state right now (Florence time) on a day it opens: open, closing (last 60 min), opening (next 60 min) or closed (before or after hours).
 const SOON = 60;
-function romeMinutes() { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value; return +p.hour * 60 + +p.minute; }
+function romeMinutes() { const p = {}; for (const x of dtf('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value; return +p.hour * 60 + +p.minute; }
 function openState(s, ms) {
   if (!s || !s.from || !s.to || iso(ms) !== iso(romeToday())) return null;
   const mins = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + m; }, now = romeMinutes(), a = mins(s.from), b = mins(s.to);
@@ -472,13 +482,13 @@ function statePill(st) {
 const freePill = (ms) => el('span', { className: 'st free', textContent: t(iso(ms) === iso(romeToday()) ? 'freeDay' : 'freeDayOn') });
 
 // Prices are cents per person, like the event prices in the app. 0 reads as Free; no price at all shows nothing.
-const priceLabel = (it) => { const a = Math.round(it.price), b = Math.round(it.priceMax); return Number.isFinite(b) && b > a ? priceText(a) + '\u2013' + (b / 100).toLocaleString(LOC(), { minimumFractionDigits: b % 100 ? 2 : 0 }) : priceText(a); };
-const priceText = (c) => c === 0 ? t('free') : (c / 100).toLocaleString(LOC(), { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 });
+const priceLabel = (it) => { const a = Math.round(it.price), b = Math.round(it.priceMax); return Number.isFinite(b) && b > a ? priceText(a) + '\u2013' + ln((b / 100), { minimumFractionDigits: b % 100 ? 2 : 0 }) : priceText(a); };
+const priceText = (c) => c === 0 ? t('free') : ln((c / 100), { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0 });
 
 // Minutes until a start time today (Florence time), when it is within the next 12 hours; otherwise null.
 function minutesUntil(s, ms) {
   if (!s || !s.from || iso(ms) !== iso(romeToday())) return null;
-  const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
+  const p = {}; for (const x of dtf('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
   const [h, m] = s.from.split(':').map(Number), left = (h * 60 + m) * 60 - (+p.hour * 3600 + +p.minute * 60 + +p.second);
   const mins = Math.ceil(left / 60);
   return mins > 0 && mins <= 720 ? mins : null;
@@ -506,11 +516,16 @@ const ICONS = {
 // The picture on the left of a card: a photo when the listing has one (Surf Ventura events), otherwise its drawn icon.
 // The small icon on a type or category filter button: the same drawing the listings of that type use.
 const CHIP_ICON = { market: 'food', christmas: 'xmas', event: 'event' };
-function chipIcon(b, k) { const ic = ICONS[CHIP_ICON[k] || k]; if (!ic) return b; const w = el('span', { className: 'cic', 'aria-hidden': 'true' }); w.innerHTML = ic; b.prepend(w); return b; }   // fixed strings from this file
+function chipIcon(b, k) { const ic = ICONS[CHIP_ICON[k] || k]; if (!ic) return b; const w = el('span', { className: 'cic', 'aria-hidden': 'true' }); w.append(iconNode(CHIP_ICON[k] || k)); b.prepend(w); return b; }
+// Each drawing is parsed once and copied after that: cheaper than parsing the SVG text again for every card.
+const ICON_NODE = {};
+const iconNode = (k) => { if (!ICON_NODE[k]) { const t = document.createElement('template'); t.innerHTML = ICONS[k]; ICON_NODE[k] = t.content.firstChild; } return ICON_NODE[k].cloneNode(true); };   // fixed strings from this file, never listing text
+// Surf Ventura's photos are full size (~60 KB); the server hands out a small square copy (a few KB) for the card instead.
+const thumbSrc = (img) => /^https:\/\/bar\.surfventura\.club\//.test(img) ? '/thumb?s=168&u=' + encodeURIComponent(img) : /^(\/|https?:\/\/)/.test(img) ? img : '/uploads/' + img;
 function thumb(it) {
   const w = el('span', { className: 'thumb', 'aria-hidden': 'true' });
-  if (it.image) w.append(el('img', { src: /^(\/|https?:\/\/)/.test(it.image) ? it.image : '/uploads/' + it.image, alt: '', loading: 'lazy' }));
-  else w.innerHTML = ICONS[it.icon] || ICONS.event;   // fixed strings from this file, never listing text
+  if (it.image) w.append(el('img', { src: thumbSrc(it.image), alt: '', loading: 'lazy', decoding: 'async', width: 84, height: 84 }));
+  else w.append(iconNode(ICONS[it.icon] ? it.icon : 'event'));
   return w;
 }
 
@@ -523,7 +538,7 @@ function emptyBox(all, month, from, filtered) {
   if (!all.length) { box.textContent = t('noMatch'); return box; }
   box.append(el('div', { textContent: t(place ? (month ? 'nothingAtM' : 'nothingAt') : (month ? 'nothingQM' : 'nothingQ'), { p: q }) }));
   if (next !== null && next < romeToday() + 366 * 864e5) {
-    const label = new Date(next).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const label = ld(new Date(next), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
     box.append(el('button', { type: 'button', className: 'nextat', textContent: t('nextOn', { d: label }), onclick: () => {
       if (month) { const d = new Date(next); monthMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); picked = null; }
       selDay = next; render();
@@ -601,7 +616,7 @@ function recRow(it) {
 function tipsBox(it) {
   const list = recs.tips[it.id]; if (!list || !list.length) return null;
   const box = el('div', { className: 'tips' }, el('h3', { textContent: t('tipsH') }));
-  for (const x of list) box.append(el('blockquote', {}, document.createTextNode(x.t), x.at ? el('small', { textContent: new Date(x.at + 'T12:00:00Z').toLocaleDateString(LOC(), { month: 'short', year: 'numeric', timeZone: 'UTC' }) }) : ''));
+  for (const x of list) box.append(el('blockquote', {}, document.createTextNode(x.t), x.at ? el('small', { textContent: ld(new Date(x.at + 'T12:00:00Z'), { month: 'short', year: 'numeric', timeZone: 'UTC' }) }) : ''));
   return box;
 }
 
@@ -638,8 +653,8 @@ function remBox(it, rs) {
   const box = el('div', { className: 'remset', role: 'status' }), head = el('b', {}); head.innerHTML = BELL.replace('fill="none"', 'fill="currentColor"'); head.append(document.createTextNode(t('remSet')));
   box.append(head);
   for (const r of rs) {
-    const f = Date.parse(r.fireAt), p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(f))) p[x.type] = x.value;
-    const d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day)).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+    const f = Date.parse(r.fireAt), p = {}; for (const x of dtf('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(f))) p[x.type] = x.value;
+    const d = ld(new Date(Date.UTC(+p.year, +p.month - 1, +p.day)), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
     box.append(el('div', { className: 'rl' }, el('span', { textContent: t('remOn', { d, t: hhmm(p.hour + ':' + p.minute) }) }), el('button', { type: 'button', textContent: t('remOff'), onclick: (e) => { e.target.disabled = true; remOff(r); } })));
   }
   box.append(el('div', { className: 'ra' }, el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: t('remMine') }), el('button', { type: 'button', textContent: t('remMore'), onclick: () => openRemind(it) })));
@@ -787,7 +802,7 @@ function renderDetail(it) {
   const wc = el('div', {});
   if (it.text) wc.append(el('span', { className: 'cwhen', textContent: tr(it.text) }));
   else for (const d of nd) wc.append(el('div', {}, el('span', { className: 'cwhen', textContent: dayLabel(d.ms) + ' \u00b7 ' + hoursText(d.s) })));
-  if (it.text && nd.length > 1) wc.append(el('small', { textContent: t('next') + ': ' + nd.map((d) => new Date(d.ms).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (d.s.from ? ' ' + hhmm(d.s.from) : '')).join(' \u00b7 ') }));
+  if (it.text && nd.length > 1) wc.append(el('small', { textContent: t('next') + ': ' + nd.map((d) => ld(new Date(d.ms), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (d.s.from ? ' ' + hhmm(d.s.from) : '')).join(' \u00b7 ') }));
   if (now) wc.append(el('div', {}, el('span', { className: 'now', style: 'margin:4px 0 0' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag')))));
   const mu = nd.length ? minutesUntil(nd[0].s, nd[0].ms) : null;
   if (mu !== null) wc.append(el('div', {}, el('span', { className: 'soonp', style: 'margin:4px 0 0', textContent: soonText(mu) })));
@@ -813,7 +828,7 @@ function drawCal(all, t0) {
   const box = $('calbox'), oldStrip = box.querySelector('.strip'), oldLeft = oldStrip ? oldStrip.scrollLeft : null; box.textContent = '';
   const kinds = (ms) => { const k = new Set(); for (const it of all) if (!isDaily(it) && occursOn(it, ms)) k.add(it.kind === 'market' ? 'm' : it.kind === 'christmas' ? 'x' : CATS.includes(it.cat) ? it.cat : 'e'); return ['m', 'x', 'e'].concat(CATS).filter((c) => k.has(c)); };
   const dots = (ms) => el('div', { className: 'dots' }, ...kinds(ms).map((c) => el('i', { className: c === 'm' ? '' : CATS.includes(c) ? 'c-' + c : c })));
-  const full = (ms) => new Date(ms).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const full = (ms) => ld(new Date(ms), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   // Week view: the list follows the picked day. Month view: tapping a day shows only that date below; tapping it again goes back to the whole month.
   const pick = (ms) => { selDay = ms; if (calMode === 'month') { picked = picked === ms ? null : ms; render(); const tg = $('days'); if (tg && tg.getBoundingClientRect().top > window.innerHeight * 0.6) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else render(); };
   const seg = el('div', { className: 'seg', role: 'group' });
@@ -824,7 +839,7 @@ function drawCal(all, t0) {
     const strip = el('div', { className: 'strip' });
     for (let i = 0; i < 28; i++) {
       const ms = t0 + i * 864e5, d = new Date(ms), b = day(ms);
-      b.append(el('span', { textContent: d.toLocaleDateString(LOC(), { weekday: 'short', timeZone: 'UTC' }) }), el('b', { textContent: d.getUTCDate() }), dots(ms)); strip.append(b);
+      b.append(el('span', { textContent: ld(d, { weekday: 'short', timeZone: 'UTC' }) }), el('b', { textContent: d.getUTCDate() }), dots(ms)); strip.append(b);
     }
     box.append(strip);
     // A redraw keeps the strip where it was; if the picked day is out of sight (opened from a link, say), it is brought into view.
@@ -838,9 +853,9 @@ function drawCal(all, t0) {
     const go = (n) => { monthMs = Date.UTC(y, m + n, 1); picked = null; render(); };
     const prev = el('button', { type: 'button', textContent: '\u2039', onclick: () => go(-1) }), nxt = el('button', { type: 'button', textContent: '\u203a', onclick: () => go(1) });
     prev.disabled = idx <= 0; nxt.disabled = idx >= 11; prev.setAttribute('aria-label', t('prev')); nxt.setAttribute('aria-label', t('nextM'));
-    box.append(el('div', { className: 'mh' }, prev, el('span', { textContent: first.toLocaleDateString(LOC(), { month: 'long', year: 'numeric', timeZone: 'UTC' }) }), nxt));
+    box.append(el('div', { className: 'mh' }, prev, el('span', { textContent: ld(first, { month: 'long', year: 'numeric', timeZone: 'UTC' }) }), nxt));
     const g = el('div', { className: 'grid7' }), start = monthMs - first.getUTCDay() * 864e5;
-    for (let i = 0; i < 7; i++) g.append(el('div', { className: 'w', textContent: new Date(start + i * 864e5).toLocaleDateString(LOC(), { weekday: 'narrow', timeZone: 'UTC' }) }));
+    for (let i = 0; i < 7; i++) g.append(el('div', { className: 'w', textContent: ld(new Date(start + i * 864e5), { weekday: 'narrow', timeZone: 'UTC' }) }));
     const rowsN = Math.ceil((first.getUTCDay() + daysIn(y, m + 1)) / 7);
     for (let i = 0; i < rowsN * 7; i++) {
       const ms = start + i * 864e5, d = new Date(ms), out = d.getUTCMonth() !== m, b = day(ms, (out ? ' out' : '') + (ms === t0 ? ' today' : ''));
@@ -904,7 +919,7 @@ function drawSummary() {
     return p;
   };
   const dayMs = shown === 'today' ? t0 : t0 + 864e5;
-  const head = el('div', { className: 'dsh' }, el('h2', {}, t(shown === 'today' ? 'dsumH' : 'dsumH2'), el('small', { textContent: new Date(dayMs).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) })));
+  const head = el('div', { className: 'dsh' }, el('h2', {}, t(shown === 'today' ? 'dsumH' : 'dsumH2'), el('small', { textContent: ld(new Date(dayMs), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) })));
   if (notes.tomorrow) {
     const sw = el('div', { className: 'dsw', role: 'group' }); sw.setAttribute('aria-label', t('dsumDay'));
     for (const d of ['today', 'tomorrow']) {
@@ -1037,7 +1052,7 @@ function suggest() {
   }
   sugg.forEach((x, i) => {
     const row = el('div', { role: 'option', id: 'sg' + i });
-    if (x.icon && ICONS[CHIP_ICON[x.icon] || x.icon]) { const ic = el('span', { className: 'cic' }); ic.innerHTML = ICONS[CHIP_ICON[x.icon] || x.icon]; ic.setAttribute('aria-hidden', 'true'); row.append(ic); }   // fixed strings from this file
+    if (x.icon && ICONS[CHIP_ICON[x.icon] || x.icon]) { const ic = el('span', { className: 'cic' }); ic.append(iconNode(CHIP_ICON[x.icon] || x.icon)); ic.setAttribute('aria-hidden', 'true'); row.append(ic); }   // fixed strings from this file
     else if (x.kind === 'sgPlace') { const p = el('span', { className: 'pin' }); p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>'; row.append(p); }   // fixed string
     row.append(el('span', { className: 'sl', textContent: x.label }));
     if (x.kind) row.append(el('span', { className: 'sk', textContent: t(x.kind) }));
@@ -1120,7 +1135,7 @@ function suggestEdit() {
     if (it.href || !it.id || seen.has(it.id)) continue; seen.add(it.id);
     const kind = it.kind === 'market' ? t('lgM') : it.kind === 'christmas' ? t('lgX') : CATS.includes(it.cat) ? t(it.cat) : t('lgE');
     const nd = (it.kind === 'market' || it.kind === 'christmas') ? null : nextDates(it, 1)[0];
-    list.push({ item: it, title: tr(it.title), sub: [kind, nd ? new Date(nd.ms).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '', it.where || ''].filter(Boolean).join(' \u00b7 ') });
+    list.push({ item: it, title: tr(it.title), sub: [kind, nd ? ld(new Date(nd.ms), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '', it.where || ''].filter(Boolean).join(' \u00b7 ') });
   }
   list.sort((a, b) => a.title.localeCompare(b.title, LOC()));
   WASuggest.pick(list, lang);
