@@ -3,7 +3,7 @@
 // A source is { name, url, type: 'auto' | 'ics' | 'rss' | 'jsonld', kind?: 'event', category?, months? }; 'auto' (the default) looks at what the address returns.
 // A source URL may contain {YYYY-MM}; it is fetched for this month and the months after, enough to cover HORIZON_DAYS (or `months` if that is more, up to 7).
 const TZ = 'Europe/Rome';
-const ROME = require('./rome-feed');   // readers for Rome's sites
+const CITY_READERS = { ...require('./rome-feed').READERS, ...require('./venice-feed').READERS };   // readers for Rome's and Venice's sites, by source type
 
 function romeParts(ms) {
   const p = {};
@@ -905,7 +905,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = ROME.READERS[src.type] ? [await ROME.READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : [];
+      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.

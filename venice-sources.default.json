@@ -1,0 +1,33 @@
+[
+  {
+    "name": "arte.it (Venice exhibitions)",
+    "type": "artecalendario",
+    "url": "https://www.arte.it/calendario-arte/venezia",
+    "category": "exhibition"
+  },
+  {
+    "name": "Teatro La Fenice",
+    "type": "fenice",
+    "url": "https://www.teatrolafenice.it/calendario/",
+    "hideSource": true
+  },
+  {
+    "name": "Peggy Guggenheim Collection",
+    "type": "guggenheim",
+    "url": "https://www.guggenheim-venice.it/it/mostre-eventi/eventi/",
+    "hideSource": true
+  },
+  {
+    "name": "Ca' Foscari University",
+    "type": "unive",
+    "url": "https://www.unive.it/data/agenda/",
+    "hideSource": true
+  },
+  {
+    "name": "mentelocale.it (Venice)",
+    "type": "mentelocale",
+    "url": "https://www.mentelocale.it/venezia/",
+    "fuzzyDedupe": true,
+    "hideSource": true
+  }
+]

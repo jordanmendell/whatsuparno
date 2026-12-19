@@ -2,6 +2,7 @@
 // "Today in …" note; everything else (the page, the admin, the emails) is shared and reads the city from here.
 // Florence is the original city: it keeps the home address "/" and the data file names it always had.
 // `fresh: true` puts a "New" tag on the city in the picker and the switcher.
+// `alias` is the city's Italian address (/venezia), which moves to its home address.
 // `listed: false` keeps a city off the city picker, the switcher and the sitemap, and out of search engines, while it is
 // being checked; its pages still work at its own address.
 const CITIES = [
@@ -9,6 +10,8 @@ const CITIES = [
     defaults: 'florence.default.json', museums: 'florence-museums.json', sources: 'florence-sources.default.json', areas: true },
   { id: 'rome', base: '/rome', prefix: 'rome', name: { en: 'Rome', it: 'Roma' }, locality: 'Roma', region: 'RM', tz: 'Europe/Rome', listed: true, fresh: true,
     defaults: 'rome.default.json', museums: 'rome-museums.json', sources: 'rome-sources.default.json', areas: false },
+  { id: 'venice', base: '/venice', alias: '/venezia', prefix: 'venice', name: { en: 'Venice', it: 'Venezia' }, locality: 'Venezia', region: 'VE', tz: 'Europe/Rome', listed: false, fresh: true,
+    defaults: 'venice.default.json', museums: 'venice-museums.json', sources: 'venice-sources.default.json', areas: false },
 ];
 const byId = new Map(CITIES.map((c) => [c.id, c]));
 const city = (id) => byId.get(String(id || '').toLowerCase()) || CITIES[0];

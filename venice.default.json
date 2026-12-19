@@ -1,0 +1,395 @@
+[
+  {
+    "id": "ve-rialto",
+    "kind": "market",
+    "title": "Rialto Market (fruit and vegetables)",
+    "where": "Campo de la Pescheria, San Polo (Rialto Mercato stop)",
+    "blurb": {
+      "en": "Venice's historic market by the Rialto Bridge: produce stalls under the arcades, busiest in the morning.",
+      "it": "Lo storico mercato di Venezia accanto al Ponte di Rialto: banchi di frutta e verdura sotto i portici, più vivace la mattina."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "07:00",
+        "to": "20:00"
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat 7am–8pm",
+      "it": "Lun–Sab 7–20"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Mercato di Rialto, Venezia",
+    "icon": "food"
+  },
+  {
+    "id": "ve-pescheria",
+    "kind": "market",
+    "title": "Rialto Fish Market",
+    "where": "Campo de le Becarie, San Polo (Rialto Mercato stop)",
+    "blurb": {
+      "en": "The fish and seafood market under the neo-Gothic loggia, with the lagoon's catch laid out each morning. Closed Sundays and Mondays.",
+      "it": "Il mercato del pesce sotto la loggia neogotica, con il pescato della laguna ogni mattina. Chiuso domenica e lunedì."
+    },
+    "schedules": [
+      {
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "07:00",
+        "to": "14:00"
+      }
+    ],
+    "text": {
+      "en": "Tue–Sat 7am–2pm",
+      "it": "Mar–Sab 7–14"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Pescheria di Rialto, Venezia",
+    "icon": "food"
+  },
+  {
+    "id": "ve-san-leonardo",
+    "kind": "market",
+    "title": "Rio Terà San Leonardo Market",
+    "where": "Rio Terà San Leonardo, Cannaregio",
+    "blurb": {
+      "en": "Fruit and vegetable stalls on Cannaregio's main street, where locals shop, a few minutes from the station.",
+      "it": "Banchi di frutta e verdura sulla via principale di Cannaregio, dove fanno la spesa i veneziani, a pochi minuti dalla stazione."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "19:00"
+      }
+    ],
+    "text": {
+      "en": "Mon–Sat, shop hours",
+      "it": "Lun–Sab, orario dei negozi"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Rio Terà San Leonardo, Venezia",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "ve-lido",
+    "kind": "market",
+    "title": "Lido Weekly Market",
+    "where": "Quattro Fontane, Lido",
+    "blurb": {
+      "en": "The Lido's Tuesday street market: clothes, household goods and food.",
+      "it": "Il mercato settimanale del martedì al Lido: abbigliamento, casalinghi e alimentari."
+    },
+    "schedules": [
+      {
+        "days": [
+          2
+        ],
+        "from": "07:00",
+        "to": "14:00"
+      }
+    ],
+    "text": {
+      "en": "Tuesdays 7am–2pm",
+      "it": "Martedì 7–14"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Quattro Fontane, Lido di Venezia",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "ve-giudecca",
+    "kind": "market",
+    "title": "Giudecca Weekly Market",
+    "where": "Sacca Fisola, Giudecca",
+    "blurb": {
+      "en": "The Friday street market on Sacca Fisola, at the western end of the Giudecca.",
+      "it": "Il mercato settimanale del venerdì a Sacca Fisola, all'estremità occidentale della Giudecca."
+    },
+    "schedules": [
+      {
+        "days": [
+          5
+        ],
+        "from": "07:00",
+        "to": "14:00"
+      }
+    ],
+    "text": {
+      "en": "Fridays 7am–2pm",
+      "it": "Venerdì 7–14"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Sacca Fisola, Giudecca, Venezia",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "ve-mestre-ponci",
+    "kind": "market",
+    "title": "Mestre Weekly Market",
+    "where": "Via Parco Ponci, Mestre",
+    "blurb": {
+      "en": "Mestre's big street market, twice a week: clothes, shoes, household goods and food.",
+      "it": "Il grande mercato di Mestre, due volte a settimana: abbigliamento, scarpe, casalinghi e alimentari."
+    },
+    "schedules": [
+      {
+        "days": [
+          3,
+          5
+        ],
+        "from": "07:00",
+        "to": "13:00"
+      }
+    ],
+    "text": {
+      "en": "Wed and Fri 7am–1pm",
+      "it": "Mercoledì e venerdì 7–13"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Via Parco Ponci, Mestre",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "ve-marghera",
+    "kind": "market",
+    "title": "Marghera Weekly Market",
+    "where": "Piazza Mercato, Marghera",
+    "blurb": {
+      "en": "The street market around Piazza Mercato in Marghera, on the mainland.",
+      "it": "Il mercato attorno a Piazza Mercato a Marghera, in terraferma."
+    },
+    "schedules": [
+      {
+        "days": [
+          2,
+          6
+        ],
+        "from": "07:00",
+        "to": "13:00"
+      }
+    ],
+    "text": {
+      "en": "Tue and Sat 7am–1pm",
+      "it": "Martedì e sabato 7–13"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Piazza Mercato, Marghera",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "ve-farm-santa-marta",
+    "kind": "market",
+    "title": "Santa Marta Farmers' Market",
+    "where": "Calle Longhi, Santa Marta (by the landing stage)",
+    "blurb": {
+      "en": "Local growers selling their own produce, on Monday mornings in Santa Marta.",
+      "it": "Produttori locali che vendono i propri prodotti, il lunedì mattina a Santa Marta."
+    },
+    "schedules": [
+      {
+        "days": [
+          1
+        ],
+        "from": "08:00",
+        "to": "13:00"
+      }
+    ],
+    "text": {
+      "en": "Mondays 8am–1pm",
+      "it": "Lunedì 8–13"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Santa Marta, Venezia",
+    "icon": "farm"
+  },
+  {
+    "id": "ve-farm-lido",
+    "kind": "market",
+    "title": "Lido Farmers' Market",
+    "where": "Quattro Fontane, Lido",
+    "blurb": {
+      "en": "Local growers' market on the Lido, Friday mornings.",
+      "it": "Il mercato dei produttori agricoli al Lido, il venerdì mattina."
+    },
+    "schedules": [
+      {
+        "days": [
+          5
+        ],
+        "from": "07:30",
+        "to": "13:00"
+      }
+    ],
+    "text": {
+      "en": "Fridays 7:30am–1pm",
+      "it": "Venerdì 7:30–13"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Quattro Fontane, Lido di Venezia",
+    "icon": "farm"
+  },
+  {
+    "id": "ve-farm-mestre",
+    "kind": "market",
+    "title": "Mestre Farmers' Market",
+    "where": "Piazzetta Coin, Mestre",
+    "blurb": {
+      "en": "Local growers' market in central Mestre, Thursday mornings.",
+      "it": "Il mercato dei produttori agricoli nel centro di Mestre, il giovedì mattina."
+    },
+    "schedules": [
+      {
+        "days": [
+          4
+        ],
+        "from": "08:00",
+        "to": "13:00"
+      }
+    ],
+    "text": {
+      "en": "Thursdays 8am–1pm",
+      "it": "Giovedì 8–13"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Piazzetta Coin, Mestre",
+    "icon": "farm"
+  },
+  {
+    "id": "ve-bio-pensieri",
+    "kind": "market",
+    "title": "Organic and Fair-Trade Market",
+    "where": "Rio Terà dei Pensieri, Santa Croce",
+    "blurb": {
+      "en": "Organic produce and fair-trade goods, Thursday mornings near Piazzale Roma.",
+      "it": "Prodotti biologici e del commercio equo, il giovedì mattina vicino a Piazzale Roma."
+    },
+    "schedules": [
+      {
+        "days": [
+          4
+        ],
+        "from": "08:00",
+        "to": "13:00"
+      }
+    ],
+    "text": {
+      "en": "Thursdays 8am–1pm",
+      "it": "Giovedì 8–13"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Rio Terà dei Pensieri, Venezia",
+    "icon": "farm"
+  },
+  {
+    "id": "ve-bio-m9",
+    "kind": "market",
+    "title": "Organic Market at M9",
+    "where": "M9 cloister, Mestre",
+    "blurb": {
+      "en": "Organic and fair-trade market in the cloister of the M9 museum, Saturday mornings.",
+      "it": "Mercato biologico e del commercio equo nel chiostro dell'M9, il sabato mattina."
+    },
+    "schedules": [
+      {
+        "days": [
+          6
+        ],
+        "from": "08:00",
+        "to": "14:00"
+      }
+    ],
+    "text": {
+      "en": "Saturdays 8am–2pm",
+      "it": "Sabato 8–14"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "M9 Museo del Novecento, Mestre",
+    "icon": "farm"
+  },
+  {
+    "id": "ve-giudecca-convertite",
+    "kind": "market",
+    "title": "Women's Prison Garden Market",
+    "where": "Fondamenta delle Convertite, Giudecca 712",
+    "blurb": {
+      "en": "Vegetables grown in the garden of the Giudecca women's prison, sold outside on Thursday mornings.",
+      "it": "Le verdure coltivate nell'orto del carcere femminile della Giudecca, in vendita davanti al carcere il giovedì mattina."
+    },
+    "schedules": [
+      {
+        "days": [
+          4
+        ],
+        "from": "09:00",
+        "to": "12:00"
+      }
+    ],
+    "text": {
+      "en": "Thursdays 9am–12pm",
+      "it": "Giovedì 9–12"
+    },
+    "link": "https://www.veneziaunica.it/it/cosa-fare-a-venezia/il-territorio-di-venezia/mercati",
+    "q": "Fondamenta delle Convertite, Giudecca, Venezia",
+    "icon": "farm"
+  },
+  {
+    "id": "xmas-ve-ferretto",
+    "kind": "christmas",
+    "title": "Mestre Christmas Market",
+    "where": "Piazza Ferretto, Mestre",
+    "blurb": {
+      "en": "Christmas stalls in Mestre's main square: crafts, decorations and seasonal food.",
+      "it": "Le bancarelle di Natale nella piazza principale di Mestre: artigianato, decorazioni e specialità di stagione."
+    },
+    "schedules": [
+      {
+        "range": [
+          "2026-11-21",
+          "2026-12-28"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "text": {
+      "en": "Until 28 Dec",
+      "it": "Fino al 28 dicembre"
+    },
+    "link": "https://www.veneziaunica.it/en/things-to-do-in-venice/events/mercatini-di-natale-2026",
+    "q": "Piazza Ferretto, Mestre",
+    "icon": "xmas"
+  }
+]

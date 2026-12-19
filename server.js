@@ -293,6 +293,9 @@ async function handler(req, res) {
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
     if (p === '/api/cities') return sendListing(req, res, cities.CITIES.filter((c) => c.listed).map(cityForPage));
     // A city's page: "/" is Florence, "/rome" is Rome ("/rome/" moves to "/rome").
+    // A city's Italian address (/venezia) moves to its home address (/venice).
+    const AL = cities.CITIES.find((c) => c.alias && (p === c.alias || p === c.alias + '/'));
+    if (AL && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: AL.base + url.search, 'Cache-Control': 'public, max-age=86400' }); return res.end(); }
     const PC = p === '/' ? FLORENCE : [...CITY.values()].find((C) => C.city.base !== '/' && (p === C.city.base || p === C.city.base + '/'));
     if (PC && p.endsWith('/') && p !== '/' && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: PC.city.base + url.search }); return res.end(); }
     // An event's old address (?e=feed-<source link>) moves to its readable one (?e=<title>-<date>).

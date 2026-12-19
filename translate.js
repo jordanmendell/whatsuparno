@@ -8,7 +8,7 @@ const MODEL = 'claude-opus-5-5';
 const BATCH = 40;
 const MAX_NEW_PER_RUN = 400;   // a first run with a full feed is done over a few refreshes instead of all at once
 
-const SYSTEM = 'You translate listings for an events website about Italian cities (Florence, Rome) from Italian into natural English. ' +
+const SYSTEM = 'You translate listings for an events website about Italian cities (Florence, Rome, Venice) from Italian into natural English. ' +
   'For each item, give English for its title and its description. Keep names of people, venues, films, shows and works as they are ' +
   'unless they have a well-known English title (a film released in English keeps its English title). Keep it short and plain, the same length as the original. ' +
   'If a text is already in English, return it unchanged. Return every id you were given. ' +

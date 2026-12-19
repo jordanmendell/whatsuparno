@@ -1152,14 +1152,15 @@ $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it')
 // ---------- cities: the pill under the tagline (switch city) and, on a first visit, "Which city are you in?" ----------
 // The cities offered: every listed one, plus this page's city and the one last picked on this device even while unlisted (a preview).
 const CTX = {
-  en: { q: 'Which city are you in?', p: 'Markets, events, museums and more, day by day. Pick a city to start.', week: '{n} things on this week', weekNone: 'Markets, museums and events', newT: 'New', soonH: 'More cities soon', soon: 'Venice · Milan · Bologna · Naples', ask: 'Want your city next? Tell me', keep: 'I’ll remember your pick on this device. Switch any time from the top of the page.', switchH: 'Choose a city', cur: 'You’re here', btn: 'City: {c}. Change city' },
-  it: { q: 'In quale città sei?', p: 'Mercati, eventi, musei e altro, giorno per giorno. Scegli una città per iniziare.', week: '{n} cose questa settimana', weekNone: 'Mercati, musei ed eventi', newT: 'Nuova', soonH: 'Presto altre città', soon: 'Venezia · Milano · Bologna · Napoli', ask: 'Vuoi la tua città? Scrivimi', keep: 'Ricordo la tua scelta su questo dispositivo. Puoi cambiarla quando vuoi dall’alto della pagina.', switchH: 'Scegli una città', cur: 'Sei qui', btn: 'Città: {c}. Cambia città' },
+  en: { q: 'Which city are you in?', p: 'Markets, events, museums and more, day by day. Pick a city to start.', week: '{n} things on this week', weekNone: 'Markets, museums and events', newT: 'New', soonH: 'More cities soon', soon: 'Venice · Milan · Bologna · Naples · Turin', ask: 'Want your city next? Tell me', keep: 'I’ll remember your pick on this device. Switch any time from the top of the page.', switchH: 'Choose a city', cur: 'You’re here', btn: 'City: {c}. Change city' },
+  it: { q: 'In quale città sei?', p: 'Mercati, eventi, musei e altro, giorno per giorno. Scegli una città per iniziare.', week: '{n} cose questa settimana', weekNone: 'Mercati, musei ed eventi', newT: 'Nuova', soonH: 'Presto altre città', soon: 'Venezia · Milano · Bologna · Napoli · Torino', ask: 'Vuoi la tua città? Scrivimi', keep: 'Ricordo la tua scelta su questo dispositivo. Puoi cambiarla quando vuoi dall’alto della pagina.', switchH: 'Scegli una città', cur: 'Sei qui', btn: 'Città: {c}. Cambia città' },
 };
 const ct = (k, v) => { let s = CTX[lang][k] || CTX.en[k]; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
 const SV = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
 const CITY_ART = {
   florence: '<svg viewBox="0 0 64 64" ' + SV + '><path d="M6 54h52"/><path d="M14 54V42h36v12"/><path d="M18 42v-4h28v4"/><path d="M20 38c0-11 5-18 12-20 7 2 12 9 12 20"/><path d="M32 18v20M26.5 38c0-8 2-14 5.5-18M37.5 38c0-8-2-14-5.5-18"/><path d="M30 18v-4h4v4M32 14v-4"/><path d="M22 54v-6a2 2 0 014 0v6M38 54v-6a2 2 0 014 0v6M30 54v-7a2 2 0 014 0v7"/><path d="M52 54V20h4v34M52 26h4M52 34h4M51 20l3-4 3 4"/></svg>',
   rome: (() => { let a = ''; for (const [y, h] of [[48, 6], [38, 6], [29, 5]]) for (let x = 13; x <= 47; x += 6) a += '<path d="M' + x + ' ' + y + 'v-' + (h - 2) + 'a2 2 0 014 0v' + (h - 2) + '"/>'; return '<svg viewBox="0 0 64 64" ' + SV + '><path d="M4 54h56"/><path d="M9 54V22c7-3 15-4 23-4s16 1 23 4v8l-4 3v21"/><path d="M9 48h42M9 38h42M9 29h46M9 22h46"/>' + a + '</svg>'; })(),
+  venice: '<svg viewBox="0 0 64 64" ' + SV + '><path d="M4 50c4 2 8 2 12 0s8-2 12 0 8 2 12 0 8-2 12 0 6 2 8 1"/><path d="M6 40c6-14 46-14 52 0"/><path d="M6 40h52"/><path d="M20 34v6M44 34v6"/><path d="M24 31h16v-5H24z"/><path d="M26 26l6-5 6 5"/><path d="M14 57c6 2 16 2 26 0l4-3"/><path d="M44 54l2-6"/></svg>',
 };
 const PIN_SVG = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 14.5s-4.5-4.2-4.5-8A4.5 4.5 0 0112.5 6.5c0 3.8-4.5 8-4.5 8z"/><circle cx="8" cy="6.5" r="1.6"/></svg>';
 const CHEV_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
@@ -1174,6 +1175,8 @@ const isBot = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|lighth
 let picking = pickPreview || (CITY.base === '/' && location.pathname === '/' && !lastCity && !isBot && ALL_CITIES.filter((c) => c.listed).length > 1 && ![...pickQ.keys()].some((k) => k !== 'lang'));
 if (!picking) try { localStorage.setItem('city', CITY.id); } catch {}   // remembered: the plain home address brings this visitor back here
 const cname = (c) => (lang === 'it' ? c.name.it : c.name.en);
+// "More cities soon": the list without the cities that are already here.
+const citiesSoon = () => ct('soon').split(' · ').filter((n) => !OFFERED.some((c) => c.name.en === n || c.name.it === n)).join(' · ');
 const cityNote = (c) => (c.week ? ct('week', { n: c.week }) : ct('weekNone'));
 const askLink = () => 'mailto:jordan@danteknows.com?subject=' + encodeURIComponent(lang === 'it' ? 'Una città per DanteKnows' : 'A city for DanteKnows');
 function chooseCity(c, e) {
@@ -1198,7 +1201,7 @@ function cityUI() {
       a.querySelector('b').textContent = cname(c); a.querySelector('.ct span').textContent = cityNote(c);
       cp.querySelector('.cps').append(a);
     }
-    cp.querySelector('.cpsoon b').textContent = ct('soonH'); cp.querySelector('.cpsoon span').textContent = ct('soon');
+    cp.querySelector('.cpsoon b').textContent = ct('soonH'); cp.querySelector('.cpsoon span').textContent = citiesSoon();
     const ask = cp.querySelector('.cpsoon a'); ask.href = askLink(); ask.textContent = ct('ask') + ' →';
     cp.querySelector('.kp').textContent = ct('keep');
   } else if (cp) cp.remove();
@@ -1230,7 +1233,7 @@ function openCityMenu() {
     a.querySelector('.mt span').textContent = here ? ct('cur') : cityNote(c);
     m.append(a);
   }
-  const ms = el('div', { className: 'ms', textContent: ct('soonH') + ': ' + ct('soon') });
+  const ms = el('div', { className: 'ms', textContent: ct('soonH') + ': ' + citiesSoon() });
   ms.append(el('br'), el('a', { href: askLink(), textContent: ct('ask') + ' →' }));
   m.append(ms);
   document.body.append(dim, m);
