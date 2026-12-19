@@ -88,8 +88,9 @@ Write the letter in English, and the same letter in natural Italian (not a word-
 const LETTER = { type: 'object', properties: { intro: { type: 'string' }, days: { type: 'array', items: { type: 'string' } }, also: { type: 'string' } }, required: ['intro', 'days', 'also'], additionalProperties: false };
 const WEEK_SCHEMA = { type: 'object', properties: { en: LETTER, it: LETTER }, required: ['en', 'it'], additionalProperties: false };
 
-function create({ dataDir, readJson, writeJson, listings, env = process.env, log = console, client = null, now = () => Date.now() }) {
-  const file = path.join(dataDir, 'florence-summary.json'), weekFile = path.join(dataDir, 'florence-week.json');
+function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'florence', name: { en: 'Florence' } }, env = process.env, log = console, client = null, now = () => Date.now() }) {
+  const file = path.join(dataDir, city.prefix + '-summary.json'), weekFile = path.join(dataDir, city.prefix + '-week.json');
+  const inCity = (p) => p.replace(/\bFlorence\b/g, city.name.en);   // the same voice and rules for every city
   const enabled = !!(client || env.ANTHROPIC_API_KEY);
   let api = client, busy = false, lastFail = 0, weekFail = 0;
   const getClient = () => { if (!api) { const Anthropic = require('@anthropic-ai/sdk'); api = new Anthropic(); } return api; };
@@ -108,7 +109,7 @@ function create({ dataDir, readJson, writeJson, listings, env = process.env, log
   }
 
   async function write(ms, which, input) {
-    const data = await ask(SYSTEM, SCHEMA, { day: which, date: longDate(ms), events: input.events, more_events_not_shown: input.more, exhibitions: input.exhibitions, markets: input.markets, free_museums: input.free_museums });
+    const data = await ask(inCity(SYSTEM), SCHEMA, { day: which, date: longDate(ms), events: input.events, more_events_not_shown: input.more, exhibitions: input.exhibitions, markets: input.markets, free_museums: input.free_museums });
     const refs = {}, en = tidy(data.en, input.byKey, refs), it = tidy(data.it, input.byKey, refs);
     if (!en.length || !it.length) throw new Error('summary came back empty');
     return { en, it, refs };
@@ -176,7 +177,7 @@ function create({ dataDir, readJson, writeJson, listings, env = process.env, log
       if (i === 0) exhibitions = c.exhibitions;
     }
     try {
-      const data = await ask(WEEK_SYSTEM, WEEK_SCHEMA, { week_of: longDate(t0), days, exhibitions });
+      const data = await ask(inCity(WEEK_SYSTEM), WEEK_SCHEMA, { week_of: longDate(t0), days, exhibitions });
       const refs = {}, one = (v) => tidy([v], ctx.byKey, refs)[0] || '';
       const side = (x) => ({ intro: one(x && x.intro), days: Array.from({ length: 7 }, (_, i) => one(x && Array.isArray(x.days) ? x.days[i] : '')), also: one(x && x.also) });
       const en = side(data.en), it = side(data.it);

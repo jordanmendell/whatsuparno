@@ -1,0 +1,19 @@
+// The cities DanteKnows covers. Each has its own listings, data files (named <prefix>-*.json), home address and
+// "Today in …" note; everything else (the page, the admin, the emails) is shared and reads the city from here.
+// Florence is the original city: it keeps the home address "/" and the data file names it always had.
+// `fresh: true` puts a "New" tag on the city in the picker and the switcher.
+// `listed: false` keeps a city off the city picker, the switcher and the sitemap, and out of search engines, while it is
+// being checked; its pages still work at its own address.
+const CITIES = [
+  { id: 'florence', base: '/', prefix: 'florence', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI', tz: 'Europe/Rome', listed: true,
+    defaults: 'florence.default.json', museums: 'florence-museums.json', sources: 'florence-sources.default.json', areas: true },
+  { id: 'rome', base: '/rome', prefix: 'rome', name: { en: 'Rome', it: 'Roma' }, locality: 'Roma', region: 'RM', tz: 'Europe/Rome', listed: false, fresh: true,
+    defaults: 'rome.default.json', museums: 'rome-museums.json', sources: 'rome-sources.default.json', areas: false },
+];
+const byId = new Map(CITIES.map((c) => [c.id, c]));
+const city = (id) => byId.get(String(id || '').toLowerCase()) || CITIES[0];
+// "/" for Florence, "/rome" for Rome: where a city's page lives, and the start of every link to one of its listings.
+const home = (c) => (c.base === '/' ? '/' : c.base);
+// A link to a listing or view in that city: q is the query string without "?" ("e=slug&lang=it").
+const link = (c, q) => (c.base === '/' ? '/' : c.base) + (q ? '?' + q : '');
+module.exports = { CITIES, city, home, link };

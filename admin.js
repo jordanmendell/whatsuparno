@@ -17,11 +17,11 @@ const SESSION_DAYS = 30;
 const REC_SHOW = 5;   // a listing's recommend count is shown once it has this many
 const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, people, backupStatus, env = process.env }) {
-  const EVENTS_FILE = path.join(dataDir, 'florence-events.json');
-  const OVERRIDES_FILE = path.join(dataDir, 'florence-overrides.json');
-  const SUGGESTIONS_FILE = path.join(dataDir, 'florence-suggestions.json');
-  const RECS_FILE = path.join(dataDir, 'florence-recs.json');
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, people, backupStatus, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
+  const EVENTS_FILE = path.join(dataDir, city.prefix + '-events.json');
+  const OVERRIDES_FILE = path.join(dataDir, city.prefix + '-overrides.json');
+  const SUGGESTIONS_FILE = path.join(dataDir, city.prefix + '-suggestions.json');
+  const RECS_FILE = path.join(dataDir, city.prefix + '-recs.json');
   const password = String(env.ADMIN_PASSWORD || '').trim();
   const key = password ? crypto.createHash('sha256').update('whatsuparno-admin|' + password).digest() : null;   // a new password signs everyone out
 
@@ -29,7 +29,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
   const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
   const url = (v) => { const s = str(v, 500); return /^https?:\/\/[^\s]+$/i.test(s) ? s : ''; };
   const cents = (v) => { if (v === '' || v == null) return undefined; const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n < 1e7 ? n : undefined; };
-  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date());
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: city.tz || 'Europe/Rome' }).format(new Date());
   const newId = (p) => p + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
   const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
   const cookie = (req, name) => { const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : ''; };

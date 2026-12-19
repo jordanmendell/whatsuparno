@@ -30,6 +30,7 @@
   .hd .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); text-decoration: none; border-radius: 10px; }
   .hd .brand img { flex: none; width: 44px; height: 44px; display: block; }
   .hd h1 { margin: 0; font-family: var(--title); font-weight: 400; font-size: 26px; line-height: 1.1; white-space: nowrap; }
+  .acity { flex: none; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; }
   .admtag { flex: none; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--accent-strong); color: var(--accent-text); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .hd .sp { flex: 1; }
   .hacts { display: none; gap: 8px; } body:has(#app:not([hidden])) .hacts { display: flex; }
@@ -144,6 +145,7 @@
   <header class="hd">
     <a class="brand" href="/" title="Open the public site"><img src="/logo-dante-128.png?v=%BUILD%" alt="" width="44" height="44"><h1>DanteKnows</h1></a>
     <span class="admtag">Admin</span>
+    <select id="acity" class="acity" aria-label="City"><option value="florence">Florence</option><option value="rome">Rome</option></select>
     <span class="sp"></span>
     <span class="hacts"><a class="btn" href="/" target="_blank" rel="noopener">View site ↗</a><button type="button" id="logout">Sign out</button></span>
   </header>
@@ -176,7 +178,11 @@ const AREAS = { centro: 'Centro', lorenzo: 'San Lorenzo', ambrogio: "Sant'Ambrog
 const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event', 'museum', 'exhibition', 'music', 'theatre', 'film', 'talks', 'festival'];
 let D = null, tab = 'sugg', showDone = false, evQ = '', evF = 'all';
 
+// Which city's listings, suggestions and subscribers this page shows (remembered on this device).
+let CITYID = 'florence'; try { CITYID = localStorage.getItem('adminCity') || 'florence'; } catch {}
+const CITYBASE = () => (CITYID === 'florence' ? '/' : '/' + CITYID);
 async function api(path, data) {
+  if (CITYID !== 'florence') path += (path.includes('?') ? '&' : '?') + 'city=' + CITYID;
   const r = await fetch(path, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== '/api/admin/login') { showLogin(); throw new Error('Please sign in again.'); }
@@ -191,6 +197,9 @@ $('lf').onsubmit = async (e) => {
 $('logout').onclick = async () => { await api('/api/admin/logout', {}).catch(() => {}); S = null; showLogin(); };
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); render(); } };
 
+$('acity').value = CITYID;
+$('acity').onchange = () => { CITYID = $('acity').value; try { localStorage.setItem('adminCity', CITYID); } catch {} for (const a of document.querySelectorAll('.hd a')) a.href = CITYBASE(); S = null; load(); };
+for (const a of document.querySelectorAll('.hd a')) a.href = CITYBASE();
 async function load() { D = await api('/api/admin/data'); $('app').hidden = false; render(); }
 (async () => {
   const me = await api('/api/admin/me').catch(() => ({}));
@@ -525,7 +534,7 @@ function renderRem(box, R) {
     const tb = el('tbody');
     for (const r of list) tb.append(el('tr', {},
       td('Email', r.email, 'e'),
-      td('Listing', el('a', { href: '/?e=' + encodeURIComponent(r.listing), target: '_blank', rel: 'noopener', textContent: r.title || r.listing })),
+      td('Listing', el('a', { href: CITYBASE() + '?e=' + encodeURIComponent(r.listing), target: '_blank', rel: 'noopener', textContent: r.title || r.listing })),
       td('On', fmtDate(r.date) + (r.from ? ' · ' + r.from : '')),
       td('Reminder', (LEAD_NAMES[r.lead] || r.lead) + ' · ' + when2(r.fireAt) + (r.tries ? ' (' + r.tries + ' failed tries)' : '')),
       td('Set', when2(r.created) + (r.confirmed ? ' · confirmation sent' : '')),

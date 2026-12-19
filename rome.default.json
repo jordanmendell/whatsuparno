@@ -1,0 +1,482 @@
+[
+ {
+  "id": "rm-campo-de-fiori",
+  "kind": "market",
+  "title": "Campo de' Fiori Market",
+  "where": "Campo de' Fiori",
+  "blurb": {
+   "en": "Rome's best-known open-air market: fruit, vegetables, flowers and spices in the square, mornings only.",
+   "it": "Il mercato all'aperto più famoso di Roma: frutta, verdura, fiori e spezie in piazza, solo la mattina."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:00",
+    "to": "14:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 7am–2pm",
+   "it": "Lun–Sab 7–14"
+  },
+  "link": "http://mercatidiroma.com/mercato-di-campo-de-fiori/mercato-di-campo-de-fiori",
+  "q": "Campo de' Fiori, Roma",
+  "icon": "food"
+ },
+ {
+  "id": "rm-testaccio",
+  "kind": "market",
+  "title": "Testaccio Market",
+  "where": "Via Beniamino Franklin 12/E",
+  "blurb": {
+   "en": "Covered neighbourhood market with produce, butchers and street-food stalls; good at lunchtime.",
+   "it": "Mercato coperto di quartiere con ortofrutta, macellerie e banchi di street food; ottimo a pranzo."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "06:00",
+    "to": "14:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat from 6am (most stalls until about 2pm; food stalls later)",
+   "it": "Lun–Sab dalle 6 (gran parte dei banchi fino alle 14 circa; street food più tardi)"
+  },
+  "link": "http://mercatidiroma.com/mercato-testaccio/testaccio",
+  "q": "Mercato di Testaccio, Via Beniamino Franklin 12, Roma",
+  "icon": "food"
+ },
+ {
+  "id": "rm-esquilino",
+  "kind": "market",
+  "title": "Nuovo Mercato Esquilino",
+  "where": "Via Principe Amedeo / Via Lamarmora",
+  "blurb": {
+   "en": "Covered market near Piazza Vittorio with spices, produce and ingredients from all over the world.",
+   "it": "Mercato coperto vicino a Piazza Vittorio con spezie, ortofrutta e ingredienti da tutto il mondo."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     4
+    ],
+    "from": "05:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     2,
+     5,
+     6
+    ],
+    "from": "05:00",
+    "to": "17:00"
+   }
+  ],
+  "text": {
+   "en": "Mon, Wed, Thu 5am–3pm; Tue, Fri, Sat 5am–5pm",
+   "it": "Lun, Mer, Gio 5–15; Mar, Ven, Sab 5–17"
+  },
+  "link": "http://mercatidiroma.com/nuovo-mercato-esquilino-ex-piazza-vittorio/esquilino",
+  "q": "Nuovo Mercato Esquilino, Via Principe Amedeo 184, Roma",
+  "icon": "food"
+ },
+ {
+  "id": "rm-trionfale",
+  "kind": "market",
+  "title": "Trionfale Market",
+  "where": "Via Andrea Doria 41",
+  "blurb": {
+   "en": "One of Europe's largest covered food markets, near the Vatican: produce, meat, fish, cheese.",
+   "it": "Uno dei mercati coperti più grandi d'Europa, vicino al Vaticano: ortofrutta, carne, pesce, formaggi."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "from": "07:00",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     2,
+     5
+    ],
+    "from": "07:00",
+    "to": "19:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 7am–2pm; Tue and Fri 7am–7pm",
+   "it": "Lun–Sab 7–14; martedì e venerdì 7–19"
+  },
+  "link": "https://turismoroma.it/it/luoghi/mercato-rionale-trionfale",
+  "q": "Mercato Trionfale, Via Andrea Doria 41, Roma",
+  "icon": "food"
+ },
+ {
+  "id": "rm-monti",
+  "kind": "market",
+  "title": "Monti Market",
+  "where": "Via Baccina 36",
+  "blurb": {
+   "en": "A small covered neighbourhood food market in Monti.",
+   "it": "Un piccolo mercato rionale coperto a Monti."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     4,
+     6
+    ],
+    "from": "07:00",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     2,
+     5
+    ],
+    "from": "07:00",
+    "to": "19:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 7am–2pm; Tue and Fri 7am–7pm",
+   "it": "Lun–Sab 7–14; martedì e venerdì 7–19"
+  },
+  "link": "http://mercatidiroma.com/home-ita/monti-baccina",
+  "q": "Mercato rionale Monti, Via Baccina 36, Roma",
+  "icon": "food",
+  "group": "rionale"
+ },
+ {
+  "id": "rm-san-cosimato",
+  "kind": "market",
+  "title": "San Cosimato Market (Trastevere)",
+  "where": "Piazza di San Cosimato",
+  "blurb": {
+   "en": "Trastevere's open-air neighbourhood market: produce, bread and cheese.",
+   "it": "Il mercato rionale all'aperto di Trastevere: ortofrutta, pane e formaggi."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "06:00",
+    "to": "13:30"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 6am–1:30pm",
+   "it": "Lun–Sab 6–13:30"
+  },
+  "link": "http://mercatidiroma.com/mercato-san-cosimato/mercato-san-cosimato",
+  "q": "Piazza di San Cosimato, Roma",
+  "icon": "food",
+  "group": "rionale"
+ },
+ {
+  "id": "rm-ponte-milvio",
+  "kind": "market",
+  "title": "Ponte Milvio Market",
+  "where": "Piazzale di Ponte Milvio",
+  "blurb": {
+   "en": "Covered neighbourhood food market by the old bridge in the north of the city.",
+   "it": "Mercato rionale coperto accanto all'antico ponte, nel nord della città."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:00",
+    "to": "13:30"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 7am–1:30pm",
+   "it": "Lun–Sab 7–13:30"
+  },
+  "link": "http://mercatidiroma.com/mercato-di-ponte-milvio/ponte-milvio",
+  "q": "Mercato di Ponte Milvio, Piazzale di Ponte Milvio, Roma",
+  "icon": "food",
+  "group": "rionale"
+ },
+ {
+  "id": "rm-flaminio-2",
+  "kind": "market",
+  "title": "Flaminio 2 Market",
+  "where": "Via Guido Reni 31",
+  "blurb": {
+   "en": "Neighbourhood food market near MAXXI.",
+   "it": "Mercato rionale vicino al MAXXI."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "14:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 9am–2pm",
+   "it": "Lun–Sab 9–14"
+  },
+  "link": "https://turismoroma.it/it/luoghi/mercato-rionale-flaminio-2",
+  "q": "Mercato rionale Flaminio 2, Via Guido Reni 31, Roma",
+  "icon": "food",
+  "group": "rionale"
+ },
+ {
+  "id": "rm-ostiense",
+  "kind": "market",
+  "title": "Ostiense Market",
+  "where": "Via Corinto",
+  "blurb": {
+   "en": "Covered neighbourhood food market in Ostiense.",
+   "it": "Mercato rionale coperto a Ostiense."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "14:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 9am–2pm",
+   "it": "Lun–Sab 9–14"
+  },
+  "link": "https://turismoroma.it/it/luoghi/mercato-rionale-ostiense",
+  "q": "Mercato rionale Ostiense, Via Corinto, Roma",
+  "icon": "food",
+  "group": "rionale"
+ },
+ {
+  "id": "rm-parioli",
+  "kind": "market",
+  "title": "Parioli Market",
+  "where": "Viale Parioli 206",
+  "blurb": {
+   "en": "Neighbourhood food market with organic stalls and a few that stay open in the evening.",
+   "it": "Mercato rionale con banchi bio e alcuni aperti anche la sera."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "14:00"
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 9am–2pm",
+   "it": "Lun–Sab 9–14"
+  },
+  "link": "https://turismoroma.it/it/luoghi/mercato-rionale-parioli",
+  "q": "Mercato rionale Parioli, Viale Parioli 206, Roma",
+  "icon": "food",
+  "group": "rionale"
+ },
+ {
+  "id": "rm-porta-portese",
+  "kind": "market",
+  "title": "Porta Portese Flea Market",
+  "where": "Via Portuense and Viale di Trastevere",
+  "blurb": {
+   "en": "Rome's huge Sunday flea market in Trastevere: antiques, vintage clothes, records, books and bric-a-brac.",
+   "it": "Il grande mercato delle pulci della domenica a Trastevere: antiquariato, vintage, dischi, libri e cianfrusaglie."
+  },
+  "schedules": [
+   {
+    "days": [
+     0
+    ],
+    "from": "06:00",
+    "to": "14:00"
+   }
+  ],
+  "text": {
+   "en": "Sundays 6am–2pm (some stalls until 5pm)",
+   "it": "Domenica 6–14 (alcuni banchi fino alle 17)"
+  },
+  "link": "http://mercatidiroma.com/mercato-di-porta-portese/portaportese",
+  "q": "Porta Portese, Viale di Trastevere, Roma",
+  "icon": "antiques"
+ },
+ {
+  "id": "rm-stampe-borghese",
+  "kind": "market",
+  "title": "Print Market, Piazza Borghese",
+  "where": "Largo della Fontanella di Borghese",
+  "blurb": {
+   "en": "Stalls of old prints, maps, engravings and books near Via del Corso.",
+   "it": "Banchi di stampe antiche, mappe, incisioni e libri vicino a Via del Corso."
+  },
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "19:00",
+    "exceptMonths": [
+     8
+    ]
+   }
+  ],
+  "text": {
+   "en": "Mon–Sat 10am–7pm, closed in August",
+   "it": "Lun–Sab 10–19, chiuso ad agosto"
+  },
+  "link": "https://turismoroma.it/it/luoghi/mercato-delle-stampe-piazza-borghese",
+  "q": "Mercato delle stampe, Largo della Fontanella di Borghese, Roma",
+  "icon": "antiques"
+ },
+ {
+  "id": "rm-fiori",
+  "kind": "market",
+  "title": "Flower Market (Mercato dei Fiori)",
+  "where": "Via Trionfale 47",
+  "blurb": {
+   "en": "The wholesale flower and plant market, open to the public on Saturday mornings only.",
+   "it": "Il mercato all'ingrosso di fiori e piante, aperto al pubblico solo il sabato mattina."
+  },
+  "schedules": [
+   {
+    "days": [
+     6
+    ],
+    "from": "08:30",
+    "to": "11:00"
+   }
+  ],
+  "text": {
+   "en": "Saturdays 8:30–11am",
+   "it": "Sabato 8:30–11"
+  },
+  "link": "http://mercatidiroma.com/mercato-dei-fiori-e-delle-piante-ornamentali/fiori-piante",
+  "q": "Mercato dei Fiori, Via Trionfale 47, Roma",
+  "icon": "flowers"
+ },
+ {
+  "id": "rm-biomercato-cae",
+  "kind": "market",
+  "title": "Organic Market, Città dell'Altra Economia",
+  "where": "Largo Dino Frisullo (Testaccio)",
+  "blurb": {
+   "en": "Organic farmers' market in the old Testaccio slaughterhouse.",
+   "it": "Mercato biologico dei produttori nell'ex Mattatoio di Testaccio."
+  },
+  "schedules": [
+   {
+    "days": [
+     0
+    ],
+    "from": "09:00",
+    "to": "17:00"
+   }
+  ],
+  "text": {
+   "en": "Sundays 9am–5pm",
+   "it": "Domenica 9–17"
+  },
+  "link": "http://mercatidiroma.com/biomercato-alla-citta-dell-altra-economia/biomercato-alla-citta-dell-altra-economia",
+  "q": "Città dell'Altra Economia, Largo Dino Frisullo, Roma",
+  "icon": "farm"
+ },
+ {
+  "id": "xmas-rm-navona",
+  "kind": "christmas",
+  "title": "Piazza Navona Christmas Fair",
+  "where": "Piazza Navona",
+  "blurb": {
+   "en": "The traditional Christmas and Befana fair: stalls of crafts, nativity figures and sweets around the fountains, with the Befana's day on 6 January.",
+   "it": "La tradizionale festa di Natale e della Befana: bancarelle di artigianato, presepi e dolci intorno alle fontane, con la festa della Befana il 6 gennaio."
+  },
+  "schedules": [
+   {
+    "range": [
+     "2026-12-19",
+     "2027-01-06"
+    ],
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "text": {
+   "en": "Until 6 Jan",
+   "it": "Fino al 6 gennaio"
+  },
+  "link": "https://turismoroma.it/it/node/180308",
+  "q": "Piazza Navona, Roma",
+  "icon": "xmas"
+ }
+]

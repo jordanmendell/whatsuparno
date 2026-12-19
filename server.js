@@ -15,6 +15,7 @@ const TLS_CERT = process.env.TLS_CERT || '', TLS_KEY = process.env.TLS_KEY || ''
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const storage = require('./storage').create(process.env, DATA_DIR);   // optional off-site copy (DigitalOcean Spaces)
 const florenceFeed = require('./florence-feed');
+const { SITEMAP_HEAD } = require('./meta');
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
@@ -27,123 +28,151 @@ function writeJson(file, obj) {
   if (meta) meta.invalidate();   // a feed refresh or an admin edit: listing pages get new metadata
 }
 let meta = null;
+// What the page needs to know about its city (window.CITY).
+const cityForPage = (c) => ({ id: c.id, base: c.base, name: c.name, listed: !!c.listed, ...(c.fresh ? { fresh: true } : {}) });
+// The page's own city, plus every city for the picker and the switcher (with this week's count of events).
+const cityInfo = (c) => ({ ...cityForPage(c), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
 
 // ---------- data ----------
-// data/florence.json: the markets (and any hand-written events). Starts as a copy of florence.default.json.
-// data/florence-sources.json: where the events feed reads from. Starts as a copy of florence-sources.default.json.
-// data/florence-feed.json: the events read from those sources, refreshed every SYNC_HOURS.
-// florence-museums.json: the museums, open most days. Each is marked sync, so it reaches saved lists too (see florenceList).
-const MUSEUMS_FILE = path.join(__dirname, 'florence-museums.json');
-const DEFAULT_FILE = path.join(__dirname, 'florence.default.json'), DEFAULT_SOURCES_FILE = path.join(__dirname, 'florence-sources.default.json');
-const FLORENCE_FILE = path.join(DATA_DIR, 'florence.json');
-const FEED_FILE = path.join(DATA_DIR, 'florence-feed.json'), SOURCES_FILE = path.join(DATA_DIR, 'florence-sources.json');
-
-const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY
-const admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: florenceFeed.areaOf, florenceList, marketsFile: FLORENCE_FILE, feedFile: FEED_FILE, sync, remindStatus: () => reminders.status(), updatesStatus: () => updates.status(), people: () => ({ updates, reminders }), backupStatus: () => storage.status() });
-// Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: pageListings, summary: () => dailySummary.today() });
-// "Today in Florence": a short note about the day's listings at the top of the home page, written by Claude (on only with ANTHROPIC_API_KEY).
-const dailySummary = require('./daily-summary').create({ dataDir: DATA_DIR, readJson, writeJson, listings: pageListings });
-// "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
-const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing });
-// "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
-const updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings, letter: () => dailySummary.weekLetter() });
-
-// Every listing in the page's shape: markets, museums and hand-written ones, then the feed events (marked feed: true).
-function allListings() {
-  const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
-    id: 'feed-' + e.uid, slug: e.slug, feed: true, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '',
-    ov: !!e.ov, ov_lang: e.ov_lang || '', ov_lang_it: e.ov_lang_it || '', in_it: !e.ov && !!e.in_it,
-    schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
-  }));
-  return florenceList().filter(Boolean).concat(feed);
-}
-
-// Every listing as the page builds it (feed events with their description, picture and price too), for page metadata.
-function pageListings() {
-  const feed = admin.feedForPage(readJson(FEED_FILE, { events: [] })).map((e) => ({
-    id: 'feed-' + e.uid, slug: e.slug, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
-    title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || e.source || undefined,
-    price: Number.isFinite(e.priceMin) ? e.priceMin : undefined,
-    schedules: [Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {})]
-  }));
-  return florenceList().filter(Boolean).concat(feed);
-}
-
-// One listing by the id the page uses, in the page's shape (schedules), for reminders: markets and museums by id, feed events as 'feed-' + uid.
-function findListing(id) {
-  if (!id) return null;
-  if (/^feed-|-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(id)) {
-    const e = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === id || x.slug === id);
-    if (e) {
-    const sc = Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {});
-    return { id: 'feed-' + e.uid, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '', link: e.url || '', schedules: [sc] };
-    }
-  }
-  return florenceList().find((m) => m && m.id === id) || null;
-}
-
-async function setup() {
-  await storage.restore();
-  if (!fs.existsSync(FLORENCE_FILE)) writeJson(FLORENCE_FILE, readJson(DEFAULT_FILE, []));
-  if (!fs.existsSync(SOURCES_FILE)) writeJson(SOURCES_FILE, readJson(DEFAULT_SOURCES_FILE, []));
-  // A source added to the defaults in a later release is added to the saved list once; if it is removed by hand, it stays removed.
-  const seenFile = path.join(DATA_DIR, 'florence-sources-seen.json'), defs = readJson(DEFAULT_SOURCES_FILE, []);
-  const saved = readJson(SOURCES_FILE, []), seen = new Set(readJson(seenFile, saved.map((x) => x.url)));
-  const add = defs.filter((d) => d && d.url && !seen.has(d.url) && !saved.some((x) => x.url === d.url));
-  if (add.length) writeJson(SOURCES_FILE, saved.concat(add));
-  writeJson(seenFile, [...new Set([...seen, ...defs.map((d) => d.url)])]);
-}
-
-let syncing = false;
-async function sync() {   // keeps the last good list when every source is down: a failed run never empties the page
-  if (syncing) return; syncing = true;
-  try {
-    const prev = readJson(FEED_FILE, { events: [] });
-    const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []), { previous: prev.events });
-    const anyOk = next.sources.some((x) => x.ok);
-    // A source that fails this time, or suddenly finds nothing (a site half down), keeps its events from the last good run (still upcoming ones), so one broken site doesn't empty a whole category.
-    const today = new Date(Date.now() + 36e5).toISOString().slice(0, 10);
-    for (const st of next.sources) if (!st.ok || !st.count) {
-      const kept = (prev.events || []).filter((e) => e.feed === st.name && (e.endDate || e.date) >= today);
-      if (kept.length) { next.events.push(...kept); st.kept = kept.length; }
-    }
-    next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
-    if (anyOk) {
-      if (!(prev.events || []).length) writeJson(FEED_FILE, next);   // first run after a fresh start: show the events now, English follows when translation finishes
-      let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
-      next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
-      console.log('Florence feed translation: ' + JSON.stringify(tr));
-    }
-    writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
-    console.log('Florence feed: ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));
-  } catch (e) { console.warn('Florence sync failed:', e && e.message); } finally { syncing = false; }
-  dailySummary.ensure().catch(() => {});   // the day's note follows the new list (written only when it is new or changed a lot)
-}
+// Each city (cities.js) has its own files, named by its prefix (Florence: florence-*, Rome: rome-*):
+// data/<prefix>.json: the markets (and any hand-written events). Starts as a copy of the city's defaults file.
+// data/<prefix>-sources.json: where the events feed reads from. Starts as a copy of the city's sources defaults file.
+// data/<prefix>-feed.json: the events read from those sources, refreshed every SYNC_HOURS.
+// <city museums file>: the museums, open most days. Each is marked sync, so it reaches saved lists too (see list()).
+const cities = require('./cities');
+const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY (one cache for every city)
+// "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then). One list for every city; each reminder knows its city.
+const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing: (id, c) => cityOf(c).findListing(id) });
 
 // Entries split up or removed in a later release: dropped from saved lists, and their old links go to the Markets page.
 // "neighbourhood" was one entry for all the neighbourhood markets; each now has its own (2026-12-14).
 const RETIRED = new Set(['neighbourhood']);
-// Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
-function florenceList() {
-  const l = readJson(FLORENCE_FILE, []);
-  const defs = new Map([].concat(readJson(DEFAULT_FILE, []) || [], readJson(MUSEUMS_FILE, []) || []).map((d) => [d.id, d]));
-  const out = (Array.isArray(l) ? l : []).map((it) => {
-    const d = it && defs.get(it.id); if (!d) return it;
-    if ((d.rev || 0) > (it.rev || 0)) return d;   // the default was corrected in a later release (its rev went up): it replaces the saved copy
-    const o = { ...it };
-    if (o.q == null && d.q != null) o.q = d.q;
-    if (o.area == null && d.area != null) o.area = d.area;
-    if (o.icon == null && d.icon != null) o.icon = d.icon;
-    if (o.freeDays == null && d.freeDays != null) o.freeDays = d.freeDays;   // free-entry days (state museums: first Sunday), from florence-museums.json
-    if (d.id === 'museo-stibbert' && o.cat === 'exhibition') { o.cat = 'museum'; if (o.icon === 'exhibition') o.icon = 'museum'; }   // saved before the Museums category existed
-    if (Array.isArray(o.schedules) && Array.isArray(d.schedules)) o.schedules = o.schedules.map((sc, i) => (sc && sc.q == null && d.schedules[i] && d.schedules[i].q != null ? { ...sc, q: d.schedules[i].q } : sc));
-    return o;
-  });
-  for (const d of defs.values()) if (d.sync && !out.some((o) => o && o.id === d.id)) out.push(d);   // new default entries marked sync reach saved lists too
-  // Listed in the same order as the default file (markets grouped: city centre, fairs, farmers', neighbourhood, Christmas); ones added by hand keep their place after them.
-  const at = new Map([...defs.keys()].map((id, i) => [id, i]));
-  return out.filter((o) => !(o && RETIRED.has(o.id))).map((o, i) => [o, o && at.has(o.id) ? at.get(o.id) : defs.size + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+
+function makeCity(c) {
+  const MUSEUMS_FILE = path.join(__dirname, c.museums);
+  const DEFAULT_FILE = path.join(__dirname, c.defaults), DEFAULT_SOURCES_FILE = path.join(__dirname, c.sources);
+  const LIST_FILE = path.join(DATA_DIR, c.prefix + '.json');
+  const FEED_FILE = path.join(DATA_DIR, c.prefix + '-feed.json'), SOURCES_FILE = path.join(DATA_DIR, c.prefix + '-sources.json');
+  const C = { city: c, FEED_FILE };
+
+  // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
+  function list() {
+    const l = readJson(LIST_FILE, []);
+    const defs = new Map([].concat(readJson(DEFAULT_FILE, []) || [], readJson(MUSEUMS_FILE, []) || []).map((d) => [d.id, d]));
+    const out = (Array.isArray(l) ? l : []).map((it) => {
+      const d = it && defs.get(it.id); if (!d) return it;
+      if ((d.rev || 0) > (it.rev || 0)) return d;   // the default was corrected in a later release (its rev went up): it replaces the saved copy
+      const o = { ...it };
+      if (o.q == null && d.q != null) o.q = d.q;
+      if (o.area == null && d.area != null) o.area = d.area;
+      if (o.icon == null && d.icon != null) o.icon = d.icon;
+      if (o.freeDays == null && d.freeDays != null) o.freeDays = d.freeDays;   // free-entry days (state museums: first Sunday), from the museums file
+      if (d.id === 'museo-stibbert' && o.cat === 'exhibition') { o.cat = 'museum'; if (o.icon === 'exhibition') o.icon = 'museum'; }   // saved before the Museums category existed
+      if (Array.isArray(o.schedules) && Array.isArray(d.schedules)) o.schedules = o.schedules.map((sc, i) => (sc && sc.q == null && d.schedules[i] && d.schedules[i].q != null ? { ...sc, q: d.schedules[i].q } : sc));
+      return o;
+    });
+    for (const d of defs.values()) if (d.sync && !out.some((o) => o && o.id === d.id)) out.push(d);   // new default entries marked sync reach saved lists too
+    // Listed in the same order as the default file (markets grouped: city centre, fairs, farmers', neighbourhood, Christmas); ones added by hand keep their place after them.
+    const at = new Map([...defs.keys()].map((id, i) => [id, i]));
+    return out.filter((o) => !(o && RETIRED.has(o.id))).map((o, i) => [o, o && at.has(o.id) ? at.get(o.id) : defs.size + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  }
+  C.list = list;
+  // How many events are on in the next 7 days (the city picker shows it). Counted again at most every 10 minutes.
+  let wk = null;
+  C.weekCount = function weekCount() {
+    if (wk && Date.now() - wk.at < 6e5) return wk.n;
+    const from = new Date().toLocaleDateString('en-CA', { timeZone: c.tz }), to = new Date(Date.parse(from) + 6 * 864e5).toISOString().slice(0, 10);
+    let n = 0;
+    try { for (const e of feedEvents()) if (e.date && e.date <= to && (e.endDate || e.date) >= from) n++; } catch {}
+    wk = { at: Date.now(), n };
+    return n;
+  };
+  const feedEvents = () => C.admin.feedForPage(readJson(FEED_FILE, { events: [] }));
+  const schedOf = (e) => Object.assign(e.endDate > e.date ? { range: [e.date, e.endDate] } : { dates: [e.date] }, Array.isArray(e.days) && e.days.length ? { days: e.days } : {}, e.from ? { from: e.from } : {}, e.to ? { to: e.to } : {});
+
+  // Every listing in the page's shape: markets, museums and hand-written ones, then the feed events (marked feed: true).
+  C.allListings = function allListings() {
+    const feed = feedEvents().map((e) => ({
+      id: 'feed-' + e.uid, slug: e.slug, feed: true, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '',
+      ov: !!e.ov, ov_lang: e.ov_lang || '', ov_lang_it: e.ov_lang_it || '', in_it: !e.ov && !!e.in_it, schedules: [schedOf(e)]
+    }));
+    return list().filter(Boolean).concat(feed);
+  };
+  // Every listing as the page builds it (feed events with their description, picture and price too), for page metadata.
+  C.pageListings = function pageListings() {
+    const feed = feedEvents().map((e) => ({
+      id: 'feed-' + e.uid, slug: e.slug, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
+      title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || e.source || undefined,
+      price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, schedules: [schedOf(e)]
+    }));
+    return list().filter(Boolean).concat(feed);
+  };
+  // One listing by the id the page uses, in the page's shape (schedules), for reminders: markets and museums by id, feed events as 'feed-' + uid.
+  C.findListing = function findListing(id) {
+    if (!id) return null;
+    if (/^feed-|-\d{4}-\d{2}-\d{2}(-\d+)?$/.test(id)) {
+      const e = feedEvents().find((x) => 'feed-' + x.uid === id || x.slug === id);
+      if (e) return { id: 'feed-' + e.uid, title: e.title_en ? { it: e.title, en: e.title_en } : e.title, where: e.where || '', link: e.url || '', schedules: [schedOf(e)] };
+    }
+    return list().find((m) => m && m.id === id) || null;
+  };
+
+  C.admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: c.areas ? florenceFeed.areaOf : () => '', florenceList: list, marketsFile: LIST_FILE, feedFile: FEED_FILE, sync: () => C.sync(), remindStatus: () => reminders.status(), updatesStatus: () => C.updates.status(), people: () => ({ updates: C.updates, reminders }), backupStatus: () => storage.status(), city: c });
+  // "Today in <city>": a short note about the day's listings at the top of the home page, written by Claude (on only with ANTHROPIC_API_KEY).
+  C.dailySummary = require('./daily-summary').create({ dataDir: DATA_DIR, readJson, writeJson, listings: C.pageListings, city: c });
+  // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
+  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), city: c });
+  // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
+  C.updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings: C.allListings, letter: () => C.dailySummary.weekLetter(), city: c });
+
+  C.setup = function setup() {
+    if (!fs.existsSync(LIST_FILE)) writeJson(LIST_FILE, readJson(DEFAULT_FILE, []));
+    if (!fs.existsSync(SOURCES_FILE)) writeJson(SOURCES_FILE, readJson(DEFAULT_SOURCES_FILE, []));
+    // A source added to the defaults in a later release is added to the saved list once; if it is removed by hand, it stays removed.
+    const seenFile = path.join(DATA_DIR, c.prefix + '-sources-seen.json'), defs = readJson(DEFAULT_SOURCES_FILE, []);
+    const saved = readJson(SOURCES_FILE, []), seen = new Set(readJson(seenFile, saved.map((x) => x.url)));
+    const add = defs.filter((d) => d && d.url && !seen.has(d.url) && !saved.some((x) => x.url === d.url));
+    if (add.length) writeJson(SOURCES_FILE, saved.concat(add));
+    writeJson(seenFile, [...new Set([...seen, ...defs.map((d) => d.url)])]);
+  };
+
+  let syncing = false;
+  C.syncing = () => syncing;
+  C.sync = async function sync() {   // keeps the last good list when every source is down: a failed run never empties the page
+    if (syncing) return; syncing = true;
+    const label = c.name.en + ' feed';
+    try {
+      const prev = readJson(FEED_FILE, { events: [] });
+      const next = await florenceFeed.syncAll(readJson(SOURCES_FILE, []), { previous: prev.events, areas: !!c.areas });
+      const anyOk = next.sources.some((x) => x.ok);
+      // A source that fails this time, or suddenly finds nothing (a site half down), keeps its events from the last good run (still upcoming ones), so one broken site doesn't empty a whole category.
+      const today = new Date(Date.now() + 36e5).toISOString().slice(0, 10);
+      for (const st of next.sources) if (!st.ok || !st.count) {
+        const kept = (prev.events || []).filter((e) => e.feed === st.name && (e.endDate || e.date) >= today);
+        if (kept.length) { next.events.push(...kept); st.kept = kept.length; }
+      }
+      next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
+      if (anyOk) {
+        if (!(prev.events || []).length) writeJson(FEED_FILE, next);   // first run after a fresh start: show the events now, English follows when translation finishes
+        let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
+        next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
+        console.log(label + ' translation: ' + JSON.stringify(tr));
+      }
+      writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
+      console.log(label + ': ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));
+    } catch (e) { console.warn(label + ' sync failed:', e && e.message); } finally { syncing = false; }
+    C.dailySummary.ensure().catch(() => {});   // the day's note follows the new list (written only when it is new or changed a lot)
+  };
+  return C;
+}
+const CITY = new Map(cities.CITIES.map((c) => [c.id, makeCity(c)]));
+const cityOf = (id) => CITY.get(cities.city(id).id);
+const FLORENCE = CITY.get('florence');
+meta = { invalidate() { for (const C of CITY.values()) C.meta.invalidate(); } };
+
+async function setup() {
+  await storage.restore();
+  for (const C of CITY.values()) C.setup();
 }
 
 // ---------- http ----------
@@ -183,17 +212,18 @@ function originOf(req) {
   const proto = String(req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http')).split(',')[0].trim() === 'https' ? 'https' : 'http';
   return host ? proto + '://' + host : '';
 }
-function sendFile(req, res, full, url) {
+function sendFile(req, res, full, url, C) {
   const ext = path.extname(full), type = MIME[ext] || 'application/octet-stream';
   let body = fs.readFileSync(full);
   if (ext === '.html') {
     const origin = originOf(req);
     let html = body.toString('utf8');
-    if (url && path.basename(full) === 'florence.html') {   // this listing's or view's own <head> tags, and the page language
-      const m = meta.head(url, origin);
+    if (url && C && path.basename(full) === 'florence.html') {   // this listing's or view's own <head> tags, and the page language
+      html = html.replace('/*%CITY%*/null', () => JSON.stringify(cityInfo(C.city)));   // which city this page shows
+      const m = C.meta.head(url, origin);
       html = html.replace(/<!--meta:[^>]*-->[\s\S]*?<!--\/meta-->/, () => m.html);
       if (m.lang === 'it') html = html.replace('<html lang="en">', '<html lang="it">');
-      const b = meta.body(url, origin);   // the page's text and links as plain HTML, for search engines (the script swaps in its own view)
+      const b = C.meta.body(url, origin);   // the page's text and links as plain HTML, for search engines (the script swaps in its own view)
       if (b) html = html.replace('<main>', () => '<main>\n' + b);
     }
     body = Buffer.from(html.replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, origin));
@@ -212,7 +242,10 @@ async function handler(req, res) {
     if (/^www\.[a-z0-9.-]+$/.test(host.split(':')[0]) && (req.method === 'GET' || req.method === 'HEAD')) {
       res.writeHead(301, { Location: 'https://' + host.split(':')[0].slice(4) + req.url, 'Cache-Control': 'public, max-age=86400' }); return res.end();
     }
-    if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, FEED_FILE);
+    // Requests for one city say which with ?c=<city id> (or ?city= on the admin page); none means Florence.
+    const QC = cityOf(url.searchParams.get('c') || url.searchParams.get('city'));
+    const admin = QC.admin;
+    if (p.startsWith('/api/admin/')) return await admin.admin(req, res, p, QC.FEED_FILE);
     if (p === '/api/suggest' && req.method === 'POST') return await admin.suggest(req, res);
     if (p === '/api/recommend' && req.method === 'POST') return await admin.recommend(req, res);
     if (p === '/api/remind' && req.method === 'POST') return await reminders.add(req, res, admin.body);
@@ -220,15 +253,17 @@ async function handler(req, res) {
     if (p === '/api/reminders/mine' && req.method === 'POST') return await reminders.mine(req, res, admin.body);
     if (p === '/api/reminders/remove' && req.method === 'POST') return await reminders.removeOne(req, res, admin.body);
     if (p === '/api/reminders/link' && req.method === 'POST') return await reminders.sendLink(req, res, admin.body);
-    if (p === '/api/updates' && req.method === 'POST') return await updates.subscribe(req, res, admin.body);
-    if (p === '/updates' && (req.method === 'GET' || req.method === 'POST')) return await updates.page(req, res, url);
-    // Manual feed refresh: POST /api/florence/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
-    if (p === '/api/florence/sync' && req.method === 'POST') {
+    if (p === '/api/updates' && req.method === 'POST') return await QC.updates.subscribe(req, res, admin.body);
+    if (p === '/updates' && (req.method === 'GET' || req.method === 'POST')) return await QC.updates.page(req, res, url);
+    // /api/<city>/..., e.g. /api/florence/feed, /api/rome/summary
+    const api = /^\/api\/([a-z]+)(\/[a-z]+)?$/.exec(p), AC = api && CITY.get(api[1]);
+    // Manual feed refresh: POST /api/<city>/sync with "Authorization: Bearer <SYNC_TOKEN>". Off unless SYNC_TOKEN is set.
+    if (AC && api[2] === '/sync' && req.method === 'POST') {
       const want = process.env.SYNC_TOKEN || '', got = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
       if (!want) return send(req, res, 404, 'Not found');
       const a = Buffer.from(got), b = Buffer.from(want);
       if (a.length !== b.length || !require('crypto').timingSafeEqual(a, b)) return send(req, res, 401, 'Unauthorized');
-      const running = syncing; if (!running) sync();
+      const running = AC.syncing(); if (!running) AC.sync();
       return send(req, res, 202, { started: !running, running: true, note: 'Check /api/florence/feed for the new "updated" time in a few minutes.' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
@@ -241,25 +276,29 @@ async function handler(req, res) {
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="' + name + '.ics"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(ics);
     }
-    if (p === '/sitemap.xml') return sendBody(req, res, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, Buffer.from(meta.sitemap(originOf(req))));
+    if (p === '/sitemap.xml') return sendBody(req, res, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, Buffer.from(SITEMAP_HEAD + [...CITY.values()].map((C) => C.meta.sitemap(originOf(req), true)).filter(Boolean).join('\n') + '\n</urlset>\n'));
     if (p === '/robots.txt') return sendBody(req, res, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, Buffer.from('User-agent: *\nDisallow: /admin\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'));
-    if (p === '/api/florence') return sendListing(req, res, florenceList());
-    if (p === '/api/florence/summary') return sendListing(req, res, dailySummary.today() || {});
+    if (AC && !api[2]) return sendListing(req, res, AC.list());
+    if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
+    if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
-    if (p === '/api/florence/feed') { const f = readJson(FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: admin.feedForPage(f) }); }
+    if (p === '/api/cities') return sendListing(req, res, cities.CITIES.filter((c) => c.listed).map(cityForPage));
+    // A city's page: "/" is Florence, "/rome" is Rome ("/rome/" moves to "/rome").
+    const PC = p === '/' ? FLORENCE : [...CITY.values()].find((C) => C.city.base !== '/' && (p === C.city.base || p === C.city.base + '/'));
+    if (PC && p.endsWith('/') && p !== '/' && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: PC.city.base + url.search }); return res.end(); }
     // An event's old address (?e=feed-<source link>) moves to its readable one (?e=<title>-<date>).
-    if (p === '/' && /^feed-/.test(url.searchParams.get('e') || '') && (req.method === 'GET' || req.method === 'HEAD')) {
-      const old = url.searchParams.get('e'), ev = admin.feedForPage(readJson(FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === old);
-      if (ev && ev.slug) { url.searchParams.set('e', ev.slug); res.writeHead(301, { Location: '/?' + url.searchParams.toString() }); return res.end(); }
+    if (PC && /^feed-/.test(url.searchParams.get('e') || '') && (req.method === 'GET' || req.method === 'HEAD')) {
+      const old = url.searchParams.get('e'), ev = PC.admin.feedForPage(readJson(PC.FEED_FILE, { events: [] })).find((x) => 'feed-' + x.uid === old);
+      if (ev && ev.slug) { url.searchParams.set('e', ev.slug); res.writeHead(301, { Location: PC.city.base + '?' + url.searchParams.toString() }); return res.end(); }
     }
     // The page's old addresses (/florence, /florence/, /florence.html) move to the home address, so search engines see one copy of each page.
     if ((p === '/florence' || p === '/florence/' || p === '/florence.html') && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: '/' + url.search, 'Cache-Control': 'public, max-age=86400' }); return res.end(); }
-    if (p === '/' && RETIRED.has(url.searchParams.get('e') || '')) { res.writeHead(301, { Location: '/?p=markets' + (url.searchParams.get('lang') === 'it' ? '&lang=it' : '') }); return res.end(); }
-    const file = p === '/' ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
+    if (PC && RETIRED.has(url.searchParams.get('e') || '')) { res.writeHead(301, { Location: '/?p=markets' + (url.searchParams.get('lang') === 'it' ? '&lang=it' : '') }); return res.end(); }
+    const file = PC ? '/florence.html' : p === '/admin' || p === '/admin/' ? '/admin.html' : p === '/privacy' ? '/privacy.html' : p;
     const full = path.normalize(path.join(PUBLIC_DIR, file));
     if (!full.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) return send(req, res, 404, 'Not found');
     if (file === '/admin.html') { res.setHeader('X-Robots-Tag', 'noindex, nofollow'); res.setHeader('Referrer-Policy', 'no-referrer'); }   // never in search results
-    return sendFile(req, res, full, url);
+    return sendFile(req, res, full, url, PC);
   } catch (e) {
     if (e && e.code >= 400 && e.code < 500) return send(req, res, e.code, { error: e.message });   // a bad request body
     console.warn('Request error:', e && e.message);
@@ -273,17 +312,19 @@ setup().then(() => {
     : http.createServer(handler);
   server.listen(PORT, '0.0.0.0', () => {
     console.log('Florence markets and events: ' + (TLS_CERT ? 'https' : 'http') + '://localhost:' + PORT + '/');
-    console.log('  Admin: ' + (admin.enabled ? '/admin (password from ADMIN_PASSWORD)' : 'off (set ADMIN_PASSWORD to turn on /admin)'));
+    console.log('  Admin: ' + (FLORENCE.admin.enabled ? '/admin (password from ADMIN_PASSWORD)' : 'off (set ADMIN_PASSWORD to turn on /admin)'));
     if (storage.enabled) console.log('  Storage: Spaces sync on (every change is saved to the bucket within a second and restored at startup)');
     else console.error('  Storage: WARNING Spaces backup is OFF (missing ' + storage.missing.join(', ') + '). Subscribers, reminders and admin edits are only on this server and a deploy WILL lose them.');
   });
   storage.onChange(() => { if (meta) meta.invalidate(); });   // another server's change merged in during a deploy
   storage.startPull();
   reminders.start();
-  updates.start();
-  setTimeout(sync, 3000);
-  setInterval(sync, SYNC_HOURS * 3600 * 1000);
-  setInterval(() => dailySummary.ensure().catch(() => {}), 15 * 60 * 1000);   // a new note soon after midnight in Florence
+  [...CITY.values()].forEach((C, i) => {
+    C.updates.start();
+    setTimeout(C.sync, 3000 + i * 60e3);   // one city at a time
+    setInterval(C.sync, SYNC_HOURS * 3600 * 1000);
+    setInterval(() => C.dailySummary.ensure().catch(() => {}), 15 * 60 * 1000);   // a new note soon after midnight
+  });
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
   let stopping = false;
   for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {

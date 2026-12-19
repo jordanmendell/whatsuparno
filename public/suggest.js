@@ -159,7 +159,7 @@
       }
       var data = { type: edit ? 'edit' : 'new', fields: fields, note: note.value.trim(), contact: contact.value.trim(), website: hp.value, elapsed: Date.now() - opened };
       if (item) { data.target = String(item.id); data.targetTitle = cur.title; }
-      fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      fetch('/api/suggest' + (window.CITY && CITY.id !== 'florence' ? '?c=' + CITY.id : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (r) {
           if (!r.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = r.j.error || t.fail; return; }
@@ -213,7 +213,7 @@
       var note = text.value.trim(); if (!note) return;
       msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
       var data = { type: 'tip', note: note, target: String(item.id), targetTitle: title, website: hp.value, elapsed: Date.now() - opened };
-      fetch('/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      fetch('/api/suggest' + (window.CITY && CITY.id !== 'florence' ? '?c=' + CITY.id : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (r) {
           if (!r.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = r.j.error || t.fail; return; }
@@ -325,8 +325,8 @@
       if (!cur || !lead) return;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.className = 'msg err'; msg.textContent = r.bad; email.focus(); return; }
       msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
-      var data = { id: String(item.id), date: cur.date, lead: lead, email: em, lang: lang, website: hp.value, elapsed: Date.now() - opened };
-      fetch('/api/remind', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      var data = { id: String(item.id), city: window.CITY ? CITY.id : 'florence', date: cur.date, lead: lead, email: em, lang: lang, website: hp.value, elapsed: Date.now() - opened };
+      fetch('/api/remind' + (window.CITY && CITY.id !== 'florence' ? '?c=' + CITY.id : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { return { ok: x.ok, j: j }; }); })
         .then(function (x) {
           if (!x.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = x.j.error || t.fail; return; }
@@ -406,7 +406,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.className = 'msg err'; msg.textContent = u.bad; email.focus(); return; }
       msg.className = 'msg'; msg.textContent = t.sending; go.disabled = true;
       var data = { email: em, cats: picked, freq: (freq.querySelector('input:checked') || {}).value || 'week', lang: lang, website: hp.value, elapsed: Date.now() - opened };
-      fetch('/api/updates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      fetch('/api/updates' + (window.CITY && CITY.id !== 'florence' ? '?c=' + CITY.id : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (x) { return x.json().catch(function () { return {}; }).then(function (j) { return { ok: x.ok, j: j }; }); })
         .then(function (x) {
           if (!x.ok) { go.disabled = false; msg.className = 'msg err'; msg.textContent = x.j.error || t.fail; return; }

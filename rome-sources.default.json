@@ -1,0 +1,49 @@
+[
+  {
+    "name": "arte.it (Rome exhibitions)",
+    "type": "artecalendario",
+    "url": "https://www.arte.it/calendario-arte/roma",
+    "category": "exhibition"
+  },
+  {
+    "name": "Auditorium Parco della Musica",
+    "type": "auditorium",
+    "url": "https://www.auditorium.com/it/eventi/",
+    "hideSource": true
+  },
+  {
+    "name": "Teatro di Roma",
+    "type": "teatrodiroma",
+    "url": "https://www.teatrodiroma.net/calendario/",
+    "category": "theatre",
+    "hideSource": true
+  },
+  {
+    "name": "Teatro Quirino",
+    "type": "quirino",
+    "url": "https://www.teatroquirino.it/events.ics",
+    "category": "theatre",
+    "hideSource": true
+  },
+  {
+    "name": "Cinema Farnese",
+    "type": "farnese",
+    "url": "https://www.cinemafarnese.it/",
+    "category": "film",
+    "hideSource": true
+  },
+  {
+    "name": "Casa del Cinema",
+    "type": "casadelcinema",
+    "url": "https://www.casadelcinema.it/it/",
+    "category": "film",
+    "hideSource": true
+  },
+  {
+    "name": "American Academy in Rome",
+    "type": "aarome",
+    "url": "https://www.aarome.org/events",
+    "category": "talks",
+    "hideSource": true
+  }
+]

@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
 <script>window.__BUILD__='%BUILD%';
+// Which city this page shows (the server writes it in; cities.js): Florence at "/", Rome at "/rome".
+window.CITY = /*%CITY%*/null || { id: 'florence', base: '/', name: { en: 'Florence', it: 'Firenze' }, listed: true };
+// A returning visitor who last looked at another city and opens the plain home address goes straight to that city.
+(function () { try {
+  const c = localStorage.getItem('city'), q = new URLSearchParams(location.search); q.delete('lang');
+  const to = c && c !== CITY.id && CITY.base === '/' && location.pathname === '/' && !q.toString() && (CITY.all || []).find((x) => x.id === c);
+  if (to) { location.replace(to.base + location.search + location.hash); window.__away = true; }
+} catch {} })();
 // Start loading the listings straight away, in parallel, while the rest of the page is still arriving.
-window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; return r.json(); }), f: fetch('/api/florence/feed').then((r) => r.json()), s: fetch('/api/florence/summary').then((r) => r.json()) }; window.__pre.m.catch(() => {}); window.__pre.f.catch(() => {}); window.__pre.s.catch(() => {});</script>
+if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { if (!r.ok) throw 0; return r.json(); }), f: fetch('/api/' + CITY.id + '/feed').then((r) => r.json()), s: fetch('/api/' + CITY.id + '/summary').then((r) => r.json()) }; window.__pre.m.catch(() => {}); window.__pre.f.catch(() => {}); window.__pre.s.catch(() => {});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--meta: the server writes this listing's or view's own title, description, preview picture and schema.org data here (meta.js)-->
@@ -62,6 +70,38 @@ window.__pre = { m: fetch('/api/florence').then((r) => { if (!r.ok) throw 0; ret
   h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; margin: 10px 0 6px; color: var(--accent-strong); }
   h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 28px 0 10px; }
   .sub { margin: 0 0 16px; color: var(--muted); }
+  /* City pill under the tagline (switches city) and its menu */
+  .ctyb { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; border: 1px solid #3d3d3d; background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px 6px 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ctyb svg:first-child { color: #ff6b5e; } .ctyb[aria-expanded="true"] { border-color: #6a6a6a; }
+  .cmenu { position: absolute; z-index: 40; width: 270px; background: #1f1f1f; border: 1px solid #333; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.55); padding: 6px; text-align: left; }
+  .cmenu h4 { margin: 6px 10px; font-size: 12px; font-weight: 600; color: #8a8a8a; text-transform: uppercase; letter-spacing: .05em; }
+  .cmenu > a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: #fff; text-decoration: none; }
+  .cmenu > a:hover, .cmenu > a:focus-visible { background: #262626; } .cmenu > a[aria-current] { background: #2a2a2a; }
+  .cmenu .mi { flex: none; width: 36px; height: 36px; border-radius: 9px; background: #2c2c2c; color: #f1d27a; display: flex; align-items: center; justify-content: center; } .cmenu .mi svg { width: 80%; height: 80%; }
+  .cmenu .mt { flex: 1; min-width: 0; } .cmenu .mt b { display: block; font-family: 'Marcellus', Georgia, serif; font-weight: 400; font-size: 18px; } .cmenu .mt span { display: block; font-size: 12.5px; color: #9a9a9a; }
+  .nwt { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: #e8322f; color: #fff; border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; font-family: var(--sans, system-ui), sans-serif; }
+  .cmenu .ms { border-top: 1px solid #333; margin: 6px 4px 0; padding: 9px 6px 4px; font-size: 13px; color: #8a8a8a; } .cmenu .ms a { color: #ff6b5e; font-weight: 600; text-decoration: none; }
+  .cdim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 30; }
+  /* First visit: which city? (shown instead of the page until a city is picked) */
+  .cp { max-width: 680px; margin: 0 auto; padding: 22px 16px 40px; text-align: center; }
+  .cp .lg { width: 88px; height: 88px; display: block; margin: 4px auto 6px; }
+  .cp .bn { font-family: 'Marcellus', Georgia, serif; font-size: 22px; color: #fff; letter-spacing: .01em; }
+  .cp h1 { font-family: 'Marcellus', Georgia, serif; font-weight: 400; color: #fff; font-size: clamp(28px, 7.4vw, 38px); margin: 18px 0 8px; }
+  .cp .pp { color: var(--muted); margin: 0 auto 22px; max-width: 30em; font-size: 16px; }
+  .cps { display: grid; gap: 12px; grid-template-columns: 1fr; } @media (min-width: 640px) { .cps { grid-template-columns: 1fr 1fr; } }
+  .cc { display: flex; align-items: center; gap: 16px; padding: 16px 18px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; color: #fff; text-decoration: none; position: relative; }
+  .cc:hover, .cc:focus-visible { border-color: #555; }
+  @media (min-width: 640px) { .cc { flex-direction: column; align-items: flex-start; padding: 22px 22px 20px; } }
+  .cc .ill { flex: none; width: 64px; height: 64px; border-radius: 14px; background: #262626; color: #f1d27a; display: flex; align-items: center; justify-content: center; }
+  @media (min-width: 640px) { .cc .ill { width: 84px; height: 84px; } } .cc .ill svg { width: 78%; height: 78%; }
+  .cc .ct { flex: 1; min-width: 0; } .cc b { display: block; font-family: 'Marcellus', Georgia, serif; font-weight: 400; font-size: 26px; line-height: 1.1; } .cc .ct span { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .cc .go { margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #121212; display: flex; align-items: center; justify-content: center; }
+  @media (min-width: 640px) { .cc .go { position: absolute; right: 18px; bottom: 18px; } }
+  .cc > .nwt { position: absolute; top: 10px; right: 12px; margin: 0; padding: 2px 8px; font-size: 11px; }
+  .cpsoon { margin: 22px 0 0; padding: 14px; border: 1px dashed #3a3a3a; border-radius: 14px; color: var(--muted); font-size: 15px; }
+  .cpsoon b { display: block; color: #ddd; font-weight: 600; margin-bottom: 2px; } .cpsoon a { display: inline-block; margin-top: 6px; color: #ff6b5e; text-decoration: none; font-weight: 600; }
+  .cp .kp { margin: 18px auto 0; font-size: 13px; color: #8a8a8a; max-width: 28em; }
+  body.picking main, body.picking .sgn { display: none; }
   .search { display: block; width: 100%; height: 46px; margin: 0 0 12px; padding: 0 44px; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; -webkit-appearance: none; appearance: none; }   /* 16px so iPhones don't zoom in on focus */
   html[data-theme=dark] .search { border-color: #3d3d3d; } html[data-theme=dark] .search:focus { border-color: #6a6a6a; }
   .search::placeholder { color: var(--muted); opacity: .85; }
@@ -288,6 +328,9 @@ const I18N = {
   en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', homeTitle: 'What\u2019s on in Florence: events, markets, museums', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', inIt: 'In Italian', inItHelp: 'Shown in Italian (dubbed or Italian-made)', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Open now', stClosed: 'Closed', stClosedDay: 'Closed today', stOpening: 'Opening soon', stClosing: 'Closing soon', freeDay: 'Free entry today', freeDayOn: 'Free entry', musNow: '{n} now · {m} today', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', clearQ: 'Clear search', noMatch: 'No matches. Try another word or clear the filters.', nothingAt: 'Nothing on at “{p}” on this day.', nothingAtM: 'Nothing on at “{p}” this month.', nothingQ: 'Nothing matching “{p}” on this day.', nothingQM: 'Nothing matching “{p}” this month.', nextOn: 'Next: {d}', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors', remind: 'Remind me', remSet: 'I’ll remind you', remOn: 'I’ll write to you on {d} at {t}.', remOff: 'Turn off', remMine: 'My reminders', remMore: 'Add another', updLink: 'Get updates by email', updH: 'Let me tell you what’s new', updP: 'Pick music, film, markets and more. I’ll email you when new ones are added.', updGo: 'Get updates', updHc: 'Let me tell you about new {c}', updPc: 'I’ll email you when new ones turn up on DanteKnows.', updGoc: 'Tell me about new {c}', close: 'Close', dsumH: 'Today in Florence', dsumH2: 'Tomorrow in Florence', dsumDay: 'Which day', dsumMore: 'Read more', dsumLess: 'Show less' },
   it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', homeTitle: 'Cosa fare a Firenze: eventi, mercati, musei', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', inIt: 'In italiano', inItHelp: 'Proiettato in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'Aperto ora', stClosed: 'Chiuso', stClosedDay: 'Chiuso oggi', stOpening: 'Apre a breve', stClosing: 'Chiude a breve', freeDay: 'Ingresso gratuito', freeDayOn: 'Ingresso gratuito', musNow: '{n} ora · {m} oggi', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', clearQ: 'Cancella ricerca', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', nothingAt: 'Niente in programma a «{p}» in questo giorno.', nothingAtM: 'Niente in programma a «{p}» questo mese.', nothingQ: 'Niente per «{p}» in questo giorno.', nothingQM: 'Niente per «{p}» questo mese.', nextOn: 'Il prossimo: {d}', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori', remind: 'Ricordamelo', remSet: 'Te lo ricorderò', remOn: 'Ti scrivo {d} alle {t}.', remOff: 'Disattiva', remMine: 'I miei promemoria', remMore: 'Aggiungine un altro', updLink: 'Ricevi le novità via email', updH: 'Lascia che ti racconti le novità', updP: 'Scegli musica, cinema, mercati e altro. Ti scrivo quando ne arrivano di nuovi.', updGo: 'Ricevi le novità', updHc: 'Ti racconto le novità: {c}', updPc: 'Ti scrivo quando ne arrivano di nuove su DanteKnows.', updGoc: 'Avvisami: {c}', close: 'Chiudi', dsumH: 'Oggi a Firenze', dsumH2: 'Domani a Firenze', dsumDay: 'Quale giorno', dsumMore: 'Continua a leggere', dsumLess: 'Mostra meno' }
 };
+// Another city: the same words with its name (Florence → Rome, Firenze → Roma).
+if (CITY.id !== 'florence') for (const L of Object.values(I18N)) for (const k of Object.keys(L)) if (typeof L[k] === 'string') L[k] = L[k].replace(/Florence/g, CITY.name.en).replace(/Firenze/g, CITY.name.it);
+const CQ = CITY.id === 'florence' ? '' : '?c=' + CITY.id;   // added to the requests that are about one city (recommend, suggest, remind, updates)
 let picked = null, lang = 'en', filter = 'all', cat = 'all', query = '', items = null, feedItems = [], failed = false;
 try { const w = new URLSearchParams(location.search).get('lang'), s = localStorage.getItem('lang'); lang = w === 'it' || w === 'en' ? w : (s === 'it' ? 'it' : 'en'); } catch {}
 const t = (k, v) => { let s = I18N[lang][k] ?? I18N.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
@@ -343,7 +386,7 @@ function matches(it) {
 // written: Via or V., Piazza or P.za, San/Santo/Santa/S., SS. or Santissima, de' or dei, with or without the house number, in
 // English or Italian ("Santa Croce square"). Each listing's places are its address, its map query ("Venue, address, Firenze"),
 // each date's own place, and for a feed event named only by its venue ("Teatro Verdi") that venue's address.
-const PL_STOP = new Set('a ad al alla alle allo ai agli all d da dal dalla dai de dei degli del della delle dello dell di e ed in nel nella the of at on and firenze florence fi italia italy'.split(' '));
+const PL_STOP = new Set('a ad al alla alle allo ai agli all d da dal dalla dai de dei degli del della delle dello dell di e ed in nel nella the of at on and firenze florence fi roma rome rm italia italy'.split(' '));
 const PL_SYN = { v: 'via', street: 'via', vle: 'viale', pza: 'piazza', pzza: 'piazza', square: 'piazza', sq: 'piazza', ple: 'piazzale', lgo: 'largo', san: 's', santo: 's', santa: 's', sant: 's', saint: 's', santissima: 'ss', santissimo: 'ss', santissimi: 'ss', palace: 'palazzo', church: 'chiesa', museum: 'museo', garden: 'giardino', gardens: 'giardino', bridge: 'ponte', theatre: 'teatro', theater: 'teatro', market: 'mercato', gallery: 'galleria', basilica: 'chiesa' };
 function plParse(v) {
   let x = String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['\u2018\u2019\u02bc\u00b4`]/g, ' ');
@@ -352,13 +395,13 @@ function plParse(v) {
   for (let tk of x.split(/[^a-z0-9]+/)) {
     if (!tk) continue;
     const num = /^(\d+)[a-z]?$/.exec(tk);
-    if (num) { if (!/^50\d\d\d$/.test(tk)) n.push(String(+num[1])); continue; }   // 50122 is a postcode; 50r, 35a are house numbers
+    if (num) { if (!/^(50|00)\d\d\d$/.test(tk)) n.push(String(+num[1])); continue; }   // 50122 is a postcode; 50r, 35a are house numbers
     const syn = PL_SYN[tk]; if (syn) tk = syn; if (!PL_STOP.has(tk)) { w.push(tk); whole = !!syn; }
   }
   return { w, n, whole };   // whole: the last word is a full word ("Santa"), not one still being typed
 }
 // Theatres, churches and halls the feeds name without an address (museums, markets and their venues come from their own entries).
-const VENUES = [['Teatro Verdi', 'Via Ghibellina 99'], ['Teatro Niccolini', 'Via Ricasoli 3'], ['Teatro della Pergola', 'Via della Pergola 12'], ['Teatro del Maggio Musicale Fiorentino', 'Piazzale Vittorio Gui 1'], ['Teatro Goldoni', 'Via Santa Maria 15'], ['Teatro Puccini', 'Via delle Cascine 41'], ['Teatro di Rifredi', 'Via Vittorio Emanuele II 303'], ['Teatro Cestello', 'Piazza di Cestello 4'], ['Nelson Mandela Forum', 'Viale Pasquale Paoli 3'], ['Auditorium Santo Stefano al Ponte', 'Piazza di Santo Stefano 5'], ['Chiesa dei Santissimi Apostoli', 'Piazza del Limbo 1'], ['Chiesa di San Carlo dei Lombardi', 'Via dei Calzaiuoli'], ['Chiesa di San Filippo Neri', 'Piazza di San Firenze'], ['Chiesa di San Niccolò Oltrarno', 'Via di San Niccolò'], ['French Institute of Florence', 'Piazza Ognissanti 2'], ['Institut français Firenze', 'Piazza Ognissanti 2'], ['Palazzo Corsini Suarez', 'Via Maggio 42'], ['Palazzo Guadagni Strozzi Sacrati', 'Piazza del Duomo 10'], ['Galleria Poggiali', 'Via della Scala 35'], ['Complesso di Santa Maria Novella', 'Piazza di Santa Maria Novella'], ['Le Murate', 'Piazza delle Murate']];
+const VENUES = CITY.id !== 'florence' ? [] : [['Teatro Verdi', 'Via Ghibellina 99'], ['Teatro Niccolini', 'Via Ricasoli 3'], ['Teatro della Pergola', 'Via della Pergola 12'], ['Teatro del Maggio Musicale Fiorentino', 'Piazzale Vittorio Gui 1'], ['Teatro Goldoni', 'Via Santa Maria 15'], ['Teatro Puccini', 'Via delle Cascine 41'], ['Teatro di Rifredi', 'Via Vittorio Emanuele II 303'], ['Teatro Cestello', 'Piazza di Cestello 4'], ['Nelson Mandela Forum', 'Viale Pasquale Paoli 3'], ['Auditorium Santo Stefano al Ponte', 'Piazza di Santo Stefano 5'], ['Chiesa dei Santissimi Apostoli', 'Piazza del Limbo 1'], ['Chiesa di San Carlo dei Lombardi', 'Via dei Calzaiuoli'], ['Chiesa di San Filippo Neri', 'Piazza di San Firenze'], ['Chiesa di San Niccolò Oltrarno', 'Via di San Niccolò'], ['French Institute of Florence', 'Piazza Ognissanti 2'], ['Institut français Firenze', 'Piazza Ognissanti 2'], ['Palazzo Corsini Suarez', 'Via Maggio 42'], ['Palazzo Guadagni Strozzi Sacrati', 'Piazza del Duomo 10'], ['Galleria Poggiali', 'Via della Scala 35'], ['Complesso di Santa Maria Novella', 'Piazza di Santa Maria Novella'], ['Le Murate', 'Piazza delle Murate']];
 const plCache = new WeakMap(); let plGaz = null, plGazFor = null;
 // Venue names with their addresses: the list above, and every museum and market whose map query reads "Venue, address, Firenze".
 function gazetteer() {
@@ -526,7 +569,7 @@ async function toggleRec(id) {
   if (before) recs.n[id] = before + (on ? 1 : -1);
   saveMine(); paintRec(id);
   try {
-    const r = await fetch('/api/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on, device: deviceId() }) });
+    const r = await fetch('/api/recommend' + CQ, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on, device: deviceId() }) });
     const j = await r.json(); if (!r.ok) throw 0;
     if (j.n) recs.n[id] = j.n; else delete recs.n[id];
   } catch { if (on) mine.delete(id); else mine.add(id); if (before) recs.n[id] = before; else delete recs.n[id]; saveMine(); }
@@ -730,7 +773,7 @@ function nextDates(it, n) {
 function renderDetail(it) {
   const box = $('detail'); box.textContent = '';
   document.title = tr(it.title) + ' · ' + t('title');
-  const back = el('a', { className: 'back', href: '/', textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); closeDetail(); } });
+  const back = el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); closeDetail(); } });
   const h = el('h1', { textContent: tr(it.title) }), tags = el('div', {});
   if (it.kind === 'christmas') tags.append(el('span', { className: 'tag xmas', style: 'margin:0', textContent: t('xmas') }));
   if (it.ov) tags.append(el('span', { className: 'tag ov', style: 'margin:0 6px 0 0', textContent: ovText(it, true) }));
@@ -760,7 +803,7 @@ function renderDetail(it) {
   const rs = remsFor(it.id);
   if (rs.length) box.append(remBox(it, rs));
   else if (canRemind(it)) { const rb = el('button', { className: 'dbtn2 rembtn', type: 'button', onclick: () => openRemind(it) }); rb.innerHTML = BELL; rb.append(document.createTextNode(t('remind'))); box.append(rb); }
-  if (window.DKNative && DKNative.on) box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Condividi' : 'Share', onclick: () => DKNative.share(tr(it.title || ''), location.origin + '/?e=' + encodeURIComponent(ekey(it))) }));
+  if (window.DKNative && DKNative.on) box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Condividi' : 'Share', onclick: () => DKNative.share(tr(it.title || ''), location.origin + (CITY.base === '/' ? '/' : CITY.base) + '?e=' + encodeURIComponent(ekey(it))) }));
   box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Segnala una correzione' : 'Suggest an edit', onclick: () => window.WASuggest && WASuggest.open(it, lang) }));
   box.append(el('p', { className: 'fine', style: 'margin-top:12px', textContent: t('fine') }));
 }
@@ -892,7 +935,7 @@ function render() {
   try { draw(); } finally { if (!locked) { b.style.minHeight = ''; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); } }
 }
 function draw() {
-  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' })); $('fine').append(' \u00b7 ', el('a', { href: '#updates', textContent: t('updLink'), style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); openUpdates(); } }));
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); cityUI(); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' })); $('fine').append(' \u00b7 ', el('a', { href: '#updates', textContent: t('updLink'), style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); openUpdates(); } }));
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search')); $('qx').setAttribute('aria-label', t('clearQ')); $('qwrap').classList.toggle('has', !!$('q').value);
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   const landed = location.search === SSR_AT || (weekendAt && new URLSearchParams(location.search).get('d') === weekendAt && !query.trim() && cat === 'all' && filter === 'all');
@@ -1051,7 +1094,7 @@ function renderMarkets() {
 function renderAbout() {
   const box = $('aboutp'); box.textContent = '';
   document.title = t('navAbout') + ' · ' + t('title');
-  box.append(el('a', { className: 'back', href: '/', textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(location.pathname); } }), el('h1', { textContent: t('navAbout') }));
+  box.append(el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(location.pathname); } }), el('h1', { textContent: t('navAbout') }));
   for (const para of ABOUT[lang]) {
     const p = el('p', {});
     for (const part of para.split(/(\{\w+\})/)) {
@@ -1083,6 +1126,7 @@ function suggestEdit() {
   WASuggest.pick(list, lang);
 }
 // Home: back to the main list from About or a listing, with filters, search and the picked day reset to today.
+for (const a of [$('nHome'), document.querySelector('.brand .logo'), $('mback')]) if (a) a.href = CITY.base;   // this city's home
 $('nHome').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); saveView(); filter = 'all'; cat = 'all'; query = ''; selDay = null; picked = null; monthMs = null; $('q').value = ''; go(location.pathname, true); };
 $('nMarkets').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go('?p=markets'); };
 $('nAbout').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go('?p=about'); };
@@ -1090,11 +1134,103 @@ $('nEvent').onclick = suggestEvent;
 $('nEdit').onclick = suggestEdit;
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };
 $('lIt').onclick = () => { lang = 'it'; try { localStorage.setItem('lang', 'it'); } catch {} render(); };
+// ---------- cities: the pill under the tagline (switch city) and, on a first visit, "Which city are you in?" ----------
+// The cities offered: every listed one, plus this page's city and the one last picked on this device even while unlisted (a preview).
+const CTX = {
+  en: { q: 'Which city are you in?', p: 'Markets, events, museums and more, day by day. Pick a city to start.', week: '{n} things on this week', weekNone: 'Markets, museums and events', newT: 'New', soonH: 'More cities soon', soon: 'Venice · Milan · Bologna · Naples', ask: 'Want your city next? Tell me', keep: 'I’ll remember your pick on this device. Switch any time from the top of the page.', switchH: 'Choose a city', cur: 'You’re here', btn: 'City: {c}. Change city' },
+  it: { q: 'In quale città sei?', p: 'Mercati, eventi, musei e altro, giorno per giorno. Scegli una città per iniziare.', week: '{n} cose questa settimana', weekNone: 'Mercati, musei ed eventi', newT: 'Nuova', soonH: 'Presto altre città', soon: 'Venezia · Milano · Bologna · Napoli', ask: 'Vuoi la tua città? Scrivimi', keep: 'Ricordo la tua scelta su questo dispositivo. Puoi cambiarla quando vuoi dall’alto della pagina.', switchH: 'Scegli una città', cur: 'Sei qui', btn: 'Città: {c}. Cambia città' },
+};
+const ct = (k, v) => { let s = CTX[lang][k] || CTX.en[k]; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
+const SV = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const CITY_ART = {
+  florence: '<svg viewBox="0 0 64 64" ' + SV + '><path d="M6 54h52"/><path d="M14 54V42h36v12"/><path d="M18 42v-4h28v4"/><path d="M20 38c0-11 5-18 12-20 7 2 12 9 12 20"/><path d="M32 18v20M26.5 38c0-8 2-14 5.5-18M37.5 38c0-8-2-14-5.5-18"/><path d="M30 18v-4h4v4M32 14v-4"/><path d="M22 54v-6a2 2 0 014 0v6M38 54v-6a2 2 0 014 0v6M30 54v-7a2 2 0 014 0v7"/><path d="M52 54V20h4v34M52 26h4M52 34h4M51 20l3-4 3 4"/></svg>',
+  rome: (() => { let a = ''; for (const [y, h] of [[48, 6], [38, 6], [29, 5]]) for (let x = 13; x <= 47; x += 6) a += '<path d="M' + x + ' ' + y + 'v-' + (h - 2) + 'a2 2 0 014 0v' + (h - 2) + '"/>'; return '<svg viewBox="0 0 64 64" ' + SV + '><path d="M4 54h56"/><path d="M9 54V22c7-3 15-4 23-4s16 1 23 4v8l-4 3v21"/><path d="M9 48h42M9 38h42M9 29h46M9 22h46"/>' + a + '</svg>'; })(),
+};
+const PIN_SVG = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 14.5s-4.5-4.2-4.5-8A4.5 4.5 0 0112.5 6.5c0 3.8-4.5 8-4.5 8z"/><circle cx="8" cy="6.5" r="1.6"/></svg>';
+const CHEV_SVG = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
+const TICK_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#ff6b5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+const GO_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+const ALL_CITIES = CITY.all && CITY.all.length ? CITY.all : [CITY];
+let lastCity = null; try { lastCity = localStorage.getItem('city'); } catch {}
+const pickQ = new URLSearchParams(location.search), pickPreview = pickQ.get('pick') === '1';
+const OFFERED = ALL_CITIES.filter((c) => c.listed || c.id === CITY.id || c.id === lastCity || pickPreview);
+const isBot = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|lighthouse/i.test(navigator.userAgent) || navigator.webdriver && !pickPreview;
+// First visit to the plain home address, with more than one city to offer: ask which city before showing anything.
+let picking = pickPreview || (CITY.base === '/' && location.pathname === '/' && !lastCity && !isBot && ALL_CITIES.filter((c) => c.listed).length > 1 && ![...pickQ.keys()].some((k) => k !== 'lang'));
+if (!picking) try { localStorage.setItem('city', CITY.id); } catch {}   // remembered: the plain home address brings this visitor back here
+const cname = (c) => (lang === 'it' ? c.name.it : c.name.en);
+const cityNote = (c) => (c.week ? ct('week', { n: c.week }) : ct('weekNone'));
+const askLink = () => 'mailto:jordan@danteknows.com?subject=' + encodeURIComponent(lang === 'it' ? 'Una città per DanteKnows' : 'A city for DanteKnows');
+function chooseCity(c, e) {
+  try { localStorage.setItem('city', c.id); } catch {}
+  if (c.id !== CITY.id) return;   // the link goes to the other city's page
+  if (e) e.preventDefault();
+  closeCityMenu();
+  if (picking) { picking = false; if (pickPreview) { const q = new URLSearchParams(location.search); q.delete('pick'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '')); } render(); window.scrollTo(0, 0); }
+}
+const cityHref = (c) => c.base + (lang === 'it' ? '?lang=it' : '');
+function cityUI() {
+  document.body.classList.toggle('picking', picking);
+  let cp = document.getElementById('cpick');
+  if (picking) {
+    if (!cp) { cp = el('div', { className: 'cp', id: 'cpick' }); document.querySelector('main').before(cp); }
+    cp.innerHTML = '<img class="lg" src="/logo-dante-128.png?v=' + window.__BUILD__ + '" alt=""><div class="bn">DanteKnows</div><h1></h1><p class="pp"></p><div class="cps"></div><div class="cpsoon"><b></b><span></span><br><a></a></div><p class="kp"></p>';
+    cp.querySelector('h1').textContent = ct('q'); cp.querySelector('.pp').textContent = ct('p');
+    for (const c of OFFERED) {
+      const a = el('a', { className: 'cc', href: cityHref(c), onclick: (e) => chooseCity(c, e) });
+      a.innerHTML = (c.fresh ? '<em class="nwt"></em>' : '') + '<span class="ill" aria-hidden="true">' + (CITY_ART[c.id] || PIN_SVG) + '</span><div class="ct"><b></b><span></span></div><span class="go">' + GO_SVG + '</span>';
+      if (c.fresh) a.querySelector('.nwt').textContent = ct('newT');
+      a.querySelector('b').textContent = cname(c); a.querySelector('.ct span').textContent = cityNote(c);
+      cp.querySelector('.cps').append(a);
+    }
+    cp.querySelector('.cpsoon b').textContent = ct('soonH'); cp.querySelector('.cpsoon span').textContent = ct('soon');
+    const ask = cp.querySelector('.cpsoon a'); ask.href = askLink(); ask.textContent = ct('ask') + ' →';
+    cp.querySelector('.kp').textContent = ct('keep');
+  } else if (cp) cp.remove();
+  // The pill: only when there is another city to switch to.
+  let b = document.getElementById('cty');
+  if (OFFERED.length < 2) { if (b) b.remove(); return; }
+  if (!b) { b = el('button', { type: 'button', className: 'ctyb', id: 'cty', onclick: openCityMenu }); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); $('sub').after(b); }
+  b.innerHTML = PIN_SVG + '<span></span>' + CHEV_SVG; b.querySelector('span').textContent = cname(CITY);
+  b.setAttribute('aria-label', ct('btn', { c: cname(CITY) }));
+}
+function closeCityMenu() {
+  document.getElementById('cmenu')?.remove(); document.getElementById('cdim')?.remove();
+  const b = document.getElementById('cty'); if (b) b.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('keydown', cityMenuKey);
+}
+function cityMenuKey(e) { if (e.key === 'Escape') { closeCityMenu(); document.getElementById('cty')?.focus(); } }
+function openCityMenu() {
+  if (document.getElementById('cmenu')) return closeCityMenu();
+  const b = document.getElementById('cty'), r = b.getBoundingClientRect();
+  const dim = el('div', { className: 'cdim', id: 'cdim', onclick: closeCityMenu });
+  const m = el('div', { className: 'cmenu', id: 'cmenu', role: 'menu' });
+  m.append(el('h4', { textContent: ct('switchH') }));
+  for (const c of OFFERED) {
+    const here = c.id === CITY.id, a = el('a', { href: cityHref(c), onclick: (e) => chooseCity(c, e) });
+    a.setAttribute('role', 'menuitem'); if (here) a.setAttribute('aria-current', 'true');
+    a.innerHTML = '<span class="mi" aria-hidden="true">' + (CITY_ART[c.id] || PIN_SVG) + '</span><span class="mt"><b></b><span></span></span>' + (here ? TICK_SVG : '');
+    a.querySelector('b').textContent = cname(c);
+    if (c.fresh) a.querySelector('b').append(el('em', { className: 'nwt', textContent: ct('newT') }));
+    a.querySelector('.mt span').textContent = here ? ct('cur') : cityNote(c);
+    m.append(a);
+  }
+  const ms = el('div', { className: 'ms', textContent: ct('soonH') + ': ' + ct('soon') });
+  ms.append(el('br'), el('a', { href: askLink(), textContent: ct('ask') + ' →' }));
+  m.append(ms);
+  document.body.append(dim, m);
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - 278)) + 'px'; m.style.top = (r.bottom + scrollY + 8) + 'px';
+  b.setAttribute('aria-expanded', 'true');
+  document.addEventListener('keydown', cityMenuKey);
+  m.querySelector('a[aria-current]')?.focus();
+}
+window.addEventListener('pageshow', (e) => { if (e.persisted) closeCityMenu(); });   // back to a page kept in memory: no menu left open
 readUrl();
 restoreView(history.state);
 render();
 setInterval(() => { if (items && !document.hidden) render(); }, 60000);
 (async () => {
+  if (window.__away) return;   // on the way to another city's page
   try { items = await window.__pre.m; if (!Array.isArray(items)) throw 0; } catch { failed = true; loaded = true; render(); return; }
   try {
     const f = await window.__pre.f;
@@ -1105,9 +1241,9 @@ setInterval(() => { if (items && !document.hidden) render(); }, 60000);
   if (urlJump && pendingY === null) { const tg = $('days'); if (tg && tg.getBoundingClientRect().top > window.innerHeight * 0.6) tg.scrollIntoView({ block: 'start' }); }
   applyScroll();
 })();
-window.__pre.s.then((j) => { if (j && Array.isArray(j.en) && (j.en.length || j.tomorrow)) { summary = j; if (loaded) render(); } }).catch(() => {});
+if (window.__pre) window.__pre.s.then((j) => { if (j && Array.isArray(j.en) && (j.en.length || j.tomorrow)) { summary = j; if (loaded) render(); } }).catch(() => {});
 remSync();
-fetch('/api/recs').then((r) => r.json()).then((j) => { if (j && j.n) { recs = j; if (loaded) render(); } }).catch(() => {});
+fetch('/api/recs' + CQ).then((r) => r.json()).then((j) => { if (j && j.n) { recs = j; if (loaded) render(); } }).catch(() => {});
 </script>
 </body>
 </html>

@@ -1,0 +1,1235 @@
+[
+ {
+  "id": "colosseo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Colosseum, Roman Forum and Palatine",
+   "it": "Colosseo, Foro Romano e Palatino"
+  },
+  "where": "Piazza del Colosseo",
+  "q": "Colosseo, Piazza del Colosseo, Roma",
+  "blurb": {
+   "en": "The Flavian amphitheatre, with the Roman Forum and the Palatine Hill on one ticket. A timed entry to the Colosseum must be booked; the Forum and Palatine open at 9am.",
+   "it": "L'anfiteatro Flavio, con il Foro Romano e il Palatino nello stesso biglietto. L'ingresso al Colosseo va prenotato in una fascia oraria; Foro e Palatino aprono alle 9."
+  },
+  "text": {
+   "en": "Every day 8:30am–4:30pm until 28 Feb (last entry 3:30pm), closed 25 Dec and 1 Jan",
+   "it": "Tutti i giorni 8:30–16:30 fino al 28 febbraio (ultimo ingresso 15:30), chiuso 25 dicembre e 1° gennaio"
+  },
+  "link": "https://colosseo.it/en/visit/opening-times-and-tickets/",
+  "schedules": [
+   {
+    "range": [
+     "2026-10-25",
+     "2027-02-28"
+    ],
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "16:30",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "musei-vaticani",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Vatican Museums and Sistine Chapel",
+   "it": "Musei Vaticani e Cappella Sistina"
+  },
+  "where": "Viale Vaticano",
+  "q": "Musei Vaticani, Viale Vaticano, Roma",
+  "blurb": {
+   "en": "The popes' collections, Raphael's Rooms and Michelangelo's Sistine Chapel. Booking online is strongly advised. Free on the last Sunday of the month (9am–2pm).",
+   "it": "Le collezioni dei papi, le Stanze di Raffaello e la Cappella Sistina di Michelangelo. Consigliata la prenotazione online. Gratis l'ultima domenica del mese (9–14)."
+  },
+  "text": {
+   "en": "Mon–Sat 8am–8pm (last entry 6pm); last Sunday of the month 9am–2pm, free",
+   "it": "Lun–Sab 8–20 (ultimo ingresso 18); ultima domenica del mese 9–14, gratis"
+  },
+  "link": "https://www.museivaticani.va/content/museivaticani/en/info/orari-musei-vaticani.html",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:00",
+    "to": "20:00",
+    "exceptDates": [
+     "01-01",
+     "01-06",
+     "02-11",
+     "03-19",
+     "05-01",
+     "06-29",
+     "08-14",
+     "08-15",
+     "12-08",
+     "12-25",
+     "12-26"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "nth": -1,
+    "from": "09:00",
+    "to": "14:00",
+    "exceptDates": [
+     "12-27"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": -1
+   }
+  ]
+ },
+ {
+  "id": "pantheon",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Pantheon",
+   "it": "Pantheon"
+  },
+  "where": "Piazza della Rotonda",
+  "q": "Pantheon, Piazza della Rotonda, Roma",
+  "blurb": {
+   "en": "Hadrian's temple with the great unreinforced concrete dome and its open oculus, now a church; Raphael is buried here.",
+   "it": "Il tempio di Adriano con la grande cupola e l'oculo aperto, oggi chiesa; qui è sepolto Raffaello."
+  },
+  "text": {
+   "en": "Every day 9am–7pm (last entry 6:30pm)",
+   "it": "Tutti i giorni 9–19 (ultimo ingresso 18:30)"
+  },
+  "link": "https://cultura.gov.it/luogo/pantheon",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "19:00"
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "galleria-borghese",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Galleria Borghese",
+   "it": "Galleria Borghese"
+  },
+  "where": "Piazzale Scipione Borghese 5",
+  "q": "Galleria Borghese, Piazzale Scipione Borghese 5, Roma",
+  "blurb": {
+   "en": "Cardinal Scipione Borghese's villa in the park: Bernini's Apollo and Daphne and Rape of Proserpina, Canova's Pauline Bonaparte, Caravaggio and Raphael. Booking is required.",
+   "it": "La villa del cardinale Scipione Borghese nel parco: Apollo e Dafne e il Ratto di Proserpina di Bernini, la Paolina di Canova, Caravaggio e Raffaello. Prenotazione obbligatoria."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–7pm (last entry 5:45pm), closed Mondays",
+   "it": "Mar–Dom 9–19 (ultimo ingresso 17:45), chiuso il lunedì"
+  },
+  "link": "https://cultura.gov.it/luogo/museo-galleria-borghese",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "castel-santangelo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Castel Sant'Angelo",
+   "it": "Castel Sant'Angelo"
+  },
+  "where": "Lungotevere Castello 50",
+  "q": "Castel Sant'Angelo, Lungotevere Castello 50, Roma",
+  "blurb": {
+   "en": "Hadrian's mausoleum turned papal fortress, with frescoed papal rooms and a terrace view over the Tiber and St Peter's.",
+   "it": "Il mausoleo di Adriano diventato fortezza dei papi, con gli appartamenti affrescati e la terrazza sul Tevere e San Pietro."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–7:30pm (last entry 6:30pm), closed Mondays, 25 Dec and 1 Jan",
+   "it": "Mar–Dom 9–19:30 (ultimo ingresso 18:30), chiuso il lunedì, 25 dicembre e 1° gennaio"
+  },
+  "link": "https://turismoroma.it/it/luoghi/castel-santangelo",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "19:30",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "palazzo-barberini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Barberini (National Gallery of Ancient Art)",
+   "it": "Palazzo Barberini (Gallerie Nazionali di Arte Antica)"
+  },
+  "where": "Via delle Quattro Fontane 13",
+  "q": "Palazzo Barberini, Via delle Quattro Fontane 13, Roma",
+  "blurb": {
+   "en": "Baroque palace by Bernini and Borromini with Pietro da Cortona's ceiling, Raphael's Fornarina, Caravaggio's Judith and Holofernes.",
+   "it": "Palazzo barocco di Bernini e Borromini con la volta di Pietro da Cortona, la Fornarina di Raffaello e la Giuditta di Caravaggio."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–7pm, closed Mondays",
+   "it": "Mar–Dom 10–19, chiuso il lunedì"
+  },
+  "link": "https://cultura.gov.it/luogo/gallerie-nazionali-di-arte-antica-palazzo-barberini",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "galleria-corsini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Galleria Corsini",
+   "it": "Galleria Corsini"
+  },
+  "where": "Via della Lungara 10",
+  "q": "Galleria Corsini, Via della Lungara 10, Roma",
+  "blurb": {
+   "en": "An 18th-century picture gallery as the Corsini cardinals hung it, in Trastevere: Caravaggio's St John the Baptist, Rubens, Murillo.",
+   "it": "Una quadreria settecentesca come la allestirono i cardinali Corsini, a Trastevere: il San Giovanni Battista di Caravaggio, Rubens, Murillo."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–7pm, closed Mondays",
+   "it": "Mar–Dom 10–19, chiuso il lunedì"
+  },
+  "link": "https://cultura.gov.it/luogo/gallerie-nazionali-di-arte-antica-galleria-corsini",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "palazzo-massimo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Massimo (National Roman Museum)",
+   "it": "Palazzo Massimo (Museo Nazionale Romano)"
+  },
+  "where": "Largo di Villa Peretti 2",
+  "q": "Palazzo Massimo alle Terme, Largo di Villa Peretti 2, Roma",
+  "blurb": {
+   "en": "Ancient Roman art near Termini: the Boxer at Rest, Livia's garden room frescoes and floor mosaics.",
+   "it": "Arte romana antica vicino a Termini: il Pugile in riposo, gli affreschi della villa di Livia e i mosaici."
+  },
+  "text": {
+   "en": "Tue–Sun 9:30am–7pm (ticket office closes 6pm), closed Mondays",
+   "it": "Mar–Dom 9:30–19 (biglietteria fino alle 18), chiuso il lunedì"
+  },
+  "link": "https://turismoroma.it/it/luoghi/museo-nazionale-romano-palazzo-massimo-alle-terme",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:30",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "palazzo-altemps",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Palazzo Altemps (National Roman Museum)",
+   "it": "Palazzo Altemps (Museo Nazionale Romano)"
+  },
+  "where": "Piazza di Sant'Apollinare 46",
+  "q": "Palazzo Altemps, Piazza di Sant'Apollinare 46, Roma",
+  "blurb": {
+   "en": "Renaissance palace by Piazza Navona holding the Ludovisi collection of ancient sculpture, including the Ludovisi Throne.",
+   "it": "Palazzo rinascimentale accanto a Piazza Navona con la collezione Ludovisi di sculture antiche, tra cui il Trono Ludovisi."
+  },
+  "text": {
+   "en": "Tue–Sun 9:30am–7pm (last entry 6pm), closed Mondays",
+   "it": "Mar–Dom 9:30–19 (ultimo ingresso 18), chiuso il lunedì"
+  },
+  "link": "https://turismoroma.it/it/luoghi/museo-nazionale-romano-palazzo-altemps",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:30",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "terme-diocleziano",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Baths of Diocletian (National Roman Museum)",
+   "it": "Terme di Diocleziano (Museo Nazionale Romano)"
+  },
+  "where": "Viale Enrico De Nicola 79",
+  "q": "Terme di Diocleziano, Viale Enrico De Nicola 79, Roma",
+  "blurb": {
+   "en": "The vast imperial baths by Termini, with Michelangelo's cloister and the museum's epigraphy and prehistory collections.",
+   "it": "Le grandi terme imperiali vicino a Termini, con il chiostro di Michelangelo e le collezioni epigrafiche e preistoriche."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–7pm (last entry 6pm), closed Mondays",
+   "it": "Mar–Dom 9–19 (ultimo ingresso 18), chiuso il lunedì"
+  },
+  "link": "https://cultura.gov.it/luogo/museo-nazionale-romano-terme-di-diocleziano",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "galleria-spada",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Galleria Spada",
+   "it": "Galleria Spada"
+  },
+  "where": "Piazza Capo di Ferro 13",
+  "q": "Galleria Spada, Piazza Capo di Ferro 13, Roma",
+  "blurb": {
+   "en": "A cardinal's picture gallery near Campo de' Fiori, and Borromini's forced-perspective colonnade that looks four times longer than it is.",
+   "it": "La quadreria di un cardinale vicino a Campo de' Fiori, e la galleria prospettica del Borromini che sembra quattro volte più lunga."
+  },
+  "text": {
+   "en": "Wed–Mon 8:30am–7:30pm (last entry 7pm), closed Tuesdays",
+   "it": "Mer–Lun 8:30–19:30 (ultimo ingresso 19), chiuso il martedì"
+  },
+  "link": "https://turismoroma.it/it/luoghi/galleria-spada",
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "19:30",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ],
+  "freeDays": [
+   {
+    "days": [
+     0
+    ],
+    "nth": 1
+   }
+  ]
+ },
+ {
+  "id": "doria-pamphilj",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Galleria Doria Pamphilj",
+   "it": "Galleria Doria Pamphilj"
+  },
+  "where": "Via del Corso 305",
+  "q": "Galleria Doria Pamphilj, Via del Corso 305, Roma",
+  "blurb": {
+   "en": "A princely family's palace on Via del Corso, still lived in: Velázquez's Innocent X, Caravaggio, Titian and the Hall of Mirrors.",
+   "it": "Il palazzo di una famiglia principesca su Via del Corso, ancora abitato: l'Innocenzo X di Velázquez, Caravaggio, Tiziano e la Galleria degli Specchi."
+  },
+  "text": {
+   "en": "Mon, Tue, Thu 9am–7pm; Fri–Sun 10am–8pm; closed Wednesdays",
+   "it": "Lun, Mar, Gio 9–19; Ven–Dom 10–20; chiuso il mercoledì"
+  },
+  "link": "https://turismoroma.it/it/luoghi/galleria-doria-pamphilj",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     4
+    ],
+    "from": "09:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   },
+   {
+    "days": [
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "20:00",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "maxxi",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "MAXXI (National Museum of 21st-Century Art)",
+   "it": "MAXXI (Museo nazionale delle arti del XXI secolo)"
+  },
+  "where": "Via Guido Reni 4A",
+  "q": "MAXXI, Via Guido Reni 4A, Roma",
+  "blurb": {
+   "en": "Zaha Hadid's building in Flaminio for contemporary art and architecture.",
+   "it": "L'edificio di Zaha Hadid al Flaminio per l'arte e l'architettura contemporanee."
+  },
+  "text": {
+   "en": "Tue–Sun 11am–7pm (last entry 6pm), closed Mondays; 24 and 31 Dec until 4pm",
+   "it": "Mar–Dom 11–19 (ultimo ingresso 18), chiuso il lunedì; 24 e 31 dicembre fino alle 16"
+  },
+  "link": "https://turismoroma.it/it/luoghi/maxxi-museo-nazionale-delle-arti-del-xxi-secolo",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "11:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "11:00",
+    "to": "16:00"
+   },
+   {
+    "dates": [
+     "2026-12-28"
+    ],
+    "from": "11:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "musei-capitolini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Capitoline Museums",
+   "it": "Musei Capitolini"
+  },
+  "where": "Piazza del Campidoglio 1",
+  "q": "Musei Capitolini, Piazza del Campidoglio 1, Roma",
+  "blurb": {
+   "en": "The world's oldest public museum, on Michelangelo's Campidoglio: the bronze Marcus Aurelius, the Capitoline Wolf, the Dying Gaul and a view over the Forum.",
+   "it": "Il museo pubblico più antico del mondo, sulla piazza di Michelangelo: il Marco Aurelio, la Lupa capitolina, il Galata morente e la vista sul Foro."
+  },
+  "text": {
+   "en": "Every day 9:30am–7:30pm (last entry 6:30pm); 24 and 31 Dec until 2pm; 1 Jan 11am–8pm",
+   "it": "Tutti i giorni 9:30–19:30 (ultimo ingresso 18:30); 24 e 31 dicembre fino alle 14; 1° gennaio 11–20"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:30",
+    "to": "19:30",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "09:30",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "mercati-traiano",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Trajan's Markets – Museum of the Imperial Fora",
+   "it": "Mercati di Traiano – Museo dei Fori Imperiali"
+  },
+  "where": "Via Quattro Novembre 94",
+  "q": "Mercati di Traiano, Via Quattro Novembre 94, Roma",
+  "blurb": {
+   "en": "Trajan's terraced market halls above the Imperial Fora, with finds from the fora and walkways over them.",
+   "it": "Le aule a terrazze dei mercati di Traiano sopra i Fori Imperiali, con i reperti dei fori e i percorsi panoramici."
+  },
+  "text": {
+   "en": "Every day 9:30am–7:30pm (last entry 6:30pm); 24 and 31 Dec until 2pm; 1 Jan 11am–8pm",
+   "it": "Tutti i giorni 9:30–19:30 (ultimo ingresso 18:30); 24 e 31 dicembre fino alle 14; 1° gennaio 11–20"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:30",
+    "to": "19:30",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "09:30",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "ara-pacis",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Ara Pacis Museum",
+   "it": "Museo dell'Ara Pacis"
+  },
+  "where": "Lungotevere in Augusta",
+  "q": "Museo dell'Ara Pacis, Lungotevere in Augusta, Roma",
+  "blurb": {
+   "en": "Augustus's Altar of Peace in Richard Meier's glass pavilion by the Tiber.",
+   "it": "L'Altare della Pace di Augusto nel padiglione di vetro di Richard Meier sul Tevere."
+  },
+  "text": {
+   "en": "Every day 9:30am–7:30pm (last entry 6:30pm); 24 and 31 Dec until 2pm; 1 Jan 11am–8pm",
+   "it": "Tutti i giorni 9:30–19:30 (ultimo ingresso 18:30); 24 e 31 dicembre fino alle 14; 1° gennaio 11–20"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:30",
+    "to": "19:30",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "09:30",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "centrale-montemartini",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Centrale Montemartini",
+   "it": "Centrale Montemartini"
+  },
+  "where": "Via Ostiense 106",
+  "q": "Centrale Montemartini, Via Ostiense 106, Roma",
+  "blurb": {
+   "en": "Ancient statues from the Capitoline collections among the turbines and diesel engines of Rome's first power station.",
+   "it": "Statue antiche delle collezioni capitoline tra turbine e motori della prima centrale elettrica di Roma."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–7pm (last entry 6pm), closed Mondays; 24 and 31 Dec until 2pm; 1 Jan 11am–8pm",
+   "it": "Mar–Dom 9–19 (ultimo ingresso 18), chiuso il lunedì; 24 e 31 dicembre fino alle 14; 1° gennaio 11–20"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "09:00",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-di-roma",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo di Roma (Palazzo Braschi)",
+   "it": "Museo di Roma (Palazzo Braschi)"
+  },
+  "where": "Piazza Navona 2",
+  "q": "Museo di Roma, Piazza di San Pantaleo 10, Roma",
+  "blurb": {
+   "en": "The city's own history in paintings, drawings and objects, in a palace overlooking Piazza Navona.",
+   "it": "La storia della città in dipinti, disegni e oggetti, in un palazzo affacciato su Piazza Navona."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–7pm (last entry 6pm), closed Mondays; 24 and 31 Dec until 2pm; 1 Jan 11am–8pm",
+   "it": "Mar–Dom 10–19 (ultimo ingresso 18), chiuso il lunedì; 24 e 31 dicembre fino alle 14; 1° gennaio 11–20"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "10:00",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-roma-trastevere",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museo di Roma in Trastevere",
+   "it": "Museo di Roma in Trastevere"
+  },
+  "where": "Piazza di Sant'Egidio 1/b",
+  "q": "Museo di Roma in Trastevere, Piazza di Sant'Egidio 1b, Roma",
+  "blurb": {
+   "en": "Exhibitions on Roman life and photography in a former convent in Trastevere.",
+   "it": "Mostre sulla vita romana e sulla fotografia in un ex convento a Trastevere."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–8pm (last entry 7pm), closed Mondays; 24 and 31 Dec until 2pm; 1 Jan 11am–8pm",
+   "it": "Mar–Dom 10–20 (ultimo ingresso 19), chiuso il lunedì; 24 e 31 dicembre fino alle 14; 1° gennaio 11–20"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "20:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "10:00",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-barracco",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Giovanni Barracco Museum of Ancient Sculpture",
+   "it": "Museo di Scultura Antica Giovanni Barracco"
+  },
+  "where": "Corso Vittorio Emanuele II 166/A",
+  "q": "Museo Barracco, Corso Vittorio Emanuele II 166, Roma",
+  "blurb": {
+   "en": "A small free collection of Egyptian, Assyrian, Greek and Roman sculpture in a little Renaissance palace.",
+   "it": "Una piccola collezione gratuita di sculture egizie, assire, greche e romane in un palazzetto rinascimentale."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–6pm, closed Mondays; 24 and 31 Dec until 2pm; 1 Jan 11am–4pm",
+   "it": "Mar–Dom 10–18, chiuso il lunedì; 24 e 31 dicembre fino alle 14; 1° gennaio 11–16"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "18:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "10:00",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "16:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-napoleonico",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Napoleonic Museum",
+   "it": "Museo Napoleonico"
+  },
+  "where": "Piazza di Ponte Umberto I 1",
+  "q": "Museo Napoleonico, Piazza di Ponte Umberto I 1, Roma",
+  "blurb": {
+   "en": "The Bonaparte family's portraits, furniture and keepsakes, free, by the Tiber.",
+   "it": "Ritratti, arredi e ricordi della famiglia Bonaparte, gratuito, sul Tevere."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–6pm (last entry 5:15pm), closed Mondays; 24 and 31 Dec until 2pm; 1 Jan 11am–4pm",
+   "it": "Mar–Dom 10–18 (ultimo ingresso 17:15), chiuso il lunedì; 24 e 31 dicembre fino alle 14; 1° gennaio 11–16"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "18:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "10:00",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "16:00"
+   }
+  ]
+ },
+ {
+  "id": "villa-torlonia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Villa Torlonia Museums",
+   "it": "Musei di Villa Torlonia"
+  },
+  "where": "Via Nomentana 70",
+  "q": "Villa Torlonia, Via Nomentana 70, Roma",
+  "blurb": {
+   "en": "The Casino Nobile, the Casina delle Civette with its Art Nouveau stained glass, and the Casino dei Principi, in the park on Via Nomentana.",
+   "it": "Il Casino Nobile, la Casina delle Civette con le vetrate liberty e il Casino dei Principi, nel parco sulla Nomentana."
+  },
+  "text": {
+   "en": "Tue–Sun 9am–7pm (last entry 6pm), closed Mondays; 24 and 31 Dec until 2pm",
+   "it": "Mar–Dom 9–19 (ultimo ingresso 18), chiuso il lunedì; 24 e 31 dicembre fino alle 14"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "19:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "09:00",
+    "to": "14:00"
+   }
+  ]
+ },
+ {
+  "id": "museo-delle-mura",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Museum of the Walls",
+   "it": "Museo delle Mura"
+  },
+  "where": "Via di Porta San Sebastiano 18",
+  "q": "Museo delle Mura, Via di Porta San Sebastiano 18, Roma",
+  "blurb": {
+   "en": "Inside Porta San Sebastiano on the Aurelian Walls, with a walk along the ramparts. Free.",
+   "it": "Dentro Porta San Sebastiano sulle Mura Aureliane, con il camminamento sulle mura. Gratuito."
+  },
+  "text": {
+   "en": "Tue–Sun 10am–4pm, closed Mondays; 24 and 31 Dec until 2pm; 1 Jan 11am–4pm",
+   "it": "Mar–Dom 10–16, chiuso il lunedì; 24 e 31 dicembre fino alle 14; 1° gennaio 11–16"
+  },
+  "link": "https://www.museiincomuneroma.it/it/informazioni_pratiche/orari_e_indirizzi",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "10:00",
+    "to": "16:00",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01",
+     "05-01"
+    ]
+   },
+   {
+    "dates": [
+     "2026-12-24",
+     "2026-12-31"
+    ],
+    "from": "10:00",
+    "to": "14:00"
+   },
+   {
+    "dates": [
+     "2027-01-01"
+    ],
+    "from": "11:00",
+    "to": "16:00"
+   }
+  ]
+ }
+]

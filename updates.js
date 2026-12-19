@@ -16,6 +16,7 @@
 const crypto = require('crypto');
 const path = require('path');
 const { romeToUtc, schedMatches } = require('./remind');
+const cities = require('./cities');
 
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const CATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'festival'];
@@ -57,8 +58,11 @@ function upcoming(it, from, days) {
   return out;
 }
 
-function create({ dataDir, readJson, writeJson, send, allListings, letter = () => null, env = process.env, log = console }) {
-  const FILE = path.join(dataDir, 'florence-updates.json'), SEEN = path.join(dataDir, 'florence-seen.json');
+// One of these per city (cities.js): its own subscribers and data files (<prefix>-updates.json, <prefix>-seen.json).
+function create({ dataDir, readJson, writeJson, send, allListings, letter = () => null, city = cities.city('florence'), env = process.env, log = console }) {
+  const FILE = path.join(dataDir, city.prefix + '-updates.json'), SEEN = path.join(dataDir, city.prefix + '-seen.json');
+  const CEN = city.name.en, CIT = city.name.it;
+  const homeQ = (q) => cities.link(city, q);   // this city's page: "/" or "/rome", with a query string
   const clean = (v) => String(v || '').replace(/^[\s"']+|[\s"']+$/g, '');
   const apiKey = clean(env.RESEND_API_KEY), from = clean(env.EMAIL_FROM) || 'DanteKnows <hello@danteknows.com>';
   const site = (clean(env.SITE_URL) || 'https://danteknows.com').replace(/\/+$/, '');
@@ -72,7 +76,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
   }
   const tokenOf = (secret, id) => crypto.createHmac('sha256', secret).update('dk-updates|' + id).digest('base64url').slice(0, 32);
   const okToken = (secret, id, t) => { const a = Buffer.from(tokenOf(secret, id)), b = Buffer.from(String(t || '')); return a.length === b.length && crypto.timingSafeEqual(a, b); };
-  const manageUrl = (secret, s, lang) => site + '/updates?s=' + encodeURIComponent(s.id) + '&t=' + tokenOf(secret, s.id) + ((lang || s.lang) === 'it' ? '&lang=it' : '');
+  const manageUrl = (secret, s, lang) => site + '/updates?' + (city.id !== 'florence' ? 'c=' + city.id + '&' : '') + 's=' + encodeURIComponent(s.id) + '&t=' + tokenOf(secret, s.id) + ((lang || s.lang) === 'it' ? '&lang=it' : '');
 
   // ---------- what is new ----------
   // Records the first time each listing key is seen. The very first run only learns what is already there (nothing is new yet).
@@ -197,7 +201,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
         const nx = nextSlot(s, Date.now());
         return html(res, lang, T[lang].youre, '<p class="lead">' + esc(T[lang].next.replace('{d}', longDate(nx, lang)).replace('{c}', listText(s.cats, lang))) + '</p>'
           + '<p class="box">' + esc(lang === 'it' ? 'Ogni email ha un link per cambiare le tue scelte o annullare l’iscrizione.' : 'Every email has a link to change what you get, or to unsubscribe.') + ' <a href="' + esc(manageUrl(d.secret, s, lang)) + '">' + esc(lang === 'it' ? 'Cambia ora' : 'Change it now') + '</a></p>'
-          + '<a class="btn" href="/' + (lang === 'it' ? '?lang=it' : '') + '">' + esc(T[lang].see) + '</a>', true);
+          + '<a class="btn" href="' + homeQ(lang === 'it' ? 'lang=it' : '') + '">' + esc(T[lang].see) + '</a>', true);
       }
       if (act === 'save') {
         const cats = CATS.filter((c) => f.getAll('cat').includes(c));
@@ -235,6 +239,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
     return html(res, lang, L.h, body);
   }
   function html(res, lang, h1, body, hero) {
+    hero = hero && city.id === 'florence';   // the picture's speech bubble names Florence
     const out = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#121212"><title>' + esc(h1) + ' · DanteKnows</title>'
       + '<style>body{margin:0;background:#121212;color:#fff;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}main{max-width:560px;margin:0 auto;padding:24px 16px 40px}a{color:#fff;text-underline-offset:3px;text-decoration-color:#e8322f}'
       + '.top{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:6px}.top span{font-family:Georgia,serif;font-size:22px}img.hero{display:block;width:100%;height:auto;margin:6px 0 0}h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:8px 0 12px}h2{font-size:15px;font-weight:600;color:#a6a6a6;margin:24px 0 8px}'
@@ -245,10 +250,10 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
       + '.opts{display:flex;flex-direction:column;gap:6px}.opts.row{flex-direction:row}.opts.row .opt{flex:1}.opt span{display:block;padding:10px 12px 10px 38px;border:1px solid #2e2e2e;border-radius:10px;position:relative;cursor:pointer;line-height:1.25}'
       + '.opt span::before{content:"";position:absolute;left:12px;top:13px;width:14px;height:14px;border-radius:50%;border:2px solid #777}.opt input:checked+span{border-color:#e8322f;background:rgba(232,50,47,.12)}.opt input:checked+span::before{border-color:#e8322f;background:radial-gradient(#e8322f 45%,transparent 50%)}'
       + '.opt small{display:block;color:#a6a6a6;font-size:13px}.opt input[type=checkbox]+span::before{border-radius:4px}.opt input[type=checkbox]:checked+span::before{background:#e8322f}p.f{color:#a6a6a6;font-size:14px;margin-top:28px}</style></head>'
-      + '<body><main><a class="top" href="/' + (lang === 'it' ? '?lang=it' : '') + '"><img src="/logo-dante-128.png" width="44" height="44" alt=""><span>DanteKnows</span></a>'
-      + (hero ? '<img class="hero" src="/dante-updates.jpg?v=1" width="900" height="595" alt="' + esc(lang === 'it' ? 'Dante: «Ecco le novità a Firenze per te»' : 'Dante: “Here’s what’s new in Florence for you”') + '">' : '')
+      + '<body><main><a class="top" href="' + homeQ(lang === 'it' ? 'lang=it' : '') + '"><img src="/logo-dante-128.png" width="44" height="44" alt=""><span>DanteKnows</span></a>'
+      + (hero ? '<img class="hero" src="/dante-updates.jpg?v=1" width="900" height="595" alt="' + esc(lang === 'it' ? 'Dante: «Ecco le novità a ' + CIT + ' per te»' : 'Dante: “Here’s what’s new in ' + CEN + ' for you”') + '">' : '')
       + '<h1>' + esc(h1) + '</h1>' + body
-      + '<p class="f"><a href="/' + (lang === 'it' ? '?lang=it' : '') + '">' + esc(T[lang].home) + '</a> · <a href="/privacy">Privacy</a></p></main></body></html>';
+      + '<p class="f"><a href="' + homeQ(lang === 'it' ? 'lang=it' : '') + '">' + esc(T[lang].home) + '</a> · <a href="/privacy">Privacy</a></p></main></body></html>';
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
     res.end(out);
   }
@@ -258,15 +263,16 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
   const btn = (href, text, solid) => '<a href="' + esc(href) + '" style="display:block;margin:0 0 10px;padding:14px 18px;border-radius:12px;text-align:center;text-decoration:none;font-size:16px;font-weight:700;' + (solid ? 'background:#e8322f;color:#ffffff' : 'border:1px solid #3a3a3a;color:#ffffff') + '">' + esc(text) + '</a>';
   const FONT = '-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif';
   function shell(lang, title, kicker, h1, inner, foot, hero, preheader) {
+    hero = hero && city.id === 'florence';   // the picture's speech bubble names Florence
     const E = (en, it) => (lang === 'it' ? it : en);
     return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>' + esc(title) + '</title></head><body style="margin:0;padding:0;background:#121212">'
       + (preheader ? '<div style="display:none;max-height:0;overflow:hidden">' + esc(preheader) + '</div>' : '')
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#121212"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;font-family:' + FONT + ';color:#ffffff">'
-      + '<tr><td style="padding:0 4px 18px"><a href="' + esc(site + (lang === 'it' ? '/?lang=it' : '/')) + '" style="text-decoration:none;color:#ffffff"><img src="' + esc(site) + '/logo-dante-128.png" width="48" height="48" alt="" style="vertical-align:middle;border:0"> <span style="font-family:Georgia,\'Times New Roman\',serif;font-size:24px;vertical-align:middle;color:#ffffff">DanteKnows</span></a></td></tr>'
-      + (hero ? '<tr><td style="padding:0 0 14px"><img src="' + esc(site) + '/dante-updates.jpg" width="520" alt="' + esc(E('Dante: “Here’s what’s new in Florence for you”', 'Dante: «Ecco le novità a Firenze per te»')) + '" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;color:#a6a6a6;font-size:14px"></td></tr>' : '')
+      + '<tr><td style="padding:0 4px 18px"><a href="' + esc(site + homeQ(lang === 'it' ? 'lang=it' : '')) + '" style="text-decoration:none;color:#ffffff"><img src="' + esc(site) + '/logo-dante-128.png" width="48" height="48" alt="" style="vertical-align:middle;border:0"> <span style="font-family:Georgia,\'Times New Roman\',serif;font-size:24px;vertical-align:middle;color:#ffffff">DanteKnows</span></a></td></tr>'
+      + (hero ? '<tr><td style="padding:0 0 14px"><img src="' + esc(site) + '/dante-updates.jpg" width="520" alt="' + esc(E('Dante: “Here’s what’s new in ' + CEN + ' for you”', 'Dante: «Ecco le novità a ' + CIT + ' per te»')) + '" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:16px;color:#a6a6a6;font-size:14px"></td></tr>' : '')
       + '<tr><td style="background:#1c1c1c;border:1px solid #2e2e2e;border-top:3px solid #e8322f;border-radius:16px;padding:22px 18px"><p style="margin:0 0 6px;color:#ff6b5e;font-size:13px;letter-spacing:.06em;text-transform:uppercase">' + esc(kicker) + '</p>'
       + '<h1 style="margin:0 0 12px;font-family:Georgia,\'Times New Roman\',serif;font-weight:400;font-size:26px;line-height:1.2;color:#ffffff">' + esc(h1) + '</h1>' + inner + '</td></tr>'
-      + '<tr><td style="padding:18px 6px 0;color:#a6a6a6;font-size:13px;line-height:1.55">' + foot + '<br><br><span style="font-family:Georgia,serif;color:#ffffff">DanteKnows</span> · ' + E('Florence, finally in one place.', 'Firenze, finalmente in un unico posto.') + '</td></tr></table></td></tr></table></body></html>';
+      + '<tr><td style="padding:18px 6px 0;color:#a6a6a6;font-size:13px;line-height:1.55">' + foot + '<br><br><span style="font-family:Georgia,serif;color:#ffffff">DanteKnows</span> · ' + E('' + CEN + ', finally in one place.', '' + CIT + ', finalmente in un unico posto.') + '</td></tr></table></td></tr></table></body></html>';
   }
   const hm12 = (s) => { const [h, m] = s.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
   const shortDay = (d, lang) => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -283,7 +289,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
     const lang = sub.lang, E = (en, it) => (lang === 'it' ? it : en), manage = manageUrl(secret, sub), n = groups.length;
     const shown = groups.slice(0, MAX_ITEMS), more = n - shown.length;
     const weekly = sub.freq === 'week';
-    const subject = (weekly ? E('What I found in Florence this week: ', 'Cosa ho trovato a Firenze questa settimana: ') : E('What I found in Florence today: ', 'Cosa ho trovato a Firenze oggi: ')) + (n === 1 ? loc(groups[0].it.title, lang) : n + E(' new for you', ' novità per te'));
+    const subject = (weekly ? E('What I found in ' + CEN + ' this week: ', 'Cosa ho trovato a ' + CIT + ' questa settimana: ') : E('What I found in ' + CEN + ' today: ', 'Cosa ho trovato a ' + CIT + ' oggi: ')) + (n === 1 ? loc(groups[0].it.title, lang) : n + E(' new for you', ' novità per te'));
     const tag = (it) => (it.ov ? (it.ov_lang ? E('In ', 'In ') + (lang === 'it' ? it.ov_lang_it || it.ov_lang : it.ov_lang) : E('Original language', 'Lingua originale')) : it.in_it ? E('In Italian', 'In italiano') : '');
     let rows = '', cur = '';
     for (const g of shown) {
@@ -291,21 +297,21 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
         cur = g.cat; const c = shown.filter((x) => x.cat === cur).length;
         rows += '<tr><td colspan="2" style="padding:20px 2px 6px"><span style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ff6b5e;font-weight:600">' + esc(LABEL[lang][cur]) + '</span> <span style="color:#a6a6a6;font-size:13px">· ' + c + E(' new', ' novità') + '</span></td></tr>';
       }
-      const it = g.it, href = site + '/?e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : ''), tg = tag(it);
+      const it = g.it, href = site + homeQ('e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : '')), tg = tag(it);
       rows += '<tr><td style="padding:12px 0;border-top:1px solid #2e2e2e"><a href="' + esc(href) + '" style="color:#ffffff;text-decoration:none;font-family:Georgia,serif;font-size:18px;line-height:1.25">' + esc(loc(it.title, lang)) + '</a>'
         + (tg ? ' <span style="display:inline-block;font-size:12px;color:#c9cdf2;background:#2a2c44;border-radius:6px;padding:1px 6px;vertical-align:2px">' + esc(tg) + '</span>' : '')
         + '<div style="color:#d6d6d6;font-size:15px;margin-top:3px"><b style="color:#ffffff;font-weight:600">' + esc(whenText(g, lang)) + '</b>' + (it.where ? ' · ' + esc(it.where) : '') + '</div></td></tr>';
     }
     const kicker = (weekly ? E('This week', 'Questa settimana') : E('Today', 'Oggi')) + ' · ' + new Date().toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
-    const h1 = n === 1 ? E('I found 1 new thing in Florence for you', 'Ho trovato 1 novità a Firenze per te') : E('I found ' + n + ' new things in Florence for you', 'Ho trovato ' + n + ' novità a Firenze per te');
+    const h1 = n === 1 ? E('I found 1 new thing in ' + CEN + ' for you', 'Ho trovato 1 novità a ' + CIT + ' per te') : E('I found ' + n + ' new things in ' + CEN + ' for you', 'Ho trovato ' + n + ' novità a ' + CIT + ' per te');
     const inner = '<p style="margin:0;color:#d6d6d6;font-size:15px;line-height:1.5">' + esc((weekly ? E('Here’s what I found this past week in ', 'Ecco cosa ho trovato nell’ultima settimana per ') : E('Here’s what I found since yesterday in ', 'Ecco cosa ho trovato da ieri per ')) + listText(sub.cats, lang) + '.') + '</p>'
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0">' + rows + '</table>'
       + (more > 0 ? '<p style="margin:12px 0 0;color:#a6a6a6;font-size:15px">' + esc(E('And ' + more + ' more on the site.', 'E altre ' + more + ' sul sito.')) + '</p>' : '')
-      + '<div style="height:16px"></div>' + btn(site + (lang === 'it' ? '/?lang=it' : '/'), E('See everything on DanteKnows', 'Vedi tutto su DanteKnows'), true);
+      + '<div style="height:16px"></div>' + btn(site + homeQ(lang === 'it' ? 'lang=it' : ''), E('See everything on DanteKnows', 'Vedi tutto su DanteKnows'), true);
     const foot = esc(E('You asked me for ' + (weekly ? 'weekly' : 'daily') + ' ' + listText(sub.cats, lang) + ' updates, so here they are.', 'Mi hai chiesto gli aggiornamenti ' + (weekly ? 'settimanali' : 'giornalieri') + ' per ' + listText(sub.cats, lang) + ': eccoli.'))
       + '<br><a href="' + esc(manage) + '" style="color:#ffffff">' + E('Manage updates', 'Gestisci aggiornamenti') + '</a> · <a href="' + esc(manage) + '" style="color:#ffffff">' + E('Unsubscribe', 'Annulla l’iscrizione') + '</a>';
     const html = shell(lang, subject, kicker, h1, inner, foot, true, shown.slice(0, 3).map((g) => loc(g.it.title, lang)).join(', '));
-    const text = [h1, ''].concat(shown.map((g) => '- ' + loc(g.it.title, lang) + ' (' + whenText(g, lang) + (g.it.where ? ', ' + g.it.where : '') + ')\n  ' + site + '/?e=' + encodeURIComponent(g.it.slug || g.it.id)), more > 0 ? E('And ' + more + ' more: ', 'E altre ' + more + ': ') + site : '', '', E('Manage or unsubscribe', 'Gestisci o annulla') + ': ' + manage, '', 'DanteKnows').join('\n');
+    const text = [h1, ''].concat(shown.map((g) => '- ' + loc(g.it.title, lang) + ' (' + whenText(g, lang) + (g.it.where ? ', ' + g.it.where : '') + ')\n  ' + site + homeQ('e=' + encodeURIComponent(g.it.slug || g.it.id))), more > 0 ? E('And ' + more + ' more: ', 'E altre ' + more + ': ') + site : '', '', E('Manage or unsubscribe', 'Gestisci o annulla') + ': ' + manage, '', 'DanteKnows').join('\n');
     return { subject, html, text, manage, key: 'dk-dig-' + sub.id + '-' + slotKey };
   }
 
@@ -316,7 +322,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
     const byId = new Map(allListings().map((it) => [it.id, it]));
     const link = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, text, k) => {
       const it = byId.get(w.refs && w.refs[k]);
-      return it ? '<a href="' + esc(site + '/?e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : '')) + '" style="color:#ffffff;text-decoration:underline;text-decoration-color:#e8322f;text-underline-offset:3px">' + text + '</a>' : text;
+      return it ? '<a href="' + esc(site + homeQ('e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : ''))) + '" style="color:#ffffff;text-decoration:underline;text-decoration-color:#e8322f;text-underline-offset:3px">' + text + '</a>' : text;
     });
     const plain = (s) => String(s || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
     const dayMs = (i) => Date.parse(w.week + 'T12:00:00Z') + i * 864e5;
@@ -324,17 +330,17 @@ function create({ dataDir, readJson, writeJson, send, allListings, letter = () =
     const dm = (i, month) => new Date(dayMs(i)).toLocaleDateString(LOCALE, { day: 'numeric', ...(month ? { month: 'long' } : {}), timeZone: 'UTC' });
     const sameMonth = new Date(dayMs(0)).getUTCMonth() === new Date(dayMs(6)).getUTCMonth();
     const span = sameMonth ? dm(0) + '–' + dm(6, true) : dm(0, true) + ' – ' + dm(6, true);
-    const subject = E('Your week in Florence, ', 'La tua settimana a Firenze, ') + span;
+    const subject = E('Your week in ' + CEN + ', ', 'La tua settimana a ' + CIT + ', ') + span;
     const rows = L.days.map((t, i) => t ? '<tr><td style="padding:14px 0;border-top:1px solid #2e2e2e"><div style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ff6b5e;font-weight:600;margin-bottom:4px">' + esc(dayName(i)) + '</div><div style="color:#d6d6d6;font-size:16px;line-height:1.5">' + link(t) + '</div></td></tr>' : '').join('');
     const inner = p(link(L.intro))
       + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0">' + rows + '</table>'
       + (L.also ? '<p style="margin:4px 0 18px;padding-top:14px;border-top:1px solid #2e2e2e;color:#a6a6a6;font-size:15px;line-height:1.5">' + link(L.also) + '</p>' : '<div style="height:16px"></div>')
-      + SIGN + btn(site + (lang === 'it' ? '/?lang=it' : '/'), E('See the whole week on DanteKnows', 'Vedi tutta la settimana su DanteKnows'), true);
+      + SIGN + btn(site + homeQ(lang === 'it' ? 'lang=it' : ''), E('See the whole week on DanteKnows', 'Vedi tutta la settimana su DanteKnows'), true);
     const foot = esc(E('You get this because you asked me for weekly updates. I write it on Mondays from the week’s listings, so check times before you go.', 'Ricevi questa email perché mi hai chiesto gli aggiornamenti settimanali. La scrivo il lunedì a partire dagli eventi della settimana: controlla gli orari prima di andare.'))
       + '<br><a href="' + esc(manage) + '" style="color:#ffffff">' + E('Stop the Monday letter', 'Niente più lettera del lunedì') + '</a> · <a href="' + esc(manage) + '" style="color:#ffffff">' + E('Unsubscribe', 'Annulla l’iscrizione') + '</a>';
     const kicker = E('Week of ', 'Settimana del ') + dm(0, true);
-    const html = shell(lang, subject, kicker, E('Here’s your week in Florence', 'Ecco la tua settimana a Firenze'), inner, foot, false, plain(L.intro));
-    const text = [E('Here’s your week in Florence', 'Ecco la tua settimana a Firenze'), '', plain(L.intro), ''].concat(L.days.map((t, i) => t ? dayName(i).toUpperCase() + '\n' + plain(t) + '\n' : '').filter(Boolean), L.also ? [plain(L.also), ''] : [], [site, '', '– Dante', '', E('Stop the Monday letter or unsubscribe', 'Niente più lettera o annulla') + ': ' + manage]).join('\n');
+    const html = shell(lang, subject, kicker, E('Here’s your week in ' + CEN + '', 'Ecco la tua settimana a ' + CIT + ''), inner, foot, false, plain(L.intro));
+    const text = [E('Here’s your week in ' + CEN + '', 'Ecco la tua settimana a ' + CIT + ''), '', plain(L.intro), ''].concat(L.days.map((t, i) => t ? dayName(i).toUpperCase() + '\n' + plain(t) + '\n' : '').filter(Boolean), L.also ? [plain(L.also), ''] : [], [site, '', '– Dante', '', E('Stop the Monday letter or unsubscribe', 'Niente più lettera o annulla') + ': ' + manage]).join('\n');
     return { subject, html, text, manage, key: 'dk-week-' + sub.id + '-' + w.week };
   }
 
