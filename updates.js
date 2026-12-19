@@ -11,6 +11,8 @@
 // with 20 screenings, or a show on several nights, counts once; markets and hand-added listings by id. Keys stay remembered for
 // 180 days after they were last seen, so a source that goes down and comes back doesn't make its listings new again.
 // Museums are left out: they are open all year and are rarely new.
+// Weekly subscribers also get Dante's letter on Monday at 8am: a day-by-day note on the week ahead, written by
+// daily-summary.js (florence-week.json). A subscriber can turn it off on the manage page (sub.letter === false).
 const crypto = require('crypto');
 const path = require('path');
 const { romeToUtc, schedMatches } = require('./remind');
@@ -20,6 +22,7 @@ const CATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 
 const FREQS = ['week', 'day'];
 const MAX_ITEMS = 15, MAX_SUBS = 20000, PER_IP_HOUR = 10, CONFIRMS_PER_DAY = 3, PENDING_DAYS = 7, KEEP_KEYS_DAYS = 180, LATE_HOURS = 12;
 const SEND_HOUR = '08:00', WEEKDAY = 4;   // Thursday, for the weekend ahead
+const LETTER_DAY = 1;   // Monday, for the week ahead
 const CHECK_MS = 10 * 60e3;
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,7 +57,7 @@ function upcoming(it, from, days) {
   return out;
 }
 
-function create({ dataDir, readJson, writeJson, send, allListings, env = process.env, log = console }) {
+function create({ dataDir, readJson, writeJson, send, allListings, letter = () => null, env = process.env, log = console }) {
   const FILE = path.join(dataDir, 'florence-updates.json'), SEEN = path.join(dataDir, 'florence-seen.json');
   const clean = (v) => String(v || '').replace(/^[\s"']+|[\s"']+$/g, '');
   const apiKey = clean(env.RESEND_API_KEY), from = clean(env.EMAIL_FROM) || 'DanteKnows <hello@danteknows.com>';
@@ -146,7 +149,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
       const lang = s.lang, E = (en, it) => (lang === 'it' ? it : en), url = manageUrl(d.secret, s);
       const active = s.status === 'active';
       const subject = active ? E('Your link to change what I send you', 'Il link per cambiare cosa ti mando') : E('Just checking it’s you: confirm your DanteKnows updates', 'Solo per essere sicuro: conferma gli aggiornamenti DanteKnows');
-      const what = listText(s.cats, lang), how = s.freq === 'day' ? E('a daily email, at 8am on days with something new', 'un’email al giorno, alle 8, solo quando c’è qualcosa di nuovo') : E('a weekly email, on Thursday mornings', 'un’email a settimana, il giovedì mattina');
+      const what = listText(s.cats, lang), how = s.freq === 'day' ? E('a daily email, at 8am on days with something new', 'un’email al giorno, alle 8, solo quando c’è qualcosa di nuovo') : E('a weekly email on Thursday mornings, plus my letter on the week ahead on Mondays', 'un’email a settimana il giovedì mattina, più la mia lettera sulla settimana il lunedì');
       const inner = active
         ? p(E('You are already getting updates at this address. Use the button to change what you get, or to stop them.', 'Ricevi già gli aggiornamenti a questo indirizzo. Usa il pulsante per cambiare cosa ricevi, o per smettere.')) + btn(url, E('Manage updates', 'Gestisci aggiornamenti'), true)
         : p(E('Just checking it was you. Tap the button and I’ll start sending you new ', 'Solo per essere sicuro che sei tu. Tocca il pulsante e comincio a mandarti le novità in ') + '<b style="color:#ffffff">' + esc(what) + '</b>' + E(' in ', ' con ') + esc(how) + '.') + btn(url, E('Yes, send me updates', 'Sì, inviami gli aggiornamenti'), true)
@@ -163,11 +166,11 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
 
   // ---------- the manage page: /updates ----------
   const T = {
-    en: { h: 'What I’ll write to you about', hPending: 'Just checking it’s you', what: 'What I tell you about', how: 'How often', week: 'Weekly digest', weekS: 'Thursday morning', day: 'Daily digest', dayS: '8am, only on days with something new', lang: 'Language',
+    en: { h: 'What I’ll write to you about', hPending: 'Just checking it’s you', what: 'What I tell you about', how: 'How often', week: 'Weekly digest', weekS: 'Thursday morning', letter: 'My letter on the week ahead', letterS: 'Monday morning, day by day', day: 'Daily digest', dayS: '8am, only on days with something new', lang: 'Language',
       save: 'Save', saved: 'Saved.', confirm: 'Yes, send me updates', confirmP: 'Tap the button to start your updates. You can change them here any time.', youre: 'You’re in. I’ll be in touch.', next: 'I’ll write first on {d}, with anything new in {c}.',
       breakH: 'Take a break', pause: 'Pause for a month', paused: 'Paused until {d}.', resume: 'Start again now', unsub: 'Unsubscribe from everything', unsubP: 'Unsubscribing deletes your address from my list straight away.',
       gone: 'You’re unsubscribed and I’ve deleted your address. Sorry to see you go. The door stays open.', bad: 'This link doesn’t work any more. If you unsubscribed, your address is already deleted.', for: 'For {e}.', pickOne: 'Pick at least one.', home: 'Back to DanteKnows', see: 'See what’s on now' },
-    it: { h: 'Di cosa ti scriverò', hPending: 'Solo per essere sicuro che sei tu', what: 'Di cosa ti scrivo', how: 'Ogni quanto', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', lang: 'Lingua',
+    it: { h: 'Di cosa ti scriverò', hPending: 'Solo per essere sicuro che sei tu', what: 'Di cosa ti scrivo', how: 'Ogni quanto', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina', letter: 'La mia lettera sulla settimana', letterS: 'Il lunedì mattina, giorno per giorno', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', lang: 'Lingua',
       save: 'Salva', saved: 'Salvato.', confirm: 'Sì, inviami gli aggiornamenti', confirmP: 'Tocca il pulsante per attivare gli aggiornamenti. Puoi cambiarli qui quando vuoi.', youre: 'Fatto. Ci sentiamo presto.', next: 'Ti scrivo per la prima volta {d}, con le novità in {c}.',
       breakH: 'Fai una pausa', pause: 'Pausa di un mese', paused: 'In pausa fino al {d}.', resume: 'Riprendi ora', unsub: 'Annulla l’iscrizione', unsubP: 'Annullando l’iscrizione cancello subito il tuo indirizzo.',
       gone: 'Iscrizione annullata e indirizzo cancellato. Mi dispiace vederti andare. La porta resta aperta.', bad: 'Questo link non è più valido. Se hai annullato l’iscrizione, il tuo indirizzo è già stato cancellato.', for: 'Per {e}.', pickOne: 'Scegline almeno una.', home: 'Torna a DanteKnows', see: 'Guarda cosa c’è ora' }
@@ -189,7 +192,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
         return html(res, lang, T[lang].h, '<p>' + esc(T[lang].gone) + '</p>');
       }
       if (act === 'confirm' && s.status === 'pending') {
-        Object.assign(s, { status: 'active', confirmed: new Date().toISOString(), since: new Date().toISOString(), lastSlot: slotOf(s, Date.now()).key });
+        Object.assign(s, { status: 'active', confirmed: new Date().toISOString(), since: new Date().toISOString(), lastSlot: slotOf(s, Date.now()).key, lastLetter: letterSlot(Date.now()).key });
         writeJson(FILE, d);
         const nx = nextSlot(s, Date.now());
         return html(res, lang, T[lang].youre, '<p class="lead">' + esc(T[lang].next.replace('{d}', longDate(nx, lang)).replace('{c}', listText(s.cats, lang))) + '</p>'
@@ -201,7 +204,8 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
         if (!cats.length) err = T[lang].pickOne;
         else {
           const freq = FREQS.includes(f.get('freq')) ? f.get('freq') : s.freq, nl = f.get('lang') === 'it' ? 'it' : 'en';
-          if (freq !== s.freq) s.lastSlot = slotOf({ freq }, Date.now()).key;   // the new rhythm starts from the next slot, not one already passed
+          if (freq !== s.freq) { s.lastSlot = slotOf({ freq }, Date.now()).key; s.lastLetter = letterSlot(Date.now()).key; }   // the new rhythm starts from the next slot, not one already passed
+          if (freq === 'week') s.letter = f.get('letter') === '1';
           Object.assign(s, { cats, freq, lang: nl }); lang = nl; writeJson(FILE, d); note = T[lang].saved;
         }
       }
@@ -221,6 +225,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
       + '<form method="post" action="' + act + '"><input type="hidden" name="action" value="save">'
       + '<h2>' + esc(L.what) + '</h2><div class="chips">' + CATS.map(chip).join('') + '</div>' + (err ? '<p class="e">' + esc(err) + '</p>' : '')
       + '<h2>' + esc(L.how) + '</h2><div class="opts">' + radio('freq', 'week', L.week, L.weekS) + radio('freq', 'day', L.day, L.dayS) + '</div>'
+      + (s.freq === 'week' ? '<div class="opts"><label class="opt"><input type="checkbox" name="letter" value="1"' + (s.letter !== false ? ' checked' : '') + '><span>' + esc(L.letter) + '<small>' + esc(L.letterS) + '</small></span></label></div>' : '<input type="hidden" name="letter" value="1">')
       + '<h2>' + esc(L.lang) + '</h2><div class="opts row">' + radio('lang', 'en', 'English') + radio('lang', 'it', 'Italiano') + '</div>'
       + '<button>' + esc(L.save) + '</button>' + (note ? '<p class="ok">' + esc(note) + '</p>' : '') + '</form>'
       + '<h2>' + esc(L.breakH) + '</h2>'
@@ -239,7 +244,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
       + '.chip input:checked+span{background:#e8322f;border-color:#e8322f}.chip input:checked+span::after{content:" ✓";font-weight:700}.chip input:focus-visible+span,.opt input:focus-visible+span{outline:3px solid #e8322f;outline-offset:2px}'
       + '.opts{display:flex;flex-direction:column;gap:6px}.opts.row{flex-direction:row}.opts.row .opt{flex:1}.opt span{display:block;padding:10px 12px 10px 38px;border:1px solid #2e2e2e;border-radius:10px;position:relative;cursor:pointer;line-height:1.25}'
       + '.opt span::before{content:"";position:absolute;left:12px;top:13px;width:14px;height:14px;border-radius:50%;border:2px solid #777}.opt input:checked+span{border-color:#e8322f;background:rgba(232,50,47,.12)}.opt input:checked+span::before{border-color:#e8322f;background:radial-gradient(#e8322f 45%,transparent 50%)}'
-      + '.opt small{display:block;color:#a6a6a6;font-size:13px}p.f{color:#a6a6a6;font-size:14px;margin-top:28px}</style></head>'
+      + '.opt small{display:block;color:#a6a6a6;font-size:13px}.opt input[type=checkbox]+span::before{border-radius:4px}.opt input[type=checkbox]:checked+span::before{background:#e8322f}p.f{color:#a6a6a6;font-size:14px;margin-top:28px}</style></head>'
       + '<body><main><a class="top" href="/' + (lang === 'it' ? '?lang=it' : '') + '"><img src="/logo-dante-128.png" width="44" height="44" alt=""><span>DanteKnows</span></a>'
       + (hero ? '<img class="hero" src="/dante-updates.jpg?v=1" width="900" height="595" alt="' + esc(lang === 'it' ? 'Dante: «Ecco le novità a Firenze per te»' : 'Dante: “Here’s what’s new in Florence for you”') + '">' : '')
       + '<h1>' + esc(h1) + '</h1>' + body
@@ -304,6 +309,35 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     return { subject, html, text, manage, key: 'dk-dig-' + sub.id + '-' + slotKey };
   }
 
+  // Dante's letter on the week ahead (Monday). `w` is daily-summary.js's weekLetter(): { week, en/it: { intro, days[7], also }, refs }.
+  const SIGN = '<p style="margin:0 0 18px;font-family:Georgia,serif;font-size:18px;color:#ffffff">– Dante</p>';
+  function weekMail(sub, w, secret) {
+    const lang = sub.lang, E = (en, it) => (lang === 'it' ? it : en), L = w[lang] || w.en, manage = manageUrl(secret, sub), LOCALE = lang === 'it' ? 'it-IT' : 'en-GB';
+    const byId = new Map(allListings().map((it) => [it.id, it]));
+    const link = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, text, k) => {
+      const it = byId.get(w.refs && w.refs[k]);
+      return it ? '<a href="' + esc(site + '/?e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : '')) + '" style="color:#ffffff;text-decoration:underline;text-decoration-color:#e8322f;text-underline-offset:3px">' + text + '</a>' : text;
+    });
+    const plain = (s) => String(s || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+    const dayMs = (i) => Date.parse(w.week + 'T12:00:00Z') + i * 864e5;
+    const dayName = (i) => { const t = new Date(dayMs(i)).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', timeZone: 'UTC' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const dm = (i, month) => new Date(dayMs(i)).toLocaleDateString(LOCALE, { day: 'numeric', ...(month ? { month: 'long' } : {}), timeZone: 'UTC' });
+    const sameMonth = new Date(dayMs(0)).getUTCMonth() === new Date(dayMs(6)).getUTCMonth();
+    const span = sameMonth ? dm(0) + '–' + dm(6, true) : dm(0, true) + ' – ' + dm(6, true);
+    const subject = E('Your week in Florence, ', 'La tua settimana a Firenze, ') + span;
+    const rows = L.days.map((t, i) => t ? '<tr><td style="padding:14px 0;border-top:1px solid #2e2e2e"><div style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ff6b5e;font-weight:600;margin-bottom:4px">' + esc(dayName(i)) + '</div><div style="color:#d6d6d6;font-size:16px;line-height:1.5">' + link(t) + '</div></td></tr>' : '').join('');
+    const inner = p(link(L.intro))
+      + '<table role="presentation" width="100%" cellspacing="0" cellpadding="0">' + rows + '</table>'
+      + (L.also ? '<p style="margin:4px 0 18px;padding-top:14px;border-top:1px solid #2e2e2e;color:#a6a6a6;font-size:15px;line-height:1.5">' + link(L.also) + '</p>' : '<div style="height:16px"></div>')
+      + SIGN + btn(site + (lang === 'it' ? '/?lang=it' : '/'), E('See the whole week on DanteKnows', 'Vedi tutta la settimana su DanteKnows'), true);
+    const foot = esc(E('You get this because you asked me for weekly updates. I write it on Mondays from the week’s listings, so check times before you go.', 'Ricevi questa email perché mi hai chiesto gli aggiornamenti settimanali. La scrivo il lunedì a partire dagli eventi della settimana: controlla gli orari prima di andare.'))
+      + '<br><a href="' + esc(manage) + '" style="color:#ffffff">' + E('Stop the Monday letter', 'Niente più lettera del lunedì') + '</a> · <a href="' + esc(manage) + '" style="color:#ffffff">' + E('Unsubscribe', 'Annulla l’iscrizione') + '</a>';
+    const kicker = E('Week of ', 'Settimana del ') + dm(0, true);
+    const html = shell(lang, subject, kicker, E('Here’s your week in Florence', 'Ecco la tua settimana a Firenze'), inner, foot, false, plain(L.intro));
+    const text = [E('Here’s your week in Florence', 'Ecco la tua settimana a Firenze'), '', plain(L.intro), ''].concat(L.days.map((t, i) => t ? dayName(i).toUpperCase() + '\n' + plain(t) + '\n' : '').filter(Boolean), L.also ? [plain(L.also), ''] : [], [site, '', '– Dante', '', E('Stop the Monday letter or unsubscribe', 'Niente più lettera o annulla') + ': ' + manage]).join('\n');
+    return { subject, html, text, manage, key: 'dk-week-' + sub.id + '-' + w.week };
+  }
+
   async function resend(payload, key) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: AbortSignal.timeout(20000),
@@ -338,6 +372,17 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     return now;
   }
 
+  // The most recent Monday 08:00 (Florence) at or before `now`, and its key: when the weekly letter goes.
+  function letterSlot(now) {
+    let d = romeDate(now);
+    for (let i = 0; i < 8; i++, d = addDays(d, -1)) {
+      const at = romeToUtc(d, SEND_HOUR);
+      if (at > now || new Date(d + 'T12:00:00Z').getUTCDay() !== LETTER_DAY) continue;
+      return { key: d, at };
+    }
+    return { key: '', at: 0 };
+  }
+
   let busy = false;
   async function tick() {
     if (busy) return; busy = true;
@@ -368,8 +413,32 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
           // otherwise lastSlot stays, so the next check (10 minutes) tries again; the Idempotency-Key stops a double send
         }
       }
+      await sendLetters(now);
     } catch (e) { log.warn('Updates check failed: ' + (e && e.message)); } finally { busy = false; }
   }
+  // Monday's letter to each weekly subscriber who hasn't turned it off. Waits (without marking anyone) until the letter is written;
+  // after LATE_HOURS that week's letter is skipped.
+  async function sendLetters(now) {
+    const slot = letterSlot(now); if (!slot.key) return;
+    const w = letter(), late = now - slot.at > LATE_HOURS * 36e5;
+    const due = read().subs.filter((s) => s.status === 'active' && s.freq === 'week' && s.letter !== false && !(s.pausedUntil && Date.parse(s.pausedUntil) > now) && s.lastLetter !== slot.key).slice(0, 50);
+    for (const s0 of due) {
+      const cur = read(), s = cur.subs.find((y) => y.id === s0.id); if (!s) continue;
+      if (late || (s.confirmed && s.confirmed > new Date(slot.at).toISOString())) { s.lastLetter = slot.key; writeJson(FILE, cur); continue; }
+      if (!w || w.week !== slot.key) return;   // not written yet: try again at the next check
+      const m = weekMail(s, w, cur.secret);
+      try {
+        await resend({ from, to: [s.email], subject: m.subject, html: m.html, text: m.text, headers: { 'List-Unsubscribe': '<' + m.manage + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }, m.key);
+        const after = read(), x = after.subs.find((y) => y.id === s.id);
+        if (x) x.lastLetter = slot.key;
+        after.stats.letters = (after.stats.letters || 0) + 1; lastSent = new Date().toISOString(); writeJson(FILE, after);
+      } catch (e) {
+        lastError = 'letter: ' + String(e.message || e).slice(0, 230); log.warn('Weekly letter ' + s.id + ' not sent: ' + lastError);
+        if (e.status === 400 || e.status === 422) { const after = read(); after.subs = after.subs.filter((y) => y.id !== s.id); writeJson(FILE, after); }
+      }
+    }
+  }
+
   function start() { setTimeout(tick, 20000); setInterval(tick, CHECK_MS).unref(); }
 
   function status() {
@@ -411,7 +480,7 @@ function create({ dataDir, readJson, writeJson, send, allListings, env = process
     return { ok: true };
   }
 
-  return { subscribe, page, tick, start, status, recordSeen, newFor, digest, adminList, adminRemove, adminResend, _read: read, slotOf };
+  return { subscribe, page, tick, start, status, recordSeen, newFor, digest, weekMail, adminList, adminRemove, adminResend, _read: read, slotOf, letterSlot };
 }
 
 module.exports = { create, catOf, keyOf, CATS };

@@ -47,7 +47,7 @@ const dailySummary = require('./daily-summary').create({ dataDir: DATA_DIR, read
 // "Remind me" emails (Resend; off until RESEND_API_KEY is set, reminders wait until then).
 const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writeJson, send, findListing });
 // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
-const updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings });
+const updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings, letter: () => dailySummary.weekLetter() });
 
 // Every listing in the page's shape: markets, museums and hand-written ones, then the feed events (marked feed: true).
 function allListings() {

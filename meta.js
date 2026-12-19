@@ -267,7 +267,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null }) {
       const sumHtml = paras.length ? '<h2>' + (li ? 'Oggi a Firenze' : 'Today in Florence') + '</h2>' + paras.map((x) => '<p>' + String(x).split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
         const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part), it = m && getIndex().get(sum.refs && sum.refs[m[2]]);
         return m ? (it ? '<a href="/?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(m[1]) + '</a>' : esc(m[1])) : esc(part);
-      }).join('') + '</p>').join('') : '';
+      }).join('') + '</p>').join('') + '<p>\u2013 Dante</p>' : '';
       out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' + sumHtml +
         '<p><a href="/?p=weekend' + ql + '">' + (li ? 'Questo fine settimana a Firenze' : 'This weekend in Florence') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' +
         list(li ? 'Prossimi eventi a Firenze' : 'Coming up in Florence', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
