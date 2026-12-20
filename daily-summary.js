@@ -115,6 +115,12 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
     return { en, it, refs };
   }
 
+  // A note speaks of its day as "today" or "tomorrow", so it only fits the slot it was written for: tomorrow's note, kept
+  // past midnight, would say "tomorrow" on the Today tab. Notes saved before `which` was stored are judged by the
+  // Florence date they were written on.
+  const romeDay = (iso) => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date(iso)); } catch { return ''; } };
+  const slotOf = (s) => s && (s.which || (romeDay(s.at) === s.day ? 'today' : 'tomorrow'));
+
   // The saved notes by day. Until 2026-12-19 the file held one note ({ day, ... }); that one is read as today's.
   const readDays = () => { const s = readJson(file, {}) || {}; return s.days && typeof s.days === 'object' ? s.days : s.day ? { [s.day]: s } : {}; };
 
@@ -129,7 +135,7 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
       for (const [which, ms] of [['today', romeToday()], ['tomorrow', romeToday() + 864e5]]) {
         const day = isoDay(ms), input = collect(list, ms), ids = [...new Set(input.eventIds)].sort();
         const cur = readDays()[day];
-        if (cur) {
+        if (cur && slotOf(cur) === which) {
           const before = new Set(cur.ids || []), changed = ids.filter((x) => !before.has(x)).length + (cur.ids || []).filter((x) => !ids.includes(x)).length;
           if (changed < Math.max(3, Math.ceil(0.2 * before.size)) || now() - Date.parse(cur.at) < REWRITE_GAP) { out[which] = 'kept'; continue; }
         }
@@ -138,7 +144,7 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
           const note = await write(ms, which, input);
           const days = readDays(), keep = {};
           for (const d of Object.keys(days)) if (d >= isoDay(romeToday())) keep[d] = days[d];   // yesterday's goes
-          keep[day] = { day, at: new Date(now()).toISOString(), ids, ...note };
+          keep[day] = { day, which, at: new Date(now()).toISOString(), ids, ...note };
           writeJson(file, { days: keep });
           log.log('Daily summary written for ' + day + ' (' + ids.length + ' events)');
           out[which] = 'written';
@@ -155,7 +161,8 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
   const pick = (s) => (s && Array.isArray(s.en) && s.en.length ? { day: s.day, en: s.en, it: s.it, refs: s.refs || {} } : null);
   // Today's note for the page, or null (none yet), with tomorrow's as .tomorrow when there is one.
   function today() {
-    const days = readDays(), t0 = romeToday(), t = pick(days[isoDay(t0)]), tm = pick(days[isoDay(t0 + 864e5)]);
+    const days = readDays(), t0 = romeToday(), td = days[isoDay(t0)], tmd = days[isoDay(t0 + 864e5)];
+    const t = slotOf(td) === 'today' ? pick(td) : null, tm = slotOf(tmd) === 'tomorrow' ? pick(tmd) : null;   // yesterday's "tomorrow" note waits for its rewrite
     if (!t) return tm ? { day: isoDay(t0), en: [], it: [], refs: {}, tomorrow: tm } : null;
     return tm ? { ...t, tomorrow: tm } : t;
   }
