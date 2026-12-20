@@ -2181,5 +2181,40 @@
       "en": "CCN Boboli with Confesercenti Firenze and the Comune di Firenze",
       "it": "CCN Boboli con Confesercenti Firenze e Comune di Firenze"
     }
+  },
+  {
+    "id": "gospel-san-miniato-2026",
+    "kind": "event",
+    "cat": "music",
+    "icon": "music",
+    "sync": true,
+    "title": {
+      "en": "Accendi la tua Luce: Light Gospel Choir",
+      "it": "Accendi la tua Luce: Light Gospel Choir"
+    },
+    "where": "Basilica di San Miniato al Monte, Via delle Porte Sante 34",
+    "q": "Basilica di San Miniato al Monte, Via delle Porte Sante 34, Firenze",
+    "blurb": {
+      "en": "Florence's Light Gospel Choir, led by Letizia Dei with Federico Pacini on keys and Marco Corsinotti on percussion, sings the great gospel classics in the Romanesque basilica on the hill above the city. A Christmas benefit for the Associazione Tumori Toscana, which cares for cancer patients at home. Free offering; booking was required and the 200 places are now full.",
+      "it": "Il Light Gospel Choir di Firenze, diretto da Letizia Dei con Federico Pacini alle tastiere e Marco Corsinotti alle percussioni, canta i grandi classici del gospel nella basilica romanica sulla collina sopra la città. Un concerto di Natale a favore dell'Associazione Tumori Toscana, che assiste a domicilio i malati di tumore. Offerta libera; la prenotazione era obbligatoria e i 200 posti sono esauriti."
+    },
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-20"
+        ],
+        "from": "16:00"
+      }
+    ],
+    "text": {
+      "en": "Sun 20 Dec, 4pm",
+      "it": "Dom 20 dic, 16"
+    },
+    "link": "https://associazionetumoritoscana.it/2026/09/18/concerto-gospel/",
+    "price": 0,
+    "organizer": {
+      "en": "Associazione Tumori Toscana with the Light Gospel Choir",
+      "it": "Associazione Tumori Toscana con il Light Gospel Choir"
+    }
   }
 ]
