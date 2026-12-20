@@ -744,6 +744,130 @@ async function bifEvents(src, now, known = new Map()) {
   return out;
 }
 
+// ---- Churches: concerts and talks that Florence's churches post on their own sites (often only there, and often only days ahead) ----
+// What a church event is: a concert (music) or a talk, reading, film or presentation (talks). Masses, blessings, feasts and prayers are left out.
+const CHURCH_SKIP = /\b(messa|messe|benedizion|celebrazion|liturgi|solennit|vespri|lodi\b|novena|adorazione|preghiera|veglia|rosario|commemorazione|processione|giochi|orari)/i;
+const churchCategory = (text) => /concert/i.test(text) || !/presentazion|conferenz|libro|convegn|incontro|dialogo/i.test(text) && /music|coro\b|choir|gospel|organo|orchestra|quartet|quartett|cello|chitarr|pianofort|violin|recital|cantat|madrigal|ensemble|requiem|magnificat/i.test(text) ? 'music' : /proiezion|film\b|documentari/i.test(text) ? 'film' : 'talks';
+const firstImg = (html) => { const m = /<img[^>]+src="(https?:\/\/[^"]+\.(?:jpe?g|png|webp))"/i.exec(String(html || '')); return m ? m[1] : ''; };
+const clockOf = (h, m) => String(+h).padStart(2, '0') + ':' + String(m || '00').padStart(2, '0');
+
+// San Miniato al Monte (sanminiatoalmonte.it): WordPress posts in the "Eventi" category, each titled with its day and hour:
+// "Domenica 20 dicembre 2026, ore 16: «Accendi la tua luce». Concerto del Light Gospel Choir …" (also "alle ore 19", "dalle ore 9.30", two days joined by "e").
+const isSanMiniato = (src) => src.type === 'sanminiato';
+function sanMiniatoPosts(posts, todayIso) {
+  const out = [];
+  for (const p of Array.isArray(posts) ? posts : []) {
+    const full = decode0(decode0(String(p && p.title && p.title.rendered || ''))).replace(/\s+/g, ' ').trim();
+    const m = /^(?:\S+\s+)?(\d{1,2})\s+([a-zà]+)\s+(\d{4})(?:\s+e\s+\S+\s+\d{1,2}\s+[a-zà]+\s+\d{4})?\s*,?\s*(?:(?:dalle\s+|alle\s+)?ore\s+(\d{1,2})(?:[.:](\d{2}))?)?[^:]*?:\s*(.+)$/i.exec(full);
+    if (!m) continue;
+    const date = itDate(m[1], m[2], m[3], todayIso); if (!date || date < todayIso) continue;
+    const rest = m[6].trim(); if (CHURCH_SKIP.test(rest) && !/concert/i.test(rest)) continue;
+    // «Title». Description → title from the quotes, the rest is the description; otherwise the whole line is the title.
+    const q = /^«([^»]+)»\.?\s*(.*)$/.exec(rest);
+    let title = q ? q[1].replace(/^[“"]|[”"]$/g, '') : rest, lead = q ? q[2] : '';
+    if (!q && title.length > 110) { const cut = title.search(/\.\s|,\s/); if (cut > 20 && cut < 110) { lead = title.slice(cut + 1).trim(); title = title.slice(0, cut); } }
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+    const body = shortText(decode0(String(p.excerpt && p.excerpt.rendered || '').replace(/<[^>]+>/g, ' ')).replace(/^[^:]{0,60}\d{4}[^:]{0,30}:\s*/, ''));
+    const desc = [lead && lead.charAt(0).toUpperCase() + lead.slice(1).replace(/\.?$/, '.'), body].filter(Boolean).join(' ').slice(0, 600);
+    const image = firstImg(p.content && p.content.rendered);
+    out.push({ uid: ('sanminiato|' + p.link).slice(0, 200), title: title.slice(0, 120), date, endDate: date, from: m[4] ? clockOf(m[4], m[5]) : '', to: '',
+      where: 'Basilica di San Miniato al Monte, Via delle Porte Sante 34', url: p.link, category: churchCategory(rest), desc, ...(image ? { image } : {}) });
+  }
+  return out;
+}
+async function sanMiniatoEvents(src, now) {
+  const origin = new URL(src.url).origin, since = romeParts(now.getTime() - 120 * 864e5).date;
+  const cats = JSON.parse(await fetchText(origin + '/wp-json/wp/v2/categories?search=eventi&_fields=id,slug')), cat = (Array.isArray(cats) && (cats.find((c) => c.slug === 'eventi') || cats[0]) || {}).id;
+  return sanMiniatoPosts(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/posts?per_page=40&_fields=date,link,title,excerpt,content' + (cat ? '&categories=' + cat : '') + '&after=' + since + 'T00:00:00')), romeParts(now.getTime()).date);
+}
+
+// Santo Spirito (basilicasantospirito.it): its own event type in WordPress (ssp_event) with start, end, kind and place:
+// kind "musica" (music) and "incontri" (talks) are kept, "religiosi" (celebrations) and the rest are left out.
+const isSantoSpirito = (src) => src.type === 'santospirito';
+function santoSpiritoEvents0(list, todayIso) {
+  const out = [];
+  for (const e of Array.isArray(list) ? list : []) {
+    const mt = (e && e.meta) || {}, kind = String(mt._ssp_kind || ''), category = kind === 'musica' ? 'music' : kind === 'incontri' ? 'talks' : '';
+    if (!category) continue;
+    const s = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec(String(mt._ssp_start || '')), en = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec(String(mt._ssp_end || ''));
+    if (!s) continue;
+    const date = s[1], endDate = en && en[1] > date && en[1] <= addDays(date, 30) ? en[1] : date; if (endDate < todayIso) continue;
+    const allDay = String(mt._ssp_all_day) === 'true' || mt._ssp_all_day === true || mt._ssp_time_mode !== 'time';
+    const to = !allDay && en && String(mt._ssp_end_known) === 'true' && en[1] === date && en[2] !== '23:59' ? en[2] : '';
+    const title = decode0(decode0(String(e.title && e.title.rendered || ''))).replace(/\s+/g, ' ').trim(); if (!title) continue;
+    const place = decode0(String(mt._ssp_location || '')).replace(/,\s*Firenze$/i, '').trim() || 'Basilica di Santo Spirito';
+    if (/\b(prato|pistoia|siena|arezzo|empoli|fiesole|roma|pisa)\b/i.test(place)) continue;   // held in another town
+    const cost = String(mt._ssp_cost || '').trim();
+    out.push({ uid: ('santospirito|' + e.link).slice(0, 200), title: title.slice(0, 120), date, endDate, from: allDay ? '' : s[2], to,
+      where: (/santo spirito/i.test(place) ? 'Basilica di Santo Spirito, Piazza Santo Spirito 30' : place).slice(0, 160), url: e.link, category,
+      desc: shortText(decode0(String(e.excerpt && e.excerpt.rendered || '').replace(/<[^>]+>/g, ' '))), ...(/^0([.,]0+)?$/.test(cost) ? { priceMin: 0, priceMax: 0 } : {}) });
+  }
+  return out;
+}
+async function santoSpiritoEvents(src, now) {
+  const origin = new URL(src.url).origin, today = romeParts(now.getTime()).date, all = [];
+  for (let page = 1; page <= 3; page++) {   // newest posts first; an event is usually posted a few weeks ahead
+    let list; try { list = JSON.parse(await fetchText(origin + '/wp-json/wp/v2/ssp_event?per_page=50&page=' + page + '&_fields=link,title,excerpt,meta')); } catch (e) { if (page === 1) throw e; break; }
+    if (!Array.isArray(list) || !list.length) break;
+    all.push(...list); if (list.length < 50) break;
+  }
+  return santoSpiritoEvents0(all, today);
+}
+
+// Santa Croce (santacroceopera.it/news-eventi/categorie/eventi/): cards with a title and a line like "Mercoledì 16 dicembre ore 18.30 Cenacolo di Santa Croce" (no year).
+// A card whose line gives no day is read from its own page (cached as e.page); a card still without a day is left out.
+const isSantaCroce = (src) => src.type === 'santacroce';
+function santaCroceCards(html, origin) {
+  const out = [];
+  for (const m of String(html || '').matchAll(/<a href="(\/news-eventi\/[^"]+)" class="card[^>]*>[\s\S]*?card__header__title">([\s\S]*?)<\/h2>[\s\S]*?card__body">([\s\S]*?)<\/div>/g)) {
+    if (/\/categorie\//.test(m[1])) continue;
+    out.push({ url: origin + m[1], title: decode0(decode0(m[2].replace(/<[^>]+>/g, ''))).replace(/\s+/g, ' ').trim(), line: decode0(decode0(m[3].replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim() });
+  }
+  return out;
+}
+// "Venerdì 4 dicembre alle 21.00", "sabato 12 settembre", "Dal 24 al 27 settembre" (a run: first and last day), "13 giugno 2026".
+function santaCroceWhen(text, todayIso) {
+  const t = String(text || '');
+  const run = /\bdal\s+(\d{1,2})(?:\s+([a-zà]+))?\s+al\s+(\d{1,2})\s+([a-zà]+)(?:\s+(\d{4}))?/i.exec(t);
+  const one = /\b(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+(\d{4}))?/i.exec(t);
+  const hour = /\b(?:ore|alle|alle ore)\s+(\d{1,2})(?:[.:](\d{2}))?/i.exec(t);
+  if (run && IT_MONTHS[run[4].toLowerCase()]) {
+    const date = itDate(run[1], run[2] || run[4], run[5], todayIso), endDate = itDate(run[3], run[4], run[5], todayIso);
+    if (date && endDate) return { date, endDate: endDate >= date ? endDate : date, from: '' };
+  }
+  if (!one) return null;
+  const date = itDate(one[1], one[2], one[3], todayIso); if (!date) return null;
+  return { date, endDate: date, from: hour ? clockOf(hour[1], hour[2]) : '' };
+}
+function santaCroceDetail(html) {
+  const main = String(html || '').replace(/[\s\S]*?<main[^>]*>/i, '').replace(/<footer[\s\S]*$/i, '');
+  const text = decode0(decode0(main.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').trim();
+  const desc = /<meta\s+name="description"\s+content="([^"]*)"/i.exec(String(html || ''));
+  return { text: text.slice(0, 3000), desc: desc ? shortText(decode0(decode0(desc[1]))) : '' };
+}
+async function santaCroceEvents(src, now, known = new Map()) {
+  const origin = new URL(src.url).origin, today = romeParts(now.getTime()).date, out = [];
+  const cards = santaCroceCards(await fetchText(src.url), origin);
+  let fetched = 0;
+  for (const c of cards) {
+    if (CHURCH_SKIP.test(c.title) && !/concert/i.test(c.title)) continue;
+    let d = known.get(c.url);
+    if (!d && fetched < 12) {
+      fetched++; await new Promise((r) => setTimeout(r, 400));
+      try { d = { ...santaCroceDetail(await fetchText(c.url)), src: c.url }; } catch { d = null; }
+    }
+    // The card's own line first (it is written for the date); the page's text only when the card gives no day.
+    const lineWhen = santaCroceWhen(c.line, today);
+    const pageWhen = d && santaCroceWhen(d.text, today);
+    const when = lineWhen ? { ...lineWhen, from: lineWhen.from || (pageWhen && pageWhen.date === lineWhen.date ? pageWhen.from : '') } : pageWhen;
+    if (!when || when.endDate < today || when.date > addDays(today, HORIZON_DAYS)) continue;
+    const place = /cenacolo/i.test(c.line + ' ' + c.title) ? 'Cenacolo di Santa Croce, Piazza Santa Croce 16' : 'Basilica di Santa Croce, Piazza Santa Croce 16';
+    out.push({ uid: ('santacroce|' + c.url).slice(0, 200), title: c.title.slice(0, 120), date: when.date, endDate: when.endDate, from: when.from, to: '',
+      where: place, url: c.url, category: churchCategory(c.title + ' ' + c.line), desc: (d && d.desc) || shortText(c.line), ...(d ? { page: d } : {}) });
+  }
+  return out;
+}
+
 // ---- FirenzeToday (firenzetoday.it/eventi/): a local news site's event listings, pages /eventi/pag/N/. Cards give a type ("Concerti", "Mostre") and a link;
 // each event's page has schema.org Event data (headline, dates, place with its town) and a "Quando" block with the hour. Jordan asked for it on 2026-12-14
 // knowing the site's notice says its content may not be scraped without Citynews' permission: so only the facts are kept (title, date, hour, place, price)
@@ -905,7 +1029,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : [];
+      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : isSanMiniato(src) ? [await sanMiniatoEvents(src, now)] : isSantoSpirito(src) ? [await santoSpiritoEvents(src, now)] : isSantaCroce(src) ? [await santaCroceEvents(src, now, pageKnown)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.
@@ -938,4 +1062,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { ftListing, ftDetail, sameEvent, bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { sanMiniatoPosts, santoSpiritoEvents0, santaCroceCards, santaCroceWhen, ftListing, ftDetail, sameEvent, bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

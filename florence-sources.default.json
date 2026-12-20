@@ -109,5 +109,20 @@
     "name": "FirenzeToday",
     "type": "firenzetoday",
     "url": "https://www.firenzetoday.it/eventi/"
+  },
+  {
+    "name": "San Miniato al Monte",
+    "type": "sanminiato",
+    "url": "https://sanminiatoalmonte.it/"
+  },
+  {
+    "name": "Basilica di Santo Spirito",
+    "type": "santospirito",
+    "url": "https://www.basilicasantospirito.it/calendario/"
+  },
+  {
+    "name": "Basilica di Santa Croce",
+    "type": "santacroce",
+    "url": "https://www.santacroceopera.it/news-eventi/categorie/eventi/"
   }
 ]
