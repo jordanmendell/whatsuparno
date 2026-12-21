@@ -1,0 +1,812 @@
+[
+  {
+    "id": "duomo",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Duomo di Milano (cathedral, terraces and museum)",
+      "it": "Duomo di Milano (cattedrale, terrazze e museo)"
+    },
+    "where": "Piazza del Duomo",
+    "q": "Duomo di Milano, Piazza del Duomo, Milano",
+    "blurb": {
+      "en": "The great Gothic cathedral, with walks among the spires on the rooftop terraces (stairs or lift) and the Duomo Museum. Shoulders and knees must be covered; there are security checks at the entrance. The museum is closed on Wednesdays.",
+      "it": "La grande cattedrale gotica, con la passeggiata tra le guglie sulle terrazze (a piedi o in ascensore) e il Museo del Duomo. Spalle e ginocchia coperte; controlli di sicurezza all'ingresso. Il museo è chiuso il mercoledì."
+    },
+    "text": {
+      "en": "Every day about 9am–7pm (last entry about 6:10pm); may change for services and events",
+      "it": "Tutti i giorni indicativamente 9–19 (ultimo ingresso verso le 18:10); può cambiare per funzioni ed eventi"
+    },
+    "link": "https://www.duomomilano.it/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "19:00"
+      }
+    ]
+  },
+  {
+    "id": "cenacolo",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "The Last Supper (Cenacolo Vinciano)",
+      "it": "Cenacolo Vinciano (Ultima Cena)"
+    },
+    "where": "Piazza Santa Maria delle Grazie 2",
+    "q": "Cenacolo Vinciano, Piazza Santa Maria delle Grazie, Milano",
+    "blurb": {
+      "en": "Leonardo's Last Supper in the refectory of Santa Maria delle Grazie. Visits are 15 minutes in small groups and must always be booked, often weeks ahead. Free on the first Sunday of the month, with tickets released online the Wednesday before at noon.",
+      "it": "L'Ultima Cena di Leonardo nel refettorio di Santa Maria delle Grazie. Visite di 15 minuti a piccoli gruppi, sempre su prenotazione, spesso con settimane di anticipo. Gratis la prima domenica del mese, con biglietti online dal mercoledì precedente a mezzogiorno."
+    },
+    "text": {
+      "en": "Tue–Sun 8:15am–7pm, booking required; closed Mondays, 25 Dec and 1 Jan",
+      "it": "Mar–Dom 8:15–19, solo su prenotazione; chiuso lunedì, 25 dicembre e 1° gennaio"
+    },
+    "link": "https://cenacolovinciano.org/info/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:15",
+        "to": "19:00",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      }
+    ],
+    "freeDays": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "id": "brera",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Pinacoteca di Brera",
+      "it": "Pinacoteca di Brera"
+    },
+    "where": "Via Brera 28",
+    "q": "Pinacoteca di Brera, Via Brera 28, Milano",
+    "blurb": {
+      "en": "Milan's great picture gallery: Mantegna's Dead Christ, Raphael's Marriage of the Virgin, Piero della Francesca, Caravaggio and Hayez's The Kiss. One Grande Brera ticket also covers Palazzo Citterio.",
+      "it": "La grande pinacoteca di Milano: il Cristo morto di Mantegna, lo Sposalizio della Vergine di Raffaello, Piero della Francesca, Caravaggio e il Bacio di Hayez. Il biglietto Grande Brera vale anche per Palazzo Citterio."
+    },
+    "text": {
+      "en": "Tue–Sun 8:30am–7:15pm; closed Mondays and 25 Dec",
+      "it": "Mar–Dom 8:30–19:15; chiuso lunedì e 25 dicembre"
+    },
+    "link": "https://cultura.gov.it/luogo/pinacoteca-di-brera-1",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:30",
+        "to": "19:15",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ],
+    "freeDays": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "id": "citterio",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Palazzo Citterio",
+      "it": "Palazzo Citterio"
+    },
+    "where": "Via Brera 12–14",
+    "q": "Palazzo Citterio, Via Brera 12, Milano",
+    "blurb": {
+      "en": "The 20th-century wing of the Grande Brera, opened in 2024: the Jesi and Vitali collections with Boccioni, Morandi, Modigliani and Picasso. Free on the first Sunday of the month with booking.",
+      "it": "L'ala del Novecento della Grande Brera, aperta nel 2024: le collezioni Jesi e Vitali con Boccioni, Morandi, Modigliani e Picasso. Gratis la prima domenica del mese con prenotazione."
+    },
+    "text": {
+      "en": "Tue–Sun 8:30am–7:15pm; closed Mondays and 25 Dec",
+      "it": "Mar–Dom 8:30–19:15; chiuso lunedì e 25 dicembre"
+    },
+    "link": "https://cultura.gov.it/luogo/palazzo-citterio",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:30",
+        "to": "19:15",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ],
+    "freeDays": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "id": "castello",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Castello Sforzesco museums",
+      "it": "Musei del Castello Sforzesco"
+    },
+    "where": "Piazza Castello",
+    "q": "Castello Sforzesco, Piazza Castello, Milano",
+    "blurb": {
+      "en": "One ticket for the castle's museums: Michelangelo's last work, the Rondanini Pietà, the Sala delle Asse painted by Leonardo, ancient art and armour, the picture gallery, Egyptian finds and musical instruments. The courtyards are free, every day 7am–7:30pm. Free on the first Sunday of the month, and on the first and third Tuesday from 2pm.",
+      "it": "Un unico biglietto per i musei del Castello: l'ultima opera di Michelangelo, la Pietà Rondanini, la Sala delle Asse dipinta da Leonardo, arte antica e armeria, la pinacoteca, la galleria egizia e gli strumenti musicali. I cortili sono gratuiti, tutti i giorni 7–19:30. Gratis la prima domenica del mese e il primo e terzo martedì dalle 14."
+    },
+    "text": {
+      "en": "Tue–Sun 10am–5:30pm (last entry 4:30pm); closed Mondays, 25 Dec and 1 Jan",
+      "it": "Mar–Dom 10–17:30 (ultimo ingresso 16:30); chiuso lunedì, 25 dicembre e 1° gennaio"
+    },
+    "link": "https://www.milanocastello.it/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:30",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      }
+    ],
+    "freeDays": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "id": "novecento",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Museo del Novecento",
+      "it": "Museo del Novecento"
+    },
+    "where": "Piazza del Duomo 8 (Palazzo dell'Arengario)",
+    "q": "Museo del Novecento, Piazza del Duomo 8, Milano",
+    "blurb": {
+      "en": "Italian 20th-century art in the Arengario on Piazza Duomo: Pellizza's Fourth Estate, the Futurists, Morandi, de Chirico and Fontana's neon spiral above a big window onto the cathedral. Free on the first Sunday of the month, and on the first and third Tuesday from 2pm.",
+      "it": "L'arte italiana del Novecento nell'Arengario in piazza Duomo: il Quarto Stato di Pellizza, i futuristi, Morandi, de Chirico e il neon di Fontana affacciato sul Duomo. Gratis la prima domenica del mese e il primo e terzo martedì dalle 14."
+    },
+    "text": {
+      "en": "Tue–Sun 10am–7:30pm, Thursdays until 10:30pm (last entry an hour before); closed Mondays",
+      "it": "Mar–Dom 10–19:30, giovedì fino alle 22:30 (ultimo ingresso un'ora prima); chiuso lunedì"
+    },
+    "link": "https://www.museodelnovecento.org/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "19:30",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      },
+      {
+        "days": [
+          4
+        ],
+        "from": "10:00",
+        "to": "22:30",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      }
+    ],
+    "freeDays": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "id": "gam",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "GAM – Galleria d'Arte Moderna",
+      "it": "GAM – Galleria d'Arte Moderna"
+    },
+    "where": "Via Palestro 16 (Villa Reale)",
+    "q": "GAM Galleria d'Arte Moderna, Via Palestro 16, Milano",
+    "blurb": {
+      "en": "19th-century painting and sculpture in the neoclassical Villa Reale, from Canova and Hayez to the Divisionists, plus the Grassi and Vismara collections with Manet, Van Gogh and Cézanne. Free on the first Sunday of the month, and on the first and third Tuesday from 2pm.",
+      "it": "Pittura e scultura dell'Ottocento nella neoclassica Villa Reale, da Canova e Hayez ai divisionisti, con le collezioni Grassi e Vismara: Manet, Van Gogh e Cézanne. Gratis la prima domenica del mese e il primo e terzo martedì dalle 14."
+    },
+    "text": {
+      "en": "Tue–Sun 10am–5:30pm (last entry 4:30pm); closed Mondays, 25 Dec and 1 Jan",
+      "it": "Mar–Dom 10–17:30 (ultimo ingresso 16:30); chiuso lunedì, 25 dicembre e 1° gennaio"
+    },
+    "link": "https://www.gam-milano.com/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:30",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      }
+    ],
+    "freeDays": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1
+      }
+    ]
+  },
+  {
+    "id": "palazzo-reale",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Palazzo Reale",
+      "it": "Palazzo Reale"
+    },
+    "where": "Piazza del Duomo 12",
+    "q": "Palazzo Reale, Piazza del Duomo 12, Milano",
+    "blurb": {
+      "en": "The former royal palace beside the Duomo, now Milan's main venue for big art exhibitions (tickets per show).",
+      "it": "L'ex palazzo reale accanto al Duomo, oggi la sede principale delle grandi mostre d'arte a Milano (biglietto per ogni mostra)."
+    },
+    "text": {
+      "en": "Tue–Sun 10am–7:30pm, Thursdays until 10:30pm; 24 and 31 Dec 10am–2:30pm, 25 Dec 2:30–6:30pm; closed Mondays",
+      "it": "Mar–Dom 10–19:30, giovedì fino alle 22:30; 24 e 31 dicembre 10–14:30, 25 dicembre 14:30–18:30; chiuso lunedì"
+    },
+    "link": "https://www.palazzorealemilano.it/",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24",
+          "2026-12-31"
+        ],
+        "from": "10:00",
+        "to": "14:30"
+      },
+      {
+        "dates": [
+          "2026-12-25"
+        ],
+        "from": "14:30",
+        "to": "18:30"
+      },
+      {
+        "days": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "19:30",
+        "exceptDates": [
+          "12-24",
+          "12-25",
+          "12-31"
+        ]
+      },
+      {
+        "days": [
+          4
+        ],
+        "from": "10:00",
+        "to": "22:30",
+        "exceptDates": [
+          "12-24",
+          "12-25",
+          "12-31"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mudec",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Mudec – Museum of Cultures",
+      "it": "Mudec – Museo delle Culture"
+    },
+    "where": "Via Tortona 56",
+    "q": "Mudec, Via Tortona 56, Milano",
+    "blurb": {
+      "en": "David Chipperfield's museum in the old Ansaldo works in Tortona: world cultures and big exhibitions (Matisse until 21 Feb 2027, also open Monday afternoons).",
+      "it": "Il museo di David Chipperfield nelle ex acciaierie Ansaldo in zona Tortona: culture del mondo e grandi mostre (Matisse fino al 21 febbraio 2027, aperta anche il lunedì pomeriggio)."
+    },
+    "text": {
+      "en": "Tue–Sun 9:30am–7:30pm, Thursdays until 10:30pm (last entry an hour before); 24 and 31 Dec 9:30am–2pm, 25 Dec and 1 Jan 2:30–7:30pm",
+      "it": "Mar–Dom 9:30–19:30, giovedì fino alle 22:30 (ultimo ingresso un'ora prima); 24 e 31 dicembre 9:30–14, 25 dicembre e 1° gennaio 14:30–19:30"
+    },
+    "link": "https://www.mudec.it/informazioni/",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24",
+          "2026-12-31"
+        ],
+        "from": "09:30",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2026-12-25",
+          "2027-01-01"
+        ],
+        "from": "14:30",
+        "to": "19:30"
+      },
+      {
+        "dates": [
+          "2027-01-04"
+        ],
+        "from": "09:30",
+        "to": "19:30"
+      },
+      {
+        "days": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "19:30",
+        "exceptDates": [
+          "12-24",
+          "12-25",
+          "12-31",
+          "01-01"
+        ]
+      },
+      {
+        "days": [
+          4
+        ],
+        "from": "09:30",
+        "to": "22:30",
+        "exceptDates": [
+          "12-24",
+          "12-25",
+          "12-31",
+          "01-01"
+        ]
+      },
+      {
+        "days": [
+          1
+        ],
+        "range": [
+          "2026-12-21",
+          "2027-02-21"
+        ],
+        "from": "14:30",
+        "to": "19:30",
+        "exceptDates": [
+          "01-04"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ambrosiana",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Pinacoteca Ambrosiana",
+      "it": "Pinacoteca Ambrosiana"
+    },
+    "where": "Piazza Pio XI 2",
+    "q": "Pinacoteca Ambrosiana, Piazza Pio XI 2, Milano",
+    "blurb": {
+      "en": "Cardinal Federico Borromeo's gallery and library: Caravaggio's Basket of Fruit, Raphael's cartoon for the School of Athens, Leonardo's Musician and pages of the Codex Atlanticus. A visit takes about 90 minutes.",
+      "it": "La pinacoteca e la biblioteca del cardinale Federico Borromeo: la Canestra di Caravaggio, il cartone della Scuola di Atene di Raffaello, il Musico di Leonardo e fogli del Codice Atlantico. La visita dura circa 90 minuti."
+    },
+    "text": {
+      "en": "Every day except Wednesday 10am–6pm (ticket office closes 5:15pm); over the holidays also open Wed 23 and 30 Dec and 6 Jan; 24 Dec until 4pm, 31 Dec until 2pm, 1 Jan 2–7pm, closed 25 Dec",
+      "it": "Tutti i giorni tranne il mercoledì 10–18 (biglietteria fino alle 17:15); nelle feste aperto anche mercoledì 23 e 30 dicembre e 6 gennaio; 24 dicembre fino alle 16, 31 dicembre fino alle 14, 1° gennaio 14–19, chiuso il 25 dicembre"
+    },
+    "link": "https://www.ambrosiana.it/ambrosiana-info/info-e-biglietti/",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24"
+        ],
+        "from": "10:00",
+        "to": "16:00"
+      },
+      {
+        "dates": [
+          "2026-12-31"
+        ],
+        "from": "10:00",
+        "to": "14:00"
+      },
+      {
+        "dates": [
+          "2027-01-01"
+        ],
+        "from": "14:00",
+        "to": "19:00"
+      },
+      {
+        "dates": [
+          "2026-12-23",
+          "2026-12-30",
+          "2027-01-06"
+        ],
+        "from": "10:00",
+        "to": "18:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "12-24",
+          "12-25",
+          "12-31",
+          "01-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "poldi-pezzoli",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Museo Poldi Pezzoli",
+      "it": "Museo Poldi Pezzoli"
+    },
+    "where": "Via Manzoni 12",
+    "q": "Museo Poldi Pezzoli, Via Manzoni 12, Milano",
+    "blurb": {
+      "en": "A 19th-century collector's house museum: Pollaiolo's Portrait of a Young Woman, Botticelli, Mantegna, Piero della Francesca, armour, clocks and the Dante study.",
+      "it": "La casa museo di un collezionista dell'Ottocento: il Ritratto di giovane donna del Pollaiolo, Botticelli, Mantegna, Piero della Francesca, armi, orologi e lo studiolo dantesco."
+    },
+    "text": {
+      "en": "Every day except Tuesday 10am–6pm (last entry 5:30pm); closed 25 Dec and 1 Jan",
+      "it": "Tutti i giorni tranne il martedì 10–18 (ultimo ingresso 17:30); chiuso 25 dicembre e 1° gennaio"
+    },
+    "link": "https://museopoldipezzoli.it/visita/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "12-08",
+          "12-25",
+          "01-01",
+          "04-25",
+          "05-01",
+          "08-15",
+          "11-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bagatti-valsecchi",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Museo Bagatti Valsecchi",
+      "it": "Museo Bagatti Valsecchi"
+    },
+    "where": "Via Gesù 5",
+    "q": "Museo Bagatti Valsecchi, Via Gesù 5, Milano",
+    "blurb": {
+      "en": "Two brothers' Renaissance-style home in the fashion district, furnished with 15th- and 16th-century paintings, furniture and objects, kept as they left it.",
+      "it": "La casa in stile rinascimentale di due fratelli nel quadrilatero della moda, arredata con dipinti, mobili e oggetti del Quattro e Cinquecento, rimasta com'era."
+    },
+    "text": {
+      "en": "Wed–Sun 10am–6pm; closed Mondays and Tuesdays (check the museum's calendar for special closures)",
+      "it": "Mer–Dom 10–18; chiuso lunedì e martedì (chiusure straordinarie sul calendario del museo)"
+    },
+    "link": "https://museobagattivalsecchi.org/it/visita",
+    "schedules": [
+      {
+        "days": [
+          0,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00"
+      }
+    ]
+  },
+  {
+    "id": "museo-scala",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "La Scala Theatre Museum",
+      "it": "Museo Teatrale alla Scala"
+    },
+    "where": "Largo Ghiringhelli 1, Piazza della Scala",
+    "q": "Museo Teatrale alla Scala, Largo Ghiringhelli 1, Milano",
+    "blurb": {
+      "en": "Costumes, portraits and mementoes of Verdi, Toscanini and Callas, and, when there is no rehearsal, a look into the auditorium from a box.",
+      "it": "Costumi, ritratti e cimeli di Verdi, Toscanini e Callas e, quando non ci sono prove, l'affaccio sulla sala da un palco."
+    },
+    "text": {
+      "en": "Every day 9:30am–5:30pm (last entry 5pm); 24 and 31 Dec until 3pm; closed 7, 25 and 26 Dec and 1 Jan",
+      "it": "Tutti i giorni 9:30–17:30 (ultimo ingresso 17); 24 e 31 dicembre fino alle 15; chiuso 7, 25 e 26 dicembre e 1° gennaio"
+    },
+    "link": "https://www.museoscala.org/it/visita/museo-e-teatro/orari-e-biglietti.html",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24",
+          "2026-12-31"
+        ],
+        "from": "09:30",
+        "to": "15:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "17:30",
+        "exceptDates": [
+          "12-07",
+          "12-24",
+          "12-25",
+          "12-26",
+          "12-31",
+          "01-01",
+          "05-01",
+          "08-15"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "museo-scienza",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "National Museum of Science and Technology",
+      "it": "Museo Nazionale Scienza e Tecnologia"
+    },
+    "where": "Via San Vittore 21",
+    "q": "Museo Nazionale Scienza e Tecnologia Leonardo da Vinci, Via San Vittore 21, Milano",
+    "blurb": {
+      "en": "Italy's biggest science museum, in a former monastery: models of Leonardo's machines, trains, ships, the Enrico Toti submarine and hands-on labs for children.",
+      "it": "Il più grande museo della scienza d'Italia, in un ex monastero: i modelli delle macchine di Leonardo, treni, navi, il sottomarino Enrico Toti e laboratori interattivi per bambini."
+    },
+    "text": {
+      "en": "Tue–Fri 9:30am–5pm, Sat–Sun 9:30am–6:30pm; closed Mondays",
+      "it": "Mar–Ven 9:30–17, Sab–Dom 9:30–18:30; chiuso lunedì"
+    },
+    "link": "https://cultura.gov.it/luogo/museo-nazionale-della-scienza-e-della-tecnologia-leonardo-da-vinci",
+    "schedules": [
+      {
+        "days": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "from": "09:30",
+        "to": "17:00"
+      },
+      {
+        "days": [
+          0,
+          6
+        ],
+        "from": "09:30",
+        "to": "18:30"
+      }
+    ]
+  },
+  {
+    "id": "triennale",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Triennale Milano",
+      "it": "Triennale Milano"
+    },
+    "where": "Viale Emilio Alemagna 6 (Parco Sempione)",
+    "q": "Triennale Milano, Viale Alemagna 6, Milano",
+    "blurb": {
+      "en": "The design and architecture museum in Parco Sempione: the Italian Design Museum, changing exhibitions, a theatre and a garden café.",
+      "it": "Il museo di design e architettura al Parco Sempione: il Museo del Design Italiano, mostre temporanee, un teatro e il caffè in giardino."
+    },
+    "text": {
+      "en": "Tue–Sun 10:30am–8pm; closed Mondays",
+      "it": "Mar–Dom 10:30–20; chiuso lunedì"
+    },
+    "link": "https://triennale.org/en/visit/plan-your-visit",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "20:00"
+      }
+    ]
+  },
+  {
+    "id": "hangarbicocca",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Pirelli HangarBicocca",
+      "it": "Pirelli HangarBicocca"
+    },
+    "where": "Via Chiese 2, Bicocca",
+    "q": "Pirelli HangarBicocca, Via Chiese 2, Milano",
+    "blurb": {
+      "en": "A vast former train factory turned free contemporary art space, home to Anselm Kiefer's Seven Heavenly Palaces and large changing shows. Entry is free.",
+      "it": "Un'immensa ex fabbrica di treni diventata spazio gratuito per l'arte contemporanea, con I Sette Palazzi Celesti di Anselm Kiefer e grandi mostre temporanee. Ingresso libero."
+    },
+    "text": {
+      "en": "Thu–Sun 10:30am–8:30pm, free; closed Mon–Wed",
+      "it": "Gio–Dom 10:30–20:30, ingresso libero; chiuso lun–mer"
+    },
+    "link": "https://pirellihangarbicocca.org/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "20:30"
+      }
+    ]
+  }
+]

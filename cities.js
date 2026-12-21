@@ -12,6 +12,8 @@ const CITIES = [
     defaults: 'rome.default.json', museums: 'rome-museums.json', sources: 'rome-sources.default.json', areas: false },
   { id: 'venice', base: '/venice', alias: '/venezia', prefix: 'venice', name: { en: 'Venice', it: 'Venezia' }, locality: 'Venezia', region: 'VE', tz: 'Europe/Rome', listed: true, fresh: true,
     defaults: 'venice.default.json', museums: 'venice-museums.json', sources: 'venice-sources.default.json', areas: false },
+  { id: 'milan', base: '/milan', alias: '/milano', prefix: 'milan', name: { en: 'Milan', it: 'Milano' }, locality: 'Milano', region: 'MI', tz: 'Europe/Rome', listed: false, fresh: true,
+    defaults: 'milan.default.json', museums: 'milan-museums.json', sources: 'milan-sources.default.json', areas: false },
 ];
 const byId = new Map(CITIES.map((c) => [c.id, c]));
 const city = (id) => byId.get(String(id || '').toLowerCase()) || CITIES[0];

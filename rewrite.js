@@ -15,7 +15,7 @@ const MIN_LEN = 60;             // shorter lines ("In italiano.", "Versione orig
 const MAX_SRC = 1500;           // characters of source text sent per listing
 const PRICE = { input: 4, output: 20 };   // claude-opus-5-5, US$ per million tokens, for the cost line on the admin page
 
-const SYSTEM = 'You write the short descriptions for DanteKnows, a website listing events in Italian cities (Florence, Rome, Venice). ' +
+const SYSTEM = 'You write the short descriptions for DanteKnows, a website listing events in Italian cities (Florence, Rome, Venice, Milan). ' +
   'For each item you get the title, the kind of event, the place, and the text the organiser or a listings site published. ' +
   'Write a fresh description of the event in our own words, once in English (en) and once in Italian (it).\n' +
   'Rules:\n' +

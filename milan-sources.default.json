@@ -1,0 +1,39 @@
+[
+  {
+    "name": "arte.it (Milan exhibitions)",
+    "type": "artecalendario",
+    "url": "https://www.arte.it/calendario-arte/milano",
+    "category": "exhibition"
+  },
+  {
+    "name": "Teatro alla Scala",
+    "type": "scala",
+    "url": "https://www.teatroallascala.org/it/calendario.html",
+    "hideSource": true
+  },
+  {
+    "name": "Piccolo Teatro di Milano",
+    "type": "piccolo",
+    "url": "https://www.piccoloteatro.org/it/calendar",
+    "hideSource": true
+  },
+  {
+    "name": "Cineteca Milano",
+    "type": "cineteca",
+    "url": "https://www.cinetecamilano.it/film/",
+    "hideSource": true
+  },
+  {
+    "name": "Blue Note Milano",
+    "type": "bluenote",
+    "url": "https://bluenotemilano.com/category/show/",
+    "hideSource": true
+  },
+  {
+    "name": "mentelocale.it (Milan)",
+    "type": "mentelocale",
+    "url": "https://www.mentelocale.it/milano/eventi/",
+    "fuzzyDedupe": true,
+    "hideSource": true
+  }
+]

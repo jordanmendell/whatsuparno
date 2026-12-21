@@ -1,0 +1,503 @@
+[
+  {
+    "id": "mi-papiniano",
+    "kind": "market",
+    "title": "Papiniano Market",
+    "where": "Viale Papiniano and Piazza Sant'Agostino (M2 Sant'Agostino)",
+    "blurb": {
+      "en": "Milan's best-known street market: long rows of stalls selling designer-label stock clothes, shoes, fabrics and housewares, with the food stalls in Piazza Sant'Agostino.",
+      "it": "Il mercato rionale più famoso di Milano: lunghe file di banchi con abiti firmati di stock, scarpe, stoffe e casalinghi, e i banchi alimentari in piazza Sant'Agostino."
+    },
+    "schedules": [
+      {
+        "days": [
+          2
+        ],
+        "from": "07:30",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          6
+        ],
+        "from": "07:30",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Tuesdays 7:30am–2pm, Saturdays 7:30am–6pm; not on public holidays",
+      "it": "Martedì 7:30–14, sabato 7:30–18; non nei giorni festivi"
+    },
+    "link": "https://www.milanofree.it/milano/eventi/mercato-di-viale-papiniano-orari-come-arrivare-e-cosa-comprare.html",
+    "q": "Viale Papiniano, Milano",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "mi-fauche",
+    "kind": "market",
+    "title": "Via Fauchè Market",
+    "where": "Via Giovanni Battista Fauchè (M5 Gerusalemme)",
+    "blurb": {
+      "en": "A big neighbourhood market near Corso Sempione, known for good clothing and fabric stalls as well as food.",
+      "it": "Un grande mercato di quartiere vicino a corso Sempione, apprezzato per i banchi di abbigliamento e stoffe oltre che per l'alimentare."
+    },
+    "schedules": [
+      {
+        "days": [
+          2
+        ],
+        "from": "07:30",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          6
+        ],
+        "from": "07:30",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Tuesdays 7:30am–2pm, Saturdays 7:30am–6pm; not on public holidays",
+      "it": "Martedì 7:30–14, sabato 7:30–18; non nei giorni festivi"
+    },
+    "link": "https://www.milanofree.it/milano/eventi/i-mercati-rionali-di-milano-frutta-vestiti-e-antiquariato.html",
+    "q": "Via Fauchè, Milano",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "mi-marcello",
+    "kind": "market",
+    "title": "Via Benedetto Marcello Market",
+    "where": "Via Benedetto Marcello (M1 Lima)",
+    "blurb": {
+      "en": "A full-size neighbourhood market near Corso Buenos Aires and Porta Venezia: produce, cheese, fish, clothes and household goods.",
+      "it": "Un mercato rionale completo vicino a corso Buenos Aires e Porta Venezia: frutta e verdura, formaggi, pesce, abbigliamento e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          2
+        ],
+        "from": "07:30",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          6
+        ],
+        "from": "07:30",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Tuesdays 7:30am–2pm, Saturdays 7:30am–6pm; not on public holidays",
+      "it": "Martedì 7:30–14, sabato 7:30–18; non nei giorni festivi"
+    },
+    "link": "https://www.milanofree.it/milano/eventi/i-mercati-rionali-di-milano-frutta-vestiti-e-antiquariato.html",
+    "q": "Via Benedetto Marcello, Milano",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "mi-garigliano",
+    "kind": "market",
+    "title": "Via Garigliano Market",
+    "where": "Via Garigliano, Isola (M2/M5 Garibaldi)",
+    "blurb": {
+      "en": "The Isola neighbourhood's market, a short walk from Porta Garibaldi station.",
+      "it": "Il mercato del quartiere Isola, a pochi passi dalla stazione di Porta Garibaldi."
+    },
+    "schedules": [
+      {
+        "days": [
+          2
+        ],
+        "from": "07:30",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          6
+        ],
+        "from": "07:30",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Tuesdays 7:30am–2pm, Saturdays 7:30am–6pm; not on public holidays",
+      "it": "Martedì 7:30–14, sabato 7:30–18; non nei giorni festivi"
+    },
+    "link": "https://www.milanofree.it/milano/eventi/i-mercati-rionali-di-milano-frutta-vestiti-e-antiquariato.html",
+    "q": "Via Garigliano, Milano",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "mi-sanmarco",
+    "kind": "market",
+    "title": "Via San Marco Market",
+    "where": "Via San Marco, Brera (M2 Moscova)",
+    "blurb": {
+      "en": "A neighbourhood food and clothes market in Brera, two mornings a week.",
+      "it": "Un mercato rionale di alimentari e abbigliamento a Brera, due mattine a settimana."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          4
+        ],
+        "from": "07:30",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "04-25",
+          "05-01",
+          "06-02",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Mondays and Thursdays 7:30am–2pm; not on public holidays",
+      "it": "Lunedì e giovedì 7:30–14; non nei giorni festivi"
+    },
+    "link": "https://www.milanofree.it/milano/eventi/i-mercati-rionali-di-milano-frutta-vestiti-e-antiquariato.html",
+    "q": "Via San Marco, Milano",
+    "icon": "food",
+    "group": "rionale"
+  },
+  {
+    "id": "mi-sinigaglia",
+    "kind": "market",
+    "title": "Fiera di Sinigaglia",
+    "where": "Ripa di Porta Ticinese, by the Darsena (M2 Porta Genova)",
+    "blurb": {
+      "en": "Milan's historic Saturday flea market on the Darsena: vintage and second-hand clothes, records, bric-a-brac and curiosities from all over.",
+      "it": "Lo storico mercato delle pulci del sabato in Darsena: abiti vintage e usati, dischi, oggetti e curiosità da tutto il mondo."
+    },
+    "schedules": [
+      {
+        "days": [
+          6
+        ],
+        "from": "08:00",
+        "to": "18:00"
+      }
+    ],
+    "text": {
+      "en": "Saturdays about 8am–6pm",
+      "it": "Sabato indicativamente 8–18"
+    },
+    "link": "https://www.milanofree.it/milano/turismo/sagre-e-mercatini-a-milano-2026-calendario-ricorrente-orari-e-consigli.html",
+    "q": "Ripa di Porta Ticinese, Milano",
+    "icon": "antiques"
+  },
+  {
+    "id": "mi-mercatone",
+    "kind": "market",
+    "title": "Naviglio Grande Antiques Market",
+    "where": "Alzaia Naviglio Grande, from Viale Gorizia to Via Valenza (M2 Porta Genova)",
+    "blurb": {
+      "en": "Once a month the towpath of the Naviglio Grande fills with antiques, mid-century design, prints, records and vintage. The December edition is held earlier, before Christmas.",
+      "it": "Una volta al mese l'alzaia del Naviglio Grande si riempie di antiquariato, modernariato, stampe, dischi e vintage. L'edizione di dicembre si anticipa prima di Natale."
+    },
+    "schedules": [
+      {
+        "nth": -1,
+        "days": [
+          0
+        ],
+        "exceptMonths": [
+          12
+        ],
+        "from": "08:30",
+        "to": "18:30"
+      }
+    ],
+    "text": {
+      "en": "Last Sunday of the month, about 8:30am–6:30pm",
+      "it": "Ultima domenica del mese, indicativamente 8:30–18:30"
+    },
+    "link": "https://www.milanofree.it/milano/eventi/mercatone-dellantiquariato-sui-navigli-calendario-2026-orari-e-come-arrivare.html",
+    "q": "Alzaia Naviglio Grande, Milano",
+    "icon": "antiques"
+  },
+  {
+    "id": "mi-brera-antiques",
+    "kind": "market",
+    "title": "Brera Antiques Market",
+    "where": "Via Fiori Chiari and nearby streets, Brera (M2 Lanza)",
+    "blurb": {
+      "en": "Furniture, art, jewellery and collectables in the lanes of Brera, once a month.",
+      "it": "Arredi, arte, gioielli e collezionismo tra le vie di Brera, una volta al mese."
+    },
+    "schedules": [
+      {
+        "nth": 3,
+        "days": [
+          0
+        ],
+        "exceptMonths": [
+          8
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      }
+    ],
+    "text": {
+      "en": "Third Sunday of the month (not in August), about 9am–6pm",
+      "it": "Terza domenica del mese (non ad agosto), indicativamente 9–18"
+    },
+    "link": "https://www.milanofree.it/milano/turismo/sagre-e-mercatini-a-milano-2026-calendario-ricorrente-orari-e-consigli.html",
+    "q": "Via Fiori Chiari, Milano",
+    "icon": "antiques"
+  },
+  {
+    "id": "mi-diaz",
+    "kind": "market",
+    "title": "Piazza Diaz Antiques",
+    "where": "Under the arcades of Piazza Armando Diaz, near the Duomo (M1/M3 Duomo)",
+    "blurb": {
+      "en": "About thirty stalls of antiques, vintage, collectables and craft under the arcades just off Piazza Duomo. Quieter on Thursdays.",
+      "it": "Una trentina di banchi di antiquariato, vintage, collezionismo e artigianato sotto i portici a due passi da piazza Duomo. Più tranquillo il giovedì."
+    },
+    "schedules": [
+      {
+        "nth": 3,
+        "days": [
+          0
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      },
+      {
+        "nth": 1,
+        "days": [
+          4
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      },
+      {
+        "nth": 2,
+        "days": [
+          4
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      },
+      {
+        "nth": 3,
+        "days": [
+          4
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      }
+    ],
+    "text": {
+      "en": "Third Sunday and the first three Thursdays of the month",
+      "it": "Terza domenica e primi tre giovedì del mese"
+    },
+    "link": "https://www.milanofree.it/milano/turismo/sagre-e-mercatini-a-milano-2026-calendario-ricorrente-orari-e-consigli.html",
+    "q": "Piazza Armando Diaz, Milano",
+    "icon": "antiques"
+  },
+  {
+    "id": "mi-diaz-books",
+    "kind": "market",
+    "title": "Old Books in Piazza Diaz",
+    "where": "Arcades of Piazza Diaz and the south side of Piazza Duomo (M1/M3 Duomo)",
+    "blurb": {
+      "en": "A fair of antique, rare and out-of-print books, with more than a hundred booksellers.",
+      "it": "Mostra-mercato del libro antico, raro e fuori catalogo, con oltre cento librerie."
+    },
+    "schedules": [
+      {
+        "nth": 2,
+        "days": [
+          0
+        ],
+        "exceptMonths": [
+          8
+        ],
+        "from": "09:00",
+        "to": "17:00"
+      }
+    ],
+    "text": {
+      "en": "Second Sunday of the month (not in August), about 9am–5pm",
+      "it": "Seconda domenica del mese (non ad agosto), indicativamente 9–17"
+    },
+    "link": "https://www.milanofree.it/milano/turismo/sagre-e-mercatini-a-milano-2026-calendario-ricorrente-orari-e-consigli.html",
+    "q": "Piazza Armando Diaz, Milano",
+    "icon": "antiques"
+  },
+  {
+    "id": "mi-bovisa",
+    "kind": "market",
+    "title": "Bovisa Flea Market",
+    "where": "Piazza Emilio Alfieri, outside Milano Bovisa-Politecnico station",
+    "blurb": {
+      "en": "A Sunday-morning flea market: second-hand clothes, books, records, vintage and small antiques.",
+      "it": "Un mercatino delle pulci della domenica mattina: abiti usati, libri, dischi, vintage e piccolo antiquariato."
+    },
+    "schedules": [
+      {
+        "days": [
+          0
+        ],
+        "from": "07:00",
+        "to": "14:00"
+      }
+    ],
+    "text": {
+      "en": "Sundays 7am–2pm",
+      "it": "Domenica 7–14"
+    },
+    "link": "https://www.milanofree.it/milano/turismo/sagre-e-mercatini-a-milano-2026-calendario-ricorrente-orari-e-consigli.html",
+    "q": "Piazza Emilio Alfieri, Milano",
+    "icon": "antiques"
+  },
+  {
+    "id": "xmas-mi-duomo",
+    "kind": "christmas",
+    "title": "Christmas Market in Piazza Duomo",
+    "where": "Corso Vittorio Emanuele II, behind the cathedral and Via Carlo Maria Martini (M1/M3 Duomo)",
+    "blurb": {
+      "en": "78 wooden huts around the cathedral selling crafts, Christmas decorations and food from Italy's regions.",
+      "it": "78 casette di legno intorno al Duomo con artigianato, decorazioni natalizie ed enogastronomia."
+    },
+    "schedules": [
+      {
+        "range": [
+          "2026-12-01",
+          "2027-01-06"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "21:00"
+      }
+    ],
+    "text": {
+      "en": "Every day 9am–9pm, until 6 Jan",
+      "it": "Tutti i giorni 9–21, fino al 6 gennaio"
+    },
+    "link": "https://www.mentelocale.it/milano/149012-mercatino-di-natale-in-duomo-2026-tornano-le-baite-in-legno-per-lo-shopping-delle-feste-nel-cuore-della-citt.htm",
+    "q": "Piazza del Duomo, Milano",
+    "icon": "xmas"
+  }
+]
