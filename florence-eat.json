@@ -471,6 +471,45 @@
   ]
  },
  {
+  "id": "il-paiolo",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Il Paiolo",
+   "it": "Il Paiolo"
+  },
+  "where": "Via del Corso 42r",
+  "q": "Ristorante Il Paiolo, Via del Corso 42r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Tuscan restaurant on Via del Corso, between the Duomo and Piazza della Signoria, with Florentine steak sold by weight. Kitchen open all day.",
+   "it": "Ristorante toscano in via del Corso, tra il Duomo e piazza della Signoria, con la fiorentina a peso. Cucina aperta tutto il giorno."
+  },
+  "text": {
+   "en": "Daily 12–10:30pm, no afternoon break",
+   "it": "Tutti i giorni 12:00–22:30, orario continuato"
+  },
+  "link": "https://www.ristoranteilpaiolo.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
   "id": "da-nerbone",
   "kind": "event",
   "cat": "eat",
