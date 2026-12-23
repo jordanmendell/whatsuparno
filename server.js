@@ -179,6 +179,43 @@ function makeCity(c) {
 const CITY = new Map(cities.CITIES.map((c) => [c.id, makeCity(c)]));
 const cityOf = (id) => CITY.get(cities.city(id).id);
 const FLORENCE = CITY.get('florence');
+
+// Search across the other cities: the home page's search box shows these under "In Rome", "In Milan"… so someone who
+// lands on the wrong city (from Google, say) still finds what they typed. Every word has to appear in the listing's
+// name, place or map query (accents and capitals ignored), and the listing has to have a date in the next year.
+// Each city's listings are read at most once every 5 minutes; a city's name typed on its own offers that city.
+const { schedMatches: sMatch, romeToday: rToday } = require('./meta');
+const sFold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2018\u2019\u02bc\u00b4`]/g, '').toLowerCase();
+const sBoth = (v) => (v && typeof v === 'object') ? Object.values(v).join(' ') : (v || '');
+const sIndex = new Map();
+function searchIndex(C) {
+  const hit = sIndex.get(C.city.id); if (hit && Date.now() - hit.at < 3e5) return hit.rows;
+  const rows = C.pageListings().filter((it) => it && !it.href).map((it) => ({ it, hay: sFold([sBoth(it.title), it.where, it.q, ...(it.schedules || []).map((s) => (s.where || '') + ' ' + (s.q || ''))].join(' ')) }));
+  sIndex.set(C.city.id, { at: Date.now(), rows }); return rows;
+}
+function searchCities(q, here) {
+  const words = sFold(q).split(/[^a-z0-9]+/).filter(Boolean);
+  if (words.join('').length < 3) return { cities: [] };
+  const t0 = rToday(), out = [];
+  for (const c of cities.CITIES) {
+    if (!c.listed || c.id === here) continue;
+    const C = CITY.get(c.id), names = [c.name.en, c.name.it, c.id].map(sFold);
+    const isCity = names.includes(words.join(' '));
+    const found = [];
+    if (!isCity) for (const { it, hay } of searchIndex(C)) {
+      if (!words.every((w) => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(hay) : hay.includes(w))) continue;
+      let d = null; for (let k = 0; k < 370 && d === null; k++) if ((it.schedules || []).some((s) => sMatch(s, t0 + k * 864e5))) d = t0 + k * 864e5;
+      if (d !== null) found.push({ it, d });
+    }
+    if (!found.length && !isCity) continue;
+    found.sort((a, b) => a.d - b.d);
+    out.push({ id: c.id, base: c.base, name: c.name, city: isCity, n: found.length, items: found.slice(0, 5).map(({ it, d }) => ({
+      e: it.slug || it.id, title: it.title, where: it.where || '', cat: it.cat || '', kind: it.kind || '', d: new Date(d).toISOString().slice(0, 10), daily: it.cat === 'museum' || it.kind === 'market' && (it.schedules || []).some((s) => Array.isArray(s.days) && s.days.length >= 5)
+    })) });
+  }
+  out.sort((a, b) => b.city - a.city || b.n - a.n);
+  return { cities: out };
+}
 meta = { invalidate() { for (const C of CITY.values()) C.meta.invalidate(); } };
 
 async function setup() {
@@ -294,6 +331,7 @@ async function handler(req, res) {
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
     if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());
+    if (p === '/api/search') return send(req, res, 200, searchCities(String(url.searchParams.get('q') || '').slice(0, 100), QC.city.id));
     if (p === '/api/cities') return sendListing(req, res, cities.CITIES.filter((c) => c.listed).map(cityForPage));
     // A city's page: "/" is Florence, "/rome" is Rome ("/rome/" moves to "/rome").
     // A city's Italian address (/venezia, /roma, /firenze) or any capitalisation of its name (/Rome) moves to its home address (/venice).

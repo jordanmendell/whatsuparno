@@ -267,6 +267,15 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .updban b { display: block; font-family: Marcellus, Georgia, serif; font-weight: 400; font-size: 18px; line-height: 1.2; margin-bottom: 2px; }
   .updban p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
   /* "Today in Florence": the day's note at the top of the home page (daily-summary.js) */
+  .reshead { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .resback, .resmore { display: inline-flex; align-items: center; min-height: 40px; margin: 2px 0 0; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+  .resmore { margin-top: 12px; }
+  .xlist { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .xlist a { display: block; padding: 11px 14px; color: var(--text); text-decoration: none; } .xlist a + a { border-top: 1px solid var(--line); }
+  .xlist .xt { display: block; font-weight: 600; } .xlist .xm { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
+  .xlist .xall, .xgo { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
+  .xgo { display: block; margin: 12px 0 0; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 14px; text-decoration: none; }
+  .xlist a:focus-visible, .xgo:focus-visible, .resback:focus-visible, .resmore:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: -3px; }
   .dsum { margin: 0 0 16px; padding: 12px 14px 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: 14px; }
   .dsum .dsh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; }
   .dsum .dsh h2 { flex: 1 1 auto; margin: 0; }
@@ -307,8 +316,8 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
     <a class="logo" href="/" aria-label="DanteKnows"><img src="/logo-dante-128.png?v=%BUILD%" alt="" width="64" height="64"></a>
     <div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
   </header>
-  <section class="dsum" id="dsum" hidden></section>
   <div class="qwrap" id="qwrap"><span class="qic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></span><input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg"><button type="button" class="qx" id="qx"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></span></button><div class="sugg" id="sugg" role="listbox" hidden></div></div>
+  <section class="dsum" id="dsum" hidden></section>
   <div class="cal2" id="calbox"></div>
   <div class="chips" id="chips" role="group"></div>
   <div id="updban"></div>
@@ -325,8 +334,8 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
 document.getElementById('ssr')?.remove();   // the server's plain-HTML copy of this page (for search engines); the script draws its own
 const SSR_TITLE = document.title, SSR_AT = location.search;   // the title the server wrote for this address (day, weekend and home titles say what is on)
 const I18N = {
-  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', homeTitle: 'What\u2019s on in Florence: events, markets, museums', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', inIt: 'In Italian', inItHelp: 'Shown in Italian (dubbed or Italian-made)', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Open now', stClosed: 'Closed', stClosedDay: 'Closed today', stOpening: 'Opening soon', stClosing: 'Closing soon', freeDay: 'Free entry today', freeDayOn: 'Free entry', musNow: '{n} now · {m} today', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search markets and events', clearQ: 'Clear search', noMatch: 'No matches. Try another word or clear the filters.', nothingAt: 'Nothing on at “{p}” on this day.', nothingAtM: 'Nothing on at “{p}” this month.', nothingQ: 'Nothing matching “{p}” on this day.', nothingQM: 'Nothing matching “{p}” this month.', nextOn: 'Next: {d}', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors', remind: 'Remind me', remSet: 'I’ll remind you', remOn: 'I’ll write to you on {d} at {t}.', remOff: 'Turn off', remMine: 'My reminders', remMore: 'Add another', updLink: 'Get updates by email', updH: 'Let me tell you what’s new', updP: 'Pick music, film, markets and more. I’ll email you when new ones are added.', updGo: 'Get updates', updHc: 'Let me tell you about new {c}', updPc: 'I’ll email you when new ones turn up on DanteKnows.', updGoc: 'Tell me about new {c}', close: 'Close', dsumH: 'Today in Florence', dsumH2: 'Tomorrow in Florence', dsumDay: 'Which day', dsumMore: 'Read more', dsumLess: 'Show less' },
-  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', homeTitle: 'Cosa fare a Firenze: eventi, mercati, musei', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', inIt: 'In italiano', inItHelp: 'Proiettato in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'Aperto ora', stClosed: 'Chiuso', stClosedDay: 'Chiuso oggi', stOpening: 'Apre a breve', stClosing: 'Chiude a breve', freeDay: 'Ingresso gratuito', freeDayOn: 'Ingresso gratuito', musNow: '{n} ora · {m} oggi', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca mercati ed eventi', clearQ: 'Cancella ricerca', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', nothingAt: 'Niente in programma a «{p}» in questo giorno.', nothingAtM: 'Niente in programma a «{p}» questo mese.', nothingQ: 'Niente per «{p}» in questo giorno.', nothingQM: 'Niente per «{p}» questo mese.', nextOn: 'Il prossimo: {d}', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori', remind: 'Ricordamelo', remSet: 'Te lo ricorderò', remOn: 'Ti scrivo {d} alle {t}.', remOff: 'Disattiva', remMine: 'I miei promemoria', remMore: 'Aggiungine un altro', updLink: 'Ricevi le novità via email', updH: 'Lascia che ti racconti le novità', updP: 'Scegli musica, cinema, mercati e altro. Ti scrivo quando ne arrivano di nuovi.', updGo: 'Ricevi le novità', updHc: 'Ti racconto le novità: {c}', updPc: 'Ti scrivo quando ne arrivano di nuove su DanteKnows.', updGoc: 'Avvisami: {c}', close: 'Chiudi', dsumH: 'Oggi a Firenze', dsumH2: 'Domani a Firenze', dsumDay: 'Quale giorno', dsumMore: 'Continua a leggere', dsumLess: 'Mostra meno' }
+  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', film: 'Film', talks: 'Talks and tours', festival: 'Festivals', title: 'DanteKnows', homeTitle: 'What\u2019s on in Florence: events, markets, museums', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', inIt: 'In Italian', inItHelp: 'Shown in Italian (dubbed or Italian-made)', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Open now', stClosed: 'Closed', stClosedDay: 'Closed today', stOpening: 'Opening soon', stClosing: 'Closing soon', freeDay: 'Free entry today', freeDayOn: 'Free entry', musNow: '{n} now · {m} today', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search events, museums, markets', clearQ: 'Clear search', noMatch: 'No matches. Try another word or clear the filters.', nothingAt: 'Nothing on at “{p}” on this day.', nothingAtM: 'Nothing on at “{p}” this month.', nothingQ: 'Nothing matching “{p}” on this day.', nothingQM: 'Nothing matching “{p}” this month.', nextOn: 'Next: {d}', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors', remind: 'Remind me', remSet: 'I’ll remind you', remOn: 'I’ll write to you on {d} at {t}.', remOff: 'Turn off', remMine: 'My reminders', remMore: 'Add another', updLink: 'Get updates by email', updH: 'Let me tell you what’s new', updP: 'Pick music, film, markets and more. I’ll email you when new ones are added.', updGo: 'Get updates', updHc: 'Let me tell you about new {c}', updPc: 'I’ll email you when new ones turn up on DanteKnows.', updGoc: 'Tell me about new {c}', close: 'Close', dsumH: 'Today in Florence', dsumH2: 'Tomorrow in Florence', dsumDay: 'Which day', dsumMore: 'Read more', dsumLess: 'Show less', resN: '{n} results for “{p}”', res1: '1 result for “{p}”', resNone: 'Nothing in Florence matches “{p}”.', resAll: 'All results for “{p}”', resMore: 'Show more', inCity: 'In {c}', seeAllIn: 'See all {n} in {c}', goCity: 'Looking for {c}? See what’s on there', openDays: 'Open most days', museums: 'Museums' },
+  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni', title: 'DanteKnows', homeTitle: 'Cosa fare a Firenze: eventi, mercati, musei', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', inIt: 'In italiano', inItHelp: 'Proiettato in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'Aperto ora', stClosed: 'Chiuso', stClosedDay: 'Chiuso oggi', stOpening: 'Apre a breve', stClosing: 'Chiude a breve', freeDay: 'Ingresso gratuito', freeDayOn: 'Ingresso gratuito', musNow: '{n} ora · {m} oggi', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca eventi, musei, mercati', clearQ: 'Cancella ricerca', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', nothingAt: 'Niente in programma a «{p}» in questo giorno.', nothingAtM: 'Niente in programma a «{p}» questo mese.', nothingQ: 'Niente per «{p}» in questo giorno.', nothingQM: 'Niente per «{p}» questo mese.', nextOn: 'Il prossimo: {d}', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori', remind: 'Ricordamelo', remSet: 'Te lo ricorderò', remOn: 'Ti scrivo {d} alle {t}.', remOff: 'Disattiva', remMine: 'I miei promemoria', remMore: 'Aggiungine un altro', updLink: 'Ricevi le novità via email', updH: 'Lascia che ti racconti le novità', updP: 'Scegli musica, cinema, mercati e altro. Ti scrivo quando ne arrivano di nuovi.', updGo: 'Ricevi le novità', updHc: 'Ti racconto le novità: {c}', updPc: 'Ti scrivo quando ne arrivano di nuove su DanteKnows.', updGoc: 'Avvisami: {c}', close: 'Chiudi', dsumH: 'Oggi a Firenze', dsumH2: 'Domani a Firenze', dsumDay: 'Quale giorno', dsumMore: 'Continua a leggere', dsumLess: 'Mostra meno', resN: '{n} risultati per «{p}»', res1: '1 risultato per «{p}»', resNone: 'Niente a Firenze per «{p}».', resAll: 'Tutti i risultati per «{p}»', resMore: 'Mostra altri', inCity: 'A {c}', seeAllIn: 'Vedi tutti i {n} a {c}', goCity: 'Cerchi {c}? Guarda cosa c’è in programma', openDays: 'Aperti quasi tutti i giorni', museums: 'Musei' }
 };
 // Another city: the same words with its name (Florence → Rome, Firenze → Roma).
 if (CITY.id !== 'florence') for (const L of Object.values(I18N)) for (const k of Object.keys(L)) if (typeof L[k] === 'string') L[k] = L[k].replace(/Florence/g, CITY.name.en).replace(/Firenze/g, CITY.name.it);
@@ -832,7 +841,7 @@ function drawCal(all, t0) {
   const dots = (ms) => el('div', { className: 'dots' }, ...kinds(ms).map((c) => el('i', { className: c === 'm' ? '' : CATS.includes(c) ? 'c-' + c : c })));
   const full = (ms) => ld(new Date(ms), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   // Week view: the list follows the picked day. Month view: tapping a day shows only that date below; tapping it again goes back to the whole month.
-  const pick = (ms) => { selDay = ms; if (calMode === 'month') { picked = picked === ms ? null : ms; render(); const tg = $('days'); if (tg && tg.getBoundingClientRect().top > window.innerHeight * 0.6) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else render(); };
+  const pick = (ms) => { selDay = ms; qDay = true; if (calMode === 'month') { picked = picked === ms ? null : ms; render(); const tg = $('days'); if (tg && tg.getBoundingClientRect().top > window.innerHeight * 0.6) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else render(); };
   const seg = el('div', { className: 'seg', role: 'group' });
   for (const m of ['week', 'month']) { const b = el('button', { type: 'button', textContent: t(m), onclick: () => { calMode = m; try { localStorage.setItem('flMode', m); } catch {} monthMs = null; picked = null; render(); } }); b.setAttribute('aria-pressed', String(calMode === m)); seg.append(b); }
   box.append(seg);
@@ -970,7 +979,7 @@ function draw() {
   const waitDet = !!(vid && !loaded);
   for (const id of ['brand', 'q', 'calbox', 'chips', 'updban', 'today', 'days', 'fine']) $(id).hidden = waitDet || !!det;
   $('detail').hidden = !det && !waitDet; if (waitDet) { $('gh').hidden = true; skelDetail(); return; }
-  if (waitDet || det) $('dsum').hidden = true; else drawSummary();
+  if (waitDet || det || query.trim()) $('dsum').hidden = true; else drawSummary();
   if (det) { $('gh').hidden = true; $('guide').textContent = ''; renderDetail(det); return; }
   // One row of filter buttons: All, the listing types (Markets, Christmas markets, Events) and the event categories (Music, Theatre…). Picking one clears the others.
   // A button that would give no results with the search as it is is disabled. "All" and the one already picked stay enabled.
@@ -983,7 +992,7 @@ function draw() {
     const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = f; cat = c; render(); } });
     b.setAttribute('aria-pressed', String(on)); if (k !== 'all' && !on && !can(f, c)) b.disabled = true; chips.append(chipIcon(b, k));
   }
-  drawUpdBanner();
+  if (query.trim()) $('updban').textContent = ''; else drawUpdBanner();   // while searching, the results come straight after the filters
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
   if (failed) { $('calbox').textContent = ''; $('gh').hidden = true; daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   const t0 = romeToday();
@@ -999,6 +1008,8 @@ function draw() {
   // Under All, with no search, the museums (open nearly every day) are folded into one compact group after the day's markets and events, and leave the calendar dots alone.
   const fold = cat === 'all' && !query.trim(), isMus = (it) => fold && it.cat === 'museum';
   drawCal(all.filter((it) => !isMus(it)), t0);
+  if (searching()) { drawResults(all, t0, mkHead); return; }
+  if (query.trim()) daysEl.append(el('button', { type: 'button', className: 'resback', textContent: '\u2039 ' + t('resAll', { p: query.trim() }), onclick: () => { qDay = false; picked = null; render(); } }));
   if (calMode === 'month' && picked === null) {
     // Month view: every day of the month that has something, each under its own heading; tapping a day in the grid scrolls to it.
     const fm = new Date(monthMs), y = fm.getUTCFullYear(), m = fm.getUTCMonth(), n = daysIn(y, m + 1); let any = false;
@@ -1026,8 +1037,81 @@ function draw() {
   if (!mus.length && !list.length) daysEl.append(emptyBox(all, false, ms + 864e5));
   }
 }
-$('q').addEventListener('input', (e) => { query = e.target.value; render(); suggest(); });
-$('qx').addEventListener('click', () => { query = ''; $('q').value = ''; closeSugg(); render(); $('q').focus(); });
+// ---------- search results ----------
+// With something typed, the list below the calendar shows every match on any date (each listing once, at its next date),
+// then the places open most days and the museums, then matches in the other cities. Tapping a day in the calendar shows
+// only that day, with a button back to all the results.
+let qDay = false, resLimit = 30;
+const searching = () => !!query.trim() && fold(query).replace(/\s+/g, '').length >= 2 && !qDay;
+const titleHit = (it) => { const f = fold(both(it.title)), w = fold(query).split(/\s+/).filter(Boolean); return w.length && w.every((x) => f.includes(x)); };
+function drawResults(all, t0, mkHead) {
+  const daysEl = $('days'), q = query.trim(), dated = [], daily = [], mus = [];
+  for (const it of all) {
+    if (it.cat === 'museum') { mus.push(it); continue; }
+    if (isDaily(it)) { const r = nextDates(it, 1)[0]; if (r) daily.push(Object.assign({ it }, r)); continue; }
+    for (let k = 0; k < 366; k++) { const ms = t0 + k * 864e5, s = occursOn(it, ms); if (s) { dated.push({ it, s, ms }); break; } }
+  }
+  const mins = (s) => (s && s.from ? s.from : '99:99');
+  dated.sort((a, b) => a.ms - b.ms || mins(a.s).localeCompare(mins(b.s)));
+  mus.sort((a, b) => titleHit(b) - titleHit(a) || tr(a.title).localeCompare(tr(b.title), LOC()));
+  const n = dated.length + daily.length + mus.length;
+  daysEl.append(el('div', { className: 'reshead', role: 'status', textContent: n ? t(n === 1 ? 'res1' : 'resN', { n: ln(n), p: q }) : '' }));
+  daysEl.append(el('div', { id: 'xgo' }));   // "Looking for Rome?" when a city's name was typed: before the results
+  if (!n) daysEl.append(el('div', { className: 'empty', textContent: t('resNone', { p: q }) }));
+  // Sections: dated events, places open most days, museums. One whose name matches what was typed ("Uffizi") goes first.
+  const secs = [];
+  if (dated.length) secs.push({ hit: dated.some((r) => titleHit(r.it)), draw: () => {
+    let last = null, box = null;
+    for (const r of dated.slice(0, resLimit)) {
+      if (r.ms !== last) { last = r.ms; daysEl.append(mkHead(r.ms, Math.round((r.ms - t0) / 864e5))); box = el('div', { className: 'list' }); daysEl.append(box); }
+      box.append(card(r.it, r.s, r.ms, r.ms === t0));
+    }
+    if (dated.length > resLimit) daysEl.append(el('button', { type: 'button', className: 'resmore', textContent: t('resMore') + ' (' + ln(dated.length - resLimit) + ')', onclick: () => { resLimit += 30; render(); } }));
+  } });
+  if (daily.length) secs.push({ hit: daily.some((r) => titleHit(r.it)), draw: () => {
+    daysEl.append(el('div', { className: 'dayhead', textContent: t('openDays') }));
+    const box = el('div', { className: 'list' }); for (const r of daily) box.append(card(r.it, r.s, r.ms, r.ms === t0)); daysEl.append(box);
+  } });
+  if (mus.length) secs.push({ hit: mus.some(titleHit), draw: () => {
+    daysEl.append(el('div', { className: 'dayhead', textContent: t('museums') }));
+    const box = el('div', { className: 'list' }); for (const it of mus) { const s = occursOn(it, t0); box.append(card(it, s, t0, false)); } daysEl.append(box);
+  } });
+  secs.sort((a, b) => b.hit - a.hit); for (const x of secs) x.draw();
+  daysEl.append(el('div', { id: 'xres' })); drawOther();
+}
+// The other cities' matches come from the server (/api/search), a moment after typing stops; each search is asked once.
+const xCache = new Map(); let xT = 0;
+function drawOther() {
+  const box = $('xres'); if (!box) return;
+  const q = query.trim(), key = fold(q).replace(/\s+/g, ' ');
+  const got = xCache.get(key);
+  if (got === undefined) {
+    if (key.replace(/\s/g, '').length < 3) return;
+    clearTimeout(xT); xT = setTimeout(() => {
+      if (xCache.has(key)) return; xCache.set(key, null);
+      fetch('/api/search?q=' + encodeURIComponent(q) + (CITY.id === 'florence' ? '' : '&c=' + CITY.id)).then((r) => (r.ok ? r.json() : { cities: [] })).catch(() => ({ cities: [] }))
+        .then((j) => { xCache.set(key, j); if (fold(query.trim()).replace(/\s+/g, ' ') === key) render(); });
+    }, 300);
+    return;
+  }
+  if (!got) return;
+  box.textContent = ''; const top = $('xgo'); if (top) top.textContent = '';
+  const qs = (x) => (lang === 'it' ? (x ? x + '&' : '') + 'lang=it' : x);
+  for (const c of got.cities || []) {
+    const cn = lang === 'it' ? c.name.it : c.name.en, link = (x) => c.base + (qs(x) ? '?' + qs(x) : '');
+    if (c.city) { (top || box).append(el('a', { className: 'xgo', href: link(''), textContent: t('goCity', { c: cn }) + ' \u203a' })); continue; }
+    box.append(el('div', { className: 'dayhead', textContent: t('inCity', { c: cn }) }));
+    const list = el('div', { className: 'xlist' });
+    for (const x of c.items) {
+      const when = x.daily ? t('openDays') : ld(new Date(Date.parse(x.d)), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      list.append(el('a', { href: link('e=' + encodeURIComponent(x.e)) }, el('span', { className: 'xt', textContent: tr(x.title) }), el('span', { className: 'xm', textContent: [when, x.where].filter(Boolean).join(' \u00b7 ') })));
+    }
+    if (c.n > c.items.length) list.append(el('a', { className: 'xall', href: link('q=' + encodeURIComponent(query.trim())), textContent: t('seeAllIn', { n: ln(c.n), c: cn }) + ' \u203a' }));
+    box.append(list);
+  }
+}
+$('q').addEventListener('input', (e) => { query = e.target.value; qDay = false; resLimit = 30; render(); suggest(); });
+$('qx').addEventListener('click', () => { query = ''; qDay = false; $('q').value = ''; closeSugg(); render(); $('q').focus(); });
 
 // Search suggestions: listings, places and types from what is loaded, matched the same way as the search (accents and either apostrophe ignored).
 let sugg = [], sel = -1;
@@ -1067,7 +1151,7 @@ function suggest() {
 }
 function choose(i) {
   const x = sugg[i]; if (!x) return;
-  const q = $('q'), keep = x.act();
+  const q = $('q'), keep = x.act(); qDay = false;
   if (!keep) { query = ''; q.value = ''; }
   closeSugg(); render(); if (keep) q.blur();
 }
