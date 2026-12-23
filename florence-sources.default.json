@@ -124,5 +124,21 @@
     "name": "Basilica di Santa Croce",
     "type": "santacroce",
     "url": "https://www.santacroceopera.it/news-eventi/categorie/eventi/"
+  },
+  {
+    "name": "Chiesa Luterana di Firenze",
+    "type": "luterana",
+    "url": "https://www.chiesaluterana.it/"
+  },
+  {
+    "name": "Orchestra da Camera Fiorentina",
+    "type": "tribe",
+    "url": "https://www.orchestradacamerafiorentina.it/",
+    "category": "music"
+  },
+  {
+    "name": "Santa Maria Novella",
+    "type": "smn",
+    "url": "https://www.smn.it/it/eventi/"
   }
 ]
