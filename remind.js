@@ -59,6 +59,7 @@ function schedMatches(s, key) {
   if (Array.isArray(s.months) && !s.months.includes(m)) return false;
   if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(m)) return false;
   if (Array.isArray(s.exceptDates) && s.exceptDates.includes(key.slice(5))) return false;
+  if (Array.isArray(s.exceptDays) && s.exceptDays.includes(key)) return false;   // closed on these dates only, as "2026-12-24"
   if (Array.isArray(s.season)) { const md = key.slice(5), [a, b] = s.season; if (a <= b ? md < a || md > b : md < a && md > b) return false; }
   if (Array.isArray(s.exceptNth) && s.exceptNth.some(([wd, n]) => wd === dow && (n > 0 ? Math.ceil(dom / 7) === n : dom + 7 > daysIn))) return false;
   if (Array.isArray(s.dates)) return s.dates.includes(key);

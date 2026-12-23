@@ -4,9 +4,9 @@
 // Listing text comes from feeds, so every value is escaped. Rendered heads are kept until the data changes (invalidate()).
 const SITE = 'DanteKnows', TAGLINE0 = { en: 'Florence, finally in one place', it: 'Firenze, finalmente in un unico posto' };
 const SITE_DESC = { en: 'Markets, events, theater, music - everything in one place, day by day.', it: 'Mercati, eventi, teatro, musica: tutto in un unico posto, giorno per giorno.' };
-const ICON_KEYS = ['food', 'leather', 'flowers', 'antiques', 'xmas', 'farm', 'event', 'music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'church', 'festival'];
+const ICON_KEYS = ['food', 'eat', 'leather', 'flowers', 'antiques', 'xmas', 'farm', 'event', 'music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'church', 'festival'];
 const CAT_LABEL = {
-  music: ['Music', 'Musica'], theatre: ['Theatre', 'Teatro'], exhibition: ['Exhibitions', 'Mostre'], museum: ['Museums', 'Musei'], film: ['Films', 'Cinema'],
+  music: ['Music', 'Musica'], theatre: ['Theatre', 'Teatro'], exhibition: ['Exhibitions', 'Mostre'], museum: ['Museums', 'Musei'], eat: ['Places to eat', 'Dove mangiare'], film: ['Films', 'Cinema'],
   talks: ['Talks', 'Incontri'], church: ['Churches', 'Chiese'], festival: ['Festivals', 'Festival'], m: ['Markets', 'Mercati'], market: ['Markets', 'Mercati'], x: ['Christmas markets', 'Mercatini di Natale'],
   christmas: ['Christmas markets', 'Mercatini di Natale'], e: ['Events', 'Eventi'], event: ['Events', 'Eventi']
 };
@@ -16,6 +16,7 @@ const CAT_PAGE = {
   theatre: { en: ['Theatre in {c}: plays and shows', 'Plays, dance, opera and shows on stage in {c}, with dates, times and theatres.'], it: ['Teatro a {c}: spettacoli in scena', 'Prosa, danza, opera e spettacoli in scena a {c}, con date, orari e teatri.'] },
   exhibition: { en: ['Exhibitions in {c} now', 'Art and photography exhibitions on now in {c}, with dates and venues.'], it: ['Mostre a {c} in corso', 'Mostre d\u2019arte e fotografia in corso a {c}, con date e luoghi.'] },
   museum: { en: ['Museums in {c}: opening hours', 'Museums in {c} with their opening hours and closing days.'], it: ['Musei a {c}: orari di apertura', 'I musei di {c} con orari di apertura e giorni di chiusura.'] },
+  eat: { en: ['Where to eat in {c}: trattorias, pizza, coffee', 'Hand-picked trattorias, pizzerias, lampredotto, coffee and wine bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, caff\u00e8', 'Trattorie, pizzerie, lampredotto, caff\u00e8 ed enoteche scelti a {c}, con orari di apertura e giorni di chiusura.'] },
   film: { en: ['Films and cinema in {c}', 'Film screenings, festivals and original-language cinema in {c}, with dates and times.'], it: ['Cinema e film a {c}', 'Proiezioni, rassegne e film in lingua originale a {c}, con date e orari.'] },
   talks: { en: ['Talks and lectures in {c}', 'Talks, lectures, book presentations and readings in {c}, with dates and venues.'], it: ['Incontri e conferenze a {c}', 'Incontri, conferenze, presentazioni di libri e letture a {c}, con date e luoghi.'] },
   church: { en: ['Church concerts and events in {c}', 'Concerts, organ recitals, sung services and talks in the churches of {c}, with dates and times.'], it: ['Concerti ed eventi nelle chiese di {c}', 'Concerti, organo, celebrazioni in musica e incontri nelle chiese di {c}, con date e orari.'] },
@@ -64,6 +65,7 @@ function schedMatches(s, ms) {
   if (Array.isArray(s.months) && !s.months.includes(m)) return false;
   if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(m)) return false;
   if (Array.isArray(s.exceptDates) && s.exceptDates.includes(key.slice(5))) return false;
+  if (Array.isArray(s.exceptDays) && s.exceptDays.includes(key)) return false;   // closed on these dates only, as "2026-12-24"
   if (Array.isArray(s.season)) { const md = key.slice(5), [a, b] = s.season; if (a <= b ? md < a || md > b : md < a && md > b) return false; }
   if (Array.isArray(s.exceptNth) && s.exceptNth.some(([wd, n]) => wd === dow && (n > 0 ? Math.ceil(dom / 7) === n : dom + 7 > daysIn(y, m)))) return false;
   if (Array.isArray(s.dates)) return s.dates.includes(key);
@@ -131,6 +133,11 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
     if (it.link && /^https?:\/\//.test(it.link)) base.sameAs = it.link;
     const weekly = (it.schedules || []).filter(weeklyOnly);
     const hours = () => weekly.filter((s) => s.from && s.to).map((s) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: s.days.map((d) => 'https://schema.org/' + DAY_NAMES[d]), opens: s.from, closes: s.to }));
+    if (it.cat === 'eat') {
+      const o = { ...base, '@type': { coffee: 'CafeOrCoffeeShop', wine: 'BarOrPub', gelato: 'IceCreamShop', sandwiches: 'FastFoodRestaurant', lampredotto: 'FastFoodRestaurant' }[it.type] || 'Restaurant', address: placeOf(it).address };
+      const h = hours(); if (h.length) o.openingHoursSpecification = h;
+      return o;
+    }
     if (it.cat === 'museum' || it.kind === 'market') {
       const o = { ...base, '@type': it.cat === 'museum' ? 'Museum' : ['TouristAttraction', 'LocalBusiness'], address: placeOf(it).address };
       const h = hours(); if (h.length) o.openingHoursSpecification = h;
@@ -273,7 +280,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
     } else if (cat) {
       // A category on its own: everything of that kind that still has a date ahead, soonest first (museums and Christmas markets by name).
       const [t, ds] = CAT_PAGE[cat][lang].map((x) => x.replace(/\{c\}/g, li ? CIT : CEN)), of = (it) => cat === 'christmas' ? it.kind === 'christmas' : it.cat === cat && !isMarket(it);
-      const up = upcoming().filter((x) => of(x.it)), byDate = cat === 'museum' || cat === 'christmas' || cat === 'exhibition';
+      const up = upcoming().filter((x) => of(x.it)), byDate = cat === 'museum' || cat === 'eat' || cat === 'christmas' || cat === 'exhibition';
       out = '<h1>' + esc(t) + '</h1><p>' + esc(ds) + '</p>' + (up.length ? '<ul>' + (byDate ? up.map((x) => x.it).sort(byName) : up.sort((a, b) => a.nd.ms - b.nd.ms).map((x) => x.it)).slice(0, 300).map(row).join('') + '</ul>' : '<p>' + (li ? 'Niente in elenco per ora.' : 'Nothing listed right now.') + '</p>') + catLinks();
     } else if (p === 'markets') {
       out = '<h1>' + (li ? 'Mercati a ' + CIT + '' : 'Markets in ' + CEN + '') + '</h1>' + list(li ? 'Mercati' : 'Markets', upcoming().map((x) => x.it).filter(isMarket).sort(byName));
@@ -283,7 +290,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
       // A day (or the weekend's two days): what is on, events first by time, then markets; museums are left to their own pages.
       const days = p === 'weekend' && !Number.isFinite(day) ? weekendDays() : [day], all = [...new Set(getIndex().values())];
       const dayName = (ms) => new Date(ms).toLocaleDateString(LOC(lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-      const on = (ms) => all.filter((it) => it.cat !== 'museum' && (it.schedules || []).some((sc) => schedMatches(sc, ms)));
+      const on = (ms) => all.filter((it) => it.cat !== 'museum' && it.cat !== 'eat' && (it.schedules || []).some((sc) => schedMatches(sc, ms)));
       const rowAt = (ms) => (it) => { const sc = (it.schedules || []).find((x) => schedMatches(x, ms)) || {}, w = sc.from ? hhmm(sc.from, lang) + (sc.to ? '\u2013' + hhmm(sc.to, lang) : '') : '', where = clean(it.where); return '<li>' + link(it) + (w || where ? ' <span>' + esc([w, where].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</li>'; };
       const byTime = (ms) => (a, b) => String(((a.schedules || []).find((x) => schedMatches(x, ms)) || {}).from || '99').localeCompare(String(((b.schedules || []).find((x) => schedMatches(x, ms)) || {}).from || '99'));
       out = '<h1>' + esc(p === 'weekend' && !Number.isFinite(day) ? (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') : (li ? 'Cosa fare a ' + CIT + ', ' : 'What\u2019s on in ' + CEN + ', ') + dayName(day)) + '</h1>';
@@ -294,7 +301,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
       }
       out += '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a></p>';
     } else if (!p) {
-      const up = upcoming(), today = romeToday(), ev = up.filter((x) => !isMarket(x.it) && x.it.cat !== 'museum' && x.nd.ms <= today + 21 * 864e5).sort((a, b) => a.nd.ms - b.nd.ms);
+      const up = upcoming(), today = romeToday(), ev = up.filter((x) => !isMarket(x.it) && x.it.cat !== 'museum' && x.it.cat !== 'eat' && x.nd.ms <= today + 21 * 864e5).sort((a, b) => a.nd.ms - b.nd.ms);
       const t0 = romeToday(), dl = (n) => '<a href="' + P + '?d=' + isoDay(t0 + n * 864e5) + ql + '">' + esc(new Date(t0 + n * 864e5).toLocaleDateString(LOC(lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })) + '</a>';
       // Today's note ("Today in Florence"), when there is one: its [name](id) links become links to those listings.
       const sum = summary(), paras = sum && (sum[lang] || sum.en) || [];
@@ -307,7 +314,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
         list(li ? 'Prossimi eventi a ' + CIT + '' : 'Coming up in ' + CEN + '', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
         list(li ? 'Mostre in corso' : 'Exhibitions on now', ev.filter((x) => x.it.cat === 'exhibition').map((x) => x.it).sort(byName)) +
         list(li ? 'Mercati' : 'Markets', up.map((x) => x.it).filter(isMarket).sort(byName)) +
-        list(li ? 'Musei' : 'Museums', up.map((x) => x.it).filter((it) => it.cat === 'museum').sort(byName));
+        list(li ? 'Musei' : 'Museums', up.map((x) => x.it).filter((it) => it.cat === 'museum').sort(byName)) +
+        list(li ? 'Dove mangiare' : 'Places to eat', up.map((x) => x.it).filter((it) => it.cat === 'eat').sort(byName));
     } else return '';
     out = '<div id="ssr" class="ssr">' + out + '</div>';
     if (bodies.size > 2000) bodies.clear();

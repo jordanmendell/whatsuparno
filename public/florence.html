@@ -129,6 +129,8 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .chips button { display: inline-flex; align-items: center; gap: 6px; }
   .chips .cic { flex: none; width: 20px; height: 20px; margin-left: -6px; border-radius: 5px; overflow: hidden; } .chips .cic svg { display: block; width: 100%; height: 100%; }
   .chips button:disabled { opacity: .4; cursor: default; }
+  .chips.eatf { margin: 4px 0 8px; } .chips.eatt button { font-size: 14px; padding: 5px 12px; }
+  .eatnote { margin: 2px 0 14px; font-size: 13px; color: var(--muted); }
   .chips button[aria-pressed=true] { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); }
   .dayhead { margin: 22px 0 8px; font-weight: 700; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; color: var(--accent-strong); display: flex; align-items: baseline; gap: 8px; }
   .dayhead small { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 14px; }
@@ -334,8 +336,8 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
 document.getElementById('ssr')?.remove();   // the server's plain-HTML copy of this page (for search engines); the script draws its own
 const SSR_TITLE = document.title, SSR_AT = location.search;   // the title the server wrote for this address (day, weekend and home titles say what is on)
 const I18N = {
-  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', film: 'Film', talks: 'Talks and tours', church: 'Churches', festival: 'Festivals', title: 'DanteKnows', homeTitle: 'What\u2019s on in Florence: events, markets, museums', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', inIt: 'In Italian', inItHelp: 'Shown in Italian (dubbed or Italian-made)', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Open now', stClosed: 'Closed', stClosedDay: 'Closed today', stOpening: 'Opening soon', stClosing: 'Closing soon', freeDay: 'Free entry today', freeDayOn: 'Free entry', musNow: '{n} now · {m} today', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search events, museums, markets', clearQ: 'Clear search', noMatch: 'No matches. Try another word or clear the filters.', nothingAt: 'Nothing on at “{p}” on this day.', nothingAtM: 'Nothing on at “{p}” this month.', nothingQ: 'Nothing matching “{p}” on this day.', nothingQM: 'Nothing matching “{p}” this month.', nextOn: 'Next: {d}', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors', remind: 'Remind me', remSet: 'I’ll remind you', remOn: 'I’ll write to you on {d} at {t}.', remOff: 'Turn off', remMine: 'My reminders', remMore: 'Add another', updLink: 'Get updates by email', updH: 'Let me tell you what’s new', updP: 'Pick music, film, markets and more. I’ll email you when new ones are added.', updGo: 'Get updates', updHc: 'Let me tell you about new {c}', updPc: 'I’ll email you when new ones turn up on DanteKnows.', updGoc: 'Tell me about new {c}', close: 'Close', dsumH: 'Today in Florence', dsumH2: 'Tomorrow in Florence', dsumDay: 'Which day', dsumMore: 'Read more', dsumLess: 'Show less', resN: '{n} results for “{p}”', res1: '1 result for “{p}”', resNone: 'Nothing in Florence matches “{p}”.', resAll: 'All results for “{p}”', resMore: 'Show more', inCity: 'In {c}', seeAllIn: 'See all {n} in {c}', goCity: 'Looking for {c}? See what’s on there', openDays: 'Open most days', museums: 'Museums' },
-  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', film: 'Cinema', talks: 'Incontri e visite', church: 'Chiese', festival: 'Feste e tradizioni', title: 'DanteKnows', homeTitle: 'Cosa fare a Firenze: eventi, mercati, musei', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', inIt: 'In italiano', inItHelp: 'Proiettato in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'Aperto ora', stClosed: 'Chiuso', stClosedDay: 'Chiuso oggi', stOpening: 'Apre a breve', stClosing: 'Chiude a breve', freeDay: 'Ingresso gratuito', freeDayOn: 'Ingresso gratuito', musNow: '{n} ora · {m} oggi', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca eventi, musei, mercati', clearQ: 'Cancella ricerca', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', nothingAt: 'Niente in programma a «{p}» in questo giorno.', nothingAtM: 'Niente in programma a «{p}» questo mese.', nothingQ: 'Niente per «{p}» in questo giorno.', nothingQM: 'Niente per «{p}» questo mese.', nextOn: 'Il prossimo: {d}', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori', remind: 'Ricordamelo', remSet: 'Te lo ricorderò', remOn: 'Ti scrivo {d} alle {t}.', remOff: 'Disattiva', remMine: 'I miei promemoria', remMore: 'Aggiungine un altro', updLink: 'Ricevi le novità via email', updH: 'Lascia che ti racconti le novità', updP: 'Scegli musica, cinema, mercati e altro. Ti scrivo quando ne arrivano di nuovi.', updGo: 'Ricevi le novità', updHc: 'Ti racconto le novità: {c}', updPc: 'Ti scrivo quando ne arrivano di nuove su DanteKnows.', updGoc: 'Avvisami: {c}', close: 'Chiudi', dsumH: 'Oggi a Firenze', dsumH2: 'Domani a Firenze', dsumDay: 'Quale giorno', dsumMore: 'Continua a leggere', dsumLess: 'Mostra meno', resN: '{n} risultati per «{p}»', res1: '1 risultato per «{p}»', resNone: 'Niente a Firenze per «{p}».', resAll: 'Tutti i risultati per «{p}»', resMore: 'Mostra altri', inCity: 'A {c}', seeAllIn: 'Vedi tutti i {n} a {c}', goCity: 'Cerchi {c}? Guarda cosa c’è in programma', openDays: 'Aperti quasi tutti i giorni', museums: 'Musei' }
+  en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', eat: 'Eat', film: 'Film', talks: 'Talks and tours', church: 'Churches', festival: 'Festivals', title: 'DanteKnows', homeTitle: 'What\u2019s on in Florence: events, markets, museums', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', inIt: 'In Italian', inItHelp: 'Shown in Italian (dubbed or Italian-made)', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Open now', stClosed: 'Closed', stClosedDay: 'Closed today', stOpening: 'Opening soon', stClosing: 'Closing soon', freeDay: 'Free entry today', freeDayOn: 'Free entry', musNow: '{n} now · {m} today', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search events, museums, markets', clearQ: 'Clear search', noMatch: 'No matches. Try another word or clear the filters.', nothingAt: 'Nothing on at “{p}” on this day.', nothingAtM: 'Nothing on at “{p}” this month.', nothingQ: 'Nothing matching “{p}” on this day.', nothingQM: 'Nothing matching “{p}” this month.', nextOn: 'Next: {d}', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors', remind: 'Remind me', remSet: 'I’ll remind you', remOn: 'I’ll write to you on {d} at {t}.', remOff: 'Turn off', remMine: 'My reminders', remMore: 'Add another', updLink: 'Get updates by email', updH: 'Let me tell you what’s new', updP: 'Pick music, film, markets and more. I’ll email you when new ones are added.', updGo: 'Get updates', updHc: 'Let me tell you about new {c}', updPc: 'I’ll email you when new ones turn up on DanteKnows.', updGoc: 'Tell me about new {c}', close: 'Close', dsumH: 'Today in Florence', dsumH2: 'Tomorrow in Florence', dsumDay: 'Which day', dsumMore: 'Read more', dsumLess: 'Show less', resN: '{n} results for “{p}”', res1: '1 result for “{p}”', resNone: 'Nothing in Florence matches “{p}”.', resAll: 'All results for “{p}”', resMore: 'Show more', inCity: 'In {c}', seeAllIn: 'See all {n} in {c}', goCity: 'Looking for {c}? See what’s on there', openDays: 'Open most days', museums: 'Museums', eatH: 'Places to eat', eatAll: 'Dante\u2019s picks', eatOpen: 'Open now', eatSun: 'Open Sunday', eatLate: 'Open till 11pm+', eatNote: 'Picked by Dante, with hours checked on each place\u2019s own website. The ones readers recommend most come first.', eatNone: 'None of the picks fit right now. Try another filter.', eatClosedToday: 'Closed today', eatTypes: 'Type', ty_trattoria: 'Trattorias', ty_pizza: 'Pizza', ty_lampredotto: 'Lampredotto', ty_sandwiches: 'Sandwiches', ty_gelato: 'Gelato', ty_coffee: 'Coffee', ty_wine: 'Wine bars', ty1_trattoria: 'Trattoria', ty1_pizza: 'Pizza', ty1_lampredotto: 'Lampredotto', ty1_sandwiches: 'Sandwiches', ty1_gelato: 'Gelato', ty1_coffee: 'Coffee', ty1_wine: 'Wine bar' },
+  it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', eat: 'Mangiare', film: 'Cinema', talks: 'Incontri e visite', church: 'Chiese', festival: 'Feste e tradizioni', title: 'DanteKnows', homeTitle: 'Cosa fare a Firenze: eventi, mercati, musei', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', inIt: 'In italiano', inItHelp: 'Proiettato in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'Aperto ora', stClosed: 'Chiuso', stClosedDay: 'Chiuso oggi', stOpening: 'Apre a breve', stClosing: 'Chiude a breve', freeDay: 'Ingresso gratuito', freeDayOn: 'Ingresso gratuito', musNow: '{n} ora · {m} oggi', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca eventi, musei, mercati', clearQ: 'Cancella ricerca', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', nothingAt: 'Niente in programma a «{p}» in questo giorno.', nothingAtM: 'Niente in programma a «{p}» questo mese.', nothingQ: 'Niente per «{p}» in questo giorno.', nothingQM: 'Niente per «{p}» questo mese.', nextOn: 'Il prossimo: {d}', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori', remind: 'Ricordamelo', remSet: 'Te lo ricorderò', remOn: 'Ti scrivo {d} alle {t}.', remOff: 'Disattiva', remMine: 'I miei promemoria', remMore: 'Aggiungine un altro', updLink: 'Ricevi le novità via email', updH: 'Lascia che ti racconti le novità', updP: 'Scegli musica, cinema, mercati e altro. Ti scrivo quando ne arrivano di nuovi.', updGo: 'Ricevi le novità', updHc: 'Ti racconto le novità: {c}', updPc: 'Ti scrivo quando ne arrivano di nuove su DanteKnows.', updGoc: 'Avvisami: {c}', close: 'Chiudi', dsumH: 'Oggi a Firenze', dsumH2: 'Domani a Firenze', dsumDay: 'Quale giorno', dsumMore: 'Continua a leggere', dsumLess: 'Mostra meno', resN: '{n} risultati per «{p}»', res1: '1 risultato per «{p}»', resNone: 'Niente a Firenze per «{p}».', resAll: 'Tutti i risultati per «{p}»', resMore: 'Mostra altri', inCity: 'A {c}', seeAllIn: 'Vedi tutti i {n} a {c}', goCity: 'Cerchi {c}? Guarda cosa c’è in programma', openDays: 'Aperti quasi tutti i giorni', museums: 'Musei', eatH: 'Dove mangiare', eatAll: 'Scelti da Dante', eatOpen: 'Aperti ora', eatSun: 'Aperti la domenica', eatLate: 'Aperti fino alle 23+', eatNote: 'Scelti da Dante, con gli orari controllati sul sito di ciascun locale. Prima quelli che i lettori consigliano di più.', eatNone: 'Nessuno dei locali scelti corrisponde in questo momento. Prova un altro filtro.', eatClosedToday: 'Chiuso oggi', eatTypes: 'Tipo', ty_trattoria: 'Trattorie', ty_pizza: 'Pizza', ty_lampredotto: 'Lampredotto', ty_sandwiches: 'Panini', ty_gelato: 'Gelato', ty_coffee: 'Caffè', ty_wine: 'Enoteche', ty1_trattoria: 'Trattoria', ty1_pizza: 'Pizza', ty1_lampredotto: 'Lampredotto', ty1_sandwiches: 'Panini', ty1_gelato: 'Gelato', ty1_coffee: 'Caffè', ty1_wine: 'Enoteca' }
 };
 // Another city: the same words with its name (Florence → Rome, Firenze → Roma).
 if (CITY.id !== 'florence') for (const L of Object.values(I18N)) for (const k of Object.keys(L)) if (typeof L[k] === 'string') L[k] = L[k].replace(/Florence/g, CITY.name.en).replace(/Firenze/g, CITY.name.it);
@@ -365,6 +367,7 @@ function schedMatches(s, ms) {
   if (Array.isArray(s.months) && !s.months.includes(m)) return false;
   if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(m)) return false;
   if (Array.isArray(s.exceptDates) && s.exceptDates.includes(key.slice(5))) return false;   // closed on these days every year, as "12-25"
+  if (Array.isArray(s.exceptDays) && s.exceptDays.includes(key)) return false;   // closed on these dates only, as "2026-12-24"
   if (Array.isArray(s.season)) { const md = key.slice(5), [a, b] = s.season; if (a <= b ? md < a || md > b : md < a && md > b) return false; }   // every year between these days, as ["03-28", "05-31"]; ["11-01", "02-29"] runs over New Year
   if (Array.isArray(s.exceptNth) && s.exceptNth.some(([wd, n]) => wd === dow && (n > 0 ? Math.ceil(dom / 7) === n : dom + 7 > daysIn(y, m)))) return false;   // closed on, say, the first and last Monday of the month: [[1, 1], [1, -1]]
   if (Array.isArray(s.dates)) return s.dates.includes(key);
@@ -391,7 +394,7 @@ const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 const both = (v) => (v && typeof v === 'object') ? Object.values(v).join(' ') : (v || '');
 // A word that is a number (a house number, a year) has to stand on its own, so "Piazza del Duomo 9" doesn't find number 19.
 function wordsMatch(it, words) {
-  const hay = fold([both(it.title), it.where, both(it.blurb), both(it.text), it.source, it.desc, it.desc_en, it.q, ...(it.schedules || []).map((x) => (x.where || '') + ' ' + (x.q || ''))].join(' '));
+  const hay = fold([both(it.title), it.where, both(it.blurb), both(it.text), it.type || '', it.source, it.desc, it.desc_en, it.q, ...(it.schedules || []).map((x) => (x.where || '') + ' ' + (x.q || ''))].join(' '));
   return words.every((w) => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(hay) : hay.includes(w));
 }
 function matches(it) {
@@ -460,6 +463,8 @@ const kindOk = (k) => filter === 'all' || filter === k;
 // Area names for the label under Where on a listing (not a filter).
 const AREAS = [['centro', 'Centro', 'Centro'], ['lorenzo', 'San Lorenzo', 'San Lorenzo'], ['ambrogio', "Sant'Ambrogio", "Sant'Ambrogio"], ['croce', 'Santa Croce', 'Santa Croce'], ['spirito', 'Santo Spirito', 'Santo Spirito'], ['ognissanti', 'Ognissanti', 'Ognissanti'], ['cascine', 'Cascine and Novoli', 'Cascine e Novoli'], ['fortezza', 'Fortezza da Basso', 'Fortezza da Basso']];
 const CATS = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'church', 'festival'], catOk = (it) => cat === 'all' || it.cat === cat;
+// Places to eat (cat 'eat') have their own button and view: no calendar, and they stay out of the day lists under All.
+const CATX = ['eat'].concat(CATS);
 
 const dirUrl = (q) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
 
@@ -517,6 +522,7 @@ const ICONS = {
   music: '<svg viewBox="0 0 64 64">' + T('ic-purple') + '<path d="M26 44V18l20-4v26" fill="none" stroke="#534AB7" stroke-width="3" stroke-linejoin="round"/><circle cx="21" cy="44" r="6" fill="#534AB7"/><circle cx="41" cy="40" r="6" fill="#534AB7"/></svg>',
   theatre: '<svg viewBox="0 0 64 64">' + T('ic-coral') + '<path d="M14 18h36v14a18 18 0 0 1-36 0Z" fill="#fff" stroke="#993C1D" stroke-width="2.5" stroke-linejoin="round"/><circle cx="25" cy="30" r="2.5" fill="#993C1D"/><circle cx="39" cy="30" r="2.5" fill="#993C1D"/><path d="M24 39q8 7 16 0" fill="none" stroke="#993C1D" stroke-width="2.5" stroke-linecap="round"/></svg>',
   exhibition: '<svg viewBox="0 0 64 64">' + T('ic-teal') + '<rect x="14" y="16" width="36" height="28" rx="2" fill="#fff" stroke="#0F6E56" stroke-width="2.5"/><path d="M18 40l9-11 7 8 5-5 7 8Z" fill="#0F6E56"/><circle cx="40" cy="25" r="3" fill="#0F6E56"/><path d="M24 50h16" stroke="#0F6E56" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  eat: '<svg viewBox="0 0 64 64">' + T('ic-green') + '<circle cx="32" cy="34" r="12" fill="#fff" stroke="#3B6D11" stroke-width="2.5"/><circle cx="32" cy="34" r="6.5" fill="none" stroke="#97C459" stroke-width="2"/><path d="M11 16v9M14 16v9M17 16v9M11 25a3 3 0 0 0 6 0M14 28v22" fill="none" stroke="#3B6D11" stroke-width="2.2" stroke-linecap="round"/><path d="M51 16c-3 3-4 9-4 14h4v20" fill="#fff" stroke="#3B6D11" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   museum: '<svg viewBox="0 0 64 64">' + T('ic-amber') + '<path d="M12 24L32 12L52 24Z" fill="#fff" stroke="#854F0B" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 28v16M27 28v16M37 28v16M46 28v16" stroke="#854F0B" stroke-width="3.5" stroke-linecap="round"/><path d="M13 49h38" stroke="#854F0B" stroke-width="3" stroke-linecap="round"/></svg>',
   film: '<svg viewBox="0 0 64 64">' + T('ic-pink') + '<rect x="14" y="16" width="36" height="32" rx="3" fill="#fff" stroke="#993556" stroke-width="2.5"/><path d="M27 25l13 7-13 7Z" fill="#993556"/></svg>',
   talks: '<svg viewBox="0 0 64 64">' + T('ic-gray') + '<path d="M14 18h36v22H30l-9 8v-8h-7Z" fill="#fff" stroke="#5F5E5A" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 27h20M22 33h13" stroke="#5F5E5A" stroke-width="2.5" stroke-linecap="round"/></svg>',
@@ -671,7 +677,7 @@ function remBox(it, rs) {
   return box;
 }
 // Cards only need to know there is a date ahead; the full scan runs when the form opens.
-const canRemind = (it) => { if (!it.id || it.href) return false; const t0 = romeToday(); for (let i = 0; i < 366; i++) if (occursOn(it, t0 + i * 864e5)) return true; return false; };
+const canRemind = (it) => { if (!it.id || it.href || it.cat === 'eat') return false; const t0 = romeToday(); for (let i = 0; i < 366; i++) if (occursOn(it, t0 + i * 864e5)) return true; return false; };
 function remindIcon(it) {
   const on = remsFor(it.id).length > 0;   // a reminder is set from this browser: a filled bell, and tapping opens the listing to manage it
   const b = el('button', { type: 'button', className: 'rem' + (on ? ' on' : ''), title: t(on ? 'remSet' : 'remind'), onclick: (e) => { e.preventDefault(); e.stopPropagation(); if (on) openDetail(it.id); else openRemind(it); } });
@@ -687,13 +693,15 @@ function card(it, s, ms, today) {
   const title = el('div', { className: 'ctitle', textContent: tr(it.title) });
   if (it.kind === 'christmas') title.append(el('span', { className: 'tag xmas', textContent: t('xmas') }));
   else if (it.cat && CATS.includes(it.cat)) title.append(el('span', { className: 'tag cat', textContent: t(it.cat) }));
+  else if (it.cat === 'eat' && it.type) title.append(el('span', { className: 'tag cat', textContent: t('ty1_' + it.type) }));
   if (it.kind === 'bar') title.append(el('span', { className: 'tag', textContent: t('atBar') }));
   if (it.ov) title.append(el('span', { className: 'tag ov', textContent: ovText(it, false), title: t('ovHelp') }));
   else if (it.inIt) title.append(el('span', { className: 'tag ov', textContent: t('inIt'), title: t('inItHelp') }));
   const where = (s && s.where) || it.where;
-  const meta = el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || '')));
+  const eatDay = it.cat === 'eat' ? eatWindows(it, ms) : null;   // a place to eat: every service that day (lunch and dinner), not just the first
+  const meta = el('div', { className: 'cmeta' }, el('span', { className: 'cwhen', textContent: eatDay ? eatDay.map((w) => hoursText(w)).join(', ') : s ? hoursText(s) : '' }), document.createTextNode((s && where ? ' \u00b7 ' : '') + (where || '')));
   if (typeof it.price === 'number' && it.price >= 0) meta.append(el('span', { className: 'price', textContent: priceLabel(it) }));
-  const st = it.cat === 'museum' ? openState(s, ms) : null;
+  const st = it.cat === 'museum' ? openState(s, ms) : eatDay ? (eatDay.length ? eatState(eatDay, ms) : 'closedDay') : null;
   if (st) meta.append(statePill(st));   // museums: Open now, Closing soon, Opening soon or Closed, instead of the event countdown
   if (it.cat === 'museum' && freeOn(it, ms)) meta.append(freePill(ms));
   const mu = st ? null : minutesUntil(s, ms);
@@ -764,7 +772,7 @@ function readUrl() {
   if (u.get('e') || (u.get('p') && u.get('p') !== 'weekend')) return;
   const t0 = romeToday(), td = new Date(t0), m0 = Date.UTC(td.getUTCFullYear(), td.getUTCMonth(), 1), mMax = Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + 11, 1);
   const c = u.get('cat');
-  if (['market', 'christmas', 'event'].includes(c)) { filter = c; cat = 'all'; } else if (CATS.includes(c)) { filter = 'all'; cat = c; }
+  if (['market', 'christmas', 'event'].includes(c)) { filter = c; cat = 'all'; } else if (CATX.includes(c)) { filter = 'all'; cat = c; }
   const q = (u.get('q') || '').slice(0, 100); if (q.trim()) { query = q; $('q').value = q; }
   let d = parseDay(u.get('d')); if (d !== null && (d < t0 || d >= Date.UTC(td.getUTCFullYear(), td.getUTCMonth() + 12, 1))) d = null;
   if (d === null && u.get('p') === 'weekend') { const dow = td.getUTCDay(); d = dow === 0 || dow === 6 ? t0 : t0 + (6 - dow) * 864e5; weekendAt = isoDay(d); }   // "This weekend": the week view from Saturday
@@ -803,6 +811,7 @@ function renderDetail(it) {
   const back = el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); closeDetail(); } });
   const h = el('h1', { textContent: tr(it.title) }), tags = el('div', {});
   if (it.kind === 'christmas') tags.append(el('span', { className: 'tag xmas', style: 'margin:0', textContent: t('xmas') }));
+  if (it.cat === 'eat' && it.type) tags.append(el('span', { className: 'tag cat', style: 'margin:0 6px 0 0', textContent: t('ty1_' + it.type) }));
   if (it.ov) tags.append(el('span', { className: 'tag ov', style: 'margin:0 6px 0 0', textContent: ovText(it, true) }));
   else if (it.inIt) tags.append(el('span', { className: 'tag ov', style: 'margin:0 6px 0 0', textContent: t('inIt') }));
   if (typeof it.price === 'number' && it.price >= 0) tags.append(el('span', { className: 'price', style: 'margin-left:6px', textContent: priceLabel(it) }));
@@ -814,9 +823,10 @@ function renderDetail(it) {
   const wc = el('div', {});
   if (it.text) wc.append(el('span', { className: 'cwhen', textContent: tr(it.text) }));
   else for (const d of nd) wc.append(el('div', {}, el('span', { className: 'cwhen', textContent: dayLabel(d.ms) + ' \u00b7 ' + hoursText(d.s) })));
-  if (it.text && nd.length > 1) wc.append(el('small', { textContent: t('next') + ': ' + nd.map((d) => ld(new Date(d.ms), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (d.s.from ? ' ' + hhmm(d.s.from) : '')).join(' \u00b7 ') }));
-  if (now) wc.append(el('div', {}, el('span', { className: 'now', style: 'margin:4px 0 0' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag')))));
-  const mu = nd.length ? minutesUntil(nd[0].s, nd[0].ms) : null;
+  if (it.cat === 'eat') { const w = eatWindows(it, romeToday()); wc.append(el('div', {}, statePill(w.length ? eatState(w, romeToday()) || 'closed' : 'closedDay'))); }
+  else if (it.text && nd.length > 1) wc.append(el('small', { textContent: t('next') + ': ' + nd.map((d) => ld(new Date(d.ms), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (d.s.from ? ' ' + hhmm(d.s.from) : '')).join(' \u00b7 ') }));
+  if (now && it.cat !== 'eat') wc.append(el('div', {}, el('span', { className: 'now', style: 'margin:4px 0 0' }, el('i', { 'aria-hidden': 'true' }), document.createTextNode(t('nowTag')))));
+  const mu = nd.length && it.cat !== 'eat' ? minutesUntil(nd[0].s, nd[0].ms) : null;
   if (mu !== null) wc.append(el('div', {}, el('span', { className: 'soonp', style: 'margin:4px 0 0', textContent: soonText(mu) })));
   box.append(el('div', { className: 'drow' }, el('b', { textContent: t('when') }), wc));
   const a = AREAS.find((x) => [].concat(it.area || []).includes(x[0])), wh = el('div', { textContent: it.where || '' });
@@ -898,7 +908,7 @@ function skelDetail() {
 // With a filter on, the banner speaks about that category and the form opens with it ticked. Museums have no updates (rarely new).
 const UPD_NOUN = { en: { market: 'markets', christmas: 'Christmas markets', event: 'events', music: 'music', theatre: 'theatre', exhibition: 'exhibitions', film: 'films', talks: 'talks and tours', church: 'church events', festival: 'festivals' },
   it: { market: 'mercati', christmas: 'mercatini di Natale', event: 'eventi', music: 'musica', theatre: 'teatro', exhibition: 'mostre', film: 'film', talks: 'incontri e visite', church: 'eventi nelle chiese', festival: 'feste' } };
-const updCat = () => (cat !== 'all' ? (cat === 'museum' ? '' : cat) : filter !== 'all' ? filter : '');
+const updCat = () => (cat !== 'all' ? (cat === 'museum' || cat === 'eat' ? '' : cat) : filter !== 'all' ? filter : '');
 function openUpdates(c) { if (window.WASuggest && WASuggest.updates) WASuggest.updates(lang, c ? [c] : [], () => { try { localStorage.setItem('dkUpd', '1'); } catch {} drawUpdBanner(); }); }
 function drawUpdBanner() {
   const box = $('updban'); box.textContent = '';
@@ -988,8 +998,8 @@ function draw() {
   const can = (f, c) => !pool || pool.some((it) => (f === 'all' || f === (it.kind === 'bar' ? 'event' : it.kind)) && (c === 'all' || it.cat === c));
   // Every category button is always shown, so the row doesn't change shape when the feed has nothing of one kind right now; those are just greyed out.
   const chips = $('chips'); chips.textContent = '';
-  for (const k of ['all', 'market', 'christmas', 'event'].concat(CATS)) {
-    const isCat = CATS.includes(k), f = isCat ? 'all' : k, c = isCat ? k : 'all', on = filter === f && cat === c;
+  for (const k of ['all', 'market', 'christmas', 'event'].concat(CATX)) {
+    const isCat = CATX.includes(k), f = isCat ? 'all' : k, c = isCat ? k : 'all', on = filter === f && cat === c;
     const b = el('button', { type: 'button', textContent: t(k), onclick: () => { filter = f; cat = c; render(); } });
     b.setAttribute('aria-pressed', String(on)); if (k !== 'all' && !on && !can(f, c)) b.disabled = true; chips.append(chipIcon(b, k));
   }
@@ -1005,10 +1015,11 @@ function draw() {
     drawCal([], t0); $('gh').hidden = true; $('fine').hidden = true;
     daysEl.append(mkHead(selDay, Math.round((selDay - t0) / 864e5)), skelList(3)); return;
   }
-  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it)).map(atPlace);
+  const all = items.concat(feedItems).filter((it) => kindOk(it.kind === 'bar' ? 'event' : it.kind) && catOk(it) && matches(it) && (it.cat !== 'eat' || cat === 'eat' || searching())).map(atPlace);
+  if (cat === 'eat') { $('calbox').textContent = ''; drawEat(all, t0); return; }
   // Under All, with no search, the museums (open nearly every day) are folded into one compact group after the day's markets and events, and leave the calendar dots alone.
   const fold = cat === 'all' && !query.trim(), isMus = (it) => fold && it.cat === 'museum';
-  drawCal(all.filter((it) => !isMus(it)), t0);
+  drawCal(all.filter((it) => !isMus(it) && it.cat !== 'eat'), t0);
   if (searching()) { drawResults(all, t0, mkHead); return; }
   if (query.trim()) daysEl.append(el('button', { type: 'button', className: 'resback', textContent: '\u2039 ' + t('resAll', { p: query.trim() }), onclick: () => { qDay = false; picked = null; render(); } }));
   if (calMode === 'month' && picked === null) {
@@ -1038,6 +1049,34 @@ function draw() {
   if (!mus.length && !list.length) daysEl.append(emptyBox(all, false, ms + 864e5));
   }
 }
+// ---------- places to eat ----------
+// A place's services on a day (lunch, dinner), earliest first. Each is one schedule in the file; a place closed that day has none.
+const eatWindows = (it, ms) => (it.schedules || []).filter((s) => s.from && s.to && schedMatches(s, ms)).sort((a, b) => a.from.localeCompare(b.from));
+// Today's state across the services: open (or closing) during one, opening soon before one, otherwise closed. Other days: none.
+function eatState(ws, ms) {
+  if (iso(ms) !== iso(romeToday())) return null;
+  const st = ws.map((w) => openState(w, ms));
+  return st.find((x) => x === 'open' || x === 'closing') || st.find((x) => x === 'opening') || 'closed';
+}
+// The service that matters now: the one on or coming up today, else the day's last (for the card's link and directions).
+const eatSlot = (it, ms) => { const ws = eatWindows(it, ms), now = romeMinutes(), mins = (v) => +v.slice(0, 2) * 60 + +v.slice(3, 5); return ws.find((w) => mins(w.to) > now) || ws[ws.length - 1] || null; };
+const eatLateOk = (it) => (it.schedules || []).some((s) => s.to && (s.to >= '23:00' || s.to < '05:00'));
+let eatF = 'all', eatT = '';
+function drawEat(all, t0) {
+  const daysEl = $('days');
+  // Two rows of buttons: when (Dante's picks, Open now, Open Sunday, Late) and what (Trattorias, Pizza…). Types only show when some place has one.
+  const row = (cls, opts, cur, set) => { const r = el('div', { className: 'chips eatf' + (cls ? ' ' + cls : '') }); for (const [k, label] of opts) { const b = el('button', { type: 'button', textContent: label, onclick: () => { set(k); render(); } }); b.setAttribute('aria-pressed', String(cur === k)); r.append(b); } return r; };
+  daysEl.append(row('', [['all', t('eatAll')], ['open', t('eatOpen')], ['sun', t('eatSun')], ['late', t('eatLate')]], eatF, (k) => { eatF = k; }));
+  const types = ['trattoria', 'pizza', 'lampredotto', 'sandwiches', 'gelato', 'coffee', 'wine'].filter((k) => all.some((it) => it.type === k));
+  if (types.length > 1) daysEl.append(row('eatt', types.map((k) => [k, t('ty_' + k)]), eatT, (k) => { eatT = eatT === k ? '' : k; }));
+  daysEl.append(el('p', { className: 'eatnote', textContent: t('eatNote') }));
+  const isOpen = (it) => { const st = eatState(eatWindows(it, t0), t0); return st === 'open' || st === 'closing'; };
+  const list = all.filter((it) => (!eatT || it.type === eatT) && (eatF === 'all' || (eatF === 'open' ? isOpen(it) : eatF === 'sun' ? (it.schedules || []).some((s) => Array.isArray(s.days) && s.days.includes(0)) : eatLateOk(it))));
+  const n = (it) => recs.n[it.id] || 0;
+  list.sort((a, b) => n(b) - n(a) || isOpen(b) - isOpen(a) || tr(a.title).localeCompare(tr(b.title), LOC()));
+  if (!list.length) { daysEl.append(el('div', { className: 'empty', textContent: t('eatNone') })); return; }
+  const box = el('div', { className: 'list' }); for (const it of list) box.append(card(it, eatSlot(it, t0), t0, true)); daysEl.append(box);
+}
 // ---------- search results ----------
 // With something typed, the list below the calendar shows every match on any date (each listing once, at its next date),
 // then the places open most days and the museums, then matches in the other cities. Tapping a day in the calendar shows
@@ -1046,16 +1085,18 @@ let qDay = false, resLimit = 30;
 const searching = () => !!query.trim() && fold(query).replace(/\s+/g, '').length >= 2 && !qDay;
 const titleHit = (it) => { const f = fold(both(it.title)), w = fold(query).split(/\s+/).filter(Boolean); return w.length && w.every((x) => f.includes(x)); };
 function drawResults(all, t0, mkHead) {
-  const daysEl = $('days'), q = query.trim(), dated = [], daily = [], mus = [];
+  const daysEl = $('days'), q = query.trim(), dated = [], daily = [], mus = [], eat = [];
   for (const it of all) {
     if (it.cat === 'museum') { mus.push(it); continue; }
+    if (it.cat === 'eat') { eat.push(it); continue; }
     if (isDaily(it)) { const r = nextDates(it, 1)[0]; if (r) daily.push(Object.assign({ it }, r)); continue; }
     for (let k = 0; k < 366; k++) { const ms = t0 + k * 864e5, s = occursOn(it, ms); if (s) { dated.push({ it, s, ms }); break; } }
   }
   const mins = (s) => (s && s.from ? s.from : '99:99');
   dated.sort((a, b) => a.ms - b.ms || mins(a.s).localeCompare(mins(b.s)));
   mus.sort((a, b) => titleHit(b) - titleHit(a) || tr(a.title).localeCompare(tr(b.title), LOC()));
-  const n = dated.length + daily.length + mus.length;
+  eat.sort((a, b) => titleHit(b) - titleHit(a) || tr(a.title).localeCompare(tr(b.title), LOC()));
+  const n = dated.length + daily.length + mus.length + eat.length;
   daysEl.append(el('div', { className: 'reshead', role: 'status', textContent: n ? t(n === 1 ? 'res1' : 'resN', { n: ln(n), p: q }) : '' }));
   daysEl.append(el('div', { id: 'xgo' }));   // "Looking for Rome?" when a city's name was typed: before the results
   if (!n) daysEl.append(el('div', { className: 'empty', textContent: t('resNone', { p: q }) }));
@@ -1076,6 +1117,10 @@ function drawResults(all, t0, mkHead) {
   if (mus.length) secs.push({ hit: mus.some(titleHit), draw: () => {
     daysEl.append(el('div', { className: 'dayhead', textContent: t('museums') }));
     const box = el('div', { className: 'list' }); for (const it of mus) { const s = occursOn(it, t0); box.append(card(it, s, t0, false)); } daysEl.append(box);
+  } });
+  if (eat.length) secs.push({ hit: eat.some(titleHit), draw: () => {
+    daysEl.append(el('div', { className: 'dayhead', textContent: t('eatH') }));
+    const box = el('div', { className: 'list' }); for (const it of eat) box.append(card(it, eatSlot(it, t0), t0, true)); daysEl.append(box);
   } });
   secs.sort((a, b) => b.hit - a.hit); for (const x of secs) x.draw();
   daysEl.append(el('div', { id: 'xres' })); drawOther();

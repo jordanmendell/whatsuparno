@@ -26,6 +26,7 @@ function collect(listings, ms, ctx = { keyOf: new Map(), byKey: new Map() }, max
   for (const it of listings) {
     if (!it || !it.id || it.href) continue;
     const sc = (it.schedules || []).find((s) => schedMatches(s, ms));
+    if (it.cat === 'eat') continue;   // places to eat stay under the Eat button
     if (it.cat === 'museum') { if (sc && (it.freeDays || []).some((s) => schedMatches(s, ms))) free.push({ id: it.id, ...titles(it.title) }); continue; }
     if (!sc) continue;
     const t = titles(it.title);

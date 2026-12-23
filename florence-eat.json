@@ -1,0 +1,822 @@
+[
+ {
+  "id": "trattoria-mario",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Trattoria Mario",
+   "it": "Trattoria Mario"
+  },
+  "where": "Via Rosina 2r",
+  "q": "Trattoria Mario, Via Rosina 2r, Firenze",
+  "area": "lorenzo",
+  "blurb": {
+   "en": "Family-run lunch trattoria behind the Central Market since 1953, with shared tables. No bookings at lunch: give your name at the door.",
+   "it": "Trattoria di famiglia dietro il Mercato Centrale dal 1953, a pranzo, con tavoli condivisi. A pranzo non si prenota: si lascia il nome all'ingresso."
+  },
+  "text": {
+   "en": "Mon–Sat lunch 12–3:30pm, plus Friday dinner (not in July). Closed Sundays and public holidays",
+   "it": "Lun–Sab pranzo 12:00–15:30, e il venerdì anche a cena (non a luglio). Chiuso domenica e festivi"
+  },
+  "link": "http://trattoriamario.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "15:30",
+    "exceptDates": [
+     "01-01",
+     "01-06",
+     "04-25",
+     "05-01",
+     "06-02",
+     "06-24",
+     "08-15",
+     "11-01",
+     "12-08",
+     "12-25",
+     "12-26"
+    ],
+    "exceptDays": [
+     "2027-03-29"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "il-latini",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Il Latini",
+   "it": "Il Latini"
+  },
+  "where": "Via dei Palchetti 6r",
+  "q": "Il Latini, Via dei Palchetti 6r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Long-running Florentine trattoria near Palazzo Rucellai, with shared tables and Tuscan meat dishes. Book ahead.",
+   "it": "Storica trattoria fiorentina vicino a Palazzo Rucellai, con tavoli condivisi e piatti di carne toscani. Meglio prenotare."
+  },
+  "text": {
+   "en": "Tue–Fri 7:30–10:30pm; Sat–Sun 12:30–2:30pm and 7:30–10:30pm. Closed Mondays",
+   "it": "Mar–Ven 19:30–22:30; Sab–Dom 12:30–14:30 e 19:30–22:30. Chiuso il lunedì"
+  },
+  "link": "https://www.illatini.com/",
+  "schedules": [
+   {
+    "days": [
+     6,
+     0
+    ],
+    "from": "12:30",
+    "to": "14:30"
+   },
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "19:30",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
+  "id": "trattoria-sabatino",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Trattoria Sabatino",
+   "it": "Trattoria Sabatino"
+  },
+  "where": "Via Pisana 2r",
+  "q": "Trattoria Sabatino, Via Pisana 2r, Firenze",
+  "blurb": {
+   "en": "Plain, cheap neighbourhood trattoria just outside Porta San Frediano, run by the Buccioni family since 1956. Weekdays only.",
+   "it": "Trattoria di quartiere semplice ed economica appena fuori Porta San Frediano, della famiglia Buccioni dal 1956. Solo nei giorni feriali."
+  },
+  "text": {
+   "en": "Mon–Fri 12–2:30pm and 7:15–10pm. Closed weekends",
+   "it": "Lun–Ven 12:00–14:30 e 19:15–22:00. Chiuso sabato e domenica"
+  },
+  "link": "https://www.trattoriasabatino.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "12:00",
+    "to": "14:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "19:15",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "trattoria-la-casalinga",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Trattoria La Casalinga",
+   "it": "Trattoria La Casalinga"
+  },
+  "where": "Via dei Michelozzi 9r",
+  "q": "Trattoria La Casalinga, Via dei Michelozzi 9r, Firenze",
+  "area": "spirito",
+  "blurb": {
+   "en": "Busy family trattoria a few steps from Piazza Santo Spirito, serving home cooking since 1963.",
+   "it": "Trattoria di famiglia sempre piena a due passi da piazza Santo Spirito, con cucina casalinga dal 1963."
+  },
+  "text": {
+   "en": "Mon–Sat 12–2:30pm and 7–10pm. Closed Sundays",
+   "it": "Lun–Sab 12:00–14:30 e 19:00–22:00. Chiuso la domenica"
+  },
+  "link": "https://trattorialacasalinga.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "14:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "cibreo-trattoria",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Cibrèo Trattoria",
+   "it": "Cibrèo Trattoria"
+  },
+  "where": "Via de' Macci 122r",
+  "q": "Cibreo Trattoria, Via de' Macci 122r, Firenze",
+  "area": "ambrogio",
+  "blurb": {
+   "en": "The small, simpler sister of the Cibrèo restaurants by the Sant'Ambrogio market, with Tuscan dishes on a menu that changes daily. Book ahead.",
+   "it": "La sorella piccola e più semplice dei locali Cibrèo, accanto al mercato di Sant'Ambrogio, con piatti toscani e un menù che cambia ogni giorno. Meglio prenotare."
+  },
+  "text": {
+   "en": "Daily 12:30–2:30pm and 7–10:30pm. Closed 25 December and 1 January",
+   "it": "Tutti i giorni 12:30–14:30 e 19:00–22:30. Chiuso il 25 dicembre e il 1° gennaio"
+  },
+  "link": "https://cibreo.com/sant-ambrogio/trattoria",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "14:30",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "22:30",
+    "exceptDates": [
+     "12-25",
+     "01-01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trattoria-da-tito",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Antica Trattoria da Tito",
+   "it": "Antica Trattoria da Tito"
+  },
+  "where": "Via San Gallo 112r",
+  "q": "Trattoria da Tito, Via San Gallo 112r, Firenze",
+  "blurb": {
+   "en": "Lively trattoria north of San Marco, open since 1913. Tuscan classics and grilled meat. Book for dinner.",
+   "it": "Trattoria vivace a nord di San Marco, aperta dal 1913. Classici toscani e carne alla brace. Per la cena meglio prenotare."
+  },
+  "text": {
+   "en": "Daily 12:30–3pm (Sundays from 12) and 6:30–10:30pm. Closed 24–27 December 2026",
+   "it": "Tutti i giorni 12:30–15:00 (la domenica dalle 12) e 18:30–22:30. Chiuso dal 24 al 27 dicembre 2026"
+  },
+  "link": "https://www.trattoriadatito.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "15:00",
+    "exceptDays": [
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-26",
+     "2026-12-27"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "12:00",
+    "to": "15:00",
+    "exceptDays": [
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-26",
+     "2026-12-27"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "22:30",
+    "exceptDays": [
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-26",
+     "2026-12-27"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trattoria-diladdarno",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Trattoria Diladdarno",
+   "it": "Trattoria Diladdarno"
+  },
+  "where": "Via dei Serragli 108r",
+  "q": "Trattoria Diladdarno, Via dei Serragli 108r, Firenze",
+  "area": "spirito",
+  "blurb": {
+   "en": "Small Oltrarno trattoria with Tuscan cooking and a weekly list of seasonal extras.",
+   "it": "Piccola trattoria d'Oltrarno con cucina toscana e ogni settimana qualche piatto di stagione in più."
+  },
+  "text": {
+   "en": "Wed–Sun 12–2pm (for now not Thursdays) and 7–10pm; Tuesday dinner only. Closed Mondays",
+   "it": "Mer–Dom 12:00–14:00 (per ora non il giovedì) e 19:00–22:00; martedì solo cena. Chiuso il lunedì"
+  },
+  "link": "https://www.trattoriadiladdarno.com",
+  "schedules": [
+   {
+    "days": [
+     3,
+     5,
+     6,
+     0
+    ],
+    "from": "12:00",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "19:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "vini-e-vecchi-sapori",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Vini e Vecchi Sapori",
+   "it": "Vini e Vecchi Sapori"
+  },
+  "where": "Via dei Magazzini 3r",
+  "q": "Vini e Vecchi Sapori, Via dei Magazzini 3r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Tiny osteria a minute from Piazza della Signoria, with a handful of tables and a short Tuscan menu. Book by phone or in person.",
+   "it": "Piccolissima osteria a un minuto da piazza della Signoria, pochi tavoli e un menù toscano corto. Si prenota per telefono o di persona."
+  },
+  "text": {
+   "en": "Daily 12–3pm and 7–11pm",
+   "it": "Tutti i giorni 12:00–15:00 e 19:00–23:00"
+  },
+  "link": "https://vinievecchisapori.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "da-nerbone",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "lampredotto",
+  "sync": true,
+  "title": {
+   "en": "Da Nerbone",
+   "it": "Da Nerbone"
+  },
+  "where": "Mercato Centrale, ground floor",
+  "q": "Da Nerbone, Mercato Centrale, Piazza del Mercato Centrale, Firenze",
+  "area": "lorenzo",
+  "blurb": {
+   "en": "Market counter inside the Central Market, serving lampredotto and boiled-beef rolls since 1872. Eat standing or at the few tables.",
+   "it": "Banco storico dentro il Mercato Centrale: panini con il lampredotto e il bollito dal 1872. Si mangia in piedi o ai pochi tavoli."
+  },
+  "text": {
+   "en": "Follows the market's hours: Mon–Fri 7am–3pm, Sat 7am–5pm. Closed Sundays",
+   "it": "Segue l'orario del mercato: Lun–Ven 7:00–15:00, Sab 7:00–17:00. Chiuso la domenica"
+  },
+  "link": "https://www.storicomercatocentrale.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "07:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "07:00",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "all-antico-vinaio",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "sandwiches",
+  "sync": true,
+  "title": {
+   "en": "All'Antico Vinaio",
+   "it": "All'Antico Vinaio"
+  },
+  "where": "Via dei Neri 65r",
+  "q": "All'Antico Vinaio, Via dei Neri 65r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "The famous schiacciata sandwich shop near the Uffizi, now with several doors along Via dei Neri. Expect a queue at lunch.",
+   "it": "La famosa bottega di schiacciate vicino agli Uffizi, ormai con più vetrine in via dei Neri. A pranzo c'è la fila."
+  },
+  "text": {
+   "en": "Daily 10am–10pm",
+   "it": "Tutti i giorni 10:00–22:00"
+  },
+  "link": "https://www.allanticovinaio.com/firenze/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "berbere-san-frediano",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Berberè San Frediano",
+   "it": "Berberè San Frediano"
+  },
+  "where": "Piazza dei Nerli 1",
+  "q": "Berberè, Piazza dei Nerli 1, Firenze",
+  "blurb": {
+   "en": "Sourdough pizza in San Frediano, cut into slices to share.",
+   "it": "Pizza con lievito madre a San Frediano, tagliata a spicchi da dividere."
+  },
+  "text": {
+   "en": "Daily 12:30–2:30pm and 7–11:30pm. 24 and 31 Dec lunch only; 25 Dec and 1 Jan closed; 26 Dec dinner only",
+   "it": "Tutti i giorni 12:30–14:30 e 19:00–23:30. 24 e 31 dicembre solo pranzo; 25 dicembre e 1° gennaio chiuso; 26 dicembre solo cena"
+  },
+  "link": "https://www.berberepizza.it/berbere-firenze-san-frediano/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "14:30",
+    "exceptDates": [
+     "12-25",
+     "12-26",
+     "01-01"
+    ]
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "23:30",
+    "exceptDates": [
+     "12-24",
+     "12-25",
+     "12-31",
+     "01-01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "giovanni-santarpia",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Giovanni Santarpia",
+   "it": "Giovanni Santarpia"
+  },
+  "where": "Via Senese 155r",
+  "q": "Giovanni Santarpia, Via Senese 155r, Firenze",
+  "blurb": {
+   "en": "Neapolitan-style pizza out past Porta Romana, toward Galluzzo. Evenings only; booking recommended.",
+   "it": "Pizza napoletana contemporanea oltre Porta Romana, verso il Galluzzo. Solo la sera; meglio prenotare."
+  },
+  "text": {
+   "en": "Daily 7:15–11pm",
+   "it": "Tutti i giorni 19:15–23:00"
+  },
+  "link": "https://giovannisantarpia.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:15",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "il-pizzaiuolo",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Il Pizzaiuolo",
+   "it": "Il Pizzaiuolo"
+  },
+  "where": "Via de' Macci 113r",
+  "q": "Il Pizzaiuolo, Via de' Macci 113r, Firenze",
+  "area": "ambrogio",
+  "blurb": {
+   "en": "Neapolitan pizzeria by the Sant'Ambrogio market, open for over twenty years. Takeaway too.",
+   "it": "Pizzeria napoletana accanto al mercato di Sant'Ambrogio, aperta da oltre vent'anni. Anche da asporto."
+  },
+  "text": {
+   "en": "12–3pm and 7–11pm",
+   "it": "12:00–15:00 e 19:00–23:00"
+  },
+  "link": "https://ilpizzaiuolo.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "caffe-gilli",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "Caffè Gilli",
+   "it": "Caffè Gilli"
+  },
+  "where": "Via Roma 1r",
+  "q": "Caffè Gilli, Via Roma 1r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Historic café on Piazza della Repubblica, dating from 1733: pastries, chocolates and coffee at the bar or at the tables outside.",
+   "it": "Caffè storico in piazza della Repubblica, nato nel 1733: pasticceria, cioccolato e caffè al banco o ai tavolini fuori."
+  },
+  "text": {
+   "en": "Daily 8am–midnight",
+   "it": "Tutti i giorni 8:00–24:00"
+  },
+  "link": "https://www.caffegilli.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:00",
+    "to": "24:00"
+   }
+  ]
+ },
+ {
+  "id": "rivoire",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "Rivoire",
+   "it": "Rivoire"
+  },
+  "where": "Piazza della Signoria 5r",
+  "q": "Rivoire, Piazza della Signoria 5r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Historic café and chocolate maker on Piazza della Signoria, best known for its thick hot chocolate.",
+   "it": "Caffè e cioccolateria storica in piazza della Signoria, nota per la cioccolata calda densa."
+  },
+  "text": {
+   "en": "Daily 8am–10pm",
+   "it": "Tutti i giorni 8:00–22:00"
+  },
+  "link": "https://rivoire.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "le-volpi-e-l-uva",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "wine",
+  "sync": true,
+  "title": {
+   "en": "Le Volpi e l'Uva",
+   "it": "Le Volpi e l'Uva"
+  },
+  "where": "Piazza dei Rossi 1r",
+  "q": "Le Volpi e l'Uva, Piazza dei Rossi 1r, Firenze",
+  "blurb": {
+   "en": "Small wine bar just over the Ponte Vecchio, with wines by the glass and plates of cheese and cured meat.",
+   "it": "Piccola enoteca appena passato Ponte Vecchio, con vini al calice e taglieri di formaggi e salumi."
+  },
+  "text": {
+   "en": "Mon–Sat 12–9pm. Closed Sundays",
+   "it": "Lun–Sab 12:00–21:00. Chiuso la domenica"
+  },
+  "link": "https://www.levolpieluva.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "21:00"
+   }
+  ]
+ },
+ {
+  "id": "procacci",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "wine",
+  "sync": true,
+  "title": {
+   "en": "Procacci",
+   "it": "Procacci"
+  },
+  "where": "Via de' Tornabuoni 64r",
+  "q": "Procacci, Via de' Tornabuoni 64r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Tiny wine bar on Via Tornabuoni since 1885, known for its little truffle sandwiches with a glass of wine.",
+   "it": "Minuscola enoteca in via Tornabuoni dal 1885, famosa per i panini tartufati con un calice di vino."
+  },
+  "text": {
+   "en": "Mon–Sat 10am–9pm. Closed Sundays",
+   "it": "Lun–Sab 10:00–21:00. Chiuso la domenica"
+  },
+  "link": "https://www.procacci1885.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "21:00"
+   }
+  ]
+ }
+]

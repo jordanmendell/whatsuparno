@@ -40,6 +40,7 @@ const cityInfo = (c) => ({ ...cityForPage(c), all: cities.CITIES.map((x) => ({ .
 // data/<prefix>-sources.json: where the events feed reads from. Starts as a copy of the city's sources defaults file.
 // data/<prefix>-feed.json: the events read from those sources, refreshed every SYNC_HOURS.
 // <city museums file>: the museums, open most days. Each is marked sync, so it reaches saved lists too (see list()).
+// <city eat file> (Florence only so far): hand-checked places to eat, cat 'eat', merged the same way.
 const cities = require('./cities');
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY (one cache for every city)
 const rewrite = require('./rewrite');
@@ -52,7 +53,7 @@ const reminders = require('./remind').create({ dataDir: DATA_DIR, readJson, writ
 const RETIRED = new Set(['neighbourhood']);
 
 function makeCity(c) {
-  const MUSEUMS_FILE = path.join(__dirname, c.museums);
+  const MUSEUMS_FILE = path.join(__dirname, c.museums), EAT_FILE = c.eat ? path.join(__dirname, c.eat) : '';
   const DEFAULT_FILE = path.join(__dirname, c.defaults), DEFAULT_SOURCES_FILE = path.join(__dirname, c.sources);
   const LIST_FILE = path.join(DATA_DIR, c.prefix + '.json');
   const FEED_FILE = path.join(DATA_DIR, c.prefix + '-feed.json'), SOURCES_FILE = path.join(DATA_DIR, c.prefix + '-sources.json');
@@ -61,7 +62,7 @@ function makeCity(c) {
   // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
   function list() {
     const l = readJson(LIST_FILE, []);
-    const defs = new Map([].concat(readJson(DEFAULT_FILE, []) || [], readJson(MUSEUMS_FILE, []) || []).map((d) => [d.id, d]));
+    const defs = new Map([].concat(readJson(DEFAULT_FILE, []) || [], readJson(MUSEUMS_FILE, []) || [], (EAT_FILE && readJson(EAT_FILE, [])) || []).map((d) => [d.id, d]));
     const out = (Array.isArray(l) ? l : []).map((it) => {
       const d = it && defs.get(it.id); if (!d) return it;
       if ((d.rev || 0) > (it.rev || 0)) return d;   // the default was corrected in a later release (its rev went up): it replaces the saved copy
@@ -210,7 +211,7 @@ function searchCities(q, here) {
     if (!found.length && !isCity) continue;
     found.sort((a, b) => a.d - b.d);
     out.push({ id: c.id, base: c.base, name: c.name, city: isCity, n: found.length, items: found.slice(0, 5).map(({ it, d }) => ({
-      e: it.slug || it.id, title: it.title, where: it.where || '', cat: it.cat || '', kind: it.kind || '', d: new Date(d).toISOString().slice(0, 10), daily: it.cat === 'museum' || it.kind === 'market' && (it.schedules || []).some((s) => Array.isArray(s.days) && s.days.length >= 5)
+      e: it.slug || it.id, title: it.title, where: it.where || '', cat: it.cat || '', kind: it.kind || '', d: new Date(d).toISOString().slice(0, 10), daily: it.cat === 'museum' || it.cat === 'eat' || it.kind === 'market' && (it.schedules || []).some((s) => Array.isArray(s.days) && s.days.length >= 5)
     })) });
   }
   out.sort((a, b) => b.city - a.city || b.n - a.n);

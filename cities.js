@@ -1,13 +1,14 @@
 // The cities DanteKnows covers. Each has its own listings, data files (named <prefix>-*.json), home address and
 // "Today in …" note; everything else (the page, the admin, the emails) is shared and reads the city from here.
 // Florence is the original city: it keeps the home address "/" and the data file names it always had.
+// `eat` (optional): the city's hand-checked places to eat (the Eat button), in the same shape as the museums file.
 // `fresh: true` puts a "New" tag on the city in the picker and the switcher.
 // `alias` is the city's Italian address (/venezia), which moves to its home address.
 // `listed: false` keeps a city off the city picker, the switcher and the sitemap, and out of search engines, while it is
 // being checked; its pages still work at its own address.
 const CITIES = [
   { id: 'florence', base: '/', prefix: 'florence', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI', tz: 'Europe/Rome', listed: true,
-    defaults: 'florence.default.json', museums: 'florence-museums.json', sources: 'florence-sources.default.json', areas: true },
+    defaults: 'florence.default.json', museums: 'florence-museums.json', eat: 'florence-eat.json', sources: 'florence-sources.default.json', areas: true },
   { id: 'rome', base: '/rome', prefix: 'rome', name: { en: 'Rome', it: 'Roma' }, locality: 'Roma', region: 'RM', tz: 'Europe/Rome', listed: true, fresh: true,
     defaults: 'rome.default.json', museums: 'rome-museums.json', sources: 'rome-sources.default.json', areas: false },
   { id: 'venice', base: '/venice', alias: '/venezia', prefix: 'venice', name: { en: 'Venice', it: 'Venezia' }, locality: 'Venezia', region: 'VE', tz: 'Europe/Rome', listed: true, fresh: true,

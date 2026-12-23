@@ -41,7 +41,7 @@ const listText = (cats, lang) => { const n = cats.map((c) => LABEL[lang][c]); re
 // Which subscription category a listing (in the page's shape) belongs to, or '' for none (museums).
 function catOf(it) {
   if (it.kind === 'market' || it.kind === 'christmas') return it.kind;
-  if (it.cat === 'museum') return '';
+  if (it.cat === 'museum' || it.cat === 'eat') return '';
   return CATS.includes(it.cat) && it.cat !== 'market' && it.cat !== 'christmas' ? it.cat : 'event';
 }
 // The key that decides whether something is new: one per film or show (category + title), one per market or hand-added listing.
