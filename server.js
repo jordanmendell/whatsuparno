@@ -120,7 +120,7 @@ function makeCity(c) {
     return list().find((m) => m && m.id === id) || null;
   };
 
-  C.admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: c.areas ? florenceFeed.areaOf : () => '', florenceList: list, marketsFile: LIST_FILE, feedFile: FEED_FILE, sync: () => C.sync(), remindStatus: () => reminders.status(), updatesStatus: () => C.updates.status(), people: () => ({ updates: C.updates, reminders }), backupStatus: () => storage.status(), city: c });
+  C.admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: c.areas ? florenceFeed.areaOf : () => '', florenceList: list, marketsFile: LIST_FILE, feedFile: FEED_FILE, sync: () => C.sync(), remindStatus: () => reminders.status(), updatesStatus: () => C.updates.status(), summaryStatus: () => C.dailySummary.status(), people: () => ({ updates: C.updates, reminders }), backupStatus: () => storage.status(), city: c });
   // "Today in <city>": a short note about the day's listings at the top of the home page, written by Claude (on only with ANTHROPIC_API_KEY).
   C.dailySummary = require('./daily-summary').create({ dataDir: DATA_DIR, readJson, writeJson, listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
