@@ -50,10 +50,10 @@ function tidy(paras, byKey, refs) {
 
 // ---------- the words ----------
 const CAT = {
-  en: { music: 'music', theatre: 'theatre', film: 'film', talks: 'talks', festival: 'festivals', exhibition: 'exhibitions', event: 'other events' },
-  it: { music: 'musica', theatre: 'teatro', film: 'cinema', talks: 'incontri', festival: 'feste', exhibition: 'mostre', event: 'altri eventi' }
+  en: { music: 'music', theatre: 'theatre', film: 'film', talks: 'talks', church: 'church events', festival: 'festivals', exhibition: 'exhibitions', event: 'other events' },
+  it: { music: 'musica', theatre: 'teatro', film: 'cinema', talks: 'incontri', church: 'eventi nelle chiese', festival: 'feste', exhibition: 'mostre', event: 'altri eventi' }
 };
-const WEIGHT = { music: 3, theatre: 3, talks: 2, festival: 2, film: 1, exhibition: 1 };
+const WEIGHT = { music: 3, theatre: 3, talks: 2, church: 2, festival: 2, film: 1, exhibition: 1 };
 const NUM = { en: ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], it: ['nessun', 'un', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'] };
 const num = (n, lang) => (n <= 10 ? NUM[lang][n] : String(n));
 const join = (arr, lang) => (arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + (lang === 'it' ? ' e ' : ' and ') + arr[arr.length - 1]);

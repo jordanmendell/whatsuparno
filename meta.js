@@ -4,10 +4,10 @@
 // Listing text comes from feeds, so every value is escaped. Rendered heads are kept until the data changes (invalidate()).
 const SITE = 'DanteKnows', TAGLINE0 = { en: 'Florence, finally in one place', it: 'Firenze, finalmente in un unico posto' };
 const SITE_DESC = { en: 'Markets, events, theater, music - everything in one place, day by day.', it: 'Mercati, eventi, teatro, musica: tutto in un unico posto, giorno per giorno.' };
-const ICON_KEYS = ['food', 'leather', 'flowers', 'antiques', 'xmas', 'farm', 'event', 'music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'festival'];
+const ICON_KEYS = ['food', 'leather', 'flowers', 'antiques', 'xmas', 'farm', 'event', 'music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'church', 'festival'];
 const CAT_LABEL = {
   music: ['Music', 'Musica'], theatre: ['Theatre', 'Teatro'], exhibition: ['Exhibitions', 'Mostre'], museum: ['Museums', 'Musei'], film: ['Films', 'Cinema'],
-  talks: ['Talks', 'Incontri'], festival: ['Festivals', 'Festival'], m: ['Markets', 'Mercati'], market: ['Markets', 'Mercati'], x: ['Christmas markets', 'Mercatini di Natale'],
+  talks: ['Talks', 'Incontri'], church: ['Churches', 'Chiese'], festival: ['Festivals', 'Festival'], m: ['Markets', 'Mercati'], market: ['Markets', 'Mercati'], x: ['Christmas markets', 'Mercatini di Natale'],
   christmas: ['Christmas markets', 'Mercatini di Natale'], e: ['Events', 'Eventi'], event: ['Events', 'Eventi']
 };
 // Category pages (?cat=music…) that stand on their own for search: the title says what people search for, {c} becomes the city.
@@ -18,6 +18,7 @@ const CAT_PAGE = {
   museum: { en: ['Museums in {c}: opening hours', 'Museums in {c} with their opening hours and closing days.'], it: ['Musei a {c}: orari di apertura', 'I musei di {c} con orari di apertura e giorni di chiusura.'] },
   film: { en: ['Films and cinema in {c}', 'Film screenings, festivals and original-language cinema in {c}, with dates and times.'], it: ['Cinema e film a {c}', 'Proiezioni, rassegne e film in lingua originale a {c}, con date e orari.'] },
   talks: { en: ['Talks and lectures in {c}', 'Talks, lectures, book presentations and readings in {c}, with dates and venues.'], it: ['Incontri e conferenze a {c}', 'Incontri, conferenze, presentazioni di libri e letture a {c}, con date e luoghi.'] },
+  church: { en: ['Church concerts and events in {c}', 'Concerts, organ recitals, sung services and talks in the churches of {c}, with dates and times.'], it: ['Concerti ed eventi nelle chiese di {c}', 'Concerti, organo, celebrazioni in musica e incontri nelle chiese di {c}, con date e orari.'] },
   festival: { en: ['Festivals in {c}', 'Festivals in {c}, with dates and places.'], it: ['Festival a {c}', 'I festival a {c}, con date e luoghi.'] },
   christmas: { en: ['Christmas markets in {c}', 'Christmas markets in {c} with their dates, days and hours.'], it: ['Mercatini di Natale a {c}', 'I mercatini di Natale di {c} con date, giorni e orari.'] }
 };
@@ -137,7 +138,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
       if (it.kind === 'market' && !h.length) o['@type'] = 'TouristAttraction';
       return o;
     }
-    const type = it.kind === 'christmas' ? 'Event' : { music: 'MusicEvent', theatre: 'TheaterEvent', film: 'ScreeningEvent', exhibition: 'ExhibitionEvent', festival: 'Festival', talks: 'EducationEvent' }[it.cat] || 'Event';
+    const type = it.kind === 'christmas' ? 'Event' : { music: 'MusicEvent', theatre: 'TheaterEvent', film: 'ScreeningEvent', exhibition: 'ExhibitionEvent', festival: 'Festival', talks: 'EducationEvent', church: 'MusicEvent' }[it.cat] || 'Event';
     const nd = nextDate(it), sc = nd ? nd.s : (it.schedules || [])[0] || {};
     const o = { ...base, '@type': type, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: placeOf(it) };
     if (Array.isArray(sc.range) && (!sc.days || it.kind === 'christmas' || it.cat === 'exhibition')) {   // a run of days: first and last day

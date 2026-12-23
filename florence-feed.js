@@ -1089,6 +1089,13 @@ async function fetchText(url) {
   return text;
 }
 
+// The Churches category (Jordan, 2026-12-23): a concert, talk, show or service held in a church, from any source, is listed under "church" instead of
+// music or talks. Exhibitions and films keep their own category; museums inside a church complex (Cappelle Medicee, Museo dell'Opera…) are not churches.
+const CHURCH_PLACE = /\b(chiesa|chiese|basilica|church|kirche|kerk|cattedrale|cathedral|duomo|badia|pieve|oratorio|cappella|santuario|abbazia|tempio valdese|battistero|baptistery|orsanmichele|santo stefano al ponte|westerkerk|oude kerk|nieuwe kerk|frari)\b/i;
+const churchCat = (category, where) => {   // the place's name only: "Piazza del Duomo" or "Via della Chiesa" is a street, not a church
+  const name = String(where || '').split(',')[0].replace(/\b(piazza|piazzale|via|viale|borgo|lungarno|vicolo|sagrato)\b.*$/i, '');
+  return ['music', 'talks', 'theatre', 'festival', 'event', '', undefined].includes(category) && CHURCH_PLACE.test(name) && !/\b(museo|museum|cappelle medicee|cenacolo|teatro|cinema|libreria)\b/i.test(name);
+};
 // Returns { updated, sources: [{name, ok, count, error}], events }. Events outside the window, over 14 days long, or duplicated are dropped.
 // ---- A film's language, from what its own listing says (credits, notes, plot). Only explicit wording counts: nothing is guessed from the country. ----
 const LANGS = { inglese: ['English', 'inglese'], francese: ['French', 'francese'], spagnolo: ['Spanish', 'spagnolo'], spagnola: ['Spanish', 'spagnolo'], tedesco: ['German', 'tedesco'], tedesca: ['German', 'tedesco'], giapponese: ['Japanese', 'giapponese'], coreano: ['Korean', 'coreano'], cinese: ['Chinese', 'cinese'], mandarino: ['Mandarin', 'mandarino'], portoghese: ['Portuguese', 'portoghese'], russo: ['Russian', 'russo'], rumeno: ['Romanian', 'rumeno'], romeno: ['Romanian', 'rumeno'], polacco: ['Polish', 'polacco'], arabo: ['Arabic', 'arabo'], persiano: ['Persian', 'persiano'], farsi: ['Persian', 'persiano'], danese: ['Danish', 'danese'], svedese: ['Swedish', 'svedese'], norvegese: ['Norwegian', 'norvegese'], olandese: ['Dutch', 'olandese'], greco: ['Greek', 'greco'], turco: ['Turkish', 'turco'], ceco: ['Czech', 'ceco'], ungherese: ['Hungarian', 'ungherese'], ebraico: ['Hebrew', 'ebraico'], hindi: ['Hindi', 'hindi'], ucraino: ['Ukrainian', 'ucraino'], finlandese: ['Finnish', 'finlandese'] };
@@ -1152,7 +1159,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
           if (seen.has(key) || (slot && seen.has(slot))) continue;
           if ((src.fuzzyDedupe || isFT(src)) && events.some((x) => sameEvent(e, x))) { st.dupes = (st.dupes || 0) + 1; continue; }   // a news site lists the same show under a headline
           seen.add(key); if (slot) seen.add(slot); st.count++;
-          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(areas && (e.area || areaOf(e.where)) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) || isOdeon(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}) });
+          const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(areas && (e.area || areaOf(e.where)) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) || isOdeon(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}), ...(churchCat(e.category || src.category, e.where) ? { category: 'church' } : {}) });
         }
       }
       if (!st.count) st.note = 'no events found';
@@ -1164,4 +1171,4 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
 }
 
-module.exports = { sanMiniatoPosts, santoSpiritoEvents0, lutheranEvents0, tribeEvents0, smnCards, churchFeast, santaCroceCards, santaCroceWhen, ftListing, ftDetail, sameEvent, bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
+module.exports = { churchCat, sanMiniatoPosts, santoSpiritoEvents0, lutheranEvents0, tribeEvents0, smnCards, churchFeast, santaCroceCards, santaCroceWhen, ftListing, ftDetail, sameEvent, bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };

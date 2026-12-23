@@ -19,7 +19,7 @@ const { romeToUtc, schedMatches } = require('./remind');
 const cities = require('./cities');
 
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
-const CATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'festival'];
+const CATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'church', 'festival'];
 const FREQS = ['week', 'day'];
 const MAX_ITEMS = 15, MAX_SUBS = 20000, PER_IP_HOUR = 10, CONFIRMS_PER_DAY = 3, PENDING_DAYS = 7, KEEP_KEYS_DAYS = 180, LATE_HOURS = 12;
 const SEND_HOUR = '08:00', WEEKDAY = 4;   // Thursday, for the weekend ahead
@@ -33,8 +33,8 @@ const romeDate = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Ro
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 const LABEL = {
-  en: { market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals' },
-  it: { market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni' }
+  en: { market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', church: 'Churches', festival: 'Festivals' },
+  it: { market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', church: 'Chiese', festival: 'Feste e tradizioni' }
 };
 const listText = (cats, lang) => { const n = cats.map((c) => LABEL[lang][c]); return n.length > 1 ? n.slice(0, -1).join(', ') + (lang === 'it' ? ' e ' : ' and ') + n[n.length - 1] : n[0] || ''; };
 

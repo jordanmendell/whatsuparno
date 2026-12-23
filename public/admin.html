@@ -173,9 +173,9 @@
 const $ = (id) => document.getElementById(id);
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v === undefined) continue; if (k === 'style') e.style.cssText = v; else if (k.startsWith('data')) e.setAttribute(k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), v); else e[k] = v; } for (const x of kids) if (x != null) e.append(x); return e; }
 const tr = (v) => (v && typeof v === 'object') ? (v.en || v.it || '') : (v || '');
-const CATS = { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talks and tours', festival: 'Festival' };
+const CATS = { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talks and tours', church: 'Church', festival: 'Festival' };
 const AREAS = { centro: 'Centro', lorenzo: 'San Lorenzo', ambrogio: "Sant'Ambrogio", croce: 'Santa Croce', spirito: 'Santo Spirito', ognissanti: 'Ognissanti', cascine: 'Cascine and Novoli', fortezza: 'Fortezza da Basso' };
-const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event', 'museum', 'exhibition', 'music', 'theatre', 'film', 'talks', 'festival'];
+const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event', 'museum', 'exhibition', 'music', 'theatre', 'film', 'talks', 'church', 'festival'];
 let D = null, tab = 'sugg', showDone = false, evQ = '', evF = 'all';
 
 // Which city's listings, suggestions and subscribers this page shows (remembered on this device).
@@ -444,7 +444,7 @@ function editMarket(m, sugg) {
 // ---------- subscribers ----------
 // Email addresses: fetched only when this tab opens, kept in memory only, never put in the address bar.
 let S = null, subView = 'upd', subQ = '', subSt = 'all', subCat = 'all', subSort = 'new';
-const UPD_CATS = { market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals' };
+const UPD_CATS = { market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', church: 'Churches', festival: 'Festivals' };
 const LEAD_NAMES = { '1w': '1 week before', '1d': 'Day before', eve: 'Evening before', morning: 'Morning of', '3h': '3 hours before', '1h': '1 hour before' };
 const ST_NAMES = { confirmed: 'Confirmed', pending: 'Waiting to confirm', paused: 'Paused' };
 const when2 = (v) => v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : '';

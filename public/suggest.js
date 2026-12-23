@@ -10,7 +10,7 @@
       repeats: 'How often?', once: 'Just once', every: 'Every {d}', firstDate: 'First date (optional)', lastDate: 'Last date (optional)', which: 'Which listing?', pickT: 'Which listing should we fix?', pickP: 'Search for it and tap it.', pickNone: 'Nothing matches.', notListed: 'Not in the list? Tell us about it',
       freeP: 'Tell us which listing it is and what should change.', search: 'Search',
       tipT: 'Add a tip', tipP: 'One line that would help someone going to {t}. We read every tip before it shows on the page.', tipL: 'Your tip', tipSend: 'Send tip', tipThanks: 'Thank you! Your tip will show once we have checked it.',
-      music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talk or tour', festival: 'Festival or tradition' },
+      music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talk or tour', church: 'In a church', festival: 'Festival or tradition' },
     it: { newT: 'Segnala un evento', editT: 'Segnala una correzione', newP: 'Conosci qualcosa che dovrebbe esserci? Segnalacelo e lo aggiungiamo dopo un rapido controllo.', editP: 'Correggi qui sotto quello che non va, o scrivicelo nella nota.',
       title: 'Nome', date: 'Data', endDate: 'Ultimo giorno (se dura più giorni)', from: 'Inizio', to: 'Fine', where: 'Dove', url: 'Sito o link ai biglietti', desc: 'Di cosa si tratta?', category: 'Tipo', none: 'Non so',
       note: 'Altro da sapere?', noteEdit: 'Cosa va cambiato?', contact: 'La tua email (facoltativa, solo se abbiamo domande)', send: 'Invia', cancel: 'Annulla', close: 'Chiudi', sending: 'Invio…',
@@ -18,9 +18,9 @@
       repeats: 'Quanto spesso?', once: 'Una volta sola', every: 'Ogni {d}', firstDate: 'Prima data (facoltativa)', lastDate: 'Ultima data (facoltativa)', which: 'Quale scheda?', pickT: 'Quale scheda va corretta?', pickP: 'Cercala e toccala.', pickNone: 'Nessun risultato.', notListed: 'Non è in elenco? Raccontacelo',
       freeP: 'Dicci di quale scheda si tratta e cosa va cambiato.', search: 'Cerca',
       tipT: 'Aggiungi un suggerimento', tipP: 'Una riga utile per chi va a {t}. Leggiamo ogni suggerimento prima di pubblicarlo.', tipL: 'Il tuo suggerimento', tipSend: 'Invia', tipThanks: 'Grazie! Il tuo suggerimento apparirà dopo un controllo.',
-      music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', museum: 'Museo', film: 'Cinema', talks: 'Incontro o visita', festival: 'Festa o tradizione' }
+      music: 'Musica', theatre: 'Teatro', exhibition: 'Mostra', museum: 'Museo', film: 'Cinema', talks: 'Incontro o visita', church: 'In una chiesa', festival: 'Festa o tradizione' }
   };
-  var CATS = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'festival'];
+  var CATS = ['music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'church', 'festival'];
   var css = '.wsg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}'
     // While a form is open the page behind is pinned in place (see lock), so only the form scrolls.
     + 'html.wsg-on,html.wsg-on body{overflow:hidden;overscroll-behavior:none}'
@@ -353,14 +353,14 @@
       how: 'How often?', week: 'Weekly digest', weekS: 'Thursday morning, plans for the weekend', day: 'Daily digest', dayS: '8am, only on days with something new', rec: 'Suggested',
       email: 'Your email', priv: 'Only used for these updates. Every email has a one-click unsubscribe.', send: 'Subscribe', pick: 'Pick at least one thing to hear about.', bad: 'Please check your email address.',
       doneH: 'Check your email', doneP: 'I’ve sent a link to {e}. Tap it and we’re on. Until then, I won’t write a word.', doneS: 'Not there? Look in spam, or try again in a few minutes.', off: 'Thanks! My email isn’t switched on yet. As soon as it is, I’ll send you a link to confirm.', ok: 'Done',
-      market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', festival: 'Festivals' },
+      market: 'Markets', christmas: 'Christmas markets', event: 'Events', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', film: 'Film', talks: 'Talks and tours', church: 'Churches', festival: 'Festivals' },
     it: { h: 'Lascia che ti racconti le novità', p: 'Dimmi cosa ti piace e ti scrivo quando arriva qualcosa di nuovo.', what: 'Di cosa vuoi che ti scriva?', all: 'Seleziona tutto', none: 'Deseleziona',
       how: 'Ogni quanto?', week: 'Riepilogo settimanale', weekS: 'Il giovedì mattina, per organizzare il weekend', day: 'Riepilogo giornaliero', dayS: 'Alle 8, solo quando c’è qualcosa di nuovo', rec: 'Consigliato',
       email: 'La tua email', priv: 'Usata solo per questi aggiornamenti. Ogni email ha un link per annullare l’iscrizione con un tocco.', send: 'Iscriviti', pick: 'Scegli almeno una categoria.', bad: 'Controlla il tuo indirizzo email.',
       doneH: 'Controlla la tua email', doneP: 'Ho mandato un link a {e}. Toccalo e si parte. Fino ad allora non ti scrivo una parola.', doneS: 'Non è arrivata? Guarda nello spam, o riprova tra qualche minuto.', off: 'Grazie! Le mie email non sono ancora attive. Appena lo saranno, ti mando un link per confermare.', ok: 'Fatto',
-      market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', festival: 'Feste e tradizioni' }
+      market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', film: 'Cinema', talks: 'Incontri e visite', church: 'Chiese', festival: 'Feste e tradizioni' }
   };
-  var UCATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'festival'], UICON = { market: 'food', christmas: 'xmas', event: 'event' };
+  var UCATS = ['market', 'christmas', 'event', 'music', 'theatre', 'exhibition', 'film', 'talks', 'church', 'festival'], UICON = { market: 'food', christmas: 'xmas', event: 'event' };
   var ucss = '.wsg .ucats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
     + '.wsg .ucats label{position:relative;display:inline-flex;align-items:center;gap:6px;margin:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:6px 12px 6px 8px;font-size:15px;cursor:pointer}'
     + '.wsg .ucats input{position:absolute;opacity:0;width:1px;height:1px;margin:0}.wsg .ucats label:has(input:focus-visible){outline:3px solid var(--accent-strong);outline-offset:2px}'
