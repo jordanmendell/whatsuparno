@@ -432,6 +432,45 @@
   ]
  },
  {
+  "id": "trattoria-za-za",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Trattoria Zà Zà",
+   "it": "Trattoria Zà Zà"
+  },
+  "where": "Piazza del Mercato Centrale 26r",
+  "q": "Trattoria Za Za, Piazza del Mercato Centrale 26r, Firenze",
+  "area": "lorenzo",
+  "blurb": {
+   "en": "Big, busy Tuscan trattoria on the square by the Central Market, open since 1977. Kitchen open all day.",
+   "it": "Grande trattoria toscana sempre piena sulla piazza del Mercato Centrale, aperta dal 1977. Cucina aperta tutto il giorno."
+  },
+  "text": {
+   "en": "Daily 11am–11pm, no afternoon break",
+   "it": "Tutti i giorni 11:00–23:00, orario continuato"
+  },
+  "link": "https://www.trattoriazaza.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
   "id": "da-nerbone",
   "kind": "event",
   "cat": "eat",
