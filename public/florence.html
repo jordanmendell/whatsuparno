@@ -303,7 +303,7 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
     <a href="/" id="nHome"></a>
     <a href="?p=markets" id="nMarkets"></a>
     <a href="?p=about" id="nAbout"></a>
-    <a href="mailto:jordan@danteknows.com" id="nContact"></a>
+    <!--email_off--><a href="mailto:jordan@danteknows.com" id="nContact"></a><!--/email_off-->
     <span class="sgn">
       <button type="button" id="nEvent"><svg viewBox="0 0 16 16" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg><span></span></button>
       <button type="button" id="nEdit"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5l3 3L5 14H2v-3z"/></svg><span></span></button>
@@ -966,7 +966,7 @@ function draw() {
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   const landed = location.search === SSR_AT || (weekendAt && new URLSearchParams(location.search).get('d') === weekendAt && !query.trim() && cat === 'all' && filter === 'all');
   document.title = landed ? SSR_TITLE : t('homeTitle') + ' · ' + t('title');
-  $('nHome').textContent = t('navHome'); $('nMarkets').textContent = t('navMarkets'); $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
+  $('nHome').textContent = t('navHome'); $('nMarkets').href = lang === 'it' ? '?lang=it&p=markets' : '?p=markets'; $('nAbout').href = lang === 'it' ? '?lang=it&p=about' : '?p=about';   // the pages' own (canonical) addresses $('nMarkets').textContent = t('navMarkets'); $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
   const page = new URLSearchParams(location.search).get('p'), onAbout = page === 'about', onMarkets = page === 'markets';
   const cur = (id, on) => { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); };
   cur('nAbout', onAbout); cur('nMarkets', onMarkets); cur('nHome', !page && !new URLSearchParams(location.search).get('e'));

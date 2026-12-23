@@ -269,10 +269,10 @@ function sendFile(req, res, full, url, C) {
     if (url && C && path.basename(full) === 'florence.html') {   // this listing's or view's own <head> tags, and the page language
       html = html.replace('/*%CITY%*/null', () => JSON.stringify(cityInfo(C.city)));   // which city this page shows
       const m = C.meta.head(url, origin);
-      html = html.replace(/<!--meta:[^>]*-->[\s\S]*?<!--\/meta-->/, () => m.html);
+      html = html.replace(/<!--meta:[^>]*-->[\s\S]*?<!--\/meta-->/, () => '<!--email_off-->' + m.html + '<!--/email_off-->');   // email_off: Cloudflare must not turn the address into a /cdn-cgi/ link (Google reports those as 404s)
       if (m.lang === 'it') html = html.replace('<html lang="en">', '<html lang="it">');
       const b = C.meta.body(url, origin);   // the page's text and links as plain HTML, for search engines (the script swaps in its own view)
-      if (b) html = html.replace('<main>', () => '<main>\n' + b);
+      if (b) html = html.replace('<main>', () => '<main>\n<!--email_off-->' + b + '<!--/email_off-->');
     }
     body = Buffer.from(html.replace(/%BUILD%/g, BUILD_ID).replace(/%ORIGIN%/g, origin));
   }

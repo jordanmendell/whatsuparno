@@ -252,7 +252,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
     if (u.get('q') || u.get('m') || (u.get('cat') && !cat) || u.get('view') === 'month' || (u.get('d') && !(day >= romeToday() && day < romeToday() + 366 * 864e5))) return '';   // searches, month and category views: the script draws them
     const dkey = key + '|' + (Number.isFinite(day) ? 'd:' + u.get('d') : romeToday());   // home and weekend lists move on each day
     if (bodies.has(dkey)) return bodies.get(dkey);
-    const ql = lang === 'it' ? '&lang=it' : '', home = P + (lang === 'it' ? '?lang=it' : '');
+    const ql = lang === 'it' ? '&lang=it' : '', home = P + (lang === 'it' ? '?lang=it' : ''), pq = (x) => P + (lang === 'it' ? '?lang=it&p=' : '?p=') + x;   // ?p= pages: the same order as their canonical address
     const link = (it) => '<a href="' + P + '?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(cut(pick(it.title, lang), 110)) + '</a>';
     const row = (it) => { const w = cut(whenText(it, lang), 90), where = clean(it.where); return '<li>' + link(it) + (w || where ? ' <span>' + esc([w, where].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</li>'; };
     const list = (title, arr) => arr.length ? '<h2>' + esc(title) + '</h2><ul>' + arr.map(row).join('') + '</ul>' : '';
@@ -260,7 +260,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
     // Links to the other category pages that have something listed, so every one is reachable from the home page.
     const catLinks = () => { const up = upcoming(), has = (c) => up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it));
       const l = Object.keys(CAT_PAGE).filter(has).map((c) => '<a href="' + P + '?cat=' + c + ql + '">' + esc(CAT_PAGE[c][lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a>');
-      return '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT : 'Everything on in ' + CEN) + '</a> \u00b7 <a href="' + P + '?p=markets' + ql + '">' + (li ? 'Mercati' : 'Markets') + '</a>' + (l.length ? ' \u00b7 ' + l.join(' \u00b7 ') : '') + '</p>'; };
+      return '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT : 'Everything on in ' + CEN) + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a>' + (l.length ? ' \u00b7 ' + l.join(' \u00b7 ') : '') + '</p>'; };
     let out = '';
     if (id) {
       const it = getIndex().get(id);
@@ -268,7 +268,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
       const w = whenText(it, lang), where = clean(it.where), d = clean(descOf(it, lang));
       out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') +
         (it.link && /^https?:\/\//.test(it.link) ? '<p><a href="' + esc(it.link) + '" rel="noopener">' + (li ? 'Sito ufficiale' : 'Official page') + '</a></p>' : '') + '</article>' +
-        '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + P + '?p=markets' + ql + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
+        '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
     } else if (cat) {
       // A category on its own: everything of that kind that still has a date ahead, soonest first (museums and Christmas markets by name).
       const [t, ds] = CAT_PAGE[cat][lang].map((x) => x.replace(/\{c\}/g, li ? CIT : CEN)), of = (it) => cat === 'christmas' ? it.kind === 'christmas' : it.cat === cat && !isMarket(it);
@@ -302,7 +302,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
         return m ? (it ? '<a href="' + P + '?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(m[1]) + '</a>' : esc(m[1])) : esc(part);
       }).join('') + '</p>').join('') + '<p>\u2013 Dante</p>' : '';
       out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' + sumHtml +
-        '<p><a href="' + P + '?p=weekend' + ql + '">' + (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' + catLinks() +
+        '<p><a href="' + pq('weekend') + '">' + (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' + catLinks() +
         list(li ? 'Prossimi eventi a ' + CIT + '' : 'Coming up in ' + CEN + '', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
         list(li ? 'Mostre in corso' : 'Exhibitions on now', ev.filter((x) => x.it.cat === 'exhibition').map((x) => x.it).sort(byName)) +
         list(li ? 'Mercati' : 'Markets', up.map((x) => x.it).filter(isMarket).sort(byName)) +
