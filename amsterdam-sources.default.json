@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Concertgebouw",
+    "type": "concertgebouw",
+    "url": "https://www.concertgebouw.nl/en/concerts-and-tickets",
+    "hideSource": true
+  },
+  {
+    "name": "BIMHUIS",
+    "type": "bimhuis",
+    "url": "https://www.bimhuis.nl/en/agenda/",
+    "hideSource": true
+  },
+  {
+    "name": "I amsterdam",
+    "type": "iamsterdam",
+    "url": "https://www.iamsterdam.com/en/whats-on/calendar",
+    "fuzzyDedupe": true
+  }
+]

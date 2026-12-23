@@ -106,7 +106,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
   };
   const placeOf = (it) => {
     const where = clean(it.where);
-    const addr = { '@type': 'PostalAddress', streetAddress: where || undefined, addressLocality: city.locality, addressRegion: city.region, addressCountry: 'IT' };
+    const addr = { '@type': 'PostalAddress', streetAddress: where || undefined, addressLocality: city.locality, addressRegion: city.region, addressCountry: city.country || 'IT' };
     return { '@type': 'Place', name: where ? where.split(',')[0].trim() : city.locality, address: addr };
   };
   function schemaOf(it, lang, url, img, desc) {

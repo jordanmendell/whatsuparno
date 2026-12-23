@@ -1,0 +1,525 @@
+[
+  {
+    "id": "ams-albertcuyp",
+    "kind": "market",
+    "title": "Albert Cuyp Market",
+    "where": "Albert Cuypstraat (De Pijp)",
+    "blurb": {
+      "en": "Amsterdam's biggest street market, about 260 stalls: cheese, herring, fruit, stroopwafels made on the spot, fabrics, phone cases and cheap clothes.",
+      "it": "Il mercato di strada più grande di Amsterdam, circa 260 banchi: formaggi, aringhe, frutta, stroopwafel fatti al momento, stoffe e abiti economici."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Monday to Saturday 9am–5pm; not on public holidays",
+      "it": "Dal lunedì al sabato 9–17; non nei giorni festivi"
+    },
+    "link": "https://albertcuyp-markt.amsterdam/"
+  },
+  {
+    "id": "ams-dappermarkt",
+    "kind": "market",
+    "title": "Dappermarkt",
+    "where": "Dapperstraat (Oost)",
+    "blurb": {
+      "en": "A long neighbourhood market in Oost with food from Suriname, Turkey and Morocco, fish, fabrics and household goods; less touristy than Albert Cuyp.",
+      "it": "Un lungo mercato di quartiere a Oost con cibo dal Suriname, dalla Turchia e dal Marocco, pesce, stoffe e casalinghi; meno turistico dell'Albert Cuyp."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Monday to Saturday 10am–5pm; not on public holidays",
+      "it": "Dal lunedì al sabato 10–17; non nei giorni festivi"
+    },
+    "link": "https://www.iamsterdam.com/en/whats-on/calendar/shopping/markets/dappermarkt"
+  },
+  {
+    "id": "ams-tenkate",
+    "kind": "market",
+    "title": "Ten Katemarkt",
+    "where": "Ten Katestraat (Oud-West), by De Hallen",
+    "blurb": {
+      "en": "A friendly local street market next to De Hallen food hall: vegetables, cheese, flowers, snacks and clothes.",
+      "it": "Un mercato di strada di quartiere accanto al food hall De Hallen: verdura, formaggi, fiori, spuntini e abiti."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Monday to Saturday 9am–5pm; not on public holidays",
+      "it": "Dal lunedì al sabato 9–17; non nei giorni festivi"
+    },
+    "link": ""
+  },
+  {
+    "id": "ams-noordermarkt",
+    "kind": "market",
+    "title": "Noordermarkt",
+    "where": "Noordermarkt, by the Noorderkerk (Jordaan)",
+    "blurb": {
+      "en": "On Saturdays a farmers' and organic market with cheese, bread and the famous apple pie at Winkel 43 on the corner; on Monday mornings a flea market of second-hand clothes, antiques and fabrics (together with the Westerstraat textile market).",
+      "it": "Il sabato mercato contadino e biologico con formaggi, pane e la famosa torta di mele di Winkel 43 all'angolo; il lunedì mattina mercatino delle pulci con abiti usati, antiquariato e stoffe (insieme al mercato dei tessuti di Westerstraat)."
+    },
+    "schedules": [
+      {
+        "days": [
+          6
+        ],
+        "from": "09:00",
+        "to": "16:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          1
+        ],
+        "from": "09:00",
+        "to": "14:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Saturdays 9am–4pm (farmers' market), Mondays 9am–2pm (flea market); not on public holidays",
+      "it": "Sabato 9–16 (mercato contadino), lunedì 9–14 (mercatino delle pulci); non nei giorni festivi"
+    },
+    "link": "https://www.noordermarkt-amsterdam.nl/"
+  },
+  {
+    "id": "ams-lindengracht",
+    "kind": "market",
+    "title": "Lindengracht Market",
+    "where": "Lindengracht (Jordaan)",
+    "blurb": {
+      "en": "The Jordaan's Saturday market, popular with locals: fish, cheese, flowers, vegetables and clothes along the filled-in canal.",
+      "it": "Il mercato del sabato del Jordaan, amato dagli abitanti: pesce, formaggi, fiori, verdura e abiti lungo il canale interrato."
+    },
+    "schedules": [
+      {
+        "days": [
+          6
+        ],
+        "from": "09:00",
+        "to": "16:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Saturdays 9am–4pm; not on public holidays",
+      "it": "Sabato 9–16; non nei giorni festivi"
+    },
+    "link": ""
+  },
+  {
+    "id": "ams-waterlooplein",
+    "kind": "market",
+    "title": "Waterlooplein Flea Market",
+    "where": "Waterlooplein (by the Stopera)",
+    "blurb": {
+      "en": "The city's oldest flea market: vintage clothes, records, bike parts, souvenirs and odds and ends.",
+      "it": "Il mercatino delle pulci più antico della città: abiti vintage, dischi, pezzi di bici, souvenir e cianfrusaglie."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Monday to Saturday 9:30am–6pm; not on public holidays",
+      "it": "Dal lunedì al sabato 9:30–18; non nei giorni festivi"
+    },
+    "link": "https://www.iamsterdam.com/en/whats-on/calendar/shopping/markets/waterlooplein-market"
+  },
+  {
+    "id": "ams-bloemenmarkt",
+    "kind": "market",
+    "title": "Flower Market (Bloemenmarkt)",
+    "where": "Singel, between Muntplein and Koningsplein",
+    "blurb": {
+      "en": "A row of flower stalls on boats along the Singel canal, now mostly tulip bulbs, seeds and souvenirs.",
+      "it": "Una fila di banchi di fiori su barche lungo il canale Singel, oggi soprattutto bulbi di tulipano, semi e souvenir."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "17:30",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      },
+      {
+        "days": [
+          0
+        ],
+        "from": "11:00",
+        "to": "17:30",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Monday to Saturday 9am–5:30pm, Sunday 11am–5:30pm",
+      "it": "Dal lunedì al sabato 9–17:30, domenica 11–17:30"
+    },
+    "link": ""
+  },
+  {
+    "id": "ams-nieuwmarkt",
+    "kind": "market",
+    "title": "Nieuwmarkt",
+    "where": "Nieuwmarkt, around De Waag",
+    "blurb": {
+      "en": "Stalls around the medieval Waag weigh-house every day, and on Saturdays a bigger organic farmers' market.",
+      "it": "Banchi intorno alla medievale Waag (pesa pubblica) tutti i giorni, e il sabato un mercato contadino biologico più grande."
+    },
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "from": "10:00",
+        "to": "18:30",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          6
+        ],
+        "from": "09:00",
+        "to": "18:30",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "days": [
+          0
+        ],
+        "from": "09:00",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Monday to Friday 10am–6:30pm, Saturday 9am–6:30pm (farmers' market), Sunday 9am–5pm; not on public holidays",
+      "it": "Dal lunedì al venerdì 10–18:30, sabato 9–18:30 (mercato contadino), domenica 9–17; non nei giorni festivi"
+    },
+    "link": "https://www.iamsterdam.com/en/whats-on/calendar/shopping/markets/nieuwmarkt"
+  },
+  {
+    "id": "ams-plein4045",
+    "kind": "market",
+    "title": "Plein '40-'45 Market",
+    "where": "Plein '40-'45 (Nieuw-West)",
+    "blurb": {
+      "en": "A big neighbourhood market in Nieuw-West with food and non-food stalls from all over the world.",
+      "it": "Un grande mercato di quartiere a Nieuw-West con banchi di cibo e non solo da tutto il mondo."
+    },
+    "schedules": [
+      {
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "17:30",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Tuesday to Saturday 9am–5:30pm; not on public holidays",
+      "it": "Dal martedì al sabato 9–17:30; non nei giorni festivi"
+    },
+    "link": "https://www.iamsterdam.com/en/whats-on/calendar/shopping/markets/markt-plein-40-45"
+  },
+  {
+    "id": "ams-buikslotermeer",
+    "kind": "market",
+    "title": "Buikslotermeerplein Market",
+    "where": "Buikslotermeerplein (Noord)",
+    "blurb": {
+      "en": "Amsterdam-Noord's main market, by the metro station: fresh food, clothes and household goods.",
+      "it": "Il mercato principale di Amsterdam-Noord, vicino alla metro: alimentari, abiti e casalinghi."
+    },
+    "schedules": [
+      {
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "08:00",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Tuesday to Saturday 8am–6pm; not on public holidays",
+      "it": "Dal martedì al sabato 8–18; non nei giorni festivi"
+    },
+    "link": "https://www.iamsterdam.com/en/whats-on/calendar/shopping/markets/buikslotermeerplein-market"
+  },
+  {
+    "id": "ams-zuidermrkt",
+    "kind": "market",
+    "title": "ZuiderMRKT",
+    "where": "Johannes Verhulststraat (Oud-Zuid)",
+    "blurb": {
+      "en": "A small Saturday market of local producers in Oud-Zuid: bread, cheese, vegetables, flowers and coffee.",
+      "it": "Un piccolo mercato del sabato di produttori locali a Oud-Zuid: pane, formaggi, verdura, fiori e caffè."
+    },
+    "schedules": [
+      {
+        "days": [
+          6
+        ],
+        "from": "09:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "04-27",
+          "12-25",
+          "12-26"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Saturdays 9:30am–5pm",
+      "it": "Sabato 9:30–17"
+    },
+    "link": "https://www.iamsterdam.com/en/whats-on/calendar/shopping/markets/zuidermrkt"
+  },
+  {
+    "id": "ams-sundaymarket",
+    "kind": "market",
+    "title": "Sunday Market (Westergas)",
+    "where": "Westergasfabriek, Haarlemmerweg 8",
+    "blurb": {
+      "en": "A monthly market of local makers, designers and food stalls in the old gasworks park; free entry. On other Sundays it moves to Museumplein (Museum Market) and the Rokin.",
+      "it": "Un mercato mensile di artigiani, designer e banchi di cibo nel parco dell'ex officina del gas; ingresso libero. Le altre domeniche si sposta in Museumplein (Museum Market) e sul Rokin."
+    },
+    "schedules": [
+      {
+        "days": [
+          0
+        ],
+        "nth": 1,
+        "from": "12:00",
+        "to": "18:00"
+      }
+    ],
+    "text": {
+      "en": "First Sunday of the month, noon–6pm",
+      "it": "Prima domenica del mese, 12–18"
+    },
+    "link": "https://www.sundaymarket.nl/"
+  },
+  {
+    "id": "ams-museummarket",
+    "kind": "market",
+    "title": "Museum Market (Sunday Market)",
+    "where": "Museumplein",
+    "blurb": {
+      "en": "Sunday Market's edition on Museumplein, between the Rijksmuseum and the Concertgebouw: makers, designers and food stalls.",
+      "it": "L'edizione di Sunday Market in Museumplein, tra il Rijksmuseum e il Concertgebouw: artigiani, designer e banchi di cibo."
+    },
+    "schedules": [
+      {
+        "dates": [
+          "2027-01-10",
+          "2027-02-21"
+        ],
+        "from": "12:00",
+        "to": "18:00"
+      }
+    ],
+    "text": {
+      "en": "Some Sundays (10 January, 21 February 2027), noon–6pm",
+      "it": "Alcune domeniche (10 gennaio, 21 febbraio 2027), 12–18"
+    },
+    "link": "https://www.sundaymarket.nl/"
+  },
+  {
+    "id": "ams-ijhallen",
+    "kind": "market",
+    "title": "IJ-Hallen Flea Market",
+    "where": "NDSM-plein 1 (Noord), in the old shipyard halls",
+    "blurb": {
+      "en": "Europe's biggest flea market, with up to 600 stands in the NDSM shipyard halls, one weekend a month. Entry €6.50 (children €3). Free ferry from Central Station.",
+      "it": "Il mercatino delle pulci più grande d'Europa, fino a 600 banchi nei capannoni dei cantieri NDSM, un weekend al mese. Ingresso 6,50 € (bambini 3 €). Traghetto gratuito dalla stazione centrale."
+    },
+    "schedules": [
+      {
+        "dates": [
+          "2027-01-09",
+          "2027-01-10",
+          "2027-01-23",
+          "2027-01-24",
+          "2027-02-06",
+          "2027-02-07"
+        ],
+        "from": "09:00",
+        "to": "16:30"
+      }
+    ],
+    "text": {
+      "en": "One or two weekends a month, 9am–4:30pm (next: 9–10 Jan, 23–24 Jan, 6–7 Feb 2027)",
+      "it": "Uno o due weekend al mese, 9–16:30 (prossimi: 9–10 gen, 23–24 gen, 6–7 feb 2027)"
+    },
+    "link": "https://ijhallen.nl/en/"
+  },
+  {
+    "id": "ams-spuibooks",
+    "kind": "market",
+    "title": "Book Market on the Spui",
+    "where": "Spui",
+    "blurb": {
+      "en": "Second-hand and antiquarian books, prints and old maps on the Spui square, every Friday.",
+      "it": "Libri usati e antiquari, stampe e vecchie mappe in piazza Spui, ogni venerdì."
+    },
+    "schedules": [
+      {
+        "days": [
+          5
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "12-25",
+          "12-26",
+          "01-01"
+        ]
+      }
+    ],
+    "text": {
+      "en": "Fridays 10am–6pm",
+      "it": "Venerdì 10–18"
+    },
+    "link": ""
+  }
+]

@@ -14,6 +14,9 @@ const CITIES = [
     defaults: 'venice.default.json', museums: 'venice-museums.json', sources: 'venice-sources.default.json', areas: false },
   { id: 'milan', base: '/milan', alias: '/milano', prefix: 'milan', name: { en: 'Milan', it: 'Milano' }, locality: 'Milano', region: 'MI', tz: 'Europe/Rome', listed: true, fresh: true,
     defaults: 'milan.default.json', museums: 'milan-museums.json', sources: 'milan-sources.default.json', areas: false },
+  // Amsterdam: the first city outside Italy. Europe/Amsterdam keeps the same clock as Europe/Rome all year, so the Rome-time helpers still fit.
+  { id: 'amsterdam', base: '/amsterdam', prefix: 'amsterdam', name: { en: 'Amsterdam', it: 'Amsterdam' }, locality: 'Amsterdam', region: 'NH', country: 'NL', tz: 'Europe/Amsterdam', listed: false, fresh: true,
+    defaults: 'amsterdam.default.json', museums: 'amsterdam-museums.json', sources: 'amsterdam-sources.default.json', areas: false },
 ];
 const byId = new Map(CITIES.map((c) => [c.id, c]));
 const city = (id) => byId.get(String(id || '').toLowerCase()) || CITIES[0];

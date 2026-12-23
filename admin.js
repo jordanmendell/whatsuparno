@@ -85,7 +85,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
   function feedForPage(feed) {
     const ov = readJson(OVERRIDES_FILE, {}), t = today();
     // An edit to the title or description drops the automatic English for it, so the page never shows a translation of the old text.
-    const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => { const f = ov[e.uid] && ov[e.uid].fields; const { src_desc, ...ev } = e; if (!f) return ev; const o = { ...ev, ...f };   // src_desc: the source's own text, kept for the next refresh only
+    const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => { const f = ov[e.uid] && ov[e.uid].fields; const { src_desc, page, ...ev } = e; if (!f) return ev; const o = { ...ev, ...f };   // src_desc: the source's own text, and page: what a reader kept of the event's own page, both for the next refresh only
       if ('title' in f) delete o.title_en; if ('desc' in f) delete o.desc_en; return o; });
     for (const e of readJson(EVENTS_FILE, [])) if (e && e.endDate >= t) out.push(e);
     out.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));

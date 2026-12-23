@@ -3,8 +3,8 @@
 // A source is { name, url, type: 'auto' | 'ics' | 'rss' | 'jsonld', kind?: 'event', category?, months? }; 'auto' (the default) looks at what the address returns.
 // A source URL may contain {YYYY-MM}; it is fetched for this month and the months after, enough to cover HORIZON_DAYS (or `months` if that is more, up to 7).
 const TZ = 'Europe/Rome';
-// Readers for the other cities' sites, by source type (mentelocale.it serves Venice and Milan).
-const CITY_READERS = { ...require('./rome-feed').READERS, ...require('./venice-feed').READERS, ...require('./milan-feed').READERS, ...require('./mentelocale-feed').READERS };
+// Readers for the other cities' sites, by source type (mentelocale.it serves Venice and Milan; amsterdam-feed.js has Amsterdam's).
+const CITY_READERS = { ...require('./rome-feed').READERS, ...require('./venice-feed').READERS, ...require('./milan-feed').READERS, ...require('./mentelocale-feed').READERS, ...require('./amsterdam-feed').READERS };
 
 function romeParts(ms) {
   const p = {};

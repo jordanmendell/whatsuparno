@@ -1,0 +1,1015 @@
+[
+  {
+    "id": "ams-rijksmuseum",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Rijksmuseum",
+      "it": "Rijksmuseum"
+    },
+    "where": "Museumstraat 1",
+    "q": "Rijksmuseum, Museumstraat 1, Amsterdam",
+    "blurb": {
+      "en": "The Dutch national museum: Rembrandt's Night Watch, Vermeer's Milkmaid and eight centuries of Dutch art and history. Free with the Museumkaart.",
+      "it": "Il museo nazionale olandese: la Ronda di notte di Rembrandt, la Lattaia di Vermeer e otto secoli di arte e storia olandese. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 9am–5pm, public holidays included",
+      "it": "Tutti i giorni 9–17, festivi compresi"
+    },
+    "link": "https://www.rijksmuseum.nl/en/visit",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "17:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-vangogh",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Van Gogh Museum",
+      "it": "Museo Van Gogh"
+    },
+    "where": "Museumplein 6",
+    "q": "Van Gogh Museum, Museumplein 6, Amsterdam",
+    "blurb": {
+      "en": "The world's largest collection of Van Gogh's paintings, drawings and letters. Timed tickets online only; book ahead. Free with the Museumkaart (with a booked time slot).",
+      "it": "La più grande collezione al mondo di dipinti, disegni e lettere di Van Gogh. Biglietti a orario solo online: prenotate in anticipo. Gratis con la Museumkaart (con fascia oraria prenotata)."
+    },
+    "text": {
+      "en": "Every day from 9am; closing 5pm or 6pm depending on the season, Fridays usually until 9pm",
+      "it": "Tutti i giorni dalle 9; chiude alle 17 o alle 18 secondo il periodo, il venerdì di solito fino alle 21"
+    },
+    "link": "https://www.vangoghmuseum.nl/en/visit/opening-hours",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-31"
+        ],
+        "from": "09:00",
+        "to": "17:00"
+      },
+      {
+        "dates": [
+          "2027-01-01"
+        ],
+        "from": "11:00",
+        "to": "18:00"
+      },
+      {
+        "range": [
+          "2026-12-27",
+          "2027-01-10"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      },
+      {
+        "range": [
+          "2026-12-27",
+          "2027-01-10"
+        ],
+        "days": [
+          5
+        ],
+        "from": "09:00",
+        "to": "21:00"
+      },
+      {
+        "days": [
+          5
+        ],
+        "from": "09:00",
+        "to": "21:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "from": "09:00",
+        "to": "17:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-annefrank",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Anne Frank House",
+      "it": "Casa di Anna Frank"
+    },
+    "where": "Westermarkt 20 (entrance) / Prinsengracht 263",
+    "q": "Anne Frank House, Westermarkt 20, Amsterdam",
+    "blurb": {
+      "en": "The secret annex where Anne Frank and her family hid from 1942 to 1944 and where she wrote her diary. Tickets only online, released six weeks ahead,, and they sell out.",
+      "it": "L'alloggio segreto dove Anna Frank e la sua famiglia si nascosero dal 1942 al 1944 e dove lei scrisse il diario. Biglietti solo online, in vendita sei settimane prima, e finiscono presto."
+    },
+    "text": {
+      "en": "Every day 9am–10pm (shorter on some holidays)",
+      "it": "Tutti i giorni 9–22 (più corto in alcuni festivi)"
+    },
+    "link": "https://www.annefrank.org/en/museum/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "22:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-stedelijk",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Stedelijk Museum",
+      "it": "Stedelijk Museum"
+    },
+    "where": "Museumplein 10",
+    "q": "Stedelijk Museum, Museumplein 10, Amsterdam",
+    "blurb": {
+      "en": "Modern and contemporary art and design, from Mondrian, Malevich and Karel Appel to today's artists. Free with the Museumkaart.",
+      "it": "Arte e design moderni e contemporanei, da Mondrian, Malevič e Karel Appel agli artisti di oggi. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 10am–6pm (last entry 5:45pm)",
+      "it": "Tutti i giorni 10–18 (ultimo ingresso 17:45)"
+    },
+    "link": "https://www.stedelijk.nl/en/visit",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-rembrandthuis",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Rembrandt House Museum",
+      "it": "Casa di Rembrandt"
+    },
+    "where": "Jodenbreestraat 4",
+    "q": "Rembrandt House Museum, Jodenbreestraat 4, Amsterdam",
+    "blurb": {
+      "en": "The house where Rembrandt lived and worked for nearly 20 years, with his studio, his collection of curiosities and his etchings. Free with the Museumkaart.",
+      "it": "La casa dove Rembrandt visse e lavorò per quasi vent'anni, con il suo studio, la sua collezione di curiosità e le sue acqueforti. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 10am–5pm, weekends until 6pm; closed 25 December",
+      "it": "Tutti i giorni 10–17, nel weekend fino alle 18; chiuso il 25 dicembre"
+    },
+    "link": "https://www.rembrandthuis.nl/en/plan-your-visit/visitor-information/opening-hours-fees/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "12-25"
+        ]
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-opsolder",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Our Lord in the Attic (Ons' Lieve Heer op Solder)",
+      "it": "Nostro Signore in soffitta (Ons' Lieve Heer op Solder)"
+    },
+    "where": "Oudezijds Voorburgwal 38",
+    "q": "Our Lord in the Attic, Oudezijds Voorburgwal 38, Amsterdam",
+    "blurb": {
+      "en": "A canal house from the 1600s with a whole Catholic church hidden in its attic, from the years when Catholics could not worship in public. Free with the Museumkaart.",
+      "it": "Una casa sul canale del Seicento con un'intera chiesa cattolica nascosta nel sottotetto, degli anni in cui i cattolici non potevano pregare in pubblico. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 10am–6pm; closed 25 December and King's Day",
+      "it": "Tutti i giorni 10–18; chiuso il 25 dicembre e il giorno del Re"
+    },
+    "link": "https://opsolder.nl/en/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "12-25",
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-hart",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "H'ART Museum",
+      "it": "H'ART Museum"
+    },
+    "where": "Amstel 51",
+    "q": "H'ART Museum, Amstel 51, Amsterdam",
+    "blurb": {
+      "en": "Exhibitions made with partner museums (the British Museum, the Centre Pompidou, the Smithsonian) in the former Hermitage building on the Amstel.",
+      "it": "Mostre realizzate con musei partner (British Museum, Centre Pompidou, Smithsonian) nell'ex sede dell'Hermitage sull'Amstel."
+    },
+    "text": {
+      "en": "Every day 10am–5pm (25 Dec and 1 Jan from noon); closed King's Day",
+      "it": "Tutti i giorni 10–17 (25 dicembre e 1° gennaio da mezzogiorno); chiuso il giorno del Re"
+    },
+    "link": "https://www.hartmuseum.nl/en/",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-25",
+          "2027-01-01"
+        ],
+        "from": "12:00",
+        "to": "17:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-moco",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Moco Museum",
+      "it": "Moco Museum"
+    },
+    "where": "Honthorststraat 20",
+    "q": "Moco Museum, Honthorststraat 20, Amsterdam",
+    "blurb": {
+      "en": "Street and contemporary art (Banksy, Kusama, KAWS) and digital installations in a villa on Museumplein.",
+      "it": "Street art e arte contemporanea (Banksy, Kusama, KAWS) e installazioni digitali in una villa su Museumplein."
+    },
+    "text": {
+      "en": "Every day 9am–8pm (1 January from 10am)",
+      "it": "Tutti i giorni 9–20 (il 1° gennaio dalle 10)"
+    },
+    "link": "https://mocomuseum.com/amsterdam/",
+    "schedules": [
+      {
+        "dates": [
+          "2027-01-01"
+        ],
+        "from": "10:00",
+        "to": "20:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "20:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-huismarseille",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Huis Marseille, Museum for Photography",
+      "it": "Huis Marseille, museo della fotografia"
+    },
+    "where": "Keizersgracht 401",
+    "q": "Huis Marseille, Museum for Photography, Keizersgracht 401, Amsterdam",
+    "blurb": {
+      "en": "Photography exhibitions in two 17th-century canal houses, with a garden. Free with the Museumkaart.",
+      "it": "Mostre di fotografia in due case sul canale del Seicento, con giardino. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Tuesday to Sunday 10am–6pm; closed 25 December",
+      "it": "Da martedì a domenica 10–18; chiuso il 25 dicembre"
+    },
+    "link": "https://huismarseille.nl/en/visit/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-nemo",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "NEMO Science Museum",
+      "it": "NEMO Science Museum"
+    },
+    "where": "Oosterdok 2",
+    "q": "NEMO Science Museum, Oosterdok 2, Amsterdam",
+    "blurb": {
+      "en": "Five floors of hands-on science for children and families in the green ship-shaped building by Renzo Piano; the roof terrace has one of the best views of the city. Free with the Museumkaart.",
+      "it": "Cinque piani di scienza da toccare per bambini e famiglie nell'edificio verde a forma di nave di Renzo Piano; dalla terrazza sul tetto una delle viste più belle della città. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Tuesday to Sunday 10am–5:30pm; also open Mondays in school holidays",
+      "it": "Da martedì a domenica 10–17:30; aperto anche il lunedì nelle vacanze scolastiche"
+    },
+    "link": "https://www.nemosciencemuseum.nl/en/visit/opening-times/",
+    "schedules": [
+      {
+        "range": [
+          "2026-12-19",
+          "2027-01-03"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:30"
+      },
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:30",
+        "exceptDates": [
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-scheepvaart",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "National Maritime Museum (Het Scheepvaartmuseum)",
+      "it": "Museo nazionale della marina (Het Scheepvaartmuseum)"
+    },
+    "where": "Kattenburgerplein 1",
+    "q": "National Maritime Museum, Kattenburgerplein 1, Amsterdam",
+    "blurb": {
+      "en": "Dutch life at sea in a 17th-century naval storehouse, with a full-size replica of the East India ship Amsterdam moored outside. Free with the Museumkaart.",
+      "it": "La vita olandese sul mare in un arsenale del Seicento, con la replica a grandezza naturale della nave della Compagnia delle Indie Amsterdam ormeggiata fuori. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 10am–5pm; closed 25 December, 1 January and King's Day",
+      "it": "Tutti i giorni 10–17; chiuso 25 dicembre, 1° gennaio e giorno del Re"
+    },
+    "link": "https://www.hetscheepvaartmuseum.com/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25",
+          "01-01",
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-eye",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Eye Filmmuseum",
+      "it": "Eye Filmmuseum"
+    },
+    "where": "IJpromenade 1",
+    "q": "Eye Filmmuseum, IJpromenade 1, Amsterdam",
+    "blurb": {
+      "en": "The Dutch film museum, across the IJ from Central Station (free ferry): exhibitions, a free basement show of film history and four cinemas showing films with English subtitles.",
+      "it": "Il museo olandese del cinema, oltre l'IJ dalla stazione centrale (traghetto gratuito): mostre, una sala gratuita sulla storia del cinema e quattro sale con film sottotitolati in inglese."
+    },
+    "text": {
+      "en": "Exhibitions every day 10am–7pm (cinemas and bar until late); 31 Dec closes 6pm, 1 Jan from noon; closed King's Day",
+      "it": "Mostre tutti i giorni 10–19 (sale e bar fino a tardi); 31 dicembre chiude alle 18, 1° gennaio da mezzogiorno; chiuso il giorno del Re"
+    },
+    "link": "https://www.eyefilm.nl/en/plan-your-visit",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-31"
+        ],
+        "from": "10:00",
+        "to": "18:00"
+      },
+      {
+        "dates": [
+          "2027-01-01"
+        ],
+        "from": "12:00",
+        "to": "19:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "19:00",
+        "exceptDates": [
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-wereldmuseum",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Wereldmuseum Amsterdam",
+      "it": "Wereldmuseum Amsterdam"
+    },
+    "where": "Linnaeusstraat 2",
+    "q": "Wereldmuseum Amsterdam, Linnaeusstraat 2, Amsterdam",
+    "blurb": {
+      "en": "World cultures in the grand old Tropenmuseum building by Oosterpark, with a children's museum. Free with the Museumkaart.",
+      "it": "Le culture del mondo nel grande edificio dell'ex Tropenmuseum vicino all'Oosterpark, con un museo per bambini. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Tuesday to Sunday 10am–5pm; closed 25 December",
+      "it": "Da martedì a domenica 10–17; chiuso il 25 dicembre"
+    },
+    "link": "https://amsterdam.wereldmuseum.nl/en",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-jck",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Jewish Museum and National Holocaust Museum",
+      "it": "Museo ebraico e Museo nazionale dell'Olocausto"
+    },
+    "where": "Nieuwe Amstelstraat 1",
+    "q": "Jewish Museum and National Holocaust Museum, Nieuwe Amstelstraat 1, Amsterdam",
+    "blurb": {
+      "en": "The Jewish Cultural Quarter: the Jewish Museum, the Portuguese Synagogue, the children's museum and the National Holocaust Museum, all on one ticket. Closed on Jewish holidays. Free with the Museumkaart.",
+      "it": "Il quartiere culturale ebraico: Museo ebraico, Sinagoga portoghese, museo per bambini e Museo nazionale dell'Olocausto, con un solo biglietto. Chiuso nelle feste ebraiche. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 11am–5pm (24 Dec 10am–4pm, 25 Dec 11am–4pm); closed on Jewish holidays",
+      "it": "Tutti i giorni 11–17 (24 dicembre 10–16, 25 dicembre 11–16); chiuso nelle feste ebraiche"
+    },
+    "link": "https://jck.nl/en/plan-your-visit",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24"
+        ],
+        "from": "10:00",
+        "to": "16:00"
+      },
+      {
+        "dates": [
+          "2026-12-25"
+        ],
+        "from": "11:00",
+        "to": "16:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "11:00",
+        "to": "17:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-hortus",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Hortus Botanicus",
+      "it": "Hortus Botanicus (orto botanico)"
+    },
+    "where": "Plantage Middenlaan 2a",
+    "q": "Hortus Botanicus, Plantage Middenlaan 2a, Amsterdam",
+    "blurb": {
+      "en": "One of the oldest botanical gardens in the world (1638), with palm, desert and butterfly greenhouses. Free with the Museumkaart.",
+      "it": "Uno degli orti botanici più antichi del mondo (1638), con serre delle palme, del deserto e delle farfalle. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 10am–5pm; closed 25 December and 1 January",
+      "it": "Tutti i giorni 10–17; chiuso il 25 dicembre e il 1° gennaio"
+    },
+    "link": "https://www.dehortus.nl/en/plan-your-visit/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25",
+          "01-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-vanloon",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Museum Van Loon",
+      "it": "Museum Van Loon"
+    },
+    "where": "Keizersgracht 672",
+    "q": "Museum Van Loon, Keizersgracht 672, Amsterdam",
+    "blurb": {
+      "en": "A grand canal house still owned by the family that co-founded the Dutch East India Company, with period rooms, family portraits and a formal garden with its coach house. Free with the Museumkaart.",
+      "it": "Una grande casa sul canale ancora della famiglia tra i fondatori della Compagnia olandese delle Indie orientali, con stanze d'epoca, ritratti di famiglia e un giardino all'italiana con la rimessa delle carrozze. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Every day 10am–5pm (24 Dec until 3pm); closed 25 December",
+      "it": "Tutti i giorni 10–17 (24 dicembre fino alle 15); chiuso il 25 dicembre"
+    },
+    "link": "https://www.museumvanloon.nl/en/",
+    "schedules": [
+      {
+        "dates": [
+          "2026-12-24",
+          "2026-12-31"
+        ],
+        "from": "10:00",
+        "to": "15:00"
+      },
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-paleis",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Royal Palace Amsterdam",
+      "it": "Palazzo Reale di Amsterdam"
+    },
+    "where": "Dam",
+    "q": "Royal Palace Amsterdam, Dam, Amsterdam",
+    "blurb": {
+      "en": "The 17th-century city hall on Dam Square, now the King's palace for receptions and state visits, with marble halls and the great Citizens' Hall. Closed when there are royal events, so check before you go. Free with the Museumkaart.",
+      "it": "Il municipio seicentesco su piazza Dam, oggi palazzo del Re per ricevimenti e visite di Stato, con le sale di marmo e la grande Sala dei Cittadini. Chiuso durante gli eventi reali: controllate prima. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Most days 10am–5pm (some days until 6pm); closed for royal events and on 25 December",
+      "it": "Quasi tutti i giorni 10–17 (alcuni giorni fino alle 18); chiuso per eventi reali e il 25 dicembre"
+    },
+    "link": "https://www.paleisamsterdam.nl/en/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-nieuwekerk",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "De Nieuwe Kerk",
+      "it": "De Nieuwe Kerk (Chiesa Nuova)"
+    },
+    "where": "Dam",
+    "q": "De Nieuwe Kerk, Dam, Amsterdam",
+    "blurb": {
+      "en": "The 15th-century church on Dam Square where Dutch kings and queens are crowned, now used for large exhibitions and organ concerts.",
+      "it": "La chiesa quattrocentesca su piazza Dam dove vengono incoronati re e regine d'Olanda, oggi sede di grandi mostre e concerti d'organo."
+    },
+    "text": {
+      "en": "Every day 10am–5pm (last entry 4:30pm); closed 25 December, 1 January and King's Day",
+      "it": "Tutti i giorni 10–17 (ultimo ingresso 16:30); chiuso 25 dicembre, 1° gennaio e giorno del Re"
+    },
+    "link": "https://www.nieuwekerk.nl/en/plan-your-visit/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25",
+          "01-01",
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-oudekerk",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Oude Kerk",
+      "it": "Oude Kerk (Chiesa Vecchia)"
+    },
+    "where": "Oudekerksplein 23",
+    "q": "Oude Kerk, Oudekerksplein 23, Amsterdam",
+    "blurb": {
+      "en": "Amsterdam's oldest building (around 1300), a vast wooden-vaulted church in the middle of the Red Light District, with contemporary art installations. Free with the Museumkaart.",
+      "it": "L'edificio più antico di Amsterdam (intorno al 1300), un'immensa chiesa con volta in legno nel mezzo del quartiere a luci rosse, con installazioni di arte contemporanea. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Monday to Saturday 10am–6pm, Sunday 1pm–5:30pm",
+      "it": "Da lunedì a sabato 10–18, domenica 13–17:30"
+    },
+    "link": "https://oudekerk.nl/en/visit/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00"
+      },
+      {
+        "days": [
+          0
+        ],
+        "from": "13:00",
+        "to": "17:30"
+      }
+    ]
+  },
+  {
+    "id": "ams-allardpierson",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Allard Pierson",
+      "it": "Allard Pierson"
+    },
+    "where": "Oude Turfmarkt 127",
+    "q": "Allard Pierson, Oude Turfmarkt 127, Amsterdam",
+    "blurb": {
+      "en": "The University of Amsterdam's museum of antiquities and special collections: Egypt, Greece, Rome and the Near East, with exhibitions from the library. Free with the Museumkaart.",
+      "it": "Il museo dell'Università di Amsterdam per l'antichità e le collezioni speciali: Egitto, Grecia, Roma e Vicino Oriente, con mostre dalla biblioteca. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Tuesday to Sunday 10am–5pm",
+      "it": "Da martedì a domenica 10–17"
+    },
+    "link": "https://allardpierson.nl/en/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00"
+      }
+    ]
+  },
+  {
+    "id": "ams-grachten",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Museum of the Canals (Het Grachtenhuis)",
+      "it": "Museo dei canali (Het Grachtenhuis)"
+    },
+    "where": "Herengracht 386",
+    "q": "Museum of the Canals, Herengracht 386, Amsterdam",
+    "blurb": {
+      "en": "How the canal ring was built and lived in, told with models and projections in a 17th-century canal house. Free with the Museumkaart.",
+      "it": "Come fu costruito e abitato l'anello dei canali, raccontato con plastici e proiezioni in una casa sul canale del Seicento. Gratis con la Museumkaart."
+    },
+    "text": {
+      "en": "Monday noon–5pm, Tuesday to Sunday 10am–5pm; closed 25 December, 1 January and King's Day",
+      "it": "Lunedì 12–17, da martedì a domenica 10–17; chiuso 25 dicembre, 1° gennaio e giorno del Re"
+    },
+    "link": "https://grachten.museum/en/",
+    "schedules": [
+      {
+        "days": [
+          1
+        ],
+        "from": "12:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25",
+          "01-01",
+          "04-27"
+        ]
+      },
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00",
+        "exceptDates": [
+          "12-25",
+          "01-01",
+          "04-27"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ams-straat",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "STRAAT Museum",
+      "it": "STRAAT Museum"
+    },
+    "where": "NDSM-plein 1",
+    "q": "STRAAT Museum, NDSM-plein 1, Amsterdam",
+    "blurb": {
+      "en": "Huge street-art and graffiti works by artists from around the world in an old shipyard hall at NDSM in Amsterdam-Noord (free ferry from Central Station).",
+      "it": "Enormi opere di street art e graffiti di artisti di tutto il mondo in un vecchio capannone dei cantieri navali NDSM ad Amsterdam-Noord (traghetto gratuito dalla stazione centrale)."
+    },
+    "text": {
+      "en": "Monday noon–5pm, Tuesday to Sunday 10am–5pm, Thursday until 9pm",
+      "it": "Lunedì 12–17, da martedì a domenica 10–17, giovedì fino alle 21"
+    },
+    "link": "https://straatmuseum.com/en/plan-your-visit",
+    "schedules": [
+      {
+        "days": [
+          1
+        ],
+        "from": "12:00",
+        "to": "17:00"
+      },
+      {
+        "days": [
+          4
+        ],
+        "from": "10:00",
+        "to": "21:00"
+      },
+      {
+        "days": [
+          0,
+          2,
+          3,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "17:00"
+      }
+    ]
+  }
+]
