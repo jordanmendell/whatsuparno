@@ -92,7 +92,7 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
   const file = path.join(dataDir, city.prefix + '-summary.json'), weekFile = path.join(dataDir, city.prefix + '-week.json');
   const inCity = (p) => p.replace(/\bFlorence\b/g, city.name.en);   // the same voice and rules for every city
   const enabled = !!(client || env.ANTHROPIC_API_KEY);
-  let api = client, busy = false, lastFail = 0, weekFail = 0;
+  let api = client, busy = false, lastFail = 0, weekFail = 0, lastError = '', lastWritten = '';   // last two for the admin page
   const getClient = () => { if (!api) { const Anthropic = require('@anthropic-ai/sdk'); api = new Anthropic(); } return api; };
   const longDate = (ms) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -147,9 +147,10 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
           keep[day] = { day, which, at: new Date(now()).toISOString(), ids, ...note };
           writeJson(file, { days: keep });
           log.log('Daily summary written for ' + day + ' (' + ids.length + ' events)');
-          out[which] = 'written';
+          out[which] = 'written'; lastWritten = new Date(now()).toISOString(); lastError = '';
         } catch (err) {
-          lastFail = now(); log.warn('Daily summary for ' + day + ' failed: ' + String(err && err.message || err).slice(0, 300));
+          lastFail = now(); lastError = String(err && err.message || err).slice(0, 300);
+          log.warn('Daily summary for ' + day + ' failed: ' + lastError);
           out[which] = 'error'; break;
         }
       }
@@ -203,7 +204,13 @@ function create({ dataDir, readJson, writeJson, listings, city = { prefix: 'flor
     return s && s.week === week && s.en && s.it ? s : null;
   }
 
-  return { enabled, ensure, today, ensureWeek, weekLetter, file, weekFile };
+  // For the admin page: on or off, which notes are showing, and the last error (the page shows no note while writing fails).
+  function status() {
+    const t = today();
+    return { enabled, today: !!(t && t.en.length), tomorrow: !!(t && t.tomorrow), lastWritten, lastError: lastError ? lastError : '', lastErrorAt: lastError && lastFail ? new Date(lastFail).toISOString() : '' };
+  }
+
+  return { enabled, ensure, today, status, ensureWeek, weekLetter, file, weekFile };
 }
 
 module.exports = { create, collect, tidy };

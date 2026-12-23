@@ -17,7 +17,7 @@ const SESSION_DAYS = 30;
 const REC_SHOW = 5;   // a listing's recommend count is shown once it has this many
 const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, people, backupStatus, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, summaryStatus, people, backupStatus, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, city.prefix + '-events.json');
   const OVERRIDES_FILE = path.join(dataDir, city.prefix + '-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, city.prefix + '-suggestions.json');
@@ -219,7 +219,8 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
         overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today(),
         recs: Object.fromEntries(Object.entries(readRecs().votes).map(([id, v]) => [id, Array.isArray(v) ? v.length : 0])), recShow: REC_SHOW,
         reminders: remindStatus ? remindStatus() : null,
-        updates: updatesStatus ? updatesStatus() : null
+        updates: updatesStatus ? updatesStatus() : null,
+        summary: summaryStatus ? summaryStatus() : null
       });
     }
     // The Subscribers tab: email addresses, so only here behind the sign-in, never in the public API or in a URL. Fetched only when the tab opens.
