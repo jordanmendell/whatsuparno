@@ -337,6 +337,7 @@ setup().then(() => {
     setTimeout(C.sync, 3000 + i * 60e3);   // one city at a time
     setInterval(C.sync, SYNC_HOURS * 3600 * 1000);
     setInterval(() => C.dailySummary.ensure().catch(() => {}), 15 * 60 * 1000);   // a new note soon after midnight
+    setTimeout(() => C.dailySummary.ensure().catch(() => {}), 20e3 + i * 5e3);   // after a deploy: don't wait for the first feed read (it can take many minutes)
   });
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
   let stopping = false;
