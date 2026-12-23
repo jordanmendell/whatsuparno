@@ -785,9 +785,11 @@ function nextDates(it, n) {
   for (let i = 0; i < 90 && out.length < n; i++) { const ms = t0 + i * 864e5, s = occursOn(it, ms); if (s) out.push({ ms, s }); }
   return out;
 }
+// A listing's name with the city after it, the same as the server's page title (meta.js), unless the name already says the city.
+function withCity(s) { const n = [CITY.name.en, CITY.name.it]; return n.some((x) => new RegExp('(^|[^\\p{L}])' + x + '($|[^\\p{L}])', 'iu').test(s)) ? s : s + ' · ' + (lang === 'it' ? CITY.name.it : CITY.name.en); }
 function renderDetail(it) {
   const box = $('detail'); box.textContent = '';
-  document.title = tr(it.title) + ' · ' + t('title');
+  document.title = withCity(tr(it.title)) + ' · ' + t('title');
   const back = el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); closeDetail(); } });
   const h = el('h1', { textContent: tr(it.title) }), tags = el('div', {});
   if (it.kind === 'christmas') tags.append(el('span', { className: 'tag xmas', style: 'margin:0', textContent: t('xmas') }));
@@ -1092,7 +1094,7 @@ const ABOUT = {
 };
 // Markets page: every market and when it runs, whatever the filters on the home page. Tapping one opens its own page.
 function renderMarkets() {
-  document.title = t('navMarkets') + ' · ' + t('title');
+  document.title = withCity(t('navMarkets')) + ' · ' + t('title');
   const back = $('mback'); back.textContent = '\u2039 ' + t('back'); back.onclick = (e) => { e.preventDefault(); goBack(location.pathname); };
   const guide = $('guide'); guide.textContent = ''; $('gh').textContent = t('guide');
   for (const it of (items || []).filter((x) => x.kind === 'market' || x.kind === 'christmas').sort((a, b) => (a.kind === 'christmas') - (b.kind === 'christmas'))) {

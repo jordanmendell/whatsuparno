@@ -72,6 +72,11 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
   const TAGLINE = inCity(TAGLINE0), HOME_TITLE = inCity(HOME_TITLE0), HOME_DESC = inCity(HOME_DESC0);
+  // A listing's name with the city after it ("Basilica di San Lorenzo · Florence"), so searches for places in the city match;
+  // left as it is when the name already says the city ("Florence Cocktail Week").
+  const cityName = (lang) => lang === 'it' ? CIT : CEN;
+  const saysCity = (s) => [CEN, CIT, city.locality].some((n) => n && new RegExp('(^|[^\\p{L}])' + n + '($|[^\\p{L}])', 'iu').test(s));
+  const withCity = (s, lang) => saysCity(s) ? s : s + ' \u00b7 ' + cityName(lang);
   let index = null;
   const heads = new Map(), bodies = new Map();
   function getIndex() {
@@ -163,12 +168,13 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
     if (heads.has(key)) return heads.get(key);
     const name = cut(pick(it.title, lang), 110), q = '?e=' + encodeURIComponent(it.slug || it.id);
     const url = origin + P + q + (lang === 'it' ? '&lang=it' : '');
-    const when = cut(whenText(it, lang), 90), desc = cut([when, clean(it.where), cut(descOf(it, lang), 200)].filter(Boolean).join(' \u00b7 '), 300);
+    const where = clean(it.where), place = where ? (saysCity(where) ? where : where + ', ' + cityName(lang)) : cityName(lang);
+    const when = cut(whenText(it, lang), 90), desc = cut([when, place, cut(descOf(it, lang), 200)].filter(Boolean).join(' \u00b7 '), 300);
     const img = imageOf(it, origin);
     const catName = CAT_LABEL[it.kind === 'market' || it.kind === 'christmas' ? it.kind : it.cat || 'event'];
     const ld = schemaOf(it, lang, url, img, cut(descOf(it, lang), 500) || undefined);
     const out = render({
-      title: name + ' \u00b7 ' + SITE, ogTitle: name, desc: desc || SITE_DESC[lang], url, img, type: 'website',
+      title: withCity(name, lang) + ' \u00b7 ' + SITE, ogTitle: withCity(name, lang), desc: desc || SITE_DESC[lang], url, img, type: 'website',
       imgAlt: img.own ? name : (catName ? catName[lang === 'it' ? 1 : 0] : SITE) + ' \u00b7 ' + SITE,
       alt: [['en', origin + P + q], ['it', origin + P + q + '&lang=it'], ['x-default', origin + P + q]], ld
     }, origin, lang);
@@ -242,7 +248,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, city = { 
       const it = getIndex().get(id);
       if (!it) return '';
       const w = whenText(it, lang), where = clean(it.where), d = clean(descOf(it, lang));
-      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(where) + ', ' + city.locality + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') +
+      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') +
         (it.link && /^https?:\/\//.test(it.link) ? '<p><a href="' + esc(it.link) + '" rel="noopener">' + (li ? 'Sito ufficiale' : 'Official page') + '</a></p>' : '') + '</article>' +
         '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + P + '?p=markets' + ql + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
     } else if (p === 'markets') {
