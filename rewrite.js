@@ -13,6 +13,7 @@ const BATCH = 20;
 const MAX_NEW_PER_RUN = 300;    // a full first run (both cities, about 270 descriptions) fits; anything over waits for the next refresh
 const MIN_LEN = 60;             // shorter lines ("In italiano.", "Versione originale con sottotitoli") are plain facts: kept as they are
 const MAX_SRC = 1500;           // characters of source text sent per listing
+const RETRY_GAP = 3600e3;       // after a failure (key, credit or outage), no calls for an hour
 const PRICE = { input: 4, output: 20 };   // claude-opus-5-5, US$ per million tokens, for the cost line on the admin page
 
 const SYSTEM = 'You write the short descriptions for DanteKnows, a website listing events in Florence, Rome, Venice, Milan and Amsterdam. ' +
@@ -58,9 +59,9 @@ function restoreSource(events) {
 function create({ dataDir, readJson, writeJson, env = process.env, log = console, client = null }) {
   const file = path.join(dataDir, 'rewrites.json');
   const enabled = !!(client || env.ANTHROPIC_API_KEY);
-  let api = client;
+  let api = client, lastFail = 0;
   const getClient = () => {
-    if (!api) { const Anthropic = require('@anthropic-ai/sdk'); api = new Anthropic(); }
+    if (!api) { const Anthropic = require('@anthropic-ai/sdk'); api = new Anthropic({ timeout: 90e3, maxRetries: 1 }); }   // a hung call must not hold up a feed refresh for long
     return api;
   };
 
@@ -96,7 +97,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
 
   // Writes the missing rewrites (up to MAX_NEW_PER_RUN), then applies all of them. Never throws: what failed is tried at the next refresh.
   async function rewriteEvents(events) {
-    if (!enabled) return { off: true };
+    if (!enabled) { const shown = apply(events); return { off: true, shown }; }
     if (!Array.isArray(events) || !events.length) return { written: 0, cached: 0 };
     const cache = readJson(file, {}), todo = new Map();
     let cached = 0, waiting = 0;
@@ -109,8 +110,8 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       todo.set(k, { id: k, title: e.title, kind: e.category || e.kind || 'event', where: String(e.where || '').slice(0, 160), text: sourceOf(e).slice(0, MAX_SRC) });
     }
     let written = 0, empty = 0, error = '';
-    const usage = { input: 0, output: 0 }, list = [...todo.values()];
-    for (let i = 0; i < list.length; i += BATCH) {
+    const usage = { input: 0, output: 0 }, list = [...todo.values()], paused = list.length && Date.now() - lastFail < RETRY_GAP;
+    for (let i = 0; !paused && i < list.length; i += BATCH) {
       try {
         for (const r of await rewriteBatch(list.slice(i, i + BATCH), usage)) {
           if (!r || !todo.has(r.id) || cache[r.id]) continue;
@@ -118,12 +119,12 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
           cache[r.id] = { en, it, at: new Date().toISOString().slice(0, 10) };   // empty = the source said too little: the source line stays
           if (en && it) written++; else empty++;
         }
-      } catch (err) { error = String(err && err.message || err).slice(0, 300); log.warn('Rewrite failed: ' + error); break; }
+      } catch (err) { lastFail = Date.now(); error = String(err && err.message || err).slice(0, 300); log.warn('Rewrite failed: ' + error); break; }
     }
     if (written || empty) writeJson(file, cache);
     const shown = apply(events);
     const cost = Math.round((usage.input * PRICE.input + usage.output * PRICE.output) / 1e4) / 100;   // US$, two decimals
-    return { written, cached, shown, ...(empty ? { empty } : {}), left: Math.max(0, todo.size - written - empty) + waiting, tokens: usage, cost, ...(error ? { error } : {}) };
+    return { written, cached, shown, ...(empty ? { empty } : {}), left: Math.max(0, todo.size - written - empty) + waiting, ...(paused ? { paused: true } : {}), tokens: usage, cost, ...(error ? { error } : {}) };
   }
 
   return { enabled, apply, rewriteEvents, file };

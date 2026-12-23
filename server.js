@@ -121,8 +121,8 @@ function makeCity(c) {
   };
 
   C.admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: c.areas ? florenceFeed.areaOf : () => '', florenceList: list, marketsFile: LIST_FILE, feedFile: FEED_FILE, sync: () => C.sync(), remindStatus: () => reminders.status(), updatesStatus: () => C.updates.status(), summaryStatus: () => C.dailySummary.status(), people: () => ({ updates: C.updates, reminders }), backupStatus: () => storage.status(), city: c });
-  // "Today in <city>": a short note about the day's listings at the top of the home page, written by Claude (on only with ANTHROPIC_API_KEY).
-  C.dailySummary = require('./daily-summary').create({ dataDir: DATA_DIR, readJson, writeJson, listings: C.pageListings, city: c });
+  // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
+  C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
   C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), city: c });
   // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
@@ -157,7 +157,10 @@ function makeCity(c) {
       next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
       rewrite.restoreSource(next.events);   // events kept from last time carry last time's rewrite: back to the source text, which the caches are keyed by
       if (anyOk) {
-        if (!(prev.events || []).length) { rewriter.apply(next.events); writeJson(FEED_FILE, next); rewrite.restoreSource(next.events); }   // first run after a fresh start: show the events now (with the rewrites already known), English follows when translation finishes
+        // Show the new list now, with every translation and rewrite already known; only new listings wait for Claude (or keep the source text if it's down).
+        translator.apply(next.events); rewriter.apply(next.events);
+        writeJson(FEED_FILE, { ...next, translation: prev.translation, rewrite: prev.rewrite });
+        rewrite.restoreSource(next.events);
         let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
         next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
         console.log(label + ' translation: ' + JSON.stringify(tr));
@@ -169,7 +172,7 @@ function makeCity(c) {
       writeJson(FEED_FILE, anyOk ? next : { ...prev, sources: next.sources, checked: next.updated });
       console.log(label + ': ' + next.sources.map((s) => s.name + ' ' + (s.ok ? s.count + (s.skipped ? ' (skipped ' + s.skipped + ')' : '') : 'failed (' + s.error + ')' + (s.kept ? ', kept ' + s.kept + ' from last time' : ''))).join(', '));
     } catch (e) { console.warn(label + ' sync failed:', e && e.message); } finally { syncing = false; }
-    C.dailySummary.ensure().catch(() => {});   // the day's note follows the new list (written only when it is new or changed a lot)
+    C.dailySummary.ensure().catch(() => {});   // the day's note is rebuilt from the new list
   };
   return C;
 }
@@ -336,8 +339,6 @@ setup().then(() => {
     C.updates.start();
     setTimeout(C.sync, 3000 + i * 60e3);   // one city at a time
     setInterval(C.sync, SYNC_HOURS * 3600 * 1000);
-    setInterval(() => C.dailySummary.ensure().catch(() => {}), 15 * 60 * 1000);   // a new note soon after midnight
-    setTimeout(() => C.dailySummary.ensure().catch(() => {}), 20e3 + i * 5e3);   // after a deploy: don't wait for the first feed read (it can take many minutes)
   });
   // On a redeploy the platform sends SIGTERM: push any waiting changes to the bucket before exiting.
   let stopping = false;
