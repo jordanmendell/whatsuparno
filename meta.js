@@ -3,7 +3,13 @@
 // into the <head> of /?e=<id> (and plainer titles for day, month, category, Markets and About views).
 // Listing text comes from feeds, so every value is escaped. Rendered heads are kept until the data changes (invalidate()).
 const SITE = 'DanteKnows', TAGLINE0 = { en: 'Florence, finally in one place', it: 'Firenze, finalmente in un unico posto' };
-const SITE_DESC = { en: 'Markets, events, theater, music - everything in one place, day by day.', it: 'Mercati, eventi, teatro, musica: tutto in un unico posto, giorno per giorno.' };
+// The site as a whole (About page, listings with no text of their own): every city that is listed.
+const LISTED = require('./cities').CITIES.filter((c) => c.listed !== false);
+const andList = (a, w) => a.length > 1 ? a.slice(0, -1).join(', ') + ' ' + w + ' ' + a[a.length - 1] : a.join('');
+const SITE_DESC = {
+  en: 'Events, concerts, exhibitions, markets and museums in ' + andList(LISTED.map((c) => c.name.en), 'and') + ', day by day.',
+  it: 'Eventi, concerti, mostre, mercati e musei a ' + andList(LISTED.map((c) => c.name.it), 'e') + ', giorno per giorno.'
+};
 const ICON_KEYS = ['food', 'eat', 'leather', 'flowers', 'antiques', 'xmas', 'farm', 'event', 'music', 'theatre', 'exhibition', 'museum', 'film', 'talks', 'church', 'festival'];
 const CAT_LABEL = {
   music: ['Music', 'Musica'], theatre: ['Theatre', 'Teatro'], exhibition: ['Exhibitions', 'Mostre'], museum: ['Museums', 'Musei'], eat: ['Places to eat', 'Dove mangiare'], film: ['Films', 'Cinema'],
@@ -23,8 +29,21 @@ const CAT_PAGE = {
   festival: { en: ['Festivals in {c}', 'Festivals in {c}, with dates and places.'], it: ['Festival a {c}', 'I festival a {c}, con date e luoghi.'] },
   christmas: { en: ['Christmas markets in {c}', 'Christmas markets in {c} with their dates, days and hours.'], it: ['Mercatini di Natale a {c}', 'I mercatini di Natale di {c} con date, giorni e orari.'] }
 };
-const HOME_TITLE0 = { en: 'What\u2019s on in Florence: events, markets, museums', it: 'Cosa fare a Firenze: eventi, mercati, musei' };
-const HOME_DESC0 = { en: 'Every market, museum, concert, play, exhibition, film and talk in Florence, day by day. See what\u2019s on today, this weekend and this month.', it: 'Tutti i mercati, musei, concerti, spettacoli, mostre, film e incontri a Firenze, giorno per giorno. Scopri cosa c\u2019\u00e8 oggi, questo fine settimana e questo mese.' };
+// The home page's title and description, as people search ("what's on in Florence", "cosa fare a Firenze"). Florence has
+// places to eat and church concerts; the other cities say concerts and films instead. {c} becomes the city.
+// Title under ~55 characters before " · DanteKnows", description under ~160.
+const HOME_TEXT = {
+  eat: {
+    title: { en: 'What\u2019s on in {c}: events, museums, markets, food', it: 'Cosa fare a {c}: eventi, musei, mercati, dove mangiare' },
+    desc: { en: 'Concerts, exhibitions, plays, church concerts, markets, museum hours and where to eat in {c}, day by day. What\u2019s on today and this weekend.',
+      it: 'Concerti, mostre, spettacoli, musica nelle chiese, mercati, orari dei musei e dove mangiare a {c}, giorno per giorno. Cosa fare oggi e nel weekend.' }
+  },
+  plain: {
+    title: { en: 'What\u2019s on in {c}: events, concerts, museums, markets', it: 'Cosa fare a {c}: eventi, concerti, musei, mercati' },
+    desc: { en: 'Concerts, exhibitions, plays, films, markets and museum hours in {c}, day by day. What\u2019s on today, this weekend and this month, plus top things to do.',
+      it: 'Concerti, mostre, spettacoli, film, mercati e orari dei musei a {c}, giorno per giorno. Cosa fare oggi, nel weekend e questo mese, e le cose da non perdere.' }
+  }
+};
 // The About page's text, read from the page itself so the two never differ ({event}, {edit} and {mail} become plain words).
 let ABOUT = null;
 function aboutText(lang) {
@@ -87,7 +106,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   // This city's name in the titles and text below, and its home address ("/" for Florence, "/rome" for Rome).
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
-  const TAGLINE = inCity(TAGLINE0), HOME_TITLE = inCity(HOME_TITLE0), HOME_DESC = inCity(HOME_DESC0);
+  const HT = HOME_TEXT[city.eat ? 'eat' : 'plain'], inC = (o) => ({ en: o.en.replace(/\{c\}/g, CEN), it: o.it.replace(/\{c\}/g, CIT) });
+  const TAGLINE = inCity(TAGLINE0), HOME_TITLE = inC(HT.title), HOME_DESC = inC(HT.desc);
   // A listing's name with the city after it ("Basilica di San Lorenzo · Florence"), so searches for places in the city match;
   // left as it is when the name already says the city ("Florence Cocktail Week").
   const cityName = (lang) => lang === 'it' ? CIT : CEN;
@@ -342,7 +362,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       const wk = sum && sum.week && sum.week.from === isoDay(t0) && (sum.week[lang] || sum.week.en);
       const wkHtml = wk && wk.intro ? '<h2>' + (li ? 'Questa settimana a ' + CIT : 'This week in ' + CEN) + '</h2><p>' + linked(wk.intro, sum.week.refs) + '</p>' + (wk.days || []).map((x, i) => x ? '<p><b>' + esc(i === 0 ? (li ? 'Oggi' : 'Today') : i === 1 ? (li ? 'Domani' : 'Tomorrow') : new Date(t0 + i * 864e5).toLocaleDateString(LOC(lang), { weekday: 'long', timeZone: 'UTC' })) + '</b> ' + linked(x, sum.week.refs) + '</p>' : '').join('') + (wk.also ? '<p>' + linked(wk.also, sum.week.refs) + '</p>' : '') : '';
       const sumHtml = (paras.length ? '<h2>' + (li ? 'Oggi a ' + CIT + '' : 'Today in ' + CEN + '') + '</h2>' + paras.map((x) => '<p>' + linked(x, sum.refs) + '</p>').join('') : '') + wkHtml + (paras.length || wkHtml ? '<p>\u2013 Dante</p>' : '');
-      out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' + sumHtml +
+      out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p><p>' + esc(homeIntro(lang)) + '</p>' + sumHtml +
         '<p><a href="' + pq('weekend') + '">' + (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' + catLinks() + themeLinks() +
         list(li ? 'Prossimi eventi a ' + CIT + '' : 'Coming up in ' + CEN + '', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
         list(li ? 'Mostre in corso' : 'Exhibitions on now', ev.filter((x) => x.it.cat === 'exhibition').map((x) => x.it).sort(byName)) +
@@ -355,6 +375,20 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     bodies.set(dkey, out);
     return out;
   }
+
+  // The home page's longer introduction (search engines and the plain-HTML copy): what is here, in Dante's voice.
+  function homeIntro(lang) {
+    const li = lang === 'it', guides = themeSlugs().length > 0, months = themeSlugs().some((t) => MONTH_SLUGS.includes(t)), top = topOk(), fl = !!city.eat;
+    if (li) return 'Tutto quello che succede a ' + CIT + ', in un unico posto: concerti, opera, teatro, mostre, ' + (fl ? 'film in lingua originale, incontri, musica nelle chiese' : 'film, incontri') +
+      ' e festival, letti ogni giorno da teatri, sale da concerto, ' + (fl ? 'cinema e chiese' : 'e cinema') + ' della citt\u00e0. Accanto: ogni mercato con giorni e orari, gli orari dei musei e i giorni gratuiti' +
+      (fl ? ', i posti dove mangiare scelti uno per uno' : '') + (top ? ', le cose da fare' : '') + (guides ? ', guide per i giorni di pioggia, la domenica' + (months ? ' e ogni mese' : ' e la sera') : '') +
+      ', e la mia nota su oggi e sulla settimana. In italiano e in inglese.';
+    return 'Everything on in ' + CEN + ', in one place: concerts, opera, plays, exhibitions, ' + (fl ? 'original-language films, talks, church concerts' : 'films, talks') +
+      ' and festivals, read every day from the city\u2019s theatres, concert halls' + (fl ? ', cinemas and churches' : ' and cinemas') + '. Next to them: every market with its days and hours, museum opening hours and free days' +
+      (fl ? ', hand-picked places to eat' : '') + (top ? ', the top things to do' : '') + (guides ? ', guides for rainy days, Sundays' + (months ? ' and every month' : ' and evenings') : '') +
+      ', and my own note on today and the week ahead. In English and Italian.';
+  }
+  const homeInfo = () => ({ title: HOME_TITLE, desc: HOME_DESC });
 
   // ---------- theme pages (?t=rainy-day, ?t=sunday, ?t=monday, ?t=night, ?t=january … ?t=december) ----------
   // Landing pages for what people search for ("rainy day in Florence", "Florence in March"): a written introduction from
@@ -603,7 +637,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const lines = paths.map((pth) => entry(origin + pth, pth) + '\n' + entry(origin + itOf(pth), pth)).join('\n');
     return entriesOnly ? lines : SITEMAP_HEAD + lines + '\n</urlset>\n';
   }
-  return { head, body, sitemap, invalidate, theme, themeList, topList, topInfo };
+  return { head, body, sitemap, invalidate, theme, themeList, topList, topInfo, homeInfo };
 }
 
 const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';

@@ -32,7 +32,7 @@ let meta = null;
 // What the page needs to know about its city (window.CITY).
 const cityForPage = (c) => ({ id: c.id, base: c.base, name: c.name, listed: !!c.listed, ...(c.fresh ? { fresh: true } : {}) });
 // The page's own city, plus every city for the picker and the switcher (with this week's count of events).
-const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), top: CITY.get(c.id).meta.topInfo(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
+const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), top: CITY.get(c.id).meta.topInfo(), home: CITY.get(c.id).meta.homeInfo(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
 
 // ---------- data ----------
 // Each city (cities.js) has its own files, named by its prefix (Florence: florence-*, Rome: rome-*):
