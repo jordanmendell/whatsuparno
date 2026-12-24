@@ -1,0 +1,1067 @@
+{
+  "uffizi": {
+    "src": [
+      "https://www.uffizi.it/en/tickets",
+      "https://www.uffizi.it/en/the-uffizi"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Tickets are named. Booking ahead on tickets.uffizi.it fixes your entry time and costs a few euros more than buying at the ticket office on the day."
+      ],
+      [
+        "tickets",
+        "The ticket office closes at 5:30pm."
+      ],
+      [
+        "bags",
+        "Umbrellas, bulky bags and backpacks go in the free cloakroom."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Biglietti nominativi. Prenotando su tickets.uffizi.it scegli l’orario di ingresso, e costa qualche euro in più rispetto alla biglietteria il giorno stesso."
+      ],
+      [
+        "tickets",
+        "La biglietteria chiude alle 17:30."
+      ],
+      [
+        "bags",
+        "Ombrelli, borse ingombranti e zaini vanno lasciati al guardaroba gratuito."
+      ]
+    ]
+  },
+  "corridoio-vasariano": {
+    "src": [
+      "https://www.uffizi.it/en/tickets"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Only with the Uffizi + Vasari Corridor ticket: named, booked ahead, non-refundable. You enter the Uffizi 2 hours before your Corridor time."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Solo con il biglietto Uffizi + Corridoio Vasariano: nominativo, con prenotazione obbligatoria, non rimborsabile. Si entra agli Uffizi 2 ore prima dell’orario del Corridoio."
+      ]
+    ]
+  },
+  "palazzo-pitti": {
+    "src": [
+      "https://www.uffizi.it/en/tickets"
+    ],
+    "en": [
+      [
+        "tickets",
+        "The Royal Apartments can only be visited with a booking. A combined Pitti + Boboli ticket is sold too."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Gli Appartamenti Reali si visitano solo su prenotazione. Esiste anche il biglietto unico Pitti + Boboli."
+      ]
+    ]
+  },
+  "giardino-boboli": {
+    "src": [
+      "https://www.uffizi.it/en/tickets"
+    ],
+    "en": [
+      [
+        "tickets",
+        "A combined Boboli + Bardini Gardens ticket is sold only at the ticket offices, on the day."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Il biglietto unico Giardino di Boboli + Giardino Bardini si compra solo in biglietteria, il giorno stesso."
+      ]
+    ]
+  },
+  "galleria-accademia": {
+    "src": [
+      "https://www.galleriaaccademiafirenze.it/",
+      "https://www.bargellomusei.it/musei/museo-nazionale-del-bargello/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Booking is strongly advised: without one the wait to get in can be long (booking fee €4, online or +39 055 294883). No bookings on free-entry days."
+      ],
+      [
+        "entry",
+        "6:10pm."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Prenotazione vivamente consigliata: senza, l’attesa per entrare può essere lunga (prenotazione 4 €, online o allo 055 294883). Nei giorni gratuiti le prenotazioni sono sospese."
+      ],
+      [
+        "entry",
+        "18:10."
+      ]
+    ]
+  },
+  "museo-bargello": {
+    "src": [
+      "https://www.bargellomusei.it/musei/museo-nazionale-del-bargello/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Booking is optional (€4). No bookings on free-entry days."
+      ],
+      [
+        "entry",
+        "40 minutes before closing."
+      ],
+      [
+        "bags",
+        "Umbrellas, large backpacks and bulky bags must be left at the cloakroom; suitcases are not allowed."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Prenotazione facoltativa (4 €). Nei giorni gratuiti le prenotazioni sono sospese."
+      ],
+      [
+        "entry",
+        "40 minuti prima della chiusura."
+      ],
+      [
+        "bags",
+        "Ombrelli, zaini grandi e borse voluminose vanno lasciati al guardaroba; valigie non ammesse."
+      ]
+    ]
+  },
+  "museo-san-marco": {
+    "src": [
+      "https://cultura.gov.it/luogo/museo-di-san-marco"
+    ],
+    "en": [
+      [
+        "entry",
+        "12:45pm."
+      ]
+    ],
+    "it": [
+      [
+        "entry",
+        "12:45."
+      ]
+    ]
+  },
+  "cupola-brunelleschi": {
+    "src": [
+      "https://duomo.firenze.it/en/visit/plan-your-visit",
+      "https://duomo.firenze.it/en/opera-magazine/post/11413/brunelleschi-s-dome-all-the-new-entry-rules-from-march-1-2025"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Only with the Brunelleschi Pass and a booked time slot, which can’t be changed or cancelled. Be in line 10 minutes early."
+      ],
+      [
+        "dress",
+        "Shoulders and knees covered, for men and women."
+      ],
+      [
+        "tip",
+        "463 steps."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Solo con il Brunelleschi Pass e un orario prenotato, non modificabile né annullabile. Presentati in fila 10 minuti prima."
+      ],
+      [
+        "dress",
+        "Spalle e ginocchia coperte, per uomini e donne."
+      ],
+      [
+        "tip",
+        "463 gradini."
+      ]
+    ]
+  },
+  "campanile-giotto": {
+    "src": [
+      "https://duomo.firenze.it/en/visit/plan-your-visit"
+    ],
+    "en": [
+      [
+        "tickets",
+        "A booked time slot is needed with the Giotto Pass, not with the Brunelleschi Pass."
+      ],
+      [
+        "dress",
+        "Shoulders and knees covered, for men and women."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Con il Giotto Pass serve un orario prenotato; con il Brunelleschi Pass no."
+      ],
+      [
+        "dress",
+        "Spalle e ginocchia coperte, per uomini e donne."
+      ]
+    ]
+  },
+  "museo-opera-duomo": {
+    "src": [
+      "https://duomo.firenze.it/en/visit/plan-your-visit"
+    ],
+    "en": [
+      [
+        "dress",
+        "Shoulders and knees covered, for men and women."
+      ]
+    ],
+    "it": [
+      [
+        "dress",
+        "Spalle e ginocchia coperte, per uomini e donne."
+      ]
+    ]
+  },
+  "palazzo-vecchio": {
+    "src": [
+      "https://musefirenze.it/musei/museo-di-palazzo-vecchio/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "The ticket office closes an hour before the museum."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "La biglietteria chiude un’ora prima del museo."
+      ]
+    ]
+  },
+  "cappella-brancacci": {
+    "src": [
+      "https://musefirenze.it/musei/cappella-brancacci/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Entry every 20 minutes, at most 30 people at a time, so booking your slot is advised."
+      ],
+      [
+        "entry",
+        "4:30pm."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Si entra ogni 20 minuti, al massimo 30 persone per volta: meglio prenotare l’orario."
+      ],
+      [
+        "entry",
+        "16:30."
+      ]
+    ]
+  },
+  "santa-croce": {
+    "src": [
+      "https://www.santacroceopera.it/"
+    ],
+    "en": [
+      [
+        "entry",
+        "5pm."
+      ],
+      [
+        "free",
+        "The basilica is free on 1 January, the second Sunday of February, Easter, 13 June, 15 August, 14 September, 4 October, the second Sunday of November, the Sunday before Christmas and 26 December."
+      ]
+    ],
+    "it": [
+      [
+        "entry",
+        "17:00."
+      ],
+      [
+        "free",
+        "Basilica gratuita il 1° gennaio, la seconda domenica di febbraio, a Pasqua, il 13 giugno, il 15 agosto, il 14 settembre, il 4 ottobre, la seconda domenica di novembre, la domenica prima di Natale e il 26 dicembre."
+      ]
+    ]
+  },
+  "santa-maria-novella": {
+    "src": [
+      "https://www.smn.it/en/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "No booking needed: tickets are sold at the basilica ticket office on the day."
+      ],
+      [
+        "entry",
+        "One hour before closing."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Non serve prenotare: i biglietti si comprano alla biglietteria della basilica il giorno stesso."
+      ],
+      [
+        "entry",
+        "Un’ora prima della chiusura."
+      ]
+    ]
+  },
+  "palazzo-strozzi": {
+    "src": [
+      "https://www.palazzostrozzi.org/en/tickets-opening-hours/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Buying online is strongly advised for direct entry. Groups of five or more must book."
+      ],
+      [
+        "entry",
+        "One hour before closing."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Meglio comprare online per entrare direttamente. I gruppi di cinque o più persone devono prenotare."
+      ],
+      [
+        "entry",
+        "Un’ora prima della chiusura."
+      ]
+    ]
+  },
+  "museo-galileo": {
+    "src": [
+      "https://www.museogalileo.it/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "No booking needed for individual visitors. Ticket sales stop 30 minutes before closing."
+      ],
+      [
+        "bags",
+        "Free lockers at the entrance for bags and luggage."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Per i visitatori singoli non serve prenotare. La biglietteria chiude 30 minuti prima del museo."
+      ],
+      [
+        "bags",
+        "Armadietti gratuiti all’ingresso per borse e bagagli."
+      ]
+    ]
+  },
+  "museo-stibbert": {
+    "src": [
+      "https://www.museostibbert.it/"
+    ],
+    "en": [
+      [
+        "tip",
+        "From the first Sunday of November to the first Sunday of April all visits are in groups led by museum staff: you can’t walk round on your own."
+      ],
+      [
+        "tickets",
+        "The ticket office closes an hour before closing."
+      ],
+      [
+        "closed",
+        "Also Easter Sunday."
+      ]
+    ],
+    "it": [
+      [
+        "tip",
+        "Dalla prima domenica di novembre alla prima domenica di aprile le visite sono tutte in gruppo, accompagnate dal personale: non si può girare da soli."
+      ],
+      [
+        "tickets",
+        "La biglietteria chiude un’ora prima."
+      ],
+      [
+        "closed",
+        "Anche la domenica di Pasqua."
+      ]
+    ]
+  },
+  "museo-innocenti": {
+    "src": [
+      "https://www.museodeglinnocenti.it/"
+    ],
+    "en": [
+      [
+        "tip",
+        "Not free on the first Sunday of the month: it doesn’t take part in the state or city free Sundays."
+      ],
+      [
+        "entry",
+        "One hour before closing."
+      ]
+    ],
+    "it": [
+      [
+        "tip",
+        "La prima domenica del mese non è gratuita: il museo non aderisce alla Domenica al museo né alla Domenica metropolitana."
+      ],
+      [
+        "entry",
+        "Un’ora prima della chiusura."
+      ]
+    ]
+  },
+  "casa-di-dante": {
+    "src": [
+      "https://www.museocasadidante.it/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Bought at the door, no booking needed (groups of more than 6 must book)."
+      ],
+      [
+        "entry",
+        "30 minutes before closing."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Si comprano all’ingresso, senza prenotare (prenotazione obbligatoria per gruppi di più di 6 persone)."
+      ],
+      [
+        "entry",
+        "30 minuti prima della chiusura."
+      ]
+    ]
+  },
+  "palazzo-medici-riccardi": {
+    "src": [
+      "https://www.palazzomediciriccardi.it/"
+    ],
+    "en": [
+      [
+        "entry",
+        "6pm; the ticket office closes an hour before the museum."
+      ],
+      [
+        "tickets",
+        "Booking is optional and free for individuals and groups under 8."
+      ]
+    ],
+    "it": [
+      [
+        "entry",
+        "18:00; la biglietteria chiude un’ora prima del museo."
+      ],
+      [
+        "tickets",
+        "Prenotazione facoltativa e gratuita per singoli e gruppi sotto le 8 persone."
+      ]
+    ]
+  },
+  "sinagoga-museo-ebraico": {
+    "src": [
+      "https://www.firenzebraica.it/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "The ticket office closes 45 minutes before closing."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "La biglietteria chiude 45 minuti prima."
+      ]
+    ]
+  },
+  "museo-bardini": {
+    "src": [
+      "https://musefirenze.it/musei/museo-stefano-bardini/"
+    ],
+    "en": [
+      [
+        "closed",
+        "Also Easter Sunday."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Anche la domenica di Pasqua."
+      ]
+    ]
+  },
+  "trattoria-mario": {
+    "src": [
+      "http://trattoriamario.com/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "No bookings at lunch: give your name at the door and you’ll be seated when there’s room, often sharing a table. Friday dinner can be booked by phone (055 218550, 7–11am)."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "A pranzo non si prenota: si lascia il nome all’ingresso e ci si siede appena c’è posto, spesso al tavolo con altri. La cena del venerdì si prenota al telefono (055 218550, dalle 7 alle 11)."
+      ]
+    ]
+  },
+  "vini-e-vecchi-sapori": {
+    "src": [
+      "https://vinievecchisapori.com/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Bookings by phone (+39 055 293045) or in person only; not on TheFork. No takeaway."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Si prenota solo al telefono (055 293045) o di persona; non su TheFork. Niente asporto."
+      ]
+    ]
+  },
+  "berbere-san-frediano": {
+    "src": [
+      "https://www.berberepizza.it/berbere-firenze-san-frediano/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Booking is advised but not required (online, by phone or in person)."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Prenotare è consigliato ma non obbligatorio (online, al telefono o di persona)."
+      ]
+    ]
+  },
+  "trattoria-da-tito": {
+    "src": [
+      "https://www.trattoriadatito.com/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Book by phone (+39 055 472475). Emails are read only on weekdays, mornings and early afternoon."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Si prenota al telefono (055 472475). Le email si leggono solo nei giorni feriali, la mattina e il primo pomeriggio."
+      ]
+    ]
+  },
+  "cibreo-trattoria": {
+    "src": [
+      "https://cibreo.com/sant-ambrogio/trattoria"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Tables go fast: book ahead (booking@cibreo.com)."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "I posti vanno a ruba: meglio prenotare (booking@cibreo.com)."
+      ]
+    ]
+  },
+  "mercato-santo-spirito": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-san-frediano": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-porta-romana": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-brozzi": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-castello": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-coverciano": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-giannotti": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-isolotto": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-isolotto-maccari": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-cure": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-piagge-emilia": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-piagge-lombardia": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-legnaia": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-novoli": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-peretola": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-ponte-alle-mosse": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-ponte-rosso": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-dalmazia": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-viale-lami": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-san-bartolo": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-san-jacopino": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-sorgane": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-varlungo": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-de-amicis": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-via-jervis": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-viale-cadorna": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  },
+  "mercato-viale-fanti": {
+    "src": [
+      "https://www.comune.firenze.it/imprese-e-commercio/mercati/mercati-rionali"
+    ],
+    "en": [
+      [
+        "closed",
+        "On public holidays, except 8 December."
+      ]
+    ],
+    "it": [
+      [
+        "closed",
+        "Nei giorni festivi, tranne l’8 dicembre."
+      ]
+    ]
+  }
+}

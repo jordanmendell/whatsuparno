@@ -64,6 +64,8 @@ function makeCity(c) {
   C.guide = (id) => (Object.prototype.hasOwnProperty.call(GUIDES, id) ? GUIDES[id] : null);
   // Theme pages (?t=rainy-day, ?t=january…): their written introductions, English and Italian, in guides/<prefix>-themes.json (see meta.js).
   const THEMES = readJson(path.join(__dirname, 'guides', c.prefix + '-themes.json'), {}) || {};
+  // "Before you go" lines on market, museum and eat pages: hand-checked ones from guides/<prefix>-good.json plus closures and free days from the listing itself (good.js).
+  C.good = require('./good').create({ file: path.join(__dirname, 'guides', c.prefix + '-good.json'), readJson, findListing: (id) => C.findListing(id) });
 
   // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
   function list() {
@@ -131,7 +133,7 @@ function makeCity(c) {
   // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
   C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, localTips: () => C.admin.localTips(), themes: THEMES, city: c });
+  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, good: C.good, localTips: () => C.admin.localTips(), themes: THEMES, city: c });
   // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
   C.updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings: C.allListings, letter: () => C.dailySummary.weekLetter(), city: c });
 
@@ -335,7 +337,8 @@ async function handler(req, res) {
     if (p === '/sitemap.xml') return sendBody(req, res, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, Buffer.from(SITEMAP_HEAD + [...CITY.values()].map((C) => C.meta.sitemap(originOf(req), true)).filter(Boolean).join('\n') + '\n</urlset>\n'));
     if (p === '/robots.txt') return sendBody(req, res, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, Buffer.from('User-agent: *\nDisallow: /admin\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'));
     if (AC && !api[2]) return sendListing(req, res, AC.list());
-    if (AC && api[2] === '/guide') { const g = AC.guide(String(url.searchParams.get('id') || '')); return g ? sendListing(req, res, g) : send(req, res, 404, 'Not found'); }
+    // A listing's extra text for its own page: a market's write-up (en/it sections) and the "Before you go" lines (good: { en, it }).
+    if (AC && api[2] === '/guide') { const id = String(url.searchParams.get('id') || ''), g = AC.guide(id), gd = AC.good(id); return g || gd ? sendListing(req, res, Object.assign({}, g || {}, gd ? { good: gd } : {})) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/theme') { const r = AC.meta.theme(String(url.searchParams.get('t') || ''), url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
     if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }

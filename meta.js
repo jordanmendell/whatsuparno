@@ -83,7 +83,7 @@ function nextDate(it) {
 }
 const weeklyOnly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months && !s.season;
 
-function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, localTips = () => ({}), themes = {}, city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
+function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, good = () => null, localTips = () => ({}), themes = {}, city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
   // This city's name in the titles and text below, and its home address ("/" for Florence, "/rome" for Rome).
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
@@ -264,6 +264,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   const tipsHtml = (it, lang) => { const l = tipsOf(it, lang), li = lang === 'it'; if (!l.length) return '';
     const part = (arr, h) => arr.length ? '<section><h2>' + h + '</h2><ul>' + arr.map((x) => '<li>' + esc(x.t) + '</li>').join('') + '</ul></section>' : '';
     return part(l.filter((x) => !x.fact), li ? 'I consigli di Dante' : 'Dante\u2019s tips') + part(l.filter((x) => x.fact), li ? 'Buono a sapersi' : 'Good to know'); };
+  // "Before you go" (good.js): short practical lines (booking, last entry, bags, closures, free days) as a list under the write-up.
+  const goodHtml = (it, lang) => { const g = it && it.id ? good(it.id) : null, l = g && Array.isArray(g[lang]) ? g[lang] : []; return l.length ? '<section><h2>' + (lang === 'it' ? 'Prima di andare' : 'Before you go') + '</h2><ul>' + l.map(([k, v]) => '<li><b>' + esc(k) + ':</b> ' + esc(v) + '</li>').join('') + '</ul></section>' : ''; };
   function body(url, reqOrigin) {
     const origin = fixedOrigin || reqOrigin || '', u = url.searchParams, lang = u.get('lang') === 'it' ? 'it' : 'en', li = lang === 'it' ? 1 : 0;
     const id = u.get('e'), p = id ? '' : u.get('p') || '', key = (id ? 'e:' + id : 'p:' + p) + '|' + (CAT_PAGE[u.get('cat')] ? 'c:' + u.get('cat') : '') + '|' + lang;
@@ -294,7 +296,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       const it = getIndex().get(id);
       if (!it) return '';
       const w = whenText(it, lang), where = clean(it.where), d = clean(descOf(it, lang));
-      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') + tipsHtml(it, lang) + guideHtml(it, lang) +
+      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') + tipsHtml(it, lang) + guideHtml(it, lang) + goodHtml(it, lang) +
         (it.link && /^https?:\/\//.test(it.link) ? '<p><a href="' + esc(it.link) + '" rel="noopener">' + (li ? 'Sito ufficiale' : 'Official page') + '</a></p>' : '') + '</article>' +
         '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
     } else if (cat) {
