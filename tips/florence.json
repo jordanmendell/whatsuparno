@@ -1,0 +1,29 @@
+{
+  "_note": "Seeded practical facts only (kind 'fact', shown as 'Good to know'), each from the place's own rules page, checked 2026-12-24. Dante's first-hand tips are written in the admin (Tips tab) and saved in data/florence-local-tips.json, which replaces a place's seeded list.",
+  "uffizi": [
+    { "kind": "fact", "en": "Entry is free on the first Sunday of the month, but there is no booking that day: everyone queues on the spot.", "it": "La prima domenica del mese l'ingresso è gratuito, ma quel giorno non si prenota: si fa la fila sul posto.", "src": "https://www.uffizi.it/en/events/free-entry-sunday" }
+  ],
+  "palazzo-pitti": [
+    { "kind": "fact", "en": "Entry is free on the first Sunday of the month, but there is no booking that day: everyone queues on the spot.", "it": "La prima domenica del mese l'ingresso è gratuito, ma quel giorno non si prenota: si fa la fila sul posto.", "src": "https://www.uffizi.it/en/events/free-entry-sunday" }
+  ],
+  "giardino-boboli": [
+    { "kind": "fact", "en": "Entry is free on the first Sunday of the month, but there is no booking that day: everyone queues on the spot.", "it": "La prima domenica del mese l'ingresso è gratuito, ma quel giorno non si prenota: si fa la fila sul posto.", "src": "https://www.uffizi.it/en/events/free-entry-sunday" }
+  ],
+  "cupola-brunelleschi": [
+    { "kind": "fact", "en": "There is no lift. The climb isn't advised with heart problems, vertigo or claustrophobia, or in pregnancy, and under-18s need an adult with them.", "it": "Non c'è ascensore. La salita è sconsigliata a chi soffre di cuore, vertigini o claustrofobia e in gravidanza; i minori di 18 anni devono essere accompagnati.", "src": "https://duomo.firenze.it/en/720/brune" },
+    { "kind": "fact", "en": "Backpacks and medium or large bags aren't allowed: leave them at the luggage store at Piazza Duomo 38r. Bring ID, it's checked with your ticket.", "it": "Zaini e borse medie o grandi non sono ammessi: si lasciano al deposito bagagli in Piazza Duomo 38r. Porta un documento, viene controllato con il biglietto.", "src": "https://duomo.firenze.it/en/720/brune" }
+  ],
+  "campanile-giotto": [
+    { "kind": "fact", "en": "There is no lift. The climb isn't advised with heart problems, vertigo or claustrophobia, or in pregnancy, and under-18s need an adult with them.", "it": "Non c'è ascensore. La salita è sconsigliata a chi soffre di cuore, vertigini o claustrofobia e in gravidanza; i minori di 18 anni devono essere accompagnati.", "src": "https://duomo.firenze.it/en/720/brune" }
+  ],
+  "battistero": [
+    { "kind": "fact", "en": "Dress code: no bare shoulders or legs, no sandals and no hats.", "it": "Abbigliamento: niente spalle o gambe scoperte, niente sandali né cappelli.", "src": "https://duomo.firenze.it/en/720/brune" }
+  ],
+  "santa-croce": [
+    { "kind": "fact", "en": "Cover shoulders and legs. If you forget, the ticket office gives out free single-use robes.", "it": "Spalle e gambe coperte. Se te ne dimentichi, la biglietteria dà gratis un indumento usa e getta.", "src": "https://www.santacroceopera.it/en/rules-and-faqs/" },
+    { "kind": "fact", "en": "Free for Florence residents and children under 11: ask at the ticket office with proof.", "it": "Gratis per i residenti a Firenze e i bambini sotto gli 11 anni: chiedi in biglietteria con un documento.", "src": "https://www.santacroceopera.it/en/rules-and-faqs/" }
+  ],
+  "san-lorenzo": [
+    { "kind": "fact", "en": "The food hall upstairs (Mercato Centrale) is open every day until late evening, long after the stalls downstairs have closed.", "it": "La food hall al primo piano (Mercato Centrale) è aperta tutti i giorni fino a sera tardi, molto dopo la chiusura dei banchi al piano terra.", "src": "https://italia.it/en/tuscany/florence/mercato-centrale-florence" }
+  ]
+}

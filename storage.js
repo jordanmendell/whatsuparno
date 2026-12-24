@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json', 'florence-events.json', 'florence-overrides.json', 'florence-suggestions.json', 'florence-translations.json', 'florence-sources-seen.json', 'florence-recs.json', 'florence-reminders.json', 'florence-updates.json', 'florence-seen.json'];
+const FILES = ['florence.json', 'florence-feed.json', 'florence-sources.json', 'florence-events.json', 'florence-overrides.json', 'florence-suggestions.json', 'florence-translations.json', 'florence-sources-seen.json', 'florence-recs.json', 'florence-reminders.json', 'florence-updates.json', 'florence-seen.json', 'florence-local-tips.json'];
 // Each further city (cities.js) has the same files under its own prefix (rome-feed.json, ...); translations are shared.
 for (const c of require('./cities').CITIES) if (c.prefix !== 'florence') FILES.push(...FILES.filter((f) => /^florence/.test(f) && f !== 'florence-translations.json' && !f.startsWith('florence-reminders')).map((f) => f.replace(/^florence/, c.prefix)));
 FILES.push('rewrites.json');   // the rewrite cache (rewrite.js), shared by every city: without it each redeploy would pay to rewrite every description again

@@ -6,6 +6,9 @@
 //   florence-overrides.json    changes to feed events, by feed uid: { uid: { fields: {...}, hidden, title, updated } }. A feed refresh keeps them.
 //   florence-suggestions.json  the review queue: [{ id, type: 'new'|'edit'|'tip', target, targetTitle, fields, note, contact, created, status }]
 //   florence-recs.json         recommends and approved tips: { votes: { listingId: [device hashes] }, tips: { listingId: [{ sid, text, at }] } }
+//   florence-local-tips.json   Dante's own tips on a place (market, museum, place to eat), written in the admin: { listingId: { tips: [{ en, it, kind }], updated } }.
+//                              kind 'dante' = first-hand, shown as "Dante's tip"; 'fact' = a plain practical fact, shown as "Good to know".
+//                              Starts from tips/<prefix>.json in the repo (facts only); a place saved here replaces its seeded tips (an empty list removes them).
 const crypto = require('crypto');
 const path = require('path');
 
@@ -16,12 +19,16 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;
 const SESSION_DAYS = 30;
 const REC_SHOW = 5;   // a listing's recommend count is shown once it has this many
 const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
+const LOCAL_TIPS_MAX = 6, LOCAL_TIP_LEN = 280;   // Dante's own tips: per place, and characters per tip
+const TIP_KINDS = ['dante', 'fact'];
 
 function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, summaryStatus, people, backupStatus, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, city.prefix + '-events.json');
   const OVERRIDES_FILE = path.join(dataDir, city.prefix + '-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, city.prefix + '-suggestions.json');
   const RECS_FILE = path.join(dataDir, city.prefix + '-recs.json');
+  const LOCAL_TIPS_FILE = path.join(dataDir, city.prefix + '-local-tips.json');
+  const TIP_SEEDS = readJson(path.join(__dirname, 'tips', city.prefix + '.json'), {}) || {};
   const password = String(env.ADMIN_PASSWORD || '').trim();
   const key = password ? crypto.createHash('sha256').update('whatsuparno-admin|' + password).digest() : null;   // a new password signs everyone out
 
@@ -97,6 +104,32 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
       e.slug = n > 1 ? base + '-' + n : base;
     }
     return out;
+  }
+
+  // ---------- Dante's local tips ----------
+  const cleanTip = (x) => { const o = { en: str(x && x.en, LOCAL_TIP_LEN), it: str(x && x.it, LOCAL_TIP_LEN), kind: TIP_KINDS.includes(x && x.kind) ? x.kind : 'dante' }; return o.en || o.it ? o : null; };
+  // Every place's tips: the seeded ones, with the admin's saved places on top. { listingId: [{ en, it, kind }] }
+  function localTips() {
+    const saved = readJson(LOCAL_TIPS_FILE, {}) || {}, out = {};
+    for (const [id, v] of Object.entries(TIP_SEEDS)) { if (id.startsWith('_')) continue; const l = (Array.isArray(v) ? v : []).map(cleanTip).filter(Boolean); if (l.length) out[id] = l; }
+    for (const [id, v] of Object.entries(saved)) if (v && Array.isArray(v.tips)) { const l = v.tips.map(cleanTip).filter(Boolean); if (l.length) out[id] = l; else delete out[id]; }
+    return out;
+  }
+  // For the page: shorter keys. { listingId: [{ en, it, k: 'd' | 'f' }] }
+  const localTipsForPage = () => Object.fromEntries(Object.entries(localTips()).map(([id, l]) => [id, l.map((t) => ({ ...(t.en ? { en: t.en } : {}), ...(t.it ? { it: t.it } : {}), k: t.kind === 'fact' ? 'f' : 'd' }))]));
+  // English to Italian (or back) for a tip written in the admin, with Claude. Only when ANTHROPIC_API_KEY is set.
+  let claude = null;
+  async function translateTip(text, to) {
+    if (!env.ANTHROPIC_API_KEY) { const e = new Error('Translation needs ANTHROPIC_API_KEY on the server. Write the other language by hand, or leave it empty: the page then shows the one you wrote.'); e.code = 503; throw e; }
+    if (!claude) { const Anthropic = require('@anthropic-ai/sdk'); claude = new Anthropic({ timeout: 30e3, maxRetries: 1 }); }
+    const r = await claude.messages.create({
+      model: 'claude-opus-5-5', max_tokens: 1000,
+      system: 'You translate short first-hand tips about places in Italian and Dutch cities (markets, museums, restaurants) for a city guide website. Translate the user\'s text into ' + (to === 'it' ? 'natural, everyday Italian' : 'natural, everyday English') + '. Keep the same meaning, tone, length and first person. Keep names of places, dishes and streets as they are. Reply with the translation only.',
+      output_config: { effort: 'low' },
+      messages: [{ role: 'user', content: text }]
+    });
+    if (r.stop_reason === 'refusal') throw new Error('Could not translate this one.');
+    return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim().replace(/^["\u201c]|["\u201d]$/g, '').slice(0, LOCAL_TIP_LEN);
   }
 
   // ---------- auth ----------
@@ -219,6 +252,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
         overrides: readJson(OVERRIDES_FILE, {}), markets: florenceList(), suggestions: readJson(SUGGESTIONS_FILE, []), today: today(),
         recs: Object.fromEntries(Object.entries(readRecs().votes).map(([id, v]) => [id, Array.isArray(v) ? v.length : 0])), recShow: REC_SHOW,
         reminders: remindStatus ? remindStatus() : null,
+        localTips: localTips(), localTipsSaved: Object.keys(readJson(LOCAL_TIPS_FILE, {}) || {}), tipMax: LOCAL_TIPS_MAX, tipLen: LOCAL_TIP_LEN, canTranslate: !!env.ANTHROPIC_API_KEY,
         updates: updatesStatus ? updatesStatus() : null,
         summary: summaryStatus ? summaryStatus() : null
       });
@@ -303,11 +337,27 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
       syncTip(s);
       return send(req, res, 200, { ok: true });
     }
+    if (p === '/api/admin/local-tips') {   // { id, tips: [{ en, it, kind }] } replaces a place's tips; { id, reset: true } goes back to the seeded ones
+      const id = str(x.id, 120); if (!id || !florenceList().some((m) => m && m.id === id)) return send(req, res, 400, { error: 'Unknown place.' });
+      const saved = readJson(LOCAL_TIPS_FILE, {}) || {};
+      if (x.reset) delete saved[id];
+      else {
+        const tips = (Array.isArray(x.tips) ? x.tips : []).map(cleanTip).filter(Boolean);
+        if (tips.length > LOCAL_TIPS_MAX) return send(req, res, 400, { error: 'Up to ' + LOCAL_TIPS_MAX + ' tips per place.' });
+        saved[id] = { tips, updated: new Date().toISOString() };
+      }
+      writeJson(LOCAL_TIPS_FILE, saved);
+      return send(req, res, 200, { ok: true, tips: localTips()[id] || [] });
+    }
+    if (p === '/api/admin/translate-tip') {   // { text, to: 'it' | 'en' }
+      const text = str(x.text, LOCAL_TIP_LEN); if (!text) return send(req, res, 400, { error: 'Nothing to translate.' });
+      try { return send(req, res, 200, { text: await translateTip(text, x.to === 'en' ? 'en' : 'it') }); } catch (e) { return send(req, res, e.code === 503 ? 503 : 502, { error: e.code === 503 ? e.message : 'Translation failed: ' + (e.message || 'try again') }); }
+    }
     if (p === '/api/admin/sync') { sync(); return send(req, res, 200, { ok: true }); }
     return send(req, res, 404, { error: 'Not found' });
   }
 
-  return { enabled: !!key, feedForPage, suggest, admin, recommend, recsForPage, body, signedIn };
+  return { enabled: !!key, feedForPage, suggest, admin, recommend, recsForPage, body, signedIn, localTips, localTipsForPage };
 }
 
 function addDays(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }

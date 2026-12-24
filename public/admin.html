@@ -108,6 +108,13 @@
   .orig { font-size: 12px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
   .orig.diff { color: var(--accent-text); }
 
+  /* Tips tab */
+  .tipcount { color: var(--muted); font-size: 14px; }
+  .tiprow { margin: 12px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .tiprow .row { align-items: flex-start; } .tiprow label { margin-top: 0; }
+  .tiprow .a { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; } .tiprow .a select { width: auto; flex: 1; min-width: 200px; }
+  .tiprow .a button { font-size: 14px; padding: 6px 12px; min-height: 38px; }
+  .tiprow .cc { font-size: 12px; color: var(--muted); text-align: right; margin-top: 2px; }
   /* Status lines (feeds, translations, emails, backup) */
   .src { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 0 0 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; } .src b { font-weight: 600; color: var(--text); }
   .src button { font-size: 14px; padding: 6px 14px; margin-top: 4px; }
@@ -161,11 +168,13 @@
       <button type="button" data-tab="sugg">Suggestions<span class="badge" id="nb" hidden></span></button>
       <button type="button" data-tab="events">Events</button>
       <button type="button" data-tab="markets">Markets</button>
+      <button type="button" data-tab="tips">Tips</button>
       <button type="button" data-tab="subs">Subscribers</button>
     </nav>
     <section id="t-sugg"></section>
     <section id="t-events"></section>
     <section id="t-markets"></section>
+    <section id="t-tips"></section>
     <section id="t-subs"></section>
   </div>
 </main>
@@ -176,7 +185,7 @@ const tr = (v) => (v && typeof v === 'object') ? (v.en || v.it || '') : (v || ''
 const CATS = { music: 'Music', theatre: 'Theatre', exhibition: 'Exhibition', museum: 'Museum', film: 'Film', talks: 'Talks and tours', church: 'Church', festival: 'Festival' };
 const AREAS = { centro: 'Centro', lorenzo: 'San Lorenzo', ambrogio: "Sant'Ambrogio", croce: 'Santa Croce', spirito: 'Santo Spirito', ognissanti: 'Ognissanti', cascine: 'Cascine and Novoli', fortezza: 'Fortezza da Basso' };
 const ICONS = ['food', 'leather', 'flowers', 'antiques', 'farm', 'xmas', 'event', 'museum', 'exhibition', 'music', 'theatre', 'film', 'talks', 'church', 'festival'];
-let D = null, tab = 'sugg', showDone = false, evQ = '', evF = 'all';
+let D = null, tab = 'sugg', showDone = false, evQ = '', evF = 'all', tipQ = '', tipF = 'all';
 
 // Which city's listings, suggestions and subscribers this page shows (remembered on this device).
 let CITYID = 'florence'; try { CITYID = localStorage.getItem('adminCity') || 'florence'; } catch {}
@@ -205,7 +214,7 @@ async function load() { D = await api('/api/admin/data'); $('app').hidden = fals
   const me = await api('/api/admin/me').catch(() => ({}));
   if (!me.enabled) { $('off').hidden = false; return; }
   if (!me.signedIn) return showLogin();
-  if (/^#(sugg|events|markets|subs)$/.test(location.hash)) tab = location.hash.slice(1);
+  if (/^#(sugg|events|markets|tips|subs)$/.test(location.hash)) tab = location.hash.slice(1);
   load();
 })();
 
@@ -232,9 +241,9 @@ function findTarget(id) {
 
 function render() {
   for (const b of $('tabs').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
-  for (const k of ['sugg', 'events', 'markets', 'subs']) $('t-' + k).hidden = k !== tab;
+  for (const k of ['sugg', 'events', 'markets', 'tips', 'subs']) $('t-' + k).hidden = k !== tab;
   const n = D.suggestions.filter((s) => s.status === 'pending').length; $('nb').hidden = !n; $('nb').textContent = n;
-  if (tab === 'sugg') renderSugg(); else if (tab === 'events') renderEvents(); else if (tab === 'subs') renderSubs(); else renderMarkets();
+  if (tab === 'sugg') renderSugg(); else if (tab === 'events') renderEvents(); else if (tab === 'subs') renderSubs(); else if (tab === 'tips') renderTips(); else renderMarkets();
 }
 
 // ---------- suggestions ----------
@@ -440,6 +449,85 @@ function editMarket(m, sugg) {
     try { await api('/api/admin/market', { id: m && m.id, market, suggestion: sugg && sugg.id }); ov.remove(); await load(); } catch (x) { err.textContent = x.message; save.disabled = false; }
   };
   document.body.append(ov); f.title.focus();
+}
+// ---------- Dante's tips ----------
+// Short first-hand notes on a market, museum or place to eat: shown on its page under the description, in English and Italian.
+const placeKind = (m) => m.cat === 'eat' ? 'eat' : m.cat === 'museum' || m.kind === 'event' ? 'museum' : m.kind === 'christmas' ? 'christmas' : 'market';
+const KIND_NAME = { market: 'Market', christmas: 'Christmas market', museum: 'Museum', eat: 'Eat' };
+function renderTips() {
+  const box = $('t-tips'); box.textContent = '';
+  const places = D.markets.filter(Boolean), T = D.localTips || {};
+  const mineN = (id) => (T[id] || []).filter((x) => x.kind !== 'fact').length;
+  const withMine = places.filter((m) => mineN(m.id)).length;
+  const q = el('input', { type: 'search', placeholder: 'Find a place', value: tipQ, oninput: () => { tipQ = q.value; draw(); } });
+  const f = el('select', { onchange: () => { tipF = f.value; draw(); } }, ...[['all', 'All places'], ['market', 'Markets'], ['museum', 'Museums'], ['eat', 'Eat'], ['none', 'Without your tips'], ['some', 'With your tips']].map(([a, b]) => el('option', { value: a, textContent: b })));
+  f.value = tipF;
+  box.append(el('p', { className: 'muted', style: 'margin:0 0 10px', textContent: 'Your own short tips on a place: the best stall, when the queue is shortest, what to order or skip. They show on its page under the description, headed "Dante\u2019s tip", in English and Italian. "Good to know" tips are plain facts (dress code, booking rules), listed below yours. ' + withMine + ' of ' + places.length + ' places have your tips so far.' }),
+    el('div', { className: 'bar' }, q, f));
+  const l = el('div', { className: 'list' }); box.append(l);
+  function draw() {
+    l.textContent = '';
+    const qq = tipQ.trim().toLowerCase();
+    const rows = places.filter((m) => {
+      const k = placeKind(m), n = mineN(m.id);
+      if (tipF === 'market' && k !== 'market' && k !== 'christmas') return false;
+      if ((tipF === 'museum' || tipF === 'eat') && k !== tipF) return false;
+      if (tipF === 'none' && n) return false; if (tipF === 'some' && !n) return false;
+      return !qq || (tr(m.title) + ' ' + (m.title && m.title.it || '') + ' ' + (m.where || '')).toLowerCase().includes(qq);
+    });
+    if (!rows.length) l.append(el('p', { className: 'muted', textContent: 'No places match.' }));
+    for (const m of rows) {
+      const list = T[m.id] || [], n = mineN(m.id), nf = list.length - n;
+      const s = (n ? n + (n > 1 ? ' of your tips' : ' tip of yours') : 'No tips of yours yet') + (nf ? ' · ' + nf + ' good to know' : '');
+      l.append(el('div', { className: 'item' }, el('div', { className: 'm' },
+        el('div', { className: 't' }, tr(m.title), el('span', { className: 'tag', textContent: KIND_NAME[placeKind(m)] }), n ? el('span', { className: 'tag me', textContent: 'Has your tips' }) : null),
+        el('div', { className: 's', textContent: s + (list[0] ? ' · “' + (list[0].en || list[0].it).slice(0, 70) + ((list[0].en || list[0].it).length > 70 ? '…' : '') + '”' : '') })),
+        el('div', { className: 'a' }, el('button', { type: 'button', textContent: list.length ? 'Edit tips' : 'Add tips', onclick: () => editTips(m) }))));
+    }
+  }
+  draw();
+}
+function editTips(m) {
+  const T = D.localTips || {}, saved = (D.localTipsSaved || []).includes(m.id);
+  const rowsBox = el('div', {}), err = el('div', { className: 'err' }), max = D.tipMax || 6, len = D.tipLen || 280;
+  const rows = [];
+  function addRow(v) {
+    v = v || { en: '', it: '', kind: 'dante' };
+    const en = el('textarea', { maxLength: len, placeholder: 'e.g. Go before 10am: the bread stall by the east door sells out', value: v.en || '' });
+    const it = el('textarea', { maxLength: len, placeholder: 'Italiano (empty = the page shows the English)', value: v.it || '' });
+    const cc = (x) => { const c = el('div', { className: 'cc' }); const up = () => { c.textContent = x.value.length + ' / ' + len; }; x.addEventListener('input', up); up(); return c; };
+    const kind = el('select', {}, el('option', { value: 'dante', textContent: 'Dante\u2019s tip (first-hand, from you)' }), el('option', { value: 'fact', textContent: 'Good to know (a plain fact)' }));
+    kind.value = v.kind === 'fact' ? 'fact' : 'dante';
+    const tbtn = (from, to, label) => el('button', { type: 'button', textContent: label, disabled: !D.canTranslate, title: D.canTranslate ? '' : 'Needs ANTHROPIC_API_KEY on the server', onclick: async (e) => {
+      const b = e.currentTarget, src = from.value.trim(); if (!src) { from.focus(); return; }
+      b.disabled = true; const was = b.textContent; b.textContent = 'Translating…'; err.textContent = '';
+      try { const j = await api('/api/admin/translate-tip', { text: src, to }); to === 'it' ? (it.value = j.text) : (en.value = j.text); (to === 'it' ? it : en).dispatchEvent(new Event('input')); } catch (x) { err.textContent = x.message; }
+      b.disabled = false; b.textContent = was; } });
+    const r = { en, it, kind };
+    const box = el('div', { className: 'tiprow' },
+      el('div', { className: 'row' }, el('label', {}, 'English', en, cc(en)), el('label', {}, 'Italian', it, cc(it))),
+      el('div', { className: 'a' }, kind, tbtn(en, 'it', 'English → Italian'), tbtn(it, 'en', 'Italian → English'),
+        el('button', { type: 'button', className: 'bad', textContent: 'Remove', onclick: () => { rows.splice(rows.indexOf(r), 1); box.remove(); more.hidden = rows.length >= max; } })));
+    rows.push(r); rowsBox.append(box); more.hidden = rows.length >= max;
+    return r;
+  }
+  const more = el('button', { type: 'button', textContent: '+ Add a tip', style: 'margin-top:12px', onclick: () => addRow().en.focus() });
+  const form = el('form', {},
+    el('h2', { textContent: 'Tips for ' + tr(m.title) }),
+    el('p', { className: 'muted', style: 'margin:0', textContent: 'One idea per tip, a sentence or two. Write in either language; the translate buttons fill in the other one. Leave a tip empty to drop it.' }),
+    rowsBox, more, err);
+  for (const v of T[m.id] || []) addRow(v);
+  if (!rows.length) addRow();
+  const save = el('button', { type: 'submit', className: 'go', textContent: 'Save' });
+  const reset = saved ? el('button', { type: 'button', textContent: 'Undo my changes', title: 'Go back to the tips that came with the site (if any)', onclick: async () => { if (!confirm('Remove your saved tips for this place and go back to the ones that came with the site?')) return; try { await api('/api/admin/local-tips', { id: m.id, reset: true }); ov.remove(); await load(); } catch (x) { err.textContent = x.message; } } }) : null;
+  form.append(el('div', { className: 'acts' }, el('button', { type: 'button', textContent: 'Cancel', onclick: () => ov.remove() }), reset, el('span', { className: 'sp' }), save));
+  const ov = el('div', { className: 'ov' }, form); dialog(ov, form);
+  form.onsubmit = async (e) => {
+    e.preventDefault(); err.textContent = ''; save.disabled = true;
+    const tips = rows.map((r) => ({ en: r.en.value.trim(), it: r.it.value.trim(), kind: r.kind.value })).filter((x) => x.en || x.it);
+    try { await api('/api/admin/local-tips', { id: m.id, tips }); ov.remove(); await load(); } catch (x) { err.textContent = x.message; save.disabled = false; }
+  };
+  document.body.append(ov); rows[0].en.focus();
 }
 // ---------- subscribers ----------
 // Email addresses: fetched only when this tab opens, kept in memory only, never put in the address bar.
