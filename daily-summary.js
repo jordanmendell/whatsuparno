@@ -134,14 +134,16 @@ function writeDay(input, ms, which, city) {
 }
 
 // The weekly letter for the seven days starting at `t0`: { en/it: { intro, days[7], also } }.
-function writeWeek(days, exhibitions, markets, city) {
+// `rolling` (the home page's "This week"): the seven days from today, so the intro says "the next seven days".
+function writeWeek(days, exhibitions, markets, city, rolling = false) {
   const out = { en: {}, it: {} }, total = days.reduce((s, d) => s + d.events.length + d.more, 0), all = days.flatMap((d) => d.events);
   const busiest = days.reduce((b, d, i) => (d.events.length > days[b].events.length ? i : b), 0);
-  const DAYS = { en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], it: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'] };
+  const DAYS = { en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], it: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'] };
+  const bd = new Date(days[busiest].ms).getUTCDay(), bus = rolling && busiest === 0 ? { en: 'Today', it: 'oggi' } : rolling && busiest === 1 ? { en: 'Tomorrow', it: 'domani' } : { en: DAYS.en[bd], it: DAYS.it[bd] };
   for (const lang of ['en', 'it']) {
     const E = (en, it) => (lang === 'it' ? it : en), cats = topCats(all, lang);
     out[lang].intro = total
-      ? E(total + ' things on in ' + city.name.en + ' this week' + (cats ? ', mostly ' + cats : '') + '. ' + DAYS.en[busiest] + ' is the busiest day.', (city.name.it || city.name.en) + ' questa settimana: ' + total + ' appuntamenti' + (cats ? ', soprattutto ' + cats : '') + '. Il giorno più pieno è ' + DAYS.it[busiest] + '.')
+      ? E(total + ' things on in ' + city.name.en + (rolling ? ' over the next seven days' : ' this week') + (cats ? ', mostly ' + cats : '') + '. ' + bus.en + ' is the busiest day.', (city.name.it || city.name.en) + (rolling ? ' nei prossimi sette giorni: ' : ' questa settimana: ') + total + ' appuntamenti' + (cats ? ', soprattutto ' + cats : '') + '. Il giorno più pieno è ' + bus.it + '.')
       : E('A quiet week for events, so it is a good one for markets and museums.', 'Settimana tranquilla per gli eventi: buona per mercati e musei.');
     out[lang].days = days.map((d) => {
       const hol = holiday(d.ms, city.id), pick = choosePick(d.events, d.ms), others = d.events.filter((e) => e !== pick && e.from && !e.multi && e.cat !== 'exhibition');
@@ -182,37 +184,42 @@ function create({ listings, city = { id: 'florence', prefix: 'florence', name: {
     return en.length && it.length ? { day: isoDay(ms), which, en, it, refs } : null;
   }
 
-  // Today's note for the page, or null, with tomorrow's as .tomorrow.
+  // Seven days from `t0`, written as a letter: { en/it: { intro, days[7], also }, refs }, or null when there are no listings.
+  function week(t0, rolling) {
+    const list = listings() || [];
+    if (!list.length) return null;
+    const ctx = { keyOf: new Map(), byKey: new Map() }, days = [];
+    let exhibitions = [], markets = [];
+    for (let i = 0; i < 7; i++) {
+      const ms = t0 + i * 864e5, c = collect(list, ms, ctx);
+      days.push({ ms, events: c.events, more: c.more, free_museums: c.free_museums });
+      if (i === 0) exhibitions = c.exhibitions;
+      if (i === 0) markets = c.markets.filter((m) => list.some((x) => x.id === m.id && (x.schedules || []).some((s) => Array.isArray(s.days) && s.days.length >= 5)));   // the everyday ones
+    }
+    const w = writeWeek(days, exhibitions, markets, city, rolling), refs = {}, one = (v) => tidy([v], ctx.byKey, refs)[0] || '';
+    const side = (x) => ({ intro: one(x.intro), days: x.days.map(one), also: one(x.also) });
+    return { en: side(w.en), it: side(w.it), refs };
+  }
+
+  // Today's note for the page, or null, with tomorrow's as .tomorrow and the seven days from today as .week
+  // ({ from, en/it: { intro, days[7], also }, refs }; days[0] is today).
   function today() {
     const t0 = romeToday();
     return cached('today:' + isoDay(t0), () => {
       const list = listings() || [];
       if (!list.length) return null;
-      const t = note(list, t0, 'today'), tm = note(list, t0 + 864e5, 'tomorrow');
-      if (!t) return tm ? { day: isoDay(t0), en: [], it: [], refs: {}, tomorrow: tm } : null;
-      return tm ? { ...t, tomorrow: tm } : t;
+      const t = note(list, t0, 'today'), tm = note(list, t0 + 864e5, 'tomorrow'), w = week(t0, true), wk = w && w.en.intro ? { from: isoDay(t0), ...w } : null;
+      if (!t && !tm && !wk) return null;
+      const base = t || { day: isoDay(t0), en: [], it: [], refs: {} };
+      return { ...base, ...(tm ? { tomorrow: tm } : {}), ...(wk ? { week: wk } : {}) };
     });
   }
 
   // This week's letter (Monday to Sunday of the current week), or null when there are no listings.
   const mondayOf = (ms) => ms - ((new Date(ms).getUTCDay() + 6) % 7) * 864e5;
   function weekLetter() {
-    const t0 = mondayOf(romeToday()), week = isoDay(t0);
-    return cached('week:' + week, () => {
-      const list = listings() || [];
-      if (!list.length) return null;
-      const ctx = { keyOf: new Map(), byKey: new Map() }, days = [];
-      let exhibitions = [], markets = [];
-      for (let i = 0; i < 7; i++) {
-        const ms = t0 + i * 864e5, c = collect(list, ms, ctx);
-        days.push({ ms, events: c.events, more: c.more, free_museums: c.free_museums });
-        if (i === 0) exhibitions = c.exhibitions;
-        if (i === 0) markets = c.markets.filter((m) => list.some((x) => x.id === m.id && (x.schedules || []).some((s) => Array.isArray(s.days) && s.days.length >= 5)));   // the everyday ones
-      }
-      const w = writeWeek(days, exhibitions, markets, city), refs = {}, one = (v) => tidy([v], ctx.byKey, refs)[0] || '';
-      const side = (x) => ({ intro: one(x.intro), days: x.days.map(one), also: one(x.also) });
-      return { week, at: new Date(now()).toISOString(), en: side(w.en), it: side(w.it), refs };
-    });
+    const t0 = mondayOf(romeToday()), wk = isoDay(t0);
+    return cached('week:' + wk, () => { const w = week(t0, false); return w && { week: wk, at: new Date(now()).toISOString(), ...w }; });
   }
 
   // Called after each feed refresh: the next request builds the notes from the new listings.

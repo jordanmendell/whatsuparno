@@ -327,10 +327,14 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       const t0 = romeToday(), dl = (n) => '<a href="' + P + '?d=' + isoDay(t0 + n * 864e5) + ql + '">' + esc(new Date(t0 + n * 864e5).toLocaleDateString(LOC(lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })) + '</a>';
       // Today's note ("Today in Florence"), when there is one: its [name](id) links become links to those listings.
       const sum = summary(), paras = sum && (sum[lang] || sum.en) || [];
-      const sumHtml = paras.length ? '<h2>' + (li ? 'Oggi a ' + CIT + '' : 'Today in ' + CEN + '') + '</h2>' + paras.map((x) => '<p>' + String(x).split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
-        const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part), it = m && getIndex().get(sum.refs && sum.refs[m[2]]);
+      const linked = (x, refs) => String(x).split(/(\[[^\]]+\]\([^)]+\))/).map((part) => {
+        const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part), it = m && getIndex().get(refs && refs[m[2]]);
         return m ? (it ? '<a href="' + P + '?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(m[1]) + '</a>' : esc(m[1])) : esc(part);
-      }).join('') + '</p>').join('') + '<p>\u2013 Dante</p>' : '';
+      }).join('');
+      // "This week": the seven days from today (daily-summary.js .week), a line per day.
+      const wk = sum && sum.week && sum.week.from === isoDay(t0) && (sum.week[lang] || sum.week.en);
+      const wkHtml = wk && wk.intro ? '<h2>' + (li ? 'Questa settimana a ' + CIT : 'This week in ' + CEN) + '</h2><p>' + linked(wk.intro, sum.week.refs) + '</p>' + (wk.days || []).map((x, i) => x ? '<p><b>' + esc(i === 0 ? (li ? 'Oggi' : 'Today') : i === 1 ? (li ? 'Domani' : 'Tomorrow') : new Date(t0 + i * 864e5).toLocaleDateString(LOC(lang), { weekday: 'long', timeZone: 'UTC' })) + '</b> ' + linked(x, sum.week.refs) + '</p>' : '').join('') + (wk.also ? '<p>' + linked(wk.also, sum.week.refs) + '</p>' : '') : '';
+      const sumHtml = (paras.length ? '<h2>' + (li ? 'Oggi a ' + CIT + '' : 'Today in ' + CEN + '') + '</h2>' + paras.map((x) => '<p>' + linked(x, sum.refs) + '</p>').join('') : '') + wkHtml + (paras.length || wkHtml ? '<p>\u2013 Dante</p>' : '');
       out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' + sumHtml +
         '<p><a href="' + pq('weekend') + '">' + (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' + catLinks() + themeLinks() +
         list(li ? 'Prossimi eventi a ' + CIT + '' : 'Coming up in ' + CEN + '', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
