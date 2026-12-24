@@ -58,6 +58,10 @@ function makeCity(c) {
   const LIST_FILE = path.join(DATA_DIR, c.prefix + '.json');
   const FEED_FILE = path.join(DATA_DIR, c.prefix + '-feed.json'), SOURCES_FILE = path.join(DATA_DIR, c.prefix + '-sources.json');
   const C = { city: c, FEED_FILE };
+  // Longer write-ups for the markets (history, what to buy, tips, getting there), English and Italian, keyed by listing id:
+  // guides/<prefix>-markets.json. Shown on a market's own page (fetched by the page, and in the server's plain-HTML copy for search engines).
+  const GUIDES = readJson(path.join(__dirname, 'guides', c.prefix + '-markets.json'), {}) || {};
+  C.guide = (id) => (Object.prototype.hasOwnProperty.call(GUIDES, id) ? GUIDES[id] : null);
 
   // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
   function list() {
@@ -125,7 +129,7 @@ function makeCity(c) {
   // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
   C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), city: c });
+  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, city: c });
   // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
   C.updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings: C.allListings, letter: () => C.dailySummary.weekLetter(), city: c });
 
@@ -329,6 +333,7 @@ async function handler(req, res) {
     if (p === '/sitemap.xml') return sendBody(req, res, 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, Buffer.from(SITEMAP_HEAD + [...CITY.values()].map((C) => C.meta.sitemap(originOf(req), true)).filter(Boolean).join('\n') + '\n</urlset>\n'));
     if (p === '/robots.txt') return sendBody(req, res, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, Buffer.from('User-agent: *\nDisallow: /admin\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'));
     if (AC && !api[2]) return sendListing(req, res, AC.list());
+    if (AC && api[2] === '/guide') { const g = AC.guide(String(url.searchParams.get('id') || '')); return g ? sendListing(req, res, g) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
     if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
     if (p === '/api/recs') return sendListing(req, res, admin.recsForPage());

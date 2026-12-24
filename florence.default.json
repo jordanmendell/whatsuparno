@@ -157,10 +157,10 @@
     "id": "ciompi",
     "kind": "market",
     "title": "Flea Market (Mercato delle Pulci)",
-    "where": "Piazza Annigoni, next to Sant'Ambrogio (temporary home while Piazza dei Ciompi is redone)",
+    "where": "Largo Pietro Annigoni, next to Sant'Ambrogio market",
     "blurb": {
-      "en": "Antiques, second-hand goods and bric-a-brac. It has moved from Piazza dei Ciompi to Piazza Annigoni for now.",
-      "it": "Antiquariato, usato e oggetti curiosi. Per ora si è spostato da piazza dei Ciompi a piazza Annigoni."
+      "en": "Antiques, second-hand goods and bric-a-brac. Since 2019 in its own row of shops in Largo Annigoni; it used to be in Piazza dei Ciompi.",
+      "it": "Antiquariato, usato e oggetti curiosi. Dal 2019 ha le sue botteghe in largo Annigoni; prima era in piazza dei Ciompi."
     },
     "schedules": [
       {
@@ -192,7 +192,7 @@
     "q": "Piazza Pietro Annigoni, Firenze",
     "area": "ambrogio",
     "icon": "antiques",
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "pellicceria-plants",

@@ -218,6 +218,9 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .hero { display: flex; gap: 14px; align-items: center; } .hero .thumb { width: 84px; height: 84px; }
   .hero h1 { margin: 0 0 4px; font-size: clamp(26px, 7vw, 32px); }
   .about { margin: 14px 0 6px; }
+  .guide { margin-top: 22px; } .guide:empty { display: none; }
+  .guide h2 { font-size: 18px; margin: 22px 0 8px; color: var(--text); } .guide h2:first-child { margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .guide p { margin: 0 0 12px; line-height: 1.6; color: var(--text); }
   .drow { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   .drow b { flex: none; width: 76px; color: var(--muted); font-weight: 500; font-size: 14px; padding-top: 2px; }
   .drow > div { flex: 1; min-width: 0; } .drow small { display: block; color: var(--muted); font-size: 14px; }
@@ -842,7 +845,18 @@ function renderDetail(it) {
   else if (canRemind(it)) { const rb = el('button', { className: 'dbtn2 rembtn', type: 'button', onclick: () => openRemind(it) }); rb.innerHTML = BELL; rb.append(document.createTextNode(t('remind'))); box.append(rb); }
   if (window.DKNative && DKNative.on) box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Condividi' : 'Share', onclick: () => DKNative.share(tr(it.title || ''), location.origin + (CITY.base === '/' ? '/' : CITY.base) + '?e=' + encodeURIComponent(ekey(it))) }));
   box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Segnala una correzione' : 'Suggest an edit', onclick: () => window.WASuggest && WASuggest.open(it, lang) }));
+  if (it.kind === 'market') box.append(guideBox(it));
   box.append(el('p', { className: 'fine', style: 'margin-top:12px', textContent: t('fine') }));
+}
+// A market's longer write-up (history, what to buy, tips, getting there), from /api/<city>/guide: drawn below the buttons when it arrives.
+const guides = new Map();
+function guideBox(it) {
+  const box = el('div', { className: 'guide' }), want = lang;
+  const draw = (g) => { const s = g && (g[want] || g.en); if (!Array.isArray(s) || want !== lang) return; box.textContent = ''; for (const sec of s) if (Array.isArray(sec) && sec.length > 1) { box.append(el('h2', { textContent: sec[0] })); for (const p of sec.slice(1)) box.append(el('p', { textContent: p })); } };
+  if (guides.has(it.id)) { const g = guides.get(it.id); if (g && g.then) g.then(draw); else draw(g); return box; }
+  const pr = fetch('/api/' + CITY.id + '/guide?id=' + encodeURIComponent(it.id)).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((g) => { guides.set(it.id, g); return g; });
+  guides.set(it.id, pr); pr.then(draw);
+  return box;
 }
 
 // The calendar above the list: a week strip or a month grid, with a dot for each kind of thing on a day (markets that run nearly every day are left out).
