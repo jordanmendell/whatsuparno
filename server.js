@@ -32,7 +32,7 @@ let meta = null;
 // What the page needs to know about its city (window.CITY).
 const cityForPage = (c) => ({ id: c.id, base: c.base, name: c.name, listed: !!c.listed, ...(c.fresh ? { fresh: true } : {}) });
 // The page's own city, plus every city for the picker and the switcher (with this week's count of events).
-const cityInfo = (c) => ({ ...cityForPage(c), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
+const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
 
 // ---------- data ----------
 // Each city (cities.js) has its own files, named by its prefix (Florence: florence-*, Rome: rome-*):
@@ -62,6 +62,8 @@ function makeCity(c) {
   // guides/<prefix>-markets.json. Shown on a market's own page (fetched by the page, and in the server's plain-HTML copy for search engines).
   const GUIDES = readJson(path.join(__dirname, 'guides', c.prefix + '-markets.json'), {}) || {};
   C.guide = (id) => (Object.prototype.hasOwnProperty.call(GUIDES, id) ? GUIDES[id] : null);
+  // Theme pages (?t=rainy-day, ?t=january…): their written introductions, English and Italian, in guides/<prefix>-themes.json (see meta.js).
+  const THEMES = readJson(path.join(__dirname, 'guides', c.prefix + '-themes.json'), {}) || {};
 
   // Saved copies made before Directions links and areas existed get the address search text, area and icon from the default list (matched by id).
   function list() {
@@ -129,7 +131,7 @@ function makeCity(c) {
   // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
   C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, localTips: () => C.admin.localTips(), city: c });
+  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, localTips: () => C.admin.localTips(), themes: THEMES, city: c });
   // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
   C.updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings: C.allListings, letter: () => C.dailySummary.weekLetter(), city: c });
 
@@ -334,6 +336,7 @@ async function handler(req, res) {
     if (p === '/robots.txt') return sendBody(req, res, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }, Buffer.from('User-agent: *\nDisallow: /admin\n\nSitemap: ' + originOf(req) + '/sitemap.xml\n'));
     if (AC && !api[2]) return sendListing(req, res, AC.list());
     if (AC && api[2] === '/guide') { const g = AC.guide(String(url.searchParams.get('id') || '')); return g ? sendListing(req, res, g) : send(req, res, 404, 'Not found'); }
+    if (AC && api[2] === '/theme') { const r = AC.meta.theme(String(url.searchParams.get('t') || ''), url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
     if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
     if (p === '/api/recs') return sendListing(req, res, { ...admin.recsForPage(), local: admin.localTipsForPage() });   // recommends, visitors' tips and Dante's own tips

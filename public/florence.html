@@ -310,6 +310,11 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .dsum .dsm svg { width: 12px; height: 12px; transition: transform .15s; } .dsum .dsm[aria-expanded=true] svg { transform: rotate(180deg); }
   .dsum .dsm:focus-visible, .dsum a:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-radius: 4px; }
   .updban .go { margin-top: 8px; padding: 7px 14px; border-radius: 99px; border: 0; background: #fff; color: #121212; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .themep { padding: 0 0 24px; } .ssr.themep h1 { font-size: 1.5rem; margin: 4px 0 12px; } .ssr.themep h2 { font-size: 1.15rem; margin: 26px 0 8px; } .themep h3 { font-size: 1rem; margin: 18px 0 6px; color: var(--muted); }
+  .themep .tintro p { font-size: 16px; line-height: 1.55; margin: 0 0 12px; } .themep p { line-height: 1.5; } .themep a { text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
+  .themep li a { text-decoration: none; font-weight: 600; } .themep .tshut, .themep .tmore { font-size: 14px; color: var(--muted); } .themep .tshut a, .themep .tmore a { font-weight: 400; color: var(--text); }
+  .themes { margin: 22px 0 6px; font-size: 14px; color: var(--muted); line-height: 2; } .themes b { font-weight: 600; color: var(--text); margin-right: 6px; }
+  .themes a { display: inline-block; margin: 0 6px 6px 0; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); text-decoration: none; line-height: 1.6; } .themes a:hover { border-color: var(--accent-strong); }
   .ssr{padding:8px 0 24px}.ssr h1,.ssr h2{font-size:1.1rem;margin:18px 0 8px}.ssr ul{list-style:none;padding:0;margin:0}.ssr li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ssr li span{display:block;opacity:.7;font-size:.9em}.ssr a{color:inherit}
 </style>
 </head>
@@ -339,14 +344,18 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   <div id="updban"></div>
   <div id="detail" hidden></div>
   <div id="aboutp" class="about-p" hidden></div>
+  <div id="themep" class="ssr themep" hidden></div>
   <div id="today"></div>
   <div id="days"></div>
   <a class="back" id="mback" href="/" hidden></a>
   <h2 id="gh"></h2>
   <div class="list guide" id="guide"></div>
+  <nav class="themes" id="themes" aria-label="Guides" hidden></nav>
   <p class="fine" id="fine"></p>
 </main>
 <script>
+// A theme page (?t=rainy-day…) keeps the server's text: the page shows it as it is (renderTheme), and fetches it again in the other language.
+const SSR_THEME = new URLSearchParams(location.search).get('t') && document.getElementById('ssr') ? { lang: document.documentElement.lang, html: document.getElementById('ssr').innerHTML } : null;
 document.getElementById('ssr')?.remove();   // the server's plain-HTML copy of this page (for search engines); the script draws its own
 const SSR_TITLE = document.title, SSR_AT = location.search;   // the title the server wrote for this address (day, weekend and home titles say what is on)
 const I18N = {
@@ -1013,12 +1022,16 @@ function draw() {
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   const landed = location.search === SSR_AT || (weekendAt && new URLSearchParams(location.search).get('d') === weekendAt && !query.trim() && cat === 'all' && filter === 'all');
   document.title = landed ? SSR_TITLE : t('homeTitle') + ' · ' + t('title');
-  $('nHome').textContent = t('navHome'); $('nMarkets').href = lang === 'it' ? '?lang=it&p=markets' : '?p=markets'; $('nAbout').href = lang === 'it' ? '?lang=it&p=about' : '?p=about';   // the pages' own (canonical) addresses $('nMarkets').textContent = t('navMarkets'); $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
+  $('nHome').textContent = t('navHome'); $('nMarkets').href = lang === 'it' ? '?lang=it&p=markets' : '?p=markets'; $('nAbout').href = lang === 'it' ? '?lang=it&p=about' : '?p=about';   // the pages' own (canonical) addresses
+  $('nMarkets').textContent = t('navMarkets'); $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
   const page = new URLSearchParams(location.search).get('p'), onAbout = page === 'about', onMarkets = page === 'markets';
+  const th = !page && !new URLSearchParams(location.search).get('e') && themeOf(new URLSearchParams(location.search).get('t'));
+  $('themep').hidden = !th; $('themes').hidden = true;
   const cur = (id, on) => { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); };
   cur('nAbout', onAbout); cur('nMarkets', onMarkets); cur('nHome', !page && !new URLSearchParams(location.search).get('e'));
   $('aboutp').hidden = !onAbout; $('mback').hidden = !onMarkets;
-  if (onAbout || onMarkets) for (const id of ['brand', 'dsum', 'q', 'calbox', 'chips', 'updban', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
+  if (onAbout || onMarkets || th) for (const id of ['brand', 'dsum', 'q', 'calbox', 'chips', 'updban', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
+  if (th) { $('aboutp').hidden = true; cur('nHome', false); renderTheme(th); return; }
   if (onAbout) { renderAbout(); return; }
   if (onMarkets) { renderMarkets(); return; }
   $('gh').hidden = true; $('guide').hidden = true;   // the market guide lives on its own page (Markets in the navigation)
@@ -1040,6 +1053,7 @@ function draw() {
     b.setAttribute('aria-pressed', String(on)); if (k !== 'all' && !on && !can(f, c)) b.disabled = true; chips.append(chipIcon(b, k));
   }
   if (query.trim()) $('updban').textContent = ''; else drawUpdBanner();   // while searching, the results come straight after the filters
+  drawThemes();
   const todayEl = $('today'), daysEl = $('days'), guide = $('guide'); todayEl.textContent = ''; daysEl.textContent = ''; guide.textContent = '';
   if (failed) { $('calbox').textContent = ''; $('gh').hidden = true; daysEl.append(el('div', { className: 'empty', textContent: t('err') })); return; }
   const t0 = romeToday();
@@ -1289,6 +1303,42 @@ function renderAbout() {
     box.append(p);
   }
   box.append(el('p', {}, el('a', { href: '/privacy', textContent: lang === 'it' ? 'Privacy' : 'Privacy policy' })));
+}
+
+// Theme pages (?t=rainy-day, ?t=sunday, ?t=january…): written by the server (meta.js) from the texts in guides/ and the live listings.
+// The page shows the server's copy it came with, and fetches the page again when the language changes or it is opened from a link.
+const themeOf = (t) => t && (CITY.themes || []).some((x) => x.t === t) ? t : '';
+let themeKey = '', themeTitle = '';
+function renderTheme(slug) {
+  const box = $('themep'), key = slug + '|' + lang;
+  const canon = (lang === 'it' ? '?lang=it&t=' : '?t=') + slug;   // the page's own address, so a copied link opens it in the language shown
+  if (location.search !== canon) try { history.replaceState(history.state, '', location.pathname + canon); } catch {}
+  const show = (html, title) => {
+    box.innerHTML = html; themeKey = key; themeTitle = title || themeTitle;
+    box.prepend(el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(location.pathname); } }));
+    document.title = themeTitle || document.title;
+  };
+  if (themeKey === key) { document.title = themeTitle || document.title; return; }
+  if (SSR_THEME && SSR_THEME.lang === lang && SSR_AT.includes('t=' + slug) && !themeKey) return show(SSR_THEME.html, SSR_TITLE);
+  if (!box.firstChild || themeKey.split('|')[0] !== slug) { box.textContent = ''; box.append(skelList(4)); }
+  fetch('/api/' + CITY.id + '/theme?t=' + encodeURIComponent(slug) + '&lang=' + lang).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((r) => {
+    if (themeOf(new URLSearchParams(location.search).get('t')) === slug && lang === key.split('|')[1]) show(r.html, r.title);
+  }).catch(() => { box.textContent = ''; box.append(el('div', { className: 'empty', textContent: t('err') })); });
+}
+// Links inside a theme page open in the page (no reload); other cities' and outside links work as usual.
+$('themep').addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a || a.classList.contains('back') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.pathname !== location.pathname) return;
+  e.preventDefault(); if (u.searchParams.has('e') || u.searchParams.has('t')) go(u.search); else location.href = u.href;   // listing and theme pages open in place; list views (a month, a category) load afresh so they start from their address
+});
+// The "Guides" row under the home list: the theme pages this city has.
+function drawThemes() {
+  const nav = $('themes'), list = CITY.themes || [];
+  nav.hidden = !list.length || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
+  nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
+  const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
+  const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)
+  for (const x of list.filter((x) => !mo.includes(x.t)).concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));
 }
 
 // Navigation bar.

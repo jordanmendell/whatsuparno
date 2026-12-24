@@ -1,0 +1,225 @@
+{
+  "rainy-day": {
+    "en": {
+      "label": "Rainy day",
+      "title": "Rainy day in Florence: museums, exhibitions and indoor events today",
+      "desc": "What to do in Florence when it rains: museums open today with their hours, exhibitions on now, covered markets, and concerts, plays and films indoors today and tomorrow.",
+      "h1": "Rainy day in Florence",
+      "intro": [
+        "Florence is a good city for a wet day, because most of what people come for is indoors. The Uffizi, the Accademia, Palazzo Pitti and the Bargello are all within a short walk of each other, and the big churches (Santa Croce, Santa Maria Novella, San Lorenzo) are worth a ticket for their frescoes alone. Most of the state museums close on Mondays, so check the list below before you set off.",
+        "For lunch, the first floor of the San Lorenzo Central Market is a covered food hall open all day, and the ground floor and Sant'Ambrogio are proper indoor food markets in the morning. In the evening there are concerts, plays and films in their original language. October and November are usually the wettest months.",
+        "Everything below is for today and tomorrow, with each place's own hours."
+      ]
+    },
+    "it": {
+      "label": "Giornata di pioggia",
+      "title": "Pioggia a Firenze: musei, mostre ed eventi al chiuso oggi",
+      "desc": "Cosa fare a Firenze quando piove: i musei aperti oggi con gli orari, le mostre in corso, i mercati coperti e concerti, spettacoli e film al chiuso oggi e domani.",
+      "h1": "Una giornata di pioggia a Firenze",
+      "intro": [
+        "Firenze è una buona città per una giornata di pioggia, perché quasi tutto quello che si viene a vedere è al chiuso. Uffizi, Accademia, Palazzo Pitti e Bargello sono a pochi passi l'uno dall'altro, e le grandi chiese (Santa Croce, Santa Maria Novella, San Lorenzo) valgono il biglietto già solo per gli affreschi. Molti musei statali sono chiusi il lunedì: controlla l'elenco qui sotto prima di uscire.",
+        "Per pranzo, il primo piano del Mercato Centrale di San Lorenzo è un mercato coperto del cibo aperto tutto il giorno, mentre il piano terra e Sant'Ambrogio sono veri mercati alimentari coperti la mattina. La sera ci sono concerti, teatro e film in lingua originale. Ottobre e novembre sono di solito i mesi più piovosi.",
+        "Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
+      ]
+    },
+    "covered": ["san-lorenzo", "sant-ambrogio"]
+  },
+  "sunday": {
+    "en": {
+      "label": "Sunday",
+      "title": "Sunday in Florence: what's open, markets and events",
+      "desc": "What to do in Florence on Sunday: events, the special Sunday markets, and which museums are open, with hours. Updated every day.",
+      "h1": "Sunday in Florence",
+      "intro": [
+        "Sunday in Florence is slower but far from shut. The state museums, including the Uffizi, the Accademia and Palazzo Pitti, open on Sundays, and on the first Sunday of the month they are usually free under the national Domenica al museo scheme (expect queues). Some churches only open to visitors in the afternoon, after morning services.",
+        "Most neighbourhood food markets are closed, but Sunday is when several of the city's special markets happen: antiques, crafts and the organic Fierucola, each on its own Sunday of the month. Shops in the centre mostly open; in residential areas many stay closed. Lunch is the big meal of the week, so book a trattoria if you have one in mind.",
+        "Below: what is on this Sunday, the markets on the next few Sundays, and which museums open."
+      ]
+    },
+    "it": {
+      "label": "Domenica",
+      "title": "Domenica a Firenze: cosa è aperto, mercati ed eventi",
+      "desc": "Cosa fare a Firenze la domenica: eventi, i mercati speciali della domenica e quali musei sono aperti, con gli orari. Aggiornato ogni giorno.",
+      "h1": "Domenica a Firenze",
+      "intro": [
+        "La domenica a Firenze è più lenta, ma la città non chiude. I musei statali, tra cui Uffizi, Accademia e Palazzo Pitti, sono aperti la domenica, e la prima domenica del mese di solito sono gratuiti con l'iniziativa nazionale Domenica al museo (aspettati file). Alcune chiese aprono ai visitatori solo il pomeriggio, dopo le messe del mattino.",
+        "Quasi tutti i mercati rionali sono chiusi, ma è la domenica che si tengono molti dei mercati speciali della città: antiquariato, artigianato e la Fierucola biologica, ognuno in una sua domenica del mese. In centro i negozi sono per lo più aperti; nei quartieri molti restano chiusi. Il pranzo è il pasto importante della settimana: se hai in mente una trattoria, prenota.",
+        "Qui sotto: cosa c'è questa domenica, i mercati delle prossime domeniche e quali musei sono aperti."
+      ]
+    }
+  },
+  "monday": {
+    "en": {
+      "label": "Monday",
+      "title": "What's open on Monday in Florence: museums and markets",
+      "desc": "Many Florence museums close on Mondays. Here is which museums, churches and gardens are open on Monday, with hours, plus markets and events.",
+      "h1": "What's open on Monday in Florence",
+      "intro": [
+        "Monday is the day to plan around in Florence: the Uffizi, the Accademia with Michelangelo's David, Palazzo Pitti, the Bargello and the Medici Chapels are all closed. But a lot stays open, including the Duomo's dome, bell tower, baptistery and museum, Palazzo Vecchio, Santa Croce, Santa Maria Novella and Palazzo Medici Riccardi. The Boboli Gardens open on Mondays except the first and last of the month.",
+        "Monday is also a normal market day: the San Lorenzo Central Market, Sant'Ambrogio and the neighbourhood markets are all open in the morning. The lists below come from each place's own hours, for the coming Monday."
+      ]
+    },
+    "it": {
+      "label": "Lunedì",
+      "title": "Cosa è aperto il lunedì a Firenze: musei e mercati",
+      "desc": "Molti musei di Firenze chiudono il lunedì. Ecco quali musei, chiese e giardini sono aperti il lunedì, con gli orari, più mercati ed eventi.",
+      "h1": "Cosa è aperto il lunedì a Firenze",
+      "intro": [
+        "Il lunedì a Firenze va pianificato: Uffizi, Accademia con il David di Michelangelo, Palazzo Pitti, Bargello e Cappelle Medicee sono chiusi. Ma molto resta aperto, tra cui la cupola, il campanile, il battistero e il museo del Duomo, Palazzo Vecchio, Santa Croce, Santa Maria Novella e Palazzo Medici Riccardi. Il Giardino di Boboli apre il lunedì tranne il primo e l'ultimo del mese.",
+        "Il lunedì è anche un normale giorno di mercato: il Mercato Centrale di San Lorenzo, Sant'Ambrogio e i mercati rionali sono aperti la mattina. Gli elenchi qui sotto seguono gli orari di ciascun luogo, per il prossimo lunedì."
+      ]
+    }
+  },
+  "night": {
+    "en": {
+      "label": "Evenings",
+      "title": "Florence at night: concerts, theatre and late museums this week",
+      "desc": "Things to do in Florence in the evening: concerts, plays, opera, films and talks starting from 6pm over the next seven days, plus museums open late.",
+      "h1": "Florence at night",
+      "intro": [
+        "Florence runs late. Aperitivo is from around 7pm, dinner rarely starts before 8, and concerts and plays usually begin at 8:30 or 9pm, at places like the Teatro del Maggio, the Teatro della Pergola and the city's churches and cinemas.",
+        "Below is everything listed that starts from 6pm over the next seven days, day by day, and the museums that stay open into the evening."
+      ]
+    },
+    "it": {
+      "label": "La sera",
+      "title": "Firenze di sera: concerti, teatro e musei aperti la sera questa settimana",
+      "desc": "Cosa fare a Firenze la sera: concerti, teatro, opera, film e incontri dalle 18 nei prossimi sette giorni, più i musei aperti fino a tardi.",
+      "h1": "Firenze di sera",
+      "intro": [
+        "Firenze fa tardi. L'aperitivo è dalle 19 circa, a cena raramente ci si siede prima delle 20, e concerti e spettacoli di solito iniziano alle 20:30 o alle 21, in luoghi come il Teatro del Maggio, il Teatro della Pergola e le chiese e i cinema della città.",
+        "Qui sotto trovi tutto quello che in elenco inizia dalle 18 nei prossimi sette giorni, giorno per giorno, e i musei aperti fino a sera."
+      ]
+    }
+  },
+  "freeSunday": {
+    "en": "Sunday {date} is the first Sunday of the month: the state museums, including the Uffizi, the Accademia, Palazzo Pitti and the Bargello, are usually free with Domenica al museo.",
+    "it": "Domenica {date} è la prima domenica del mese: i musei statali, tra cui Uffizi, Accademia, Palazzo Pitti e Bargello, di solito sono gratuiti con Domenica al museo."
+  },
+  "easter": {
+    "en": "Easter Sunday falls on {date}. That morning the Scoppio del Carro takes place in front of the Duomo: a tall, decorated cart, drawn through the streets by white oxen, is set off with fireworks by a dove-shaped rocket sent from the high altar during Mass. Florentines read a good flight as a sign of a good harvest.",
+    "it": "La domenica di Pasqua cade il {date}. Quella mattina davanti al Duomo c'è lo Scoppio del Carro: un alto carro decorato, trainato per le strade da buoi bianchi, viene acceso con i fuochi d'artificio dalla colombina, il razzo a forma di colomba che parte dall'altare maggiore durante la messa. Per i fiorentini un buon volo è segno di un buon raccolto."
+  },
+  "months": {
+    "1": {
+      "en": [
+        "January is one of the quietest months in Florence, and one of the best for museums: queues are short and the light is low and clear. Days are cold, usually around 3 to 11°C, with the odd frosty morning.",
+        "On 6 January, Epiphany, the Cavalcata dei Magi procession in Renaissance costume walks from Palazzo Pitti across the Ponte Vecchio to the Duomo. The winter sales (saldi) start in the first days of the month, and the Pitti Uomo menswear fair fills the Fortezza da Basso and the hotels in the middle of the month."
+      ],
+      "it": [
+        "Gennaio è uno dei mesi più tranquilli a Firenze, e uno dei migliori per i musei: file corte e una luce bassa e limpida. Le giornate sono fredde, di solito tra 3 e 11°C, con qualche mattina di gelo.",
+        "Il 6 gennaio, Epifania, la Cavalcata dei Magi in costume rinascimentale va da Palazzo Pitti al Duomo passando per Ponte Vecchio. I saldi invernali iniziano nei primi giorni del mese, e a metà mese Pitti Uomo riempie la Fortezza da Basso e gli alberghi."
+      ]
+    },
+    "2": {
+      "en": [
+        "February is still low season: cool, often bright, around 4 to 13°C, and the museums stay calm. It's a good month for the long exhibitions that run through the winter.",
+        "Carnival in Florence is a small, family affair, with children in costume and confetti in the squares on the last weekend before Lent. For the big parade floats, Tuscans head to Viareggio on the coast."
+      ],
+      "it": [
+        "Febbraio è ancora bassa stagione: fresco, spesso luminoso, tra 4 e 13°C, e i musei restano tranquilli. È un buon mese per le grandi mostre che durano tutto l'inverno.",
+        "Il Carnevale a Firenze è una festa piccola e di famiglia, con bambini in maschera e coriandoli nelle piazze l'ultimo fine settimana prima della Quaresima. Per i grandi carri allegorici i toscani vanno a Viareggio."
+      ]
+    },
+    "3": {
+      "en": [
+        "March brings the first warm days, around 6 to 16°C, and the gardens start to come back: Boboli and Bardini move to longer spring hours as the clocks go forward at the end of the month.",
+        "On 25 March Florence marks its old New Year, the Capodanno fiorentino: until 1750 the Florentine year began on the feast of the Annunciation. A costumed procession goes to Piazza Santissima Annunziata, where there is a small fair."
+      ],
+      "it": [
+        "Marzo porta i primi giorni miti, tra 6 e 16°C, e i giardini si risvegliano: Boboli e Bardini passano all'orario primaverile quando a fine mese torna l'ora legale.",
+        "Il 25 marzo Firenze festeggia il Capodanno fiorentino: fino al 1750 l'anno a Firenze iniziava con la festa dell'Annunciazione. Un corteo storico arriva in piazza Santissima Annunziata, dove c'è una piccola fiera."
+      ]
+    },
+    "4": {
+      "en": [
+        "April is spring proper, around 9 to 20°C, and the start of the busy season: book the Uffizi, the Accademia and the dome ahead. 25 April (Liberation Day) is a public holiday and a long weekend for many Italians.",
+        "Around 25 April the Giardino dell'Iris below Piazzale Michelangelo opens for a few weeks, while the irises are in flower, and the Mostra Internazionale dell'Artigianato craft fair usually runs at the Fortezza da Basso up to 1 May."
+      ],
+      "it": [
+        "Aprile è primavera piena, tra 9 e 20°C, e l'inizio dell'alta stagione: prenota Uffizi, Accademia e cupola in anticipo. Il 25 aprile, Festa della Liberazione, è festivo e per molti italiani un ponte.",
+        "Intorno al 25 aprile il Giardino dell'Iris sotto piazzale Michelangelo apre per qualche settimana, durante la fioritura, e la Mostra Internazionale dell'Artigianato di solito si tiene alla Fortezza da Basso fino al primo maggio."
+      ]
+    },
+    "5": {
+      "en": [
+        "May is warm and green, around 12 to 25°C, and one of the most beautiful months to be in Florence, with the crowds to match. The Rose Garden below Piazzale Michelangelo is at its best and the Iris Garden is open until it finishes flowering.",
+        "The Maggio Musicale Fiorentino, Italy's oldest music festival, fills the Teatro del Maggio with opera and concerts through late spring. 1 May is a public holiday."
+      ],
+      "it": [
+        "Maggio è caldo e verde, tra 12 e 25°C, ed è uno dei mesi più belli per stare a Firenze, con la folla che ne consegue. Il Giardino delle Rose sotto piazzale Michelangelo è al suo meglio e il Giardino dell'Iris resta aperto fino a fine fioritura.",
+        "Il Maggio Musicale Fiorentino, il più antico festival musicale italiano, riempie il Teatro del Maggio di opera e concerti fino a tarda primavera. Il primo maggio è festivo."
+      ]
+    },
+    "6": {
+      "en": [
+        "June is hot, around 15 to 29°C, and the evenings are long. 24 June is the feast of San Giovanni, Florence's patron saint and a city holiday: the final of the Calcio Storico, the rough Renaissance football match in Piazza Santa Croce, is played that afternoon, with fireworks over the Arno from Piazzale Michelangelo at night. The semi-finals are earlier in the month.",
+        "2 June (Republic Day) is a national holiday, and the Pitti Uomo fashion fair returns to the Fortezza da Basso in the middle of the month."
+      ],
+      "it": [
+        "Giugno è caldo, tra 15 e 29°C, con serate lunghe. Il 24 giugno è San Giovanni, patrono di Firenze, festivo in città: nel pomeriggio si gioca la finale del Calcio Storico in piazza Santa Croce e la sera ci sono i fochi sull'Arno da piazzale Michelangelo. Le semifinali si giocano nei giorni precedenti.",
+        "Il 2 giugno, Festa della Repubblica, è festivo, e a metà mese Pitti Uomo torna alla Fortezza da Basso."
+      ]
+    },
+    "7": {
+      "en": [
+        "July is the hottest month, often 32°C or more in the afternoon, so do museums in the morning and go out after dark. Summer in Florence moves outdoors: open-air cinemas, concerts in courtyards and gardens, and bars along the Arno.",
+        "The summer sales (saldi) start at the beginning of the month. Some of the monthly markets take a break in July and August, as the market list below shows."
+      ],
+      "it": [
+        "Luglio è il mese più caldo, spesso 32°C o più nel pomeriggio: musei la mattina e uscite dopo il tramonto. D'estate Firenze si sposta all'aperto: cinema all'aperto, concerti nei cortili e nei giardini, locali lungo l'Arno.",
+        "I saldi estivi iniziano all'inizio del mese. Alcuni mercati mensili si fermano a luglio e agosto, come si vede dall'elenco qui sotto."
+      ]
+    },
+    "8": {
+      "en": [
+        "August is hot and quiet. Many Florentines leave the city, and around Ferragosto (15 August, a national holiday) plenty of family-run shops, bars and trattorias close for a week or two. The big museums stay open.",
+        "On 10 August, the feast of San Lorenzo, the San Lorenzo neighbourhood traditionally celebrates around its basilica. Several monthly markets and some neighbourhood markets pause in August."
+      ],
+      "it": [
+        "Agosto è caldo e tranquillo. Molti fiorentini lasciano la città, e intorno a Ferragosto (15 agosto, festivo) parecchi negozi, bar e trattorie a gestione familiare chiudono per una o due settimane. I grandi musei restano aperti.",
+        "Il 10 agosto, festa di San Lorenzo, il rione di San Lorenzo per tradizione fa festa intorno alla sua basilica. Diversi mercati mensili e alcuni rionali si fermano ad agosto."
+      ]
+    },
+    "9": {
+      "en": [
+        "September is warm, around 15 to 27°C, and the city wakes up again after the summer. On the evening of 7 September, the eve of the Nativity of Mary, children carry paper lanterns through the streets for the Festa della Rificolona, with a fair in Piazza Santissima Annunziata.",
+        "It's also harvest time in the Chianti hills just south of the city, and the theatres and concert halls announce their new seasons."
+      ],
+      "it": [
+        "Settembre è caldo, tra 15 e 27°C, e la città si risveglia dopo l'estate. La sera del 7 settembre, vigilia della Natività di Maria, i bambini girano per le strade con le lanterne di carta per la Festa della Rificolona, con la fiera in piazza Santissima Annunziata.",
+        "È anche il tempo della vendemmia sulle colline del Chianti, appena a sud della città, e teatri e sale da concerto presentano le nuove stagioni."
+      ]
+    },
+    "10": {
+      "en": [
+        "October is mild, around 10 to 21°C, with the first autumn rain. The theatre, opera and concert seasons are under way, the big autumn exhibitions open, and chestnuts and new wine appear in the trattorias.",
+        "The clocks go back on the last Sunday of the month, so museum and garden hours get shorter from November."
+      ],
+      "it": [
+        "Ottobre è mite, tra 10 e 21°C, con le prime piogge d'autunno. Le stagioni di teatro, opera e concerti sono iniziate, aprono le grandi mostre d'autunno e nelle trattorie arrivano castagne e vino nuovo.",
+        "L'ultima domenica del mese torna l'ora solare, e da novembre gli orari di musei e giardini si accorciano."
+      ]
+    },
+    "11": {
+      "en": [
+        "November is usually the wettest month, around 6 to 15°C, and one of the quietest for visitors: a good time for museums and long lunches. The new olive oil (olio nuovo) arrives in mid-autumn, bright green and peppery, best on toasted bread as fettunta.",
+        "1 November (All Saints) is a public holiday. The Florence Marathon is run on the last Sunday of the month, and the first Christmas markets open in the second half of November."
+      ],
+      "it": [
+        "Novembre di solito è il mese più piovoso, tra 6 e 15°C, e uno dei più tranquilli per i visitatori: buon momento per musei e pranzi lunghi. A metà autunno arriva l'olio nuovo, verde e piccante, da provare sulla fettunta.",
+        "Il primo novembre, Ognissanti, è festivo. L'ultima domenica del mese si corre la Firenze Marathon, e nella seconda metà di novembre aprono i primi mercatini di Natale."
+      ]
+    },
+    "12": {
+      "en": [
+        "December is cold, around 3 to 11°C, and festive. On 8 December, the feast of the Immaculate Conception and a public holiday, the Christmas tree in Piazza del Duomo is lit, and the Christmas markets, nativity scenes and light installations around the city fill the month.",
+        "Many museums close on 25 December and 1 January, and some on 24 and 31 December or with shorter hours; each museum's page here has its own closing days. On New Year's Eve there are free concerts in the squares."
+      ],
+      "it": [
+        "Dicembre è freddo, tra 3 e 11°C, e di festa. L'8 dicembre, Immacolata Concezione e giorno festivo, si accende l'albero di Natale in piazza del Duomo, e mercatini, presepi e installazioni luminose riempiono la città per tutto il mese.",
+        "Molti musei chiudono il 25 dicembre e il primo gennaio, e alcuni il 24 e il 31 o con orario ridotto: la pagina di ogni museo qui riporta i suoi giorni di chiusura. A Capodanno ci sono concerti gratuiti nelle piazze."
+      ]
+    }
+  }
+}

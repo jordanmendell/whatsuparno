@@ -1,0 +1,94 @@
+{
+  "rainy-day": {
+    "en": {
+      "label": "Rainy day",
+      "title": "Rainy day in Milan: museums, exhibitions and indoor events today",
+      "desc": "What to do in Milan when it rains: museums open today with their hours, exhibitions on now, and concerts, plays and films indoors today and tomorrow.",
+      "h1": "Rainy day in Milan",
+      "intro": [
+        "Milan does indoors well. Start under the glass roof of the Galleria Vittorio Emanuele II, then go into the Duomo, or spend the day at the Pinacoteca di Brera, the museums of the Castello Sforzesco (home of Michelangelo's last Pietà), the Museo del Novecento or the science museum's Leonardo galleries. Leonardo's Last Supper needs booking well ahead, rain or shine.",
+        "Milan is also a city of big exhibitions, at Palazzo Reale, Mudec, the Triennale and Fondazione Prada, and of concerts and theatre in the evening. Everything below is for today and tomorrow, with each place's own hours."
+      ]
+    },
+    "it": {
+      "label": "Giornata di pioggia",
+      "title": "Pioggia a Milano: musei, mostre ed eventi al chiuso oggi",
+      "desc": "Cosa fare a Milano quando piove: i musei aperti oggi con gli orari, le mostre in corso e concerti, spettacoli e film al chiuso oggi e domani.",
+      "h1": "Una giornata di pioggia a Milano",
+      "intro": [
+        "Milano al chiuso sa il fatto suo. Si può iniziare sotto la volta di vetro della Galleria Vittorio Emanuele II, entrare in Duomo, o passare la giornata alla Pinacoteca di Brera, nei musei del Castello Sforzesco (dove c'è l'ultima Pietà di Michelangelo), al Museo del Novecento o nelle gallerie leonardesche del Museo della Scienza. Il Cenacolo di Leonardo va prenotato con largo anticipo, con la pioggia o con il sole.",
+        "Milano è anche la città delle grandi mostre, a Palazzo Reale, al Mudec, in Triennale e alla Fondazione Prada, e la sera di concerti e teatro. Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
+      ]
+    }
+  },
+  "sunday": {
+    "en": {
+      "label": "Sunday",
+      "title": "Sunday in Milan: what's open, markets and events",
+      "desc": "What to do in Milan on Sunday: events, the antiques and flea markets, and which museums are open, with hours. Updated every day.",
+      "h1": "Sunday in Milan",
+      "intro": [
+        "Sunday is a good day for Milan's markets: the antiques market along the Naviglio Grande on the last Sunday of the month, Brera's antiques market on the third, and smaller flea markets in between. The museums are open, and the shops in the centre mostly open too.",
+        "On the first Sunday of the month the state museums are usually free with Domenica al museo, and the city's civic museums are free as well. Below: what is on this Sunday, the markets on the next few Sundays, and which museums open."
+      ]
+    },
+    "it": {
+      "label": "Domenica",
+      "title": "Domenica a Milano: cosa è aperto, mercati ed eventi",
+      "desc": "Cosa fare a Milano la domenica: eventi, i mercati di antiquariato e delle pulci e quali musei sono aperti, con gli orari. Aggiornato ogni giorno.",
+      "h1": "Domenica a Milano",
+      "intro": [
+        "La domenica è il giorno dei mercati a Milano: l'antiquariato lungo il Naviglio Grande l'ultima domenica del mese, il mercatino di Brera la terza, e mercatini delle pulci più piccoli nelle altre. I musei sono aperti, e in centro lo sono anche quasi tutti i negozi.",
+        "La prima domenica del mese i musei statali di solito sono gratuiti con Domenica al museo, e lo sono anche i musei civici. Qui sotto: cosa c'è questa domenica, i mercati delle prossime domeniche e quali musei sono aperti."
+      ]
+    }
+  },
+  "monday": {
+    "en": {
+      "label": "Monday",
+      "title": "What's open on Monday in Milan: museums and markets",
+      "desc": "Most Milan museums close on Mondays. Here is what is open on Monday, with hours, plus markets and events.",
+      "h1": "What's open on Monday in Milan",
+      "intro": [
+        "Monday is the hard day in Milan: the Pinacoteca di Brera, the Last Supper, the Castello Sforzesco museums, the Museo del Novecento and the GAM all close. The Duomo and its terraces stay open, and so do the Museo Poldi Pezzoli and the La Scala theatre museum, and the Galleria Vittorio Emanuele II is always there for a walk.",
+        "The lists below come from each place's own hours, for the coming Monday."
+      ]
+    },
+    "it": {
+      "label": "Lunedì",
+      "title": "Cosa è aperto il lunedì a Milano: musei e mercati",
+      "desc": "Quasi tutti i musei di Milano chiudono il lunedì. Ecco cosa è aperto il lunedì, con gli orari, più mercati ed eventi.",
+      "h1": "Cosa è aperto il lunedì a Milano",
+      "intro": [
+        "Il lunedì a Milano è il giorno difficile: Pinacoteca di Brera, Cenacolo, musei del Castello Sforzesco, Museo del Novecento e GAM sono chiusi. Il Duomo e le sue terrazze restano aperti, come il Museo Poldi Pezzoli e il Museo Teatrale alla Scala, e la Galleria Vittorio Emanuele II c'è sempre per una passeggiata.",
+        "Gli elenchi qui sotto seguono gli orari di ciascun luogo, per il prossimo lunedì."
+      ]
+    }
+  },
+  "night": {
+    "en": {
+      "label": "Evenings",
+      "title": "Milan at night: concerts, theatre and late museums this week",
+      "desc": "Things to do in Milan in the evening: concerts, opera, plays, films and talks starting from 6pm over the next seven days, plus museums open late.",
+      "h1": "Milan at night",
+      "intro": [
+        "Milan takes its aperitivo seriously: from around 6:30pm the bars of the Navigli, Brera and Isola fill up. After that there is opera and ballet at La Scala, plays at the Piccolo Teatro, jazz at the Blue Note, and the Museo del Novecento open late on Thursdays.",
+        "Below is everything listed that starts from 6pm over the next seven days, day by day, and the museums that stay open into the evening."
+      ]
+    },
+    "it": {
+      "label": "La sera",
+      "title": "Milano di sera: concerti, teatro e musei aperti la sera questa settimana",
+      "desc": "Cosa fare a Milano la sera: concerti, opera, teatro, film e incontri dalle 18 nei prossimi sette giorni, più i musei aperti fino a tardi.",
+      "h1": "Milano di sera",
+      "intro": [
+        "A Milano l'aperitivo è una cosa seria: dalle 18:30 circa si riempiono i locali dei Navigli, di Brera e dell'Isola. Poi ci sono opera e balletto alla Scala, la prosa al Piccolo Teatro, il jazz al Blue Note e il Museo del Novecento aperto fino a tardi il giovedì.",
+        "Qui sotto trovi tutto quello che in elenco inizia dalle 18 nei prossimi sette giorni, giorno per giorno, e i musei aperti fino a sera."
+      ]
+    }
+  },
+  "freeSunday": {
+    "en": "Sunday {date} is the first Sunday of the month: the state museums, such as the Pinacoteca di Brera and the Last Supper (booking needed), are usually free with Domenica al museo, and the civic museums, including the Castello Sforzesco and the Museo del Novecento, are free too.",
+    "it": "Domenica {date} è la prima domenica del mese: i musei statali, come la Pinacoteca di Brera e il Cenacolo (su prenotazione), di solito sono gratuiti con Domenica al museo, e lo sono anche i musei civici, tra cui il Castello Sforzesco e il Museo del Novecento."
+  }
+}

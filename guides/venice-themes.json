@@ -1,0 +1,95 @@
+{
+  "rainy-day": {
+    "en": {
+      "label": "Rainy day",
+      "title": "Rainy day in Venice: museums, exhibitions and indoor events today",
+      "desc": "What to do in Venice when it rains: museums open today with their hours, exhibitions on now, the Rialto markets, and concerts, plays and films indoors today and tomorrow.",
+      "h1": "Rainy day in Venice",
+      "intro": [
+        "Venice in the rain is quieter and, in its way, more beautiful. Spend it with the Tintorettos at the Scuola Grande di San Rocco and the Titians in the Frari, at the Doge's Palace and the Museo Correr, or with modern art at the Peggy Guggenheim Collection and Palazzo Grassi. From autumn to early spring a high tide (acqua alta) can flood the lowest parts of the city for a few hours; sirens give warning, and the MOSE barriers now hold back most of the high ones.",
+        "The Rialto produce market sits under the arcades by the bridge, and the fish market under its loggia is open Tuesday to Saturday mornings. In the evening there is opera and music at La Fenice and concerts in the churches. Everything below is for today and tomorrow, with each place's own hours."
+      ]
+    },
+    "it": {
+      "label": "Giornata di pioggia",
+      "title": "Pioggia a Venezia: musei, mostre ed eventi al chiuso oggi",
+      "desc": "Cosa fare a Venezia quando piove: i musei aperti oggi con gli orari, le mostre in corso, i mercati di Rialto e concerti, spettacoli e film al chiuso oggi e domani.",
+      "h1": "Una giornata di pioggia a Venezia",
+      "intro": [
+        "Venezia sotto la pioggia è più tranquilla e, a modo suo, più bella. È il giorno giusto per i Tintoretto della Scuola Grande di San Rocco e i Tiziano dei Frari, per Palazzo Ducale e il Museo Correr, o per l'arte moderna della Collezione Peggy Guggenheim e di Palazzo Grassi. Dall'autunno all'inizio della primavera l'acqua alta può allagare per qualche ora le zone più basse; le sirene avvisano, e oggi il MOSE ferma la maggior parte delle maree più alte.",
+        "Il mercato di Rialto è sotto i portici vicino al ponte, e la pescheria sotto la sua loggia è aperta dal martedì al sabato mattina. La sera c'è l'opera alla Fenice e ci sono concerti nelle chiese. Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
+      ]
+    },
+    "covered": ["ve-rialto", "ve-pescheria"]
+  },
+  "sunday": {
+    "en": {
+      "label": "Sunday",
+      "title": "Sunday in Venice: what's open, markets and events",
+      "desc": "What to do in Venice on Sunday: events, markets and which museums are open, with hours. Updated every day.",
+      "h1": "Sunday in Venice",
+      "intro": [
+        "Venice's museums open on Sundays, but the Rialto markets are closed and some churches only let visitors in during the afternoon, after Mass. Sunday morning is a good time to walk before the day-trippers arrive, and to hear Mass sung in St Mark's.",
+        "On the first Sunday of the month the state museums, such as the Gallerie dell'Accademia, are usually free with Domenica al museo; the city's civic museums, including the Doge's Palace, are not part of it. Below: what is on this Sunday, the markets on the next few Sundays, and which museums open."
+      ]
+    },
+    "it": {
+      "label": "Domenica",
+      "title": "Domenica a Venezia: cosa è aperto, mercati ed eventi",
+      "desc": "Cosa fare a Venezia la domenica: eventi, mercati e quali musei sono aperti, con gli orari. Aggiornato ogni giorno.",
+      "h1": "Domenica a Venezia",
+      "intro": [
+        "La domenica i musei di Venezia sono aperti, ma i mercati di Rialto sono chiusi e alcune chiese fanno entrare i visitatori solo il pomeriggio, dopo la messa. La domenica mattina è il momento buono per camminare prima che arrivino i turisti in giornata, e per ascoltare la messa cantata a San Marco.",
+        "La prima domenica del mese i musei statali, come le Gallerie dell'Accademia, di solito sono gratuiti con Domenica al museo; i musei civici, tra cui Palazzo Ducale, non ne fanno parte. Qui sotto: cosa c'è questa domenica, i mercati delle prossime domeniche e quali musei sono aperti."
+      ]
+    }
+  },
+  "monday": {
+    "en": {
+      "label": "Monday",
+      "title": "What's open on Monday in Venice: museums and markets",
+      "desc": "Which Venice museums are open on Monday, with hours, plus markets and events for the coming Monday.",
+      "h1": "What's open on Monday in Venice",
+      "intro": [
+        "Venice is kinder on Mondays than most Italian cities. The Doge's Palace, the Museo Correr, Ca' Rezzonico, the Scuola Grande di San Rocco, the Peggy Guggenheim Collection and Palazzo Grassi are all open (the Guggenheim and Palazzo Grassi close on Tuesdays instead), while Ca' Pesaro, Palazzo Mocenigo and the Querini Stampalia are among those that close.",
+        "The Rialto produce market is open, but the fish market is not. The lists below come from each place's own hours, for the coming Monday."
+      ]
+    },
+    "it": {
+      "label": "Lunedì",
+      "title": "Cosa è aperto il lunedì a Venezia: musei e mercati",
+      "desc": "Quali musei di Venezia sono aperti il lunedì, con gli orari, più mercati ed eventi del prossimo lunedì.",
+      "h1": "Cosa è aperto il lunedì a Venezia",
+      "intro": [
+        "Il lunedì Venezia è più generosa di molte città italiane. Palazzo Ducale, Museo Correr, Ca' Rezzonico, la Scuola Grande di San Rocco, la Collezione Peggy Guggenheim e Palazzo Grassi sono aperti (Guggenheim e Palazzo Grassi chiudono invece il martedì), mentre Ca' Pesaro, Palazzo Mocenigo e la Querini Stampalia sono tra quelli che chiudono.",
+        "Il mercato di Rialto è aperto, la pescheria no. Gli elenchi qui sotto seguono gli orari di ciascun luogo, per il prossimo lunedì."
+      ]
+    }
+  },
+  "night": {
+    "en": {
+      "label": "Evenings",
+      "title": "Venice at night: concerts, opera and late museums this week",
+      "desc": "Things to do in Venice in the evening: opera, concerts, plays, films and talks starting from 6pm over the next seven days, plus museums open late.",
+      "h1": "Venice at night",
+      "intro": [
+        "Venice empties out in the evening once the day-trippers leave, and that is the best time to walk it. For a night out there is opera and ballet at La Fenice, baroque concerts in churches and scuole, and a spritz with cicchetti in the bacari around Rialto and Cannaregio, which usually close earlier than bars elsewhere.",
+        "Below is everything listed that starts from 6pm over the next seven days, day by day, and the museums that stay open into the evening."
+      ]
+    },
+    "it": {
+      "label": "La sera",
+      "title": "Venezia di sera: concerti, opera e musei aperti la sera questa settimana",
+      "desc": "Cosa fare a Venezia la sera: opera, concerti, teatro, film e incontri dalle 18 nei prossimi sette giorni, più i musei aperti fino a tardi.",
+      "h1": "Venezia di sera",
+      "intro": [
+        "La sera Venezia si svuota, quando se ne vanno i turisti in giornata, ed è il momento migliore per camminarla. Per uscire ci sono opera e balletto alla Fenice, concerti barocchi in chiese e scuole, e uno spritz con i cicchetti nei bacari intorno a Rialto e in Cannaregio, che di solito chiudono prima dei locali di altre città.",
+        "Qui sotto trovi tutto quello che in elenco inizia dalle 18 nei prossimi sette giorni, giorno per giorno, e i musei aperti fino a sera."
+      ]
+    }
+  },
+  "freeSunday": {
+    "en": "Sunday {date} is the first Sunday of the month: the state museums, such as the Gallerie dell'Accademia, are usually free with Domenica al museo (the civic museums, including the Doge's Palace, are not).",
+    "it": "Domenica {date} è la prima domenica del mese: i musei statali, come le Gallerie dell'Accademia, di solito sono gratuiti con Domenica al museo (i musei civici, tra cui Palazzo Ducale, no)."
+  }
+}

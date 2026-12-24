@@ -1,0 +1,95 @@
+{
+  "rainy-day": {
+    "en": {
+      "label": "Rainy day",
+      "title": "Rainy day in Rome: museums, exhibitions and indoor events today",
+      "desc": "What to do in Rome when it rains: museums open today with their hours, exhibitions on now, covered markets, and concerts, plays and films indoors today and tomorrow.",
+      "h1": "Rainy day in Rome",
+      "intro": [
+        "Rome has more indoor sights than anyone can see in a week, so a wet day is no loss. The Vatican Museums, the Capitoline Museums, the Galleria Borghese (booking needed) and the four sites of the National Roman Museum are all good for hours, and most of Rome's churches, full of Caravaggios and mosaics, are free to walk into. In the Pantheon you can watch the rain fall through the open oculus onto the floor.",
+        "For lunch, the covered markets at Testaccio and Trionfale have street-food stalls as well as produce. November is usually the wettest month. Everything below is for today and tomorrow, with each place's own hours."
+      ]
+    },
+    "it": {
+      "label": "Giornata di pioggia",
+      "title": "Pioggia a Roma: musei, mostre ed eventi al chiuso oggi",
+      "desc": "Cosa fare a Roma quando piove: i musei aperti oggi con gli orari, le mostre in corso, i mercati coperti e concerti, spettacoli e film al chiuso oggi e domani.",
+      "h1": "Una giornata di pioggia a Roma",
+      "intro": [
+        "Roma ha più cose da vedere al chiuso di quante se ne possano visitare in una settimana, quindi una giornata di pioggia non è persa. Musei Vaticani, Musei Capitolini, Galleria Borghese (su prenotazione) e le quattro sedi del Museo Nazionale Romano tengono occupati per ore, e quasi tutte le chiese di Roma, piene di Caravaggio e mosaici, sono a ingresso libero. Al Pantheon si può guardare la pioggia che cade dall'oculo fino al pavimento.",
+        "Per pranzo, i mercati coperti di Testaccio e Trionfale hanno banchi di cibo da strada oltre a frutta e verdura. Novembre di solito è il mese più piovoso. Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
+      ]
+    },
+    "covered": ["rm-testaccio", "rm-trionfale", "rm-esquilino"]
+  },
+  "sunday": {
+    "en": {
+      "label": "Sunday",
+      "title": "Sunday in Rome: what's open, markets and events",
+      "desc": "What to do in Rome on Sunday: events, Porta Portese and the other Sunday markets, and which museums are open, with hours. Updated every day.",
+      "h1": "Sunday in Rome",
+      "intro": [
+        "On Sunday mornings Rome heads to Porta Portese, the huge flea market in Trastevere, or to St Peter's Square, where the Pope usually says the Angelus from his window at noon. The Vatican Museums are closed on Sundays except the last one of the month, when entry is free (and the queue is long). On the first Sunday of the month the state museums and sites are usually free too, with Domenica al museo.",
+        "Most neighbourhood food markets are closed and some churches only open to visitors after morning Mass. Sunday lunch is long and late, so book if you have a trattoria in mind. Below: what is on this Sunday, the markets on the next few Sundays, and which museums open."
+      ]
+    },
+    "it": {
+      "label": "Domenica",
+      "title": "Domenica a Roma: cosa è aperto, mercati ed eventi",
+      "desc": "Cosa fare a Roma la domenica: eventi, Porta Portese e gli altri mercati della domenica e quali musei sono aperti, con gli orari. Aggiornato ogni giorno.",
+      "h1": "Domenica a Roma",
+      "intro": [
+        "La domenica mattina Roma va a Porta Portese, il grande mercato delle pulci di Trastevere, o in piazza San Pietro, dove a mezzogiorno di solito il Papa recita l'Angelus dalla finestra. I Musei Vaticani sono chiusi la domenica tranne l'ultima del mese, quando l'ingresso è gratuito (e la fila lunga). La prima domenica del mese di solito sono gratuiti anche musei e siti statali, con Domenica al museo.",
+        "Quasi tutti i mercati rionali sono chiusi e alcune chiese aprono ai visitatori solo dopo la messa del mattino. Il pranzo della domenica è lungo e tardi: se hai in mente una trattoria, prenota. Qui sotto: cosa c'è questa domenica, i mercati delle prossime domeniche e quali musei sono aperti."
+      ]
+    }
+  },
+  "monday": {
+    "en": {
+      "label": "Monday",
+      "title": "What's open on Monday in Rome: museums and markets",
+      "desc": "Many Rome museums close on Mondays. Here is which museums and sites are open on Monday, with hours, plus markets and events.",
+      "h1": "What's open on Monday in Rome",
+      "intro": [
+        "On Mondays many of Rome's state museums close, including the Galleria Borghese, Castel Sant'Angelo, Palazzo Barberini and the National Roman Museum. But the biggest sights stay open: the Colosseum, Roman Forum and Palatine, the Pantheon and the Vatican Museums, along with the Capitoline Museums and the Ara Pacis, and the churches.",
+        "Monday is a normal market day, with Campo de' Fiori and the covered neighbourhood markets open in the morning. The lists below come from each place's own hours, for the coming Monday."
+      ]
+    },
+    "it": {
+      "label": "Lunedì",
+      "title": "Cosa è aperto il lunedì a Roma: musei e mercati",
+      "desc": "Molti musei di Roma chiudono il lunedì. Ecco quali musei e siti sono aperti il lunedì, con gli orari, più mercati ed eventi.",
+      "h1": "Cosa è aperto il lunedì a Roma",
+      "intro": [
+        "Il lunedì molti musei statali di Roma sono chiusi, tra cui Galleria Borghese, Castel Sant'Angelo, Palazzo Barberini e il Museo Nazionale Romano. Ma i luoghi più grandi restano aperti: Colosseo, Foro Romano e Palatino, il Pantheon e i Musei Vaticani, insieme ai Musei Capitolini, all'Ara Pacis e alle chiese.",
+        "Il lunedì è un normale giorno di mercato, con Campo de' Fiori e i mercati rionali coperti aperti la mattina. Gli elenchi qui sotto seguono gli orari di ciascun luogo, per il prossimo lunedì."
+      ]
+    }
+  },
+  "night": {
+    "en": {
+      "label": "Evenings",
+      "title": "Rome at night: concerts, theatre and late museums this week",
+      "desc": "Things to do in Rome in the evening: concerts, plays, opera, films and talks starting from 6pm over the next seven days, plus museums open late.",
+      "h1": "Rome at night",
+      "intro": [
+        "Rome eats late: aperitivo from around 7pm, dinner from 8:30 or 9. Concerts at the Auditorium Parco della Musica and plays at theatres such as the Argentina and the Quirino usually start between 8 and 9pm, and the squares and fountains are at their best after dark.",
+        "Below is everything listed that starts from 6pm over the next seven days, day by day, and the museums that stay open into the evening."
+      ]
+    },
+    "it": {
+      "label": "La sera",
+      "title": "Roma di sera: concerti, teatro e musei aperti la sera questa settimana",
+      "desc": "Cosa fare a Roma la sera: concerti, teatro, opera, film e incontri dalle 18 nei prossimi sette giorni, più i musei aperti fino a tardi.",
+      "h1": "Roma di sera",
+      "intro": [
+        "A Roma si cena tardi: aperitivo dalle 19 circa, cena dalle 20:30 o dalle 21. I concerti all'Auditorium Parco della Musica e gli spettacoli in teatri come l'Argentina e il Quirino di solito iniziano tra le 20 e le 21, e piazze e fontane danno il meglio dopo il tramonto.",
+        "Qui sotto trovi tutto quello che in elenco inizia dalle 18 nei prossimi sette giorni, giorno per giorno, e i musei aperti fino a sera."
+      ]
+    }
+  },
+  "freeSunday": {
+    "en": "Sunday {date} is the first Sunday of the month: the state museums and sites, including the Colosseum, Roman Forum and Palatine, the Galleria Borghese and Castel Sant'Angelo, are usually free with Domenica al museo, several of them with booking.",
+    "it": "Domenica {date} è la prima domenica del mese: musei e siti statali, tra cui Colosseo, Foro Romano e Palatino, Galleria Borghese e Castel Sant'Angelo, di solito sono gratuiti con Domenica al museo, alcuni su prenotazione."
+  }
+}

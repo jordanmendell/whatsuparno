@@ -36,6 +36,8 @@ function aboutText(lang) {
 }
 // Saturday and Sunday of this weekend (today and tomorrow when it is already Saturday; just today on a Sunday).
 function weekendDays() { const t0 = romeToday(), dow = new Date(t0).getUTCDay(); return dow === 0 ? [t0] : dow === 6 ? [t0, t0 + 864e5] : [t0 + (6 - dow) * 864e5, t0 + (7 - dow) * 864e5]; }
+const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night'];
+const MONTH_SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -81,7 +83,7 @@ function nextDate(it) {
 }
 const weeklyOnly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months && !s.season;
 
-function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, localTips = () => ({}), city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
+function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, localTips = () => ({}), themes = {}, city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
   // This city's name in the titles and text below, and its home address ("/" for Florence, "/rome" for Rome).
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
@@ -221,6 +223,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       return page((li ? 'Cosa fare a ' + CIT + ' questo fine settimana' : 'What\u2019s on in ' + CEN + ' this weekend') + ' (' + span + ') \u00b7 ' + SITE,
         li ? 'Concerti, spettacoli, mostre, film, mercati e incontri a ' + CIT + ' questo fine settimana, ' + span + '.' : 'Concerts, plays, exhibitions, films, markets and talks in ' + CEN + ' this weekend, ' + span + '.');
     }
+    const th = u.get('t');
+    if (th && themeOk(th)) { keep.set('t', th); keep.sort(); const tm = themeMeta(th, lang); return page(tm.title + ' \u00b7 ' + SITE, tm.desc, { ogTitle: tm.title }); }
     const cat = u.get('cat'), catL = cat && CAT_LABEL[cat] ? CAT_LABEL[cat][li] : '';
     const d = /^\d{4}-\d{2}-\d{2}$/.test(u.get('d') || '') && Number.isFinite(Date.parse(u.get('d'))) ? u.get('d') : '';
     const mo = u.get('view') === 'month' && !d && /^\d{4}-\d{2}$/.test(u.get('m') || '') ? u.get('m') : '';
@@ -265,6 +269,13 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const id = u.get('e'), p = id ? '' : u.get('p') || '', key = (id ? 'e:' + id : 'p:' + p) + '|' + (CAT_PAGE[u.get('cat')] ? 'c:' + u.get('cat') : '') + '|' + lang;
     const day = /^\d{4}-\d{2}-\d{2}$/.test(u.get('d') || '') ? Date.parse(u.get('d') + 'T00:00:00Z') : NaN;
     const cat = CAT_PAGE[u.get('cat')] && !id && !p && !u.get('d') ? u.get('cat') : '';
+    const th = !id && !p && u.get('t');
+    if (th && themeOk(th)) {
+      const dk = 't:' + th + '|' + lang + '|' + romeToday();
+      if (bodies.has(dk)) return bodies.get(dk);
+      const r = theme(th, lang), o = '<div id="ssr" class="ssr">' + r.html + '</div>';
+      bodies.set(dk, o); return o;
+    }
     if (u.get('q') || u.get('m') || (u.get('cat') && !cat) || u.get('view') === 'month' || (u.get('d') && !(day >= romeToday() && day < romeToday() + 366 * 864e5))) return '';   // searches, month and category views: the script draws them
     const dkey = key + '|' + (Number.isFinite(day) ? 'd:' + u.get('d') : romeToday());   // home and weekend lists move on each day
     if (bodies.has(dkey)) return bodies.get(dkey);
@@ -277,6 +288,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const catLinks = () => { const up = upcoming(), has = (c) => up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it));
       const l = Object.keys(CAT_PAGE).filter(has).map((c) => '<a href="' + P + '?cat=' + c + ql + '">' + esc(CAT_PAGE[c][lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a>');
       return '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT : 'Everything on in ' + CEN) + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a>' + (l.length ? ' \u00b7 ' + l.join(' \u00b7 ') : '') + '</p>'; };
+    const themeLinks = () => { const l = themeSlugs(); return l.length ? '<p>' + (li ? 'Guide: ' : 'Guides: ') + l.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>' : ''; };
     let out = '';
     if (id) {
       const it = getIndex().get(id);
@@ -318,7 +330,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         return m ? (it ? '<a href="' + P + '?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(m[1]) + '</a>' : esc(m[1])) : esc(part);
       }).join('') + '</p>').join('') + '<p>\u2013 Dante</p>' : '';
       out = '<h1>' + esc(HOME_TITLE[lang]) + '</h1><p>' + esc(HOME_DESC[lang]) + '</p>' + sumHtml +
-        '<p><a href="' + pq('weekend') + '">' + (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' + catLinks() +
+        '<p><a href="' + pq('weekend') + '">' + (li ? 'Questo fine settimana a ' + CIT + '' : 'This weekend in ' + CEN + '') + '</a> \u00b7 ' + [1, 2, 3, 4, 5, 6].map(dl).join(' \u00b7 ') + '</p>' + catLinks() + themeLinks() +
         list(li ? 'Prossimi eventi a ' + CIT + '' : 'Coming up in ' + CEN + '', ev.filter((x) => x.it.cat !== 'exhibition').slice(0, 150).map((x) => x.it)) +
         list(li ? 'Mostre in corso' : 'Exhibitions on now', ev.filter((x) => x.it.cat === 'exhibition').map((x) => x.it).sort(byName)) +
         list(li ? 'Mercati' : 'Markets', up.map((x) => x.it).filter(isMarket).sort(byName)) +
@@ -331,6 +343,149 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     return out;
   }
 
+  // ---------- theme pages (?t=rainy-day, ?t=sunday, ?t=monday, ?t=night, ?t=january … ?t=december) ----------
+  // Landing pages for what people search for ("rainy day in Florence", "Florence in March"): a written introduction from
+  // guides/<prefix>-themes.json (English and Italian) and lists built from the live listings, so they move on each day.
+  // A city has only the pages its texts file has words for.
+  const themeOk = (t) => THEME_KEYS.includes(t) ? !!(themes[t] && themes[t].en) : MONTH_SLUGS.includes(t) ? !!(themes.months && themes.months[MONTH_SLUGS.indexOf(t) + 1]) : false;
+  const themeSlugs = () => THEME_KEYS.concat(MONTH_SLUGS).filter(themeOk);
+  // The month's next run: this month from today, otherwise that month this year or next.
+  function monthWindow(t) {
+    const mi = MONTH_SLUGS.indexOf(t) + 1, t0 = romeToday(), d0 = new Date(t0), cm = d0.getUTCMonth() + 1, y = d0.getUTCFullYear() + (mi < cm ? 1 : 0);
+    return { mi, y, start: mi === cm ? t0 : Date.UTC(y, mi - 1, 1), end: Date.UTC(y, mi, 1) };
+  }
+  const monthName = (mi, lang) => new Date(Date.UTC(2000, mi - 1, 1)).toLocaleDateString(LOC(lang), { month: 'long', timeZone: 'UTC' });
+  const aMonth = (mi) => (/^a/.test(monthName(mi, 'it')) ? 'ad ' : 'a ') + monthName(mi, 'it');   // "a gennaio", "ad aprile"
+  // Short name for links: "Rainy day", "Florence in January".
+  function themeLabel(t, lang) {
+    if (MONTH_SLUGS.includes(t)) { const mi = MONTH_SLUGS.indexOf(t) + 1; return lang === 'it' ? CIT + ' ' + aMonth(mi) : CEN + ' in ' + monthName(mi, 'en'); }
+    const x = themes[t] || {}; return (x[lang] && x[lang].label) || (x.en && x.en.label) || t;
+  }
+  function themeMeta(t, lang) {
+    if (MONTH_SLUGS.includes(t)) {
+      const { mi, y } = monthWindow(t), mn = monthName(mi, lang);
+      return lang === 'it'
+        ? { title: CIT + ' ' + aMonth(mi) + ' ' + y + ': eventi, mostre e cosa fare', h1: CIT + ' ' + aMonth(mi) + ' ' + y, desc: 'Cosa fare a ' + CIT + ' ' + aMonth(mi) + ' ' + y + ': concerti, teatro, mostre, mercati e le feste e tradizioni del mese, con date e luoghi.' }
+        : { title: CEN + ' in ' + mn + ' ' + y + ': events, exhibitions and what\u2019s on', h1: CEN + ' in ' + mn + ' ' + y, desc: 'What\u2019s on in ' + CEN + ' in ' + mn + ' ' + y + ': concerts, theatre, exhibitions, markets and the month\u2019s festivals and traditions, with dates and places.' };
+    }
+    const x = themes[t][lang] || themes[t].en;
+    return { title: x.title, h1: x.h1 || x.title, desc: x.desc };
+  }
+  // Easter Sunday (Gregorian, anonymous algorithm), as a UTC midnight.
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return Date.UTC(y, mo - 1, da);
+  }
+  // The page's text and lists (no wrapper): used for the server's copy of the page and by the page itself (/api/<city>/theme).
+  function theme(t, lang) {
+    if (!themeOk(t)) return null;
+    const li = lang === 'it' ? 1 : 0, ql = li ? '&lang=it' : '', tm = themeMeta(t, lang), all = [...new Set(getIndex().values())], t0 = romeToday();
+    const say = (en, it) => li ? it : en;
+    const dayName = (ms) => { const x = new Date(ms).toLocaleDateString(LOC(lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); return x.charAt(0).toUpperCase() + x.slice(1); };
+    const sched = (it, ms) => (it.schedules || []).find((s) => schedMatches(s, ms));
+    const span = (s) => s && s.from ? hhmm(s.from, lang) + (s.to ? '\u2013' + hhmm(s.to, lang) : '') : '';
+    const link = (it) => '<a href="' + P + '?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(cut(pick(it.title, lang), 110)) + '</a>';
+    const li_ = (it, bits) => { bits = bits.filter(Boolean); return '<li>' + link(it) + (bits.length ? ' <span>' + esc(bits.join(' \u00b7 ')) + '</span>' : '') + '</li>'; };
+    const rowAt = (ms) => (it) => li_(it, [span(sched(it, ms)), clean(it.where)]);
+    const ul = (rows) => rows.length ? '<ul>' + rows.join('') + '</ul>' : '';
+    const byName = (a, b) => clean(pick(a.title, lang)).localeCompare(clean(pick(b.title, lang)));
+    const byTime = (ms) => (a, b) => String((sched(a, ms) || {}).from || '99').localeCompare(String((sched(b, ms) || {}).from || '99'));
+    const isEvent = (it) => !isMarket(it) && it.cat !== 'museum' && it.cat !== 'eat';
+    const museums = all.filter((it) => it.cat === 'museum');
+    const markets = all.filter(isMarket);
+    const weekly = (it) => (it.schedules || []).some(weeklyOnly);
+    const para = (s) => '<p>' + esc(s) + '</p>';
+    const shortD = (ms) => new Date(ms).toLocaleDateString(LOC(lang), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const fill = (s, ms) => String(s || '').replace('{date}', new Date(ms).toLocaleDateString(LOC(lang), { day: 'numeric', month: 'long', timeZone: 'UTC' }));
+    const isFirstSun = (ms) => new Date(ms).getUTCDay() === 0 && new Date(ms).getUTCDate() <= 7;
+    const freeSun = (ms) => themes.freeSunday && themes.freeSunday[lang] ? para(fill(themes.freeSunday[lang], ms)) : '';
+    let out = '<h1>' + esc(tm.h1) + '</h1>';
+    const intro = MONTH_SLUGS.includes(t) ? themes.months[MONTH_SLUGS.indexOf(t) + 1][lang] || themes.months[MONTH_SLUGS.indexOf(t) + 1].en : (themes[t][lang] || themes[t].en).intro;
+    out += '<div class="tintro">' + (intro || []).map(para).join('');
+    // Museums open on a day, with that day's hours, and the ones that are closed.
+    const museumLists = (ms, openH, closedH) => {
+      const open = museums.filter((it) => sched(it, ms)).sort(byName), shut = museums.filter((it) => !sched(it, ms)).sort(byName);
+      return (open.length ? '<h3>' + esc(openH) + '</h3>' + ul(open.map(rowAt(ms))) : '<p>' + esc(say('No museums listed as open that day.', 'Nessun museo in elenco risulta aperto quel giorno.')) + '</p>') +
+        (shut.length ? '<p class="tshut"><strong>' + esc(closedH) + ':</strong> ' + shut.map(link).join(', ') + '</p>' : '');
+    };
+    const eventsOn = (ms, keep) => all.filter((it) => isEvent(it) && (!keep || keep(it)) && sched(it, ms)).sort(byTime(ms));
+    if (t === 'rainy-day') {
+      out += '</div>';
+      const tom = t0 + 864e5, indoor = (it) => ['music', 'theatre', 'film', 'talks', 'church'].includes(it.cat) || it.kind === 'bar';
+      out += '<h2>' + esc(say('Museums open today', 'Musei aperti oggi')) + ' (' + esc(dayName(t0)) + ')</h2>' + museumLists(t0, say('Open today', 'Aperti oggi'), say('Closed today', 'Chiusi oggi'));
+      const ex = all.filter((it) => it.cat === 'exhibition' && isEvent(it) && sched(it, t0)).sort(byName);
+      if (ex.length) out += '<h2>' + esc(say('Exhibitions on now', 'Mostre in corso')) + '</h2>' + ul(ex.map((it) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
+      for (const [ms, h] of [[t0, say('Indoors today: concerts, theatre, films and talks', 'Al chiuso oggi: concerti, teatro, film e incontri')], [tom, say('Indoors tomorrow', 'Al chiuso domani') + ' (' + dayName(tom) + ')']]) {
+        const ev = eventsOn(ms, indoor).slice(0, 120);
+        if (ev.length) out += '<h2>' + esc(h) + '</h2>' + ul(ev.map(rowAt(ms)));
+      }
+      const cov = (themes[t].covered || []).map((id) => getIndex().get(id)).filter(Boolean);
+      if (cov.length) out += '<h2>' + esc(say('Covered markets', 'Mercati coperti')) + '</h2>' + ul(cov.map((it) => li_(it, [cut(whenText(it, lang), 80), clean(it.where)])));
+    } else if (t === 'sunday' || t === 'monday') {
+      const want = t === 'sunday' ? 0 : 1, dow = new Date(t0).getUTCDay(), day = t0 + ((want - dow + 7) % 7) * 864e5;
+      if (t === 'sunday' && isFirstSun(day)) out += freeSun(day);
+      out += '</div><h2>' + esc(dayName(day)) + '</h2>';
+      if (t === 'monday') out += museumLists(day, say('Museums open on Monday', 'Musei aperti il lunedì'), say('Closed on Monday', 'Chiusi il lunedì'));
+      const ev = eventsOn(day).slice(0, 150), mk = markets.filter((it) => sched(it, day)).sort(byName);
+      if (ev.length) out += '<h3>' + esc(say('Events', 'Eventi')) + '</h3>' + ul(ev.map(rowAt(day)));
+      if (mk.length) out += '<h3>' + esc(say('Markets', 'Mercati')) + '</h3>' + ul(mk.map(rowAt(day)));
+      if (t === 'sunday') {
+        out += museumLists(day, say('Museums open on Sunday', 'Musei aperti la domenica'), say('Closed that Sunday', 'Chiusi quella domenica'));
+        // The markets that only come round on some Sundays (antiques, crafts, organic…), for the next four.
+        const every = (it) => [1, 2, 3, 4, 5].every((k) => sched(it, day + k * 7 * 864e5));
+        let more = '';
+        for (let k = 1; k <= 4; k++) {
+          const ms = day + k * 7 * 864e5, mks = markets.filter((it) => sched(it, ms) && !every(it)).sort(byName);
+          if (mks.length) more += '<h3>' + esc(dayName(ms)) + '</h3>' + ul(mks.map(rowAt(ms)));
+        }
+        if (more) out += '<h2>' + esc(say('Markets on the next Sundays', 'I mercati delle prossime domeniche')) + '</h2>' + more;
+      }
+    } else if (t === 'night') {
+      out += '</div>';
+      for (let k = 0; k < 7; k++) {
+        const ms = t0 + k * 864e5, ev = eventsOn(ms, (it) => { const s = sched(it, ms); return s && s.from && s.from >= '18:00'; }).slice(0, 80);
+        if (ev.length) out += '<h2>' + esc(k === 0 ? say('Tonight', 'Stasera') + ', ' + dayName(ms) : dayName(ms)) + '</h2>' + ul(ev.map(rowAt(ms)));
+      }
+      const late = museums.map((it) => ({ it, days: [0, 1, 2, 3, 4, 5, 6].map((k) => t0 + k * 864e5).filter((ms) => { const s = sched(it, ms); return s && s.to && s.to >= '20:00'; }) })).filter((x) => x.days.length).sort((a, b) => byName(a.it, b.it));
+      if (late.length) out += '<h2>' + esc(say('Museums open in the evening', 'Musei aperti la sera')) + '</h2>' + ul(late.map(({ it, days }) => li_(it, [days.map((ms) => shortD(ms) + ' ' + say('until', 'fino alle') + ' ' + hhmm(sched(it, ms).to, lang)).join(', '), clean(it.where)])));
+    } else {
+      // A month: the month's traditions, then everything listed for it (venues publish a few weeks ahead, so far months are thin).
+      const w = monthWindow(t), days = []; for (let ms = w.start; ms < w.end; ms += 864e5) days.push(ms);
+      const eas = easter(w.y);
+      if (themes.easter && themes.easter[lang] && eas >= w.start && eas < w.end) out += para(fill(themes.easter[lang], eas));
+      const fs = days.find(isFirstSun); if (fs) out += freeSun(fs);
+      out += '</div>';
+      const first = (it) => days.find((ms) => sched(it, ms));
+      const evs = all.filter(isEvent).map((it) => ({ it, ms: first(it) })).filter((x) => x.ms !== undefined);
+      const order = ['music', 'theatre', 'exhibition', 'film', 'talks', 'church', 'festival', ''];
+      const group = (it) => order.includes(it.cat) ? it.cat : '';
+      let any = false;
+      for (const g of order) {
+        const rows = evs.filter((x) => group(x.it) === g);
+        if (!rows.length) continue;
+        any = true;
+        const name = g ? CAT_LABEL[g][li] : say('Other events', 'Altri eventi');
+        if (g === 'exhibition') out += '<h2>' + esc(say('Exhibitions', 'Mostre')) + '</h2>' + ul(rows.map((x) => x.it).sort(byName).slice(0, 80).map((it) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
+        else out += '<h2>' + esc(name) + '</h2>' + ul(rows.sort((a, b) => a.ms - b.ms || byTime(a.ms)(a.it, b.it)).slice(0, 80).map(({ it, ms }) => li_(it, [shortD(ms) + (span(sched(it, ms)) ? ', ' + span(sched(it, ms)) : ''), clean(it.where)])));
+      }
+      if (!any) out += para(say('Venues publish their programmes a few weeks ahead, so nothing is listed for ' + monthName(w.mi, lang) + ' yet. The markets and museums below are on as usual; check back nearer the time for concerts, plays and exhibitions.',
+        'I luoghi pubblicano i programmi poche settimane prima, quindi per ' + monthName(w.mi, lang) + ' non c\u2019è ancora niente in elenco. I mercati e i musei qui sotto ci sono come sempre; ripassa più avanti per concerti, spettacoli e mostre.'));
+      const special = markets.filter((it) => !weekly(it) || it.kind === 'christmas').map((it) => ({ it, dates: days.filter((ms) => sched(it, ms)) })).filter((x) => x.dates.length).sort((a, b) => a.dates[0] - b.dates[0]);
+      if (special.length) out += '<h2>' + esc((li ? 'Mercati e fiere ' + aMonth(w.mi) : 'Markets and fairs in ' + monthName(w.mi, lang))) + '</h2>' + ul(special.map(({ it, dates }) => li_(it, [dates.length > 4 ? shortD(dates[0]) + ' \u2013 ' + shortD(dates[dates.length - 1]) : dates.map(shortD).join(', '), clean(it.where)])));
+      const wk = markets.filter((it) => weekly(it) && it.kind !== 'christmas' && days.some((ms) => sched(it, ms))).sort(byName);
+      if (wk.length) out += '<h3>' + esc(say('Weekly markets', 'Mercati settimanali')) + '</h3><p>' + wk.map(link).join(' \u00b7 ') + '</p>';
+      if (museums.length) out += '<p><a href="' + P + '?cat=museum' + ql + '">' + esc(CAT_PAGE.museum[lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a></p>';
+      out += '<p><a href="' + P + '?view=month&amp;m=' + isoDay(Date.UTC(w.y, w.mi - 1, 1)).slice(0, 7) + ql + '">' + esc(say('Day-by-day calendar for ', 'Calendario giorno per giorno di ') + monthName(w.mi, lang) + ' ' + w.y) + '</a></p>';
+    }
+    // Every other theme page, so each is reachable from the others.
+    const others = themeSlugs().filter((x) => x !== t);
+    if (others.length) out += '<h2>' + esc(say('More guides to ', 'Altre guide di ') + (li ? CIT : CEN)) + '</h2><p class="tmore">' + others.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>';
+    return { title: tm.title + ' \u00b7 ' + SITE, h1: tm.h1, html: out };
+  }
+  // The theme pages for links (the home page's "Guides" row): their address and short name in each language.
+  const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') } }));
+
   // Every page with a future date, in English and Italian; the Italian address is listed as the English page's alternate.
   // A city that isn't listed yet (cities.js) has no entries. `entriesOnly` gives just the <url> lines, for one sitemap of every city.
   function sitemap(reqOrigin, entriesOnly) {
@@ -338,14 +493,15 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const origin = fixedOrigin || reqOrigin || '', paths = [P, P + '?p=weekend', P + '?p=markets', P + '?p=about'];
     const up = upcoming();
     for (const c of Object.keys(CAT_PAGE)) if (up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it))) paths.push(P + '?cat=' + c);
+    for (const t of themeSlugs()) paths.push(P + '?t=' + t);
     for (let i = 1; i <= 14; i++) paths.push(P + '?d=' + isoDay(romeToday() + i * 864e5));
     for (const { it } of up) paths.push(P + '?e=' + encodeURIComponent(it.slug || it.id));
-    const itOf = (pth) => pth === P ? P + '?lang=it' : pth.startsWith(P + '?d=') ? pth + '&lang=it' : pth.startsWith(P + '?p=') ? P + '?lang=it&' + pth.slice(P.length + 1) : pth + '&lang=it';   // the same address as that page's canonical link
+    const itOf = (pth) => pth === P ? P + '?lang=it' : pth.startsWith(P + '?d=') ? pth + '&lang=it' : pth.startsWith(P + '?p=') || pth.startsWith(P + '?t=') ? P + '?lang=it&' + pth.slice(P.length + 1) : pth + '&lang=it';   // the same address as that page's canonical link
     const entry = (loc, pth) => '<url><loc>' + esc(loc) + '</loc>' + ['en', 'it', 'x-default'].map((hl) => '<xhtml:link rel="alternate" hreflang="' + hl + '" href="' + esc(origin + (hl === 'it' ? itOf(pth) : pth)) + '"/>').join('') + '</url>';
     const lines = paths.map((pth) => entry(origin + pth, pth) + '\n' + entry(origin + itOf(pth), pth)).join('\n');
     return entriesOnly ? lines : SITEMAP_HEAD + lines + '\n</urlset>\n';
   }
-  return { head, body, sitemap, invalidate };
+  return { head, body, sitemap, invalidate, theme, themeList };
 }
 
 const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
