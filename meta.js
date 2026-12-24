@@ -83,7 +83,7 @@ function nextDate(it) {
 }
 const weeklyOnly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months && !s.season;
 
-function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, good = () => null, localTips = () => ({}), themes = {}, city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
+function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, good = () => null, localTips = () => ({}), themes = {}, top = null, others = () => [], city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
   // This city's name in the titles and text below, and its home address ("/" for Florence, "/rome" for Rome).
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
@@ -207,6 +207,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   // The <head> tags for a page URL. origin is "https://host" (from the request) unless a fixed one is set.
   function head(url, reqOrigin) {
     const origin = fixedOrigin || reqOrigin || '', u = url.searchParams, lang = u.get('lang') === 'it' ? 'it' : 'en', li = lang === 'it' ? 1 : 0;
+    if (url.pathname === topPath && topOk()) return { lang, html: topHead(lang, origin) };
     const id = u.get('e');
     if (id) { const it = getIndex().get(id); if (it) return { lang, html: listingHead(it, origin, lang) }; }
     const img = { url: origin + '/share/share.png', w: 1200, h: 630 }, imgAlt = SITE + ' \u00b7 ' + TAGLINE[lang];
@@ -271,6 +272,11 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const id = u.get('e'), p = id ? '' : u.get('p') || '', key = (id ? 'e:' + id : 'p:' + p) + '|' + (CAT_PAGE[u.get('cat')] ? 'c:' + u.get('cat') : '') + '|' + lang;
     const day = /^\d{4}-\d{2}-\d{2}$/.test(u.get('d') || '') ? Date.parse(u.get('d') + 'T00:00:00Z') : NaN;
     const cat = CAT_PAGE[u.get('cat')] && !id && !p && !u.get('d') ? u.get('cat') : '';
+    if (url.pathname === topPath && topOk()) {
+      const tk = 'top|' + lang + '|' + romeToday();
+      if (!bodies.has(tk)) bodies.set(tk, '<div id="ssr" class="ssr">' + topList(lang).html + '</div>');
+      return bodies.get(tk);
+    }
     const th = !id && !p && u.get('t');
     if (th && themeOk(th)) {
       const dk = 't:' + th + '|' + lang + '|' + romeToday();
@@ -290,13 +296,14 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const catLinks = () => { const up = upcoming(), has = (c) => up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it));
       const l = Object.keys(CAT_PAGE).filter(has).map((c) => '<a href="' + P + '?cat=' + c + ql + '">' + esc(CAT_PAGE[c][lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a>');
       return '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT : 'Everything on in ' + CEN) + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a>' + (l.length ? ' \u00b7 ' + l.join(' \u00b7 ') : '') + '</p>'; };
-    const themeLinks = () => { const l = themeSlugs(); return l.length ? '<p>' + (li ? 'Guide: ' : 'Guides: ') + l.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>' : ''; };
+    const themeLinks = () => { const l = themeSlugs(); return l.length || topOk() ? '<p>' + (li ? 'Guide: ' : 'Guides: ') + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (l.length ? ' \u00b7 ' : '') : '') + l.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>' : ''; };
     let out = '';
     if (id) {
       const it = getIndex().get(id);
       if (!it) return '';
       const w = whenText(it, lang), where = clean(it.where), d = clean(descOf(it, lang));
-      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') + tipsHtml(it, lang) + guideHtml(it, lang) + goodHtml(it, lang) +
+      const tp = topPos(it.id);
+      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (tp ? '<p><a href="' + esc(topUrl(lang)) + '#n' + tp + '">' + esc(topTag(tp, lang)) + '</a></p>' : '') + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') + tipsHtml(it, lang) + guideHtml(it, lang) + goodHtml(it, lang) +
         (it.link && /^https?:\/\//.test(it.link) ? '<p><a href="' + esc(it.link) + '" rel="noopener">' + (li ? 'Sito ufficiale' : 'Official page') + '</a></p>' : '') + '</article>' +
         '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
     } else if (cat) {
@@ -486,9 +493,97 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     }
     // Every other theme page, so each is reachable from the others.
     const others = themeSlugs().filter((x) => x !== t);
-    if (others.length) out += '<h2>' + esc(say('More guides to ', 'Altre guide di ') + (li ? CIT : CEN)) + '</h2><p class="tmore">' + others.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>';
+    if (others.length || topOk()) out += '<h2>' + esc(say('More guides to ', 'Altre guide di ') + (li ? CIT : CEN)) + '</h2><p class="tmore">' + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (others.length ? ' \u00b7 ' : '') : '') + others.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>';
     return { title: tm.title + ' \u00b7 ' + SITE, h1: tm.h1, html: out };
   }
+  // ---------- top things to do (/things-to-do, /rome/things-to-do …) ----------
+  // Dante's ordered list of the best things to do in the city (guides/<prefix>-top.json). Items with an id are listings, so
+  // their hours, price and tips come from the live data; items with a place have no listing and get a Directions link.
+  // Events coming up at an item's place (its "match" words in the event's place) show under it as "On here".
+  const topItems = () => top && Array.isArray(top.items) ? top.items.filter((x) => x && x.title && x.text) : [];
+  const topOk = () => topItems().length > 0;
+  const topPath = (P === '/' ? '' : P) + '/things-to-do';
+  const topUrl = (lang) => topPath + (lang === 'it' ? '?lang=it' : '');
+  const topLabel = () => 'Top ' + topItems().length;
+  function topMeta(lang) {
+    const n = topItems().length, y = new Date(romeToday()).getUTCFullYear();
+    const names = topItems().slice(0, 4).map((x) => clean(pick(x.title, lang)));
+    return lang === 'it'
+      ? { title: 'Le ' + n + ' cose da fare a ' + CIT + ' (' + y + ')', h1: 'Le ' + n + ' cose da fare a ' + CIT, desc: cut('Le ' + n + ' cose da fare a ' + CIT + ' secondo Dante, in ordine: ' + names.join(', ') + '\u2026 con orari aggiornati, prezzi e consigli.', 300) }
+      : { title: 'Top ' + n + ' things to do in ' + CEN + ' (' + y + ')', h1: 'Top ' + n + ' things to do in ' + CEN, desc: cut('Dante\u2019s ' + n + ' best things to do in ' + CEN + ', in order: ' + names.join(', ') + '\u2026 with live opening hours, prices and tips.', 300) };
+  }
+  // Where an item sits in the list (1-based), for the "No. 3 on Dante's top 20" tag on its listing's page; 0 when it isn't on it.
+  const topPos = (id) => { const i = topItems().findIndex((x) => x.id && (x.id === id || (getIndex().get(x.id) || {}).slug === id)); return i + 1; };
+  const topTag = (pos, lang) => lang === 'it' ? 'N. ' + pos + ' nella top ' + topItems().length + ' di Dante' : 'No. ' + pos + ' on Dante\u2019s top ' + topItems().length;
+  function topList(lang) {
+    if (!topOk()) return null;
+    const li = lang === 'it', ql = li ? '&lang=it' : '', say = (en, it) => li ? it : en, t0 = romeToday(), tm = topMeta(lang), ix = getIndex();
+    const all = [...new Set(ix.values())], evs = all.filter((it) => /^feed-/.test(it.id) && it.cat !== 'museum' && it.cat !== 'eat');
+    const shortD = (ms) => new Date(ms).toLocaleDateString(LOC(lang), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const money = (c) => c === 0 ? say('Free', 'Gratis') : '\u20ac' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
+    const listingUrl = (it) => P + '?e=' + encodeURIComponent(it.slug || it.id) + ql;
+    const n = topItems().length, nTop = Math.min(Math.max(+top.top || 10, 1), n);
+    const card = (x, i) => {
+      const it = x.id ? ix.get(x.id) : null, num = i + 1, title = clean(pick(x.title, lang));
+      const where = clean(it ? it.where : x.place && x.place.where), meta = [];
+      if (it) {
+        const today = (it.schedules || []).filter((s) => s.from && schedMatches(s, t0)).sort((a, b) => String(a.from).localeCompare(String(b.from)));
+        const span = (s) => hhmm(s.from, lang) + (s.to ? '\u2013' + hhmm(s.to, lang) : '');
+        meta.push('<span class="tst"></span><span class="hrs">' + esc(today.length ? say('Today ', 'Oggi ') + (it.cat === 'eat' ? today : today.slice(0, 1)).map(span).join(', ') : (it.schedules || []).length ? say('Closed today', 'Chiuso oggi') : cut(whenText(it, lang), 60)) + '</span>');
+        if (typeof it.price === 'number' && it.price >= 0) meta.push(esc(money(it.price)));
+      } else {
+        meta.push('<span class="hrs">' + say('Always open', 'Sempre aperto') + '</span>');
+        if (x.free) meta.push(say('Free', 'Gratis'));
+      }
+      if (where) meta.push(esc(where));
+      const free = it ? it.price === 0 || !!x.free : !!x.free, rain = x.rain != null ? !!x.rain : !!(it && it.cat === 'museum');
+      let h = '<article class="tt" id="n' + num + '"' + (it ? ' data-id="' + esc(it.id) + '"' : '') + ' data-free="' + (free ? 1 : 0) + '" data-rain="' + (rain ? 1 : 0) + '">';
+      if (x.image && x.image.src) h += '<img class="tph" src="' + esc(x.image.src) + '" alt="' + esc(pick(x.image.alt, lang) || title) + '"' + (x.image.w ? ' width="' + (+x.image.w) + '" height="' + (+x.image.h) + '"' : '') + (i > 1 ? ' loading="lazy"' : '') + ' decoding="async">';
+      h += '<h2><span class="n">' + num + '</span>' + esc(title) + '</h2><p class="tm">' + meta.join('<span class="dot"> \u00b7 </span>') + '</p><p>' + esc(pick(x.text, lang)) + '</p>';
+      if (x.also) h += '<p class="also">' + esc(pick(x.also, lang)) + '</p>';
+      const tip = it ? tipsOf(it, lang)[0] : null;
+      if (tip) h += '<div class="gtk"><b>' + (tip.fact ? say('Good to know', 'Buono a sapersi') : say('Dante\u2019s tip', 'Il consiglio di Dante')) + '</b> ' + esc(tip.t) + '</div>';
+      const words = (Array.isArray(x.match) ? x.match : []).map((w) => String(w).toLowerCase()).filter(Boolean);
+      if (words.length) {
+        const on = evs.filter((e) => words.some((w) => (clean(e.where) + ' ' + clean(pick(e.title, 'it'))).toLowerCase().includes(w))).map((e) => ({ e, nd: nextDate(e) })).filter((y) => y.nd && y.nd.s.from && y.nd.ms <= t0 + 14 * 864e5).sort((a, b) => a.nd.ms - b.nd.ms || String(a.nd.s.from || '').localeCompare(String(b.nd.s.from || ''))).slice(0, 2);
+        for (const { e, nd } of on) h += '<a class="onh" href="' + esc(listingUrl(e)) + '"><span>' + say('On here: ', 'Qui: ') + esc(cut(pick(e.title, lang), 80)) + ', ' + esc((nd.ms === t0 ? say('today', 'oggi') : shortD(nd.ms)) + (nd.s.from ? ' ' + hhmm(nd.s.from, lang) : '')) + '</span></a>';
+      }
+      h += '<p class="acts">';
+      if (it) h += '<a class="go" href="' + esc(listingUrl(it)) + '">' + (it.kind === 'market' ? say('Hours, stalls and the full story', 'Orari, banchi e la storia') : it.cat === 'eat' ? say('Hours and details', 'Orari e dettagli') : say('Hours, tickets and directions', 'Orari, biglietti e indicazioni')) + ' \u203a</a>';
+      else if (x.place && (x.place.q || x.place.where)) h += '<a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + esc(encodeURIComponent(x.place.q || x.place.where)) + '" target="_blank" rel="noopener">' + say('Directions', 'Indicazioni') + ' \u2197</a>';
+      if (x.rel) { const r = x.rel.id ? ix.get(x.rel.id) : null, href = r ? listingUrl(r) : x.rel.href ? P + '?' + String(x.rel.href).replace(/^\?/, '') + ql : ''; if (href) h += '<a class="sec" href="' + esc(href) + '">' + esc(pick(x.rel, lang)) + '</a>'; }
+      return h + '</p></article>';
+    };
+    const items = topItems();
+    const checked = /^\d{4}-\d{2}$/.test(top.checked || '') ? new Date(Date.parse(top.checked + '-01')).toLocaleDateString(LOC(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    let out = '<h1>' + esc(tm.h1) + '</h1><div class="tintro">' + [].concat(pick(top.intro, lang) || []).map((x) => '<p>' + esc(x) + '</p>').join('') + '</div>';
+    out += '<p class="tupd">' + esc(say('Checked by Dante', 'Controllato da Dante') + (checked ? ' \u00b7 ' + checked : '')) + '<span id="topnow"></span></p><div class="tchips" id="tchips"></div>';
+    out += '<h2 class="sh">' + esc(say('The top ' + nTop, 'Le prime ' + nTop)) + '</h2>' + items.slice(0, nTop).map(card).join('');
+    if (n > nTop) out += '<h2 class="sh">' + esc(say((n - nTop) + ' more, when you have time', 'Altre ' + (n - nTop) + ', se hai tempo')) + '</h2>' + items.slice(nTop).map((x, i) => card(x, i + nTop)).join('');
+    const more = [[P + (li ? '?lang=it&p=markets' : '?p=markets'), say('Every market and when it runs', 'Tutti i mercati e quando ci sono')]];
+    if (all.some((it) => it.cat === 'museum')) more.push([P + '?cat=museum' + ql, say('All museums, with opening hours', 'Tutti i musei, con gli orari')]);
+    if (all.some((it) => it.cat === 'eat')) more.push([P + '?cat=eat' + ql, say('Places to eat', 'Dove mangiare')]);
+    for (const t of ['rainy-day', 'sunday', 'night']) if (themeOk(t)) more.push([P + (li ? '?lang=it&t=' : '?t=') + t, themeLabel(t, lang)]);
+    more.push([P + (li ? '?lang=it&p=weekend' : '?p=weekend'), say('What\u2019s on this weekend', 'Cosa c\u2019\u00e8 questo fine settimana')]);
+    out += '<h2 class="sh">' + say('Keep exploring', 'Continua a esplorare') + '</h2><ul class="tends">' + more.map(([u, l]) => '<li><a href="' + esc(u) + '">' + esc(l) + '</a></li>').join('') + '</ul>';
+    const oth = others().filter((o) => o && o.path);
+    if (oth.length) out += '<p class="tmore">' + say('Also: ', 'Anche: ') + oth.map((o) => '<a href="' + esc(o.path + (li ? '?lang=it' : '')) + '">' + esc(li ? 'Cose da fare a ' + o.name.it : 'Things to do in ' + o.name.en) + '</a>').join(' \u00b7 ') + '</p>';
+    return { title: tm.title + ' \u00b7 ' + SITE, h1: tm.h1, html: out };
+  }
+  function topHead(lang, origin) {
+    const tm = topMeta(lang), ix = getIndex(), url = origin + topUrl(lang);
+    const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: tm.h1, description: tm.desc, url, inLanguage: lang, numberOfItems: topItems().length, itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: topItems().map((x, i) => {
+        const it = x.id ? ix.get(x.id) : null, o = { '@type': 'ListItem', position: i + 1, name: clean(pick(x.title, lang)), url: it ? origin + P + '?e=' + encodeURIComponent(it.slug || it.id) + (lang === 'it' ? '&lang=it' : '') : url + '#n' + (i + 1) };
+        if (x.image && x.image.src) o.image = /^https:/.test(x.image.src) ? x.image.src : origin + x.image.src;
+        return o;
+      }) };
+    const first = topItems().find((x) => x.image && x.image.src), img = first ? { url: /^https:/.test(first.image.src) ? first.image.src : origin + first.image.src, own: true } : { url: origin + '/share/share.png', w: 1200, h: 630 };
+    return render({ title: tm.title + ' \u00b7 ' + SITE, ogTitle: tm.title, desc: tm.desc, url, img, imgAlt: first ? clean(pick(first.title, lang)) : SITE + ' \u00b7 ' + TAGLINE[lang], type: 'article',
+      alt: [['en', origin + topUrl('en')], ['it', origin + topUrl('it')], ['x-default', origin + topUrl('en')]], ld }, origin, lang);
+  }
+  const topInfo = () => topOk() ? { n: topItems().length, path: topPath, ids: topItems().map((x) => x.id || '') } : null;
+
   // The theme pages for links (the home page's "Guides" row): their address and short name in each language.
   const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') } }));
 
@@ -499,15 +594,16 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const origin = fixedOrigin || reqOrigin || '', paths = [P, P + '?p=weekend', P + '?p=markets', P + '?p=about'];
     const up = upcoming();
     for (const c of Object.keys(CAT_PAGE)) if (up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it))) paths.push(P + '?cat=' + c);
+    if (topOk()) paths.push(topPath);
     for (const t of themeSlugs()) paths.push(P + '?t=' + t);
     for (let i = 1; i <= 14; i++) paths.push(P + '?d=' + isoDay(romeToday() + i * 864e5));
     for (const { it } of up) paths.push(P + '?e=' + encodeURIComponent(it.slug || it.id));
-    const itOf = (pth) => pth === P ? P + '?lang=it' : pth.startsWith(P + '?d=') ? pth + '&lang=it' : pth.startsWith(P + '?p=') || pth.startsWith(P + '?t=') ? P + '?lang=it&' + pth.slice(P.length + 1) : pth + '&lang=it';   // the same address as that page's canonical link
+    const itOf = (pth) => pth === P || pth === topPath ? pth + '?lang=it' : pth.startsWith(P + '?d=') ? pth + '&lang=it' : pth.startsWith(P + '?p=') || pth.startsWith(P + '?t=') ? P + '?lang=it&' + pth.slice(P.length + 1) : pth + '&lang=it';   // the same address as that page's canonical link
     const entry = (loc, pth) => '<url><loc>' + esc(loc) + '</loc>' + ['en', 'it', 'x-default'].map((hl) => '<xhtml:link rel="alternate" hreflang="' + hl + '" href="' + esc(origin + (hl === 'it' ? itOf(pth) : pth)) + '"/>').join('') + '</url>';
     const lines = paths.map((pth) => entry(origin + pth, pth) + '\n' + entry(origin + itOf(pth), pth)).join('\n');
     return entriesOnly ? lines : SITEMAP_HEAD + lines + '\n</urlset>\n';
   }
-  return { head, body, sitemap, invalidate, theme, themeList };
+  return { head, body, sitemap, invalidate, theme, themeList, topList, topInfo };
 }
 
 const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';

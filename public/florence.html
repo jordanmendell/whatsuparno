@@ -58,6 +58,9 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   :is(.nav > a, .sgn button, .lang button):focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   @media (max-width: 620px) { .top { align-items: flex-start; } .sgn { order: 3; flex-basis: 100%; margin-left: 0; } .sgn button { flex: 1; min-width: 0; padding: 8px 10px; } }
   @media (max-width: 359px) { .sgn { gap: 6px; } .sgn button { padding: 8px 6px; gap: 4px; font-size: 13px; } }
+  /* Phones: with Top 20 in the bar, Contact moves to the line at the bottom of the page so the links stay on one row */
+  @media (max-width: 480px) { #nContact { display: none; } .nav { column-gap: 14px; } }
+  @media (max-width: 359px) { .nav { column-gap: 8px; } .nav > a { font-size: 14px; } }
   .about-p h1 { margin: 4px 0 14px; } .about-p p { margin: 0 0 14px; } .about-p a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
   .lang { display: flex; gap: 4px; }
   .lang button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
@@ -315,6 +318,32 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .themep { padding: 0 0 24px; } .ssr.themep h1 { font-size: 1.5rem; margin: 4px 0 12px; } .ssr.themep h2 { font-size: 1.15rem; margin: 26px 0 8px; } .themep h3 { font-size: 1rem; margin: 18px 0 6px; color: var(--muted); }
   .themep .tintro p { font-size: 16px; line-height: 1.55; margin: 0 0 12px; } .themep p { line-height: 1.5; } .themep a { text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
   .themep li a { text-decoration: none; font-weight: 600; } .themep .tshut, .themep .tmore { font-size: 14px; color: var(--muted); } .themep .tshut a, .themep .tmore a { font-weight: 400; color: var(--text); }
+  /* Top things to do (/things-to-do): numbered cards, live state, filter chips (meta.js topList) */
+  .themep .tupd { color: var(--muted); font-size: 13px; margin: 4px 0 12px; } .themep .tupd #topnow { color: #1d9e75; } html[data-theme=dark] .themep .tupd #topnow { color: #5fd3a8; }
+  .themep .tchips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 4px; padding-bottom: 2px; }
+  .themep .tchips button { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 6px 13px; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+  .themep .tchips button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .ssr.themep h2.sh { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 22px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  .themep .tt { margin: 20px 0 30px; } .themep .tt[hidden], .themep h2.sh[hidden], .themep .tempty[hidden] { display: none; }
+  .themep .tt .tph { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; border-radius: 14px; margin: 0 0 12px; background: var(--panel); }
+  .ssr.themep .tt h2 { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 23px; line-height: 1.2; margin: 0 0 6px; }
+  .themep .tt h2 .n { color: var(--accent-text, var(--accent-strong)); margin-right: 10px; }
+  .themep .tt .tm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; color: var(--muted); font-size: 14px; margin: 0 0 10px; line-height: 1.4; }
+  .themep .tt .tm .hrs { color: var(--text); } .themep .tt .tm .dot { padding: 0 6px; } .themep .tt .tm .tst:empty { display: none; } .themep .tt .tm .tst .now, .themep .tt .tm .tst .st { margin: 0 8px 0 0; }
+  .themep .tt p { font-size: 16px; line-height: 1.55; margin: 0 0 10px; } .themep .tt p.also { color: var(--muted); font-size: 14px; }
+  .themep .tt .gtk { border-left: 3px solid var(--accent-strong); background: var(--panel); border-radius: 0 10px 10px 0; padding: 9px 12px; font-size: 14px; line-height: 1.45; margin: 0 0 10px; }
+  .themep .tt .gtk b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .themep .tt a.onh { display: block; color: var(--text); text-decoration: none; font-weight: 400; font-size: 14px; background: #fbf4e2; border: 1px solid #ecdcb0; border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; }
+  html[data-theme=dark] .themep .tt a.onh { background: #1f1a12; border-color: #3c3418; }
+  .themep .tt .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .themep .tt .acts a { text-decoration: none; border-radius: 99px; padding: 9px 15px; font-size: 14px; font-weight: 600; }
+  .themep .tt .acts a.go { background: var(--text); color: var(--bg); } .themep .tt .acts a.sec { border: 1px solid var(--line); color: var(--text); background: var(--panel); font-weight: 400; }
+  .themep .tends { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ssr.themep .tends li { border: 0; padding: 0; } .themep .tends a { display: block; height: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px; color: var(--text); font-size: 14px; }
+  .themep .tempty { color: var(--muted); font-size: 15px; }
+  .toptag { display: inline-block; margin: 0 0 10px; padding: 3px 11px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
+  .toptag b { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
+  .dstop { margin: 8px 0 0; font-size: 14px; } .dstop a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
   .themes { margin: 22px 0 6px; font-size: 14px; color: var(--muted); line-height: 2; } .themes b { font-weight: 600; color: var(--text); margin-right: 6px; }
   .themes a { display: inline-block; margin: 0 6px 6px 0; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); text-decoration: none; line-height: 1.6; } .themes a:hover { border-color: var(--accent-strong); }
   .ssr{padding:8px 0 24px}.ssr h1,.ssr h2{font-size:1.1rem;margin:18px 0 8px}.ssr ul{list-style:none;padding:0;margin:0}.ssr li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ssr li span{display:block;opacity:.7;font-size:.9em}.ssr a{color:inherit}
@@ -324,6 +353,7 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
 <div class="top">
   <nav class="nav" id="nav" aria-label="Site">
     <a href="/" id="nHome"></a>
+    <a href="/things-to-do" id="nTop" hidden></a>
     <a href="?p=markets" id="nMarkets"></a>
     <a href="?p=about" id="nAbout"></a>
     <!--email_off--><a href="mailto:jordan@danteknows.com" id="nContact"></a><!--/email_off-->
@@ -357,9 +387,10 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
 </main>
 <script>
 // A theme page (?t=rainy-day…) keeps the server's text: the page shows it as it is (renderTheme), and fetches it again in the other language.
-const SSR_THEME = new URLSearchParams(location.search).get('t') && document.getElementById('ssr') ? { lang: document.documentElement.lang, html: document.getElementById('ssr').innerHTML } : null;
+const TOP_PATH = window.CITY && CITY.top ? CITY.top.path : '', onTop = () => !!TOP_PATH && location.pathname === TOP_PATH;   // this city's "Top things to do" page
+const SSR_THEME = (new URLSearchParams(location.search).get('t') || onTop()) && document.getElementById('ssr') ? { lang: document.documentElement.lang, html: document.getElementById('ssr').innerHTML } : null;
 document.getElementById('ssr')?.remove();   // the server's plain-HTML copy of this page (for search engines); the script draws its own
-const SSR_TITLE = document.title, SSR_AT = location.search;   // the title the server wrote for this address (day, weekend and home titles say what is on)
+const SSR_TITLE = document.title, SSR_AT = location.search, SSR_PATH = location.pathname;   // the title the server wrote for this address (day, weekend and home titles say what is on)
 const I18N = {
   en: { sgPlace: 'Place', sgType: 'Type', everyDay: 'Open most days', musOpen: 'Museums open', musMonth: 'Museums', music: 'Music', theatre: 'Theatre', exhibition: 'Exhibitions', museum: 'Museums', eat: 'Eat', film: 'Film', talks: 'Talks and tours', church: 'Churches', festival: 'Festivals', title: 'DanteKnows', homeTitle: 'What\u2019s on in Florence: events, markets, museums', sub: 'Florence, finally in one place.', all: 'All', market: 'Markets', christmas: 'Christmas markets', event: 'Events', today: 'Today', tomorrow: 'Tomorrow', nothing: 'Nothing listed for this filter in the next two weeks.', guide: 'Every market and when it runs', atBar: 'At Surf Ventura', xmas: 'Christmas market', fine: 'Hours can change on public holidays and with the weather. Check before you go.', err: 'Could not load the list. Check your connection and try again.', open: 'Open until {t}', from: 'From {t}', allDay: 'All day', ov: 'Original language', ovLong: 'Original language, Italian subtitles', ovIn: 'In {l}', ovInLong: 'In {l}, Italian subtitles', ovHelp: 'Shown in the language it was made in, with Italian subtitles', inIt: 'In Italian', inItHelp: 'Shown in Italian (dubbed or Italian-made)', until: 'Until {d}', link: 'Details', soon: 'Next: {d}', none: 'No dates coming up', via: 'via {s}', directions: 'Directions', nowTag: 'Open now', stClosed: 'Closed', stClosedDay: 'Closed today', stOpening: 'Opening soon', stClosing: 'Closing soon', freeDay: 'Free entry today', freeDayOn: 'Free entry', musNow: '{n} now · {m} today', free: 'Free', back: 'DanteKnows', more: 'More info', week: 'Week', month: 'Month', prev: 'Previous', nextM: 'Next', lgM: 'Market', lgX: 'Christmas market', lgE: 'Event', nothingDay: 'Nothing listed for this day.', website: 'Official website', signUp: 'Details and sign-up', when: 'When', where: 'Where', runBy: 'Run by', next: 'Next', search: 'Search events, museums, markets', clearQ: 'Clear search', noMatch: 'No matches. Try another word or clear the filters.', nothingAt: 'Nothing on at “{p}” on this day.', nothingAtM: 'Nothing on at “{p}” this month.', nothingQ: 'Nothing matching “{p}” on this day.', nothingQM: 'Nothing matching “{p}” this month.', nextOn: 'Next: {d}', soon: 'Starts in {d}', hr: 'hr', hrs: 'hrs', min: 'min', navHome: 'Home', navMarkets: 'Markets', navAbout: 'About', navContact: 'Contact', navEvent: 'Suggest an event', navEdit: 'Suggest an edit', rec: 'Recommend', recd: 'Recommended', recNew: 'Been here? Tap to recommend it to others.', recN: '{n} people recommend this.', recYou: 'You and {n} others recommend this.', recThanks: 'Thanks for recommending it.', addTip: 'Add a quick tip', tipsH: 'Tips from visitors', ltipsH: 'Dante\u2019s tip', ltipsHn: 'Dante\u2019s tips', ltipsFact: 'Good to know', remind: 'Remind me', remSet: 'I’ll remind you', remOn: 'I’ll write to you on {d} at {t}.', remOff: 'Turn off', remMine: 'My reminders', remMore: 'Add another', updLink: 'Get updates by email', updH: 'Let me tell you what’s new', updP: 'Pick music, film, markets and more. I’ll email you when new ones are added.', updGo: 'Get updates', updHc: 'Let me tell you about new {c}', updPc: 'I’ll email you when new ones turn up on DanteKnows.', updGoc: 'Tell me about new {c}', close: 'Close', dsumH: 'Today in Florence', dsumH2: 'Tomorrow in Florence', dsumH3: 'This week in Florence', dsumWeek: 'This week', dsumDay: 'Which day', dsumMore: 'Read more', dsumLess: 'Show less', resN: '{n} results for “{p}”', res1: '1 result for “{p}”', resNone: 'Nothing in Florence matches “{p}”.', resAll: 'All results for “{p}”', resMore: 'Show more', inCity: 'In {c}', seeAllIn: 'See all {n} in {c}', goCity: 'Looking for {c}? See what’s on there', openDays: 'Open most days', museums: 'Museums', eatH: 'Places to eat', eatAll: 'Dante\u2019s picks', eatOpen: 'Open now', eatSun: 'Open Sunday', eatLate: 'Open till 11pm+', eatNote: 'Picked by Dante, with hours checked on each place\u2019s own website. The ones readers recommend most come first.', eatNone: 'None of the picks fit right now. Try another filter.', eatClosedToday: 'Closed today', eatTypes: 'Type', ty_trattoria: 'Trattorias', ty_restaurant: 'Restaurants', ty_pizza: 'Pizza', ty_lampredotto: 'Lampredotto', ty_sandwiches: 'Sandwiches', ty_gelato: 'Gelato', ty_coffee: 'Coffee', ty_wine: 'Wine bars', ty1_trattoria: 'Trattoria', ty1_restaurant: 'Restaurant', ty1_pizza: 'Pizza', ty1_lampredotto: 'Lampredotto', ty1_sandwiches: 'Sandwiches', ty1_gelato: 'Gelato', ty1_coffee: 'Coffee', ty1_wine: 'Wine bar', goodH: 'Before you go' },
   it: { sgPlace: 'Luogo', sgType: 'Tipo', everyDay: 'Aperti quasi tutti i giorni', musOpen: 'Musei aperti', musMonth: 'Musei', music: 'Musica', theatre: 'Teatro', exhibition: 'Mostre', museum: 'Musei', eat: 'Mangiare', film: 'Cinema', talks: 'Incontri e visite', church: 'Chiese', festival: 'Feste e tradizioni', title: 'DanteKnows', homeTitle: 'Cosa fare a Firenze: eventi, mercati, musei', sub: 'Firenze, finalmente in un unico posto.', all: 'Tutto', market: 'Mercati', christmas: 'Mercatini di Natale', event: 'Eventi', today: 'Oggi', tomorrow: 'Domani', nothing: 'Niente in elenco per questo filtro nelle prossime due settimane.', guide: 'Tutti i mercati e quando si tengono', atBar: 'Al Surf Ventura', xmas: 'Mercatino di Natale', fine: 'Gli orari possono cambiare nei giorni festivi e con il maltempo. Controlla prima di andare.', err: 'Impossibile caricare l’elenco. Controlla la connessione e riprova.', open: 'Aperto fino alle {t}', from: 'Dalle {t}', allDay: 'Tutto il giorno', ov: 'Lingua originale', ovLong: 'Lingua originale, sottotitoli in italiano', ovIn: 'In {l}', ovInLong: 'In {l}, sottotitoli in italiano', ovHelp: 'In lingua originale, con sottotitoli in italiano', inIt: 'In italiano', inItHelp: 'Proiettato in italiano', until: 'Fino al {d}', link: 'Dettagli', soon: 'Prossimo: {d}', none: 'Nessuna data in programma', via: 'da {s}', directions: 'Indicazioni', nowTag: 'Aperto ora', stClosed: 'Chiuso', stClosedDay: 'Chiuso oggi', stOpening: 'Apre a breve', stClosing: 'Chiude a breve', freeDay: 'Ingresso gratuito', freeDayOn: 'Ingresso gratuito', musNow: '{n} ora · {m} oggi', free: 'Gratis', back: 'DanteKnows', more: 'Più informazioni', week: 'Settimana', month: 'Mese', prev: 'Precedente', nextM: 'Successivo', lgM: 'Mercato', lgX: 'Mercatino di Natale', lgE: 'Evento', nothingDay: 'Niente in elenco per questo giorno.', website: 'Sito ufficiale', signUp: 'Dettagli e iscrizione', when: 'Quando', where: 'Dove', runBy: 'Organizzato da', next: 'Prossime date', search: 'Cerca eventi, musei, mercati', clearQ: 'Cancella ricerca', noMatch: 'Nessun risultato. Prova un\u2019altra parola o cancella i filtri.', nothingAt: 'Niente in programma a «{p}» in questo giorno.', nothingAtM: 'Niente in programma a «{p}» questo mese.', nothingQ: 'Niente per «{p}» in questo giorno.', nothingQM: 'Niente per «{p}» questo mese.', nextOn: 'Il prossimo: {d}', soon: 'Inizia tra {d}', hr: 'h', hrs: 'h', min: 'min', navHome: 'Home', navMarkets: 'Mercati', navAbout: 'Chi siamo', navContact: 'Contatti', navEvent: 'Segnala evento', navEdit: 'Segnala errore', rec: 'Consiglia', recd: 'Consigliato', recNew: 'Ci sei stato? Tocca per consigliarlo agli altri.', recN: '{n} persone lo consigliano.', recYou: 'Tu e altre {n} persone lo consigliate.', recThanks: 'Grazie per averlo consigliato.', addTip: 'Aggiungi un suggerimento', tipsH: 'Suggerimenti dei visitatori', ltipsH: 'Il consiglio di Dante', ltipsHn: 'I consigli di Dante', ltipsFact: 'Buono a sapersi', remind: 'Ricordamelo', remSet: 'Te lo ricorderò', remOn: 'Ti scrivo {d} alle {t}.', remOff: 'Disattiva', remMine: 'I miei promemoria', remMore: 'Aggiungine un altro', updLink: 'Ricevi le novità via email', updH: 'Lascia che ti racconti le novità', updP: 'Scegli musica, cinema, mercati e altro. Ti scrivo quando ne arrivano di nuovi.', updGo: 'Ricevi le novità', updHc: 'Ti racconto le novità: {c}', updPc: 'Ti scrivo quando ne arrivano di nuove su DanteKnows.', updGoc: 'Avvisami: {c}', close: 'Chiudi', dsumH: 'Oggi a Firenze', dsumH2: 'Domani a Firenze', dsumH3: 'Questa settimana a Firenze', dsumWeek: 'Settimana', dsumDay: 'Quale giorno', dsumMore: 'Continua a leggere', dsumLess: 'Mostra meno', resN: '{n} risultati per «{p}»', res1: '1 risultato per «{p}»', resNone: 'Niente a Firenze per «{p}».', resAll: 'Tutti i risultati per «{p}»', resMore: 'Mostra altri', inCity: 'A {c}', seeAllIn: 'Vedi tutti i {n} a {c}', goCity: 'Cerchi {c}? Guarda cosa c’è in programma', openDays: 'Aperti quasi tutti i giorni', museums: 'Musei', eatH: 'Dove mangiare', eatAll: 'Scelti da Dante', eatOpen: 'Aperti ora', eatSun: 'Aperti la domenica', eatLate: 'Aperti fino alle 23+', eatNote: 'Scelti da Dante, con gli orari controllati sul sito di ciascun locale. Prima quelli che i lettori consigliano di più.', eatNone: 'Nessuno dei locali scelti corrisponde in questo momento. Prova un altro filtro.', eatClosedToday: 'Chiuso oggi', eatTypes: 'Tipo', ty_trattoria: 'Trattorie', ty_restaurant: 'Ristoranti', ty_pizza: 'Pizza', ty_lampredotto: 'Lampredotto', ty_sandwiches: 'Panini', ty_gelato: 'Gelato', ty_coffee: 'Caffè', ty_wine: 'Enoteche', ty1_trattoria: 'Trattoria', ty1_restaurant: 'Ristorante', ty1_pizza: 'Pizza', ty1_lampredotto: 'Lampredotto', ty1_sandwiches: 'Panini', ty1_gelato: 'Gelato', ty1_coffee: 'Caffè', ty1_wine: 'Enoteca', goodH: 'Prima di andare' }
@@ -851,6 +882,8 @@ function renderDetail(it) {
   else if (it.inIt) tags.append(el('span', { className: 'tag ov', style: 'margin:0 6px 0 0', textContent: t('inIt') }));
   if (typeof it.price === 'number' && it.price >= 0) tags.append(el('span', { className: 'price', style: 'margin-left:6px', textContent: priceLabel(it) }));
   box.append(back, el('div', { className: 'hero' }, thumb(it), el('div', {}, h, tags)));
+  const tp = TOP_PATH ? CITY.top.ids.indexOf(it.id) + 1 : 0;   // on Dante's top list: a tag that links to its place in it
+  if (tp) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : '') + '#n' + tp, a = el('a', { className: 'toptag', href: u, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } }); a.append(el('b', { textContent: (lang === 'it' ? 'N. ' : 'No. ') + tp }), document.createTextNode(lang === 'it' ? ' nella top ' + CITY.top.n + ' di Dante' : ' on Dante\u2019s top ' + CITY.top.n)); box.append(a); }
   if (it.blurb) box.append(el('p', { className: 'about', textContent: tr(it.blurb) }));
   else if (it.desc) box.append(el('p', { className: 'about', textContent: lang === 'en' && it.desc_en ? it.desc_en : it.desc }));
   box.append(localTipsBox(it));   // Dante's own tips, right under the short description
@@ -1025,6 +1058,7 @@ function drawSummary() {
   }
   foot.append(el('span', { className: 'dsig', textContent: '– Dante' }));
   box.append(foot);
+  if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); box.append(el('p', { className: 'dstop' }, el('a', { href: u, textContent: lang === 'it' ? 'Prima volta qui? Comincia dalla top ' + CITY.top.n + ' di Dante \u203a' : 'New here? Start with Dante\u2019s top ' + CITY.top.n + ' \u203a', onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } }))); }
 }
 // Every redraw keeps the page where it is. The list is emptied and rebuilt, and the calendar strip reads its layout in between;
 // at that moment the page is only a screen tall, and iPhone Safari clamps the scroll to it, so the page jumped to the top.
@@ -1036,18 +1070,19 @@ function render() {
   try { draw(); } finally { if (!locked) { b.style.minHeight = ''; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); } }
 }
 function draw() {
-  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); cityUI(); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' })); $('fine').append(' \u00b7 ', el('a', { href: '#updates', textContent: t('updLink'), style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); openUpdates(); } }));
+  $('h1').textContent = t('title'); $('sub').textContent = t('sub'); cityUI(); $('gh').textContent = t('guide'); $('fine').textContent = t('fine') + ' '; $('fine').append(el('a', { href: '#suggest', textContent: lang === 'it' ? 'Segnala un evento' : 'Suggest an event', style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); if (window.WASuggest) WASuggest.open(null, lang); } })); $('fine').append(' \u00b7 ', el('a', { href: '/reminders' + (lang === 'it' ? '?lang=it' : ''), textContent: lang === 'it' ? 'I miei promemoria' : 'My reminders', style: 'color:var(--accent-strong)' })); $('fine').append(' \u00b7 ', el('a', { href: '#updates', textContent: t('updLink'), style: 'color:var(--accent-strong)', onclick: (e) => { e.preventDefault(); openUpdates(); } })); $('fine').append(' \u00b7 ', el('a', { href: $('nContact').getAttribute('href'), textContent: t('navContact'), style: 'color:var(--accent-strong)' }));
   $('q').placeholder = t('search'); $('q').setAttribute('aria-label', t('search')); $('qx').setAttribute('aria-label', t('clearQ')); $('qwrap').classList.toggle('has', !!$('q').value);
   $('lEn').setAttribute('aria-pressed', String(lang === 'en')); $('lIt').setAttribute('aria-pressed', String(lang === 'it')); document.documentElement.lang = lang;
   const landed = location.search === SSR_AT || (weekendAt && new URLSearchParams(location.search).get('d') === weekendAt && !query.trim() && cat === 'all' && filter === 'all');
   document.title = landed ? SSR_TITLE : t('homeTitle') + ' · ' + t('title');
-  $('nHome').textContent = t('navHome'); $('nMarkets').href = lang === 'it' ? '?lang=it&p=markets' : '?p=markets'; $('nAbout').href = lang === 'it' ? '?lang=it&p=about' : '?p=about';   // the pages' own (canonical) addresses
+  $('nHome').textContent = t('navHome'); $('nMarkets').href = CITY.base + (lang === 'it' ? '?lang=it&p=markets' : '?p=markets'); $('nAbout').href = CITY.base + (lang === 'it' ? '?lang=it&p=about' : '?p=about');
+  $('nTop').hidden = !TOP_PATH; if (TOP_PATH) { $('nTop').href = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); $('nTop').textContent = 'Top ' + CITY.top.n; }   // the pages' own (canonical) addresses
   $('nMarkets').textContent = t('navMarkets'); $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
   const page = new URLSearchParams(location.search).get('p'), onAbout = page === 'about', onMarkets = page === 'markets';
-  const th = !page && !new URLSearchParams(location.search).get('e') && themeOf(new URLSearchParams(location.search).get('t'));
+  const th = onTop() ? TOP_KEY : !page && !new URLSearchParams(location.search).get('e') && themeOf(new URLSearchParams(location.search).get('t'));
   $('themep').hidden = !th; $('themes').hidden = true;
   const cur = (id, on) => { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); };
-  cur('nAbout', onAbout); cur('nMarkets', onMarkets); cur('nHome', !page && !new URLSearchParams(location.search).get('e'));
+  cur('nAbout', onAbout); cur('nMarkets', onMarkets); cur('nHome', !page && !new URLSearchParams(location.search).get('e')); cur('nTop', onTop());
   $('aboutp').hidden = !onAbout; $('mback').hidden = !onMarkets;
   if (onAbout || onMarkets || th) for (const id of ['brand', 'dsum', 'q', 'calbox', 'chips', 'updban', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
   if (th) { $('aboutp').hidden = true; cur('nHome', false); renderTheme(th); return; }
@@ -1328,33 +1363,69 @@ function renderAbout() {
 // The page shows the server's copy it came with, and fetches the page again when the language changes or it is opened from a link.
 const themeOf = (t) => t && (CITY.themes || []).some((x) => x.t === t) ? t : '';
 let themeKey = '', themeTitle = '';
+// The "Top things to do" page uses the same box, under the key TOP_KEY: its address is its own path (/things-to-do), not ?t=.
+const TOP_KEY = ':top';
 function renderTheme(slug) {
-  const box = $('themep'), key = slug + '|' + lang;
-  const canon = (lang === 'it' ? '?lang=it&t=' : '?t=') + slug;   // the page's own address, so a copied link opens it in the language shown
-  if (location.search !== canon) try { history.replaceState(history.state, '', location.pathname + canon); } catch {}
+  const box = $('themep'), key = slug + '|' + lang, isTop = slug === TOP_KEY;
+  const canon = isTop ? (lang === 'it' ? '?lang=it' : '') : (lang === 'it' ? '?lang=it&t=' : '?t=') + slug;   // the page's own address, so a copied link opens it in the language shown
+  if (location.search !== canon) try { history.replaceState(history.state, '', location.pathname + canon + (isTop ? location.hash : '')); } catch {}
   const show = (html, title) => {
     box.innerHTML = html; themeKey = key; themeTitle = title || themeTitle;
-    box.prepend(el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(location.pathname); } }));
+    box.prepend(el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(isTop ? CITY.base : location.pathname); } }));
     document.title = themeTitle || document.title;
+    if (isTop) { topLive(); topJump(); }
   };
-  if (themeKey === key) { document.title = themeTitle || document.title; return; }
-  if (SSR_THEME && SSR_THEME.lang === lang && SSR_AT.includes('t=' + slug) && !themeKey) return show(SSR_THEME.html, SSR_TITLE);
+  if (themeKey === key) { document.title = themeTitle || document.title; if (isTop) { topLive(); topJump(); } return; }
+  if (SSR_THEME && SSR_THEME.lang === lang && (isTop ? SSR_PATH === TOP_PATH : SSR_PATH !== TOP_PATH && SSR_AT.includes('t=' + slug)) && !themeKey) return show(SSR_THEME.html, SSR_TITLE);
   if (!box.firstChild || themeKey.split('|')[0] !== slug) { box.textContent = ''; box.append(skelList(4)); }
-  fetch('/api/' + CITY.id + '/theme?t=' + encodeURIComponent(slug) + '&lang=' + lang).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((r) => {
-    if (themeOf(new URLSearchParams(location.search).get('t')) === slug && lang === key.split('|')[1]) show(r.html, r.title);
+  const still = () => (isTop ? onTop() : themeOf(new URLSearchParams(location.search).get('t')) === slug) && lang === key.split('|')[1];
+  fetch('/api/' + CITY.id + (isTop ? '/top?lang=' + lang : '/theme?t=' + encodeURIComponent(slug) + '&lang=' + lang)).then((r) => r.ok ? r.json() : Promise.reject(r.status)).then((r) => {
+    if (still()) show(r.html, r.title);
   }).catch(() => { box.textContent = ''; box.append(el('div', { className: 'empty', textContent: t('err') })); });
+}
+// The live parts of the top list: each listing's state right now (Open now, Closing soon, Closed…), how many are open,
+// and the filter buttons (All, Open now, Free, Good when it rains). Runs again on every redraw (once a minute).
+let topFilter = 'all', topHash = '';
+// Opened at one item (/things-to-do#n3, from the tag on a place's page): scroll to it, once per address.
+function topJump() { const h = location.hash; if (h === topHash) return; topHash = h; const tg = /^#n\d+$/.test(h) && document.getElementById(h.slice(1)); if (tg) setTimeout(() => tg.scrollIntoView(), 0); }
+function topState(it) {
+  const t0 = romeToday();
+  if (it.cat === 'eat') { const w = eatWindows(it, t0); return w.length ? eatState(w, t0) || 'closed' : 'closedDay'; }
+  const s = (it.schedules || []).find((x) => x.from && x.to && schedMatches(x, t0));
+  return s ? openState(s, t0) || 'closed' : (it.schedules || []).some((x) => x.from) ? 'closedDay' : null;
+}
+function topLive() {
+  const box = $('themep'), cards = [...box.querySelectorAll('.tt')], all = items || [];
+  let nOpen = 0;
+  for (const c of cards) {
+    const id = c.dataset.id, it = id ? all.find((x) => x.id === id) : null, st = it ? topState(it) : null, slot = c.querySelector('.tst');
+    c.dataset.open = st === 'open' || st === 'closing' || !id ? '1' : '0';
+    if (st === 'open' || st === 'closing') nOpen++;
+    if (slot) { slot.textContent = ''; if (st) slot.append(statePill(st)); }
+  }
+  const now = $('topnow'); if (now) now.textContent = items ? ' \u00b7 ' + (lang === 'it' ? nOpen + ' aperti ora' : nOpen + ' open now') : '';
+  const chips = $('tchips'); if (!chips) return;
+  const F = [['all', lang === 'it' ? 'Tutte' : 'All'], ['open', t('nowTag')], ['free', t('free')], ['rain', lang === 'it' ? 'Se piove' : 'Good when it rains']];
+  if (!chips.firstChild) for (const [k, l] of F) chips.append(el('button', { type: 'button', textContent: l, onclick: () => { topFilter = topFilter === k ? 'all' : k; topLive(); } }));
+  [...chips.children].forEach((b, i) => b.setAttribute('aria-pressed', String(F[i][0] === topFilter)));
+  const keep = (c) => topFilter === 'all' || (topFilter === 'open' ? c.dataset.open === '1' : topFilter === 'free' ? c.dataset.free === '1' : c.dataset.rain === '1');
+  let shown = 0; for (const c of cards) { c.hidden = !keep(c); if (!c.hidden) shown++; }
+  for (const h of box.querySelectorAll('h2.sh')) { const nx = []; let n = h.nextElementSibling; while (n && n.classList.contains('tt')) { nx.push(n); n = n.nextElementSibling; } if (nx.length) h.hidden = nx.every((c) => c.hidden); }
+  let none = box.querySelector('.tempty'); if (!none) { none = el('p', { className: 'tempty' }); chips.after(none); }
+  none.hidden = shown > 0; none.textContent = lang === 'it' ? 'Niente con questo filtro adesso. Prova un altro.' : 'Nothing fits this filter right now. Try another.';
 }
 // Links inside a theme page open in the page (no reload); other cities' and outside links work as usual.
 $('themep').addEventListener('click', (e) => {
   const a = e.target.closest('a'); if (!a || a.classList.contains('back') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-  const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.pathname !== location.pathname) return;
-  e.preventDefault(); if (u.searchParams.has('e') || u.searchParams.has('t')) go(u.search); else location.href = u.href;   // listing and theme pages open in place; list views (a month, a category) load afresh so they start from their address
+  const u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname !== location.pathname && u.pathname !== CITY.base)) return;
+  e.preventDefault(); if (u.searchParams.has('e') || u.searchParams.has('t')) go(u.pathname + u.search); else location.href = u.href;   // listing and theme pages open in place; list views (a month, a category) load afresh so they start from their address
 });
 // The "Guides" row under the home list: the theme pages this city has.
 function drawThemes() {
   const nav = $('themes'), list = CITY.themes || [];
-  nav.hidden = !list.length || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
+  nav.hidden = (!list.length && !TOP_PATH) || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
   nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
+  if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: 'Top ' + CITY.top.n, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
   const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
   const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)
   for (const x of list.filter((x) => !mo.includes(x.t)).concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));
@@ -1379,9 +1450,10 @@ function suggestEdit() {
 }
 // Home: back to the main list from About or a listing, with filters, search and the picked day reset to today.
 for (const a of [$('nHome'), document.querySelector('.brand .logo'), $('mback')]) if (a) a.href = CITY.base;   // this city's home
-$('nHome').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); saveView(); filter = 'all'; cat = 'all'; query = ''; selDay = null; picked = null; monthMs = null; $('q').value = ''; go(location.pathname, true); };
-$('nMarkets').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go('?p=markets'); };
-$('nAbout').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go('?p=about'); };
+$('nHome').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); saveView(); filter = 'all'; cat = 'all'; query = ''; selDay = null; picked = null; monthMs = null; $('q').value = ''; go(CITY.base, true); };
+$('nMarkets').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(CITY.base + '?p=markets'); };
+$('nAbout').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(CITY.base + '?p=about'); };
+$('nTop').onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || !TOP_PATH) return; e.preventDefault(); go(TOP_PATH + (lang === 'it' ? '?lang=it' : '')); };
 $('nEvent').onclick = suggestEvent;
 $('nEdit').onclick = suggestEdit;
 $('lEn').onclick = () => { lang = 'en'; try { localStorage.setItem('lang', 'en'); } catch {} render(); };

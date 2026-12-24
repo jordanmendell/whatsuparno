@@ -32,7 +32,7 @@ let meta = null;
 // What the page needs to know about its city (window.CITY).
 const cityForPage = (c) => ({ id: c.id, base: c.base, name: c.name, listed: !!c.listed, ...(c.fresh ? { fresh: true } : {}) });
 // The page's own city, plus every city for the picker and the switcher (with this week's count of events).
-const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
+const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), top: CITY.get(c.id).meta.topInfo(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
 
 // ---------- data ----------
 // Each city (cities.js) has its own files, named by its prefix (Florence: florence-*, Rome: rome-*):
@@ -64,6 +64,8 @@ function makeCity(c) {
   C.guide = (id) => (Object.prototype.hasOwnProperty.call(GUIDES, id) ? GUIDES[id] : null);
   // Theme pages (?t=rainy-day, ?t=january…): their written introductions, English and Italian, in guides/<prefix>-themes.json (see meta.js).
   const THEMES = readJson(path.join(__dirname, 'guides', c.prefix + '-themes.json'), {}) || {};
+  // "Top things to do" (/things-to-do, /rome/things-to-do): Dante's ordered list, in guides/<prefix>-top.json (see meta.js).
+  const TOP = readJson(path.join(__dirname, 'guides', c.prefix + '-top.json'), null);
   // "Before you go" lines on market, museum and eat pages: hand-checked ones from guides/<prefix>-good.json plus closures and free days from the listing itself (good.js).
   C.good = require('./good').create({ file: path.join(__dirname, 'guides', c.prefix + '-good.json'), readJson, findListing: (id) => C.findListing(id) });
 
@@ -133,7 +135,7 @@ function makeCity(c) {
   // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
   C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, good: C.good, localTips: () => C.admin.localTips(), themes: THEMES, city: c });
+  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, good: C.good, localTips: () => C.admin.localTips(), themes: THEMES, top: TOP, others: () => [...CITY.values()].filter((x) => x.city.id !== c.id && x.city.listed !== false && x.meta.topInfo()).map((x) => ({ name: x.city.name, path: x.meta.topInfo().path })), city: c });
   // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
   C.updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings: C.allListings, letter: () => C.dailySummary.weekLetter(), city: c });
 
@@ -340,6 +342,7 @@ async function handler(req, res) {
     // A listing's extra text for its own page: a market's write-up (en/it sections) and the "Before you go" lines (good: { en, it }).
     if (AC && api[2] === '/guide') { const id = String(url.searchParams.get('id') || ''), g = AC.guide(id), gd = AC.good(id); return g || gd ? sendListing(req, res, Object.assign({}, g || {}, gd ? { good: gd } : {})) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/theme') { const r = AC.meta.theme(String(url.searchParams.get('t') || ''), url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
+    if (AC && api[2] === '/top') { const r = AC.meta.topList(url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
     if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
     if (p === '/api/recs') return sendListing(req, res, { ...admin.recsForPage(), local: admin.localTipsForPage() });   // recommends, visitors' tips and Dante's own tips
@@ -350,7 +353,10 @@ async function handler(req, res) {
     const pk = p.toLowerCase().replace(/\/+$/, '');
     const AL = pk && cities.CITIES.find((c) => [c.id, c.name.en, c.name.it].map((n) => '/' + n.toLowerCase()).concat(c.alias || []).includes(pk) && p !== c.base && p !== c.base + '/');
     if (AL && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: AL.base + url.search, 'Cache-Control': 'public, max-age=86400' }); return res.end(); }
-    const PC = p === '/' ? FLORENCE : [...CITY.values()].find((C) => C.city.base !== '/' && (p === C.city.base || p === C.city.base + '/'));
+    // A city's "Top things to do" page (/things-to-do for Florence, /rome/things-to-do): the same page, which shows the list.
+    const TC = [...CITY.values()].find((C) => { const ti = C.meta.topInfo(); return ti && (p === ti.path || p === ti.path + '/'); });
+    if (TC && p.endsWith('/') && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: TC.meta.topInfo().path + url.search }); return res.end(); }
+    const PC = TC || p === '/' ? TC || FLORENCE : [...CITY.values()].find((C) => C.city.base !== '/' && (p === C.city.base || p === C.city.base + '/'));
     if (PC && p.endsWith('/') && p !== '/' && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: PC.city.base + url.search }); return res.end(); }
     // An event's old address (?e=feed-<source link>) moves to its readable one (?e=<title>-<date>).
     if (PC && /^feed-/.test(url.searchParams.get('e') || '') && (req.method === 'GET' || req.method === 'HEAD')) {

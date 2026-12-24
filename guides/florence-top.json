@@ -1,0 +1,359 @@
+{
+ "_note": "Dante’s top things to do in Florence, in order (meta.js top()). id = a listing (hours, price, tips come from it); place = no listing (Directions only). match = words in an event’s place that put it under \"On here\". photo = the shot wanted (not shown); image = the photo once Jordan has one.",
+ "intro": {
+  "en": "I was born here in 1265 and I have had a long time to think about what is worth your day. Here are the twenty I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Sono nato qui nel 1265 e ho avuto parecchio tempo per pensare a cosa vale la tua giornata. Ecco le venti cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+ },
+ "checked": "2026-12",
+ "top": 10,
+ "items": [
+  {
+   "id": "cupola-brunelleschi",
+   "title": {
+    "en": "Climb Brunelleschi’s dome",
+    "it": "Salire sulla cupola del Brunelleschi"
+   },
+   "text": {
+    "en": "463 steps, no lift, and a narrow passage between the two shells of the dome that nobody forgets. Halfway up you walk right under Vasari’s Last Judgement, then you come out on top of the city. Book the slot early: in high season it sells out days ahead.",
+    "it": "463 gradini, niente ascensore e un passaggio stretto tra le due calotte che non si dimentica. A metà salita passi proprio sotto il Giudizio universale del Vasari, poi esci sopra la città. Prenota presto: in alta stagione i turni finiscono giorni prima."
+   },
+   "also": {
+    "en": "Same ticket: Baptistery, Giotto’s bell tower, crypt, cathedral museum",
+    "it": "Stesso biglietto: Battistero, Campanile di Giotto, cripta, museo dell’Opera"
+   },
+   "photo": {
+    "en": "The dome from a nearby rooftop, or the view down from the lantern",
+    "it": "La cupola da una terrazza vicina, o la vista dalla lanterna"
+   }
+  },
+  {
+   "id": "galleria-accademia",
+   "title": {
+    "en": "Stand in front of David",
+    "it": "Davanti al David"
+   },
+   "text": {
+    "en": "You have seen the photos. They don’t prepare you for the size, or the veins in his hands. Walk slowly down the hall of the unfinished Prisoners first: Michelangelo’s figures still half inside the marble are the best build-up there is.",
+    "it": "Le foto le hai viste. Non ti preparano alla grandezza, né alle vene delle mani. Percorri piano prima la galleria dei Prigioni: le figure di Michelangelo ancora mezze dentro il marmo sono la miglior attesa possibile."
+   },
+   "photo": {
+    "en": "David in the tribune, people at his feet for scale",
+    "it": "Il David nella tribuna, con le persone ai piedi per la scala"
+   }
+  },
+  {
+   "id": "uffizi",
+   "title": {
+    "en": "Give the Uffizi a whole morning",
+    "it": "Dedicare agli Uffizi una mattina intera"
+   },
+   "text": {
+    "en": "Botticelli’s Venus and Primavera, Leonardo, Raphael, Caravaggio: the Medici collected the lot. Don’t try to see everything. Pick five rooms, then take a coffee on the rooftop terrace, which looks straight at the Palazzo Vecchio tower.",
+    "it": "La Venere e la Primavera del Botticelli, Leonardo, Raffaello, Caravaggio: i Medici hanno collezionato tutto. Non provare a vedere tutto. Scegli cinque sale, poi prendi un caffè sulla terrazza, che guarda dritta la torre di Palazzo Vecchio."
+   },
+   "photo": {
+    "en": "The long corridor with its ceiling, or the Botticelli room",
+    "it": "Il lungo corridoio con il soffitto, o la sala del Botticelli"
+   }
+  },
+  {
+   "place": {
+    "where": "Ponte Vecchio",
+    "q": "Ponte Vecchio, Firenze"
+   },
+   "title": {
+    "en": "Cross the Ponte Vecchio, twice",
+    "it": "Attraversare Ponte Vecchio, due volte"
+   },
+   "text": {
+    "en": "Once at midday, when the goldsmiths’ windows are full and the crowd carries you across. Once late at night, when the shutters are down and you can hear the river. The best photo of it is taken from the next bridge downstream, Ponte Santa Trinita.",
+    "it": "Una volta a mezzogiorno, con le vetrine degli orafi piene e la folla che ti porta dall’altra parte. Una volta a notte fonda, con le saracinesche abbassate e il fiume che si sente. La foto migliore si fa dal ponte dopo, Ponte Santa Trinita."
+   },
+   "rel": {
+    "id": "corridoio-vasariano",
+    "en": "Walk above it: Vasari Corridor",
+    "it": "Camminarci sopra: Corridoio Vasariano"
+   },
+   "free": true,
+   "match": [
+    "Ponte Vecchio"
+   ],
+   "photo": {
+    "en": "The bridge from Ponte Santa Trinita at golden hour",
+    "it": "Il ponte da Ponte Santa Trinita all’ora d’oro"
+   }
+  },
+  {
+   "id": "palazzo-vecchio",
+   "title": {
+    "en": "Piazza della Signoria and the Palazzo Vecchio",
+    "it": "Piazza della Signoria e Palazzo Vecchio"
+   },
+   "text": {
+    "en": "The square is a free open-air sculpture gallery: Cellini’s Perseus and Giambologna’s Rape of the Sabine Women stand in the Loggia, with no ticket. Inside the palace, the Hall of the Five Hundred is the room to see, and the tower climb is the quieter alternative to the dome.",
+    "it": "La piazza è una galleria di sculture all’aperto e gratuita: il Perseo del Cellini e il Ratto delle Sabine del Giambologna stanno sotto la Loggia, senza biglietto. Dentro il palazzo, il Salone dei Cinquecento è la sala da vedere, e la torre è l’alternativa più tranquilla alla cupola."
+   },
+   "match": [
+    "Piazza della Signoria",
+    "Palazzo Vecchio"
+   ],
+   "photo": {
+    "en": "The square with the tower and the Loggia dei Lanzi statues",
+    "it": "La piazza con la torre e le statue della Loggia dei Lanzi"
+   }
+  },
+  {
+   "place": {
+    "where": "Piazzale Michelangelo",
+    "q": "Piazzale Michelangelo, Firenze"
+   },
+   "title": {
+    "en": "Watch the sun go down from San Miniato",
+    "it": "Guardare il tramonto da San Miniato"
+   },
+   "text": {
+    "en": "Everyone stops at Piazzale Michelangelo. Keep climbing five more minutes to the church of San Miniato al Monte: the same view, half the people, and some evenings the monks sing vespers inside. Walk down through the rose garden afterwards.",
+    "it": "Tutti si fermano al Piazzale Michelangelo. Sali altri cinque minuti fino a San Miniato al Monte: stessa vista, metà gente, e certe sere i monaci cantano i vespri. Poi scendi dal Giardino delle Rose."
+   },
+   "free": true,
+   "match": [
+    "Piazzale Michel",
+    "San Miniato"
+   ],
+   "photo": {
+    "en": "The city and the dome at sunset from the steps of San Miniato",
+    "it": "La città e la cupola al tramonto dalla scalinata di San Miniato"
+   }
+  },
+  {
+   "id": "sant-ambrogio",
+   "title": {
+    "en": "Do your shopping at Sant’Ambrogio market",
+    "it": "Fare la spesa al mercato di Sant’Ambrogio"
+   },
+   "text": {
+    "en": "San Lorenzo is the famous one; Sant’Ambrogio is where Florentines actually buy their vegetables. Come mid-morning, look at what is in season, then eat at the counter inside the hall, where the menu is whatever the market had that day.",
+    "it": "San Lorenzo è il più famoso; Sant’Ambrogio è dove i fiorentini comprano davvero la verdura. Vieni a metà mattina, guarda cosa è di stagione, poi mangia al banco dentro il mercato, dove il menù è quello che il mercato aveva quel giorno."
+   },
+   "rain": true,
+   "photo": {
+    "en": "Inside the iron hall: produce stalls, someone being served",
+    "it": "Dentro la sala in ghisa: banchi di frutta e verdura, qualcuno servito"
+   }
+  },
+  {
+   "id": "giardino-boboli",
+   "title": {
+    "en": "Get lost in the Boboli Gardens",
+    "it": "Perdersi nel Giardino di Boboli"
+   },
+   "text": {
+    "en": "The Medici’s back garden behind Palazzo Pitti: grottoes, fountains, statues and a long cypress avenue running downhill. Climb to the porcelain museum terrace at the top for the view over the hills, the one most visitors miss.",
+    "it": "Il giardino di casa dei Medici dietro Palazzo Pitti: grotte, fontane, statue e un lungo viale di cipressi in discesa. Sali fino alla terrazza del museo delle porcellane in cima per la vista sulle colline, quella che quasi tutti si perdono."
+   },
+   "photo": {
+    "en": "The amphitheatre with Palazzo Pitti behind, or the cypress avenue",
+    "it": "L’anfiteatro con Palazzo Pitti dietro, o il viale dei cipressi"
+   }
+  },
+  {
+   "id": "da-nerbone",
+   "title": {
+    "en": "Eat a lampredotto sandwich",
+    "it": "Mangiare un panino col lampredotto"
+   },
+   "text": {
+    "en": "Florence’s street food is tripe, and I won’t apologise for it. Ask for it “bagnato”, the roll dipped in the broth, with green sauce and a little chilli. If you can’t face it, the boiled beef roll at the same counter is just as good.",
+    "it": "Il cibo di strada di Firenze è la trippa, e non chiedo scusa. Chiedilo “bagnato”, con salsa verde e un po’ di piccante. Se proprio non te la senti, il panino col bollito allo stesso banco è altrettanto buono."
+   },
+   "rel": {
+    "href": "cat=eat",
+    "en": "More places to eat",
+    "it": "Altri posti dove mangiare"
+   },
+   "rain": true,
+   "photo": {
+    "en": "The counter at Da Nerbone, a roll being dipped",
+    "it": "Il banco di Da Nerbone, un panino bagnato nel brodo"
+   }
+  },
+  {
+   "id": "museo-bargello",
+   "title": {
+    "en": "See the sculpture at the Bargello",
+    "it": "Vedere la scultura al Bargello"
+   },
+   "text": {
+    "en": "A medieval prison turned into the best sculpture museum in Italy, and rarely crowded. Donatello’s bronze David is here, along with early Michelangelo. Find the two bronze panels from the Baptistery door competition that started the Renaissance.",
+    "it": "Un carcere medievale diventato il più bel museo di scultura d’Italia, e raramente affollato. Qui c’è il David in bronzo di Donatello, con il Michelangelo giovane. Cerca le due formelle del concorso per la porta del Battistero da cui è partito il Rinascimento."
+   },
+   "photo": {
+    "en": "The courtyard with the outdoor staircase",
+    "it": "Il cortile con lo scalone esterno"
+   }
+  },
+  {
+   "id": "santa-croce",
+   "title": {
+    "en": "Visit the tombs in Santa Croce",
+    "it": "Visitare le tombe di Santa Croce"
+   },
+   "text": {
+    "en": "Michelangelo, Galileo and Machiavelli are buried here. I have only a cenotaph, since Ravenna never gave me back, but I bear no grudge. Don’t skip the Pazzi Chapel in the cloister.",
+    "it": "Qui sono sepolti Michelangelo, Galileo e Machiavelli. Io ho solo un cenotafio, perché Ravenna non mi ha mai restituito, ma non porto rancore. Non saltare la Cappella dei Pazzi nel chiostro."
+   },
+   "photo": {
+    "en": "The façade on the square, or the nave",
+    "it": "La facciata sulla piazza, o la navata"
+   }
+  },
+  {
+   "id": "cappella-brancacci",
+   "title": {
+    "en": "Book the Brancacci Chapel",
+    "it": "Prenotare la Cappella Brancacci"
+   },
+   "text": {
+    "en": "One small chapel, a short timed visit, and the frescoes every Renaissance painter came to copy. Masaccio’s Adam and Eve leaving Eden is the most human picture in Florence.",
+    "it": "Una piccola cappella, una visita breve a orario, e gli affreschi che ogni pittore del Rinascimento veniva a copiare. L’Adamo ed Eva cacciati di Masaccio è il dipinto più umano di Firenze."
+   },
+   "photo": {
+    "en": "Masaccio’s Expulsion from Paradise fresco",
+    "it": "L’affresco della Cacciata dal Paradiso di Masaccio"
+   }
+  },
+  {
+   "id": "cappelle-medicee",
+   "title": {
+    "en": "Michelangelo’s Medici Chapels",
+    "it": "Le Cappelle Medicee di Michelangelo"
+   },
+   "text": {
+    "en": "The marble-clad Chapel of the Princes is the show-off; the New Sacristy next door is the masterpiece, designed and carved by Michelangelo, with Night, Day, Dawn and Dusk lying on the tombs.",
+    "it": "La Cappella dei Principi rivestita di marmi è quella che si fa notare; la Sagrestia Nuova accanto è il capolavoro, progettata e scolpita da Michelangelo, con la Notte, il Giorno, l’Aurora e il Crepuscolo sulle tombe."
+   },
+   "photo": {
+    "en": "The New Sacristy with Night and Day",
+    "it": "La Sagrestia Nuova con la Notte e il Giorno"
+   }
+  },
+  {
+   "id": "museo-san-marco",
+   "title": {
+    "en": "Fra Angelico’s cells at San Marco",
+    "it": "Le celle del Beato Angelico a San Marco"
+   },
+   "text": {
+    "en": "A convent where every monk’s cell has its own fresco by Fra Angelico. The Annunciation at the top of the stairs stops people mid-step. Mornings only, so plan around it.",
+    "it": "Un convento dove ogni cella ha il suo affresco del Beato Angelico. L’Annunciazione in cima alle scale ferma la gente a metà gradino. Solo la mattina, quindi organizzati."
+   },
+   "photo": {
+    "en": "The Annunciation at the top of the stairs",
+    "it": "L’Annunciazione in cima alle scale"
+   }
+  },
+  {
+   "id": "santa-maria-novella",
+   "title": {
+    "en": "Santa Maria Novella, by the station",
+    "it": "Santa Maria Novella, accanto alla stazione"
+   },
+   "text": {
+    "en": "Five minutes from the trains and a world away: Masaccio’s Trinity, Giotto’s crucifix and the Ghirlandaio chapel, where the Florentines of 1490 posed as Bible characters.",
+    "it": "Cinque minuti dai treni e un altro mondo: la Trinità di Masaccio, il crocifisso di Giotto e la cappella del Ghirlandaio, dove i fiorentini del 1490 posarono come personaggi biblici."
+   },
+   "photo": {
+    "en": "The striped marble façade on the square",
+    "it": "La facciata in marmi a strisce sulla piazza"
+   }
+  },
+  {
+   "place": {
+    "where": "Piazza Santo Spirito",
+    "q": "Santo Spirito, Firenze"
+   },
+   "title": {
+    "en": "Spend an evening in the Oltrarno",
+    "it": "Passare una sera in Oltrarno"
+   },
+   "text": {
+    "en": "Cross the river for workshops, small bars and the square in front of Santo Spirito, where Florence goes out. The church’s plain front hides Brunelleschi’s most perfect interior.",
+    "it": "Passa il fiume per le botteghe, i piccoli bar e la piazza davanti a Santo Spirito, dove Firenze esce la sera. La facciata spoglia nasconde l’interno più perfetto del Brunelleschi."
+   },
+   "free": true,
+   "match": [
+    "Santo Spirito"
+   ],
+   "photo": {
+    "en": "Piazza Santo Spirito in the evening, the plain church front",
+    "it": "Piazza Santo Spirito la sera, la facciata spoglia della chiesa"
+   }
+  },
+  {
+   "id": "giardino-bardini",
+   "title": {
+    "en": "The view from the Bardini Garden",
+    "it": "La vista dal Giardino Bardini"
+   },
+   "text": {
+    "en": "Smaller and steeper than Boboli, with the best framed view of the dome in the city. Come in late April for the wisteria tunnel.",
+    "it": "Più piccolo e ripido di Boboli, con la vista sulla cupola meglio incorniciata della città. Vieni a fine aprile per il tunnel di glicine."
+   },
+   "photo": {
+    "en": "The wisteria pergola with the dome behind",
+    "it": "Il pergolato di glicine con la cupola dietro"
+   }
+  },
+  {
+   "id": "palazzo-strozzi",
+   "title": {
+    "en": "Catch the show at Palazzo Strozzi",
+    "it": "Vedere la mostra a Palazzo Strozzi"
+   },
+   "text": {
+    "en": "Florence’s big exhibition house, from old masters to contemporary art. The courtyard is free and usually has an installation; the late Thursday opening is the calm time to go.",
+    "it": "La grande casa delle mostre di Firenze, dai maestri antichi all’arte contemporanea. Il cortile è gratuito e di solito ospita un’installazione; il giovedì sera è il momento tranquillo."
+   },
+   "photo": {
+    "en": "The courtyard, ideally with the current installation",
+    "it": "Il cortile, meglio con l’installazione del momento"
+   }
+  },
+  {
+   "id": "museo-galileo",
+   "title": {
+    "en": "Galileo’s telescopes (and finger)",
+    "it": "I cannocchiali di Galileo (e il dito)"
+   },
+   "text": {
+    "en": "The two telescopes he actually used, globes, clocks and the Medici scientific instruments. Yes, his middle finger is here too, in a glass egg. Good for a rainy afternoon.",
+    "it": "I due cannocchiali che usò davvero, globi, orologi e gli strumenti scientifici dei Medici. Sì, c’è anche il suo dito medio, in un uovo di vetro. Ottimo per un pomeriggio di pioggia."
+   },
+   "photo": {
+    "en": "Galileo’s telescopes in their case",
+    "it": "I cannocchiali di Galileo nella teca"
+   }
+  },
+  {
+   "id": "le-volpi-e-l-uva",
+   "title": {
+    "en": "A glass of Tuscan wine by the river",
+    "it": "Un calice di vino toscano vicino al fiume"
+   },
+   "text": {
+    "en": "End the day the Florentine way: a glass of Chianti or something you’ve never heard of, a plate of pecorino, and no hurry. This little wine bar is a minute past the Ponte Vecchio.",
+    "it": "Chiudi la giornata alla fiorentina: un calice di Chianti o di qualcosa che non conosci, un tagliere di pecorino, e nessuna fretta. Questa piccola enoteca è a un minuto da Ponte Vecchio."
+   },
+   "rel": {
+    "href": "cat=eat",
+    "en": "More places to eat",
+    "it": "Altri posti dove mangiare"
+   },
+   "rain": true,
+   "photo": {
+    "en": "The tiny bar with glasses on the counter",
+    "it": "Il piccolo bar con i calici sul banco"
+   }
+  }
+ ]
+}

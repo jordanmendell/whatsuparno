@@ -1,0 +1,278 @@
+{
+ "_note": "Dante’s top things to do in Milan (see florence-top.json for the format).",
+ "intro": {
+  "en": "Milan hides its treasures behind serious façades, and people rush through it. Don’t. Here are the fifteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Milano nasconde i suoi tesori dietro facciate serie, e la gente la attraversa di corsa. Non farlo. Ecco le quindici cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+ },
+ "checked": "2026-12",
+ "top": 10,
+ "items": [
+  {
+   "id": "duomo",
+   "title": {
+    "en": "Walk on the roof of the Duomo",
+    "it": "Camminare sul tetto del Duomo"
+   },
+   "text": {
+    "en": "Six centuries of building went into this forest of white marble spires. Go inside for the stained glass, then take the lift or the stairs up to the terraces and walk among the pinnacles, with the golden Madonnina above you and, on clear days, the Alps behind.",
+    "it": "Sei secoli di cantiere per questa foresta di guglie di marmo bianco. Entra per le vetrate, poi sali con l’ascensore o a piedi sulle terrazze e cammina tra le guglie, con la Madonnina d’oro sopra di te e, nei giorni limpidi, le Alpi dietro."
+   },
+   "match": [
+    "Duomo"
+   ],
+   "photo": {
+    "en": "The roof terraces among the spires",
+    "it": "Le terrazze tra le guglie"
+   }
+  },
+  {
+   "id": "cenacolo",
+   "title": {
+    "en": "Leonardo’s Last Supper",
+    "it": "Il Cenacolo di Leonardo"
+   },
+   "text": {
+    "en": "Fifteen minutes in front of the most famous wall in the world, painted on the refectory of Santa Maria delle Grazie. Visits are in small timed groups and sell out weeks ahead, so book first and plan the rest of your trip around it.",
+    "it": "Quindici minuti davanti alla parete più famosa del mondo, dipinta nel refettorio di Santa Maria delle Grazie. Si entra in piccoli gruppi a orario e i posti finiscono settimane prima: prenota per primo e organizza il resto intorno."
+   },
+   "photo": {
+    "en": "Santa Maria delle Grazie from the street",
+    "it": "Santa Maria delle Grazie dalla strada"
+   }
+  },
+  {
+   "id": "brera",
+   "title": {
+    "en": "The Pinacoteca di Brera",
+    "it": "La Pinacoteca di Brera"
+   },
+   "text": {
+    "en": "Mantegna’s foreshortened Dead Christ, Raphael’s Marriage of the Virgin, Piero della Francesca and Caravaggio, in a palace that is also an art academy. Then wander the Brera streets around it, the prettiest part of central Milan.",
+    "it": "Il Cristo morto di Mantegna, lo Sposalizio della Vergine di Raffaello, Piero della Francesca e Caravaggio, in un palazzo che è anche accademia di belle arti. Poi gira per le vie di Brera, la parte più bella del centro."
+   },
+   "photo": {
+    "en": "The courtyard with the Napoleon statue",
+    "it": "Il cortile con la statua di Napoleone"
+   }
+  },
+  {
+   "place": {
+    "where": "Galleria Vittorio Emanuele II",
+    "q": "Galleria Vittorio Emanuele II, Milano"
+   },
+   "title": {
+    "en": "The Galleria Vittorio Emanuele II",
+    "it": "La Galleria Vittorio Emanuele II"
+   },
+   "text": {
+    "en": "Milan’s glass-roofed living room between the Duomo and La Scala. Find the mosaic bull on the floor and spin on your heel three times for luck, like everyone else. Have a coffee standing at the bar, it costs a fraction of the table price.",
+    "it": "Il salotto di Milano sotto la volta di vetro, tra il Duomo e la Scala. Trova il toro nel mosaico del pavimento e gira tre volte sul tallone per fortuna, come tutti. Prendi il caffè al banco, in piedi: costa una frazione di quello al tavolo."
+   },
+   "free": true,
+   "rain": true,
+   "photo": {
+    "en": "The glass dome of the Galleria",
+    "it": "La cupola di vetro della Galleria"
+   }
+  },
+  {
+   "id": "castello",
+   "title": {
+    "en": "Castello Sforzesco and Michelangelo’s last Pietà",
+    "it": "Il Castello Sforzesco e l’ultima Pietà di Michelangelo"
+   },
+   "text": {
+    "en": "The Sforza dukes’ brick fortress holds several museums, but go for the Rondanini Pietà, which Michelangelo was still carving days before he died. The courtyards are free, and the Sempione park opens out behind.",
+    "it": "La fortezza in mattoni degli Sforza ospita diversi musei, ma vai per la Pietà Rondanini, che Michelangelo scolpiva ancora pochi giorni prima di morire. I cortili sono gratuiti, e dietro si apre il parco Sempione."
+   },
+   "photo": {
+    "en": "The castle tower from the front square",
+    "it": "La torre del castello dalla piazza"
+   }
+  },
+  {
+   "place": {
+    "where": "Naviglio Grande",
+    "q": "Alzaia Naviglio Grande, Milano"
+   },
+   "title": {
+    "en": "Aperitivo on the Navigli",
+    "it": "L’aperitivo sui Navigli"
+   },
+   "text": {
+    "en": "The old canals in the south of the city, lined with bars that fill up from six. Order a drink and the snacks come with it. On the last Sunday of the month the whole Naviglio Grande becomes an antiques market.",
+    "it": "I vecchi canali a sud della città, pieni di locali che si riempiono dalle sei. Ordini da bere e da mangiare arriva insieme. L’ultima domenica del mese tutto il Naviglio Grande diventa un mercato dell’antiquariato."
+   },
+   "rel": {
+    "id": "mi-mercatone",
+    "en": "The antiques market",
+    "it": "Il mercatone dell’antiquariato"
+   },
+   "free": true,
+   "match": [
+    "Navigli"
+   ],
+   "photo": {
+    "en": "The Naviglio Grande at dusk with bar lights",
+    "it": "Il Naviglio Grande al tramonto con le luci dei locali"
+   }
+  },
+  {
+   "id": "museo-scala",
+   "title": {
+    "en": "A night at La Scala, or at least its museum",
+    "it": "Una sera alla Scala, o almeno il suo museo"
+   },
+   "text": {
+    "en": "If you can get a ticket for an opera or a ballet, take it, even in the gallery. If not, the theatre museum lets you look into the auditorium from a box when there’s no rehearsal, with costumes and Verdi’s memories on the way.",
+    "it": "Se trovi un biglietto per un’opera o un balletto, prendilo, anche in loggione. Altrimenti il museo teatrale ti fa affacciare sulla sala da un palco quando non ci sono prove, tra costumi e ricordi di Verdi."
+   },
+   "rel": {
+    "href": "cat=music",
+    "en": "Concerts and opera in Milan",
+    "it": "Concerti e opera a Milano"
+   },
+   "match": [
+    "Scala"
+   ],
+   "photo": {
+    "en": "The auditorium seen from a box",
+    "it": "La sala vista da un palco"
+   }
+  },
+  {
+   "id": "novecento",
+   "title": {
+    "en": "Museo del Novecento and its window on the Duomo",
+    "it": "Il Museo del Novecento e la sua finestra sul Duomo"
+   },
+   "text": {
+    "en": "Italian art of the twentieth century, from Boccioni’s Futurists to Fontana’s neon spiral, which hangs in a glass room facing the cathedral. Take the spiral ramp up and save the view for the end.",
+    "it": "L’arte italiana del Novecento, dai futuristi di Boccioni al neon a spirale di Fontana, appeso in una sala di vetro davanti al Duomo. Sali la rampa a spirale e tieni la vista per la fine."
+   },
+   "photo": {
+    "en": "Fontana’s neon with the Duomo behind",
+    "it": "Il neon di Fontana con il Duomo dietro"
+   }
+  },
+  {
+   "id": "ambrosiana",
+   "title": {
+    "en": "Leonardo’s notebooks at the Ambrosiana",
+    "it": "I codici di Leonardo all’Ambrosiana"
+   },
+   "text": {
+    "en": "One of the first public libraries in Europe, with pages of Leonardo’s Codex Atlanticus on show, Caravaggio’s Basket of Fruit and Raphael’s full-size drawing for the School of Athens.",
+    "it": "Una delle prime biblioteche pubbliche d’Europa, con fogli del Codice Atlantico di Leonardo in mostra, la Canestra di frutta di Caravaggio e il cartone di Raffaello per la Scuola di Atene."
+   },
+   "photo": {
+    "en": "Caravaggio’s Basket of Fruit",
+    "it": "La Canestra di frutta di Caravaggio"
+   }
+  },
+  {
+   "id": "poldi-pezzoli",
+   "title": {
+    "en": "A collector’s house: Museo Poldi Pezzoli",
+    "it": "La casa di un collezionista: il Museo Poldi Pezzoli"
+   },
+   "text": {
+    "en": "A nineteenth-century nobleman’s home, every room decorated in a different style, holding one of Milan’s great faces: Pollaiolo’s profile portrait of a young woman. Small, quiet and perfect.",
+    "it": "La casa di un nobile dell’Ottocento, ogni stanza in uno stile diverso, con uno dei volti più famosi di Milano: il ritratto di giovane donna di profilo del Pollaiolo. Piccolo, tranquillo, perfetto."
+   },
+   "photo": {
+    "en": "Pollaiolo’s portrait of a young woman",
+    "it": "Il ritratto di giovane donna del Pollaiolo"
+   }
+  },
+  {
+   "place": {
+    "where": "San Maurizio al Monastero Maggiore",
+    "q": "San Maurizio al Monastero Maggiore, Corso Magenta 15, Milano"
+   },
+   "title": {
+    "en": "San Maurizio, the painted church",
+    "it": "San Maurizio, la chiesa dipinta"
+   },
+   "text": {
+    "en": "From the street it’s a plain front on Corso Magenta. Inside, every inch of wall is covered in sixteenth-century frescoes, which is why people call it Milan’s Sistine Chapel. Free to enter, and five minutes from the Last Supper.",
+    "it": "Dalla strada è una facciata semplice su corso Magenta. Dentro, ogni centimetro di parete è coperto di affreschi del Cinquecento: per questo la chiamano la Cappella Sistina di Milano. Ingresso libero, e a cinque minuti dal Cenacolo."
+   },
+   "free": true,
+   "rain": true,
+   "photo": {
+    "en": "The frescoed nave and nuns’ hall",
+    "it": "La navata affrescata e l’aula delle monache"
+   }
+  },
+  {
+   "id": "hangarbicocca",
+   "title": {
+    "en": "Pirelli HangarBicocca",
+    "it": "Pirelli HangarBicocca"
+   },
+   "text": {
+    "en": "A vast former train factory in the north of the city, free to enter, with Anselm Kiefer’s Seven Heavenly Palaces, towers of concrete standing in the half-dark. Big contemporary shows fill the rest of the space.",
+    "it": "Un’enorme ex fabbrica di treni a nord della città, a ingresso libero, con I Sette Palazzi Celesti di Anselm Kiefer, torri di cemento nella penombra. Grandi mostre contemporanee riempiono il resto."
+   },
+   "photo": {
+    "en": "Kiefer’s towers in the dark hall",
+    "it": "Le torri di Kiefer nella sala buia"
+   }
+  },
+  {
+   "place": {
+    "where": "Bosco Verticale",
+    "q": "Bosco Verticale, Milano"
+   },
+   "title": {
+    "en": "New Milan: Porta Nuova and the Vertical Forest",
+    "it": "La nuova Milano: Porta Nuova e il Bosco Verticale"
+   },
+   "text": {
+    "en": "Walk from Piazza Gae Aulenti, under the glass towers, to the two apartment blocks covered in trees. Then cross the Biblioteca degli Alberi park. It’s the side of Milan that looks forward.",
+    "it": "Cammina da piazza Gae Aulenti, sotto le torri di vetro, fino ai due palazzi coperti di alberi. Poi attraversa il parco della Biblioteca degli Alberi. È la Milano che guarda avanti."
+   },
+   "free": true,
+   "photo": {
+    "en": "The Vertical Forest towers",
+    "it": "Le torri del Bosco Verticale"
+   }
+  },
+  {
+   "place": {
+    "where": "Basilica di Sant’Ambrogio",
+    "q": "Basilica di Sant'Ambrogio, Milano"
+   },
+   "title": {
+    "en": "Sant’Ambrogio, Milan’s oldest church",
+    "it": "Sant’Ambrogio, la chiesa più antica di Milano"
+   },
+   "text": {
+    "en": "Founded by the city’s patron saint in the fourth century, rebuilt in red-brick Romanesque with a calm arcaded courtyard. The golden altar and the mosaics in the side chapel are older than almost anything else in Milan.",
+    "it": "Fondata dal patrono della città nel IV secolo, ricostruita in romanico di mattoni rossi con un quadriportico tranquillo. L’altare d’oro e i mosaici della cappella laterale sono più antichi di quasi tutto il resto di Milano."
+   },
+   "free": true,
+   "rain": true,
+   "photo": {
+    "en": "The arcaded courtyard and façade",
+    "it": "Il quadriportico e la facciata"
+   }
+  },
+  {
+   "id": "triennale",
+   "title": {
+    "en": "Design at the Triennale",
+    "it": "Il design alla Triennale"
+   },
+   "text": {
+    "en": "Milan is the design capital, and this is its house: the Italian design museum, changing exhibitions and a garden in the Sempione park. The rooftop terrace bar is a good place to end the afternoon.",
+    "it": "Milano è la capitale del design, e questa è la sua casa: il museo del design italiano, mostre che cambiano e un giardino nel parco Sempione. Il bar sulla terrazza è un buon posto per chiudere il pomeriggio."
+   },
+   "photo": {
+    "en": "The design museum gallery",
+    "it": "La galleria del museo del design"
+   }
+  }
+ ]
+}

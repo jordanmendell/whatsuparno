@@ -1,0 +1,264 @@
+{
+ "_note": "Dante’s top things to do in Amsterdam (see florence-top.json for the format).",
+ "intro": {
+  "en": "I never saw the North Sea in my life, so Amsterdam is my newest city too. Here are the fifteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "In vita mia non ho mai visto il Mare del Nord, quindi anche per me Amsterdam è una città nuova. Ecco le quindici cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+ },
+ "checked": "2026-12",
+ "top": 10,
+ "items": [
+  {
+   "id": "ams-rijksmuseum",
+   "title": {
+    "en": "The Night Watch at the Rijksmuseum",
+    "it": "La Ronda di notte al Rijksmuseum"
+   },
+   "text": {
+    "en": "The Dutch Golden Age in one building: Rembrandt’s Night Watch at the end of the Gallery of Honour, Vermeer’s Milkmaid pouring her milk, and Delft blue by the roomful. Come at opening time and head straight upstairs. You can cycle through the tunnel under the building.",
+    "it": "Il Secolo d’oro olandese in un solo edificio: la Ronda di notte di Rembrandt in fondo alla Galleria d’onore, la Lattaia di Vermeer che versa il latte e sale intere di blu di Delft. Arriva all’apertura e sali subito. In bici si passa nel tunnel sotto l’edificio."
+   },
+   "photo": {
+    "en": "The Rijksmuseum from Museumplein",
+    "it": "Il Rijksmuseum da Museumplein"
+   }
+  },
+  {
+   "id": "ams-vangogh",
+   "title": {
+    "en": "The Van Gogh Museum",
+    "it": "Il Museo Van Gogh"
+   },
+   "text": {
+    "en": "The largest collection of Van Gogh in the world, in the order he lived it: the dark potato eaters, the bright Paris years, the Sunflowers, the last fields. Tickets are timed and sold online only, so book before you go.",
+    "it": "La più grande collezione di Van Gogh al mondo, nell’ordine in cui l’ha vissuta: i cupi mangiatori di patate, gli anni luminosi di Parigi, i Girasoli, gli ultimi campi. I biglietti sono a orario e si comprano solo online: prenota prima."
+   },
+   "photo": {
+    "en": "The museum building on Museumplein",
+    "it": "L’edificio del museo su Museumplein"
+   }
+  },
+  {
+   "id": "ams-annefrank",
+   "title": {
+    "en": "The Anne Frank House",
+    "it": "La Casa di Anna Frank"
+   },
+   "text": {
+    "en": "The secret annexe behind a bookcase on the Prinsengracht, where Anne wrote her diary. It is small, quiet and very moving. Tickets go online weeks ahead and there are no tickets at the door, so plan this one first.",
+    "it": "L’alloggio segreto dietro una libreria sul Prinsengracht, dove Anna scrisse il suo diario. È piccolo, silenzioso e molto commovente. I biglietti escono online settimane prima e alla porta non si vendono: organizza questa visita per prima."
+   },
+   "photo": {
+    "en": "The house on the Prinsengracht",
+    "it": "La casa sul Prinsengracht"
+   }
+  },
+  {
+   "place": {
+    "where": "Prinsengracht",
+    "q": "Prinsengracht, Amsterdam"
+   },
+   "title": {
+    "en": "See the canal ring from the water",
+    "it": "Il giro dei canali dall’acqua"
+   },
+   "text": {
+    "en": "The seventeenth-century canal ring is a UNESCO site, and the best way to see the gabled houses is from a low boat. Pick a small open boat rather than a big glass one, or just walk the Herengracht, Keizersgracht and Prinsengracht at dusk when the windows light up.",
+    "it": "L’anello dei canali del Seicento è patrimonio UNESCO, e le case a timpano si vedono meglio da una barca bassa. Scegli una piccola barca scoperta invece dei grandi battelli di vetro, oppure cammina lungo Herengracht, Keizersgracht e Prinsengracht al tramonto, quando si accendono le finestre."
+   },
+   "rel": {
+    "id": "ams-grachten",
+    "en": "Museum of the Canals",
+    "it": "Museo dei Canali"
+   },
+   "free": true,
+   "photo": {
+    "en": "Gabled houses on a canal at dusk",
+    "it": "Case a timpano su un canale al tramonto"
+   }
+  },
+  {
+   "id": "ams-noordermarkt",
+   "title": {
+    "en": "The Jordaan and the Noordermarkt",
+    "it": "Il Jordaan e il Noordermarkt"
+   },
+   "text": {
+    "en": "The Jordaan is the old working neighbourhood turned prettiest corner of town: narrow canals, hidden courtyards and brown cafes. On Saturdays the Noordermarkt has organic food stalls, on Monday mornings a flea market. Try the apple pie at the cafe on the corner.",
+    "it": "Il Jordaan è il vecchio quartiere operaio diventato l’angolo più bello della città: canali stretti, cortili nascosti e caffè “marroni”. Il sabato il Noordermarkt ha banchi biologici, il lunedì mattina un mercato delle pulci. Assaggia la torta di mele al caffè d’angolo."
+   },
+   "match": [
+    "Jordaan",
+    "Noordermarkt"
+   ],
+   "photo": {
+    "en": "Market stalls by the Noorderkerk",
+    "it": "I banchi accanto alla Noorderkerk"
+   }
+  },
+  {
+   "id": "ams-stedelijk",
+   "title": {
+    "en": "Modern art at the Stedelijk",
+    "it": "L’arte moderna allo Stedelijk"
+   },
+   "text": {
+    "en": "The “bathtub” on Museumplein, with Mondrian, Malevich, Matisse, De Kooning and Dutch design. Much calmer than its two famous neighbours, and you can do it in two hours.",
+    "it": "La “vasca da bagno” su Museumplein, con Mondrian, Malevič, Matisse, De Kooning e il design olandese. Molto più tranquillo dei due famosi vicini, e bastano due ore."
+   },
+   "photo": {
+    "en": "The white bathtub building",
+    "it": "L’edificio bianco a vasca da bagno"
+   }
+  },
+  {
+   "place": {
+    "where": "Vondelpark",
+    "q": "Vondelpark, Amsterdam"
+   },
+   "title": {
+    "en": "Cycle through the Vondelpark",
+    "it": "In bici nel Vondelpark"
+   },
+   "text": {
+    "en": "Hire a bike for a day and do as the Dutch do: ride through the Vondelpark past ponds, joggers and the open-air theatre, then out along the canals. Keep right, signal with your hand, and never stop in the bike lane.",
+    "it": "Noleggia una bici per un giorno e fai come gli olandesi: attraversa il Vondelpark tra laghetti, gente che corre e il teatro all’aperto, poi esci lungo i canali. Tieni la destra, segnala con la mano e non fermarti mai sulla pista ciclabile."
+   },
+   "free": true,
+   "match": [
+    "Vondelpark"
+   ],
+   "photo": {
+    "en": "Cyclists on a Vondelpark path",
+    "it": "Ciclisti su un viale del Vondelpark"
+   }
+  },
+  {
+   "id": "ams-opsolder",
+   "title": {
+    "en": "Our Lord in the Attic",
+    "it": "Nostro Signore in soffitta"
+   },
+   "text": {
+    "en": "From the street, a merchant’s house in the old centre. Climb the stairs and you find a complete Catholic church hidden under the roof, from the years when Catholics couldn’t worship openly. One of the city’s most surprising rooms.",
+    "it": "Dalla strada, la casa di un mercante nel centro antico. Sali le scale e trovi una chiesa cattolica intera nascosta sotto il tetto, degli anni in cui ai cattolici non era permesso il culto in pubblico. Una delle stanze più sorprendenti della città."
+   },
+   "photo": {
+    "en": "The attic church with its organ",
+    "it": "La chiesa in soffitta con l’organo"
+   }
+  },
+  {
+   "id": "ams-albertcuyp",
+   "title": {
+    "en": "The Albert Cuyp market and De Pijp",
+    "it": "Il mercato Albert Cuyp e De Pijp"
+   },
+   "text": {
+    "en": "Amsterdam’s busiest street market, six days a week: cheese, herring, flowers and a hot stroopwafel made in front of you. The De Pijp neighbourhood around it is full of cafes for afterwards.",
+    "it": "Il mercato di strada più vivace di Amsterdam, sei giorni su sette: formaggi, aringhe, fiori e uno stroopwafel caldo fatto davanti a te. Il quartiere De Pijp intorno è pieno di caffè per dopo."
+   },
+   "photo": {
+    "en": "A stroopwafel stall at the market",
+    "it": "Un banco di stroopwafel al mercato"
+   }
+  },
+  {
+   "id": "ams-rembrandthuis",
+   "title": {
+    "en": "Rembrandt’s house",
+    "it": "La casa di Rembrandt"
+   },
+   "text": {
+    "en": "The house where Rembrandt lived and worked at his peak, rebuilt from the inventory made when he went bankrupt. See his studio, his cabinet of curiosities and a live etching demonstration.",
+    "it": "La casa dove Rembrandt visse e lavorò negli anni migliori, ricostruita dall’inventario fatto quando andò in bancarotta. Vedi il suo studio, la sua camera delle meraviglie e una dimostrazione di incisione dal vivo."
+   },
+   "photo": {
+    "en": "Rembrandt’s studio",
+    "it": "Lo studio di Rembrandt"
+   }
+  },
+  {
+   "place": {
+    "where": "Centraal Station ferry",
+    "q": "Pont Centraal Station, Amsterdam"
+   },
+   "title": {
+    "en": "Take the free ferry to Noord",
+    "it": "Il traghetto gratuito per Noord"
+   },
+   "text": {
+    "en": "Behind Centraal Station, free ferries cross the IJ day and night. Ride to NDSM for a shipyard turned art quarter, or to the Eye and the A’DAM tower for the view back over the old city.",
+    "it": "Dietro la stazione Centraal, traghetti gratuiti attraversano l’IJ giorno e notte. Vai a NDSM, un cantiere navale diventato quartiere degli artisti, o all’Eye e alla torre A’DAM per la vista sulla città vecchia."
+   },
+   "free": true,
+   "match": [
+    "NDSM"
+   ],
+   "photo": {
+    "en": "The ferry crossing with bikes on board",
+    "it": "Il traghetto con le bici a bordo"
+   }
+  },
+  {
+   "id": "ams-hortus",
+   "title": {
+    "en": "The Hortus Botanicus",
+    "it": "L’Hortus Botanicus"
+   },
+   "text": {
+    "en": "One of the oldest botanical gardens in the world, founded for the city’s doctors, with glasshouses for three climates and a coffee plant whose descendants went round the globe. A warm hideout on a grey day.",
+    "it": "Uno degli orti botanici più antichi del mondo, nato per i medici della città, con serre di tre climi e una pianta di caffè i cui discendenti hanno fatto il giro del mondo. Un rifugio caldo in una giornata grigia."
+   },
+   "rain": true,
+   "photo": {
+    "en": "Inside the palm house",
+    "it": "Dentro la serra delle palme"
+   }
+  },
+  {
+   "id": "ams-eye",
+   "title": {
+    "en": "The Eye Filmmuseum",
+    "it": "L’Eye Filmmuseum"
+   },
+   "text": {
+    "en": "The white building across the IJ that looks ready to take off. Free basement with film clips to watch in pods, exhibitions upstairs and a cinema programme. The terrace bar on the water is the place for a sunny drink.",
+    "it": "L’edificio bianco oltre l’IJ che sembra pronto a decollare. Nel seminterrato spezzoni di film da guardare in cabina, mostre al piano di sopra e una programmazione di cinema. Il bar con terrazza sull’acqua è il posto per un aperitivo al sole."
+   },
+   "photo": {
+    "en": "The Eye building seen from the ferry",
+    "it": "L’edificio dell’Eye visto dal traghetto"
+   }
+  },
+  {
+   "id": "ams-scheepvaart",
+   "title": {
+    "en": "The National Maritime Museum",
+    "it": "Il Museo Marittimo"
+   },
+   "text": {
+    "en": "The Dutch built their Golden Age on ships, and this old naval warehouse tells that story. Climb aboard the full-size replica of an East India Company ship moored outside.",
+    "it": "Gli olandesi hanno costruito il loro Secolo d’oro sulle navi, e questo vecchio magazzino della marina racconta la storia. Sali a bordo della replica a grandezza naturale di una nave della Compagnia delle Indie ormeggiata fuori."
+   },
+   "photo": {
+    "en": "The East India ship replica",
+    "it": "La replica della nave della Compagnia delle Indie"
+   }
+  },
+  {
+   "id": "ams-oudekerk",
+   "title": {
+    "en": "The Oude Kerk",
+    "it": "La Oude Kerk"
+   },
+   "text": {
+    "en": "Amsterdam’s oldest building, a vast wooden-roofed church right in the middle of the red-light district, now used for contemporary art. Rembrandt’s wife Saskia is buried in the floor.",
+    "it": "L’edificio più antico di Amsterdam, una grande chiesa con il tetto di legno proprio in mezzo al quartiere a luci rosse, oggi usata per l’arte contemporanea. Saskia, la moglie di Rembrandt, è sepolta nel pavimento."
+   },
+   "photo": {
+    "en": "The wooden vaulted roof",
+    "it": "La volta in legno"
+   }
+  }
+ ]
+}

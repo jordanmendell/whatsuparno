@@ -1,0 +1,266 @@
+{
+ "_note": "Dante’s top things to do in Venice (see florence-top.json for the format).",
+ "intro": {
+  "en": "Venice is the one city I’d forgive for being crowded. Here are the fifteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le quindici cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+ },
+ "checked": "2026-12",
+ "top": 10,
+ "items": [
+  {
+   "place": {
+    "where": "Piazza San Marco",
+    "q": "Piazza San Marco, Venezia"
+   },
+   "title": {
+    "en": "Piazza San Marco and the Basilica",
+    "it": "Piazza San Marco e la Basilica"
+   },
+   "text": {
+    "en": "Napoleon may or may not have called it the finest drawing room in Europe, but the saying stuck. Inside the Basilica, the domes are covered in gold mosaic; climb to the terrace by the bronze horses for the view over the square. Come back after dark, when the cafe orchestras play to an emptier piazza.",
+    "it": "Napoleone forse l’ha chiamata il salotto più bello d’Europa, forse no, ma il detto è rimasto. Dentro la Basilica le cupole sono coperte di mosaici d’oro; sali alla terrazza dei cavalli di bronzo per la vista sulla piazza. Torna dopo il tramonto, quando le orchestrine dei caffè suonano per una piazza più vuota."
+   },
+   "free": true,
+   "match": [
+    "Basilica di San Marco",
+   "Piazza San Marco"
+   ],
+   "photo": {
+    "en": "The Basilica façade with the square in early light",
+    "it": "La facciata della Basilica e la piazza con la prima luce"
+   }
+  },
+  {
+   "id": "palazzo-ducale",
+   "title": {
+    "en": "The Doge’s Palace and the Bridge of Sighs",
+    "it": "Palazzo Ducale e il Ponte dei Sospiri"
+   },
+   "text": {
+    "en": "The seat of the Republic for a thousand years, with Tintoretto’s Paradise, one of the largest paintings in the world, in the Great Council hall. The route crosses the Bridge of Sighs into the prisons, where the sigh was the prisoners’ last look at the lagoon.",
+    "it": "La sede della Repubblica per mille anni, con il Paradiso del Tintoretto, uno dei dipinti più grandi del mondo, nella sala del Maggior Consiglio. Il percorso attraversa il Ponte dei Sospiri fino alle prigioni: il sospiro era l’ultimo sguardo dei prigionieri sulla laguna."
+   },
+   "photo": {
+    "en": "The pink and white façade on the waterfront",
+    "it": "La facciata bianca e rosa sul molo"
+   }
+  },
+  {
+   "place": {
+    "where": "Ferrovia vaporetto stop",
+    "q": "Ferrovia, fermata vaporetto, Venezia"
+   },
+   "title": {
+    "en": "Ride the Grand Canal on vaporetto line 1",
+    "it": "Il Canal Grande sul vaporetto numero 1"
+   },
+   "text": {
+    "en": "The slow boat stops at almost every landing, which is exactly the point: forty minutes of palaces from the station to San Marco for the price of a ticket. Try to get one of the outside seats at the front.",
+    "it": "Il battello lento si ferma quasi a ogni fermata, ed è proprio questo il bello: quaranta minuti di palazzi dalla stazione a San Marco al prezzo di un biglietto. Cerca un posto all’aperto davanti."
+   },
+   "photo": {
+    "en": "Palaces on the Grand Canal from the vaporetto",
+    "it": "I palazzi sul Canal Grande dal vaporetto"
+   }
+  },
+  {
+   "id": "gallerie-accademia",
+   "title": {
+    "en": "Venetian painting at the Accademia",
+    "it": "La pittura veneziana all’Accademia"
+   },
+   "text": {
+    "en": "Bellini, Giorgione’s mysterious Tempest, Titian, Tintoretto and Veronese’s enormous Feast in the House of Levi. If you only see one picture gallery in Venice, make it this one, then cross the wooden Accademia bridge for the view down the canal.",
+    "it": "Bellini, la misteriosa Tempesta di Giorgione, Tiziano, Tintoretto e l’enorme Convito in casa di Levi del Veronese. Se in Venezia vedi una sola pinacoteca, che sia questa; poi attraversa il ponte di legno dell’Accademia per la vista sul canale."
+   },
+   "photo": {
+    "en": "The view from the Accademia bridge",
+    "it": "La vista dal ponte dell’Accademia"
+   }
+  },
+  {
+   "id": "peggy-guggenheim",
+   "title": {
+    "en": "Modern art at the Peggy Guggenheim Collection",
+    "it": "L’arte moderna alla Collezione Peggy Guggenheim"
+   },
+   "text": {
+    "en": "Peggy Guggenheim’s home on the Grand Canal: Picasso, Pollock, Magritte and Calder in rooms that still feel lived in. The sculpture garden at the back is where she is buried, next to her dogs.",
+    "it": "La casa di Peggy Guggenheim sul Canal Grande: Picasso, Pollock, Magritte e Calder in stanze che sembrano ancora abitate. Nel giardino delle sculture sul retro è sepolta lei, accanto ai suoi cani."
+   },
+   "photo": {
+    "en": "The terrace on the Grand Canal",
+    "it": "La terrazza sul Canal Grande"
+   }
+  },
+  {
+   "id": "ve-rialto",
+   "title": {
+    "en": "Morning at the Rialto market",
+    "it": "La mattina al mercato di Rialto"
+   },
+   "text": {
+    "en": "Fruit and vegetables from the lagoon islands under the arcades, and next door the fish market under its Gothic loggia. Come before ten, then have a glass of wine and a cicchetto at a bacaro around the corner. The Rialto Bridge is two minutes away.",
+    "it": "Frutta e verdura delle isole della laguna sotto i portici, e accanto la pescheria sotto la sua loggia gotica. Vieni prima delle dieci, poi un’ombra e un cicchetto in un bacaro dietro l’angolo. Il Ponte di Rialto è a due minuti."
+   },
+   "rel": {
+    "id": "ve-pescheria",
+    "en": "The fish market",
+    "it": "La pescheria"
+   },
+   "match": [
+    "Rialto"
+   ],
+   "photo": {
+    "en": "The fish market loggia in the morning",
+    "it": "La loggia della pescheria al mattino"
+   }
+  },
+  {
+   "id": "scuola-san-rocco",
+   "title": {
+    "en": "Tintoretto’s ceilings at San Rocco",
+    "it": "I soffitti del Tintoretto a San Rocco"
+   },
+   "text": {
+    "en": "Tintoretto spent over twenty years covering every wall and ceiling of this confraternity hall. Pick up one of the hand mirrors at the entrance so you can look at the ceiling without breaking your neck.",
+    "it": "Tintoretto passò più di vent’anni a coprire ogni parete e soffitto di questa scuola. All’ingresso prendi uno degli specchi a mano: così guardi il soffitto senza romperti il collo."
+   },
+   "photo": {
+    "en": "The upper hall with its painted ceiling",
+    "it": "La sala superiore con il soffitto dipinto"
+   }
+  },
+  {
+   "id": "frari",
+   "title": {
+    "en": "Titian’s Assumption in the Frari",
+    "it": "L’Assunta di Tiziano ai Frari"
+   },
+   "text": {
+    "en": "A huge brick Gothic church with Titian’s blazing Assumption over the high altar, framed by the choir screen as you walk up the nave. Titian himself is buried here, and so is Canova’s heart.",
+    "it": "Una grande chiesa gotica in mattoni con l’Assunta di Tiziano che fiammeggia sull’altar maggiore, incorniciata dal coro mentre risali la navata. Qui è sepolto Tiziano, e qui c’è il cuore del Canova."
+   },
+   "rain": true,
+   "photo": {
+    "en": "The Assumption seen through the choir screen",
+    "it": "L’Assunta vista attraverso il coro"
+   }
+  },
+  {
+   "place": {
+    "where": "Fondamenta della Misericordia",
+    "q": "Fondamenta della Misericordia, Venezia"
+   },
+   "title": {
+    "en": "Cicchetti in Cannaregio",
+    "it": "Cicchetti a Cannaregio"
+   },
+   "text": {
+    "en": "Leave the crowds at San Marco and walk to the Fondamenta della Misericordia and Ormesini in the evening. Venetians stand along the canal with a spritz or a small glass of wine and a few cicchetti, little bites on bread. Hop from one bacaro to the next.",
+    "it": "Lascia la folla di San Marco e la sera vai sulle fondamenta della Misericordia e degli Ormesini. I veneziani stanno lungo il canale con uno spritz o un’ombra e qualche cicchetto. Passa da un bacaro all’altro."
+   },
+   "free": true,
+   "photo": {
+    "en": "People with drinks along the Misericordia canal at dusk",
+    "it": "Gente con il bicchiere lungo la Misericordia al tramonto"
+   }
+  },
+  {
+   "id": "museo-vetro",
+   "title": {
+    "en": "Glassmakers of Murano",
+    "it": "I vetrai di Murano"
+   },
+   "text": {
+    "en": "Take the boat to Murano, watch a furnace at work, and see a thousand years of glass at the Glass Museum. The church of Santi Maria e Donato next door has a twelfth-century mosaic floor full of animals.",
+    "it": "Prendi il battello per Murano, guarda una fornace al lavoro e vedi mille anni di vetro al Museo del Vetro. La chiesa dei Santi Maria e Donato, accanto, ha un pavimento a mosaico del XII secolo pieno di animali."
+   },
+   "photo": {
+    "en": "A glassblower at the furnace",
+    "it": "Un vetraio alla fornace"
+   }
+  },
+  {
+   "id": "museo-merletto",
+   "title": {
+    "en": "The colours of Burano",
+    "it": "I colori di Burano"
+   },
+   "text": {
+    "en": "The fishermen’s island where every house is painted a different colour. The Lace Museum tells the story of the needle lace the island is famous for. Have lunch there and take the boat back as the light goes.",
+    "it": "L’isola dei pescatori dove ogni casa ha un colore diverso. Il Museo del Merletto racconta il merletto ad ago per cui l’isola è famosa. Pranza lì e torna in battello quando cala la luce."
+   },
+   "photo": {
+    "en": "A row of coloured houses on a canal",
+    "it": "Una fila di case colorate su un canale"
+   }
+  },
+  {
+   "id": "ca-rezzonico",
+   "title": {
+    "en": "Eighteenth-century Venice at Ca’ Rezzonico",
+    "it": "Il Settecento veneziano a Ca’ Rezzonico"
+   },
+   "text": {
+    "en": "A palace on the Grand Canal furnished as it was in Venice’s last glittering century, with Tiepolo ceilings, Longhi’s scenes of daily life and a ballroom you can almost hear. Look out of the windows: the canal view is part of the visit.",
+    "it": "Un palazzo sul Canal Grande arredato com’era nell’ultimo secolo d’oro di Venezia, con i soffitti del Tiepolo, le scene di vita di Longhi e un salone da ballo che quasi si sente. Guarda fuori dalle finestre: la vista sul canale fa parte della visita."
+   },
+   "photo": {
+    "en": "The ballroom",
+    "it": "Il salone da ballo"
+   }
+  },
+  {
+   "place": {
+    "where": "Traghetto Santa Sofia",
+    "q": "Traghetto Santa Sofia, Venezia"
+   },
+   "title": {
+    "en": "Cross the Grand Canal by traghetto",
+    "it": "Attraversare il Canal Grande in traghetto"
+   },
+   "text": {
+    "en": "The gondola for a couple of euros: the traghetto is a plain gondola that ferries people across the Grand Canal where there is no bridge. Venetians ride it standing. It takes two minutes and you will remember it.",
+    "it": "La gondola per un paio di euro: il traghetto è una gondola semplice che porta da una riva all’altra del Canal Grande dove non c’è un ponte. I veneziani lo fanno in piedi. Dura due minuti e te lo ricorderai."
+   },
+   "photo": {
+    "en": "A traghetto crossing with passengers standing",
+    "it": "Un traghetto con i passeggeri in piedi"
+   }
+  },
+  {
+   "id": "querini-stampalia",
+   "title": {
+    "en": "Carlo Scarpa’s garden at the Querini Stampalia",
+    "it": "Il giardino di Carlo Scarpa alla Querini Stampalia"
+   },
+   "text": {
+    "en": "A patrician house with paintings by Bellini and Longhi, and on the ground floor Carlo Scarpa’s 1960s rooms and garden, where water from the canal is let in on purpose. A quiet hour near San Marco.",
+    "it": "Una casa patrizia con dipinti di Bellini e Longhi e, al piano terra, le sale e il giardino di Carlo Scarpa degli anni Sessanta, dove l’acqua del canale entra apposta. Un’ora tranquilla vicino a San Marco."
+   },
+   "photo": {
+    "en": "Scarpa’s water garden",
+    "it": "Il giardino d’acqua di Scarpa"
+   }
+  },
+  {
+   "place": {
+    "where": "San Giorgio Maggiore",
+    "q": "Basilica di San Giorgio Maggiore, Venezia"
+   },
+   "title": {
+    "en": "The view from San Giorgio Maggiore",
+    "it": "La vista da San Giorgio Maggiore"
+   },
+   "text": {
+    "en": "One vaporetto stop across from San Marco, Palladio’s white church sits on its own island. A lift takes you up the bell tower for the best view of Venice there is: San Marco, the Doge’s Palace and the lagoon, without the queue.",
+    "it": "A una fermata di vaporetto da San Marco, la chiesa bianca del Palladio sta sulla sua isola. Un ascensore porta in cima al campanile per la vista più bella di Venezia: San Marco, il Palazzo Ducale e la laguna, senza fila."
+   },
+   "photo": {
+    "en": "San Marco seen from the bell tower",
+    "it": "San Marco visto dal campanile"
+   }
+  }
+ ]
+}

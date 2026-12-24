@@ -1,0 +1,359 @@
+{
+ "_note": "Dante’s top things to do in Rome (see florence-top.json for the format).",
+ "intro": {
+  "en": "Rome has had three thousand years to pile things up, and you have a few days. Here are the twenty I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Roma ha avuto tremila anni per accumulare meraviglie, e tu hai pochi giorni. Ecco le venti cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+ },
+ "checked": "2026-12",
+ "top": 10,
+ "items": [
+  {
+   "id": "colosseo",
+   "title": {
+    "en": "Walk into the Colosseum, then the Forum",
+    "it": "Entrare nel Colosseo, poi nel Foro"
+   },
+   "text": {
+    "en": "One ticket covers the arena, the Roman Forum and the Palatine Hill, and you need the whole day for all three. Do the Colosseum first thing, then wander down the Via Sacra past temples and triumphal arches. Finish on the Palatine, where the emperors lived, looking down on the Circus Maximus.",
+    "it": "Un solo biglietto vale per l’anfiteatro, il Foro Romano e il Palatino, e per tutti e tre serve la giornata intera. Fai il Colosseo per primo, poi scendi lungo la Via Sacra tra templi e archi di trionfo. Finisci sul Palatino, dove vivevano gli imperatori, con il Circo Massimo ai tuoi piedi."
+   },
+   "match": [
+    "Colosse",
+    "Foro Romano"
+   ],
+   "photo": {
+    "en": "The Colosseum from the Palatine side",
+    "it": "Il Colosseo dal lato del Palatino"
+   }
+  },
+  {
+   "id": "musei-vaticani",
+   "title": {
+    "en": "The Vatican Museums and the Sistine Chapel",
+    "it": "Musei Vaticani e Cappella Sistina"
+   },
+   "text": {
+    "en": "Miles of corridors, Raphael’s Rooms, and at the very end Michelangelo’s ceiling and Last Judgement. Book a time, go early or late, and save some energy: the Sistine Chapel comes after two hours of walking. Look for the spiral staircase on the way out.",
+    "it": "Chilometri di gallerie, le Stanze di Raffaello e alla fine la volta e il Giudizio di Michelangelo. Prenota l’orario, vai presto o tardi e tieni da parte le energie: la Sistina arriva dopo due ore di cammino. All’uscita cerca la scala a chiocciola."
+   },
+   "photo": {
+    "en": "The Sistine Chapel ceiling, or the spiral staircase",
+    "it": "La volta della Sistina, o la scala a chiocciola"
+   }
+  },
+  {
+   "id": "pantheon",
+   "title": {
+    "en": "Stand under the Pantheon’s dome",
+    "it": "Sotto la cupola del Pantheon"
+   },
+   "text": {
+    "en": "Nearly two thousand years old and still the largest unreinforced concrete dome in the world. The only light comes through the open eye at the top, and when it rains, the rain falls straight in. Raphael is buried here.",
+    "it": "Quasi duemila anni e ancora la più grande cupola in calcestruzzo non armato del mondo. L’unica luce entra dall’occhio aperto in cima, e quando piove la pioggia cade dritta dentro. Qui è sepolto Raffaello."
+   },
+   "rain": true,
+   "photo": {
+    "en": "The oculus with its beam of light",
+    "it": "L’oculo con il fascio di luce"
+   }
+  },
+  {
+   "place": {
+    "where": "Piazza San Pietro",
+    "q": "Basilica di San Pietro, Città del Vaticano"
+   },
+   "title": {
+    "en": "St Peter’s Basilica and its dome",
+    "it": "La Basilica di San Pietro e la sua cupola"
+   },
+   "text": {
+    "en": "The church is free; the queue moves faster than it looks. Michelangelo’s Pietà is just inside on the right. Then climb the dome: a lift takes you part of the way, the last stretch is narrow stairs that lean with the curve, and the view down the Via della Conciliazione is the reward.",
+    "it": "La basilica è gratuita; la fila scorre più veloce di quanto sembri. La Pietà di Michelangelo è subito a destra. Poi sali sulla cupola: un ascensore fa una parte del percorso, l’ultimo tratto sono scale strette che seguono la curva, e la vista su via della Conciliazione è la ricompensa."
+   },
+   "free": true,
+   "rain": true,
+   "photo": {
+    "en": "The square and the dome from Via della Conciliazione",
+    "it": "La piazza e la cupola da via della Conciliazione"
+   }
+  },
+  {
+   "id": "galleria-borghese",
+   "title": {
+    "en": "Bernini at the Galleria Borghese",
+    "it": "Bernini alla Galleria Borghese"
+   },
+   "text": {
+    "en": "You must book, entry is in two-hour slots, and it is worth every bit of planning. Bernini’s Apollo and Daphne turns marble into leaves before your eyes; upstairs there are Caravaggios and Raphael. Walk it off in the Villa Borghese park afterwards.",
+    "it": "Bisogna prenotare, si entra a turni di due ore, e vale tutta la fatica. L’Apollo e Dafne di Bernini trasforma il marmo in foglie sotto i tuoi occhi; al piano di sopra ci sono Caravaggio e Raffaello. Dopo, una passeggiata a Villa Borghese."
+   },
+   "photo": {
+    "en": "Apollo and Daphne",
+    "it": "Apollo e Dafne"
+   }
+  },
+  {
+   "place": {
+    "where": "Fontana di Trevi",
+    "q": "Fontana di Trevi, Roma"
+   },
+   "title": {
+    "en": "See the Trevi Fountain at its quietest",
+    "it": "La Fontana di Trevi nel momento più tranquillo"
+   },
+   "text": {
+    "en": "By day it is a wall of phones. Come before eight in the morning or late at night and you can hear the water. Throw one coin over your left shoulder with your right hand and, so they say, you will come back to Rome.",
+    "it": "Di giorno è un muro di telefoni. Vieni prima delle otto del mattino o a tarda notte e senti l’acqua. Lancia una moneta con la mano destra sopra la spalla sinistra e, dicono, tornerai a Roma."
+   },
+   "free": true,
+   "photo": {
+    "en": "The fountain early in the morning, nearly empty",
+    "it": "La fontana di prima mattina, quasi vuota"
+   }
+  },
+  {
+   "place": {
+    "where": "Piazza Navona",
+    "q": "Piazza Navona, Roma"
+   },
+   "title": {
+    "en": "Piazza Navona and the old centre on foot",
+    "it": "Piazza Navona e il centro storico a piedi"
+   },
+   "text": {
+    "en": "The square keeps the shape of Domitian’s stadium, with Bernini’s Fountain of the Four Rivers in the middle. From here it’s a short walk through little streets to Campo de’ Fiori and the Pantheon. Get lost on purpose.",
+    "it": "La piazza conserva la forma dello stadio di Domiziano, con la Fontana dei Quattro Fiumi del Bernini al centro. Da qui sono pochi passi tra le stradine fino a Campo de’ Fiori e al Pantheon. Perditi apposta."
+   },
+   "rel": {
+    "id": "xmas-rm-navona",
+    "en": "The Christmas fair in the square",
+    "it": "La fiera di Natale in piazza"
+   },
+   "free": true,
+   "match": [
+    "Piazza Navona",
+    "Navona"
+   ],
+   "photo": {
+    "en": "The Fountain of the Four Rivers",
+    "it": "La Fontana dei Quattro Fiumi"
+   }
+  },
+  {
+   "id": "rm-testaccio",
+   "title": {
+    "en": "Lunch at Testaccio market",
+    "it": "Pranzo al mercato di Testaccio"
+   },
+   "text": {
+    "en": "A modern covered market in the old slaughterhouse quarter, where Roman cooking was born out of the cheap cuts. Shop for cheese and vegetables, then eat at one of the food stalls inside. Afterwards, walk to the Protestant Cemetery and the Pyramid next door.",
+    "it": "Un mercato coperto moderno nel quartiere del vecchio mattatoio, dove la cucina romana è nata dai tagli poveri. Fai la spesa tra formaggi e verdure, poi mangia a uno dei banchi dentro. Dopo, a due passi, il Cimitero Acattolico e la Piramide."
+   },
+   "rain": true,
+   "photo": {
+    "en": "Inside the market, a food stall at lunchtime",
+    "it": "Dentro il mercato, un banco all’ora di pranzo"
+   }
+  },
+  {
+   "id": "musei-capitolini",
+   "title": {
+    "en": "The Capitoline Museums and the best view of the Forum",
+    "it": "I Musei Capitolini e la vista più bella sul Foro"
+   },
+   "text": {
+    "en": "The world’s oldest public museum, on Michelangelo’s square. The bronze Marcus Aurelius on horseback and the Capitoline She-wolf are here. Don’t miss the underground passage: it opens onto a gallery overlooking the whole Roman Forum.",
+    "it": "Il più antico museo pubblico del mondo, sulla piazza di Michelangelo. Qui ci sono il Marco Aurelio a cavallo in bronzo e la Lupa capitolina. Non saltare il passaggio sotterraneo: sbuca su una galleria affacciata su tutto il Foro Romano."
+   },
+   "photo": {
+    "en": "The Forum seen from the Tabularium gallery",
+    "it": "Il Foro visto dalla galleria del Tabularium"
+   }
+  },
+  {
+   "place": {
+    "where": "Piazza di Santa Maria in Trastevere",
+    "q": "Piazza di Santa Maria in Trastevere, Roma"
+   },
+   "title": {
+    "en": "An evening in Trastevere",
+    "it": "Una sera a Trastevere"
+   },
+   "text": {
+    "en": "Cross the river for cobbled lanes, ivy-covered walls and trattorias full of Romans. See the golden mosaics of Santa Maria in Trastevere, then just walk. In the morning the market in Piazza San Cosimato is where the neighbourhood shops.",
+    "it": "Passa il fiume per vicoli di sampietrini, muri coperti d’edera e trattorie piene di romani. Guarda i mosaici d’oro di Santa Maria in Trastevere, poi cammina e basta. La mattina il mercato di piazza San Cosimato è dove fa la spesa il quartiere."
+   },
+   "rel": {
+    "id": "rm-san-cosimato",
+    "en": "San Cosimato market",
+    "it": "Il mercato di San Cosimato"
+   },
+   "free": true,
+   "match": [
+    "Trastevere"
+   ],
+   "photo": {
+    "en": "A Trastevere lane in the evening",
+    "it": "Un vicolo di Trastevere la sera"
+   }
+  },
+  {
+   "id": "castel-santangelo",
+   "title": {
+    "en": "Castel Sant’Angelo, from tomb to fortress",
+    "it": "Castel Sant’Angelo, da tomba a fortezza"
+   },
+   "text": {
+    "en": "Hadrian built it as his mausoleum; the popes turned it into a fortress with a secret corridor to the Vatican. Climb the ramps to the terrace under the bronze angel for a view of St Peter’s. Cross back over the Ponte Sant’Angelo with Bernini’s angels.",
+    "it": "Adriano lo costruì come mausoleo; i papi ne fecero una fortezza con un passaggio segreto verso il Vaticano. Sali le rampe fino alla terrazza sotto l’angelo di bronzo per la vista su San Pietro. Torna indietro sul ponte con gli angeli del Bernini."
+   },
+   "photo": {
+    "en": "The castle and the bridge at dusk",
+    "it": "Il castello e il ponte al tramonto"
+   }
+  },
+  {
+   "id": "palazzo-massimo",
+   "title": {
+    "en": "Palazzo Massimo, the Roman museum people skip",
+    "it": "Palazzo Massimo, il museo romano che tutti saltano"
+   },
+   "text": {
+    "en": "A few steps from Termini station and nearly empty. Upstairs, a whole painted garden room from Livia’s villa surrounds you with birds and fruit trees; downstairs, the bronze Boxer at Rest. The best ancient Rome indoors.",
+    "it": "A due passi dalla stazione Termini e quasi vuoto. Al piano di sopra, un’intera stanza dipinta a giardino dalla villa di Livia ti circonda di uccelli e alberi da frutto; al piano terra, il Pugile in riposo in bronzo. La miglior Roma antica al chiuso."
+   },
+   "photo": {
+    "en": "The garden room frescoes from Livia’s villa",
+    "it": "Gli affreschi del giardino della villa di Livia"
+   }
+  },
+  {
+   "place": {
+    "where": "Terrazza del Pincio",
+    "q": "Terrazza del Pincio, Roma"
+   },
+   "title": {
+    "en": "The Spanish Steps and the Pincio terrace",
+    "it": "Piazza di Spagna e la terrazza del Pincio"
+   },
+   "text": {
+    "en": "Walk up the Spanish Steps (no sitting, it’s fined), then keep going along the hill to the Pincio terrace above Piazza del Popolo. At sunset the domes of the whole city turn pink. Villa Borghese starts right behind you.",
+    "it": "Sali la scalinata di Trinità dei Monti (sedersi è vietato, si prende la multa), poi prosegui sul colle fino alla terrazza del Pincio sopra piazza del Popolo. Al tramonto le cupole di tutta la città diventano rosa. Villa Borghese comincia subito alle tue spalle."
+   },
+   "free": true,
+   "photo": {
+    "en": "Piazza del Popolo from the Pincio at sunset",
+    "it": "Piazza del Popolo dal Pincio al tramonto"
+   }
+  },
+  {
+   "id": "palazzo-barberini",
+   "title": {
+    "en": "Caravaggio and Raphael at Palazzo Barberini",
+    "it": "Caravaggio e Raffaello a Palazzo Barberini"
+   },
+   "text": {
+    "en": "Raphael’s Fornarina, Caravaggio’s Judith cutting off the head of Holofernes, and a ceiling by Pietro da Cortona so big you’ll want to lie on the floor. A grand Baroque palace with room to breathe.",
+    "it": "La Fornarina di Raffaello, la Giuditta che decapita Oloferne di Caravaggio e un soffitto di Pietro da Cortona così grande che vorresti sdraiarti per terra. Un grande palazzo barocco dove si respira."
+   },
+   "photo": {
+    "en": "The Pietro da Cortona ceiling",
+    "it": "Il soffitto di Pietro da Cortona"
+   }
+  },
+  {
+   "id": "doria-pamphilj",
+   "title": {
+    "en": "A private palace: Galleria Doria Pamphilj",
+    "it": "Un palazzo privato: la Galleria Doria Pamphilj"
+   },
+   "text": {
+    "en": "Still owned by the family, hung floor to ceiling like a prince’s home. Velázquez’s portrait of Pope Innocent X is one of the great paintings anywhere. Take the audio guide, narrated by a family member.",
+    "it": "Ancora della famiglia, con i quadri appesi dal pavimento al soffitto come in casa di un principe. Il ritratto di papa Innocenzo X di Velázquez è tra i grandi dipinti del mondo. Prendi l’audioguida, raccontata da un membro della famiglia."
+   },
+   "photo": {
+    "en": "The mirrored gallery",
+    "it": "La galleria degli specchi"
+   }
+  },
+  {
+   "id": "mercati-traiano",
+   "title": {
+    "en": "Trajan’s Markets",
+    "it": "I Mercati di Traiano"
+   },
+   "text": {
+    "en": "An ancient Roman shopping centre on several floors, with its own street still in place. From the terraces you look across Trajan’s Column and the imperial forums. Usually calm, even in summer.",
+    "it": "Un centro commerciale dell’antica Roma su più piani, con la sua strada ancora al suo posto. Dalle terrazze guardi la Colonna Traiana e i Fori imperiali. Di solito tranquillo, anche d’estate."
+   },
+   "photo": {
+    "en": "The brick arcades of the markets",
+    "it": "Le arcate in mattoni dei mercati"
+   }
+  },
+  {
+   "id": "ara-pacis",
+   "title": {
+    "en": "The Ara Pacis",
+    "it": "L’Ara Pacis"
+   },
+   "text": {
+    "en": "Augustus’ Altar of Peace, carved with the imperial family walking in procession, in a glass building by the river. You can see the children tugging at the adults’ togas. The emperor’s round tomb is just across the road.",
+    "it": "L’altare della pace di Augusto, scolpito con la famiglia imperiale in processione, dentro un edificio di vetro sul fiume. Si vedono i bambini che tirano le toghe degli adulti. Il mausoleo rotondo dell’imperatore è proprio di fronte."
+   },
+   "photo": {
+    "en": "The altar inside its glass pavilion",
+    "it": "L’altare nel suo padiglione di vetro"
+   }
+  },
+  {
+   "id": "centrale-montemartini",
+   "title": {
+    "en": "Statues among the machines: Centrale Montemartini",
+    "it": "Statue tra le macchine: la Centrale Montemartini"
+   },
+   "text": {
+    "en": "Roman gods and emperors standing next to giant diesel engines and turbines in an old power station. It sounds odd and it’s wonderful, and you may have it to yourself. A short ride south of the centre.",
+    "it": "Dèi e imperatori romani accanto a enormi motori diesel e turbine in una vecchia centrale elettrica. Sembra strano ed è bellissimo, e potresti averlo tutto per te. Poco a sud del centro."
+   },
+   "photo": {
+    "en": "A marble statue in front of a turbine",
+    "it": "Una statua di marmo davanti a una turbina"
+   }
+  },
+  {
+   "id": "rm-porta-portese",
+   "title": {
+    "en": "Sunday morning at Porta Portese",
+    "it": "La domenica mattina a Porta Portese"
+   },
+   "text": {
+    "en": "Rome’s huge flea market, every Sunday morning in Trastevere: vintage clothes, old cameras, books, furniture and things nobody can name. Go early, keep an eye on your bag, and bargain.",
+    "it": "Il grande mercato delle pulci di Roma, ogni domenica mattina a Trastevere: vestiti vintage, vecchie macchine fotografiche, libri, mobili e cose che nessuno sa nominare. Vai presto, tieni d’occhio la borsa e tratta."
+   },
+   "photo": {
+    "en": "Stalls at the flea market",
+    "it": "I banchi del mercato delle pulci"
+   }
+  },
+  {
+   "place": {
+    "where": "Piazza dei Cavalieri di Malta",
+    "q": "Piazza dei Cavalieri di Malta, Roma"
+   },
+   "title": {
+    "en": "Peek through the Aventine keyhole",
+    "it": "Sbirciare dal buco della serratura dell’Aventino"
+   },
+   "text": {
+    "en": "On the quiet Aventine hill, a green door of the Knights of Malta has a keyhole that frames the dome of St Peter’s at the end of a garden path. Then walk next door to the Orange Garden for the view over the river.",
+    "it": "Sul tranquillo colle Aventino, il portone verde dei Cavalieri di Malta ha un buco della serratura che inquadra la cupola di San Pietro in fondo a un viale. Poi accanto, al Giardino degli Aranci, per la vista sul fiume."
+   },
+   "free": true,
+   "photo": {
+    "en": "The dome framed by the keyhole",
+    "it": "La cupola inquadrata dal buco della serratura"
+   }
+  }
+ ]
+}
