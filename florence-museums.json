@@ -1008,6 +1008,110 @@
   "rev": 1
  },
  {
+  "id": "duomo",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Florence Cathedral (Duomo)",
+   "it": "Duomo di Firenze (Cattedrale di Santa Maria del Fiore)"
+  },
+  "where": "Piazza del Duomo",
+  "q": "Cattedrale di Santa Maria del Fiore, Piazza del Duomo, Firenze",
+  "blurb": {
+   "en": "Santa Maria del Fiore, the Duomo: Florence's cathedral, begun in 1296 to Arnolfo di Cambio's design and consecrated in 1436 when Brunelleschi's dome was finished. Inside are Paolo Uccello's clock and his fresco of John Hawkwood on horseback, Domenico di Michelino's painting of Dante with the Divine Comedy, Vasari and Zuccari's Last Judgement inside the dome and the inlaid marble floor. Free entry, no booking.",
+   "it": "Santa Maria del Fiore, il Duomo: la cattedrale di Firenze, iniziata nel 1296 su progetto di Arnolfo di Cambio e consacrata nel 1436, a cupola del Brunelleschi finita. Dentro ci sono l'orologio di Paolo Uccello e il suo Giovanni Acuto a cavallo, il Dante con la Divina Commedia di Domenico di Michelino, il Giudizio Universale di Vasari e Zuccari nella cupola e il pavimento a intarsi di marmo. Ingresso gratuito, senza prenotazione."
+  },
+  "text": {
+   "en": "Mon–Sat 10:15am–3:45pm, closed Sundays and religious holidays, free entry",
+   "it": "Lun–Sab 10:15–15:45, chiuso la domenica e nelle festività religiose, ingresso gratuito"
+  },
+  "link": "https://duomo.firenze.it/en/discover/cathedral",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:15",
+    "to": "15:45",
+    "exceptDates": [
+     "01-01",
+     "01-06",
+     "04-25",
+     "05-01",
+     "06-02",
+     "08-15",
+     "11-01",
+     "12-08",
+     "12-25",
+     "12-26"
+    ],
+    "exceptDays": [
+     "2027-03-29"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cripta-santa-reparata",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Santa Reparata Crypt",
+   "it": "Cripta di Santa Reparata"
+  },
+  "where": "Piazza del Duomo",
+  "q": "Cripta di Santa Reparata, Piazza del Duomo, Firenze",
+  "blurb": {
+   "en": "Under the Duomo: the remains of Santa Reparata, the early Christian church that stood here until 1379, with its mosaic floors, Roman and medieval walls and tombs, including Brunelleschi's. Entry with any Duomo pass; the stairs down are inside the cathedral.",
+   "it": "Sotto il Duomo: i resti di Santa Reparata, la chiesa paleocristiana che sorgeva qui fino al 1379, con i pavimenti a mosaico, murature romane e medievali e sepolture, tra cui quella del Brunelleschi. Ingresso con un pass del Duomo; la scala è dentro la cattedrale."
+  },
+  "text": {
+   "en": "Mon–Sat 10:15am–4pm, Sun and holidays 1:30–4pm",
+   "it": "Lun–Sab 10:15–16, domenica e festivi 13:30–16"
+  },
+  "link": "https://duomo.firenze.it/en/discover/crypt-of-santa-reparata",
+  "price": 1500,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:15",
+    "to": "16:00",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "13:30",
+    "to": "16:00",
+    "exceptDates": [
+     "01-01",
+     "12-25"
+    ]
+   }
+  ]
+ },
+ {
   "id": "museo-opera-duomo",
   "kind": "event",
   "cat": "museum",

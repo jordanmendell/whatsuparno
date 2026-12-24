@@ -1063,5 +1063,89 @@
         "Nei giorni festivi, tranne l’8 dicembre."
       ]
     ]
+  },
+  "duomo": {
+    "src": [
+      "https://duomo.firenze.it/en/discover/cathedral",
+      "https://duomo.firenze.it/en/visit/plan-your-visit"
+    ],
+    "en": [
+      [
+        "free",
+        "Always free, with no ticket or booking: queue at the main front on Piazza del Duomo."
+      ],
+      [
+        "tickets",
+        "Duomo pass holders, and visitors to the crypt, go in by the Porta del Campanile on the south side."
+      ],
+      [
+        "dress",
+        "No bare shoulders or legs and no hats, for men and women."
+      ],
+      [
+        "bags",
+        "Medium and large bags, backpacks and suitcases aren't allowed: leave them at the luggage store at Piazza del Duomo 38r."
+      ],
+      [
+        "tip",
+        "Also closed to visitors during services and big religious celebrations. Photos are fine without flash, tripods or selfie sticks."
+      ]
+    ],
+    "it": [
+      [
+        "free",
+        "Sempre gratuito, senza biglietto né prenotazione: si fa la fila davanti alla facciata in piazza del Duomo."
+      ],
+      [
+        "tickets",
+        "Chi ha un pass del Duomo, e chi visita la cripta, entra dalla Porta del Campanile sul lato sud."
+      ],
+      [
+        "dress",
+        "Niente spalle o gambe scoperte e niente cappelli, per uomini e donne."
+      ],
+      [
+        "bags",
+        "Borse medie e grandi, zaini e valigie non sono ammessi: si lasciano al deposito bagagli in piazza del Duomo 38r."
+      ],
+      [
+        "tip",
+        "Chiuso alle visite anche durante le funzioni e le grandi celebrazioni religiose. Le foto sono permesse, senza flash, treppiedi né bastoni per selfie."
+      ]
+    ]
+  },
+  "cripta-santa-reparata": {
+    "src": [
+      "https://duomo.firenze.it/en/visit/plan-your-visit",
+      "https://duomo.firenze.it/en/discover/crypt-of-santa-reparata"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Included in all three Duomo passes (Ghiberti, Giotto, Brunelleschi). Go in by the Porta del Campanile; the stairs down are between the first and second columns on the right of the nave."
+      ],
+      [
+        "dress",
+        "No bare shoulders or legs and no hats."
+      ],
+      [
+        "tip",
+        "About 30 minutes is enough. There is no lift."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Compresa in tutti e tre i pass del Duomo (Ghiberti, Giotto, Brunelleschi). Si entra dalla Porta del Campanile; la scala è tra la prima e la seconda colonna a destra della navata centrale."
+      ],
+      [
+        "dress",
+        "Niente spalle o gambe scoperte e niente cappelli."
+      ],
+      [
+        "tip",
+        "Bastano circa 30 minuti. Non c'è ascensore."
+      ]
+    ]
   }
 }

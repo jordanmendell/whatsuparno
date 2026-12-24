@@ -871,6 +871,7 @@ function renderDetail(it) {
   if (it.organizer) box.append(el('div', { className: 'drow' }, el('b', { textContent: t('runBy') }), el('div', { textContent: tr(it.organizer) })));
   if (it.kind === 'market' || it.kind === 'christmas' || it.cat === 'museum' || it.cat === 'eat') box.append(goodBox(it));
   const tips = tipsBox(it); if (tips) box.append(tips);
+  if (it.cat === 'museum') box.append(guideBox(it));   // a museum's write-up (the Duomo has one) goes after its hours, so they stay near the top
   const dest = (nd[0] && nd[0].s.q) || it.q;
   if (it.link) box.append(el('a', { className: 'dbtn', href: it.link, target: '_blank', rel: 'noopener', textContent: t(it.kind === 'bar' ? 'signUp' : 'website') + ' \u2197' }));
   if (dest) box.append(el('a', { className: 'dbtn2', href: dirUrl(dest), target: '_blank', rel: 'noopener', textContent: t('directions') }));
@@ -881,7 +882,7 @@ function renderDetail(it) {
   box.append(el('button', { className: 'dbtn2', type: 'button', textContent: lang === 'it' ? 'Segnala una correzione' : 'Suggest an edit', onclick: () => window.WASuggest && WASuggest.open(it, lang) }));
   box.append(el('p', { className: 'fine', style: 'margin-top:12px', textContent: t('fine') }));
 }
-// A market's longer write-up (history, what to buy, tips, getting there), from /api/<city>/guide: drawn below the buttons when it arrives.
+// A market's or museum's longer write-up (history, what to see, tips, getting there), from /api/<city>/guide: drawn below the buttons when it arrives.
 const guides = new Map();
 function withGuide(it, draw) {
   if (guides.has(it.id)) { const g = guides.get(it.id); if (g && g.then) g.then(draw); else draw(g); return; }
