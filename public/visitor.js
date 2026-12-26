@@ -18,10 +18,13 @@
   const knowsHol = (it, ms) => { const k = X.iso(ms); return (it.schedules || []).some((s) => (s.exceptDates || []).some((d) => HOLS.includes(d)) || (s.exceptDays || []).some((d) => d === k || HOLS.includes(d.slice(5))) || (Array.isArray(s.dates) && s.dates.includes(k))); };
   const winOn = (it, ms) => (it.schedules || []).filter((s) => s.from && X.schedMatches(s, ms)).sort((a, b) => a.from.localeCompare(b.from));
   const span = (ws) => ws.map((s) => X.hhmm(s.from) + (s.to ? '\u2013' + X.hhmm(s.to) : '')).join(', ');
-  const byId = (id) => (X.items || []).find((x) => x.id === id) || null;
+  const byId = (id) => (X.items || []).find((x) => x.id === id) || ((data && data.places) || []).find((x) => x.id === id) || null;
+  // Places suggested by visitors, checked but only on these preview pages: they link to their own website (they have no page here yet).
+  const isNew = (it) => !!(data && (data.places || []).includes(it));
+  const eatPool = () => (X.items || []).filter((it) => it.cat === 'eat').concat((data && data.places) || []);
   const url = (it) => X.CITY.base + '?e=' + encodeURIComponent(it.slug || it.id) + (X.lang === 'it' ? '&lang=it' : '');
   const el = (...a) => X.el(...a);
-  const link = (it, text) => el('a', { href: url(it), textContent: text || pick(it.title), onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); X.go(url(it)); } });
+  const link = (it, text) => isNew(it) ? el('a', { href: it.link, target: '_blank', rel: 'noopener', textContent: (text || pick(it.title)) + ' \u2197' }) : el('a', { href: url(it), textContent: text || pick(it.title), onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); X.go(url(it)); } });
   const mapLink = (q, text) => el('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener', textContent: text });
   const dayStr = (ms, long) => X.ld(new Date(ms), { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', timeZone: 'UTC' });
   const pill = (cls, text) => el('span', { className: 'st vst ' + cls, textContent: text });
@@ -54,6 +57,7 @@
       const h = el('h3'); if (n) h.append(el('span', { className: 'n', textContent: n })); h.append(x.dish ? pick(x.dish) : pick(it.title)); c.append(h);
       const w = el('div', { className: 'vwhere' }); if (x.dish) w.append(link(it)); w.append(el('span', { className: 'vty', textContent: [it.type ? X.t('ty1_' + it.type) : '', x.local ? say('Locals\u2019 area', 'Zona dei fiorentini') : '', x.cheap ? say('Cheap', 'Economico') : '', it.where].filter(Boolean).join(' \u00b7 ') }));
       c.append(w, hoursRow(it, t0));
+      if (x.book || it.book) c.append(el('div', { className: 'vhol q', textContent: say('Book ahead', 'Prenota') }));
       if (hol && hol !== t0) { const ws = winOn(it, hol), k = knowsHol(it, hol), d = dayStr(hol); c.append(el('div', { className: 'vhol' + (ws.length && !k ? ' q' : ''), textContent: d + ' (' + holName(hol) + '): ' + (!ws.length ? say('closed', 'chiuso') : k ? say('open, checked', 'aperto, verificato') + ' ' + span(ws) : say('not confirmed, check first', 'non confermato, verifica')) })); }
       c.append(el('p', { textContent: pick(x.text) }));
       if (!x.dish) c.querySelector('h3').replaceChildren(link(it));
@@ -74,6 +78,8 @@
     let shown = 0;
     shown += group(say('Eat what Florentines eat', 'Mangia come un fiorentino'), 'eat', L.dishes.map((x, i) => card(x, i + 1))) || 0;
     shown += group(say('More trattorias I like', 'Altre trattorie che mi piacciono'), 'more', (L.more || []).map((x) => card(x))) || 0;
+    const nf = (L.places || []).map((pl) => card({ id: pl.id, text: pl.text, local: pl.local, cheap: pl.cheap })).filter(Boolean).filter(keep);
+    if (nf.length) { box.append(sec(pick(L.placesTitle), 'new'), el('p', { className: 'vmut', textContent: pick(L.placesIntro) })); for (const c of nf) box.append(c); shown += nf.length; }
     if (foodF === 'all' || foodF === 'open' || foodF === 'hol') {
       const ms = (L.markets.ids || []).map(byId).filter(Boolean);
       if (ms.length) { box.append(sec(say('Food markets', 'Mercati alimentari'), 'markets'), el('p', { className: 'vmut', textContent: pick(L.markets.text) })); const ul = el('ul', { className: 'vls' }); for (const m of ms) { const li = el('li'); li.append(link(m), hoursRow(m, t0)); if (hol && hol !== t0) { const ws = winOn(m, hol); li.append(el('div', { className: 'vhol' + (ws.length && !knowsHol(m, hol) ? ' q' : ''), textContent: dayStr(hol) + ': ' + (!ws.length ? say('closed', 'chiuso') : knowsHol(m, hol) ? span(ws) : say('not confirmed, check first', 'non confermato, verifica')) })); } ul.append(li); } box.append(ul); shown++; }
@@ -98,7 +104,7 @@
   }
 
   // ---------- Plan my free time (/plan) ----------
-  const INTS = [['food', 'Food', 'Cibo'], ['shops', 'Artisan shops', 'Botteghe'], ['markets', 'Markets', 'Mercati'], ['museums', 'Museums', 'Musei'], ['shows', 'Music and shows', 'Musica e spettacoli'], ['free', 'Free things', 'Gratis']];
+  const INTS = [['food', 'Food', 'Cibo'], ['shops', 'Artisan shops', 'Botteghe'], ['markets', 'Markets', 'Mercati'], ['museums', 'Museums', 'Musei'], ['shows', 'Music and shows', 'Musica e spettacoli'], ['social', 'Meet people', 'Conoscere gente'], ['free', 'Free things', 'Gratis']];
   const WHEN = [['am', 'Mornings', 'Mattina', '08:00', '12:00'], ['pm', 'Afternoons', 'Pomeriggio', '12:00', '18:00'], ['eve', 'Evenings', 'Sera', '18:00', '24:00']];
   const SHOWS = ['music', 'theatre', 'church', 'festival', 'talks'];
   function readPlan() {
@@ -116,19 +122,23 @@
   const fits = (s, w) => { const a = s.from || '00:00', b = s.to && s.to > a ? s.to : '24:00'; return w.some((k) => { const W = WHEN.find((x) => x[0] === k); return a < W[4] && b > W[3]; }); };
   const fitsAny = (it, ms, w) => winOn(it, ms).some((s) => fits(s, w));
   function dayCard(ms, idx, p) {
-    const hol = holName(ms), dow = new Date(ms).getUTCDay(), md = X.iso(ms).slice(5), want = (k) => p.i.includes(k);
+    const strict = X.iso(ms).slice(5) === '12-25', hol = holName(ms), dow = new Date(ms).getUTCDay(), md = X.iso(ms).slice(5), want = (k) => p.i.includes(k);
     const c = el('article', { className: 'vday' }), head = el('header');
     head.append(el('b', { textContent: dayStr(ms, true) })); if (hol) head.append(el('span', { className: 'vholt', textContent: hol + say(', a public holiday', ', festivo') }));
     if (ms === X.romeToday()) head.append(el('span', { className: 'vtoday', textContent: say('Today', 'Oggi') }));
     c.append(head);
     if (md === '12-31') c.append(el('p', { className: 'vwarn', textContent: say('New Year\u2019s Eve: many places close early, and dinner needs booking.', 'San Silvestro: molti locali chiudono prima e la cena va prenotata.') }));
-    if (hol) c.append(el('p', { className: 'vwarn', textContent: say('Many shops and markets close on public holidays. Places marked \u201ccheck first\u201d haven\u2019t told us their holiday hours.', 'Nei festivi molti negozi e mercati chiudono. Dove c\u2019\u00e8 \u201cverifica\u201d, il posto non ci ha detto gli orari festivi.') }));
+    if (md === '12-25') c.append(el('p', { className: 'vwarn', textContent: say('Christmas Day: almost everything closes, state museums included. The places that open usually serve a set Christmas menu, so book. Trains run a holiday timetable.', 'Natale: chiude quasi tutto, musei statali compresi. Chi apre di solito fa un menù di Natale fisso, quindi prenota. I treni seguono l\u2019orario festivo.') }));
+    else if (hol) c.append(el('p', { className: 'vwarn', textContent: say('Trains and buses run a holiday timetable today.', 'Oggi treni e bus seguono l\u2019orario festivo.') }));
+    if (hol && md !== '12-25') c.append(el('p', { className: 'vwarn', textContent: say('Many shops and markets close on public holidays. Places marked \u201ccheck first\u201d haven\u2019t told us their holiday hours.', 'Nei festivi molti negozi e mercati chiudono. Dove c\u2019\u00e8 \u201cverifica\u201d, il posto non ci ha detto gli orari festivi.') }));
     const sect = (icon, title) => { c.append(el('h4', { textContent: icon + ' ' + title })); };
     const row = (it, extra) => { const li = el('li'); li.append(link(it)); if (extra) li.append(el('span', { className: 'vty', textContent: ' ' + extra })); li.append(hoursRow(it, ms)); return li; };
     const all = X.items || [];
+    // Christmas Day: only places whose own data says they open (almost everything else is shut).
+    const avail = (it) => fitsAny(it, ms, p.w) && (!strict || knowsHol(it, ms));
     if (want('food')) {
-      const eat = all.filter((it) => it.cat === 'eat' && fitsAny(it, ms, p.w));
-      const ok = (it) => !hol || knowsHol(it, ms);
+      const eat = eatPool().filter((it) => avail(it));
+      const ok = (it) => !hol || knowsHol(it, ms);   // on holidays the checked ones first (on Christmas Day, only those: see avail)
       // Three different kinds a day (a sit-down meal, a quick bite, a drink or coffee), turning over day by day; on holidays the checked ones first.
       const kinds = [['trattoria', 'restaurant'], ['lampredotto', 'sandwiches', 'pizza'], ['wine', 'coffee', 'gelato']], picks = [];
       for (const k of kinds) { const pool = eat.filter((it) => k.includes(it.type)).sort((a, b) => ok(b) - ok(a) || (X.recs.n[b.id] || 0) - (X.recs.n[a.id] || 0) || pick(a.title).localeCompare(pick(b.title))); const good = pool.filter(ok); const from = good.length ? good : pool; if (from.length) picks.push(from[(idx + kinds.indexOf(k)) % from.length]); }
@@ -140,7 +150,7 @@
     }
     if (want('shops')) {
       sect('\u2702\ufe0f', say('Shops and workshops', 'Botteghe'));
-      const shops = data.shops || [], open = shops.filter((s) => s.id && byId(s.id) && fitsAny(byId(s.id), ms, p.w));
+      const shops = data.shops || [], open = shops.filter((s) => s.id && byId(s.id) && avail(byId(s.id)));
       const ul = el('ul');
       if (hol || dow === 0) { c.append(el('p', { className: 'vmut', textContent: say('Most workshops close on Sundays and holidays. Save the Oltrarno for a weekday.', 'Molte botteghe chiudono la domenica e i festivi. Tieni l\u2019Oltrarno per un giorno feriale.') })); for (const s of open) ul.append(row(byId(s.id), pick(s.type))); }
       else { const draft = shops.filter((s) => !s.id); const two = [draft[(idx * 2) % draft.length], draft[(idx * 2 + 1) % draft.length]].filter(Boolean);
@@ -150,7 +160,7 @@
     }
     if (want('markets')) {
       const ids = new Set((data.markets && data.markets.ids) || []);
-      const mk = all.filter((it) => (it.kind === 'market' || it.kind === 'christmas') && winOn(it, ms).length && fitsAny(it, ms, p.w));
+      const mk = all.filter((it) => (it.kind === 'market' || it.kind === 'christmas') && winOn(it, ms).length && avail(it));
       // Food markets first, then the city's other daily markets only when they are special (not the everyday neighbourhood ones).
       const food = mk.filter((it) => ids.has(it.id) || /^farmers-/.test(it.id)), other = mk.filter((it) => !food.includes(it) && !(it.schedules || []).every((s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range) && it.id !== 'san-lorenzo-stalls');
       sect('\ud83e\uddfa', say('Markets', 'Mercati'));
@@ -158,7 +168,7 @@
       if (list.length) { const ul = el('ul'); for (const it of list) ul.append(row(it)); c.append(ul); } else c.append(el('p', { className: 'vmut', textContent: say('No food market in your free time today.', 'Oggi niente mercato nel tuo tempo libero.') }));
     }
     if (want('museums') || want('free')) {
-      const mus = all.filter((it) => it.cat === 'museum' && fitsAny(it, ms, p.w));
+      const mus = all.filter((it) => it.cat === 'museum' && avail(it));
       const free = mus.filter((it) => Array.isArray(it.freeDays) && it.freeDays.some((f) => X.schedMatches(f, ms)));
       const top = new Set(((X.CITY.top && X.CITY.top.ids) || []).filter(Boolean));
       const list = want('free') && free.length ? free.slice(0, 3) : want('museums') ? mus.filter((it) => top.has(it.id)).slice(idx % 3, idx % 3 + 2) : [];
@@ -169,7 +179,35 @@
       ev.sort((a, b) => (a.schedules[0].from || '').localeCompare(b.schedules[0].from || ''));
       if (ev.length) { sect('\ud83c\udfb6', say('On today', 'In programma')); const ul = el('ul'); for (const e of ev.slice(0, 3)) { const li = el('li'); li.append(link(e)); const r = el('div', { className: 'vhr' }); r.append(el('span', { textContent: [X.hhmm(e.schedules[0].from), String(e.where || '').split(',')[0]].filter(Boolean).join(' \u00b7 ') })); li.append(r); ul.append(li); } c.append(ul); }
     }
+    if (want('social')) {
+      // Things where you end up talking to people: quiz nights, language exchanges, sip-and-paint, aperitivo spots.
+      const SOC = /trivia|quiz|language|lingue|exchange|tandem|sip and paint|karaoke|open mic|meetup|aperitivo|jam/i;
+      const ev = (X.feedItems || []).filter((e) => (e.kind === 'bar' || SOC.test(pick(e.title))) && (e.schedules || []).some((s) => Array.isArray(s.dates) && s.dates.includes(X.iso(ms)) && fits(s, p.w)));
+      sect('\ud83e\udd42', say('Meet people', 'Conoscere gente'));
+      const ul = el('ul');
+      for (const e of ev.slice(0, 2)) { const li = el('li'); li.append(link(e)); const r = el('div', { className: 'vhr' }); r.append(el('span', { textContent: [X.hhmm(e.schedules[0].from), String(e.where || '').split(',')[0]].filter(Boolean).join(' \u00b7 ') })); li.append(r); ul.append(li); }
+      if (p.w.includes('eve')) for (const s of data.social || []) { const it = s.id && byId(s.id); if (it) { if (winOn(it, ms).length && (!strict || knowsHol(it, ms))) ul.append(row(it, say('aperitivo', 'aperitivo'))); } else if (!hol || md === '12-26') { const li = el('li'); li.append(mapLink(s.q, pick(s.title)), el('div', { className: 'vmut', textContent: pick(s.text) })); ul.append(li); } }
+      if (ul.firstChild) c.append(ul); else c.append(el('p', { className: 'vmut', textContent: say('Nothing social listed for today. Try an aperitivo in the Oltrarno around 7pm.', 'Oggi niente in elenco. Prova un aperitivo in Oltrarno verso le 19.') }));
+    }
+    if (p.w.includes('pm') || p.w.includes('eve')) {
+      // Sunset (worked out for Florence, no lookup) and a place to watch it from, turning over day by day.
+      const ss = sunset(ms), spots = (data.spots || []).filter((x) => !x.id || (byId(x.id) && winOn(byId(x.id), ms).some((w) => w.to && hm(w.to) - 45 >= ss)));
+      if (ss && spots.length) { const sp = spots[idx % spots.length], it = sp.id && byId(sp.id), pz = el('p', { className: 'vsun' }); pz.append('\ud83c\udf05 ' + say('Sunset ', 'Tramonto alle ') + X.hhmm(mmToHM(ss)) + ' \u00b7 '); pz.append(it ? link(it, pick(sp)) : mapLink(sp.q, pick(sp))); pz.append(say(' (get there 20 minutes early)', ' (arriva 20 minuti prima)')); c.append(pz); }
+    }
     return c;
+  }
+  const hm = (v) => +v.slice(0, 2) * 60 + +v.slice(3, 5);
+  const mmToHM = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
+  // Sunset in Florence (43.77 N, 11.26 E) in minutes after local midnight, Italian summer time included (NOAA approximation, within a minute or two).
+  function sunset(ms) {
+    const lat = 43.7696, lng = 11.2558, rad = Math.PI / 180, d = new Date(ms), y = d.getUTCFullYear();
+    const n = Math.round((ms - Date.UTC(y, 0, 1)) / H) + 1, g = 2 * Math.PI / 365 * (n - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+    const utc = 720 - 4 * (lng - ha) - eq;   // minutes after midnight UTC
+    const off = (() => { try { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', hour: '2-digit' }).formatToParts(new Date(ms + 12 * 3600e3))) p[x.type] = x.value; return (+p.hour - 12) * 60; } catch { return 60; } })();
+    return Number.isFinite(utc) ? utc + off : null;
   }
   function drawPlan(box) {
     const p = readPlan(), n = Math.round((p.to - p.from) / H) + 1;

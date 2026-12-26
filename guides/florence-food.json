@@ -1,5 +1,5 @@
 {
-  "_note": "Visitor helper (preview): /food (Florence for food lovers) and /plan (Plan my free time), drawn by public/visitor.js from the live listings. dishes[].id, markets, fashion[].id, shops[].id are listing ids (hours come from the listing). shops without id are a DRAFT: names and addresses from public sources, hours not checked yet (shown as such). local = away from the busy centre; cheap = under about 15 euro a head.",
+  "_note": "Visitor helper (preview): /food (Florence for food lovers) and /plan (Plan my free time), drawn by public/visitor.js from the live listings. dishes[].id, markets, fashion[].id, shops[].id are listing ids (hours come from the listing). shops without id are a DRAFT: names and addresses from public sources, hours not checked yet (shown as such). local = away from the busy centre; cheap = under about 15 euro a head. places: candidates suggested by visitors (Reddit threads Jordan pasted, Dec 2026), hours from each place's own site, shown ONLY on these preview pages (not in the public Eat list) until Jordan approves; they link to their own website.",
   "checked": "2026-12",
   "title": {
     "en": "Florence for food lovers",
@@ -245,5 +245,244 @@
   "sagre": {
     "en": "Winter is quiet for sagre, the village food festivals. From spring I’ll list them here by date, wild boar and all.",
     "it": "D’inverno le sagre sono poche. Da primavera qui trovi le sagre dei paesi per data, cinghiale compreso."
-  }
+  },
+  "places": [
+    {
+      "id": "osteria-del-proconsolo",
+      "cat": "eat",
+      "type": "restaurant",
+      "title": {
+        "en": "Osteria del Proconsolo",
+        "it": "Osteria del Proconsolo"
+      },
+      "where": "Via del Proconsolo 59",
+      "q": "Osteria del Proconsolo, Via del Proconsolo 59, Firenze",
+      "area": "centro",
+      "link": "https://osteriadelproconsolo.com/it/contact.html",
+      "text": {
+        "en": "An osteria and pizzeria from 1969 between the Duomo and Piazza della Signoria: bistecca, wild boar ragù, wood-oven pizza. Open all day.",
+        "it": "Osteria e pizzeria dal 1969 tra il Duomo e Piazza della Signoria: bistecca, ragù di cinghiale, pizza dal forno a legna. Aperta tutto il giorno."
+      },
+      "schedules": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "from": "11:00",
+          "to": "23:00"
+        }
+      ]
+    },
+    {
+      "id": "mercato-centrale-upstairs",
+      "cat": "eat",
+      "type": "restaurant",
+      "title": {
+        "en": "Mercato Centrale, upstairs food hall",
+        "it": "Mercato Centrale, primo piano"
+      },
+      "where": "Piazza del Mercato Centrale (first floor)",
+      "q": "Mercato Centrale Firenze, Via dell'Ariento",
+      "area": "lorenzo",
+      "link": "https://www.mercatocentrale.it/firenze/info/",
+      "text": {
+        "en": "The food hall above the market: pasta, pizza, bistecca, lampredotto and wine at shared tables, open late every day. Open through the holidays, Christmas Day too.",
+        "it": "La sala sopra il mercato: pasta, pizza, bistecca, lampredotto e vino ai tavoli in comune, aperta fino a tardi tutti i giorni. Aperta anche durante le feste, Natale compreso."
+      },
+      "schedules": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "from": "09:00",
+          "to": "23:00",
+          "exceptDays": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-26",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "dates": [
+            "2026-12-24"
+          ],
+          "from": "09:00",
+          "to": "22:00"
+        },
+        {
+          "dates": [
+            "2026-12-25"
+          ],
+          "from": "09:00",
+          "to": "23:00"
+        },
+        {
+          "dates": [
+            "2026-12-26",
+            "2027-01-01"
+          ],
+          "from": "09:00",
+          "to": "24:00"
+        },
+        {
+          "dates": [
+            "2026-12-31"
+          ],
+          "from": "09:00",
+          "to": "24:00",
+          "note": {
+            "en": "Until 1am",
+            "it": "Fino all'1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "osteria-dell-enoteca",
+      "cat": "eat",
+      "type": "restaurant",
+      "book": true,
+      "local": true,
+      "title": {
+        "en": "Osteria dell'Enoteca",
+        "it": "Osteria dell'Enoteca"
+      },
+      "where": "Via Romana 70r",
+      "q": "Osteria dell'Enoteca, Via Romana 70r, Firenze",
+      "area": "spirito",
+      "link": "https://www.osteriadellenoteca.com/",
+      "text": {
+        "en": "Oltrarno, a short walk from Pitti: a long list of small-producer wines and a bistecca people come back for. Book ahead.",
+        "it": "Oltrarno, a due passi da Pitti: una lunga carta di vini di piccoli produttori e una bistecca per cui si torna. Prenota."
+      },
+      "schedules": [
+        {
+          "days": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6
+          ],
+          "from": "18:30",
+          "to": "22:00"
+        },
+        {
+          "days": [
+            5,
+            6,
+            0
+          ],
+          "from": "12:00",
+          "to": "14:30"
+        }
+      ]
+    },
+    {
+      "id": "osteria-giglio-d-oro",
+      "cat": "eat",
+      "type": "trattoria",
+      "title": {
+        "en": "Osteria Giglio d'Oro",
+        "it": "Osteria Giglio d'Oro"
+      },
+      "where": "Via dei Servi 51r",
+      "q": "Osteria Giglio d'Oro, Via dei Servi 51r, Firenze",
+      "area": "centro",
+      "link": "https://www.osteriagigliodoro.it/",
+      "text": {
+        "en": "Small osteria on Via dei Servi between the Duomo and Santissima Annunziata. Pasta is the thing; carbonara fans swear by it.",
+        "it": "Piccola osteria in Via dei Servi tra il Duomo e la Santissima Annunziata. Il punto forte è la pasta; chi ama la carbonara ne giura."
+      },
+      "schedules": [
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "from": "11:30",
+          "to": "15:00"
+        },
+        {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "from": "18:30",
+          "to": "21:00"
+        }
+      ]
+    }
+  ],
+  "placesTitle": {
+    "en": "New finds from visitors (hours checked)",
+    "it": "Nuove scoperte dai visitatori (orari verificati)"
+  },
+  "placesIntro": {
+    "en": "Places travellers keep recommending. I checked the hours on each one's own website.",
+    "it": "Posti che i viaggiatori continuano a consigliare. Ho controllato gli orari sul sito di ciascuno."
+  },
+  "spots": [
+    {
+      "en": "Piazzale Michelangelo",
+      "it": "Piazzale Michelangelo",
+      "q": "Piazzale Michelangelo, Firenze"
+    },
+    {
+      "en": "San Miniato al Monte, just above the piazzale",
+      "it": "San Miniato al Monte, appena sopra il piazzale",
+      "q": "San Miniato al Monte, Firenze"
+    },
+    {
+      "en": "Ponte Santa Trinita, looking at the Ponte Vecchio",
+      "it": "Ponte Santa Trinita, guardando Ponte Vecchio",
+      "q": "Ponte Santa Trinita, Firenze"
+    },
+    {
+      "en": "Giotto's bell tower (book a slot)",
+      "it": "Campanile di Giotto (prenota il turno)",
+      "id": "campanile-giotto"
+    }
+  ],
+  "social": [
+    {
+      "id": "le-volpi-e-l-uva"
+    },
+    {
+      "title": {
+        "en": "Piazza Santo Spirito",
+        "it": "Piazza Santo Spirito"
+      },
+      "q": "Piazza Santo Spirito, Firenze",
+      "text": {
+        "en": "Locals and students on the church steps with a spritz from about 7pm.",
+        "it": "Fiorentini e studenti sui gradini della chiesa con lo spritz, dalle 19 circa."
+      }
+    }
+  ]
 }
