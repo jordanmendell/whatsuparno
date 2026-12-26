@@ -1,0 +1,249 @@
+{
+  "_note": "Visitor helper (preview): /food (Florence for food lovers) and /plan (Plan my free time), drawn by public/visitor.js from the live listings. dishes[].id, markets, fashion[].id, shops[].id are listing ids (hours come from the listing). shops without id are a DRAFT: names and addresses from public sources, hours not checked yet (shown as such). local = away from the busy centre; cheap = under about 15 euro a head.",
+  "checked": "2026-12",
+  "title": {
+    "en": "Florence for food lovers",
+    "it": "Firenze per chi ama mangiare"
+  },
+  "intro": {
+    "en": "What Florentines actually eat, where I’d send a friend for each, and the workshops where things are still made by hand. Hours are live, and I mark the public holidays when places close.",
+    "it": "Cosa mangiano davvero i fiorentini, dove manderei un amico per ogni piatto, e le botteghe dove le cose si fanno ancora a mano. Gli orari sono aggiornati, e segno i festivi in cui i posti chiudono."
+  },
+  "dishes": [
+    {
+      "id": "da-nerbone",
+      "dish": {
+        "en": "Lampredotto",
+        "it": "Lampredotto"
+      },
+      "text": {
+        "en": "Slow-cooked tripe in a bread roll dipped in the broth, with green sauce and chilli. The Florentine lunch on the go. Order it “bagnato”.",
+        "it": "Trippa cotta piano nel panino bagnato nel brodo, con salsa verde e piccante. Il pranzo fiorentino in piedi. Chiedilo “bagnato”."
+      },
+      "cheap": true
+    },
+    {
+      "id": "all-antico-vinaio",
+      "dish": {
+        "en": "Schiacciata",
+        "it": "Schiacciata"
+      },
+      "text": {
+        "en": "Salty, oily Tuscan flatbread split and stuffed. The queue moves fast; get there before noon or after 3.",
+        "it": "La schiacciata toscana, salata e unta, aperta e farcita. La fila scorre veloce: vai prima di mezzogiorno o dopo le 15."
+      },
+      "cheap": true
+    },
+    {
+      "id": "il-latini",
+      "dish": {
+        "en": "Bistecca alla fiorentina",
+        "it": "Bistecca alla fiorentina"
+      },
+      "text": {
+        "en": "Sold by weight, served rare, meant for sharing. Long tables, bottles on the ceiling beams, and a crowd that comes back every year.",
+        "it": "Venduta a peso, al sangue, da dividere. Tavolate, fiaschi appesi alle travi e un pubblico che torna ogni anno."
+      }
+    },
+    {
+      "id": "trattoria-sabatino",
+      "dish": {
+        "en": "Ribollita and bollito",
+        "it": "Ribollita e bollito"
+      },
+      "text": {
+        "en": "A family trattoria outside the old gate with weekday prices from another decade. The winter soups are the reason to go.",
+        "it": "Una trattoria di famiglia fuori porta con prezzi feriali di un altro decennio. Le minestre d’inverno sono il motivo per andarci."
+      },
+      "cheap": true,
+      "local": true
+    },
+    {
+      "id": "giovanni-santarpia",
+      "dish": {
+        "en": "Neapolitan pizza, Florentine style",
+        "it": "Pizza napoletana, alla fiorentina"
+      },
+      "text": {
+        "en": "A short walk past Porta Romana, and worth it. Book or come at opening.",
+        "it": "Una passeggiata oltre Porta Romana, e ne vale la pena. Prenota o arriva all’apertura."
+      },
+      "local": true
+    },
+    {
+      "id": "rivoire",
+      "dish": {
+        "en": "Hot chocolate on the piazza",
+        "it": "Cioccolata in piazza"
+      },
+      "text": {
+        "en": "Thick enough to stand a spoon in, facing the Palazzo Vecchio. Sit inside when it’s cold.",
+        "it": "Così densa che il cucchiaino sta in piedi, davanti a Palazzo Vecchio. D’inverno siediti dentro."
+      }
+    },
+    {
+      "id": "le-volpi-e-l-uva",
+      "dish": {
+        "en": "A glass and crostini",
+        "it": "Un calice e crostini"
+      },
+      "text": {
+        "en": "Small wine bar just over the Ponte Vecchio, wines from small producers, cheese boards and warm crostini.",
+        "it": "Piccola enoteca appena passato Ponte Vecchio, vini di piccoli produttori, taglieri e crostini caldi."
+      },
+      "local": true
+    }
+  ],
+  "more": [
+    {
+      "id": "cibreo-trattoria",
+      "local": true,
+      "text": {
+        "en": "The cheaper, no-bookings side of Cibrèo, by Sant’Ambrogio market. Arrive at opening or put your name down and wait.",
+        "it": "Il lato più economico e senza prenotazioni del Cibrèo, vicino al mercato di Sant’Ambrogio. Arriva all’apertura o lascia il nome e aspetta."
+      }
+    },
+    {
+      "id": "trattoria-diladdarno",
+      "local": true,
+      "text": {
+        "en": "Oltrarno trattoria on Via dei Serragli, Tuscan classics without the crowds.",
+        "it": "Trattoria d’Oltrarno in Via dei Serragli, classici toscani senza folla."
+      }
+    },
+    {
+      "id": "trattoria-mario",
+      "cheap": true,
+      "text": {
+        "en": "Lunch only, shared tables, behind the Central Market since 1953. No bookings: give your name at the door.",
+        "it": "Solo a pranzo, tavoli condivisi, dietro il Mercato Centrale dal 1953. Non si prenota: lascia il nome all’ingresso."
+      }
+    }
+  ],
+  "markets": {
+    "ids": [
+      "sant-ambrogio",
+      "san-lorenzo",
+      "mercato-santo-spirito"
+    ],
+    "text": {
+      "en": "Go in the morning. Sant’Ambrogio is where Florentines shop; San Lorenzo is bigger and busier, with Da Nerbone inside.",
+      "it": "Vai la mattina. Sant’Ambrogio è dove fanno la spesa i fiorentini; San Lorenzo è più grande e affollato, con Da Nerbone dentro."
+    }
+  },
+  "aperitivo": [
+    {
+      "id": "le-volpi-e-l-uva",
+      "text": {
+        "en": "Wine by the glass and warm crostini, 6–8pm before dinner.",
+        "it": "Vino al calice e crostini caldi, dalle 18 alle 20 prima di cena."
+      }
+    },
+    {
+      "title": {
+        "en": "Piazza Santo Spirito bars",
+        "it": "I bar di Piazza Santo Spirito"
+      },
+      "area": "Santo Spirito",
+      "q": "Piazza Santo Spirito, Firenze",
+      "text": {
+        "en": "Students and locals on the church steps with a spritz. Cheap, loud, fun.",
+        "it": "Studenti e fiorentini sui gradini della chiesa con lo spritz. Economico, rumoroso, divertente."
+      }
+    }
+  ],
+  "shopsIntro": {
+    "en": "Most are in the Oltrarno, around Santo Spirito and Via Maggio: leather, paper, frames, gold. Small workshops close on Sundays and public holidays, so plan a weekday, and ask about the work: the maker is usually at the bench.",
+    "it": "Quasi tutte in Oltrarno, tra Santo Spirito e Via Maggio: pelle, carta, cornici, oro. Le piccole botteghe chiudono la domenica e i festivi: vai in un giorno feriale, e chiedi del lavoro: chi lo fa di solito è al banco."
+  },
+  "shops": [
+    {
+      "title": "Scuola del Cuoio",
+      "where": "Via San Giuseppe 5r",
+      "q": "Scuola del Cuoio, Via San Giuseppe 5r, Firenze",
+      "type": {
+        "en": "Leather",
+        "it": "Pelle"
+      },
+      "area": "Santa Croce",
+      "text": {
+        "en": "A leather school behind Santa Croce, started after the war in the friars’ old dormitory. You can watch students cutting and stitching at the benches, then buy from the shop.",
+        "it": "Una scuola di pelletteria dietro Santa Croce, nata nel dopoguerra nel vecchio dormitorio dei frati. Guardi gli allievi tagliare e cucire ai banchi, poi compri nel negozio."
+      }
+    },
+    {
+      "title": "Giulio Giannini e Figlio",
+      "where": "Piazza Pitti 37r",
+      "q": "Giulio Giannini e Figlio, Piazza Pitti 37r, Firenze",
+      "type": {
+        "en": "Paper",
+        "it": "Carta"
+      },
+      "area": "Oltrarno",
+      "text": {
+        "en": "Marbled paper and hand-bound notebooks across from Palazzo Pitti, run by the same family since the 1850s. The small upstairs workshop is where the paper gets its patterns.",
+        "it": "Carta marmorizzata e quaderni rilegati a mano davanti a Palazzo Pitti, della stessa famiglia dagli anni 1850. Nel piccolo laboratorio al piano di sopra la carta prende i suoi disegni."
+      }
+    },
+    {
+      "id": "officina-santa-maria-novella",
+      "type": {
+        "en": "Perfume",
+        "it": "Profumi"
+      },
+      "area": "Santa Maria Novella",
+      "text": {
+        "en": "The Dominican friars’ old pharmacy, with frescoed rooms you can walk through for free. Soaps, colognes and herbal liqueurs to bring home.",
+        "it": "L’antica farmacia dei domenicani, con sale affrescate che si visitano gratis. Saponi, acque di colonia e liquori d’erbe da portare a casa."
+      }
+    },
+    {
+      "title": "Il Torchio",
+      "where": "Via dei Bardi 17",
+      "q": "Il Torchio, Via dei Bardi 17, Firenze",
+      "type": {
+        "en": "Bookbinding",
+        "it": "Legatoria"
+      },
+      "area": "Oltrarno",
+      "text": {
+        "en": "A bookbinding workshop by the Ponte Vecchio where the shop and the bench are the same room. Notebooks, albums and boxes made on the spot.",
+        "it": "Una legatoria vicino a Ponte Vecchio dove negozio e banco sono la stessa stanza. Quaderni, album e scatole fatti sul posto."
+      }
+    },
+    {
+      "title": "Antico Setificio Fiorentino",
+      "where": "Via Lorenzo Bartolini 4",
+      "q": "Antico Setificio Fiorentino, Via Lorenzo Bartolini 4, Firenze",
+      "type": {
+        "en": "Silk",
+        "it": "Seta"
+      },
+      "area": "San Frediano",
+      "text": {
+        "en": "Silk still woven on 18th-century looms, hidden behind a garden gate in San Frediano. Ring ahead: it is a working mill, not a shop with a door on the street.",
+        "it": "Seta ancora tessuta su telai del Settecento, dietro un cancello a San Frediano. Chiama prima: è un laboratorio, non un negozio sulla strada."
+      }
+    }
+  ],
+  "fashion": [
+    {
+      "id": "palazzo-gucci",
+      "text": {
+        "en": "The Gucci story in the house’s old palazzo on Piazza della Signoria, with a shop that sells pieces you won’t find in other stores.",
+        "it": "La storia di Gucci nel palazzo della maison in Piazza della Signoria, con un negozio di pezzi che non trovi altrove."
+      }
+    },
+    {
+      "id": "museo-ferragamo",
+      "text": {
+        "en": "Shoes, lasts and the famous rainbow sandal, under the Ferragamo flagship in Palazzo Spini Feroni.",
+        "it": "Scarpe, forme e il famoso sandalo arcobaleno, sotto il negozio Ferragamo a Palazzo Spini Feroni."
+      }
+    }
+  ],
+  "sagre": {
+    "en": "Winter is quiet for sagre, the village food festivals. From spring I’ll list them here by date, wild boar and all.",
+    "it": "D’inverno le sagre sono poche. Da primavera qui trovi le sagre dei paesi per data, cinghiale compreso."
+  }
+}

@@ -341,6 +341,40 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .themep .tends { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ssr.themep .tends li { border: 0; padding: 0; } .themep .tends a { display: block; height: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px; color: var(--text); font-size: 14px; }
   .themep .tempty { color: var(--muted); font-size: 15px; }
+  /* Visitor helper (preview, visitor.js): /food and /plan */
+  .themep .vh h1 { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 30px; line-height: 1.15; margin: 2px 0 14px; color: var(--text); }
+  .themep .vh .kick { color: var(--accent-text, var(--accent-strong)); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 10px; }
+  .themep .vintro { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; } .themep .vintro img { width: 44px; height: 44px; border-radius: 50%; flex: none; border: 1px solid var(--line); } .themep .vintro p { margin: 0; font-size: 16px; line-height: 1.55; }
+  .themep .vpre { font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 6px 10px; margin: 0 0 14px; }
+  .themep .vwrap { flex-wrap: wrap; overflow: visible; }
+  .themep .vcard { margin: 16px 0 24px; } .themep .vcard[hidden] { display: none; }
+  .themep .vcard h3, .themep h3.vsub { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; margin: 0 0 4px; color: var(--text); }
+  .themep h3.vsub { font-size: 19px; margin: 22px 0 0; } .themep .vcard h3 .n { color: var(--accent-text, var(--accent-strong)); margin-right: 10px; } .themep .vcard h3 a { font-weight: 400; text-decoration: none; color: var(--text); }
+  .themep .vwhere a, .themep .vls a, .themep .vday li > a { color: var(--text); font-weight: 600; text-decoration: none; display: inline; }
+  .themep .vty { color: var(--muted); font-size: 13px; margin-left: 6px; } .themep .vwhere .vty:first-child { margin-left: 0; }
+  .themep .vhr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--muted); margin-top: 4px; } .themep .vhr .now, .themep .vhr .st { margin-left: 0; }
+  .st.vst.ok { background: #1d9e75; color: #fff; } .st.vst.draft { background: transparent; border: 1px dashed var(--line); color: var(--muted); font-weight: 500; }
+  .themep .vhol { font-size: 13px; color: var(--muted); margin-top: 4px; } .themep .vhol.q { color: #8a6100; } html[data-theme=dark] .themep .vhol.q { color: #f0d27a; }
+  .themep .vcard p, .themep .vls p { font-size: 15px; line-height: 1.5; margin: 8px 0 0; }
+  .themep .vls { list-style: none; padding: 0; margin: 6px 0 0; } .ssr.themep .vls li, .themep .vls li { padding: 12px 0; border-bottom: 1px solid var(--line); } .themep .vls li:last-child { border-bottom: 0; }
+  .themep .vmut { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 6px 0; } .themep .vnext { margin: 26px 0 0; font-size: 15px; } .themep .vnext a { color: var(--text); font-weight: 600; }
+  .themep .vform { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; } .themep .vlab { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; } .themep .vlab:first-child { margin-top: 0; }
+  .themep .vdt { display: flex; align-items: center; gap: 8px; } .themep .vdt { flex-wrap: wrap; } .themep .vdt input { flex: 1; min-width: 140px; font: inherit; font-size: 15px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color-scheme: inherit; } .themep .vdt span { color: var(--muted); }
+  .themep .vsum { color: var(--text); font-size: 14px; margin: 16px 0 8px; } .themep .vacts { margin: 0 0 12px; }
+  .themep .vbtn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 99px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .themep .vday { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 0 0 12px; }
+  .themep .vday header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; } .themep .vday header b { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 21px; }
+  .themep .vholt { font-size: 12px; color: #8a6100; background: #fbeeda; border-radius: 99px; padding: 2px 9px; } html[data-theme=dark] .themep .vholt { color: #f0d27a; background: #1f1a12; border: 1px solid #4a3f1c; }
+  .themep .vtoday { font-size: 12px; font-weight: 600; color: var(--accent-text, var(--accent-strong)); }
+  .themep .vwarn { font-size: 13px; color: #8a6100; margin: 6px 0 0; line-height: 1.4; } html[data-theme=dark] .themep .vwarn { color: #f0d27a; }
+  .themep .vday h4 { margin: 14px 0 2px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .themep .vday ul { list-style: none; padding: 0; margin: 0; } .ssr.themep .vday li, .themep .vday li { padding: 5px 0; border: 0; }
+  .themep .vshut { font-size: 13px; color: var(--muted); margin: 6px 0 0; line-height: 1.45; } .themep .vshut b { color: #8a6100; font-weight: 600; } html[data-theme=dark] .themep .vshut b { color: #f0d27a; }
+  @media (min-width: 980px) {
+    body.vwide main, body.vwide .top { max-width: 1060px; }
+    .themep .vplan .vgrid { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: start; } .themep .vplan .vform { position: sticky; top: 16px; } .themep .vplan .vsum { margin-top: 0; }
+    .themep .vplan .vdays { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; } .themep .vplan .vday { margin: 0; }
+  }
   .toptag { display: inline-block; margin: 0 0 10px; padding: 3px 11px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
   .toptag b { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
   .dstop { margin: 8px 0 0; font-size: 14px; } .dstop a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
@@ -1079,12 +1113,15 @@ function draw() {
   $('nTop').hidden = !TOP_PATH; if (TOP_PATH) { $('nTop').href = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); $('nTop').textContent = 'Top ' + CITY.top.n; }   // the pages' own (canonical) addresses
   $('nMarkets').textContent = t('navMarkets'); $('nAbout').textContent = t('navAbout'); $('nContact').textContent = t('navContact'); $('nEvent').lastChild.textContent = t('navEvent'); $('nEdit').lastChild.textContent = t('navEdit');
   const page = new URLSearchParams(location.search).get('p'), onAbout = page === 'about', onMarkets = page === 'markets';
-  const th = onTop() ? TOP_KEY : !page && !new URLSearchParams(location.search).get('e') && themeOf(new URLSearchParams(location.search).get('t'));
+  const vp = visitorPage();
+  const th = vp ? '' : onTop() ? TOP_KEY : !page && !new URLSearchParams(location.search).get('e') && themeOf(new URLSearchParams(location.search).get('t'));
   $('themep').hidden = !th; $('themes').hidden = true;
   const cur = (id, on) => { if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); };
   cur('nAbout', onAbout); cur('nMarkets', onMarkets); cur('nHome', !page && !new URLSearchParams(location.search).get('e')); cur('nTop', onTop());
   $('aboutp').hidden = !onAbout; $('mback').hidden = !onMarkets;
   if (onAbout || onMarkets || th) for (const id of ['brand', 'dsum', 'q', 'calbox', 'chips', 'updban', 'today', 'days', 'gh', 'guide', 'fine', 'detail']) $(id).hidden = true;
+  if (vp) { for (const id of ['brand', 'dsum', 'q', 'calbox', 'chips', 'updban', 'today', 'days', 'gh', 'guide', 'detail']) $(id).hidden = true; $('aboutp').hidden = true; cur('nHome', false); $('themep').hidden = false; document.body.classList.toggle('vwide', vp === 'plan'); drawVisitor(vp); return; }
+  document.body.classList.remove('vwide');
   if (th) { $('aboutp').hidden = true; cur('nHome', false); renderTheme(th); return; }
   if (onAbout) { renderAbout(); return; }
   if (onMarkets) { renderMarkets(); return; }
@@ -1359,6 +1396,15 @@ function renderAbout() {
   box.append(el('p', {}, el('a', { href: '/privacy', textContent: lang === 'it' ? 'Privacy' : 'Privacy policy' })));
 }
 
+// Visitor helper pages (preview): /food and /plan, drawn by visitor.js (loaded only here) from the listings this page already has.
+const visitorPage = () => CITY.id === 'florence' ? (location.pathname === '/food' ? 'food' : location.pathname === '/plan' ? 'plan' : '') : '';
+let visitorJs = null;
+function drawVisitor(vp) {
+  const api = { lang, items, feedItems, recs, CITY, el, t, tr, ld, iso, hhmm, romeToday, romeMinutes, schedMatches, eatState, openState, statePill, skelList, go, goBack, render };
+  if (window.DKV) return window.DKV.draw(vp, api);
+  if (!$('themep').firstChild) $('themep').append(skelList(4));
+  if (!visitorJs) { visitorJs = el('script', { src: '/visitor.js?v=%BUILD%' }); visitorJs.onload = () => render(); document.head.append(visitorJs); }
+}
 // Theme pages (?t=rainy-day, ?t=sunday, ?t=january…): written by the server (meta.js) from the texts in guides/ and the live listings.
 // The page shows the server's copy it came with, and fetches the page again when the language changes or it is opened from a link.
 const themeOf = (t) => t && (CITY.themes || []).some((x) => x.t === t) ? t : '';
