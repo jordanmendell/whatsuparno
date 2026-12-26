@@ -22,7 +22,7 @@ const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 const LOCAL_TIPS_MAX = 6, LOCAL_TIP_LEN = 280;   // Dante's own tips: per place, and characters per tip
 const TIP_KINDS = ['dante', 'fact'];
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, summaryStatus, people, backupStatus, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, summaryStatus, people, backupStatus, rewriteTrial, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, city.prefix + '-events.json');
   const OVERRIDES_FILE = path.join(dataDir, city.prefix + '-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, city.prefix + '-suggestions.json');
@@ -123,7 +123,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     if (!env.ANTHROPIC_API_KEY) { const e = new Error('Translation needs ANTHROPIC_API_KEY on the server. Write the other language by hand, or leave it empty: the page then shows the one you wrote.'); e.code = 503; throw e; }
     if (!claude) { const Anthropic = require('@anthropic-ai/sdk'); claude = new Anthropic({ timeout: 30e3, maxRetries: 1 }); }
     const r = await claude.messages.create({
-      model: 'claude-opus-5-5', max_tokens: 1000,
+      model: 'claude-haiku-5-5', max_tokens: 1000,
       system: 'You translate short first-hand tips about places in Italian and Dutch cities (markets, museums, restaurants) for a city guide website. Translate the user\'s text into ' + (to === 'it' ? 'natural, everyday Italian' : 'natural, everyday English') + '. Keep the same meaning, tone, length and first person. Keep names of places, dishes and streets as they are. Reply with the translation only.',
       output_config: { effort: 'low' },
       messages: [{ role: 'user', content: text }]
@@ -352,6 +352,10 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     if (p === '/api/admin/translate-tip') {   // { text, to: 'it' | 'en' }
       const text = str(x.text, LOCAL_TIP_LEN); if (!text) return send(req, res, 400, { error: 'Nothing to translate.' });
       try { return send(req, res, 200, { text: await translateTip(text, x.to === 'en' ? 'en' : 'it') }); } catch (e) { return send(req, res, e.code === 503 ? 503 : 502, { error: e.code === 503 ? e.message : 'Translation failed: ' + (e.message || 'try again') }); }
+    }
+    if (p === '/api/admin/rewrite-trial' && rewriteTrial) {   // { model, n }: compare another model's rewrites with the cached ones; writes nothing
+      const model = /^claude-[a-z0-9-]{3,40}$/.test(String(x.model || '')) ? String(x.model) : 'claude-haiku-5-5', n = Math.min(30, Math.max(1, Number(x.n) || 20));
+      try { return send(req, res, 200, await rewriteTrial(readJson(feedFile, { events: [] }).events || [], { model, n })); } catch (e) { return send(req, res, 502, { error: String(e && e.message || e).slice(0, 300) }); }
     }
     if (p === '/api/admin/sync') { sync(); return send(req, res, 200, { ok: true }); }
     return send(req, res, 404, { error: 'Not found' });

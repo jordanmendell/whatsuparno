@@ -5,7 +5,7 @@
 const crypto = require('crypto');
 const path = require('path');
 
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-haiku-5-5';   // was claude-opus-5-5 until 2026-12-26; plain translation, Haiku is enough and costs a fortieth
 const BATCH = 40;
 const MAX_NEW_PER_RUN = 400;   // a first run with a full feed is done over a few refreshes instead of all at once
 const RETRY_GAP = 3600e3;      // after a failure (key, credit or outage), no calls for an hour: every city's refresh would fail the same way

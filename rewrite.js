@@ -14,7 +14,8 @@ const MAX_NEW_PER_RUN = 300;    // a full first run (both cities, about 270 desc
 const MIN_LEN = 60;             // shorter lines ("In italiano.", "Versione originale con sottotitoli") are plain facts: kept as they are
 const MAX_SRC = 1500;           // characters of source text sent per listing
 const RETRY_GAP = 3600e3;       // after a failure (key, credit or outage), no calls for an hour
-const PRICE = { input: 4, output: 20 };   // claude-opus-5-5, US$ per million tokens, for the cost line on the admin page
+const PRICES = { 'claude-opus-5-5': { input: 4, output: 20 }, 'claude-haiku-5-5': { input: 0.1, output: 0.5 } };   // US$ per million tokens, for the cost line on the admin page
+const costOf = (usage, model) => { const p = PRICES[model] || PRICES['claude-opus-5-5']; return Math.round((usage.input * p.input + usage.output * p.output) / 1e4) / 100; };
 
 const SYSTEM = 'You write the short descriptions for DanteKnows, a website listing events in Florence, Rome, Venice, Milan and Amsterdam. ' +
   'For each item you get the title, the kind of event, the place, and the text the organiser or a listings site published. ' +
@@ -56,6 +57,18 @@ function restoreSource(events) {
   for (const e of events || []) if (e && e.src_desc != null) { e.desc = e.src_desc; delete e.src_desc; delete e.desc_en; }
 }
 
+// Longest run of consecutive words in `text` that also appears in `source` (case and punctuation ignored), for the copy check.
+function longestCopy(source, text) {
+  const words = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+  const src = ' ' + words(source).join(' ') + ' ', w = words(text);
+  let best = '';
+  for (let i = 0; i < w.length; i++) for (let j = i + best.split(' ').filter(Boolean).length + 1; j <= w.length; j++) {
+    const run = w.slice(i, j).join(' ');
+    if (src.includes(' ' + run + ' ')) best = run; else break;
+  }
+  return { words: best ? best.split(' ').length : 0, text: best };
+}
+
 function create({ dataDir, readJson, writeJson, env = process.env, log = console, client = null }) {
   const file = path.join(dataDir, 'rewrites.json');
   const enabled = !!(client || env.ANTHROPIC_API_KEY);
@@ -65,9 +78,9 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
     return api;
   };
 
-  async function rewriteBatch(list, usage) {
+  async function rewriteBatch(list, usage, model = MODEL) {
     const response = await getClient().messages.create({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
@@ -123,11 +136,35 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
     }
     if (written || empty) writeJson(file, cache);
     const shown = apply(events);
-    const cost = Math.round((usage.input * PRICE.input + usage.output * PRICE.output) / 1e4) / 100;   // US$, two decimals
+    const cost = costOf(usage, MODEL);   // US$, two decimals
     return { written, cached, shown, ...(empty ? { empty } : {}), left: Math.max(0, todo.size - written - empty) + waiting, ...(paused ? { paused: true } : {}), tokens: usage, cost, ...(error ? { error } : {}) };
   }
 
-  return { enabled, apply, rewriteEvents, file };
+  // Admin check before changing the model: rewrites up to n listings that already have a cached rewrite with another model,
+  // and returns both side by side with the source and simple checks (length, longest run of words copied from the source).
+  // Writes nothing to the cache.
+  async function trial(events, { model = 'claude-haiku-5-5', n = 20 } = {}) {
+    if (!enabled) return { error: 'ANTHROPIC_API_KEY is not set' };
+    const cache = readJson(file, {}), all = new Map();
+    for (const e of events || []) {
+      if (!wanted(e)) continue;
+      const k = keyOf(e.title, sourceOf(e)), r = cache[k];
+      if (!r || !r.en || !r.it || all.has(k)) continue;
+      all.set(k, { item: { id: k, title: e.title, kind: e.category || e.kind || 'event', where: String(e.where || '').slice(0, 160), text: sourceOf(e).slice(0, MAX_SRC) }, old: r });
+    }
+    const cand = [...all.entries()], step = Math.max(1, cand.length / n);   // spread over the whole feed, so one source doesn't fill the sample
+    const pick = new Map(Array.from({ length: Math.min(n, cand.length) }, (_, i) => cand[Math.floor(i * step)]));
+    const list = [...pick.values()].map((x) => x.item), usage = { input: 0, output: 0 }, out = {};
+    for (let i = 0; i < list.length; i += BATCH) for (const r of await rewriteBatch(list.slice(i, i + BATCH), usage, model)) if (r && pick.has(r.id)) out[r.id] = r;
+    const items = list.map((it) => {
+      const old = pick.get(it.id).old, nw = out[it.id] || { en: '', it: '' };
+      const check = (t) => ({ len: t.length, copied: longestCopy(it.text, t) });
+      return { title: it.title, source: it.text, old: { en: old.en, it: old.it }, new: { en: nw.en, it: nw.it }, checks: { old: { en: check(old.en), it: check(old.it) }, new: { en: check(nw.en), it: check(nw.it) } } };
+    });
+    return { model, was: MODEL, n: items.length, tokens: usage, cost: costOf(usage, model), items };
+  }
+
+  return { enabled, apply, rewriteEvents, trial, file };
 }
 
-module.exports = { create, keyOf, restoreSource, SYSTEM };
+module.exports = { create, keyOf, restoreSource, longestCopy, SYSTEM };
