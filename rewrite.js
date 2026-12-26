@@ -140,7 +140,8 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
     return { written, cached, shown, ...(empty ? { empty } : {}), left: Math.max(0, todo.size - written - empty) + waiting, ...(paused ? { paused: true } : {}), tokens: usage, cost, ...(error ? { error } : {}) };
   }
 
-  // Admin check before changing the model: rewrites up to n listings that already have a cached rewrite with another model,
+  // Admin check before changing the model: rewrites up to n listings with another model (and with the current one too where
+  // the cache has no rewrite yet),
   // and returns both side by side with the source and simple checks (length, longest run of words copied from the source).
   // Writes nothing to the cache.
   async function trial(events, { model = 'claude-haiku-5-5', n = 20 } = {}) {
@@ -149,19 +150,22 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
     for (const e of events || []) {
       if (!wanted(e)) continue;
       const k = keyOf(e.title, sourceOf(e)), r = cache[k];
-      if (!r || !r.en || !r.it || all.has(k)) continue;
+      if (all.has(k) || (r && !(r.en && r.it))) continue;   // empty cached rewrite (source said too little): nothing to compare
       all.set(k, { item: { id: k, title: e.title, kind: e.category || e.kind || 'event', where: String(e.where || '').slice(0, 160), text: sourceOf(e).slice(0, MAX_SRC) }, old: r });
     }
     const cand = [...all.entries()], step = Math.max(1, cand.length / n);   // spread over the whole feed, so one source doesn't fill the sample
     const pick = new Map(Array.from({ length: Math.min(n, cand.length) }, (_, i) => cand[Math.floor(i * step)]));
     const list = [...pick.values()].map((x) => x.item), usage = { input: 0, output: 0 }, out = {};
     for (let i = 0; i < list.length; i += BATCH) for (const r of await rewriteBatch(list.slice(i, i + BATCH), usage, model)) if (r && pick.has(r.id)) out[r.id] = r;
+    // Listings with no cached rewrite yet (cache empty, or the API was down): write the current model's version now, to compare with.
+    const missing = list.filter((it) => !pick.get(it.id).old), oldUsage = { input: 0, output: 0 };
+    for (let i = 0; i < missing.length; i += BATCH) for (const r of await rewriteBatch(missing.slice(i, i + BATCH), oldUsage)) if (r && pick.has(r.id)) pick.get(r.id).old = { en: String(r.en || ''), it: String(r.it || '') };
     const items = list.map((it) => {
-      const old = pick.get(it.id).old, nw = out[it.id] || { en: '', it: '' };
+      const old = pick.get(it.id).old || { en: '', it: '' }, nw = out[it.id] || { en: '', it: '' };
       const check = (t) => ({ len: t.length, copied: longestCopy(it.text, t) });
       return { title: it.title, source: it.text, old: { en: old.en, it: old.it }, new: { en: nw.en, it: nw.it }, checks: { old: { en: check(old.en), it: check(old.it) }, new: { en: check(nw.en), it: check(nw.it) } } };
     });
-    return { model, was: MODEL, n: items.length, tokens: usage, cost: costOf(usage, model), items };
+    return { model, was: MODEL, n: items.length, tokens: usage, cost: costOf(usage, model), wasTokens: oldUsage, wasCost: costOf(oldUsage, MODEL), items };
   }
 
   return { enabled, apply, rewriteEvents, trial, file };
