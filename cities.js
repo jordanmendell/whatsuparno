@@ -2,6 +2,7 @@
 // "Today in …" note; everything else (the page, the admin, the emails) is shared and reads the city from here.
 // Florence is the original city: it keeps the home address "/" and the data file names it always had.
 // `eat` (optional): the city's hand-checked places to eat (the Eat button), in the same shape as the museums file.
+// `eatText` (optional): the Eat page's title and description for search engines, when Florence's (trattorias, lampredotto) don't fit.
 // `fresh: true` puts a "New" tag on the city in the picker and the switcher.
 // `alias` is the city's Italian address (/venezia), which moves to its home address.
 // `listed: false` keeps a city off the city picker, the switcher and the sitemap, and out of search engines, while it is
@@ -17,7 +18,8 @@ const CITIES = [
     defaults: 'milan.default.json', museums: 'milan-museums.json', sources: 'milan-sources.default.json', areas: false },
   // Amsterdam: the first city outside Italy. Europe/Amsterdam keeps the same clock as Europe/Rome all year, so the Rome-time helpers still fit.
   { id: 'amsterdam', base: '/amsterdam', prefix: 'amsterdam', name: { en: 'Amsterdam', it: 'Amsterdam' }, locality: 'Amsterdam', region: 'NH', country: 'NL', tz: 'Europe/Amsterdam', listed: false, fresh: true,
-    defaults: 'amsterdam.default.json', museums: 'amsterdam-museums.json', sources: 'amsterdam-sources.default.json', areas: false },
+    defaults: 'amsterdam.default.json', museums: 'amsterdam-museums.json', eat: 'amsterdam-eat.json',
+    eatText: { en: ['Where to eat in {c}: Dutch food, rijsttafel, brown cafés', 'Hand-picked Dutch kitchens, Indonesian and Surinamese places, brown cafés, bakeries and coffee in {c}, with opening hours and closing days.'], it: ['Dove mangiare ad {c}: cucina olandese, rijsttafel, caffè bruni', 'Cucina olandese, locali indonesiani e surinamesi, caffè bruni, pasticcerie e caffè scelti ad {c}, con orari di apertura e giorni di chiusura.'] }, sources: 'amsterdam-sources.default.json', areas: false },
 ];
 const byId = new Map(CITIES.map((c) => [c.id, c]));
 const city = (id) => byId.get(String(id || '').toLowerCase()) || CITIES[0];
