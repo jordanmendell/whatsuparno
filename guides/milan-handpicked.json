@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mi-carnevale-ambrosiano-2027",
+    "title": "Carnevale Ambrosiano: Sabato Grasso",
+    "title_en": "Ambrosian Carnival: Sabato Grasso",
+    "date": "2027-02-13",
+    "where": "Centro di Milano",
+    "url": "https://www.milanofree.it/tradizioni/storia/carnevale-ambrosiano-perche-a-milano-finisce-di-sabato-date-tradizioni-e-cosa-fare.html",
+    "category": "festival",
+    "desc": "Milano segue il rito ambrosiano, quindi il suo Carnevale finisce più tardi che nel resto d'Italia: l'ultimo giorno è il sabato dopo il Mercoledì delle Ceneri. Sfilate di quartiere e degli oratori, maschere e coriandoli in centro. Il programma esce nelle settimane prima; meglio andare la mattina o nel primo pomeriggio, quando c'è meno folla.",
+    "desc_en": "Milan follows the Ambrosian rite, so its Carnival ends later than in the rest of Italy: the last day is the Saturday after Ash Wednesday. Neighbourhood and parish parades, masks and confetti in the centre. The programme comes out in the weeks before; go in the morning or early afternoon to miss the biggest crowds."
+  },
+  {
+    "id": "mi-marathon-2027",
+    "title": "Milano Marathon",
+    "date": "2027-04-04",
+    "where": "Centro di Milano",
+    "url": "https://www.milanomarathon.it/",
+    "category": "festival",
+    "desc": "La maratona di Milano, 25ª edizione: 42 km per le strade della città, con staffetta a squadre. Strade chiuse al traffico lungo il percorso per gran parte della giornata. Iscrizioni fino al 31 marzo 2027 (o fino a esaurimento posti).",
+    "desc_en": "Milan's marathon, 25th edition: 42 km through the city's streets, with a team relay. Streets along the route are closed to traffic for much of the day. Entries close on 31 March 2027, or sooner if places run out."
+  },
+  {
+    "id": "mi-salone-del-mobile-2027",
+    "title": "Salone del Mobile.Milano 2027",
+    "date": "2027-04-13",
+    "endDate": "2027-04-18",
+    "where": "Fiera Milano, Strada Statale del Sempione 28, Rho",
+    "url": "https://www.salonemilano.it/en/exhibitions",
+    "category": "festival",
+    "desc": "La grande fiera internazionale del design e dell'arredo, il cuore della Milano Design Week. A Rho Fiera, sulla linea rossa della metropolitana (fermata Rho Fiera). In città, nella stessa settimana, mostre e installazioni del Fuorisalone.",
+    "desc_en": "The big international design and furniture fair at the heart of Milan Design Week. At Rho Fiera, on the red metro line (Rho Fiera stop). The same week, the Fuorisalone fills the city with exhibitions and installations."
+  }
+]

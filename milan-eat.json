@@ -1,0 +1,472 @@
+[
+ {
+  "id": "mi-luini",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "streetfood",
+  "sync": true,
+  "title": {
+   "en": "Luini",
+   "it": "Luini"
+  },
+  "where": "Via Santa Radegonda 16",
+  "q": "Luini, Via Santa Radegonda 16, Milano",
+  "blurb": {
+   "en": "Fried and baked panzerotti to take away, a step from the Duomo and the Rinascente. Expect a queue at lunchtime; it moves fast.",
+   "it": "Panzerotti fritti e al forno da asporto, a due passi dal Duomo e dalla Rinascente. A pranzo c'è la fila, ma scorre veloce."
+  },
+  "text": {
+   "en": "Mon–Sat 10am–8pm. Closed Sundays",
+   "it": "Lun–Sab 10:00–20:00. Chiuso la domenica"
+  },
+  "link": "https://www.luini.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-camparino",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "aperitivo",
+  "sync": true,
+  "title": {
+   "en": "Camparino in Galleria",
+   "it": "Camparino in Galleria"
+  },
+  "where": "Piazza del Duomo 21",
+  "q": "Camparino in Galleria, Piazza del Duomo 21, Milano",
+  "blurb": {
+   "en": "The bar at the Duomo end of the Galleria where Campari is the house drink. The standing bar at the front serves all day; the upstairs room is for sit-down aperitivo and lunch.",
+   "it": "Il bar all'ingresso della Galleria dal lato del Duomo, dove il Campari è di casa. Il bancone davanti è aperto tutto il giorno; la sala al piano di sopra è per aperitivo e pranzo seduti."
+  },
+  "text": {
+   "en": "Front bar: Mon–Sat 9:30am–11pm, Sun 9:30am–10pm",
+   "it": "Bar di passo: Lun–Sab 9:30–23:00, Dom 9:30–22:00"
+  },
+  "link": "https://www.camparino.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:30",
+    "to": "23:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "09:30",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-marchesi",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pastry",
+  "sync": true,
+  "title": {
+   "en": "Pasticceria Marchesi 1824",
+   "it": "Pasticceria Marchesi 1824"
+  },
+  "where": "Via Santa Maria alla Porta 11/a",
+  "q": "Pasticceria Marchesi 1824, Via Santa Maria alla Porta 11/a, Milano",
+  "blurb": {
+   "en": "Milan's historic pastry shop, in business since 1824, near Santa Maria delle Grazie and the Last Supper. Coffee and pastries at the counter, panettone to take home.",
+   "it": "La pasticceria storica di Milano, attiva dal 1824, vicino a Santa Maria delle Grazie e al Cenacolo. Caffè e paste al banco, panettone da portare a casa."
+  },
+  "text": {
+   "en": "Mon–Sat 7:30am–9pm, Sun 8:30am–9pm",
+   "it": "Lun–Sab 7:30–21:00, Dom 8:30–21:00"
+  },
+  "link": "https://www.marchesi1824.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:30",
+    "to": "21:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "21:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-cucchi",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pastry",
+  "sync": true,
+  "title": {
+   "en": "Pasticceria Cucchi",
+   "it": "Pasticceria Cucchi"
+  },
+  "where": "Corso Genova 1",
+  "q": "Pasticceria Cucchi, Corso Genova 1, Milano",
+  "blurb": {
+   "en": "Family pastry shop and café since 1936, on the way from Sant'Ambrogio to the Navigli. Breakfast at the counter, brunch and aperitivo too.",
+   "it": "Pasticceria e caffè di famiglia dal 1936, sulla strada tra Sant'Ambrogio e i Navigli. Colazione al banco, anche brunch e aperitivo."
+  },
+  "text": {
+   "en": "Every day 7:30am–9:30pm. Holidays: closed 1 January and 4–6 January 2027",
+   "it": "Tutti i giorni 7:30–21:30. Feste: chiuso il 1° gennaio e dal 4 al 6 gennaio 2027"
+  },
+  "link": "https://pasticceriacucchi.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:30",
+    "to": "21:30",
+    "exceptDays": [
+     "2027-01-01",
+     "2027-01-04",
+     "2027-01-05",
+     "2027-01-06"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mi-pave",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pastry",
+  "sync": true,
+  "title": {
+   "en": "Pavé",
+   "it": "Pavé"
+  },
+  "where": "Via Felice Casati 27",
+  "q": "Pavé, Via Felice Casati 27, Milano",
+  "blurb": {
+   "en": "A bakery and pastry shop opened in 2012 by three friends in Porta Venezia, known for its breakfasts: croissants, brioche and good coffee.",
+   "it": "Pasticceria aperta nel 2012 da tre amici a Porta Venezia, famosa per le colazioni: croissant, brioche e buon caffè."
+  },
+  "text": {
+   "en": "Every day 8am–7pm",
+   "it": "Tutti i giorni 8:00–19:00"
+  },
+  "link": "https://pavemilano.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:00",
+    "to": "19:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-pave-gelati",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "gelato",
+  "sync": true,
+  "title": {
+   "en": "Pavé Gelati",
+   "it": "Pavé Gelati"
+  },
+  "where": "Via Cesare Battisti 21",
+  "q": "Pavé Gelati, Via Cesare Battisti 21, Milano",
+  "blurb": {
+   "en": "Pavé's own gelato shop, near the Rotonda della Besana and the law courts.",
+   "it": "La gelateria di Pavé, vicino alla Rotonda della Besana e al Palazzo di Giustizia."
+  },
+  "text": {
+   "en": "Mon–Fri 1pm–8pm, Sat–Sun noon–8:30pm",
+   "it": "Lun–Ven 13:00–20:00, Sab–Dom 12:00–20:30"
+  },
+  "link": "https://pavemilano.com/negozi/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "13:00",
+    "to": "20:00"
+   },
+   {
+    "days": [
+     0,
+     6
+    ],
+    "from": "12:00",
+    "to": "20:30"
+   }
+  ]
+ },
+ {
+  "id": "mi-pesa",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Antica Trattoria della Pesa",
+   "it": "Antica Trattoria della Pesa"
+  },
+  "where": "Viale Pasubio 10",
+  "q": "Antica Trattoria della Pesa, Viale Pasubio 10, Milano",
+  "blurb": {
+   "en": "One of Milan's oldest restaurants, open since 1880 by the old Porta Garibaldi weigh-house. The place for the Milanese classics: saffron risotto, ossobuco, cotoletta.",
+   "it": "Uno dei ristoranti più antichi di Milano, aperto dal 1880 accanto alla vecchia pesa di Porta Garibaldi. Il posto per i classici milanesi: risotto allo zafferano, ossobuco, cotoletta."
+  },
+  "text": {
+   "en": "Mon–Sat lunch 12:30–2:30pm, dinner 7–11pm. Closed Sundays",
+   "it": "Lun–Sab pranzo 12:30–14:30, cena 19:00–23:00. Chiuso la domenica"
+  },
+  "link": "https://www.anticatrattoriadellapesa.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "14:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-berbere-colonne",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Berberè Colonne",
+   "it": "Berberè Colonne"
+  },
+  "where": "Corso di Porta Ticinese 1",
+  "q": "Berberè Colonne, Corso di Porta Ticinese 1, Milano",
+  "blurb": {
+   "en": "Sourdough pizza by the Bologna-born Berberè, right by the Roman columns of San Lorenzo.",
+   "it": "Pizza a lievito madre di Berberè, nata a Bologna, proprio accanto alle colonne di San Lorenzo."
+  },
+  "text": {
+   "en": "Every day: lunch noon–2:30pm, dinner 6:30–11pm",
+   "it": "Tutti i giorni: pranzo 12:00–14:30, cena 18:30–23:00"
+  },
+  "link": "https://www.berberepizza.it/berbere-milano-colonne/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "14:30"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-pizzium-arco",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Pizzium Via Arco",
+   "it": "Pizzium Via Arco"
+  },
+  "where": "Via Arco 1",
+  "q": "Pizzium Via Arco, Via Arco 1, Milano",
+  "blurb": {
+   "en": "Neapolitan pizza from a Milan chain, a short walk from the Castello, Parco Sempione and Brera.",
+   "it": "Pizza napoletana di una catena milanese, a pochi passi dal Castello, dal Parco Sempione e da Brera."
+  },
+  "text": {
+   "en": "Mon–Thu noon–11pm, Fri–Sun noon–11:30pm",
+   "it": "Lun–Gio 12:00–23:00, Ven–Dom 12:00–23:30"
+  },
+  "link": "https://pizzium.com/locali/milano-via-arco-1/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "from": "12:00",
+    "to": "23:00"
+   },
+   {
+    "days": [
+     5,
+     6,
+     0
+    ],
+    "from": "12:00",
+    "to": "23:30"
+   }
+  ]
+ },
+ {
+  "id": "mi-dry",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Dry Milano",
+   "it": "Dry Milano"
+  },
+  "where": "Via Solferino 33",
+  "q": "Dry Milano, Via Solferino 33, Milano",
+  "blurb": {
+   "en": "Cocktails and pizza in Brera, open late. Good for an aperitivo that turns into dinner.",
+   "it": "Cocktail e pizza a Brera, aperto fino a tardi. Buono per un aperitivo che diventa cena."
+  },
+  "text": {
+   "en": "Tue–Sun 6pm–2am. Closed Mondays",
+   "it": "Mar–Dom 18:00–02:00. Chiuso il lunedì"
+  },
+  "link": "https://www.drymilano.it/",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "18:00",
+    "to": "24:00"
+   }
+  ]
+ },
+ {
+  "id": "mi-desantis",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "sandwiches",
+  "sync": true,
+  "title": {
+   "en": "De Santis",
+   "it": "De Santis"
+  },
+  "where": "Corso Magenta 9",
+  "q": "De Santis, Corso Magenta 9, Milano",
+  "blurb": {
+   "en": "A long-standing Milan panino bar with a very long list of sandwiches, on the way to the Last Supper.",
+   "it": "Storica paninoteca milanese con una lista lunghissima di panini, sulla strada per il Cenacolo."
+  },
+  "text": {
+   "en": "Every day 11am–11pm",
+   "it": "Tutti i giorni 11:00–23:00"
+  },
+  "link": "https://paninidesantis.com/ristoranti/milano-magenta",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "23:00"
+   }
+  ]
+ }
+]

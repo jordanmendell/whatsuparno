@@ -885,25 +885,28 @@ async function santaCroceEvents(src, now, known = new Map()) {
 // the big services (Christmas). Events held in Bologna or elsewhere are left out.
 const isLutheran = (src) => src.type === 'luterana';
 const LUTHERAN_PLACE = 'Chiesa Luterana, Lungarno Torrigiani 11';
-function lutheranEvents0(list, todayIso) {
+// Other communities of the same church (Milan: citta 54) use the same reader with their own place and their own list of other towns.
+const LUTHERAN_AWAY = /\b(bologna|ferrara|parma|modena|reggio|rimini|ravenna|futa|siena|pisa|lucca|prato)\b/i;
+function lutheranEvents0(list, todayIso, place = LUTHERAN_PLACE, away = LUTHERAN_AWAY) {
   const out = [];
   for (const e of Array.isArray(list) ? list : []) {
     const title = decode0(decode0(String(e && e.title && e.title.rendered || ''))).replace(/\s+/g, ' ').trim();
     const text = decode0(decode0(String(e && e.content && e.content.rendered || '').replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').replace(/^.*?\bShare\b\s*(-->)?\s*/i, '').replace(/\s*Precedente\s+Successivo\s*$/i, '').trim();
     const d = /^(\d{1,2})\s+([a-zà]+)\s+(\d{4})$/i.exec(String(e && e.acf && e.acf.data || '').trim()); if (!title || !d) continue;
     const date = itDate(d[1], d[2].toLowerCase(), d[3], todayIso); if (!date || date < todayIso) continue;
-    if (/\b(bologna|ferrara|parma|modena|reggio|rimini|ravenna|futa|siena|pisa|lucca|prato)\b/i.test(title + ' ' + text)) continue;   // the community's other towns, or a trip out of town
+    if (away.test(title + ' ' + text)) continue;   // the community's other towns, or a trip out of town
     const all = title + ' ' + text, music = /vespro|concert|organo|orgel|coro\b|chor|musica|cantata|recital/i.test(all), feast = churchFeast(all);
-    if (!music && !feast) continue;
-    const h = /\b(?:ore|um)\s+(\d{1,2})(?:[.,:](\d{2}))?/i.exec(text);
-    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a Firenze$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
-      where: LUTHERAN_PLACE, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
+    if (!music && !feast || /mercatin|bambini|bazar/i.test(title) && !/concert/i.test(title)) continue;
+    const h = /\b(?:ore|um)\s+(\d{1,2})(?:[.,:](\d{2}))?/i.exec(text) || /\balle\s+(\d{1,2})[.:](\d{2})\b/i.exec(text);
+    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a (Firenze|Milano)$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
+      where: place, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
   }
   return out;
 }
 async function lutheranEvents(src, now) {
   const origin = new URL(src.url).origin, citta = src.citta || 50;
-  return lutheranEvents0(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/evento?per_page=30&citta=' + citta + '&_fields=link,title,content,acf')), romeParts(now.getTime()).date);
+  return lutheranEvents0(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/evento?per_page=30&citta=' + citta + '&_fields=link,title,content,acf')), romeParts(now.getTime()).date,
+    src.place || LUTHERAN_PLACE, src.away ? new RegExp(src.away, 'i') : LUTHERAN_AWAY);
 }
 
 // The Events Calendar (WordPress plugin "tribe"): /wp-json/tribe/events/v1/events gives each event's start, end, venue (name, address, city) and cost.
@@ -1159,9 +1162,11 @@ async function fetchText(url) {
 // Dutch church names end in "kerk" (Westerkerk, Noorderkerk, Amstelkerk, Posthoornkerk) or are named for a basilica, chapel or order (De Krijtberg);
 // the Orgelpark is the former Parkkerk, still an organ church.
 const CHURCH_PLACE = /\b(chiesa|chiese|basilica|basiliek|church|kirche|\w*kerk|cattedrale|cathedral|duomo|badia|pieve|oratorio|cappella|santuario|abbazia|tempio valdese|battistero|baptistery|orsanmichele|santo stefano al ponte|begijnhofkapel|krijtberg|orgelpark|frari)\b/i;
+// Churches usually named without "chiesa" or "basilica" (mentelocale writes "San Maurizio al Monastero Maggiore").
+const CHURCH_NAMED = /\b(monastero maggiore|san satiro|sant'?\s?ambrogio|sant'?\s?eustorgio|san simpliciano|san lorenzo maggiore|san nazaro|santa maria delle grazie|santa maria della passione|santa maria presso san celso|san bernardino alle ossa|santa maria incoronata|san vittore al corpo|san pietro in gessate|sant'?\s?alessandro)\b/i;
 const churchCat = (category, where) => {   // the place's name only: "Piazza del Duomo" or "Via della Chiesa" is a street, not a church
   const name = String(where || '').split(',')[0].replace(/\b(piazza|piazzale|via|viale|borgo|lungarno|vicolo|sagrato)\b.*$/i, '');
-  return ['music', 'talks', 'theatre', 'festival', 'event', '', undefined].includes(category) && CHURCH_PLACE.test(name) && !/\b(museo|museum|cappelle medicee|cenacolo|teatro|cinema|libreria)\b/i.test(name);
+  return ['music', 'talks', 'theatre', 'festival', 'event', '', undefined].includes(category) && (CHURCH_PLACE.test(name) || CHURCH_NAMED.test(name) && !/\b(galleria|auditorium|piazza|corso|scuola|liceo|conservatorio|hotel|spazio|centro)\b/i.test(name)) && !/\b(museo|museum|cappelle medicee|cenacolo|teatro|cinema|libreria)\b/i.test(name);
 };
 // Returns { updated, sources: [{name, ok, count, error}], events }. Events outside the window, over 14 days long, or duplicated are dropped.
 // ---- A film's language, from what its own listing says (credits, notes, plot). Only explicit wording counts: nothing is guessed from the country. ----

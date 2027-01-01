@@ -35,5 +35,27 @@
     "url": "https://www.mentelocale.it/milano/eventi/",
     "fuzzyDedupe": true,
     "hideSource": true
+  },
+  {
+    "name": "Duomo di Milano (sung feasts)",
+    "type": "duomomilano",
+    "url": "https://www.duomomilano.it/calendario-eventi-visite-celebrazioni/",
+    "hideSource": true
+  },
+  {
+    "name": "Chiesa Cristiana Protestante in Milano",
+    "type": "luterana",
+    "url": "https://www.chiesaluterana.it/?citta=54",
+    "citta": 54,
+    "place": "Chiesa Cristiana Protestante, Via Marco de Marchi 9",
+    "away": "\\b(cerro|varese|como|monza|bergamo|brescia|ispra|lugano)\\b",
+    "hideSource": true
+  },
+  {
+    "name": "Added by hand (DanteKnows)",
+    "type": "handpicked",
+    "url": "https://danteknows.com/handpicked/milan",
+    "file": "guides/milan-handpicked.json",
+    "hideSource": true
   }
 ]

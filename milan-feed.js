@@ -155,5 +155,77 @@ async function bluenoteEvents(src, now, h) {
   return out;
 }
 
-const READERS = { scala: scalaEvents, piccolo: piccoloEvents, cineteca: cinetecaEvents, bluenote: bluenoteEvents };
-module.exports = { READERS, scalaListing, piccoloMonth, cinetecaFilms, cinetecaFilm, bluenoteShows, bluenoteShow };
+// ---- Duomo di Milano (duomomilano.it, robots.txt allows all): the cathedral's month calendar (?m=1&y=2027) lists, for each day, the ids of
+// that day's entries. Most are ticket products (terraces, tours); the "liturgical" ones are the services, read from WordPress
+// (/wp-json/wp/v2/liturgical?include=…). Kept, as church music: the great feasts with the Cappella Musicale (Christmas, Epiphany, Easter,
+// the year-end Te Deum…, the same rule as the Florence churches), at the hour of the main sung service that day. The "event" entries whose
+// title names a concert are kept too. The ticket shop (ticket.duomomilano.it) sits behind a queue page and is not read.
+const DUOMO_PLACE = 'Duomo di Milano, Piazza del Duomo';
+const DUOMO_DAYS = /\b(LUNED[IÌ]|MARTED[IÌ]|MERCOLED[IÌ]|GIOVED[IÌ]|VENERD[IÌ]|SABATO|DOMENICA)\s+(\d{1,2})\s+(GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE)\b/g;
+const DUOMO_MAIN = ['Pontificale', 'Eucaristia capitolare', 'Veglia', 'Te Deum', 'Eucaristia vigiliare', 'Vespri'];
+function duomoMonth(html) {   // id -> the days it is listed on
+  const out = new Map();
+  for (const m of String(html).matchAll(/rel='(\d{4}-\d{2}-\d{2})' data-id-event='([\d,]*)'/g))
+    for (const id of new Set(m[2].split(',').filter(Boolean))) { if (!out.has(id)) out.set(id, []); out.get(id).push(m[1]); }
+  return out;
+}
+const duomoText = (h, html) => clean(h, String(html || '').replace(/<style[\s\S]*?<\/style>/gi, ' ')).replace(/#description-block_\w+[^}]*\}\s*/g, '').trim();
+// The part of a service's text about one day ("MARTEDÌ 5 GENNAIO – ore 17.30 … MERCOLEDÌ 6 GENNAIO – …"), or all of it when it names no days.
+function duomoDayPart(text, date) {
+  const heads = [...text.matchAll(DUOMO_DAYS)];
+  if (!heads.length) return text;
+  const i = heads.findIndex((m) => +m[2] === +date.slice(8, 10) && MONTHS_IT[m[3].toLowerCase()] === +date.slice(5, 7));
+  if (i < 0) return '';
+  return text.slice(heads[i].index, i + 1 < heads.length ? heads[i + 1].index : undefined);
+}
+function duomoMainHour(part) {
+  for (const k of DUOMO_MAIN) { const m = new RegExp('ore\\s+(\\d{1,2})[.:](\\d{2})\\s+[^–]{0,40}?' + k, 'i').exec(part); if (m) return hhmm(m[1], m[2]); }
+  return '';
+}
+function duomoServices(posts, days, h, today, feast) {
+  const out = [];
+  for (const p of Array.isArray(posts) ? posts : []) {
+    const title = h.decode(String(p && p.title && p.title.rendered || '')).replace(/\s+/g, ' ').trim(), text = duomoText(h, p && p.content && p.content.rendered);
+    if (!title || /variazion|sospes/i.test(title)) continue;
+    for (const date of new Set(days.get(String(p.id)) || [])) {
+      if (date < today) continue;
+      const part = duomoDayPart(text, date) || (title && text), all = title + ' ' + part;
+      if (!feast(all) && !/cappella musicale|concerto/i.test(part)) continue;
+      const from = duomoMainHour(part);
+      // The day's own services, without the list of ordinary Mass times, the church's opening hours or the streaming note.
+      const desc = part.replace(DUOMO_DAYS, '').replace(title, '').replace(/È possibile seguire[\s\S]*$/i, '').replace(/Celebrazioni eucaristiche\s+ore\s+[\d.\s–-]+(?=ore|[A-Z]|$)/g, '')
+        .replace(/(^|\s)ore\s+\d{1,2}\.\d{2}\s+–\s+\d{1,2}\.\d{2}(?=\s+–?\s*ore|\s*$)/, ' ').replace(/^[\s–-]+/, '').replace(/\s+/g, ' ').trim();
+      out.push({ uid: ('duomomi|' + p.link + '|' + date).slice(0, 200), title: title.slice(0, 120), date, endDate: date, from, to: '', where: DUOMO_PLACE, url: p.link,
+        desc: ('Sung service in the cathedral. ' + desc).slice(0, 400), category: 'music' });
+    }
+  }
+  return out;
+}
+function duomoConcerts(posts, days, h, today) {
+  const out = [];
+  for (const p of Array.isArray(posts) ? posts : []) {
+    const title = h.decode(String(p && p.title && p.title.rendered || '')).replace(/\s+/g, ' ').trim();
+    if (!/concert|scintille di musica|cappella musicale|organo/i.test(title) || /scuola|servizi educativi|visit/i.test(title)) continue;
+    for (const date of new Set(days.get(String(p.id)) || [])) if (date >= today)
+      out.push({ uid: ('duomomi|' + p.link + '|' + date).slice(0, 200), title: title.slice(0, 120), date, endDate: date, from: '', to: '', where: DUOMO_PLACE, url: p.link,
+        desc: duomoText(h, p.content && p.content.rendered).slice(0, 400), category: 'music' });
+  }
+  return out;
+}
+async function duomoEvents(src, now, h) {
+  const today = h.today(now), y = +today.slice(0, 4), m = +today.slice(5, 7), origin = new URL(src.url).origin, days = new Map();
+  // The page shows this month; another month is the page's own filter form, posted back with mSel=<month>-<year>.
+  const next = [m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1];
+  const postMonth = async (yy, mm) => { const r = await fetch(src.url, { method: 'POST', body: new URLSearchParams({ mSel: mm + '-' + yy, filterCal: 'all', tagFilter: 'all' }), headers: { 'user-agent': 'DanteKnows/1.0 (+events page)' }, signal: AbortSignal.timeout(45000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); };
+  for (const html of [await h.fetchText(src.url), await sleep(600).then(() => postMonth(next[0], next[1])).catch(() => '')])
+    for (const [id, d] of duomoMonth(html)) days.set(id, [...(days.get(id) || []), ...d]);
+  const ids = [...days.keys()].join(','); if (!ids) return [];
+  const { churchFeast } = require('./florence-feed');
+  const services = JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/liturgical?per_page=100&_fields=id,title,link,content&include=' + ids));
+  await sleep(600);
+  const events = JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/event?per_page=100&_fields=id,title,link,content&include=' + ids));
+  return [...duomoServices(services, days, h, today, churchFeast), ...duomoConcerts(events, days, h, today)];
+}
+
+const READERS = { scala: scalaEvents, piccolo: piccoloEvents, cineteca: cinetecaEvents, bluenote: bluenoteEvents, duomomilano: duomoEvents };
+module.exports = { READERS, duomoMonth, duomoServices, duomoConcerts, duomoDayPart, scalaListing, piccoloMonth, cinetecaFilms, cinetecaFilm, bluenoteShows, bluenoteShow };
