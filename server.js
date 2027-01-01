@@ -118,7 +118,7 @@ function makeCity(c) {
   // Every listing as the page builds it (feed events with their description, picture and price too), for page metadata.
   C.pageListings = function pageListings() {
     const feed = feedEvents().map((e) => ({
-      id: 'feed-' + e.uid, slug: e.slug, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.category || undefined, image: e.image || undefined,
+      id: 'feed-' + e.uid, slug: e.slug, kind: e.kind === 'market' || e.kind === 'bar' ? e.kind : 'event', cat: e.category || '', icon: e.icon || e.category || undefined, image: e.image || undefined,
       title: e.title_en ? { it: e.title, en: e.title_en } : e.title, desc: e.desc || '', desc_en: e.desc_en || undefined, where: e.where || '', link: e.url || '', organizer: e.organizer || e.source || undefined,
       price: Number.isFinite(e.priceMin) ? e.priceMin : undefined, schedules: [schedOf(e)]
     }));

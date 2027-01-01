@@ -989,8 +989,37 @@ async function smnEvents(src, now, known = new Map()) {
 // knowing the site's notice says its content may not be scraped without Citynews' permission: so only the facts are kept (title, date, hour, place, price)
 // plus the site's own short teaser, no pictures, and each listing links back to the article. Events outside Florence itself are left out.
 const isFT = (src) => src.type === 'firenzetoday';
-// Card type → category. Types not listed (markets, which the curated list covers, promotions, sport, food, parties, courses…) are left out.
-const FT_CATS = { concerti: 'music', teatri: 'theatre', mostre: 'exhibition', cinema: 'film', incontri: 'talks', escursioni: 'talks', turismo: 'talks', manifestazioni: 'festival', sagre: 'festival', fiere: 'festival' };
+// Card type → category. Since 2027-01-01 (Jordan: "add these") every type is kept: markets ("mercatini") show as one-off markets unless the curated
+// list already has a market there that day; food and wine as festivals; parties, sport, courses, hobby, fashion, motoring, fitness, promotions and
+// untyped listings as general events with no category (the Events filter, no category button).
+const FT_CATS = { concerti: 'music', teatri: 'theatre', mostre: 'exhibition', cinema: 'film', incontri: 'talks', escursioni: 'talks', turismo: 'talks', manifestazioni: 'festival', sagre: 'festival', fiere: 'festival', 'cibo e vino': 'festival', mercatini: 'market' };
+const FT_EXTRA_TYPES = ['mercatini', 'cibo-e-vino', 'disco-feste', 'sport', 'corsi', 'hobby', 'fitness', 'moda', 'auto-e-moto', 'promozioni', 'sagre', 'incontri', 'concerti'];
+const ftCategory = (type) => Object.prototype.hasOwnProperty.call(FT_CATS, type) ? FT_CATS[type] : '';
+// Does a curated market (florence.default.json) run at this place on this day? Then FirenzeToday's listing of it is a duplicate.
+let curatedMarkets = null;
+function marketOn(m, day) {
+  const d = new Date(day + 'T12:00:00Z'), wd = d.getUTCDay(), mo = d.getUTCMonth() + 1, dom = d.getUTCDate(), dim = new Date(Date.UTC(d.getUTCFullYear(), mo, 0)).getUTCDate();
+  return (m.schedules || []).some((s) => {
+    if (Array.isArray(s.dates)) return s.dates.includes(day);
+    if (Array.isArray(s.range) && (day < s.range[0] || day > s.range[1])) return false;
+    if (Array.isArray(s.months) && !s.months.includes(mo)) return false;
+    if (Array.isArray(s.exceptMonths) && s.exceptMonths.includes(mo)) return false;
+    if (Array.isArray(s.season)) { const md = day.slice(5); if (md < s.season[0] || md > s.season[1]) return false; }
+    if (Array.isArray(s.days) && !s.days.includes(wd)) return false;
+    if (s.nth > 0 && Math.ceil(dom / 7) !== s.nth) return false;
+    if (s.nth < 0 && dom + 7 <= dim) return false;
+    return true;
+  });
+}
+function curatedMarketThere(where, date, endDate) {
+  if (!curatedMarkets) { try { curatedMarkets = require('./florence.default.json').filter((m) => m && (m.kind === 'market' || m.kind === 'christmas')); } catch { curatedMarkets = []; } }
+  const ww = fuzzWords(where);
+  for (const m of curatedMarkets) {
+    if (![...fuzzWords(m.where)].some((w) => ww.has(w))) continue;
+    for (let day = date; day <= endDate && day <= addDays(date, 14); day = addDays(day, 1)) if (marketOn(m, day)) return m.id;
+  }
+  return '';
+}
 function ftListing(html, origin) {
   const out = [];
   for (const a of decode0(String(html)).split('<article class="c-card').slice(1)) {
@@ -1037,10 +1066,20 @@ async function ftEvents(src, now, known = new Map()) {
     if (!fresh) break;
     await new Promise((r) => setTimeout(r, 500));
   }
+  // The smaller types sink past the pages above among the many exhibitions and fairs, so their own type pages are read too (first two pages each).
+  for (const t of FT_EXTRA_TYPES) {
+    for (let p = 1; p <= 2; p++) {
+      let html; try { html = await fetchText(base + 'tipo/' + t + '/' + (p > 1 ? 'pag/' + p + '/' : '')); } catch { break; }
+      let fresh = 0;
+      for (const it of ftListing(html, origin)) if (!items.has(it.url)) { items.set(it.url, it); fresh++; }
+      await new Promise((r) => setTimeout(r, 500));
+      if (fresh < 10) break;
+    }
+  }
   const out = [];
   let fetched = 0;
   for (const it of items.values()) {
-    let category = FT_CATS[it.type]; if (!category || ftSkipped.has(it.url)) continue;
+    let category = ftCategory(it.type); if (ftSkipped.has(it.url)) continue;
     let d = known.get(it.url);
     if (!d) {
       if (fetched >= 100) continue;   // the rest are read on the next run
@@ -1051,23 +1090,32 @@ async function ftEvents(src, now, known = new Map()) {
       d.src = it.url;
     }
     if (!d.inFlorence || !d.place || /^(vari[ea]|firenze)$/i.test(d.place)) { ftSkipped.add(it.url); continue; }   // another town, or a round-up of many places across the city
-    if (category === 'talks' && /aperitiv|single|speed.?dat|\bcena\b/i.test(d.title)) continue;   // social evenings filed under "Incontri"
+    if (category === 'talks' && /aperitiv|single|speed.?dat|\bcena\b/i.test(d.title)) category = '';   // social evenings filed under "Incontri": general events
     if (!d.date || (d.endDate || d.date) < today) continue;
     const endDate = d.endDate && d.endDate >= d.date ? d.endDate : d.date;
+    let kind = '', icon = '';
+    if (category === 'market') {
+      category = '';
+      const where = [d.place, d.street].filter(Boolean).join(', ');
+      if (curatedMarketThere(where, d.date, endDate)) continue;   // the Markets section already lists it
+      if (endDate > addDays(d.date, 14)) continue;   // a season-long Christmas village, not a market day
+      kind = 'market'; icon = /natal|christmas/i.test(d.title) ? 'xmas' : /antiquariat|vintage|collezion|modernariato|pulci/i.test(d.title) ? 'antiques' : /fiori|piante/i.test(d.title) ? 'flowers' : /contadin|agricol|biologic|km ?0|prodotti/i.test(d.title) ? 'farm' : 'food';
+    }
     if (category === 'theatre' && /concert|\brock\b|jazz|gospel|orchestra|recital/i.test(d.title)) category = 'music';   // a concert in a theatre
     const hour = category !== 'exhibition' || endDate === d.date;   // an exhibition's hour is its opening or opening times, not when to go
     out.push({ uid: ('ft|' + it.url).slice(0, 200), title: d.title, date: d.date, endDate, from: hour ? d.from : '', to: hour && endDate === d.date ? d.to : '',
-      where: [d.place, d.street].filter(Boolean).join(', ').slice(0, 160), url: it.url, category, desc: d.desc,
+      where: [d.place, d.street].filter(Boolean).join(', ').slice(0, 160), url: it.url, category, desc: d.desc, ...(kind ? { kind } : {}), ...(icon ? { icon } : {}),
       ...(Number.isFinite(d.priceMin) ? { priceMin: d.priceMin, priceMax: d.priceMax } : {}), ...(category === 'exhibition' ? { long: true } : {}), page: d });
   }
   return out;
 }
 // The same event already listed by another source (or twice on FirenzeToday): dates overlap, the place shares a name word,
 // and either the hour is the same or a name word of one title is in the other's title or web address ("Broken", "Stimmung", "Capossela").
-const FUZZ_STOP = new Set('della delle dello degli dell teatro palazzo museo chiesa basilica galleria centro cinema piazza firenze florence via viale lungarno spazio sala nuovo nuova concerto concert mostra show spettacolo natale christmas eventi event evento with from alla allo agli nella nelle presso the and per con dal dalla mostra mostre arriva torna tornano grande anni html eventi'.split(' '));
+const FUZZ_STOP = new Set('della delle dello degli dell teatro palazzo museo chiesa basilica galleria centro cinema piazza firenze florence via viale lungarno spazio sala nuovo nuova concerto concert mostra show spettacolo natale christmas eventi event evento with from alla allo agli nella nelle presso the and per con dal dalla mostra mostre arriva torna tornano grande anni html eventi gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre january february march april june july august september october november december'.split(' '));
 const fuzzWords = (s) => new Set(String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^\d+$/.test(w) && !FUZZ_STOP.has(w)));
 function sameEvent(a, b) {
   if (a.date > (b.endDate || b.date) || b.date > (a.endDate || a.date)) return false;
+  if (a.category && b.category && (a.category === 'exhibition') !== (b.category === 'exhibition')) return false;   // a talk about a show isn't the show
   const wa = fuzzWords(a.where), wb = fuzzWords(b.where);
   if (![...wa].some((w) => wb.has(w))) return false;
   if (a.from && a.from === b.from && a.date === b.date) return true;
