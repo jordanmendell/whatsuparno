@@ -1,0 +1,215 @@
+{
+ "rainy-day": {
+  "en": {
+   "label": "Rainy day",
+   "title": "Rainy day in Amsterdam: museums, exhibitions and indoor events today",
+   "desc": "What to do in Amsterdam when it rains: museums open today with their hours, exhibitions on now, indoor markets, and concerts, plays and films indoors today and tomorrow.",
+   "h1": "Rainy day in Amsterdam",
+   "intro": [
+    "Amsterdam is used to rain, and it has the museums for it. The Rijksmuseum, the Van Gogh Museum and the Stedelijk stand side by side on the Museumplein, so a wet day can move from Rembrandt to Van Gogh to Mondrian without a long walk. The Van Gogh Museum and the Anne Frank House sell timed tickets online only, so book them before you go.",
+    "For lunch, the Foodhallen in a former tram depot in Oud-West has some twenty food stalls under one roof, and a canal cruise with a glass roof is a dry way to see the canals. Everything below is for today and tomorrow, with each place's own hours."
+   ]
+  },
+  "it": {
+   "label": "Giornata di pioggia",
+   "title": "Pioggia ad Amsterdam: musei, mostre ed eventi al chiuso oggi",
+   "desc": "Cosa fare ad Amsterdam quando piove: i musei aperti oggi con gli orari, le mostre in corso, i mercati al coperto e concerti, spettacoli e film al chiuso oggi e domani.",
+   "h1": "Una giornata di pioggia ad Amsterdam",
+   "intro": [
+    "Amsterdam è abituata alla pioggia, e ha i musei giusti. Rijksmuseum, Van Gogh Museum e Stedelijk sono uno accanto all'altro sul Museumplein, quindi in una giornata di pioggia si passa da Rembrandt a Van Gogh a Mondrian senza lunghe camminate. Il Van Gogh Museum e la Casa di Anna Frank vendono biglietti a orario solo online: prenotali prima di andare.",
+    "Per pranzo, i Foodhallen in un ex deposito dei tram a Oud-West hanno una ventina di banchi di cibo sotto lo stesso tetto, e una crociera sui canali con il tetto di vetro è un modo asciutto di vedere i canali. Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
+   ]
+  },
+  "covered": [
+   "ams-ijhallen"
+  ]
+ },
+ "sunday": {
+  "en": {
+   "label": "Sunday",
+   "title": "Sunday in Amsterdam: what's open, markets and events",
+   "desc": "What to do in Amsterdam on Sunday: events, the Sunday markets and which museums are open, with hours. Updated every day.",
+   "h1": "Sunday in Amsterdam",
+   "intro": [
+    "Sunday is an easy day in Amsterdam: nearly all the museums are open as usual, and in the centre most shops open too, usually from noon. The Flower Market on the Singel and the Nieuwmarkt both trade on Sundays, and on the first Sunday of the month the Sunday Market fills the Westergas park with makers and food stalls.",
+    "The weekday street markets (Albert Cuyp, Dappermarkt, Waterlooplein) are closed. Below: what is on this Sunday, the markets on the next few Sundays, and which museums open."
+   ]
+  },
+  "it": {
+   "label": "Domenica",
+   "title": "Domenica ad Amsterdam: cosa è aperto, mercati ed eventi",
+   "desc": "Cosa fare ad Amsterdam la domenica: eventi, i mercati della domenica e quali musei sono aperti, con gli orari. Aggiornato ogni giorno.",
+   "h1": "Domenica ad Amsterdam",
+   "intro": [
+    "Ad Amsterdam la domenica è una giornata facile: quasi tutti i musei sono aperti come sempre, e in centro apre anche la maggior parte dei negozi, di solito da mezzogiorno. Il Mercato dei Fiori sul Singel e il Nieuwmarkt sono aperti la domenica, e la prima domenica del mese il Sunday Market riempie il parco della Westergas di artigiani e banchi di cibo.",
+    "I mercati di strada dei giorni feriali (Albert Cuyp, Dappermarkt, Waterlooplein) sono chiusi. Qui sotto: cosa c'è questa domenica, i mercati delle prossime domeniche e quali musei aprono."
+   ]
+  }
+ },
+ "monday": {
+  "en": {
+   "label": "Monday",
+   "title": "What's open on Monday in Amsterdam: museums and markets",
+   "desc": "Which Amsterdam museums are open on Monday, with hours, plus the Monday markets and events.",
+   "h1": "What's open on Monday in Amsterdam",
+   "intro": [
+    "Unlike much of Europe, Amsterdam keeps most of its museums open on Mondays: the Rijksmuseum, the Van Gogh Museum, the Anne Frank House and the Stedelijk all open as on any other day. A few smaller ones close, among them Huis Marseille, the Wereldmuseum and the Allard Pierson, and NEMO opens on Mondays only in school holidays.",
+    "Monday morning is flea-market time at the Noordermarkt, and the Albert Cuyp, Dappermarkt and Waterlooplein markets trade as usual. Many shops in the centre open late on Mondays, around noon. The lists below come from each place's own hours, for the coming Monday."
+   ]
+  },
+  "it": {
+   "label": "Lunedì",
+   "title": "Cosa è aperto il lunedì ad Amsterdam: musei e mercati",
+   "desc": "Quali musei di Amsterdam sono aperti il lunedì, con gli orari, più i mercati e gli eventi del lunedì.",
+   "h1": "Cosa è aperto il lunedì ad Amsterdam",
+   "intro": [
+    "A differenza di gran parte d'Europa, Amsterdam tiene aperti quasi tutti i musei il lunedì: Rijksmuseum, Van Gogh Museum, Casa di Anna Frank e Stedelijk aprono come ogni altro giorno. Chiudono alcuni musei più piccoli, tra cui Huis Marseille, il Wereldmuseum e l'Allard Pierson, e il NEMO il lunedì apre solo durante le vacanze scolastiche.",
+    "Il lunedì mattina c'è il mercato delle pulci al Noordermarkt, e i mercati di Albert Cuyp, Dappermarkt e Waterlooplein sono aperti come sempre. Molti negozi del centro il lunedì aprono tardi, verso mezzogiorno. Gli elenchi qui sotto seguono gli orari di ciascun luogo, per il prossimo lunedì."
+   ]
+  }
+ },
+ "night": {
+  "en": {
+   "label": "Evenings",
+   "title": "Amsterdam at night: concerts, theatre and late museums this week",
+   "desc": "Things to do in Amsterdam in the evening: concerts, plays, opera and talks starting from 6pm over the next seven days, plus museums open late.",
+   "h1": "Amsterdam at night",
+   "intro": [
+    "Amsterdam eats early by southern standards, with dinner from around 6 or 7pm, and evening concerts at the Concertgebouw usually start at 8:15. Paradiso and Melkweg host gigs most nights, the Bimhuis has jazz on the IJ, and the canals are at their best lit up after dark.",
+    "A few museums stay open in the evening: the Anne Frank House until 10pm, the Van Gogh Museum on Fridays and Moco until 8pm. Below is everything listed that starts from 6pm over the next seven days, day by day."
+   ]
+  },
+  "it": {
+   "label": "Sera",
+   "title": "Amsterdam di sera: concerti, teatro e musei aperti la sera",
+   "desc": "Cosa fare ad Amsterdam la sera: concerti, spettacoli, opera e incontri dalle 18 nei prossimi sette giorni, più i musei aperti fino a tardi.",
+   "h1": "Amsterdam di sera",
+   "intro": [
+    "Ad Amsterdam si cena presto per gli standard italiani, verso le 18 o le 19, e i concerti serali al Concertgebouw di solito iniziano alle 20:15. Paradiso e Melkweg hanno concerti quasi tutte le sere, il Bimhuis ha il jazz sull'IJ, e i canali illuminati danno il meglio dopo il tramonto.",
+    "Alcuni musei restano aperti la sera: la Casa di Anna Frank fino alle 22, il Van Gogh Museum il venerdì e il Moco fino alle 20. Qui sotto tutto quello che inizia dalle 18 nei prossimi sette giorni, giorno per giorno."
+   ]
+  }
+ },
+ "months": {
+  "1": {
+   "en": [
+    "January is low season: cold and often grey, usually around 1 to 6°C, with short days. The museums are at their calmest, and the Amsterdam Light Festival's artworks still light up the canals until mid-January.",
+    "New Year's Day is a public holiday and many places open late or not at all. Later in the month Chinese New Year sometimes falls here (otherwise in February), celebrated around the Nieuwmarkt and the Zeedijk."
+   ],
+   "it": [
+    "Gennaio è bassa stagione: freddo e spesso grigio, di solito tra 1 e 6°C, con giornate corte. I musei sono al loro momento più tranquillo, e le opere dell'Amsterdam Light Festival illuminano i canali fino a metà gennaio.",
+    "Il primo gennaio è festivo e molti luoghi aprono tardi o restano chiusi. Più avanti nel mese a volte cade il Capodanno cinese (altrimenti a febbraio), festeggiato intorno al Nieuwmarkt e allo Zeedijk."
+   ]
+  },
+  "2": {
+   "en": [
+    "February is still cold, around 1 to 7°C, and quiet. It is a good month for the big winter exhibitions, and hotel prices are among the lowest of the year.",
+    "In the south of the Netherlands Carnival takes over the towns before Lent, but Amsterdam hardly celebrates it. On 25 February the city remembers the February Strike of 1941 at the Dokwerker statue."
+   ],
+   "it": [
+    "Febbraio è ancora freddo, tra 1 e 7°C, e tranquillo. È un buon mese per le grandi mostre invernali, e gli alberghi costano tra i prezzi più bassi dell'anno.",
+    "Nel sud dei Paesi Bassi il Carnevale si prende le città prima della Quaresima, ma Amsterdam quasi non lo festeggia. Il 25 febbraio la città ricorda lo Sciopero di febbraio del 1941 davanti alla statua del Dokwerker."
+   ]
+  },
+  "3": {
+   "en": [
+    "March brings longer days and the first spring weather, around 3 to 10°C, though it is often windy and wet. Café terraces start to fill on sunny afternoons.",
+    "Late in the month the tulip fields outside the city begin to flower, and Keukenhof, the big bulb garden near Lisse, usually opens around the third week of March."
+   ],
+   "it": [
+    "Marzo porta giornate più lunghe e il primo tempo di primavera, tra 3 e 10°C, anche se spesso c'è vento e pioggia. Nei pomeriggi di sole i dehors dei caffè cominciano a riempirsi.",
+    "A fine mese i campi di tulipani fuori città iniziano a fiorire, e il Keukenhof, il grande giardino di bulbi vicino a Lisse, di solito apre verso la terza settimana di marzo."
+   ]
+  },
+  "4": {
+   "en": [
+    "April is tulip month, around 6 to 14°C, and the start of the busy season: book the Van Gogh Museum and the Anne Frank House well ahead. The Tulip Festival plants tulips in gardens and squares around the city.",
+    "27 April is King's Day (Koningsdag), the biggest party of the year: the city dresses in orange, boats crowd the canals, and the whole town becomes a free street market where anyone may sell. Some museums close that day."
+   ],
+   "it": [
+    "Aprile è il mese dei tulipani, tra 6 e 14°C, e l'inizio dell'alta stagione: prenota con largo anticipo il Van Gogh Museum e la Casa di Anna Frank. Il Tulip Festival pianta tulipani in giardini e piazze di tutta la città.",
+    "Il 27 aprile è la Festa del Re (Koningsdag), la festa più grande dell'anno: la città si veste d'arancione, le barche affollano i canali e tutta la città diventa un mercato libero dove chiunque può vendere. Alcuni musei quel giorno sono chiusi."
+   ]
+  },
+  "5": {
+   "en": [
+    "May is mild, around 9 to 18°C, with long light evenings. On 4 May at 8pm the country keeps two minutes' silence for the war dead, with a ceremony on the Dam; on 5 May, Liberation Day, there are free concerts and festivals.",
+    "On National Mill Day, the second weekend of May, windmills across the country open their doors, including those in the city."
+   ],
+   "it": [
+    "Maggio è mite, tra 9 e 18°C, con lunghe serate chiare. Il 4 maggio alle 20 tutto il paese osserva due minuti di silenzio per i caduti, con una cerimonia sulla piazza Dam; il 5 maggio, Festa della Liberazione, ci sono concerti e festival gratuiti.",
+    "Nella Giornata nazionale dei mulini, il secondo fine settimana di maggio, i mulini a vento di tutto il paese aprono le porte, compresi quelli in città."
+   ]
+  },
+  "6": {
+   "en": [
+    "June has the longest days, with light until after 10pm, and temperatures around 12 to 20°C. The Holland Festival of theatre, music and dance runs through most of the month.",
+    "On the Open Garden Days, usually the third weekend of June, the hidden gardens behind the canal houses open to visitors. The open-air theatre in the Vondelpark starts its free summer season."
+   ],
+   "it": [
+    "Giugno ha le giornate più lunghe, con luce fino a dopo le 22, e temperature tra 12 e 20°C. L'Holland Festival di teatro, musica e danza dura quasi tutto il mese.",
+    "Negli Open Garden Days, di solito il terzo fine settimana di giugno, i giardini nascosti dietro le case sui canali aprono ai visitatori. Il teatro all'aperto del Vondelpark inizia la sua stagione estiva gratuita."
+   ]
+  },
+  "7": {
+   "en": [
+    "July is the warmest month, around 14 to 22°C, and the busiest: book museums and popular restaurants ahead. On 1 July Keti Koti marks the abolition of slavery in Suriname and the Dutch Caribbean with a festival in the Oosterpark.",
+    "Summer evenings are long and the city lives outdoors, on terraces, in the parks and on boats. The Vondelpark open-air theatre has free shows through the summer."
+   ],
+   "it": [
+    "Luglio è il mese più caldo, tra 14 e 22°C, e il più affollato: prenota musei e ristoranti famosi in anticipo. Il primo luglio Keti Koti ricorda l'abolizione della schiavitù in Suriname e nei Caraibi olandesi con un festival all'Oosterpark.",
+    "Le serate d'estate sono lunghe e la città vive all'aperto, nei dehors, nei parchi e sulle barche. Il teatro all'aperto del Vondelpark ha spettacoli gratuiti per tutta l'estate."
+   ]
+  },
+  "8": {
+   "en": [
+    "August is warm, around 14 to 22°C, with the odd summer storm. Pride Amsterdam, usually in early August, ends with the Canal Parade of decorated boats along the Prinsengracht.",
+    "The Grachtenfestival brings classical concerts to the canals in mid-August, and the Uitmarkt, on the last weekend of the month, opens the cultural season with free performances."
+   ],
+   "it": [
+    "Agosto è caldo, tra 14 e 22°C, con qualche temporale estivo. Pride Amsterdam, di solito a inizio agosto, si chiude con la Canal Parade di barche decorate lungo il Prinsengracht.",
+    "A metà agosto il Grachtenfestival porta concerti di musica classica sui canali, e l'Uitmarkt, nell'ultimo fine settimana del mese, apre la stagione culturale con spettacoli gratuiti."
+   ]
+  },
+  "9": {
+   "en": [
+    "September is often pleasant, around 11 to 19°C, and calmer once the summer crowds leave. The theatre and concert season starts in earnest.",
+    "On Open Monument Days, the second weekend of September, historic buildings that are usually closed open for free."
+   ],
+   "it": [
+    "Settembre è spesso piacevole, tra 11 e 19°C, e più tranquillo quando le folle estive se ne vanno. La stagione di teatro e concerti parte sul serio.",
+    "Nelle Giornate dei monumenti aperti, il secondo fine settimana di settembre, edifici storici di solito chiusi aprono gratuitamente."
+   ]
+  },
+  "10": {
+   "en": [
+    "October turns autumnal, around 8 to 15°C, with more rain. The Amsterdam Dance Event fills clubs and venues for five days in the middle of the month, and the Amsterdam Marathon runs through the city and the Vondelpark.",
+    "The autumn school holidays bring families to the museums for a week in the second half of the month."
+   ],
+   "it": [
+    "Ottobre diventa autunnale, tra 8 e 15°C, con più pioggia. L'Amsterdam Dance Event riempie club e locali per cinque giorni a metà mese, e la maratona di Amsterdam attraversa la città e il Vondelpark.",
+    "Le vacanze scolastiche d'autunno portano le famiglie nei musei per una settimana nella seconda metà del mese."
+   ]
+  },
+  "11": {
+   "en": [
+    "November is grey and wet, around 5 to 10°C, and quiet. During Museumnacht, early in the month, dozens of museums stay open until 2am with music and events (tickets sell out).",
+    "In mid-November Sinterklaas arrives by boat and parades through the city, and shops fill with speculaas and pepernoten ahead of his feast on 5 December. The Amsterdam Light Festival usually switches on late in the month."
+   ],
+   "it": [
+    "Novembre è grigio e piovoso, tra 5 e 10°C, e tranquillo. Durante la Museumnacht, a inizio mese, decine di musei restano aperti fino alle 2 di notte con musica ed eventi (i biglietti vanno a ruba).",
+    "A metà novembre Sinterklaas arriva in barca e sfila per la città, e i negozi si riempiono di speculaas e pepernoten in vista della sua festa del 5 dicembre. L'Amsterdam Light Festival di solito si accende a fine mese."
+   ]
+  },
+  "12": {
+   "en": [
+    "December is cold and dark, around 2 to 7°C, but the canals glow with the artworks of the Amsterdam Light Festival, best seen from a boat or on foot after dark. On 5 December families celebrate Sinterklaas evening with presents and poems.",
+    "Christmas Day and Boxing Day (25 and 26 December) are public holidays and many museums close on the 25th. On New Year's Eve fireworks go off all over the city at midnight."
+   ],
+   "it": [
+    "Dicembre è freddo e buio, tra 2 e 7°C, ma i canali brillano con le opere dell'Amsterdam Light Festival, da vedere in barca o a piedi dopo il tramonto. Il 5 dicembre le famiglie festeggiano la sera di Sinterklaas con regali e poesie.",
+    "Natale e Santo Stefano (25 e 26 dicembre) sono festivi e molti musei il 25 sono chiusi. A Capodanno, a mezzanotte, si sparano fuochi d'artificio in tutta la città."
+   ]
+  }
+ }
+}
