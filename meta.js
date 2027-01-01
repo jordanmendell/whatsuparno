@@ -102,7 +102,7 @@ function nextDate(it) {
 }
 const weeklyOnly = (s) => Array.isArray(s.days) && !s.nth && !s.dates && !s.range && !s.months && !s.season;
 
-function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, good = () => null, localTips = () => ({}), themes = {}, top = null, others = () => [], city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
+function create({ origin: fixedOrigin, listings, summary = () => null, guide = () => null, good = () => null, localTips = () => ({}), themes = {}, top = null, food = null, others = () => [], city = { base: '/', name: { en: 'Florence', it: 'Firenze' }, locality: 'Firenze', region: 'FI' } }) {
   // This city's name in the titles and text below, and its home address ("/" for Florence, "/rome" for Rome).
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
@@ -228,6 +228,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   function head(url, reqOrigin) {
     const origin = fixedOrigin || reqOrigin || '', u = url.searchParams, lang = u.get('lang') === 'it' ? 'it' : 'en', li = lang === 'it' ? 1 : 0;
     if (url.pathname === topPath && topOk()) return { lang, html: topHead(lang, origin) };
+    const vk = visitorKey(url.pathname); if (vk) return { lang, html: visitorHead(vk, lang, origin) };
     const id = u.get('e');
     if (id) { const it = getIndex().get(id); if (it) return { lang, html: listingHead(it, origin, lang) }; }
     const img = { url: origin + '/share/share.png', w: 1200, h: 630 }, imgAlt = SITE + ' \u00b7 ' + TAGLINE[lang];
@@ -297,6 +298,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       if (!bodies.has(tk)) bodies.set(tk, '<div id="ssr" class="ssr">' + topList(lang).html + '</div>');
       return bodies.get(tk);
     }
+    const vk = visitorKey(url.pathname);
+    if (vk) { const k = 'v:' + vk + '|' + lang + '|' + romeToday(); if (!bodies.has(k)) bodies.set(k, '<div id="ssr" class="ssr">' + visitorBody(vk, lang) + '</div>'); return bodies.get(k); }
     const th = !id && !p && u.get('t');
     if (th && themeOk(th)) {
       const dk = 't:' + th + '|' + lang + '|' + romeToday();
@@ -316,7 +319,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const catLinks = () => { const up = upcoming(), has = (c) => up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it));
       const l = Object.keys(CAT_PAGE).filter(has).map((c) => '<a href="' + P + '?cat=' + c + ql + '">' + esc(CAT_PAGE[c][lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a>');
       return '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT : 'Everything on in ' + CEN) + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a>' + (l.length ? ' \u00b7 ' + l.join(' \u00b7 ') : '') + '</p>'; };
-    const themeLinks = () => { const l = themeSlugs(); return l.length || topOk() ? '<p>' + (li ? 'Guide: ' : 'Guides: ') + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (l.length ? ' \u00b7 ' : '') : '') + l.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>' : ''; };
+    const themeLinks = () => { const l = themeSlugs(); return l.length || topOk() ? '<p>' + (li ? 'Guide: ' : 'Guides: ') + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (l.length ? ' \u00b7 ' : '') : '') + l.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + (visitorOn() ? ' \u00b7 ' + ['food', 'plan'].map((k) => '<a href="' + esc(visitorUrl(k, lang)) + '">' + esc(visitorMeta(k, lang).h1) + '</a>').join(' \u00b7 ') : '') + '</p>' : ''; };
     let out = '';
     if (id) {
       const it = getIndex().get(id);
@@ -618,6 +621,37 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   }
   const topInfo = () => topOk() ? { n: topItems().length, path: topPath, ids: topItems().map((x) => x.id || '') } : null;
 
+  // ---------- visitor helper: /food ("Florence for food lovers") and /plan ("Plan my free time") ----------
+  // Texts in guides/<prefix>-food.json (Florence only, at the site root). The page draws both from the live listings (public/visitor.js);
+  // here only the <head> tags and a plain-HTML copy for search engines.
+  const visitorOn = () => !!(food && Array.isArray(food.dishes) && P === '/');
+  const visitorKey = (path) => visitorOn() && (path === '/food' || path === '/plan') ? path.slice(1) : '';
+  const visitorUrl = (k, lang) => '/' + k + (lang === 'it' ? '?lang=it' : '');
+  const visitorInfo = () => visitorOn() ? { food: '/food', plan: '/plan', label: { food: { en: 'Food lovers', it: 'Per chi ama mangiare' }, plan: { en: 'Plan my days', it: 'Organizza i giorni' } } } : null;
+  function visitorMeta(k, lang) {
+    const li = lang === 'it';
+    if (k === 'food') return li ? { h1: 'Firenze per chi ama mangiare', title: 'Dove mangiare a Firenze: piatti tipici, mercati e botteghe artigiane', desc: 'Lampredotto, schiacciata, bistecca, ribollita: dove mangiarli a Firenze secondo Dante, con orari aggiornati e chiusure festive. E i mercati alimentari, l\u2019aperitivo e le botteghe artigiane.' }
+      : { h1: 'Florence for food lovers', title: 'Where to eat in Florence: dishes, food markets and artisan workshops', desc: 'Lampredotto, schiacciata, bistecca, ribollita: where to eat them in Florence, with live opening hours and public-holiday closures. Plus food markets, aperitivo and artisan workshops.' };
+    return li ? { h1: 'Organizza il tempo libero a Firenze', title: 'Organizza i tuoi giorni a Firenze: cosa è aperto, giorno per giorno', desc: 'Scegli le date e cosa ti piace: per ogni giorno, dove mangiare, mercati, botteghe, musei e cosa c\u2019\u00e8 la sera, con i posti davvero aperti e le chiusure festive.' }
+      : { h1: 'Plan my free time in Florence', title: 'Plan your days in Florence: what\u2019s open, day by day', desc: 'Pick your dates and what you love: for each day, where to eat, markets, workshops, museums and what\u2019s on in the evening, with the places that are actually open and public-holiday closures.' };
+  }
+  function visitorHead(k, lang, origin) {
+    const m = visitorMeta(k, lang), url = origin + visitorUrl(k, lang), img = { url: origin + '/share/share.png', w: 1200, h: 630 };
+    return render({ title: m.title + ' \u00b7 ' + SITE, ogTitle: m.h1, desc: m.desc, url, img, imgAlt: SITE + ' \u00b7 ' + TAGLINE[lang], type: 'article',
+      alt: [['en', origin + visitorUrl(k, 'en')], ['it', origin + visitorUrl(k, 'it')], ['x-default', origin + visitorUrl(k, 'en')]] }, origin, lang);
+  }
+  function visitorBody(k, lang) {
+    const m = visitorMeta(k, lang), ix = getIndex(), ql = lang === 'it' ? '&lang=it' : '';
+    const a = (id, text) => { const it = ix.get(id); return it ? '<a href="' + P + '?e=' + esc(encodeURIComponent(it.slug || it.id)) + ql + '">' + esc(text || pick(it.title, lang)) + '</a>' : esc(text || id); };
+    let out = '<h1>' + esc(m.h1) + '</h1>';
+    if (k === 'plan') return out + '<p>' + esc(m.desc) + '</p><p><a href="' + esc(visitorUrl('food', lang)) + '">' + esc(visitorMeta('food', lang).h1) + '</a></p>';
+    out += '<p>' + esc(pick(food.intro, lang)) + '</p><h2>' + (lang === 'it' ? 'Mangia come un fiorentino' : 'Eat what Florentines eat') + '</h2><ul>';
+    for (const d of food.dishes) out += '<li><b>' + esc(pick(d.dish, lang)) + '</b>: ' + a(d.id) + '. ' + esc(pick(d.text, lang)) + '</li>';
+    out += '</ul><h2>' + (lang === 'it' ? 'Altri posti' : 'More places') + '</h2><ul>' + [].concat(food.more || [], food.places || []).map((x) => '<li>' + a(x.id) + ': ' + esc(pick(x.text, lang)) + '</li>').join('') + '</ul>';
+    out += '<h2>' + (lang === 'it' ? 'Botteghe artigiane' : 'Artisan workshops') + '</h2><p>' + esc(pick(food.shopsIntro, lang)) + '</p><ul>' + (food.shops || []).map((x) => '<li>' + (x.id ? a(x.id) : esc(x.title)) + ' (' + esc(pick(x.type, lang)) + ', ' + esc(x.area || '') + '): ' + esc(pick(x.text, lang)) + '</li>').join('') + '</ul>';
+    return out + '<p><a href="' + esc(visitorUrl('plan', lang)) + '">' + esc(visitorMeta('plan', lang).h1) + '</a></p>';
+  }
+
   // The theme pages for links (the home page's "Guides" row): their address and short name in each language.
   const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') } }));
 
@@ -629,15 +663,16 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const up = upcoming();
     for (const c of Object.keys(CAT_PAGE)) if (up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it))) paths.push(P + '?cat=' + c);
     if (topOk()) paths.push(topPath);
+    if (visitorOn()) paths.push('/food', '/plan');
     for (const t of themeSlugs()) paths.push(P + '?t=' + t);
     for (let i = 1; i <= 14; i++) paths.push(P + '?d=' + isoDay(romeToday() + i * 864e5));
     for (const { it } of up) paths.push(P + '?e=' + encodeURIComponent(it.slug || it.id));
-    const itOf = (pth) => pth === P || pth === topPath ? pth + '?lang=it' : pth.startsWith(P + '?d=') ? pth + '&lang=it' : pth.startsWith(P + '?p=') || pth.startsWith(P + '?t=') ? P + '?lang=it&' + pth.slice(P.length + 1) : pth + '&lang=it';   // the same address as that page's canonical link
+    const itOf = (pth) => pth === P || pth === topPath || pth === '/food' || pth === '/plan' ? pth + '?lang=it' : pth.startsWith(P + '?d=') ? pth + '&lang=it' : pth.startsWith(P + '?p=') || pth.startsWith(P + '?t=') ? P + '?lang=it&' + pth.slice(P.length + 1) : pth + '&lang=it';   // the same address as that page's canonical link
     const entry = (loc, pth) => '<url><loc>' + esc(loc) + '</loc>' + ['en', 'it', 'x-default'].map((hl) => '<xhtml:link rel="alternate" hreflang="' + hl + '" href="' + esc(origin + (hl === 'it' ? itOf(pth) : pth)) + '"/>').join('') + '</url>';
     const lines = paths.map((pth) => entry(origin + pth, pth) + '\n' + entry(origin + itOf(pth), pth)).join('\n');
     return entriesOnly ? lines : SITEMAP_HEAD + lines + '\n</urlset>\n';
   }
-  return { head, body, sitemap, invalidate, theme, themeList, topList, topInfo, homeInfo };
+  return { head, body, sitemap, invalidate, theme, themeList, topList, topInfo, homeInfo, visitorInfo };
 }
 
 const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';

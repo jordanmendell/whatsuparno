@@ -1212,6 +1212,7 @@ function drawEat(all, t0) {
   const types = ['trattoria', 'restaurant', 'pizza', 'lampredotto', 'sandwiches', 'gelato', 'coffee', 'wine'].filter((k) => all.some((it) => it.type === k));
   if (types.length > 1) daysEl.append(row('eatt', types.map((k) => [k, t('ty_' + k)]), eatT, (k) => { eatT = eatT === k ? '' : k; }));
   daysEl.append(el('p', { className: 'eatnote', textContent: t('eatNote') }));
+  if (CITY.visitor) { const u = CITY.visitor.food + (lang === 'it' ? '?lang=it' : ''); daysEl.append(el('p', { className: 'eatnote' }, el('a', { href: u, textContent: lang === 'it' ? 'Cosa mangiare e dove: la guida di Dante \u203a' : 'What to eat and where: Dante\u2019s food guide \u203a', style: 'color:var(--text);font-weight:600', onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } }))); }
   const isOpen = (it) => { const st = eatState(eatWindows(it, t0), t0); return st === 'open' || st === 'closing'; };
   const list = all.filter((it) => (!eatT || it.type === eatT) && (eatF === 'all' || (eatF === 'open' ? isOpen(it) : eatF === 'sun' ? (it.schedules || []).some((s) => Array.isArray(s.days) && s.days.includes(0)) : eatLateOk(it))));
   const n = (it) => recs.n[it.id] || 0;
@@ -1397,8 +1398,8 @@ function renderAbout() {
   box.append(el('p', {}, el('a', { href: '/privacy', textContent: lang === 'it' ? 'Privacy' : 'Privacy policy' })));
 }
 
-// Visitor helper pages (preview): /food and /plan, drawn by visitor.js (loaded only here) from the listings this page already has.
-const visitorPage = () => CITY.id === 'florence' ? (location.pathname === '/food' ? 'food' : location.pathname === '/plan' ? 'plan' : '') : '';
+// Visitor helper pages: /food and /plan, drawn by visitor.js (loaded only here) from the listings this page already has.
+const visitorPage = () => CITY.visitor ? (location.pathname === CITY.visitor.food ? 'food' : location.pathname === CITY.visitor.plan ? 'plan' : '') : '';
 let visitorJs = null;
 function drawVisitor(vp) {
   const api = { lang, items, feedItems, recs, CITY, el, t, tr, ld, iso, hhmm, romeToday, romeMinutes, schedMatches, eatState, openState, statePill, skelList, go, goBack, render };
@@ -1473,6 +1474,7 @@ function drawThemes() {
   nav.hidden = (!list.length && !TOP_PATH) || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
   nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
   if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: 'Top ' + CITY.top.n, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
+  if (CITY.visitor) for (const k of ['food', 'plan']) { const u = CITY.visitor[k] + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: CITY.visitor.label[k][lang] || CITY.visitor.label[k].en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
   const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
   const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)
   for (const x of list.filter((x) => !mo.includes(x.t)).concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));

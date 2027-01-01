@@ -32,7 +32,7 @@ let meta = null;
 // What the page needs to know about its city (window.CITY).
 const cityForPage = (c) => ({ id: c.id, base: c.base, name: c.name, listed: !!c.listed, ...(c.fresh ? { fresh: true } : {}) });
 // The page's own city, plus every city for the picker and the switcher (with this week's count of events).
-const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), top: CITY.get(c.id).meta.topInfo(), home: CITY.get(c.id).meta.homeInfo(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
+const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeList(), top: CITY.get(c.id).meta.topInfo(), visitor: CITY.get(c.id).meta.visitorInfo(), home: CITY.get(c.id).meta.homeInfo(), all: cities.CITIES.map((x) => ({ ...cityForPage(x), week: CITY.get(x.id).weekCount() })) });
 
 // ---------- data ----------
 // Each city (cities.js) has its own files, named by its prefix (Florence: florence-*, Rome: rome-*):
@@ -138,7 +138,7 @@ function makeCity(c) {
   // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
   C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
-  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, good: C.good, localTips: () => C.admin.localTips(), themes: THEMES, top: TOP, others: () => [...CITY.values()].filter((x) => x.city.id !== c.id && x.city.listed !== false && x.meta.topInfo()).map((x) => ({ name: x.city.name, path: x.meta.topInfo().path })), city: c });
+  C.meta = require('./meta').create({ origin: process.env.PUBLIC_ORIGIN || '', listings: C.pageListings, summary: () => C.dailySummary.today(), guide: C.guide, good: C.good, localTips: () => C.admin.localTips(), themes: THEMES, top: TOP, food: C.food, others: () => [...CITY.values()].filter((x) => x.city.id !== c.id && x.city.listed !== false && x.meta.topInfo()).map((x) => ({ name: x.city.name, path: x.meta.topInfo().path })), city: c });
   // "Get updates": weekly or daily emails of the listings added in the categories a visitor picked (same Resend settings).
   C.updates = require('./updates').create({ dataDir: DATA_DIR, readJson, writeJson, send, allListings: C.allListings, letter: () => C.dailySummary.weekLetter(), city: c });
 
@@ -296,8 +296,6 @@ function sendFile(req, res, full, url, C) {
   sendBody(req, res, 200, { 'Content-Type': type, 'Cache-Control': cache, ETag: tag }, body);
 }
 
-// The visitor helper pages are in preview: open only with ?preview (which sets a cookie for 30 days), or for everyone when VISITOR_PAGES=on.
-const visitorOk = (req, url) => process.env.VISITOR_PAGES === 'on' || url.searchParams.has('preview') || /(?:^|;\s*)dk_preview=1(?:;|$)/.test(String(req.headers.cookie || ''));
 async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
@@ -348,7 +346,7 @@ async function handler(req, res) {
     if (AC && api[2] === '/guide') { const id = String(url.searchParams.get('id') || ''), g = AC.guide(id), gd = AC.good(id); return g || gd ? sendListing(req, res, Object.assign({}, g || {}, gd ? { good: gd } : {})) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/theme') { const r = AC.meta.theme(String(url.searchParams.get('t') || ''), url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/top') { const r = AC.meta.topList(url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
-    if (AC && api[2] === '/food') return AC.food && visitorOk(req, url) ? sendListing(req, res, AC.food) : send(req, res, 404, 'Not found');
+    if (AC && api[2] === '/food') return AC.food ? sendListing(req, res, AC.food) : send(req, res, 404, 'Not found');
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
     if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
     if (p === '/api/recs') return sendListing(req, res, { ...admin.recsForPage(), local: admin.localTipsForPage() });   // recommends, visitors' tips and Dante's own tips
@@ -359,13 +357,9 @@ async function handler(req, res) {
     const pk = p.toLowerCase().replace(/\/+$/, '');
     const AL = pk && cities.CITIES.find((c) => [c.id, c.name.en, c.name.it].map((n) => '/' + n.toLowerCase()).concat(c.alias || []).includes(pk) && p !== c.base && p !== c.base + '/');
     if (AL && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: AL.base + url.search, 'Cache-Control': 'public, max-age=86400' }); return res.end(); }
-    // Visitor helper pages (/food, /plan): Florence only, and while in preview only with the preview switch (visitorOk). Not indexed yet.
-    if ((p === '/food' || p === '/plan') && FLORENCE.food && (req.method === 'GET' || req.method === 'HEAD')) {
-      if (!visitorOk(req, url)) return send(req, res, 404, 'Not found');
-      if (url.searchParams.has('preview')) res.setHeader('Set-Cookie', 'dk_preview=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure');
-      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-      return sendFile(req, res, path.join(PUBLIC_DIR, 'florence.html'), url, FLORENCE);
-    }
+    // Visitor helper pages (/food "Florence for food lovers", /plan "Plan my free time"): Florence only (guides/florence-food.json).
+    if ((p === '/food' || p === '/plan') && FLORENCE.food && (req.method === 'GET' || req.method === 'HEAD')) return sendFile(req, res, path.join(PUBLIC_DIR, 'florence.html'), url, FLORENCE);
+    if ((p === '/food/' || p === '/plan/') && FLORENCE.food && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: p.slice(0, -1) + url.search }); return res.end(); }
     // A city's "Top things to do" page (/things-to-do for Florence, /rome/things-to-do): the same page, which shows the list.
     const TC = [...CITY.values()].find((C) => { const ti = C.meta.topInfo(); return ti && (p === ti.path || p === ti.path + '/'); });
     if (TC && p.endsWith('/') && (req.method === 'GET' || req.method === 'HEAD')) { res.writeHead(301, { Location: TC.meta.topInfo().path + url.search }); return res.end(); }

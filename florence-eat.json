@@ -929,5 +929,182 @@
     "to": "21:00"
    }
   ]
+ },
+ {
+  "id": "osteria-del-proconsolo",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Osteria del Proconsolo",
+   "it": "Osteria del Proconsolo"
+  },
+  "where": "Via del Proconsolo 59",
+  "q": "Osteria del Proconsolo, Via del Proconsolo 59, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Osteria and pizzeria from 1969 between the Duomo and Piazza della Signoria: bistecca, wild boar ragù, wood-oven pizza.",
+   "it": "Osteria e pizzeria dal 1969 tra il Duomo e Piazza della Signoria: bistecca, ragù di cinghiale, pizza dal forno a legna."
+  },
+  "text": {
+   "en": "Daily 11am–11pm, no afternoon break",
+   "it": "Tutti i giorni 11:00–23:00, orario continuato"
+  },
+  "link": "https://osteriadelproconsolo.com/it/contact.html",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "mercato-centrale-upstairs",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Mercato Centrale, upstairs food hall",
+   "it": "Mercato Centrale, primo piano"
+  },
+  "where": "Piazza del Mercato Centrale (first floor)",
+  "q": "Mercato Centrale Firenze, Via dell'Ariento",
+  "area": "lorenzo",
+  "blurb": {
+   "en": "The food hall above the market: pasta, pizza, bistecca, lampredotto and wine at shared tables, open late every day.",
+   "it": "La sala sopra il mercato: pasta, pizza, bistecca, lampredotto e vino ai tavoli in comune, aperta fino a tardi tutti i giorni."
+  },
+  "text": {
+   "en": "Daily 9am–11pm. Usually open over the holidays with longer hours (check their site)",
+   "it": "Tutti i giorni 9:00–23:00. Di solito aperto anche durante le feste, con orari più lunghi (verifica sul sito)"
+  },
+  "link": "https://www.mercatocentrale.it/firenze/info/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "osteria-dell-enoteca",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Osteria dell'Enoteca",
+   "it": "Osteria dell'Enoteca"
+  },
+  "where": "Via Romana 70r",
+  "q": "Osteria dell'Enoteca, Via Romana 70r, Firenze",
+  "area": "spirito",
+  "blurb": {
+   "en": "Oltrarno osteria near Pitti with a long list of small-producer wines and a bistecca people come back for.",
+   "it": "Osteria d'Oltrarno vicino a Pitti, con una lunga carta di vini di piccoli produttori e una bistecca per cui si torna."
+  },
+  "text": {
+   "en": "Dinner 6:30–10pm, lunch Fri–Sun 12–2:30pm. Closed Tuesdays. Book ahead",
+   "it": "Cena 18:30–22:00, pranzo ven–dom 12:00–14:30. Chiuso il martedì. Prenota"
+  },
+  "link": "https://www.osteriadellenoteca.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "22:00"
+   },
+   {
+    "days": [
+     5,
+     6,
+     0
+    ],
+    "from": "12:00",
+    "to": "14:30"
+   }
+  ]
+ },
+ {
+  "id": "osteria-giglio-d-oro",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Osteria Giglio d'Oro",
+   "it": "Osteria Giglio d'Oro"
+  },
+  "where": "Via dei Servi 51r",
+  "q": "Osteria Giglio d'Oro, Via dei Servi 51r, Firenze",
+  "area": "centro",
+  "blurb": {
+   "en": "Small osteria on Via dei Servi between the Duomo and Santissima Annunziata, known for its pasta.",
+   "it": "Piccola osteria in Via dei Servi tra il Duomo e la Santissima Annunziata, nota per la pasta."
+  },
+  "text": {
+   "en": "Daily 11:30am–3pm and 6:30–9pm",
+   "it": "Tutti i giorni 11:30–15:00 e 18:30–21:00"
+  },
+  "link": "https://www.osteriagigliodoro.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:30",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "21:00"
+   }
+  ]
  }
 ]

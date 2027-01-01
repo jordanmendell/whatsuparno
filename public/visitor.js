@@ -1,4 +1,4 @@
-// Visitor helper (preview): "Florence for food lovers" (/food) and "Plan my free time" (/plan).
+// Visitor helper: "Florence for food lovers" (/food) and "Plan my free time" (/plan).
 // Loaded by florence.html only on those two addresses. Texts come from /api/<city>/food (guides/<prefix>-food.json); hours,
 // markets, museums and events from the listings the page already has. Everything is worked out here: no AI calls.
 (function () {
@@ -18,13 +18,11 @@
   const knowsHol = (it, ms) => { const k = X.iso(ms); return (it.schedules || []).some((s) => (s.exceptDates || []).some((d) => HOLS.includes(d)) || (s.exceptDays || []).some((d) => d === k || HOLS.includes(d.slice(5))) || (Array.isArray(s.dates) && s.dates.includes(k))); };
   const winOn = (it, ms) => (it.schedules || []).filter((s) => s.from && X.schedMatches(s, ms)).sort((a, b) => a.from.localeCompare(b.from));
   const span = (ws) => ws.map((s) => X.hhmm(s.from) + (s.to ? '\u2013' + X.hhmm(s.to) : '')).join(', ');
-  const byId = (id) => (X.items || []).find((x) => x.id === id) || ((data && data.places) || []).find((x) => x.id === id) || null;
-  // Places suggested by visitors, checked but only on these preview pages: they link to their own website (they have no page here yet).
-  const isNew = (it) => !!(data && (data.places || []).includes(it));
-  const eatPool = () => (X.items || []).filter((it) => it.cat === 'eat').concat((data && data.places) || []);
+  const byId = (id) => (X.items || []).find((x) => x.id === id) || null;
+  const eatPool = () => (X.items || []).filter((it) => it.cat === 'eat');
   const url = (it) => X.CITY.base + '?e=' + encodeURIComponent(it.slug || it.id) + (X.lang === 'it' ? '&lang=it' : '');
   const el = (...a) => X.el(...a);
-  const link = (it, text) => isNew(it) ? el('a', { href: it.link, target: '_blank', rel: 'noopener', textContent: (text || pick(it.title)) + ' \u2197' }) : el('a', { href: url(it), textContent: text || pick(it.title), onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); X.go(url(it)); } });
+  const link = (it, text) => el('a', { href: url(it), textContent: text || pick(it.title), onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); X.go(url(it)); } });
   const mapLink = (q, text) => el('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener', textContent: text });
   const dayStr = (ms, long) => X.ld(new Date(ms), { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', timeZone: 'UTC' });
   const pill = (cls, text) => el('span', { className: 'st vst ' + cls, textContent: text });
@@ -66,7 +64,6 @@
     const sec = (title, id) => el('h2', { className: 'sh', id, textContent: title });
     box.append(el('div', { className: 'kick', textContent: say('Dante\u2019s guide', 'La guida di Dante') }), el('h1', { textContent: pick(L.title) }));
     const intro = el('div', { className: 'vintro' }); intro.append(el('img', { src: '/dante-face-128.png', alt: '', width: 44, height: 44 }), el('p', { textContent: pick(L.intro) })); box.append(intro);
-    box.append(el('p', { className: 'vpre', textContent: say('Preview: only you can see this page for now.', 'Anteprima: per ora questa pagina la vedi solo tu.') }));
     const F = [['all', say('All', 'Tutto')], ['open', X.t('nowTag')]];
     if (hol) F.push(['hol', say('Open ', 'Aperto ') + (hol === t0 ? say('today', 'oggi') : dayStr(hol))]);
     F.push(['local', say('Away from the centre', 'Fuori dal centro')], ['cheap', say('Cheap', 'Economico')]);
@@ -214,7 +211,6 @@
     try { if (location.search !== planUrl(p).slice(5)) history.replaceState(history.state, '', planUrl(p)); } catch {}
     box.append(el('div', { className: 'kick', textContent: say('Plan my free time', 'Organizza il tempo libero') }), el('h1', { textContent: say('Your days in Florence', 'I tuoi giorni a Firenze') }));
     const intro = el('div', { className: 'vintro' }); intro.append(el('img', { src: '/dante-face-128.png', alt: '', width: 44, height: 44 }), el('p', { textContent: say('Tell me your dates and what you love. I\u2019ll fit the places that are actually open into each day, public holidays included.', 'Dimmi le date e cosa ti piace. Metto in ogni giornata i posti davvero aperti, festivi compresi.') })); box.append(intro);
-    box.append(el('p', { className: 'vpre', textContent: say('Preview: only you can see this page for now.', 'Anteprima: per ora questa pagina la vedi solo tu.') }));
     const grid = el('div', { className: 'vgrid' }), form = el('div', { className: 'vform' }), res = el('div', { className: 'vres' });
     const lab = (t) => el('label', { className: 'vlab', textContent: t });
     const dt = el('div', { className: 'vdt' }), t0 = X.romeToday();
