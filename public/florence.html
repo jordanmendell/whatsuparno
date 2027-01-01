@@ -58,8 +58,9 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   :is(.nav > a, .sgn button, .lang button):focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
   @media (max-width: 620px) { .top { align-items: flex-start; } .sgn { order: 3; flex-basis: 100%; margin-left: 0; } .sgn button { flex: 1; min-width: 0; padding: 8px 10px; } }
   @media (max-width: 359px) { .sgn { gap: 6px; } .sgn button { padding: 8px 6px; gap: 4px; font-size: 13px; } }
-  /* Phones: with Top 20 in the bar, Contact moves to the line at the bottom of the page so the links stay on one row */
-  @media (max-width: 480px) { #nContact { display: none; } .nav { column-gap: 14px; } }
+  /* Contact is hidden from the top bar for now (Jordan, 2027-01-01); it stays in the line at the bottom of the page, which reads its address from this link */
+  #nContact { display: none; }
+  @media (max-width: 480px) { .nav { column-gap: 14px; } }
   @media (max-width: 359px) { .nav { column-gap: 8px; } .nav > a { font-size: 14px; } }
   .about-p h1 { margin: 4px 0 14px; } .about-p p { margin: 0 0 14px; } .about-p a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
   .lang { display: flex; gap: 4px; }
