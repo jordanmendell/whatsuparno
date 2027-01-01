@@ -945,6 +945,20 @@ async function tribeEvents(src, now) {
   return tribeEvents0(all, today, src.category || 'music');
 }
 
+// ---- Hand-picked (guides/<prefix>-handpicked.json): events added by hand in the repository, e.g. shows the other sources miss.
+// Each entry: id, title (title_en, desc_en optional: kept as they are, the translator only fills in what is missing), date, endDate, where, url, category, desc.
+const isHandpicked = (src) => src.type === 'handpicked';
+function handpickedEvents(src) {
+  const list = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, String(src.file || '').replace(/\.\.+/g, '')), 'utf8'));
+  if (!Array.isArray(list)) throw new Error('not an event list');
+  return list.filter((e) => e && e.id && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')).map((e) => ({
+    uid: 'hp-' + e.id, title: String(e.title).slice(0, 120), date: e.date, endDate: /^\d{4}-\d{2}-\d{2}$/.test(e.endDate || '') ? e.endDate : e.date,
+    from: e.from || '', to: e.to || '', where: String(e.where || '').slice(0, 160), url: e.url || '', desc: shortText(e.desc || ''), long: true,
+    ...(e.title_en ? { title_en: String(e.title_en).slice(0, 120) } : {}), ...(e.desc_en ? { desc_en: e.desc_en } : {}),
+    ...(e.category ? { category: e.category } : {}), ...(e.image ? { image: e.image } : {})
+  }));
+}
+
 // Santa Maria Novella (smn.it/it/eventi): cards with a day and hour ("21 Dicembre 2026 11:45") and a title; each upcoming card's page gives the description
 // (cached as e.page). Concerts go under music, talks and the solstice and equinox light on the meridian under talks; liturgy is left out except the big feasts.
 const isSMN = (src) => src.type === 'smn';
@@ -1135,10 +1149,10 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
   const events = [], status = [], seen = new Set();
   for (const src of (Array.isArray(sources) ? sources : []).slice(0, 40)) {
-    if (!src || !/^https?:\/\//i.test(src.url || '')) continue;
+    if (!src || !/^https?:\/\//i.test(src.url || '') && !isHandpicked(src)) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : isSanMiniato(src) ? [await sanMiniatoEvents(src, now)] : isSantoSpirito(src) ? [await santoSpiritoEvents(src, now)] : isSantaCroce(src) ? [await santaCroceEvents(src, now, pageKnown)] : isLutheran(src) ? [await lutheranEvents(src, now)] : isTribe(src) ? [await tribeEvents(src, now)] : isSMN(src) ? [await smnEvents(src, now, pageKnown)] : [];
+      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : isSanMiniato(src) ? [await sanMiniatoEvents(src, now)] : isSantoSpirito(src) ? [await santoSpiritoEvents(src, now)] : isSantaCroce(src) ? [await santaCroceEvents(src, now, pageKnown)] : isLutheran(src) ? [await lutheranEvents(src, now)] : isTribe(src) ? [await tribeEvents(src, now)] : isSMN(src) ? [await smnEvents(src, now, pageKnown)] : isHandpicked(src) ? [handpickedEvents(src)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.

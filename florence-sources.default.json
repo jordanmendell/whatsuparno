@@ -140,5 +140,12 @@
     "name": "Santa Maria Novella",
     "type": "smn",
     "url": "https://www.smn.it/it/eventi/"
+  },
+  {
+    "name": "Added by hand (DanteKnows)",
+    "type": "handpicked",
+    "url": "https://danteknows.com/handpicked/florence",
+    "file": "guides/florence-handpicked.json",
+    "hideSource": true
   }
 ]
