@@ -66,7 +66,7 @@ function makeCity(c) {
   const THEMES = readJson(path.join(__dirname, 'guides', c.prefix + '-themes.json'), {}) || {};
   // "Top things to do" (/things-to-do, /rome/things-to-do): Dante's ordered list, in guides/<prefix>-top.json (see meta.js).
   const TOP = readJson(path.join(__dirname, 'guides', c.prefix + '-top.json'), null);
-  // Visitor helper (preview): "Florence for food lovers" (/food) and "Plan my free time" (/plan). Texts and the draft workshop list in
+  // Visitor helper: "Florence for food lovers" (/food) and "Plan my free time" (/plan). Texts and the draft workshop list in
   // guides/<prefix>-food.json; the page draws both from the live listings (public/visitor.js). No AI calls.
   C.food = readJson(path.join(__dirname, 'guides', c.prefix + '-food.json'), null);
   // "Before you go" lines on market, museum and eat pages: hand-checked ones from guides/<prefix>-good.json plus closures and free days from the listing itself (good.js).
