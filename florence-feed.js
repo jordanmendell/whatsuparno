@@ -910,8 +910,10 @@ async function lutheranEvents(src, now) {
 // Used by the Orchestra da Camera Fiorentina, which plays mostly in Florence churches (Santo Stefano al Ponte, Santa Felicita, San Jacopino…).
 // Any other site on this plugin can be added the same way: { type: "tribe", url: "<site>", category: "music" }. Events outside Florence are left out.
 const isTribe = (src) => src.type === 'tribe';
-function tribeEvents0(list, todayIso, category = 'music') {
-  const out = [];
+// Options from the source: city (a pattern for the venue's town, default Florence), skip (a pattern for titles to leave out, e.g. services),
+// where (the place when an event names no venue: a church site's own events are all in that church).
+function tribeEvents0(list, todayIso, category = 'music', opts = {}) {
+  const out = [], cityRe = new RegExp(opts.city || '^(firenze|florence)$', 'i'), skipRe = opts.skip ? new RegExp(opts.skip, 'i') : null;
   for (const e of Array.isArray(list) ? list : []) {
     if (!e || e.status && e.status !== 'publish' || e.hide_from_listings === true || e.is_virtual === true) continue;
     const s = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec(String(e.start_date || '')), en = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec(String(e.end_date || ''));
@@ -919,9 +921,10 @@ function tribeEvents0(list, todayIso, category = 'music') {
     const date = s[1], endDate = en && en[1] > date ? en[1] : date; if (endDate < todayIso) continue;
     const v = e.venue && typeof e.venue === 'object' && !Array.isArray(e.venue) ? e.venue : {};
     const city = decode0(String(v.city || '')).trim();
-    if (city && !/^(firenze|florence)$/i.test(city)) continue;
-    const title = decode0(decode0(String(e.title || ''))).replace(/\s+/g, ' ').trim(); if (!title) continue;
-    const venue = decode0(decode0(String(v.venue || ''))).trim(), addr = decode0(String(v.address || '')).trim();
+    if (city && !cityRe.test(city)) continue;
+    const title = decode0(decode0(String(e.title || ''))).replace(/\s+/g, ' ').trim(); if (!title || (skipRe && skipRe.test(title))) continue;
+    let venue = decode0(decode0(String(v.venue || ''))).trim(), addr = decode0(String(v.address || '')).trim();
+    if (opts.where && (!venue || String(opts.where).toLowerCase().startsWith(venue.toLowerCase()))) { venue = String(opts.where); addr = ''; }
     const allDay = e.all_day === true || e.all_day === 'true';
     const cents = (((e.cost_details || {}).values) || []).map((x) => Math.round(parseFloat(String(x).replace(',', '.')) * 100)).filter(Number.isFinite);
     const image = e.image && e.image.url ? String(e.image.url) : '';
@@ -942,7 +945,7 @@ async function tribeEvents(src, now) {
     if (!d || !d.next_rest_url || !list.length) break;
     await new Promise((r) => setTimeout(r, 400));
   }
-  return tribeEvents0(all, today, src.category || 'music');
+  return tribeEvents0(all, today, src.category || 'music', { city: src.city, skip: src.skip, where: src.where });
 }
 
 // ---- Hand-picked (guides/<prefix>-handpicked.json): events added by hand in the repository, e.g. shows the other sources miss.
@@ -1153,7 +1156,9 @@ async function fetchText(url) {
 
 // The Churches category (Jordan, 2026-12-23): a concert, talk, show or service held in a church, from any source, is listed under "church" instead of
 // music or talks. Exhibitions and films keep their own category; museums inside a church complex (Cappelle Medicee, Museo dell'Opera…) are not churches.
-const CHURCH_PLACE = /\b(chiesa|chiese|basilica|church|kirche|kerk|cattedrale|cathedral|duomo|badia|pieve|oratorio|cappella|santuario|abbazia|tempio valdese|battistero|baptistery|orsanmichele|santo stefano al ponte|westerkerk|oude kerk|nieuwe kerk|frari)\b/i;
+// Dutch church names end in "kerk" (Westerkerk, Noorderkerk, Amstelkerk, Posthoornkerk) or are named for a basilica, chapel or order (De Krijtberg);
+// the Orgelpark is the former Parkkerk, still an organ church.
+const CHURCH_PLACE = /\b(chiesa|chiese|basilica|basiliek|church|kirche|\w*kerk|cattedrale|cathedral|duomo|badia|pieve|oratorio|cappella|santuario|abbazia|tempio valdese|battistero|baptistery|orsanmichele|santo stefano al ponte|begijnhofkapel|krijtberg|orgelpark|frari)\b/i;
 const churchCat = (category, where) => {   // the place's name only: "Piazza del Duomo" or "Via della Chiesa" is a street, not a church
   const name = String(where || '').split(',')[0].replace(/\b(piazza|piazzale|via|viale|borgo|lungarno|vicolo|sagrato)\b.*$/i, '');
   return ['music', 'talks', 'theatre', 'festival', 'event', '', undefined].includes(category) && CHURCH_PLACE.test(name) && !/\b(museo|museum|cappelle medicee|cenacolo|teatro|cinema|libreria)\b/i.test(name);

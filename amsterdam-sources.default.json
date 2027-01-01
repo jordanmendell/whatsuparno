@@ -12,6 +12,42 @@
     "hideSource": true
   },
   {
+    "name": "Westerkerk",
+    "type": "tribe",
+    "url": "https://westerkerk.nl/",
+    "city": "^amsterdam$",
+    "skip": "^kerkdienst$|^geen lunchconcert",
+    "where": "Westerkerk, Prinsengracht 279",
+    "category": "music",
+    "hideSource": true
+  },
+  {
+    "name": "Zuiderkerk",
+    "type": "tribe",
+    "url": "https://zuiderkerkamsterdam.nl/",
+    "city": "^amsterdam$",
+    "where": "Zuiderkerk, Zuiderkerkhof 72",
+    "category": "music",
+    "hideSource": true
+  },
+  {
+    "name": "De Krijtberg",
+    "type": "tribe",
+    "url": "https://krijtberg.nl/",
+    "city": "^amsterdam$",
+    "skip": "^(H\\. ?Mis(?!, Latijn)|H\\. ?Mass|Biecht|Openstelling|Rozenkrans|Aanbidding|Stille)|synodaal",
+    "where": "De Krijtberg (Franciscus Xaveriuskerk), Singel 448",
+    "category": "talks",
+    "hideSource": true
+  },
+  {
+    "name": "Orgelpark",
+    "type": "orgelpark",
+    "url": "https://www.orgelpark.nl/en/agenda",
+    "hideSource": true,
+    "skip": "^cursus"
+  },
+  {
     "name": "I amsterdam",
     "type": "iamsterdam",
     "url": "https://www.iamsterdam.com/en/whats-on/calendar",
