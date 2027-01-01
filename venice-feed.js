@@ -85,6 +85,171 @@ function univeListing(html, h, origin) {
 }
 async function univeEvents(src, now, h) { return univeListing(await h.fetchText(src.url), h, new URL(src.url).origin); }
 
+// ---- Interpreti Veneziani (interpretiveneziani.com): the ensemble's near-nightly concerts in Venice churches (San Vidal, the Pietà…).
+// The calendar's JSON feed (/en/concerts/json-availability-feed?start=&end=) names the days with a concert; each day's own page
+// (/en/concerts/2027/01/02) lists that day's concerts with hour, title and church. robots.txt allows everything (checked 2027-01-01).
+const IV_PLACES = [
+  [/piet[aà]/i, 'Chiesa della Pietà, Riva degli Schiavoni (Castello)'],
+  [/vidal/i, 'Chiesa di San Vidal, Campo San Vidal (San Marco)'],
+  [/maurizio|museo della musica/i, 'Chiesa di San Maurizio, Campo San Maurizio (San Marco)'],
+  [/giovanni evangelista/i, 'Scuola Grande di San Giovanni Evangelista (San Polo)'],
+  [/zaguri/i, 'Palazzo Zaguri, Campo San Maurizio (San Marco)']
+];
+const titleCase = (t) => /[a-z]/.test(t) ? t : t.toLowerCase().replace(/(^|[\s\-–'(])([a-zàèéìòù])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(In|The|Of|By|And|For|A|Di|Del|Della|E)\b(?!$)/g, (w, x, i) => i ? w.toLowerCase() : w);
+function ivDay(html, h, dateIso, pageUrl) {
+  const out = [];
+  for (const b of String(html).split('class="next-stage').slice(1)) {
+    const t = /Hour\s*<span[^>]*>\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(b); if (!t) continue;
+    const divs = [...b.matchAll(/<div class="mt-2">([\s\S]*?)<\/div>/g)].map((m) => h.decode(m[1]).replace(/\s+/g, ' ').trim());
+    if (!divs[0]) continue;
+    let hr = +t[1]; if (/pm/i.test(t[3] || '') && hr < 12) hr += 12; if (/am/i.test(t[3] || '') && hr === 12) hr = 0;
+    const church = divs[1] || '', place = (IV_PLACES.find(([re]) => re.test(church)) || [])[1] || titleCase(church) || 'Venezia';
+    const from = hhmm(hr, t[2]), title = divs[0].split(/\s+-\s+/).map(titleCase).join(' – ').slice(0, 120);
+    out.push({ uid: ('iv|' + dateIso + '|' + from + '|' + divs[0]).slice(0, 200), title, date: dateIso, endDate: dateIso, from, to: '', where: place, url: pageUrl,
+      desc: 'Interpreti Veneziani concert' + (/vivaldi/i.test(title) ? ' (Vivaldi and the Venetian Baroque)' : '') + '. Tickets at the door or on the ensemble\'s site.', category: 'music' });
+  }
+  return out;
+}
+async function interpretiEvents(src, now, h) {
+  const origin = new URL(src.url).origin, today = h.today(now), end = h.addDays(today, src.days || 40);
+  const days = JSON.parse(await h.fetchText(origin + '/en/concerts/json-availability-feed?start=' + today + '&end=' + end));
+  const dates = [...new Set((Array.isArray(days) ? days : []).map((d) => String(d && d.start || '').slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= today && d <= end))].sort();
+  const out = [];
+  for (const [i, d] of dates.entries()) {
+    if (i) await new Promise((r) => setTimeout(r, 300));
+    const url = origin + '/en/concerts/' + d.replace(/-/g, '/');
+    try { out.push(...ivDay(await h.fetchText(url), h, d, url)); } catch (e) { if (!i) throw e; }
+  }
+  return out;
+}
+
+// ---- Palazzetto Bru Zane (bru-zane.com): French Romantic music centre in San Polo; concerts, family concerts, cine-concerts in its own hall
+// and at the Scuola Grande San Giovanni Evangelista. The programme page asks admin-ajax for a month's event ids (action filtro_programmazione,
+// evento-mese = the month's timestamp) and their cards (get_template_for_posts); cards carry data-venue-city (21 = Venezia, 884 = Mestre).
+// Each Venice event's own page gives every date, hour, hall and the description; it is read once and kept (page). robots.txt allows all.
+const BZ_PLACES = { 'palazzetto bru zane': 'Palazzetto Bru Zane, San Polo 2368', 'scuola grande san giovanni evangelista': 'Scuola Grande di San Giovanni Evangelista, San Polo 2454' };
+function bzCards(html, h) {
+  const out = [];
+  for (const c of String(html).split('single-evento').slice(1)) {
+    const city = /data-venue-city="(\d+)"/.exec(c), link = /class="event-title"><a href="([^"]+)">([\s\S]*?)<\/a>/.exec(c);
+    if (!city || !link) continue;
+    out.push({ city: city[1], url: link[1], title: h.decode(link[2].replace(/<br\s*\/?>/gi, ' ')).replace(/\s+/g, ' ').trim(), types: [...c.matchAll(/class="tipologia-evento">([^<]+)/g)].map((m) => h.decode(m[1]).trim()), image: (/<img src="([^"]+)"/.exec(c) || [])[1] || '' });
+  }
+  return out;
+}
+function bzDetail(html, h, url) {
+  const s = String(html), dates = [];
+  for (const m of s.matchAll(/event-data">\s*[a-zì]+\s+(\d{1,2})\s+([a-z]+)\s+(\d{4})\s*<br\s*\/?>\s*(\d{1,2})[.:](\d{2})[\s\S]*?event-venue">([\s\S]*?)<\/div>/gi)) {
+    const mo = MONTHS_IT[m[2].toLowerCase()]; if (!mo) continue;
+    dates.push({ date: iso(m[3], mo, m[1]), from: hhmm(m[4], m[5]), hall: h.decode(m[6].replace(/<[^>]*>[\s\S]*$/, '')).replace(/\s+/g, ' ').trim() });
+  }
+  const desc = h.decode(((/event-descrizione">([\s\S]*?)<\/div>/.exec(s) || [])[1] || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return { src: url, dates, desc: h.shortText(desc.length > 320 ? desc.slice(0, 320).replace(/\s+\S*$/, '…') : desc) };
+}
+async function bruZaneEvents(src, now, h) {
+  const origin = new URL(src.url).origin, ajax = origin + '/wp-admin/admin-ajax.php', today = h.today(now), out = [], cards = new Map();
+  const [y, m] = today.split('-').map(Number);
+  for (let k = 0; k < (src.months || 4); k++) {
+    const stamp = Date.UTC(y, m - 1 + k, 1) / 1000;   // the site's month keys are midnight UTC on the 1st (gennaio 2027 = 1798761600)
+    let ids; try { ids = JSON.parse(await h.fetchText(ajax + '?action=filtro_programmazione&evento-mese=' + stamp)); } catch (e) { if (!k) throw e; continue; }
+    const list = Array.isArray(ids) && Array.isArray(ids[0]) ? ids[0].filter((x) => Number.isInteger(x)) : [];
+    if (!list.length) continue;
+    const html = JSON.parse(await h.fetchText(ajax + '?action=get_template_for_posts&start-period=' + stamp + list.map((x) => '&post_ids%5B%5D=' + x).join('')));
+    for (const c of bzCards(html, h)) if (c.city === '21' || c.city === '884') cards.set(c.url, c);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  for (const c of cards.values()) {
+    let p = h.pageKnown.get(c.url);
+    if (!p) { try { p = bzDetail(await h.fetchText(c.url), h, c.url); } catch { continue; } await new Promise((r) => setTimeout(r, 300)); }
+    const type = c.types.join(', '), cat = /cine-concerto/i.test(type) ? 'film' : /conferenz|convegn|presentazione|giornata di studio/i.test(type) ? 'talks' : 'music';
+    for (const d of p.dates) {
+      if (d.date < today) continue;
+      const hallKey = d.hall.replace(/,\s*(venezia|mestre)\s*$/i, '').toLowerCase();
+      if (!BZ_PLACES[hallKey]) continue;   // co-productions elsewhere in town (La Fenice's Carmen…) come from that venue's own source
+      out.push({ uid: ('bz|' + c.url + '|' + d.date + '|' + d.from).slice(0, 200), title: c.title.slice(0, 120), date: d.date, endDate: d.date, from: d.from, to: '',
+        where: BZ_PLACES[hallKey], url: c.url, desc: [type, p.desc].filter(Boolean).join(' · '), category: cat, ...(c.image ? { image: c.image } : {}), page: p });
+    }
+  }
+  return out;
+}
+
+// ---- venezia.net (/eventi/): a Venice city guide's hand-written event posts (WordPress type "eventi", ACF fields: start and end as YYYYMMDD,
+// location, short description). ~40 posts at a time, a handful upcoming; covers Mestre theatres and one-off city events. robots.txt allows /wp-json.
+function vnetPosts(list, h, today) {
+  const out = [];
+  for (const p of Array.isArray(list) ? list : []) {
+    const a = p && p.acf || {}, s = /^(\d{4})(\d{2})(\d{2})$/.exec(String(a.event_start_date || '')), e = /^(\d{4})(\d{2})(\d{2})$/.exec(String(a.event_end_date || ''));
+    if (!s) continue;
+    const date = s[1] + '-' + s[2] + '-' + s[3], endDate = e ? e[1] + '-' + e[2] + '-' + e[3] : date; if (endDate < today) continue;
+    const title = h.decode(h.decode(String(p.title && p.title.rendered || ''))).replace(/\s+/g, ' ').trim().replace(/:\s+[^:]*\b(\d{1,2}|dal|il|fino)\b[^:]*$/i, ''); if (!title) continue;
+    const loc = h.decode(String(a.event_location || '')).trim(), text = h.decode(String(a.event_short_desc || '')).trim();
+    if (/^(venezia, mestre e territorio|natale a venezia)/i.test(loc + ' ' + title)) continue;   // round-up posts
+    const long = dayDiff(date, endDate) > 14, t = /\b(?:alle|ore)\s+(\d{1,2})(?:[.:](\d{2}))?/i.exec(text);
+    const all = title + ' ' + text + ' ' + loc;
+    const category = /mostra|esposizion/i.test(all) ? 'exhibition' : /concert|musica|orchestra|coro\b|piano|jazz|opera\b/i.test(all) ? 'music' : /teatro|spettacolo|commedia|danza|balletto/i.test(all) ? 'theatre' : /film|cinema|proiezion/i.test(all) ? 'film' : /festa|regata|carnevale|sagra|fuochi|corteo|palio/i.test(all) ? 'festival' : 'talks';
+    if (long && category !== 'exhibition') continue;
+    out.push({ uid: ('vnet|' + p.link).slice(0, 200), title: title.slice(0, 120), date, endDate, from: !long && date === endDate && t && +t[1] < 24 ? hhmm(t[1], t[2]) : '', to: '',
+      where: loc.replace(/,\s*Venezia$/i, '').slice(0, 160), url: p.link, desc: h.shortText(text), category, ...(long ? { long: true } : {}) });
+  }
+  return out;
+}
+const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+async function vnetEvents(src, now, h) {
+  const origin = new URL(src.url).origin;
+  return vnetPosts(JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/eventi?per_page=100&_fields=link,title,acf')), h, h.today(now));
+}
+
+// ---- IMG Cinemas (imgcinemas.it): Mestre's two cinemas, Multisala Candiani and Cinema Palazzo. The home page carries today's shows as buttons
+// (data-title, data-ora, data-day "Venerdì 1 Gennaio", data-vo "1" for original language, data-link with localId 5385/5401 = which cinema).
+// Only today is in the page, so each refresh adds the day's shows. The city's own art-house cinemas (Circuito Cinema: Rossini, Giorgione,
+// Casa del Cinema) publish only on comune.venezia.it / culturavenezia.it, which sit behind a bot check or don't resolve from our server.
+const IMG_PLACES = { 5385: 'Multisala IMG Candiani, Piazzale Candiani 7, Mestre', 5401: 'IMG Cinema Palazzo, Via Palazzo 29, Mestre' };
+function imgShows(html, h, today) {
+  const out = [], year = +today.slice(0, 4);
+  for (const m of String(html).matchAll(/<a[^>]*btn-orario[^>]*>/g)) {
+    const a = m[0], at = (k) => h.decode((new RegExp('data-' + k + '="([^"]*)"').exec(a) || [])[1] || '').trim();
+    const day = /(\d{1,2})\s+([A-Za-z]+)/.exec(at('day')), ora = /^(\d{1,2}):(\d{2})$/.exec(at('ora')), title = at('title');
+    if (!day || !ora || !title) continue;
+    const mo = MONTHS_IT[day[2].toLowerCase()]; if (!mo) continue;
+    let date = iso(year, mo, day[1]); if (date < today && mo === 1) date = iso(year + 1, mo, day[1]);
+    if (date < today) continue;
+    const local = (/localId=(\d+)/.exec(at('link')) || [])[1], vo = at('vo') === '1' || /\bv\.\s?o\.?/i.test(title);
+    const name = title.replace(/\s*[–-]\s*(anteprima\s*)?v\.\s?o\.?\s*$/i, '').trim();
+    out.push({ uid: ('img|' + date + '|' + ora[0] + '|' + local + '|' + title).slice(0, 200), title: name.slice(0, 120), date, endDate: date, from: hhmm(ora[1], ora[2]), to: '',
+      where: IMG_PLACES[local] || 'IMG Cinemas, Mestre', url: 'https://imgcinemas.it/programmazione/', category: 'film',
+      desc: [at('director') ? 'Di ' + at('director') : '', at('genre'), at('duration')].filter(Boolean).join(' · ') + (vo ? '. Original language with Italian subtitles.' : ''),
+      ...(vo ? { ov: true } : {}), ...(at('poster') ? { image: at('poster') } : {}) });
+  }
+  return out;
+}
+async function imgEvents(src, now, h) { return imgShows(await h.fetchText(src.url), h, h.today(now)); }
+
+// ---- Cappella Marciana (cappellamarciana.it): the choir of St Mark's Basilica posts each month's sung services ("Programma Cappella Marciana –
+// Gennaio 2027"): "3 Gennaio 2027 2ª Domenica dopo Natale S. Messa capitolare solenne. Ore 10 [ T. L. De Victoria, A. Gabrieli, patriarchino ]".
+// Sung Masses with named composers, so they go in as music in a church (Jordan, 2026-12-23: "masses with music"). robots.txt allows all.
+function marcianaProgramme(text, h, url, today) {
+  const out = [], s = h.decode(String(text).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const re = /(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\s+(\d{4})\s+(.*?)\s*Ore\s+(\d{1,2})(?:[.:](\d{2}))?\s*(?:\[\s*([^\]]*)\])?/gi;
+  for (const m of s.matchAll(re)) {
+    const date = iso(m[3], MONTHS_IT[m[2].toLowerCase()], m[1]); if (date < today) continue;
+    const what = m[4].trim().replace(/\.$/, ''), comp = (m[7] || '').split(',').map((x) => x.trim()).filter((x) => x && !/^(gregoriano|patriarchino)$/i.test(x));
+    const service = (/(Pontificale solenne|S\. Messa capitolare solenne|S\. Messa solenne|Vespri solenni|Messa solenne)$/i.exec(what) || [])[1] || '';
+    const feast = service ? what.slice(0, -service.length).replace(/[.\s—–-]+$/, '').trim() : what;
+    const title = (service ? service.replace(/^S\. /, 'Santa ').replace(/capitolare /i, '') : 'Messa solenne') + ' con la Cappella Marciana';
+    out.push({ uid: ('marciana|' + date + '|' + m[5]).slice(0, 200), title: title.slice(0, 120), date, endDate: date, from: hhmm(m[5], m[6]), to: '',
+      where: 'Basilica di San Marco, Piazza San Marco', url, category: 'music',
+      desc: [feast, 'Cantata dalla Cappella Marciana, il coro della Basilica' + (comp.length ? ', con musiche di ' + comp.join(', ') : '') + '. È una celebrazione, non un concerto: si entra gratis per la messa dalla Porta dei Fiori (Piazzetta dei Leoncini).'].filter(Boolean).join('. ') });
+  }
+  return out;
+}
+async function marcianaEvents(src, now, h) {
+  const origin = new URL(src.url).origin, today = h.today(now);
+  const posts = JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/posts?per_page=6&search=programma&_fields=link,title,content'));
+  const out = [];
+  for (const p of Array.isArray(posts) ? posts : []) if (/programma/i.test(p.title && p.title.rendered || '')) out.push(...marcianaProgramme(p.content && p.content.rendered || '', h, p.link, today));
+  return out;
+}
+
 // mentelocale.it (the province-wide listings site) has its own reader, shared with Milan: mentelocale-feed.js.
-const READERS = { fenice: feniceEvents, guggenheim: guggenheimEvents, unive: univeEvents };
-module.exports = { READERS, feniceListing, guggListing, univeListing };
+const READERS = { fenice: feniceEvents, guggenheim: guggenheimEvents, unive: univeEvents, interpreti: interpretiEvents, bruzane: bruZaneEvents, venezianet: vnetEvents, imgcinemas: imgEvents, marciana: marcianaEvents };
+module.exports = { READERS, feniceListing, guggListing, univeListing, ivDay, bzCards, bzDetail, vnetPosts, imgShows, marcianaProgramme };

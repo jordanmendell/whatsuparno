@@ -1,0 +1,338 @@
+[
+ {
+  "id": "cantina-schiavi",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "wine",
+  "sync": true,
+  "title": {
+   "en": "Cantine del Vino già Schiavi",
+   "it": "Cantine del Vino già Schiavi"
+  },
+  "where": "Fondamenta Nani, Dorsoduro 992",
+  "q": "Cantine del Vino già Schiavi, Fondamenta Nani, Dorsoduro 992, Venezia",
+  "blurb": {
+   "en": "Standing-room bacaro and wine shop opposite the San Trovaso gondola yard: cicchetti made daily, sandwiches at lunch, spritz and an ombra at aperitivo time.",
+   "it": "Bacaro ed enoteca in piedi davanti allo squero di San Trovaso: cicchetti preparati ogni giorno, panini a pranzo, spritz e un'ombra all'ora dell'aperitivo."
+  },
+  "text": {
+   "en": "Mon–Sat 8:30am–8:30pm. Closed Sundays",
+   "it": "Lun–Sab 8:30–20:30. Chiuso la domenica"
+  },
+  "link": "https://www.cantinaschiavi.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "20:30"
+   }
+  ]
+ },
+ {
+  "id": "al-squero",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "wine",
+  "sync": true,
+  "title": {
+   "en": "Al Squero",
+   "it": "Al Squero"
+  },
+  "where": "Fondamenta Nani, Dorsoduro 944",
+  "q": "Al Squero, Fondamenta Nani, Dorsoduro 944, Venezia",
+  "blurb": {
+   "en": "Small cicchetti bar facing the San Trovaso squero, one of the last gondola yards: eat on the canal edge and watch the boats being worked on.",
+   "it": "Piccolo bar di cicchetti davanti allo squero di San Trovaso, uno degli ultimi cantieri di gondole: si mangia sul bordo del rio guardando le barche in lavorazione."
+  },
+  "text": {
+   "en": "Mon–Fri 10am–9pm, Sat 10am–3pm. Closed Sundays",
+   "it": "Lun–Ven 10:00–21:00, Sab 10:00–15:00. Chiuso la domenica"
+  },
+  "link": "https://www.alsquero.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "10:00",
+    "to": "21:00"
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "10:00",
+    "to": "15:00"
+   }
+  ]
+ },
+ {
+  "id": "la-zucca",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Osteria La Zucca",
+   "it": "Osteria La Zucca"
+  },
+  "where": "Ramo del Megio, Santa Croce 1762",
+  "q": "Osteria La Zucca, Ramo del Megio, Santa Croce 1762, Venezia",
+  "blurb": {
+   "en": "Small osteria by a bridge near Campo San Giacomo dall'Orio since 1980, known for its vegetable dishes (the pumpkin flan) alongside meat and fish. Book ahead.",
+   "it": "Piccola osteria ai piedi di un ponte vicino a Campo San Giacomo dall'Orio dal 1980, nota per i piatti di verdure (il flan di zucca) accanto a carne e pesce. Meglio prenotare."
+  },
+  "text": {
+   "en": "Mon–Sat 12:30–2:30pm and 7–10:30pm. Closed Sundays",
+   "it": "Lun–Sab 12:30–14:30 e 19:00–22:30. Chiuso la domenica"
+  },
+  "link": "https://www.lazucca.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "14:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
+  "id": "da-alberto",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Osteria da Alberto",
+   "it": "Osteria da Alberto"
+  },
+  "where": "Calle Giacinto Gallina, Cannaregio 5401",
+  "q": "Osteria da Alberto, Calle Giacinto Gallina, Cannaregio 5401, Venezia",
+  "blurb": {
+   "en": "Venetian osteria near Santi Giovanni e Paolo: cicchetti at the counter, lagoon fish and seafood pasta at the tables.",
+   "it": "Osteria veneziana vicino a Santi Giovanni e Paolo: cicchetti al banco, pesce della laguna e pasta ai frutti di mare ai tavoli."
+  },
+  "text": {
+   "en": "Daily 10:30am–3pm and 6:30–11pm",
+   "it": "Tutti i giorni 10:30–15:00 e 18:30–23:00"
+  },
+  "link": "https://www.osteriadaalberto.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:30",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "da-romano-burano",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Trattoria Da Romano",
+   "it": "Trattoria Da Romano"
+  },
+  "where": "Via Baldassarre Galuppi 221, Burano",
+  "q": "Trattoria Da Romano, Via Baldassarre Galuppi 221, Burano, Venezia",
+  "blurb": {
+   "en": "Burano's century-old trattoria, its walls covered with paintings left by artist guests; famous for risotto di gò (goby risotto).",
+   "it": "La trattoria centenaria di Burano, con le pareti coperte di quadri lasciati dagli artisti ospiti; famosa per il risotto di gò."
+  },
+  "text": {
+   "en": "Lunch 12–3pm. Closed Tuesdays",
+   "it": "Pranzo 12:00–15:00. Chiuso il martedì"
+  },
+  "link": "https://www.daromano.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "15:00"
+   }
+  ]
+ },
+ {
+  "id": "dal-moros",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Dal Moro's",
+   "it": "Dal Moro's"
+  },
+  "where": "Calle de la Casseleria 5324, Castello",
+  "q": "Dal Moro's, Calle de la Casseleria 5324, Castello, Venezia",
+  "blurb": {
+   "en": "Fresh pasta cooked to order and served in a takeaway box, a few steps from Campo Santa Maria Formosa. Quick and cheap.",
+   "it": "Pasta fresca cucinata al momento e servita in scatola da asporto, a due passi da Campo Santa Maria Formosa. Veloce ed economica."
+  },
+  "text": {
+   "en": "Daily 12–6pm",
+   "it": "Tutti i giorni 12:00–18:00"
+  },
+  "link": "https://www.dalmoros.it/sedi/venezia-casseleria/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "farini-rialto",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Farini Rialto",
+   "it": "Farini Rialto"
+  },
+  "where": "Ruga Rialto 655, San Polo",
+  "q": "Farini Rialto, Ruga Rialto 655, San Polo, Venezia",
+  "blurb": {
+   "en": "Bakery-pizzeria by the Rialto market: pizza by the slice, focaccia and pastries from morning to late evening.",
+   "it": "Panificio-pizzeria vicino al mercato di Rialto: pizza al taglio, focaccia e dolci dalla mattina a sera tardi."
+  },
+  "text": {
+   "en": "Daily 8am–10pm",
+   "it": "Tutti i giorni 8:00–22:00"
+  },
+  "link": "https://farini.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "gelateria-nico",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "gelato",
+  "sync": true,
+  "title": {
+   "en": "Gelateria Nico",
+   "it": "Gelateria Nico"
+  },
+  "where": "Fondamenta Zattere al Ponte Lungo 922, Dorsoduro",
+  "q": "Gelateria Nico, Fondamenta Zattere al Ponte Lungo 922, Dorsoduro, Venezia",
+  "blurb": {
+   "en": "The Zattere's classic gelateria since 1937; order a gianduiotto (chocolate-hazelnut ice cream in whipped cream) and eat it on the waterfront facing the Giudecca.",
+   "it": "La gelateria storica delle Zattere dal 1937; si ordina il gianduiotto (gelato al cioccolato e nocciola nella panna) e lo si mangia sulla riva davanti alla Giudecca."
+  },
+  "text": {
+   "en": "Winter hours: Mon–Wed, Fri–Sat 7am–8pm; Sun 7:30am–8pm. Closed Thursdays",
+   "it": "Orario invernale: lun–mer, ven–sab 7:00–20:00; dom 7:30–20:00. Chiuso il giovedì"
+  },
+  "link": "https://www.gelaterianico.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     5,
+     6
+    ],
+    "from": "07:00",
+    "to": "20:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "07:30",
+    "to": "20:00"
+   }
+  ]
+ }
+]

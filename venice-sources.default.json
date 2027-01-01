@@ -29,5 +29,52 @@
     "url": "https://www.mentelocale.it/venezia/",
     "fuzzyDedupe": true,
     "hideSource": true
+  },
+  {
+    "name": "Interpreti Veneziani",
+    "type": "interpreti",
+    "url": "https://www.interpretiveneziani.com/en/concerts-and-venues",
+    "hideSource": true
+  },
+  {
+    "name": "Palazzetto Bru Zane",
+    "type": "bruzane",
+    "url": "https://bru-zane.com/programmazione/",
+    "hideSource": true
+  },
+  {
+    "name": "Chiesa Luterana (Venice)",
+    "type": "luterana",
+    "url": "https://www.chiesaluterana.it/",
+    "citta": 61,
+    "place": "Chiesa Evangelica Luterana, Campo Santi Apostoli, Cannaregio 4448",
+    "hideSource": true,
+    "away": "\\b(padova|treviso|vicenza|verona|trieste|bolzano|merano)\\b"
+  },
+  {
+    "name": "venezia.net",
+    "type": "venezianet",
+    "url": "https://venezia.net/eventi/",
+    "fuzzyDedupe": true,
+    "hideSource": true
+  },
+  {
+    "name": "IMG Cinemas (Mestre)",
+    "type": "imgcinemas",
+    "url": "https://imgcinemas.it/",
+    "hideSource": true
+  },
+  {
+    "name": "Cappella Marciana (St Mark's)",
+    "type": "marciana",
+    "url": "https://www.cappellamarciana.it/",
+    "hideSource": true
+  },
+  {
+    "name": "Added by hand (DanteKnows)",
+    "type": "handpicked",
+    "url": "https://danteknows.com/handpicked/venice",
+    "file": "guides/venice-handpicked.json",
+    "hideSource": true
   }
 ]

@@ -14,7 +14,7 @@ const CITIES = [
     defaults: 'rome.default.json', museums: 'rome-museums.json', eat: 'rome-eat.json', sources: 'rome-sources.default.json', areas: false,
     eatText: { en: ['Where to eat in {c}: trattorias, pizza, supplì, gelato', 'Hand-picked Roman trattorias, pizza al taglio, supplì and street food, gelato, coffee and wine bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, supplì, gelato', 'Trattorie romane, pizza al taglio, supplì e cibo di strada, gelato, caff\u00e8 ed enoteche scelti a {c}, con orari di apertura e giorni di chiusura.'] } },
   { id: 'venice', base: '/venice', alias: '/venezia', prefix: 'venice', name: { en: 'Venice', it: 'Venezia' }, locality: 'Venezia', region: 'VE', tz: 'Europe/Rome', listed: true, fresh: true,
-    defaults: 'venice.default.json', museums: 'venice-museums.json', sources: 'venice-sources.default.json', areas: false },
+    defaults: 'venice.default.json', museums: 'venice-museums.json', eat: 'venice-eat.json', sources: 'venice-sources.default.json', areas: false },
   { id: 'milan', base: '/milan', alias: '/milano', prefix: 'milan', name: { en: 'Milan', it: 'Milano' }, locality: 'Milano', region: 'MI', tz: 'Europe/Rome', listed: true, fresh: true,
     defaults: 'milan.default.json', museums: 'milan-museums.json', eat: 'milan-eat.json',
     eatText: { en: ['Where to eat in {c}: trattorias, pizza, pastry, aperitivo', 'Hand-picked trattorias, pizzerias, pastry shops, gelato and aperitivo bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, pasticcerie, aperitivo', 'Trattorie, pizzerie, pasticcerie, gelaterie e bar per l\u2019aperitivo scelti a {c}, con orari di apertura e giorni di chiusura.'] },

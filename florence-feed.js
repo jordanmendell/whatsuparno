@@ -898,7 +898,7 @@ function lutheranEvents0(list, todayIso, place = LUTHERAN_PLACE, away = LUTHERAN
     const all = title + ' ' + text, music = /vespro|concert|organo|orgel|coro\b|chor|musica|cantata|recital/i.test(all), feast = churchFeast(all);
     if (!music && !feast || /mercatin|bambini|bazar/i.test(title) && !/concert/i.test(title)) continue;
     const h = /\b(?:ore|um)\s+(\d{1,2})(?:[.,:](\d{2}))?/i.exec(text) || /\balle\s+(\d{1,2})[.:](\d{2})\b/i.exec(text);
-    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a (Firenze|Milano|Roma)$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
+    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a (Firenze|Milano|Roma|Venezia)$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
       where: place, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
   }
   return out;

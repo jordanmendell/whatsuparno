@@ -1,0 +1,222 @@
+[
+  {
+    "id": "regata-befane-2027",
+    "title": "Regata delle Befane",
+    "title_en": "Befana Regatta on the Grand Canal",
+    "date": "2027-01-06", "from": "11:00",
+    "where": "Canal Grande, arrivo al Ponte di Rialto",
+    "url": "https://www.italia.it/en/veneto/venice/things-to-do/event-regata-befane-venezia",
+    "category": "festival",
+    "desc": "La regata dell'Epifania: i vogatori veterani della Reale Società Canottieri Bucintoro, vestiti da Befana, remano in piedi alla veneta da San Tomà fino al Ponte di Rialto, dove è appesa una grande calza. Si guarda gratis dalle rive e dal ponte; arrivare presto.",
+    "desc_en": "The Epiphany regatta: veteran rowers of the Bucintoro rowing club, dressed as the Befana witch, row Venetian-style standing up from San Tomà to the Rialto Bridge, where a giant stocking hangs. Free to watch from the banks and the bridge; come early."
+  },
+  {
+    "id": "carnevale-2027",
+    "title": "Carnevale di Venezia 2027",
+    "title_en": "Venice Carnival 2027",
+    "date": "2027-01-23", "endDate": "2027-02-09",
+    "where": "Piazza San Marco e tutta la città",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Diciotto giorni di maschere e costumi: spettacoli sul palco di Piazza San Marco quasi ogni giorno, il corteo acqueo d'apertura, la Festa delle Marie, lo show sull'acqua all'Arsenale, i carri allegorici al Lido, a Mestre e nelle isole, fino al Martedì grasso del 9 febbraio.",
+    "desc_en": "Eighteen days of masks and costumes: shows on the Piazza San Marco stage most days, the opening boat parade, the Festa delle Marie, the Arsenale water show, carnival floats on the Lido, in Mestre and on the islands, up to Shrove Tuesday on 9 February."
+  },
+  {
+    "id": "carnevale-2027-festa-veneziana",
+    "title": "Festa Veneziana: il corteo acqueo del Carnevale",
+    "title_en": "Festa Veneziana: the Carnival's opening boat parade",
+    "date": "2027-01-24", "from": "11:00", "to": "12:30",
+    "where": "Canal Grande, da Punta della Dogana a Rialto",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Il corteo d'apertura del Carnevale: un centinaio di barche a remi in costume risale il Canal Grande dalla Punta della Dogana fino a Rialto. Gratis, dalle rive.",
+    "desc_en": "The Carnival's opening parade: about a hundred rowing boats in costume travel up the Grand Canal from Punta della Dogana to Rialto. Free, from the banks."
+  },
+  {
+    "id": "carnevale-2027-selezione-marie",
+    "title": "Selezione delle 12 Marie del Carnevale",
+    "title_en": "Choosing the Carnival's 12 Marie",
+    "date": "2027-01-25", "from": "15:00", "to": "19:00",
+    "where": "Scuola Grande di San Giovanni Evangelista, San Polo 2454",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "La giuria presenta le dodici ragazze veneziane che saranno le Marie del Carnevale 2027, in ricordo delle spose rapite e liberate nel X secolo.",
+    "desc_en": "The jury presents the twelve young Venetian women who will be the 2027 Carnival's Marie, recalling the brides kidnapped and rescued in the 10th century."
+  },
+  {
+    "id": "carnevale-2027-arsenale-water-show",
+    "title": "Arsenale Water Show 2027 – Wearing the World",
+    "title_en": "Arsenale Water Show 2027 – Wearing the World",
+    "date": "2027-01-29", "endDate": "2027-02-09", "from": "18:30", "to": "21:00",
+    "where": "Arsenale, Darsena Grande (Castello)",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Lo spettacolo serale sull'acqua della Darsena Grande dell'Arsenale, ogni sera dal 29 gennaio al 9 febbraio. Con biglietto (in vendita sul sito del Carnevale).",
+    "desc_en": "The evening show on the water of the Arsenale's great basin, every night from 29 January to 9 February. Ticketed (sold on the Carnival site)."
+  },
+  {
+    "id": "carnevale-2027-festa-marie-corteo",
+    "title": "La Festa delle Marie – il corteo acqueo",
+    "title_en": "Festa delle Marie – the boat procession",
+    "date": "2027-01-30", "from": "15:00", "to": "16:30",
+    "where": "Canal Grande, da Santa Sofia a Piazza San Marco",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Le dodici Marie in costume storico sfilano in barca lungo il Canal Grande da Santa Sofia fino a San Marco. Gratis.",
+    "desc_en": "The twelve Marie in period dress ride in boats down the Grand Canal from Santa Sofia to San Marco. Free."
+  },
+  {
+    "id": "carnevale-2027-ragazzi",
+    "title": "18° Carnevale Internazionale dei Ragazzi",
+    "title_en": "18th International Children's Carnival",
+    "date": "2027-02-01", "endDate": "2027-02-07",
+    "where": "Ca' Giustinian, San Marco 1364/a",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Laboratori, spettacoli e giochi per bambini e ragazzi alla sede della Biennale durante il Carnevale.",
+    "desc_en": "Workshops, shows and games for children and teenagers at the Biennale's headquarters during Carnival."
+  },
+  {
+    "id": "carnevale-2027-carri-pellestrina",
+    "title": "Sfilata dei carri allegorici a Pellestrina",
+    "title_en": "Carnival float parade on Pellestrina",
+    "date": "2027-02-04", "from": "15:00",
+    "where": "Pellestrina",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "La sfilata dei carri allegorici lungo l'isola di Pellestrina.",
+    "desc_en": "The carnival float parade along the island of Pellestrina."
+  },
+  {
+    "id": "carnevale-2027-taglio-testa-toro",
+    "title": "Il Taglio della Testa del Toro",
+    "title_en": "Cutting the Bull's Head",
+    "date": "2027-02-04", "from": "17:30",
+    "where": "Piazza San Marco",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "La rievocazione del Giovedì grasso: ricorda la vittoria di Venezia sul patriarca di Aquileia nel 1162, quando ogni anno si decapitava un toro in piazza. Gratis.",
+    "desc_en": "The Fat Thursday re-enactment: it recalls Venice's victory over the Patriarch of Aquileia in 1162, after which a bull was beheaded in the square every year. Free."
+  },
+  {
+    "id": "carnevale-2027-carri-lido",
+    "title": "Sfilata dei carri allegorici al Lido di Venezia",
+    "title_en": "Carnival float parade on the Lido",
+    "date": "2027-02-05", "from": "17:00",
+    "where": "Lido di Venezia",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "La sfilata serale dei carri allegorici al Lido.",
+    "desc_en": "The evening carnival float parade on the Lido."
+  },
+  {
+    "id": "carnevale-2027-carri-mestre",
+    "title": "Sfilata dei carri allegorici a Mestre",
+    "title_en": "Carnival float parade in Mestre",
+    "date": "2027-02-08", "from": "15:30",
+    "where": "Via San Pio X, Mestre",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "La grande sfilata dei carri allegorici di Mestre.",
+    "desc_en": "Mestre's big carnival float parade."
+  },
+  {
+    "id": "carnevale-2027-tradizioni",
+    "title": "Il Carnevale delle tradizioni",
+    "title_en": "The Carnival of traditions",
+    "date": "2027-02-08", "from": "15:30",
+    "where": "Piazza San Marco",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Pomeriggio dedicato ai giochi e alle tradizioni del Carnevale veneziano in Piazza San Marco.",
+    "desc_en": "An afternoon of the games and traditions of the Venetian Carnival in Piazza San Marco."
+  },
+  {
+    "id": "carnevale-2027-marie-nicoloti",
+    "title": "Marie dei Nicoloti: corteo acqueo e presentazione della Maria del Carnevale",
+    "title_en": "Shrove Tuesday: boat parade and crowning of the Carnival's Maria",
+    "date": "2027-02-09", "from": "14:30",
+    "where": "Piazza San Marco",
+    "url": "https://www.carnevale.venezia.it/it/programma/",
+    "category": "festival",
+    "desc": "Il Martedì grasso: il corteo acqueo delle Marie arriva a San Marco, dove viene presentata la Maria del Carnevale 2027. Ultimo giorno del Carnevale.",
+    "desc_en": "Shrove Tuesday: the Marie's boat parade reaches San Marco, where the 2027 Carnival Maria is announced. The Carnival's last day."
+  },
+  {
+    "id": "festa-san-marco-2027",
+    "title": "Festa di San Marco e del Bòcolo",
+    "title_en": "St Mark's Day and the Bòcolo (rosebud) tradition",
+    "date": "2027-04-25",
+    "where": "Basilica di San Marco e tutta la città",
+    "url": "https://www.basilicasanmarco.it/",
+    "category": "festival",
+    "desc": "Il patrono di Venezia: messa solenne in Basilica, regata dei gondolini in Bacino San Marco, e la tradizione del bòcolo, il bocciolo di rosa rossa che gli uomini regalano alle donne amate. Giorno festivo.",
+    "desc_en": "Venice's patron saint: a solemn Mass in the Basilica, a gondolini regatta in St Mark's Basin, and the bòcolo tradition, a red rosebud men give to the women they love. A public holiday."
+  },
+  {
+    "id": "festa-sensa-2027",
+    "title": "Festa della Sensa: lo Sposalizio del Mare",
+    "title_en": "Festa della Sensa: the Marriage of the Sea",
+    "date": "2027-05-09", "from": "10:00",
+    "where": "Dal Bacino San Marco a San Nicolò del Lido",
+    "url": "https://www.italia.it/en/veneto/venice/things-to-do/event-festa-della-sensa-venezia",
+    "category": "festival",
+    "desc": "Il corteo acqueo parte alle 10 da San Marco verso il Lido, dove il sindaco getta un anello in mare per rinnovare lo sposalizio tra Venezia e il mare, come facevano i dogi. Regate e mercatino nel pomeriggio.",
+    "desc_en": "The boat procession leaves San Marco at 10am for the Lido, where the mayor throws a ring into the sea to renew Venice's marriage to the sea, as the doges did. Regattas and a fair in the afternoon."
+  },
+  {
+    "id": "vogalonga-2027",
+    "title": "Vogalonga",
+    "title_en": "Vogalonga rowing marathon",
+    "date": "2027-05-16", "from": "09:00",
+    "where": "Bacino San Marco, giro della laguna (Burano, Murano, Cannaregio)",
+    "url": "https://www.vogalonga.com/",
+    "category": "festival",
+    "desc": "Migliaia di barche a remi di ogni tipo partono da San Marco per un giro di 30 km nella laguna, passando per Burano e Murano, e rientrano dal Canale di Cannaregio e dal Canal Grande. Senza motori: si guarda gratis dalle rive.",
+    "desc_en": "Thousands of rowing boats of every kind set off from San Marco on a 30 km loop of the lagoon past Burano and Murano, coming back through the Cannaregio canal and the Grand Canal. No motors; free to watch from the banks."
+  },
+  {
+    "id": "redentore-2027",
+    "title": "Festa del Redentore: la notte famosissima",
+    "title_en": "Festa del Redentore: the fireworks night",
+    "date": "2027-07-17", "endDate": "2027-07-18", "from": "23:30",
+    "where": "Bacino San Marco e Giudecca",
+    "url": "https://www.visit-venice-italy.com/celebrations-venice-italy.htm",
+    "category": "festival",
+    "desc": "Il sabato sera i veneziani cenano in barca o sulle rive e alle 23:30 guardano i fuochi d'artificio sul Bacino San Marco. Si attraversa il ponte votivo di barche fino alla chiesa del Redentore alla Giudecca; domenica messa e regate.",
+    "desc_en": "On Saturday night Venetians dine on boats or along the banks and at 11:30pm watch the fireworks over St Mark's Basin. A votive bridge of boats crosses to the Redentore church on the Giudecca; Sunday brings Mass and regattas."
+  },
+  {
+    "id": "regata-storica-2027",
+    "title": "Regata Storica",
+    "title_en": "Historical Regatta on the Grand Canal",
+    "date": "2027-09-05",
+    "where": "Canal Grande",
+    "url": "https://www.italia.it/en/veneto/venice/things-to-do/event-regata-venezia",
+    "category": "festival",
+    "desc": "La prima domenica di settembre: il corteo storico di barche in costume apre il pomeriggio sul Canal Grande, poi le regate dei giovani, delle donne, dei caorline e dei gondolini. Si guarda gratis dalle rive; posti in tribuna alla Volta de Canal.",
+    "desc_en": "The first Sunday of September: a historical boat parade in costume opens the afternoon on the Grand Canal, followed by the youth, women's, caorline and gondolini races. Free from the banks; grandstand seats at the Volta de Canal."
+  },
+  {
+    "id": "san-martino-2027",
+    "title": "Festa di San Martino",
+    "title_en": "St Martin's Day",
+    "date": "2027-11-11",
+    "where": "Calli e campi di Venezia",
+    "url": "https://www.visit-venice-italy.com/celebrations-venice-italy.htm",
+    "category": "festival",
+    "desc": "I bambini girano per calli e negozi battendo pentole e coperchi e cantando la filastrocca di San Martino in cambio di dolci; nelle pasticcerie il San Martino di pasta frolla decorato.",
+    "desc_en": "Children roam the streets and shops banging pots and lids and singing the St Martin rhyme in exchange for sweets; pastry shops sell the decorated shortbread St Martin on horseback."
+  },
+  {
+    "id": "festa-salute-2027",
+    "title": "Festa della Madonna della Salute",
+    "title_en": "Festa della Salute",
+    "date": "2027-11-21",
+    "where": "Basilica di Santa Maria della Salute, Dorsoduro",
+    "url": "https://www.visit-venice-italy.com/celebrations-venice-italy.htm",
+    "category": "festival",
+    "desc": "Dal 1631, per la fine della peste, i veneziani attraversano il ponte votivo di barche sul Canal Grande per accendere una candela alla Salute. Bancarelle davanti alla basilica e la castradina, il piatto del giorno.",
+    "desc_en": "Since 1631, for the end of the plague, Venetians cross a votive bridge of boats over the Grand Canal to light a candle at the Salute. Stalls outside the basilica, and castradina, the day's traditional dish."
+  }
+]

@@ -826,5 +826,964 @@
         "to": "19:00"
       }
     ]
+  },
+  {
+    "id": "chorus-miracoli",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Santa Maria dei Miracoli",
+      "it": "Santa Maria dei Miracoli"
+    },
+    "where": "Campo dei Miracoli, Cannaregio",
+    "q": "Santa Maria dei Miracoli, Campo dei Miracoli, Cannaregio, Venezia",
+    "blurb": {
+      "en": "A small jewel-box church of the 1480s by Pietro Lombardo, faced inside and out in coloured marble.",
+      "it": "Piccola chiesa-scrigno degli anni 1480 di Pietro Lombardo, rivestita di marmi colorati dentro e fuori."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santa-maria-dei-miracoli/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-santo-stefano",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Santo Stefano",
+      "it": "Santo Stefano"
+    },
+    "where": "Campo Santo Stefano, San Marco",
+    "q": "Santo Stefano, Campo Santo Stefano, San Marco, Venezia",
+    "blurb": {
+      "en": "Big Gothic church with a wooden ship's-keel ceiling and a leaning bell tower; Tintoretto paintings in the sacristy.",
+      "it": "Grande chiesa gotica con il soffitto ligneo a carena di nave e il campanile pendente; tele di Tintoretto in sacrestia."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santo-stefano/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-giglio",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Santa Maria del Giglio",
+      "it": "Santa Maria del Giglio"
+    },
+    "where": "Campo Santa Maria del Giglio, San Marco",
+    "q": "Santa Maria del Giglio, Campo Santa Maria del Giglio, San Marco, Venezia",
+    "blurb": {
+      "en": "Baroque church whose façade honours the Barbaro family instead of saints; inside, a Madonna attributed to Rubens.",
+      "it": "Chiesa barocca con la facciata dedicata alla famiglia Barbaro invece che ai santi; dentro, una Madonna attribuita a Rubens."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santa-maria-del-giglio/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-formosa",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Santa Maria Formosa",
+      "it": "Santa Maria Formosa"
+    },
+    "where": "Campo Santa Maria Formosa, Castello",
+    "q": "Santa Maria Formosa, Campo Santa Maria Formosa, Castello, Venezia",
+    "blurb": {
+      "en": "Mauro Codussi's Renaissance church on one of Venice's liveliest squares, with Palma il Vecchio's Saint Barbara altarpiece.",
+      "it": "La chiesa rinascimentale di Mauro Codussi in uno dei campi più vivi della città, con la pala di Santa Barbara di Palma il Vecchio."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santa-maria-formosa/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-elemosinario",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Giovanni Elemosinario",
+      "it": "San Giovanni Elemosinario"
+    },
+    "where": "Ruga Vecchia San Giovanni, Rialto (San Polo)",
+    "q": "San Giovanni Elemosinario, Ruga Vecchia San Giovanni, Rialto (San Polo), Venezia",
+    "blurb": {
+      "en": "The Rialto market's church, hidden among the shops, with Titian's altarpiece of Saint John the Almsgiver.",
+      "it": "La chiesa del mercato di Rialto, nascosta tra le botteghe, con la pala di Tiziano di San Giovanni Elemosinario."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-giovanni-elemosinario/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ],
+        "exceptDays": [
+          "2027-01-02"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-polo",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Polo",
+      "it": "San Polo"
+    },
+    "where": "Campo San Polo, San Polo",
+    "q": "San Polo, Campo San Polo, San Polo, Venezia",
+    "blurb": {
+      "en": "Old parish church on Venice's biggest campo: Tintoretto's Last Supper and Giandomenico Tiepolo's Stations of the Cross.",
+      "it": "Antica parrocchiale sul campo più grande della città: l'Ultima Cena di Tintoretto e la Via Crucis di Giandomenico Tiepolo."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–1:30pm and 2:30–5pm. Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–13:30 e 14:30–17:00. Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-polo/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "13:30",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "14:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-zaccaria",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Zaccaria: museum and crypt",
+      "it": "San Zaccaria: museum and crypt"
+    },
+    "where": "Campo San Zaccaria, Castello",
+    "q": "San Zaccaria: museum and crypt, Campo San Zaccaria, Castello, Venezia",
+    "blurb": {
+      "en": "Behind the Riva, Bellini's great San Zaccaria altarpiece in the church; the ticket opens the chapels with Andrea del Castagno's frescoes and the often flooded crypt.",
+      "it": "Dietro la Riva, la grande pala di Giovanni Bellini in chiesa; il biglietto apre le cappelle con gli affreschi di Andrea del Castagno e la cripta spesso allagata."
+    },
+    "text": {
+      "en": "Mon–Sat 10am–6pm; Sundays, 6 Jan, 1 Nov and 8 Dec noon–6pm. Closed 1 Jan, Easter, 15 Aug, 25 Dec. Ticket or the Chorus Pass",
+      "it": "Lun–Sab 10–18; domenica, 6/1, 1/11 e 8/12 12–18. Chiuso 1/1, Pasqua, 15/8, 25/12. Biglietto o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/museo-e-cripta-di-san-zaccaria/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      },
+      {
+        "days": [
+          0
+        ],
+        "from": "12:00",
+        "to": "18:00",
+        "exceptDates": [
+          "01-01",
+          "08-15",
+          "12-25"
+        ]
+      },
+      {
+        "dates": [
+          "2027-01-06",
+          "2027-11-01",
+          "2027-12-08"
+        ],
+        "from": "12:00",
+        "to": "18:00"
+      }
+    ]
+  },
+  {
+    "id": "chorus-orio",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Giacomo dall'Orio",
+      "it": "San Giacomo dall'Orio"
+    },
+    "where": "Campo San Giacomo dall'Orio, Santa Croce",
+    "q": "San Giacomo dall'Orio, Campo San Giacomo dall'Orio, Santa Croce, Venezia",
+    "blurb": {
+      "en": "One of the city's oldest churches, with a ship's-keel ceiling and a Lorenzo Lotto altarpiece, on a leafy local campo.",
+      "it": "Una delle chiese più antiche della città, con il soffitto a carena di nave e una pala di Lorenzo Lotto, in un campo alberato e tranquillo."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-giacomo-dallorio/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-stae",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Stae",
+      "it": "San Stae"
+    },
+    "where": "Campo San Stae, Santa Croce (Canal Grande)",
+    "q": "San Stae, Campo San Stae, Santa Croce (Canal Grande), Venezia",
+    "blurb": {
+      "en": "Baroque church right on the Grand Canal, with early 18th-century paintings by Tiepolo, Piazzetta and Ricci.",
+      "it": "Chiesa barocca affacciata sul Canal Grande, con tele del primo Settecento di Tiepolo, Piazzetta e Ricci."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-stae/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-alvise",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Sant'Alvise",
+      "it": "Sant'Alvise"
+    },
+    "where": "Campo Sant'Alvise, Cannaregio",
+    "q": "Sant'Alvise, Campo Sant'Alvise, Cannaregio, Venezia",
+    "blurb": {
+      "en": "Quiet Gothic church at the far end of Cannaregio, with Tiepolo's Way to Calvary.",
+      "it": "Tranquilla chiesa gotica in fondo a Cannaregio, con la Salita al Calvario di Tiepolo."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santalvise/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-pietro-castello",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Pietro di Castello",
+      "it": "San Pietro di Castello"
+    },
+    "where": "Campo San Pietro, Castello",
+    "q": "San Pietro di Castello, Campo San Pietro, Castello, Venezia",
+    "blurb": {
+      "en": "Venice's cathedral until 1807, on its own island at the eastern end of Castello, with the stone 'Throne of Saint Peter'.",
+      "it": "La cattedrale di Venezia fino al 1807, sulla sua isola in fondo a Castello, con la 'Cattedra di San Pietro' in pietra."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/basilica-di-san-pietro-di-castello/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-redentore",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Il Redentore",
+      "it": "Il Redentore"
+    },
+    "where": "Campo del SS. Redentore, Giudecca",
+    "q": "Il Redentore, Campo del SS. Redentore, Giudecca, Venezia",
+    "blurb": {
+      "en": "Palladio's white votive church on the Giudecca, built after the 1576 plague; the July Redentore festival crosses to it on a bridge of boats.",
+      "it": "La chiesa votiva di Palladio alla Giudecca, costruita dopo la peste del 1576; a luglio, per il Redentore, ci si arriva su un ponte di barche."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-del-santissimo-redentore/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-gesuati",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "I Gesuati (Santa Maria del Rosario)",
+      "it": "I Gesuati (Santa Maria del Rosario)"
+    },
+    "where": "Fondamenta delle Zattere, Dorsoduro",
+    "q": "I Gesuati (Santa Maria del Rosario), Fondamenta delle Zattere, Dorsoduro, Venezia",
+    "blurb": {
+      "en": "Giorgio Massari's church on the Zattere, with bright ceiling frescoes by Giambattista Tiepolo.",
+      "it": "La chiesa di Giorgio Massari sulle Zattere, con i luminosi affreschi del soffitto di Giambattista Tiepolo."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santa-maria-del-rosario-gesuati/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-sebastiano",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Sebastiano",
+      "it": "San Sebastiano"
+    },
+    "where": "Campo San Sebastiano, Dorsoduro",
+    "q": "San Sebastiano, Campo San Sebastiano, Dorsoduro, Venezia",
+    "blurb": {
+      "en": "Paolo Veronese's church: he painted its ceilings, walls and organ doors over decades, and is buried here.",
+      "it": "La chiesa di Paolo Veronese: ne dipinse soffitti, pareti e ante dell'organo per decenni, ed è sepolto qui."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-sebastiano/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-madonna-orto",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "Madonna dell'Orto",
+      "it": "Madonna dell'Orto"
+    },
+    "where": "Campo della Madonna dell'Orto, Cannaregio",
+    "q": "Madonna dell'Orto, Campo della Madonna dell'Orto, Cannaregio, Venezia",
+    "blurb": {
+      "en": "Tintoretto's parish church and burial place, with his huge Last Judgement and Presentation of the Virgin.",
+      "it": "La parrocchia di Tintoretto, dove è sepolto, con il suo enorme Giudizio Universale e la Presentazione della Vergine al Tempio."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-madonna-dellorto/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-giobbe",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Giobbe",
+      "it": "San Giobbe"
+    },
+    "where": "Campo San Giobbe, Cannaregio",
+    "q": "San Giobbe, Campo San Giobbe, Cannaregio, Venezia",
+    "blurb": {
+      "en": "Early Renaissance church by Pietro Lombardo near the station, with a glazed terracotta ceiling from the della Robbia workshop.",
+      "it": "Chiesa del primo Rinascimento di Pietro Lombardo vicino alla stazione, con un soffitto in terracotta invetriata della bottega dei della Robbia."
+    },
+    "text": {
+      "en": "Mon, Tue, Fri and Sat 10:30am–1pm. Closed Wed, Thu, Sun and holidays. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun, Mar, Ven e Sab 10:30–13:00. Chiuso mercoledì, giovedì, domenica e festivi. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-giobbe/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "13:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-carmini",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "I Carmini (Santa Maria del Carmelo)",
+      "it": "I Carmini (Santa Maria del Carmelo)"
+    },
+    "where": "Campo dei Carmini, Dorsoduro",
+    "q": "I Carmini (Santa Maria del Carmelo), Campo dei Carmini, Dorsoduro, Venezia",
+    "blurb": {
+      "en": "Big Carmelite church near Campo Santa Margherita, with Cima da Conegliano's Nativity and Lotto's Saint Nicholas.",
+      "it": "Grande chiesa carmelitana vicino a Campo Santa Margherita, con la Natività di Cima da Conegliano e il San Nicolò di Lotto."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-santa-maria-del-carmelo-carmini/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-marcuola",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Marcuola",
+      "it": "San Marcuola"
+    },
+    "where": "Campo San Marcuola, Cannaregio (Canal Grande)",
+    "q": "San Marcuola, Campo San Marcuola, Cannaregio (Canal Grande), Venezia",
+    "blurb": {
+      "en": "Grand Canal church with an unfinished brick façade and Tintoretto's early Last Supper (1547).",
+      "it": "Chiesa sul Canal Grande con la facciata in mattoni mai finita e la giovanile Ultima Cena di Tintoretto (1547)."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-marcuola/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-bragora",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Giovanni in Bragora",
+      "it": "San Giovanni in Bragora"
+    },
+    "where": "Campo Bandiera e Moro, Castello",
+    "q": "San Giovanni in Bragora, Campo Bandiera e Moro, Castello, Venezia",
+    "blurb": {
+      "en": "Small church where Antonio Vivaldi was baptised, with Cima da Conegliano's Baptism of Christ.",
+      "it": "Piccola chiesa dove fu battezzato Antonio Vivaldi, con il Battesimo di Cristo di Cima da Conegliano."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-giovanni-battista-in-bragora/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chorus-san-trovaso",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Trovaso",
+      "it": "San Trovaso"
+    },
+    "where": "Campo San Trovaso, Dorsoduro",
+    "q": "San Trovaso, Campo San Trovaso, Dorsoduro, Venezia",
+    "blurb": {
+      "en": "Church by the last working gondola yard (squero), with paintings by Tintoretto and his workshop.",
+      "it": "Chiesa accanto all'ultimo squero in attività per le gondole, con tele di Tintoretto e della sua bottega."
+    },
+    "text": {
+      "en": "Mon–Sat 10:30am–5pm (last entry 10 min before). Closed Sundays and 1 Jan, 6 Jan, 15 Aug, 1 Nov, 8 Dec, 25 Dec. Ticket €3.50 or the Chorus Pass",
+      "it": "Lun–Sab 10:30–17:00 (ultimo ingresso 10 minuti prima). Chiuso domenica e 1/1, 6/1, 15/8, 1/11, 8/12, 25/12. Biglietto 3,50 € o Chorus Pass"
+    },
+    "link": "https://chorusvenezia.org/visita/chiesa-di-san-trovaso-2/",
+    "schedules": [
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:30",
+        "to": "17:00",
+        "exceptDates": [
+          "01-01",
+          "01-06",
+          "08-15",
+          "11-01",
+          "12-08",
+          "12-25"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "san-giorgio-maggiore",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "San Giorgio Maggiore",
+      "it": "San Giorgio Maggiore"
+    },
+    "where": "Isola di San Giorgio Maggiore",
+    "q": "Basilica di San Giorgio Maggiore, Venezia",
+    "blurb": {
+      "en": "Palladio's basilica on its own island facing San Marco (vaporetto 2), with Tintoretto's last Last Supper in the chancel.",
+      "it": "La basilica di Palladio sulla sua isola davanti a San Marco (vaporetto 2), con l'ultima Ultima Cena di Tintoretto nel presbiterio."
+    },
+    "text": {
+      "en": "Daily 9am–6pm. Free entry to the church; the bell tower is temporarily closed",
+      "it": "Tutti i giorni 9–18. Chiesa a ingresso libero; il campanile è temporaneamente chiuso"
+    },
+    "link": "https://www.abbaziasangiorgio.it/",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:00",
+        "to": "18:00"
+      }
+    ]
   }
 ]
