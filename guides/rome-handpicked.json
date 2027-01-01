@@ -3,7 +3,11 @@
     "id": "angelus",
     "title": "Angelus con il Papa in Piazza San Pietro",
     "title_en": "The Pope's Angelus in St Peter's Square",
-    "repeat": { "days": [0] },
+    "repeat": {
+      "days": [
+        0
+      ]
+    },
     "from": "12:00",
     "where": "Piazza San Pietro",
     "url": "https://www.vatican.va/content/vatican/it.html",
@@ -15,12 +19,25 @@
     "id": "udienza-generale",
     "title": "Udienza generale del Papa",
     "title_en": "The Pope's General Audience",
-    "repeat": { "days": [3], "exceptMonths": [7] },
+    "repeat": {
+      "days": [
+        3
+      ],
+      "exceptMonths": [
+        7
+      ],
+      "except": [
+        "2027-01-06",
+        "2027-02-17",
+        "2027-03-03"
+      ]
+    },
     "where": "Piazza San Pietro",
     "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
     "category": "church",
-    "desc": "Il mercoledì mattina il Papa incontra i fedeli in Piazza San Pietro o, con il freddo, nell'Aula Paolo VI: catechesi in italiano, saluti in più lingue e benedizione. I biglietti sono gratuiti e si ritirano all'ingresso dell'Aula Paolo VI il giorno prima (15–19) o la mattina stessa (7–10). Di solito sospesa a luglio; controlla sempre il calendario della Prefettura.",
-    "desc_en": "On Wednesday mornings the Pope meets pilgrims in St Peter's Square or, in cold weather, in the Paul VI Hall: a talk in Italian, greetings in several languages and a blessing. Tickets are free, collected at the entrance to the Paul VI Hall the day before (3–7pm) or that morning (7–10am). Usually no audiences in July; always check the Prefecture's calendar."
+    "desc": "Il mercoledì alle 10 il Papa incontra i fedeli in Piazza San Pietro o, con il freddo, nell'Aula Paolo VI: catechesi in italiano, saluti in più lingue e benedizione. I biglietti sono gratuiti e si ritirano all'ingresso dell'Aula Paolo VI il giorno prima (15–19) o la mattina stessa (7–10). Di solito sospesa a luglio; controlla sempre il calendario della Prefettura.",
+    "desc_en": "On Wednesdays at 10am the Pope meets pilgrims in St Peter's Square or, in cold weather, in the Paul VI Hall: a talk in Italian, greetings in several languages and a blessing. Tickets are free, collected at the entrance to the Paul VI Hall the day before (3–7pm) or that morning (7–10am). Usually no audiences in July; always check the Prefecture's calendar.",
+    "from": "10:00"
   },
   {
     "id": "sant-antonio-abate-2027",
