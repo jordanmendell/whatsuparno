@@ -134,7 +134,7 @@ function makeCity(c) {
     return list().find((m) => m && m.id === id) || null;
   };
 
-  C.admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: c.areas ? florenceFeed.areaOf : () => '', florenceList: list, marketsFile: LIST_FILE, feedFile: FEED_FILE, sync: () => C.sync(), remindStatus: () => reminders.status(), updatesStatus: () => C.updates.status(), summaryStatus: () => C.dailySummary.status(), people: () => ({ updates: C.updates, reminders }), backupStatus: () => storage.status(), rewriteTrial: (events, o) => rewriter.trial(events, o), city: c });
+  C.admin = require('./admin').create({ dataDir: DATA_DIR, readJson, writeJson, send, areaOf: c.areas ? florenceFeed.areaOf : () => '', florenceList: list, marketsFile: LIST_FILE, feedFile: FEED_FILE, sync: () => C.sync(), remindStatus: () => reminders.status(), updatesStatus: () => C.updates.status(), summaryStatus: () => C.dailySummary.status(), people: () => ({ updates: C.updates, reminders }), backupStatus: () => storage.status(), rewriteTrial: (events, o) => rewriter.trial(events, o), translator, city: c });
   // "Today in <city>": a short note about the day's listings at the top of the home page, and Monday's letter: built from the listings, no AI call.
   C.dailySummary = require('./daily-summary').create({ listings: C.pageListings, city: c });
   // Each listing's own title, description, preview picture and schema.org data in the page's <head>, for link previews and search engines.
@@ -175,7 +175,8 @@ function makeCity(c) {
         translator.apply(next.events); rewriter.apply(next.events);
         writeJson(FEED_FILE, { ...next, translation: prev.translation, rewrite: prev.rewrite });
         rewrite.restoreSource(next.events);
-        let tr; try { tr = await translator.translateEvents(next.events); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
+        // Titles and descriptions the admin wrote (edits, hand-added events) are translated too; they only go in the cache.
+        let tr; try { tr = await translator.translateEvents(next.events.concat(C.admin.needsEnglish(next))); } catch (e) { tr = { error: String(e && e.message || e).slice(0, 300) }; }
         next.translation = { ...tr, at: new Date().toISOString() };   // shown on the admin page
         console.log(label + ' translation: ' + JSON.stringify(tr));
         // After translation: the rewrite replaces desc (Italian) and desc_en (English); a listing without one yet keeps the source text and its translation.
@@ -330,7 +331,7 @@ async function handler(req, res) {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'Method not allowed');
     if (p === '/thumb' && (req.method === 'GET' || req.method === 'HEAD')) return await thumbs.handle(req, res, url);
-    if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID });
+    if (p === '/api/version') return send(req, res, 200, { build: BUILD_ID, translations: translator.enabled ? translator.health() : 'off' });
     // Add to calendar inside the iPhone app: the page can't download a file there, so it opens this link (the event's .ics, built by the page) in Safari's sheet, which offers "Add to Calendar".
     if (p === '/api/ics') {
       const raw = String(url.searchParams.get('d') || ''), ics = raw.length < 12000 ? Buffer.from(raw, 'base64url').toString('utf8') : '';

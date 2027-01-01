@@ -1,0 +1,1006 @@
+[
+ {
+  "id": "ams-moeders",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "dutch",
+  "sync": true,
+  "title": {
+   "en": "Moeders",
+   "it": "Moeders"
+  },
+  "where": "Rozengracht 251",
+  "q": "Moeders, Rozengracht 251, Amsterdam",
+  "blurb": {
+   "en": "Dutch home cooking (stamppot, meatballs, a Dutch \"rijsttafel\") in a room whose walls are covered with diners' photos of their mothers. Book for weekends.",
+   "it": "Cucina casalinga olandese (stamppot, polpette, una \"rijsttafel\" olandese) in una sala con le pareti coperte dalle foto delle mamme dei clienti. Nel weekend meglio prenotare."
+  },
+  "text": {
+   "en": "Every day from 5pm, kitchen until 10pm; bar until midnight",
+   "it": "Tutti i giorni dalle 17:00, cucina fino alle 22:00; bar fino a mezzanotte"
+  },
+  "link": "https://www.moeders.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "17:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-the-pantry",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "dutch",
+  "sync": true,
+  "title": {
+   "en": "The Pantry",
+   "it": "The Pantry"
+  },
+  "where": "Leidsekruisstraat 21",
+  "q": "The Pantry, Leidsekruisstraat 21, Amsterdam",
+  "blurb": {
+   "en": "Small, old-fashioned Dutch restaurant off the Leidseplein: stamppot with sausage, hutspot, bitterballen and apple pie.",
+   "it": "Piccolo ristorante olandese all'antica vicino al Leidseplein: stamppot con salsiccia, hutspot, bitterballen e torta di mele."
+  },
+  "text": {
+   "en": "Every day 10:30am–10:30pm",
+   "it": "Tutti i giorni 10:30–22:30"
+  },
+  "link": "https://www.thepantry.nl/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:30",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
+  "id": "ams-cafe-de-klos",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "dutch",
+  "sync": true,
+  "title": {
+   "en": "Café de Klos",
+   "it": "Café de Klos"
+  },
+  "where": "Kerkstraat 41",
+  "q": "Café de Klos, Kerkstraat 41, Amsterdam",
+  "blurb": {
+   "en": "Busy old café known for its grilled spare ribs and steaks, shared tables and no-nonsense service. Kitchen open until 11pm.",
+   "it": "Vecchio locale affollato famoso per le costine alla griglia e le bistecche, tavoli condivisi e servizio senza fronzoli. Cucina aperta fino alle 23."
+  },
+  "text": {
+   "en": "Mon–Thu 4–11pm; Fri–Sun 2–11pm",
+   "it": "Lun–Gio 16:00–23:00; Ven–Dom 14:00–23:00"
+  },
+  "link": "https://www.cafedeklos.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "from": "16:00",
+    "to": "23:00"
+   },
+   {
+    "days": [
+     5,
+     6,
+     0
+    ],
+    "from": "14:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-cafe-amsterdam",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Café Amsterdam",
+   "it": "Café Amsterdam"
+  },
+  "where": "Watertorenplein 6",
+  "q": "Café Amsterdam, Watertorenplein 6, Amsterdam",
+  "blurb": {
+   "en": "Big café-restaurant in the former machine hall of the old city waterworks, near the Westerpark, with Dutch classics and brasserie dishes.",
+   "it": "Grande caffè-ristorante nell'ex sala macchine del vecchio acquedotto cittadino, vicino al Westerpark, con classici olandesi e piatti da brasserie."
+  },
+  "text": {
+   "en": "Every day 10am–midnight (Fri–Sat till 1am); kitchen 10am–3pm and 5–10pm",
+   "it": "Tutti i giorni 10:00–24:00 (ven–sab fino all'1); cucina 10:00–15:00 e 17:00–22:00"
+  },
+  "link": "https://www.cafeamsterdam.nl/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "17:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-foodhallen",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Foodhallen",
+   "it": "Foodhallen"
+  },
+  "where": "Hannie Dankbaarpassage 16 (De Hallen, Bellamyplein)",
+  "q": "Foodhallen, Hannie Dankbaarpassage 16 (De Hallen, Bellamyplein), Amsterdam",
+  "blurb": {
+   "en": "Indoor food hall in a former tram depot in Oud-West, with some twenty stalls (bitterballen, dim sum, tacos, pizza) and bars under one roof. Good on a rainy day.",
+   "it": "Food hall coperta in un ex deposito dei tram a Oud-West, con una ventina di banchi (bitterballen, dim sum, tacos, pizza) e bar sotto lo stesso tetto. Ottima quando piove."
+  },
+  "text": {
+   "en": "Every day noon–11pm (shorter on some holidays)",
+   "it": "Tutti i giorni 12:00–23:00 (orari ridotti in alcuni festivi)"
+  },
+  "link": "https://www.foodhallen.nl/amsterdam/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-sampurna",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "indonesian",
+  "sync": true,
+  "title": {
+   "en": "Sampurna",
+   "it": "Sampurna"
+  },
+  "where": "Singel 498",
+  "q": "Sampurna, Singel 498, Amsterdam",
+  "blurb": {
+   "en": "Long-running Indonesian restaurant beside the Flower Market, a classic place to try a rijsttafel, the many-dish Dutch-Indonesian feast. Walk-ins welcome.",
+   "it": "Storico ristorante indonesiano accanto al Mercato dei Fiori, un classico per provare la rijsttafel, il banchetto olandese-indonesiano di tanti piattini. Si entra anche senza prenotare."
+  },
+  "text": {
+   "en": "Lunch and dinner every day noon–10:30pm",
+   "it": "Pranzo e cena tutti i giorni 12:00–22:30"
+  },
+  "link": "https://sampurna.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
+  "id": "ams-indrapura",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "indonesian",
+  "sync": true,
+  "title": {
+   "en": "Indrapura",
+   "it": "Indrapura"
+  },
+  "where": "Rembrandtplein 40",
+  "q": "Indrapura, Rembrandtplein 40, Amsterdam",
+  "blurb": {
+   "en": "Indonesian restaurant on the Rembrandtplein, serving saté, gado gado and full rijsttafels from lunchtime. The bar stays open after the kitchen closes.",
+   "it": "Ristorante indonesiano sul Rembrandtplein, con saté, gado gado e rijsttafel complete già da pranzo. Il bar resta aperto dopo la chiusura della cucina."
+  },
+  "text": {
+   "en": "Every day noon–midnight; kitchen until 10:30pm",
+   "it": "Tutti i giorni 12:00–24:00; cucina fino alle 22:30"
+  },
+  "link": "https://www.indrapura.nl/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
+  "id": "ams-spang-makandra",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "surinamese",
+  "sync": true,
+  "title": {
+   "en": "Warung Spang Makandra",
+   "it": "Warung Spang Makandra"
+  },
+  "where": "Gerard Doustraat 33",
+  "q": "Warung Spang Makandra, Gerard Doustraat 33, Amsterdam",
+  "blurb": {
+   "en": "Simple Surinamese-Javanese eatery in De Pijp, a short walk from the Albert Cuyp market: roti, saoto soup, bami and broodjes at low prices.",
+   "it": "Semplice locale surinamese-giavanese a De Pijp, a due passi dal mercato Albert Cuyp: roti, zuppa saoto, bami e panini a prezzi bassi."
+  },
+  "text": {
+   "en": "Mon–Sat 11am–10pm; Sun 1–10pm",
+   "it": "Lun–Sab 11:00–22:00; Dom 13:00–22:00"
+  },
+  "link": "https://www.spangmakandra.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "22:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "13:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-roopram-roti",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "surinamese",
+  "sync": true,
+  "title": {
+   "en": "Roopram Roti",
+   "it": "Roopram Roti"
+  },
+  "where": "Eerste van Swindenstraat 4H",
+  "q": "Roopram Roti, Eerste van Swindenstraat 4H, Amsterdam",
+  "blurb": {
+   "en": "The original Roopram, a Surinamese-Hindustani roti shop in the Dapperbuurt near the Dappermarkt: chicken or vegetable roti to eat in or take away.",
+   "it": "Il Roopram originale, rosticceria surinamese-indostana nella Dapperbuurt vicino al Dappermarkt: roti con pollo o verdure da mangiare lì o da asporto."
+  },
+  "text": {
+   "en": "Tue–Sun 2–9pm; closed Mondays. Takeaway only in the last 90 minutes",
+   "it": "Mar–Dom 14:00–21:00; chiuso il lunedì. Nell'ultima ora e mezza solo asporto"
+  },
+  "link": "https://www.roopramroti.nl/",
+  "schedules": [
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "14:00",
+    "to": "21:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-cafe-hoppe",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "brown",
+  "sync": true,
+  "title": {
+   "en": "Café Hoppe",
+   "it": "Café Hoppe"
+  },
+  "where": "Spui 18-20",
+  "q": "Café Hoppe, Spui 18-20, Amsterdam",
+  "blurb": {
+   "en": "One of the oldest brown cafés in the city (1670), with sand on the floor and a crowd spilling onto the Spui. Beer, jenever and bitterballen.",
+   "it": "Uno dei più antichi \"caffè bruni\" della città (1670), con la sabbia sul pavimento e la gente che si riversa sullo Spui. Birra, jenever e bitterballen."
+  },
+  "text": {
+   "en": "Sun–Thu 9am–1am; Fri–Sat 9am–2am",
+   "it": "Dom–Gio 9:00–1:00; Ven–Sab 9:00–2:00"
+  },
+  "link": "https://www.cafehoppe.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "23:59"
+   }
+  ]
+ },
+ {
+  "id": "ams-in-de-wildeman",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "brown",
+  "sync": true,
+  "title": {
+   "en": "In de Wildeman",
+   "it": "In de Wildeman"
+  },
+  "where": "Kolksteeg 3",
+  "q": "In de Wildeman, Kolksteeg 3, Amsterdam",
+  "blurb": {
+   "en": "Beer-tasting house in a former distillery in a lane off the Nieuwendijk, with some 18 beers on tap and a long bottle list. No music, no food beyond snacks.",
+   "it": "Birreria di degustazione in un'ex distilleria in un vicolo del Nieuwendijk, con una ventina di birre alla spina e una lunga lista di bottiglie. Niente musica, solo stuzzichini."
+  },
+  "text": {
+   "en": "Mon–Thu noon–midnight; Fri–Sat noon–1am; closed Sundays",
+   "it": "Lun–Gio 12:00–24:00; Ven–Sab 12:00–1:00; chiuso la domenica"
+  },
+  "link": "https://www.indewildeman.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "23:59"
+   }
+  ]
+ },
+ {
+  "id": "ams-cafe-brecht",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "brown",
+  "sync": true,
+  "title": {
+   "en": "Café Brecht",
+   "it": "Café Brecht"
+  },
+  "where": "Weteringschans 157",
+  "q": "Café Brecht, Weteringschans 157, Amsterdam",
+  "blurb": {
+   "en": "Cosy, book-lined living-room café near the Rijksmuseum and Paradiso, with board games, German beers and a relaxed crowd.",
+   "it": "Caffè accogliente come un salotto, pieno di libri, vicino al Rijksmuseum e al Paradiso, con giochi da tavolo, birre tedesche e un pubblico tranquillo."
+  },
+  "text": {
+   "en": "Mon–Thu 4pm–1am; Fri–Sat 1pm–2am; Sun 1pm–1am",
+   "it": "Lun–Gio 16:00–1:00; Ven–Sab 13:00–2:00; Dom 13:00–1:00"
+  },
+  "link": "https://www.cafebrecht.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "from": "16:00",
+    "to": "23:59"
+   },
+   {
+    "days": [
+     5,
+     6,
+     0
+    ],
+    "from": "13:00",
+    "to": "23:59"
+   }
+  ]
+ },
+ {
+  "id": "ams-proeflokaal-de-molen",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "brown",
+  "sync": true,
+  "title": {
+   "en": "Brouwerij 't IJ, Proeflokaal de Molen",
+   "it": "Brouwerij 't IJ, Proeflokaal de Molen"
+  },
+  "where": "Funenkade 7",
+  "q": "Brouwerij 't IJ, Proeflokaal de Molen, Funenkade 7, Amsterdam",
+  "blurb": {
+   "en": "The taproom of Amsterdam's best-known craft brewery, in the former bathhouse at the foot of the De Gooyer windmill, with a big terrace.",
+   "it": "La sala di degustazione del birrificio artigianale più noto di Amsterdam, nell'ex bagno pubblico ai piedi del mulino De Gooyer, con una grande terrazza."
+  },
+  "text": {
+   "en": "Mon–Fri 2–10pm; Sat–Sun noon–10pm",
+   "it": "Lun–Ven 14:00–22:00; Sab–Dom 12:00–22:00"
+  },
+  "link": "https://brouwerijhetij.nl/proeflokalen/proeflokaal-de-molen",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "14:00",
+    "to": "22:00"
+   },
+   {
+    "days": [
+     6,
+     0
+    ],
+    "from": "12:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-blauwe-theehuis",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "'t Blauwe Theehuis",
+   "it": "'t Blauwe Theehuis"
+  },
+  "where": "Vondelpark 5",
+  "q": "'t Blauwe Theehuis, Vondelpark 5, Amsterdam",
+  "blurb": {
+   "en": "Round 1930s teahouse in the middle of the Vondelpark, with a terrace under the trees for coffee, lunch or a beer.",
+   "it": "Padiglione rotondo degli anni Trenta in mezzo al Vondelpark, con una terrazza sotto gli alberi per un caffè, il pranzo o una birra."
+  },
+  "text": {
+   "en": "Mon–Wed 9am–6pm; Thu 9am–8pm; Fri–Sat 9:30am–8pm; Sun 9:30am–6pm",
+   "it": "Lun–Mer 9:00–18:00; Gio 9:00–20:00; Ven–Sab 9:30–20:00; Dom 9:30–18:00"
+  },
+  "link": "https://brouwerijhetij.nl/proeflokalen/t-blauwe-theehuis",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3
+    ],
+    "from": "09:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     4
+    ],
+    "from": "09:00",
+    "to": "20:00"
+   },
+   {
+    "days": [
+     5,
+     6
+    ],
+    "from": "09:30",
+    "to": "20:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "09:30",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-screaming-beans",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "Screaming Beans",
+   "it": "Screaming Beans"
+  },
+  "where": "Runstraat 6",
+  "q": "Screaming Beans, Runstraat 6, Amsterdam",
+  "blurb": {
+   "en": "Specialty coffee bar and roaster in the Nine Streets, a good stop between the canals.",
+   "it": "Caffetteria e torrefazione di specialità nelle Nove Stradine, una buona sosta tra i canali."
+  },
+  "text": {
+   "en": "Mon–Fri 8am–6pm; Sat–Sun 9am–6pm",
+   "it": "Lun–Ven 8:00–18:00; Sab–Dom 9:00–18:00"
+  },
+  "link": "https://www.screamingbeans.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "08:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-back-to-black",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "Back to Black",
+   "it": "Back to Black"
+  },
+  "where": "Weteringstraat 48",
+  "q": "Back to Black, Weteringstraat 48, Amsterdam",
+  "blurb": {
+   "en": "Small coffee bar on a quiet street by the Weteringschans, roasting its own beans, with cakes from its own bakery. No reservations.",
+   "it": "Piccolo bar del caffè in una via tranquilla vicino alla Weteringschans, con chicchi tostati in proprio e dolci del suo forno. Non si prenota."
+  },
+  "text": {
+   "en": "Mon–Fri 8am–6pm; Sat–Sun 9am–6pm",
+   "it": "Lun–Ven 8:00–18:00; Sab–Dom 9:00–18:00"
+  },
+  "link": "https://www.backtoblackcoffee.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "08:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-bakers-roasters",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "Bakers & Roasters",
+   "it": "Bakers & Roasters"
+  },
+  "where": "Eerste Jacob van Campenstraat 54",
+  "q": "Bakers & Roasters, Eerste Jacob van Campenstraat 54, Amsterdam",
+  "blurb": {
+   "en": "Brunch café in De Pijp with big breakfasts and good coffee; expect a queue at weekends (there is a virtual waitlist).",
+   "it": "Caffè da brunch a De Pijp con colazioni abbondanti e buon caffè; nel weekend c'è la fila (con lista d'attesa virtuale)."
+  },
+  "text": {
+   "en": "Mon–Fri 8:30am–3pm; Sat–Sun 8:30am–4pm. Closed on King's Day, 25–26 Dec and 1 Jan",
+   "it": "Lun–Ven 8:30–15:00; Sab–Dom 8:30–16:00. Chiuso per la Festa del Re, il 25–26 dicembre e il 1° gennaio"
+  },
+  "link": "https://www.bakersandroasters.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "08:30",
+    "to": "15:00",
+    "exceptDates": [
+     "01-01",
+     "04-27",
+     "12-25",
+     "12-26"
+    ]
+   },
+   {
+    "days": [
+     6,
+     0
+    ],
+    "from": "08:30",
+    "to": "16:00",
+    "exceptDates": [
+     "01-01",
+     "04-27",
+     "12-25",
+     "12-26"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ams-winkel-43",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "bakery",
+  "sync": true,
+  "title": {
+   "en": "Winkel 43",
+   "it": "Winkel 43"
+  },
+  "where": "Noordermarkt 43",
+  "q": "Winkel 43, Noordermarkt 43, Amsterdam",
+  "blurb": {
+   "en": "Corner café on the Noordermarkt famous for its tall, warm Dutch apple pie with whipped cream. Opens early on market days (Monday and Saturday).",
+   "it": "Caffè d'angolo sul Noordermarkt famoso per la sua alta torta di mele olandese servita tiepida con panna. Apre presto nei giorni di mercato (lunedì e sabato)."
+  },
+  "text": {
+   "en": "Mon 7am–1am; Tue–Thu 8am–1am; Fri 8am–2am; Sat 7am–2am; Sun 9am–1am",
+   "it": "Lun 7:00–1:00; Mar–Gio 8:00–1:00; Ven 8:00–2:00; Sab 7:00–2:00; Dom 9:00–1:00"
+  },
+  "link": "https://www.winkel43.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     6
+    ],
+    "from": "07:00",
+    "to": "23:59"
+   },
+   {
+    "days": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "08:00",
+    "to": "23:59"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "09:00",
+    "to": "23:59"
+   }
+  ]
+ },
+ {
+  "id": "ams-van-stapele",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "bakery",
+  "sync": true,
+  "title": {
+   "en": "Van Stapele Koekmakerij",
+   "it": "Van Stapele Koekmakerij"
+  },
+  "where": "Rokin 17",
+  "q": "Van Stapele Koekmakerij, Rokin 17, Amsterdam",
+  "blurb": {
+   "en": "A shop that bakes one thing: a dark chocolate cookie with a white chocolate centre, warm from the oven. Come before noon to avoid the queue.",
+   "it": "Un negozio che cuoce una cosa sola: un biscotto al cioccolato fondente con cuore di cioccolato bianco, caldo di forno. Meglio prima di mezzogiorno per evitare la fila."
+  },
+  "text": {
+   "en": "Every day from 10am, cookies guaranteed until 4pm (then while they last, usually until 6pm). Closed 1 Jan, 27 Apr, 25–26 Dec",
+   "it": "Tutti i giorni dalle 10:00, biscotti garantiti fino alle 16:00 (poi fino a esaurimento, di solito fino alle 18:00). Chiuso 1° gennaio, 27 aprile, 25–26 dicembre"
+  },
+  "link": "https://vanstapele.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "16:00",
+    "exceptDates": [
+     "01-01",
+     "04-27",
+     "12-25",
+     "12-26"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ams-lanskroon",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "bakery",
+  "sync": true,
+  "title": {
+   "en": "Lanskroon",
+   "it": "Lanskroon"
+  },
+  "where": "Singel 385",
+  "q": "Lanskroon, Singel 385, Amsterdam",
+  "blurb": {
+   "en": "Old bakery on the Singel known for its large fresh stroopwafels (the caramel waffle cookie), with a few tables for coffee.",
+   "it": "Vecchia pasticceria sul Singel nota per i suoi grandi stroopwafel freschi (la cialda al caramello), con qualche tavolino per il caffè."
+  },
+  "text": {
+   "en": "Mon–Thu 9am–5pm; Fri–Sat 9am–5:30pm; Sun 10am–5:30pm",
+   "it": "Lun–Gio 9:00–17:00; Ven–Sab 9:00–17:30; Dom 10:00–17:30"
+  },
+  "link": "https://www.lanskroon.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "from": "09:00",
+    "to": "17:00"
+   },
+   {
+    "days": [
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "17:30"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "10:00",
+    "to": "17:30"
+   }
+  ]
+ },
+ {
+  "id": "ams-holtkamp",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "bakery",
+  "sync": true,
+  "title": {
+   "en": "Patisserie Holtkamp",
+   "it": "Patisserie Holtkamp"
+  },
+  "where": "Vijzelgracht 15",
+  "q": "Patisserie Holtkamp, Vijzelgracht 15, Amsterdam",
+  "blurb": {
+   "en": "Historic pastry shop with an Art Deco front, famous for its shrimp and veal kroketten as well as its cakes. Takeaway only.",
+   "it": "Storica pasticceria con la facciata Art Déco, famosa per le sue kroketten di gamberetti e di vitello oltre che per i dolci. Solo da asporto."
+  },
+  "text": {
+   "en": "Mon–Fri 8:30am–6pm; Sat 8:30am–5pm; closed Sundays",
+   "it": "Lun–Ven 8:30–18:00; Sab 8:30–17:00; chiuso la domenica"
+  },
+  "link": "https://www.patisserieholtkamp.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "08:30",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "08:30",
+    "to": "17:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-vleminckx",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "fries",
+  "sync": true,
+  "title": {
+   "en": "Vleminckx de Sausmeester",
+   "it": "Vleminckx de Sausmeester"
+  },
+  "where": "Voetboogstraat 33",
+  "q": "Vleminckx de Sausmeester, Voetboogstraat 33, Amsterdam",
+  "blurb": {
+   "en": "Tiny hatch near the Spui selling Belgian-style fries in paper cones with a long list of sauces since 1957. The queue moves fast.",
+   "it": "Minuscolo sportello vicino allo Spui che vende patatine alla belga in coni di carta con una lunga lista di salse dal 1957. La fila scorre veloce."
+  },
+  "text": {
+   "en": "Every day 11am–7pm; Thursday till 8pm",
+   "it": "Tutti i giorni 11:00–19:00; giovedì fino alle 20:00"
+  },
+  "link": "https://vleminckxdesausmeester.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     0
+    ],
+    "from": "11:00",
+    "to": "19:00"
+   },
+   {
+    "days": [
+     4
+    ],
+    "from": "11:00",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "ams-upstairs",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pancakes",
+  "sync": true,
+  "title": {
+   "en": "Pannenkoekenhuis Upstairs",
+   "it": "Pannenkoekenhuis Upstairs"
+  },
+  "where": "Grimburgwal 2",
+  "q": "Pannenkoekenhuis Upstairs, Grimburgwal 2, Amsterdam",
+  "blurb": {
+   "en": "A handful of tables up a very steep staircase in a narrow canal house, serving Dutch pancakes sweet and savoury.",
+   "it": "Pochi tavoli in cima a una scala ripidissima in una stretta casa sul canale, con pancake olandesi dolci e salati."
+  },
+  "text": {
+   "en": "Mon–Sat noon–6pm; Sun noon–5pm",
+   "it": "Lun–Sab 12:00–18:00; Dom 12:00–17:00"
+  },
+  "link": "https://www.upstairspannenkoeken.nl/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "12:00",
+    "to": "17:00"
+   }
+  ]
+ }
+]
