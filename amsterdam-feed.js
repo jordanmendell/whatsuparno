@@ -6,7 +6,7 @@
 //   It already covers Paradiso, Melkweg, the Stadsschouwburg (ITA), the Opera & Ballet, Muziekgebouw, Carré and De Balie.
 // - The Concertgebouw and BIMHUIS are read directly (complete programmes, halls, prices); they come first in the sources list so the
 //   same concert from I amsterdam is dropped as a duplicate (fuzzyDedupe on the I amsterdam source).
-// Not used: amsterdam.nl (403 for servers), Muziekgebouw and Kriterion (bot checks), The Movies (blocks AI crawlers in robots.txt).
+// Not used: amsterdam.nl (403 for servers), Muziekgebouw and Kriterion (bot checks); The Movies, Filmhallen and SPUI25 block AI crawlers in robots.txt. Not yet read: Rialto, FC Hyena, LAB111, Pakhuis de Zwijger.
 // Amsterdam keeps the same clock as Rome (CET/CEST, same summer-time dates), so the feed's Rome-time helpers give the right days.
 
 const TZ = 'Europe/Amsterdam';
@@ -218,5 +218,81 @@ async function orgelparkEvents(src, now, h) {
   return orgelparkListing(await h.fetchText(src.url), h, h.today(now)).filter((e) => !skip || !skip.test(e.title));
 }
 
-const READERS = { concertgebouw: concertgebouwEvents, bimhuis: bimhuisEvents, iamsterdam: iamsterdamEvents, orgelpark: orgelparkEvents };
-module.exports = { READERS, cgListing, cgEnd, bimListing, iamsListing, iamsDetail, iamsTimes, nlDate, orgelparkListing };
+// ---- Eye Filmmuseum (eyefilm.nl/en/whats-on; robots.txt allows ClaudeBot by name). The page's data (escaped JSON in the Next.js payload) lists
+// every production on the programme: productionType "1" is a film ("2" workshops and kids' shows, "3" free activities and closing notices).
+// Each film's own page has "shows":[{url, startDateTime "2027-01-03 16:30" (Amsterdam time), endDateTime, cinemaRoom}] and a description.
+// Film pages are read at most `src.details` a run and again after a day (shows are added week by week). No language flags are set: the
+// page's labels say "Italian subtitles", and Eye's subtitles are Dutch or English.
+const EYE_PLACE = 'Eye Filmmuseum, IJpromenade 1';
+function eyeFilms(html) {
+  const s = String(html).replace(/\\"/g, '"'), out = new Map();
+  const uris = new Map([...s.matchAll(/"uri":"(whats-on\/([a-z0-9-]+)\/(\d+))"/g)].map((m) => [m[2], m[1]]));
+  for (const m of s.matchAll(/"typeHandle":"production","productionType":"(\d)".{0,6000}?"title":"([^"]*)","slug":"([^"]+)"/g))
+    if (m[1] === '1' && uris.has(m[3]) && !out.has(m[3])) out.set(m[3], { uri: uris.get(m[3]), title: m[2] });
+  return [...out.values()];
+}
+function eyeShows(html, h, uri) {
+  const s = String(html).replace(/\\"/g, '"'), id = (/\/(\d+)$/.exec(uri) || [])[1], out = { shows: [] };
+  const og = /<meta property="og:title" content="([^"]*)"/.exec(s), ds = /<meta name="description" content="([^"]*)"/.exec(s), img = /<meta property="og:image" content="([^"]*)"/.exec(s);
+  if (og) out.title = h.decode(og[1]).replace(/\s*\|\s*Eye Filmmuseum\s*$/, '').trim();
+  if (ds) out.desc = h.shortText(h.decode(ds[1]).replace(/\u00a0/g, ' '));
+  if (img) out.image = h.decode(img[1]);
+  for (const m of s.matchAll(/"url":"[^"]*\/(\d+)\/(\d+)","uri":"[^"]*","slug":[^,]*,"title":"[^"]*","label":"[^"]*","startDateTime":"(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})","endDateTime":"(?:\d{4}-\d{2}-\d{2} (\d{2}:\d{2}))?"[^}]*?"cinemaRoom":"([^"]*)"/g))
+    if (m[1] === id) out.shows.push({ date: m[3], from: m[4], to: m[5] || '', room: m[6], url: 'https://www.eyefilm.nl/en/' + uri + '/' + m[2] });
+  return out;
+}
+const eyeMemo = new Map();
+async function eyeEvents(src, now, h) {
+  const today = h.today(now), last = h.addDays(today, src.days || 30), stale = now.getTime() - 864e5, out = [];
+  let fetched = 0;
+  for (const f of eyeFilms(await h.fetchText(src.url))) {
+    const url = 'https://www.eyefilm.nl/en/' + f.uri;
+    let d = h.pageKnown.get(url) || eyeMemo.get(url);
+    if ((!d || !(Date.parse(d.at) > stale)) && fetched < (src.details || 120)) {
+      fetched++;
+      try { d = { src: url, at: now.toISOString(), ...eyeShows(await h.fetchText(url), h, f.uri) }; eyeMemo.set(url, d); } catch { /* keep the last read */ }
+      await sleep(400);
+    }
+    if (!d) continue;
+    let first = true;
+    for (const x of d.shows || []) {
+      if (x.date < today || x.date > last) continue;
+      out.push({ uid: ('eye|' + x.url).slice(0, 200), title: (d.title || f.title).slice(0, 120), date: x.date, endDate: x.date, from: x.from, to: x.to > x.from ? x.to : '',
+        where: x.room ? x.room + ', ' + EYE_PLACE : EYE_PLACE, url, desc: d.desc || '', category: 'film', noLang: true, ...(d.image ? { image: d.image } : {}), ...(first ? { page: d } : {}) });
+      first = false;
+    }
+  }
+  return out;
+}
+
+// ---- De Balie (debalie.nl): talks, debates and films at the Leidseplein. WordPress post type "vo-programme"; each programme's address ends in its
+// date ("…-12-01-2027/"), and its page gives "di 12 januari / 20:00 / Grote Zaal" and a description. Mostly in Dutch. Category 45 is Cinema.
+const BALIE_PLACE = 'De Balie, Kleine-Gartmanplantsoen 10';
+function balieWhen(html, h) {
+  const t = clean(h, String(html).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')), m = /\b\d{1,2}\s+[a-z]+\s*\/\s*(\d{1,2}):(\d{2})\s*\/\s*([^/]{2,40}?)\s+(?:Tickets|Uitverkocht|Gratis|Aanmelden|Wachtlijst)/i.exec(t);
+  const ds = /<meta name="description" content="([^"]*)"/.exec(String(html));
+  return { from: m ? m[1].padStart(2, '0') + ':' + m[2] : '', room: m ? m[3].trim() : '', desc: ds ? h.shortText(h.decode(ds[1])) : '', sold: /\bUitverkocht\b/.test(t) };
+}
+const balieMemo = new Map();
+async function balieEvents(src, now, h) {
+  const today = h.today(now), last = h.addDays(today, src.days || 60), origin = new URL(src.url).origin, stale = now.getTime() - 2 * 864e5, out = [];
+  const list = JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/vo-programme?per_page=60&_fields=link,title,vo-programme-category'));
+  let fetched = 0;
+  for (const p of Array.isArray(list) ? list : []) {
+    const m = /-(\d{2})-(\d{2})-(\d{4})\/?$/.exec(String(p.link || '')); if (!m) continue;
+    const date = m[3] + '-' + m[2] + '-' + m[1]; if (date < today || date > last) continue;
+    let d = h.pageKnown.get(p.link) || balieMemo.get(p.link);
+    if ((!d || !(Date.parse(d.at) > stale)) && fetched < (src.details || 40)) {
+      fetched++;
+      try { d = { src: p.link, at: now.toISOString(), ...balieWhen(await h.fetchText(p.link), h) }; balieMemo.set(p.link, d); } catch { /* keep the last read */ }
+      await sleep(400);
+    }
+    const film = (p['vo-programme-category'] || []).includes(45);
+    out.push({ uid: ('balie|' + p.link).slice(0, 200), title: clean(h, (p.title || {}).rendered).slice(0, 120), date, endDate: date, from: d ? d.from : '', to: '',
+      where: d && d.room ? d.room + ', ' + BALIE_PLACE : BALIE_PLACE, url: p.link, desc: d ? d.desc : '', category: film ? 'film' : 'talks', ...(film ? { noLang: true } : {}), ...(d ? { page: d } : {}) });
+  }
+  return out;
+}
+
+const READERS = { concertgebouw: concertgebouwEvents, bimhuis: bimhuisEvents, iamsterdam: iamsterdamEvents, orgelpark: orgelparkEvents, eye: eyeEvents, balie: balieEvents };
+module.exports = { READERS, cgListing, cgEnd, bimListing, iamsListing, iamsDetail, iamsTimes, nlDate, orgelparkListing, eyeFilms, eyeShows, balieWhen };

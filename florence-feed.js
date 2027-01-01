@@ -1205,7 +1205,7 @@ function filmLanguage(text) {
 function markFilmLanguages(events) {
   let n = 0;
   for (const e of events) {
-    if (!e || e.category !== 'film') continue;
+    if (!e || e.category !== 'film' || e.noLang) continue;   // noLang: a source whose subtitles aren't Italian (Amsterdam's Eye)
     const f = filmLanguage(e.desc);
     if (!f) continue;
     if (f.ov) { if (!e.ov) { e.ov = true; n++; } if (f.lang && !e.ov_lang && !/^ital/i.test(f.lang)) { e.ov_lang = f.lang; e.ov_lang_it = f.lang_it; e.lang_from = 'listing'; } }

@@ -12,6 +12,19 @@
     "hideSource": true
   },
   {
+    "name": "Eye Filmmuseum",
+    "type": "eye",
+    "url": "https://www.eyefilm.nl/en/whats-on",
+    "hideSource": true
+  },
+  {
+    "name": "De Balie",
+    "type": "balie",
+    "url": "https://debalie.nl/programma/",
+    "hideSource": true,
+    "fuzzyDedupe": true
+  },
+  {
     "name": "Westerkerk",
     "type": "tribe",
     "url": "https://westerkerk.nl/",
