@@ -1,0 +1,36 @@
+[
+  {
+    "id": "angelus",
+    "title": "Angelus con il Papa in Piazza San Pietro",
+    "title_en": "The Pope's Angelus in St Peter's Square",
+    "repeat": { "days": [0] },
+    "from": "12:00",
+    "where": "Piazza San Pietro",
+    "url": "https://www.vatican.va/content/vatican/it.html",
+    "category": "church",
+    "desc": "Ogni domenica a mezzogiorno il Papa si affaccia dalla finestra del Palazzo Apostolico per la preghiera dell'Angelus (il Regina Coeli nel tempo di Pasqua) e un breve discorso. Ingresso libero in piazza, senza biglietto, dopo i controlli di sicurezza. Nelle settimane in cui il Papa è fuori Roma non si tiene: controlla il calendario sul sito del Vaticano.",
+    "desc_en": "Every Sunday at noon the Pope appears at the window of the Apostolic Palace for the Angelus prayer (the Regina Coeli in Eastertime) and a short talk. Free, no ticket: just go through the security check into the square. It doesn't take place when the Pope is away from Rome, so check the Vatican calendar."
+  },
+  {
+    "id": "udienza-generale",
+    "title": "Udienza generale del Papa",
+    "title_en": "The Pope's General Audience",
+    "repeat": { "days": [3], "exceptMonths": [7] },
+    "where": "Piazza San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "category": "church",
+    "desc": "Il mercoledì mattina il Papa incontra i fedeli in Piazza San Pietro o, con il freddo, nell'Aula Paolo VI: catechesi in italiano, saluti in più lingue e benedizione. I biglietti sono gratuiti e si ritirano all'ingresso dell'Aula Paolo VI il giorno prima (15–19) o la mattina stessa (7–10). Di solito sospesa a luglio; controlla sempre il calendario della Prefettura.",
+    "desc_en": "On Wednesday mornings the Pope meets pilgrims in St Peter's Square or, in cold weather, in the Paul VI Hall: a talk in Italian, greetings in several languages and a blessing. Tickets are free, collected at the entrance to the Paul VI Hall the day before (3–7pm) or that morning (7–10am). Usually no audiences in July; always check the Prefecture's calendar."
+  },
+  {
+    "id": "sant-antonio-abate-2027",
+    "title": "Sant'Antonio Abate: la benedizione degli animali",
+    "title_en": "St Anthony the Abbot: the blessing of the animals",
+    "date": "2027-01-17",
+    "where": "Chiesa di Sant'Eusebio, Piazza Vittorio Emanuele II",
+    "url": "https://www.turismoroma.it/it/page/gennaio-roma-appuntamento-con-la-tradizione-di-ieri-e-di-oggi",
+    "category": "festival",
+    "desc": "Il 17 gennaio, festa del patrono degli animali, i romani portano cani, gatti, conigli e a volte cavalli e animali da fattoria a farsi benedire davanti alla chiesa di Sant'Eusebio all'Esquilino, una tradizione antica e molto amata. Orari della giornata non ancora annunciati.",
+    "desc_en": "On 17 January, the feast of the patron saint of animals, Romans bring dogs, cats, rabbits and sometimes horses and farm animals to be blessed outside the church of Sant'Eusebio on the Esquiline, an old and much-loved tradition. Times for the day not announced yet."
+  }
+]

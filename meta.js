@@ -22,7 +22,7 @@ const CAT_PAGE = {
   theatre: { en: ['Theatre in {c}: plays and shows', 'Plays, dance, opera and shows on stage in {c}, with dates, times and theatres.'], it: ['Teatro a {c}: spettacoli in scena', 'Prosa, danza, opera e spettacoli in scena a {c}, con date, orari e teatri.'] },
   exhibition: { en: ['Exhibitions in {c} now', 'Art and photography exhibitions on now in {c}, with dates and venues.'], it: ['Mostre a {c} in corso', 'Mostre d\u2019arte e fotografia in corso a {c}, con date e luoghi.'] },
   museum: { en: ['Museums in {c}: opening hours', 'Museums in {c} with their opening hours and closing days.'], it: ['Musei a {c}: orari di apertura', 'I musei di {c} con orari di apertura e giorni di chiusura.'] },
-  eat: { en: ['Where to eat in {c}: trattorias, pizza, coffee', 'Hand-picked trattorias, pizzerias, lampredotto, coffee and wine bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, caff\u00e8', 'Trattorie, pizzerie, lampredotto, caff\u00e8 ed enoteche scelti a {c}, con orari di apertura e giorni di chiusura.'] },
+  eat: { en: ['Where to eat in {c}: trattorias, pizza, coffee', 'Hand-picked trattorias, pizzerias, street food, coffee and wine bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, caff\u00e8', 'Trattorie, pizzerie, cibo di strada, caff\u00e8 ed enoteche scelti a {c}, con orari di apertura e giorni di chiusura.'] },
   film: { en: ['Films and cinema in {c}', 'Film screenings, festivals and original-language cinema in {c}, with dates and times.'], it: ['Cinema e film a {c}', 'Proiezioni, rassegne e film in lingua originale a {c}, con date e orari.'] },
   talks: { en: ['Talks and lectures in {c}', 'Talks, lectures, book presentations and readings in {c}, with dates and venues.'], it: ['Incontri e conferenze a {c}', 'Incontri, conferenze, presentazioni di libri e letture a {c}, con date e luoghi.'] },
   church: { en: ['Church concerts and events in {c}', 'Concerts, organ recitals, sung services and talks in the churches of {c}, with dates and times.'], it: ['Concerti ed eventi nelle chiese di {c}', 'Concerti, organo, celebrazioni in musica e incontri nelle chiese di {c}, con date e orari.'] },
@@ -156,7 +156,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const weekly = (it.schedules || []).filter(weeklyOnly);
     const hours = () => weekly.filter((s) => s.from && s.to).map((s) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: s.days.map((d) => 'https://schema.org/' + DAY_NAMES[d]), opens: s.from, closes: s.to }));
     if (it.cat === 'eat') {
-      const o = { ...base, '@type': { coffee: 'CafeOrCoffeeShop', wine: 'BarOrPub', gelato: 'IceCreamShop', sandwiches: 'FastFoodRestaurant', lampredotto: 'FastFoodRestaurant' }[it.type] || 'Restaurant', address: placeOf(it).address };
+      const o = { ...base, '@type': { coffee: 'CafeOrCoffeeShop', wine: 'BarOrPub', gelato: 'IceCreamShop', sandwiches: 'FastFoodRestaurant', lampredotto: 'FastFoodRestaurant', street: 'FastFoodRestaurant' }[it.type] || 'Restaurant', address: placeOf(it).address };
       const h = hours(); if (h.length) o.openingHoursSpecification = h;
       return o;
     }

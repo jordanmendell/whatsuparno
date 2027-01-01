@@ -45,5 +45,26 @@
     "url": "https://www.aarome.org/events",
     "category": "talks",
     "hideSource": true
+  },
+  {
+    "name": "mentelocale.it (Rome)",
+    "type": "mentelocale",
+    "url": "https://www.mentelocale.it/roma/",
+    "fuzzyDedupe": true,
+    "hideSource": true
+  },
+  {
+    "name": "Chiesa Luterana di Roma",
+    "type": "luterana",
+    "url": "https://www.chiesaluterana.it/",
+    "citta": 56,
+    "place": "Christuskirche, Via Sicilia 70"
+  },
+  {
+    "name": "Added by hand (DanteKnows)",
+    "type": "handpicked",
+    "url": "https://danteknows.com/handpicked/rome",
+    "file": "guides/rome-handpicked.json",
+    "hideSource": true
   }
 ]

@@ -881,11 +881,12 @@ async function santaCroceEvents(src, now, known = new Map()) {
 }
 
 // Lutheran church (chiesaluterana.it): the national church's WordPress "evento" type, filtered to the Florence & Emilia-Romagna community (citta 50).
+// Other cities' communities: { citta: 56, place: "Christuskirche, Via Sicilia 70" } (56 = Roma).
 // acf.data gives the day ("13 Dicembre 2026"), the text gives the hour ("ore 17", "alle ore 10,45"). Kept: music (organ vespers, concerts, choirs) and
 // the big services (Christmas). Events held in Bologna or elsewhere are left out.
 const isLutheran = (src) => src.type === 'luterana';
 const LUTHERAN_PLACE = 'Chiesa Luterana, Lungarno Torrigiani 11';
-function lutheranEvents0(list, todayIso) {
+function lutheranEvents0(list, todayIso, place) {
   const out = [];
   for (const e of Array.isArray(list) ? list : []) {
     const title = decode0(decode0(String(e && e.title && e.title.rendered || ''))).replace(/\s+/g, ' ').trim();
@@ -896,14 +897,14 @@ function lutheranEvents0(list, todayIso) {
     const all = title + ' ' + text, music = /vespro|concert|organo|orgel|coro\b|chor|musica|cantata|recital/i.test(all), feast = churchFeast(all);
     if (!music && !feast) continue;
     const h = /\b(?:ore|um)\s+(\d{1,2})(?:[.,:](\d{2}))?/i.exec(text);
-    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a Firenze$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
-      where: LUTHERAN_PLACE, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
+    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a (Firenze|Roma)$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
+      where: place || LUTHERAN_PLACE, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
   }
   return out;
 }
 async function lutheranEvents(src, now) {
   const origin = new URL(src.url).origin, citta = src.citta || 50;
-  return lutheranEvents0(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/evento?per_page=30&citta=' + citta + '&_fields=link,title,content,acf')), romeParts(now.getTime()).date);
+  return lutheranEvents0(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/evento?per_page=30&citta=' + citta + '&_fields=link,title,content,acf')), romeParts(now.getTime()).date, src.place);
 }
 
 // The Events Calendar (WordPress plugin "tribe"): /wp-json/tribe/events/v1/events gives each event's start, end, venue (name, address, city) and cost.
@@ -948,12 +949,27 @@ async function tribeEvents(src, now) {
 // ---- Hand-picked (guides/<prefix>-handpicked.json): events added by hand in the repository, e.g. shows the other sources miss.
 // Each entry: id, title (title_en, desc_en optional: kept as they are, the translator only fills in what is missing), date, endDate, where, url, category, desc.
 const isHandpicked = (src) => src.type === 'handpicked';
-function handpickedEvents(src) {
-  const list = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, String(src.file || '').replace(/\.\.+/g, '')), 'utf8'));
+// A weekly event can carry repeat: { days: [0], until: "2027-12-31", except: ["2027-07-05"] } instead of a date: it is listed
+// on each of those weekdays in the next `ahead` days (60), as separate dated events.
+function handpickedRepeat(list, now) {
+  const out = [], today = romeParts(now.getTime()).date;
+  for (const e of list) {
+    const r = e && e.repeat;
+    if (!r || !Array.isArray(r.days)) { out.push(e); continue; }
+    for (let i = 0; i < (r.ahead || 60); i++) {
+      const d = addDays(today, i), wd = new Date(d + 'T12:00:00Z').getUTCDay();
+      if (!r.days.includes(wd) || (r.from && d < r.from) || (r.until && d > r.until) || (r.except || []).includes(d) || (r.exceptMonths || []).includes(+d.slice(5, 7))) continue;
+      out.push({ ...e, id: e.id + '-' + d, date: d, endDate: d, repeat: undefined });
+    }
+  }
+  return out;
+}
+function handpickedEvents(src, now = new Date()) {
+  const list = handpickedRepeat(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, String(src.file || '').replace(/\.\.+/g, '')), 'utf8')), now);
   if (!Array.isArray(list)) throw new Error('not an event list');
   return list.filter((e) => e && e.id && e.title && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')).map((e) => ({
     uid: 'hp-' + e.id, title: String(e.title).slice(0, 120), date: e.date, endDate: /^\d{4}-\d{2}-\d{2}$/.test(e.endDate || '') ? e.endDate : e.date,
-    from: e.from || '', to: e.to || '', where: String(e.where || '').slice(0, 160), url: e.url || '', desc: shortText(e.desc || ''), long: true,
+    from: e.from || '', to: e.to || '', where: String(e.where || '').slice(0, 160), url: e.url || '', desc: shortText(e.desc || ''), ...(e.endDate && e.endDate > e.date ? { long: true } : {}),
     ...(e.title_en ? { title_en: String(e.title_en).slice(0, 120) } : {}), ...(e.desc_en ? { desc_en: e.desc_en } : {}),
     ...(e.category ? { category: e.category } : {}), ...(e.image ? { image: e.image } : {})
   }));
@@ -1200,7 +1216,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
     if (!src || !/^https?:\/\//i.test(src.url || '') && !isHandpicked(src)) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
     try {
-      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : isSanMiniato(src) ? [await sanMiniatoEvents(src, now)] : isSantoSpirito(src) ? [await santoSpiritoEvents(src, now)] : isSantaCroce(src) ? [await santaCroceEvents(src, now, pageKnown)] : isLutheran(src) ? [await lutheranEvents(src, now)] : isTribe(src) ? [await tribeEvents(src, now)] : isSMN(src) ? [await smnEvents(src, now, pageKnown)] : isHandpicked(src) ? [handpickedEvents(src)] : [];
+      const batches = CITY_READERS[src.type] ? [await CITY_READERS[src.type](src, now, { fetchText, decode, shortText, parseIcs, addDays, today: (d) => romeParts(d.getTime()).date, pageKnown })] : isDF(src) ? [await dfEvents(src, now)] : isFOS(src) ? [await fosEvents(src, now)] : isSV(src) ? [await svEvents(src)] : isArte(src) ? [await arteEvents(src, now, known)] : isMEC(src) ? [await mecEvents(src)] : isCLC(src) ? [await clcEvents(src, now)] : isAlfieri(src) ? [await alfieriEvents(src, now)] : isOdeon(src) ? [await odeonEvents(src)] : isTatti(src) ? [await tattiEvents(src, now, tattiKnown)] : isLaPietra(src) ? [await laPietraEvents(src, now)] : isFLS(src) ? [await flsEvents(src, now, pageKnown)] : isFLA(src) ? [await flaEvents(src, now, pageKnown)] : isBIF(src) ? [await bifEvents(src, now, pageKnown)] : isFT(src) ? [await ftEvents(src, now, pageKnown)] : isSanMiniato(src) ? [await sanMiniatoEvents(src, now)] : isSantoSpirito(src) ? [await santoSpiritoEvents(src, now)] : isSantaCroce(src) ? [await santaCroceEvents(src, now, pageKnown)] : isLutheran(src) ? [await lutheranEvents(src, now)] : isTribe(src) ? [await tribeEvents(src, now)] : isSMN(src) ? [await smnEvents(src, now, pageKnown)] : isHandpicked(src) ? [handpickedEvents(src, now)] : [];
       if (!batches.length) {
         // A monthly feed ({YYYY-MM}) is read month by month. A later month that fails (no events published yet, a 404, a busy server)
         // is skipped instead of failing the whole source; only the current month has to work.

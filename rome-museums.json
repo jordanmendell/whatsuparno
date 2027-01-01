@@ -1231,5 +1231,708 @@
     "to": "16:00"
    }
   ]
+ },
+ {
+  "id": "basilica-san-pietro",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "St Peter's Basilica",
+   "it": "Basilica di San Pietro"
+  },
+  "where": "Piazza San Pietro",
+  "q": "Basilica di San Pietro, Piazza San Pietro, Roma",
+  "blurb": {
+   "en": "The mother church of Catholicism, rebuilt from 1506 over the tomb of St Peter: Michelangelo's dome, his Pietà just inside on the right, Bernini's bronze baldachin and the Chair of St Peter. Free entry through the security check under the colonnade; the dome climb is ticketed. Shoulders and knees covered.",
+   "it": "La chiesa madre del cattolicesimo, ricostruita dal 1506 sulla tomba di San Pietro: la cupola di Michelangelo, la sua Pietà subito a destra dell'ingresso, il baldacchino di bronzo e la Cattedra del Bernini. Ingresso gratuito dal controllo di sicurezza sotto il colonnato; la salita alla cupola si paga. Spalle e ginocchia coperte."
+  },
+  "text": {
+   "en": "Every day 7am–7pm (late Oct–late Mar); 7am–8pm in summer. Dome 7:30am–5pm in winter. Free entry",
+   "it": "Tutti i giorni 7–19 (fine ott–fine mar); 7–20 d'estate. Cupola 7:30–17 d'inverno. Ingresso gratuito"
+  },
+  "link": "https://www.basilicasanpietro.va/it/orari",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "07:00",
+    "to": "19:00",
+    "season": [
+     "10-26",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "07:00",
+    "to": "20:00",
+    "season": [
+     "06-01",
+     "10-25"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "san-giovanni-laterano",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of St John Lateran",
+   "it": "Basilica di San Giovanni in Laterano"
+  },
+  "where": "Piazza di San Giovanni in Laterano 4",
+  "q": "Basilica di San Giovanni in Laterano, Piazza di San Giovanni in Laterano 4, Roma",
+  "blurb": {
+   "en": "Rome's cathedral and the first of the four papal basilicas, founded by Constantine: Borromini's nave, the giant apostles, the Gothic canopy over the papal altar and the Cosmatesque cloister (ticketed). The octagonal Baptistery and the Holy Stairs are across the square.",
+   "it": "La cattedrale di Roma, la prima delle quattro basiliche papali, fondata da Costantino: la navata del Borromini, i grandi apostoli, il ciborio gotico sull'altare papale e il chiostro cosmatesco (a pagamento). Il Battistero ottagonale e la Scala Santa sono sulla piazza."
+  },
+  "text": {
+   "en": "Every day 7am–6:30pm, free. Cloister 9am–5pm, museum 9am–5:30pm",
+   "it": "Tutti i giorni 7–18:30, gratis. Chiostro 9–17, museo 9–17:30"
+  },
+  "link": "https://www.basilicasangiovanni.va/en/info-e-orari.html",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "07:00",
+    "to": "18:30"
+   }
+  ]
+ },
+ {
+  "id": "scala-santa",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Holy Stairs (Scala Santa)",
+   "it": "Scala Santa e Sancta Sanctorum"
+  },
+  "where": "Piazza di San Giovanni in Laterano 14",
+  "q": "Scala Santa, Piazza di San Giovanni in Laterano 14, Roma",
+  "blurb": {
+   "en": "The 28 marble steps that tradition says Christ climbed in Pilate's palace, brought to Rome by St Helena; pilgrims go up them on their knees (side stairs for everyone else). At the top is the Sancta Sanctorum, the popes' old private chapel.",
+   "it": "I 28 gradini di marmo che la tradizione vuole saliti da Cristo nel palazzo di Pilato, portati a Roma da Sant'Elena; i pellegrini li salgono in ginocchio (gli altri usano le scale laterali). In cima c'è il Sancta Sanctorum, l'antica cappella privata dei papi."
+  },
+  "text": {
+   "en": "Mon–Sat 6am–2pm and 3–6:30pm (till 7pm Apr–Oct); Sun and holidays 7am–2pm and 3–6:30pm (till 7pm Apr–Oct)",
+   "it": "Lun–Sab 6–14 e 15–18:30 (fino alle 19 apr–ott); dom e festivi 7–14 e 15–18:30 (fino alle 19 apr–ott)"
+  },
+  "link": "https://www.basilicasangiovanni.va/en/info-e-orari.html",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "06:00",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "15:00",
+    "to": "18:30",
+    "season": [
+     "11-01",
+     "03-31"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "15:00",
+    "to": "19:00",
+    "season": [
+     "04-01",
+     "10-31"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "07:00",
+    "to": "14:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "15:00",
+    "to": "18:30",
+    "season": [
+     "11-01",
+     "03-31"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "15:00",
+    "to": "19:00",
+    "season": [
+     "04-01",
+     "10-31"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "santa-maria-maggiore",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of Santa Maria Maggiore",
+   "it": "Basilica di Santa Maria Maggiore"
+  },
+  "where": "Piazza di Santa Maria Maggiore",
+  "q": "Basilica di Santa Maria Maggiore, Piazza di Santa Maria Maggiore, Roma",
+  "blurb": {
+   "en": "The great basilica of the Virgin on the Esquiline, near Termini: 5th-century mosaics along the nave and on the triumphal arch, a coffered ceiling gilded, it is said, with the first gold from the Americas, and the tomb of Bernini. Pope Francis is buried here.",
+   "it": "La grande basilica della Vergine sull'Esquilino, vicino a Termini: mosaici del V secolo lungo la navata e sull'arco trionfale, il soffitto a cassettoni dorato, si dice, con il primo oro delle Americhe, e la tomba del Bernini. Qui è sepolto papa Francesco."
+  },
+  "text": {
+   "en": "Every day 7am–6:45pm, free",
+   "it": "Tutti i giorni 7–18:45, gratis"
+  },
+  "link": "https://press.vatican.va/various/basiliche/sm_maggiore/en/vita_liturgica/informazioni.htm",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "07:00",
+    "to": "18:45"
+   }
+  ]
+ },
+ {
+  "id": "san-paolo-fuori-le-mura",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of St Paul Outside the Walls",
+   "it": "Basilica di San Paolo fuori le Mura"
+  },
+  "where": "Piazzale San Paolo 1",
+  "q": "Basilica di San Paolo fuori le Mura, Piazzale San Paolo 1, Roma",
+  "blurb": {
+   "en": "The papal basilica over the tomb of St Paul on Via Ostiense, rebuilt after the fire of 1823: a vast nave of granite columns, portrait medallions of every pope, Arnolfo di Cambio's canopy and a 13th-century cloister with twisted, mosaic-inlaid columns (cloister €4). Metro B Basilica San Paolo.",
+   "it": "La basilica papale sulla tomba di San Paolo, sulla via Ostiense, ricostruita dopo l'incendio del 1823: un'immensa navata di colonne di granito, i medaglioni con i ritratti di tutti i papi, il ciborio di Arnolfo di Cambio e un chiostro del Duecento con colonnine tortili a mosaico (chiostro 4 €). Metro B Basilica San Paolo."
+  },
+  "text": {
+   "en": "Every day 7am–6:30pm, free. Cloister 9am–5:30pm (€4)",
+   "it": "Tutti i giorni 7–18:30, gratis. Chiostro 9–17:30 (4 €)"
+  },
+  "link": "https://basilicasanpaolo.org/en/timetable",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "07:00",
+    "to": "18:30"
+   }
+  ]
+ },
+ {
+  "id": "san-clemente",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of San Clemente",
+   "it": "Basilica di San Clemente"
+  },
+  "where": "Piazza di San Clemente",
+  "q": "Basilica di San Clemente, Via Labicana 95, Roma",
+  "blurb": {
+   "en": "Three layers of Rome in one place, near the Colosseum: a 12th-century church with a golden apse mosaic, below it a 4th-century basilica with early medieval frescoes, and at the bottom a Roman house and a temple of Mithras with an underground stream. The church is free; the excavations need a ticket booked online (€10).",
+   "it": "Tre strati di Roma in un solo luogo, vicino al Colosseo: una chiesa del XII secolo con il mosaico d'oro dell'abside, sotto una basilica del IV secolo con affreschi altomedievali, e in fondo una casa romana e un mitreo con un corso d'acqua sotterraneo. La chiesa è gratuita; gli scavi si prenotano online (10 €)."
+  },
+  "text": {
+   "en": "Mon–Sat 9am–12:30pm and 2–6pm; Sun and holidays 12–6pm (last entry 30 min before)",
+   "it": "Lun–Sab 9–12:30 e 14–18; dom e festivi 12–18 (ultimo ingresso mezz'ora prima)"
+  },
+  "link": "https://www.basilicasanclemente.com/orari-e-info/",
+  "price": 1000,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "12:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "14:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "12:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "santa-cecilia",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of Santa Cecilia in Trastevere",
+   "it": "Basilica di Santa Cecilia in Trastevere"
+  },
+  "where": "Piazza di Santa Cecilia 22",
+  "q": "Basilica di Santa Cecilia in Trastevere, Piazza di Santa Cecilia 22, Roma",
+  "blurb": {
+   "en": "The church over the house of St Cecilia, patron of music: Stefano Maderno's marble statue of her body as it was found in 1599, a 9th-century apse mosaic, and Pietro Cavallini's Last Judgement fresco in the nuns' choir upstairs (ask at the door; small fee). The crypt shows the Roman rooms below.",
+   "it": "La chiesa sulla casa di Santa Cecilia, patrona della musica: la statua di marmo di Stefano Maderno che la ritrae come fu ritrovata nel 1599, il mosaico dell'abside del IX secolo e il Giudizio Universale di Pietro Cavallini nel coro delle monache al piano di sopra (si chiede alla porta; piccolo contributo). La cripta mostra gli ambienti romani sottostanti."
+  },
+  "text": {
+   "en": "Mon–Sat 10am–12:30pm and 4–6pm; Sun and holidays 11:30am–12:30pm and 4–6pm",
+   "it": "Lun–Sab 10–12:30 e 16–18; dom e festivi 11:30–12:30 e 16–18"
+  },
+  "link": "https://www.turismoroma.it/it/luoghi/basilica-di-santa-cecilia-trastevere",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "10:00",
+    "to": "12:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "16:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "11:30",
+    "to": "12:30"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "16:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "chiesa-del-gesu",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Church of the Gesù",
+   "it": "Chiesa del Gesù"
+  },
+  "where": "Piazza del Gesù",
+  "q": "Chiesa del Santissimo Nome di Gesù, Piazza del Gesù, Roma",
+  "blurb": {
+   "en": "The mother church of the Jesuits, the model for Baroque churches everywhere: Baciccio's ceiling fresco spilling over its frame, the lapis-lazuli altar of St Ignatius, and at 5:30pm a short show in which the altarpiece slides away to reveal his statue. Free.",
+   "it": "La chiesa madre dei Gesuiti, modello di tante chiese barocche: l'affresco della volta del Baciccio che esce dalla cornice, l'altare di Sant'Ignazio con il lapislazzuli e, alle 17:30, la breve 'macchina barocca' in cui la pala scorre e svela la statua del santo. Gratis."
+  },
+  "text": {
+   "en": "Winter: Mon–Fri 7:30am–12:30pm and 4:30–7:30pm, Sat 7:30am–12:30pm and 4:30–8pm, Sun 8:30am–1:30pm and 4:30–8pm. Summer: mornings till 12, afternoons from 5pm",
+   "it": "Inverno: lun–ven 7:30–12:30 e 16:30–19:30, sab 7:30–12:30 e 16:30–20, dom 8:30–13:30 e 16:30–20. Estate: mattina fino alle 12, pomeriggio dalle 17"
+  },
+  "link": "https://www.chiesadelgesu.org/",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "07:30",
+    "to": "12:30",
+    "season": [
+     "10-01",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "16:30",
+    "to": "19:30",
+    "season": [
+     "10-01",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "07:30",
+    "to": "12:30",
+    "season": [
+     "10-01",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     6
+    ],
+    "from": "16:30",
+    "to": "20:00",
+    "season": [
+     "10-01",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:30",
+    "to": "13:30",
+    "season": [
+     "10-01",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "16:30",
+    "to": "20:00",
+    "season": [
+     "10-01",
+     "05-31"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "07:30",
+    "to": "12:00",
+    "season": [
+     "06-01",
+     "09-30"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "17:00",
+    "to": "19:30",
+    "season": [
+     "06-01",
+     "09-30"
+    ]
+   },
+   {
+    "days": [
+     6,
+     0
+    ],
+    "from": "17:00",
+    "to": "20:00",
+    "season": [
+     "06-01",
+     "09-30"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "san-pietro-in-vincoli",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "San Pietro in Vincoli (Michelangelo's Moses)",
+   "it": "San Pietro in Vincoli (il Mosè di Michelangelo)"
+  },
+  "where": "Piazza di San Pietro in Vincoli 4",
+  "q": "Basilica di San Pietro in Vincoli, Piazza di San Pietro in Vincoli 4, Roma",
+  "blurb": {
+   "en": "A quiet basilica near the Colosseum that keeps the chains said to have bound St Peter, under the high altar, and the tomb of Pope Julius II with Michelangelo's Moses, horned and seated, flanked by his Leah and Rachel. Free; coin-operated lights on the tomb.",
+   "it": "Una basilica tranquilla vicino al Colosseo che custodisce le catene che avrebbero legato San Pietro, sotto l'altare maggiore, e la tomba di Giulio II con il Mosè di Michelangelo, seduto e con le corna, tra Lia e Rachele. Gratis; luce a monete sulla tomba."
+  },
+  "text": {
+   "en": "Mon–Sat 7am–12:20pm and 3–5:50pm (till 6:50pm in summer time); Sun and holidays 9am–12pm and 3–5:50pm (till 6:50pm in summer time)",
+   "it": "Lun–Sab 7–12:20 e 15–17:50 (fino alle 18:50 con l'ora legale); dom e festivi 9–12 e 15–17:50 (fino alle 18:50 con l'ora legale)"
+  },
+  "link": "https://www.lateranensi.org/sanpietroinvincoli",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:00",
+    "to": "12:20"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "09:00",
+    "to": "12:00"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "15:00",
+    "to": "17:50",
+    "season": [
+     "10-27",
+     "03-27"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "15:00",
+    "to": "18:50",
+    "season": [
+     "03-28",
+     "10-26"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "santa-maria-in-cosmedin",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Santa Maria in Cosmedin (Mouth of Truth)",
+   "it": "Santa Maria in Cosmedin (Bocca della Verità)"
+  },
+  "where": "Piazza della Bocca della Verità 18",
+  "q": "Basilica di Santa Maria in Cosmedin, Piazza della Bocca della Verità 18, Roma",
+  "blurb": {
+   "en": "A small early medieval church by the Circus Maximus with a Romanesque bell tower and Cosmatesque floor; in its porch is the Bocca della Verità, the ancient marble mask said to bite the hand of a liar. Today the Greek-Catholic (Melkite) church of Rome; Divine Liturgy on Sundays at 10:30.",
+   "it": "Una piccola chiesa altomedievale accanto al Circo Massimo, con campanile romanico e pavimento cosmatesco; nel portico c'è la Bocca della Verità, l'antico mascherone di marmo che morderebbe la mano dei bugiardi. Oggi chiesa greco-melchita di Roma; Divina Liturgia la domenica alle 10:30."
+  },
+  "text": {
+   "en": "Every day 9:30am–5:50pm; closed 1 January",
+   "it": "Tutti i giorni 9:30–17:50; chiuso il 1° gennaio"
+  },
+  "link": "https://cosmedin.org/contact-us/",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:30",
+    "to": "17:50",
+    "exceptDates": [
+     "01-01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "santa-prassede",
+  "kind": "event",
+  "cat": "museum",
+  "icon": "museum",
+  "sync": true,
+  "title": {
+   "en": "Basilica of Santa Prassede",
+   "it": "Basilica di Santa Prassede"
+  },
+  "where": "Via di Santa Prassede 9a",
+  "q": "Basilica di Santa Prassede, Via di Santa Prassede 9a, Roma",
+  "blurb": {
+   "en": "A 9th-century church a few steps from Santa Maria Maggiore with the finest Byzantine mosaics in Rome: the apse, and the Chapel of St Zeno, gold from floor to ceiling (bring a coin for the light). It also keeps a fragment of the column of Christ's flagellation. Visits stop during services.",
+   "it": "Una chiesa del IX secolo a due passi da Santa Maria Maggiore con i più bei mosaici bizantini di Roma: l'abside e la Cappella di San Zenone, d'oro dal pavimento alla volta (una moneta per la luce). Custodisce anche un frammento della colonna della flagellazione. Visite sospese durante le funzioni."
+  },
+  "text": {
+   "en": "Every day 9am–12:30pm and 3–6pm",
+   "it": "Tutti i giorni 9–12:30 e 15–18"
+  },
+  "link": "https://santaprassede.wordpress.com",
+  "price": 0,
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "09:00",
+    "to": "12:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "15:00",
+    "to": "18:00"
+   }
+  ]
  }
 ]

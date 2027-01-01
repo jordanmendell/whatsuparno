@@ -20,7 +20,11 @@
         "Per pranzo, i mercati coperti di Testaccio e Trionfale hanno banchi di cibo da strada oltre a frutta e verdura. Novembre di solito è il mese più piovoso. Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
       ]
     },
-    "covered": ["rm-testaccio", "rm-trionfale", "rm-esquilino"]
+    "covered": [
+      "rm-testaccio",
+      "rm-trionfale",
+      "rm-esquilino"
+    ]
   },
   "sunday": {
     "en": {
@@ -91,5 +95,131 @@
   "freeSunday": {
     "en": "Sunday {date} is the first Sunday of the month: the state museums and sites, including the Colosseum, Roman Forum and Palatine, the Galleria Borghese and Castel Sant'Angelo, are usually free with Domenica al museo, several of them with booking.",
     "it": "Domenica {date} è la prima domenica del mese: musei e siti statali, tra cui Colosseo, Foro Romano e Palatino, Galleria Borghese e Castel Sant'Angelo, di solito sono gratuiti con Domenica al museo, alcuni su prenotazione."
+  },
+  "months": {
+    "1": {
+      "en": [
+        "January is low season in Rome: short queues at the Vatican and the Colosseum, crisp blue days and cold evenings, usually around 3 to 13°C.",
+        "The Befana fair in Piazza Navona ends on 6 January, Epiphany, when a costumed procession walks down Via della Conciliazione to St Peter's. On 17 January, St Anthony the Abbot's day, pets and farm animals are blessed outside Sant'Eusebio near Piazza Vittorio. The winter sales (saldi) start in the first days of the month."
+      ],
+      "it": [
+        "Gennaio è bassa stagione a Roma: file corte in Vaticano e al Colosseo, giornate limpide e serate fredde, di solito tra 3 e 13°C.",
+        "La fiera della Befana a piazza Navona si chiude il 6 gennaio, Epifania, quando un corteo in costume percorre via della Conciliazione fino a San Pietro. Il 17 gennaio, Sant'Antonio Abate, davanti a Sant'Eusebio, vicino a piazza Vittorio, si benedicono animali di casa e da cortile. I saldi invernali iniziano nei primi giorni del mese."
+      ]
+    },
+    "2": {
+      "en": [
+        "February is still quiet and cool, around 4 to 14°C, with some of the year's clearest light. A good month for the big museums and for the long winter exhibitions.",
+        "Carnival in Rome is mostly for children, in costume and throwing confetti in the piazzas and Villa Borghese on the last days before Lent. It's also the heart of artichoke season: carciofi alla romana and alla giudia are on every trattoria menu."
+      ],
+      "it": [
+        "Febbraio è ancora tranquillo e fresco, tra 4 e 14°C, con alcune delle luci più limpide dell'anno. Un buon mese per i grandi musei e per le lunghe mostre invernali.",
+        "Il Carnevale a Roma è soprattutto per i bambini, in maschera e a lanciare coriandoli nelle piazze e a Villa Borghese negli ultimi giorni prima della Quaresima. È anche il cuore della stagione dei carciofi: alla romana e alla giudia sono in tutti i menu."
+      ]
+    },
+    "3": {
+      "en": [
+        "March brings the first warm days, around 7 to 17°C, with rain still likely. Visitor numbers climb towards Easter, so book the Vatican Museums and the Colosseum ahead.",
+        "On 19 March, St Joseph's day, pastry shops fill with bignè and zeppole di San Giuseppe. The Rome Marathon usually runs on a Sunday in the second half of the month, closing the centre for the morning; the clocks go forward on the last Sunday."
+      ],
+      "it": [
+        "Marzo porta i primi giorni tiepidi, tra 7 e 17°C, con la pioggia ancora probabile. I visitatori aumentano verso Pasqua: meglio prenotare Musei Vaticani e Colosseo.",
+        "Il 19 marzo, San Giuseppe, le pasticcerie si riempiono di bignè e zeppole. La Maratona di Roma si corre di solito una domenica della seconda metà del mese e chiude il centro per la mattina; l'ora legale scatta l'ultima domenica."
+      ]
+    },
+    "4": {
+      "en": [
+        "April is one of the loveliest months, around 10 to 20°C, with wisteria on the walls and, in a good year, azaleas on the Spanish Steps. It's also one of the busiest.",
+        "On 21 April Rome celebrates its birthday, the Natale di Roma, with a parade of costumed legionaries and re-enactors around the Circus Maximus; at noon that day the sun through the Pantheon's oculus lights up its doorway. 25 April, Liberation Day, is a public holiday."
+      ],
+      "it": [
+        "Aprile è uno dei mesi più belli, tra 10 e 20°C, con il glicine sui muri e, negli anni buoni, le azalee sulla scalinata di Trinità dei Monti. È anche uno dei più affollati.",
+        "Il 21 aprile Roma festeggia il suo compleanno, il Natale di Roma, con la sfilata di legionari e rievocatori intorno al Circo Massimo; a mezzogiorno di quel giorno il sole che entra dall'oculo del Pantheon illumina il portale. Il 25 aprile, Festa della Liberazione, è festivo."
+      ]
+    },
+    "5": {
+      "en": [
+        "May is warm and bright, around 13 to 24°C, and long evenings start to draw Rome outdoors. The municipal Rose Garden on the Aventine opens for its season.",
+        "1 May, Labour Day, is a holiday with a big free concert in Piazza San Giovanni. In the middle of the month the Internazionali d'Italia tennis tournament fills the Foro Italico."
+      ],
+      "it": [
+        "Maggio è caldo e luminoso, tra 13 e 24°C, e le serate lunghe portano Roma all'aperto. Il Roseto comunale sull'Aventino apre per la sua stagione.",
+        "Il 1° maggio è festivo, con il grande concerto gratuito in piazza San Giovanni. A metà mese gli Internazionali d'Italia di tennis riempiono il Foro Italico."
+      ]
+    },
+    "6": {
+      "en": [
+        "June is summer proper, around 17 to 29°C. See the big sites early in the morning and keep the middle of the day for churches, which are cool and often free.",
+        "2 June, Republic Day, brings a military parade along Via dei Fori Imperiali. 29 June, Saints Peter and Paul, is Rome's own holiday, with a papal Mass and a carpet of flowers on Via della Conciliazione. The summer season of open-air concerts, cinema and Estate Romana events begins."
+      ],
+      "it": [
+        "Giugno è piena estate, tra 17 e 29°C. I grandi siti conviene vederli presto la mattina e tenere le ore centrali per le chiese, fresche e spesso gratuite.",
+        "Il 2 giugno, Festa della Repubblica, c'è la parata militare su via dei Fori Imperiali. Il 29 giugno, Santi Pietro e Paolo, è la festa di Roma, con la messa del Papa e l'infiorata su via della Conciliazione. Comincia la stagione di concerti, cinema all'aperto ed eventi dell'Estate Romana."
+      ]
+    },
+    "7": {
+      "en": [
+        "July is hot, often 20 to 33°C. Carry water (the nasoni fountains are free and drinkable) and plan the afternoons indoors or in the shade of Villa Borghese or the Aventine.",
+        "The opera and ballet season moves outdoors to the Baths of Caracalla, and Trastevere holds the Festa de' Noantri in the second half of the month, with a procession of the Madonna del Carmine. The Pope's Wednesday audiences usually break for the month."
+      ],
+      "it": [
+        "Luglio è caldo, spesso tra 20 e 33°C. Tieni l'acqua a portata (i nasoni sono gratuiti e potabili) e passa i pomeriggi al chiuso o all'ombra di Villa Borghese o dell'Aventino.",
+        "La stagione di opera e balletto si sposta all'aperto alle Terme di Caracalla, e nella seconda metà del mese Trastevere festeggia la Festa de' Noantri, con la processione della Madonna del Carmine. Le udienze del mercoledì del Papa di solito si fermano per tutto il mese."
+      ]
+    },
+    "8": {
+      "en": [
+        "August is the hottest month and, around Ferragosto (15 August), the emptiest of Romans: many family trattorias and shops close for a week or two, while museums and big sites stay open.",
+        "On 5 August, at Santa Maria Maggiore, white petals fall from the ceiling during Mass to recall the legendary summer snowfall that marked out the basilica. Evenings are for the open-air cinemas and the riverside stalls along the Tiber."
+      ],
+      "it": [
+        "Agosto è il mese più caldo e, intorno a Ferragosto (15 agosto), il più vuoto di romani: molte trattorie di famiglia e negozi chiudono per una o due settimane, mentre musei e grandi siti restano aperti.",
+        "Il 5 agosto a Santa Maria Maggiore, durante la messa, cadono petali bianchi dal soffitto in ricordo della leggendaria nevicata d'estate che indicò il luogo della basilica. Le sere sono per i cinema all'aperto e le bancarelle lungo il Tevere."
+      ]
+    },
+    "9": {
+      "en": [
+        "September is a favourite: still warm, around 17 to 27°C, with the city back from holiday and the light turning golden. Crowds are high again, so keep booking ahead.",
+        "The Romaeuropa festival of contemporary theatre, dance and music opens in the second half of the month and runs into November, and the concert halls start their new seasons."
+      ],
+      "it": [
+        "Settembre è uno dei mesi preferiti: ancora caldo, tra 17 e 27°C, con la città di ritorno dalle vacanze e la luce che si fa dorata. La folla torna: meglio continuare a prenotare.",
+        "Nella seconda metà del mese apre il Romaeuropa Festival di teatro, danza e musica contemporanea, che dura fino a novembre, e le sale da concerto iniziano le nuove stagioni."
+      ]
+    },
+    "10": {
+      "en": [
+        "October is mild, around 13 to 23°C, with the first autumn rains. A good month for long walks on the Appian Way and for the Castelli wine towns just outside the city.",
+        "The Rome Film Fest (Festa del Cinema) takes over the Auditorium Parco della Musica in the second half of the month, with public screenings and guests on the red carpet. The clocks go back on the last Sunday."
+      ],
+      "it": [
+        "Ottobre è mite, tra 13 e 23°C, con le prime piogge d'autunno. Un buon mese per lunghe passeggiate sull'Appia Antica e per i paesi del vino dei Castelli, appena fuori città.",
+        "Nella seconda metà del mese la Festa del Cinema di Roma occupa l'Auditorium Parco della Musica, con proiezioni aperte al pubblico e ospiti sul red carpet. L'ora solare torna l'ultima domenica."
+      ]
+    },
+    "11": {
+      "en": [
+        "November is Rome's rainiest month, around 8 to 18°C, and one of the quietest: good for museums, long lunches and the new wine and olive oil.",
+        "1 November, All Saints, is a public holiday, and on the 2nd many Romans visit the Verano cemetery. Romaeuropa and the autumn concert seasons are in full swing."
+      ],
+      "it": [
+        "Novembre è il mese più piovoso a Roma, tra 8 e 18°C, e uno dei più tranquilli: buono per i musei, i pranzi lunghi, il vino novello e l'olio nuovo.",
+        "Il 1° novembre, Ognissanti, è festivo, e il 2 molti romani vanno al Verano. Romaeuropa e le stagioni concertistiche d'autunno sono nel vivo."
+      ]
+    },
+    "12": {
+      "en": [
+        "December is cool, around 4 to 14°C, and festive. The Christmas fair fills Piazza Navona, St Peter's Square gets its tree and Nativity scene, and churches across the city set up their presepi.",
+        "On 8 December, the Immaculate Conception, the Pope usually goes to the column of the Virgin by the Spanish Steps in the afternoon. Christmas Day and 26 December are holidays when much closes; the year ends with concerts and fireworks in the piazzas on the 31st."
+      ],
+      "it": [
+        "Dicembre è fresco, tra 4 e 14°C, e in festa. La fiera di Natale riempie piazza Navona, piazza San Pietro ha il suo albero e il presepe, e le chiese di tutta la città allestiscono i loro presepi.",
+        "L'8 dicembre, Immacolata, il Papa di solito va nel pomeriggio alla colonna della Vergine vicino a piazza di Spagna. Natale e Santo Stefano sono festivi e molto resta chiuso; l'anno si chiude con concerti e fuochi nelle piazze la sera del 31."
+      ]
+    }
+  },
+  "easter": {
+    "en": "Easter Sunday falls on {date}. On Good Friday evening the Pope leads the Way of the Cross (Via Crucis) by torchlight at the Colosseum; on Easter Sunday morning he says Mass in St Peter's Square and at noon gives the Urbi et Orbi blessing from the basilica's balcony. Easter Monday (Pasquetta) is a holiday, when Romans head out for picnics.",
+    "it": "La domenica di Pasqua cade il {date}. Il Venerdì Santo sera il Papa guida la Via Crucis con le fiaccole al Colosseo; la mattina di Pasqua celebra la messa in piazza San Pietro e a mezzogiorno dà la benedizione Urbi et Orbi dalla loggia della basilica. Il lunedì dell'Angelo (Pasquetta) è festivo, e i romani vanno a fare la gita fuori porta."
   }
 }

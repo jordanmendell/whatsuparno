@@ -40,7 +40,7 @@ const cityInfo = (c) => ({ ...cityForPage(c), themes: CITY.get(c.id).meta.themeL
 // data/<prefix>-sources.json: where the events feed reads from. Starts as a copy of the city's sources defaults file.
 // data/<prefix>-feed.json: the events read from those sources, refreshed every SYNC_HOURS.
 // <city museums file>: the museums, open most days. Each is marked sync, so it reaches saved lists too (see list()).
-// <city eat file> (Florence only so far): hand-checked places to eat, cat 'eat', merged the same way.
+// <city eat file> (Florence, Rome): hand-checked places to eat, cat 'eat', merged the same way.
 const cities = require('./cities');
 const translator = require('./translate').create({ dataDir: DATA_DIR, readJson, writeJson });   // English for Italian listings; on only with ANTHROPIC_API_KEY (one cache for every city)
 const rewrite = require('./rewrite');

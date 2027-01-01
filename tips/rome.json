@@ -1,0 +1,13 @@
+{
+  "_note": "Seeded practical facts only (kind 'fact', shown as 'Good to know'), each from the place's own page, checked 2027-01-01. Dante's first-hand tips are written in the admin (Tips tab) and saved in data/rome-local-tips.json, which replaces a place's seeded list.",
+  "musei-vaticani": [
+    { "kind": "fact", "en": "Entry is free on the last Sunday of the month (9am–2pm), but expect a long queue: on other days booking a time slot online saves the wait.", "it": "L'ultima domenica del mese l'ingresso è gratuito (9–14), ma la fila è lunga: negli altri giorni prenotare online l'orario evita l'attesa.", "src": "https://www.museivaticani.va/content/museivaticani/en/info/orari-musei-vaticani.html" }
+  ],
+  "basilica-san-pietro": [
+    { "kind": "fact", "en": "Shoulders and knees should be covered, and hats come off: very short clothes and vests are turned away.", "it": "Spalle e ginocchia coperte e niente cappello: con abiti troppo corti o canottiere non si entra.", "src": "https://www.basilicasanpietro.va/it/regole-per-il-bene-di-tutti" },
+    { "kind": "fact", "en": "On Sundays at noon the Pope usually says the Angelus from his window over the square: free, no ticket.", "it": "La domenica a mezzogiorno il Papa di solito recita l'Angelus dalla finestra sulla piazza: gratis, senza biglietto.", "src": "https://www.vatican.va/content/vatican/it.html" }
+  ],
+  "chiesa-del-gesu": [
+    { "kind": "fact", "en": "Every day at 5:30pm the painting over St Ignatius's altar is lowered to reveal his silver statue, with music and a short narration.", "it": "Ogni giorno alle 17:30 la pala sull'altare di Sant'Ignazio si abbassa e svela la statua d'argento del santo, con musica e un breve racconto.", "src": "https://www.liturgicalartsjournal.com/2026/04/the-macchina-barocca-baroque-machine-of.html" }
+  ]
+}

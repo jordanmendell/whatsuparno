@@ -1,0 +1,763 @@
+[
+ {
+  "id": "rm-roscioli-salumeria",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "restaurant",
+  "sync": true,
+  "title": {
+   "en": "Roscioli Salumeria con Cucina",
+   "it": "Roscioli Salumeria con Cucina"
+  },
+  "where": "Via dei Giubbonari 21",
+  "q": "Roscioli Salumeria con Cucina, Via dei Giubbonari 21, Roma",
+  "blurb": {
+   "en": "Deli counter in front, restaurant behind, a few steps from Campo de' Fiori: cured meats and cheeses, a deep wine list and some of the best-known carbonara and cacio e pepe in Rome. Book ahead.",
+   "it": "Banco di salumeria davanti e ristorante dietro, a due passi da Campo de' Fiori: salumi e formaggi, una grande carta dei vini e alcune delle carbonare e cacio e pepe più note di Roma. Meglio prenotare."
+  },
+  "text": {
+   "en": "Daily lunch 12:30–3:30pm and dinner 7–11:30pm (shop 9am–11:30pm)",
+   "it": "Tutti i giorni pranzo 12:30–15:30 e cena 19:00–23:30 (negozio 9:00–23:30)"
+  },
+  "link": "https://www.salumeriaroscioli.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "15:30"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "23:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-antico-forno-roscioli",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Antico Forno Roscioli",
+   "it": "Antico Forno Roscioli"
+  },
+  "where": "Via dei Chiavari 34",
+  "q": "Antico Forno Roscioli, Via dei Chiavari 34, Roma",
+  "blurb": {
+   "en": "The family bakery behind the Roscioli name: pizza bianca and pizza rossa by weight, supplì, bread and Roman biscuits. Take a number and eat standing up or on a step outside.",
+   "it": "Il forno di famiglia dei Roscioli: pizza bianca e rossa a peso, supplì, pane e biscotti romani. Si prende il numero e si mangia in piedi o su un gradino fuori."
+  },
+  "text": {
+   "en": "Daily 7:30am–8pm",
+   "it": "Tutti i giorni 7:30–20:00"
+  },
+  "link": "https://www.anticofornoroscioli.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:30",
+    "to": "20:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-roscioli-caffe",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "coffee",
+  "sync": true,
+  "title": {
+   "en": "Roscioli Caffè",
+   "it": "Roscioli Caffè"
+  },
+  "where": "Piazza Benedetto Cairoli 16",
+  "q": "Roscioli Caffè, Piazza Benedetto Cairoli 16, Roma",
+  "blurb": {
+   "en": "The Roscioli family's pastry bar: maritozzi with whipped cream, cornetti and good espresso at the counter, with a room you can book at the back.",
+   "it": "La pasticceria-caffetteria dei Roscioli: maritozzi con la panna, cornetti e un buon espresso al banco, con una sala prenotabile sul retro."
+  },
+  "text": {
+   "en": "Mon–Sat 7am–6pm, Sun 8am–6pm",
+   "it": "Lun–Sab 7:00–18:00, Dom 8:00–18:00"
+  },
+  "link": "https://www.rosciolicaffe.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:00",
+    "to": "18:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "08:00",
+    "to": "18:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-armando-al-pantheon",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Armando al Pantheon",
+   "it": "Armando al Pantheon"
+  },
+  "where": "Salita de' Crescenzi 31",
+  "q": "Armando al Pantheon, Salita de' Crescenzi 31, Roma",
+  "blurb": {
+   "en": "Family trattoria a few steps from the Pantheon since 1961, with Roman classics (carbonara, abbacchio, coda alla vaccinara) and a serious wine list. Small, so book.",
+   "it": "Trattoria di famiglia a due passi dal Pantheon dal 1961, con i classici romani (carbonara, abbacchio, coda alla vaccinara) e una bella carta dei vini. Piccola: meglio prenotare."
+  },
+  "text": {
+   "en": "Mon–Sat lunch 12:30–3pm; dinner Mon–Fri 6–11pm. Closed Saturday dinner and Sunday; closed until 3 Jan 2027",
+   "it": "Lun–Sab pranzo 12:30–15:00; cena lun–ven 18:00–23:00. Chiuso sabato sera e domenica; chiuso fino al 3 gennaio 2027"
+  },
+  "link": "https://www.armandoalpantheon.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "15:00",
+    "exceptDays": [
+     "2027-01-01",
+     "2027-01-02"
+    ]
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "from": "18:00",
+    "to": "23:00",
+    "exceptDays": [
+     "2027-01-01"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rm-da-enzo-al-29",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Da Enzo al 29",
+   "it": "Da Enzo al 29"
+  },
+  "where": "Via dei Vascellari 29",
+  "q": "Da Enzo al 29, Via dei Vascellari 29, Roma",
+  "blurb": {
+   "en": "Tiny Trastevere trattoria on the quiet side of Viale Trastevere: carbonara, gricia, fried artichokes in season and tiramisù. No bookings, so expect a queue at peak times.",
+   "it": "Piccola trattoria di Trastevere, dal lato tranquillo di viale Trastevere: carbonara, gricia, carciofi alla giudia in stagione e tiramisù. Non prende prenotazioni: all'ora di punta si fa la fila."
+  },
+  "text": {
+   "en": "Mon–Sat lunch 12–3pm and dinner 6:30–10:30pm. Closed Sundays",
+   "it": "Lun–Sab pranzo 12:00–15:00 e cena 18:30–22:30. Chiuso la domenica"
+  },
+  "link": "https://www.daenzoal29.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "22:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-felice-a-testaccio",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Felice a Testaccio",
+   "it": "Felice a Testaccio"
+  },
+  "where": "Via Mastro Giorgio 29",
+  "q": "Felice a Testaccio, Via Mastro Giorgio 29, Roma",
+  "blurb": {
+   "en": "Testaccio institution famous for its tonnarelli cacio e pepe, tossed at the table, plus the rest of the Roman repertoire: carbonara, abbacchio, puntarelle in winter.",
+   "it": "Storica trattoria di Testaccio famosa per i tonnarelli cacio e pepe mantecati al tavolo, e per il resto del repertorio romano: carbonara, abbacchio, puntarelle d'inverno."
+  },
+  "text": {
+   "en": "Daily lunch 12:30–3:30pm and dinner 7–11:30pm",
+   "it": "Tutti i giorni pranzo 12:30–15:30 e cena 19:00–23:30"
+  },
+  "link": "https://www.feliceatestaccio.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "15:30"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "19:00",
+    "to": "23:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-checchino-dal-1887",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Checchino dal 1887",
+   "it": "Checchino dal 1887"
+  },
+  "where": "Via di Monte Testaccio 30",
+  "q": "Checchino dal 1887, Via di Monte Testaccio 30, Roma",
+  "blurb": {
+   "en": "Run by the same family for six generations opposite the old slaughterhouse, and the place to try the quinto quarto, Rome's offal cooking: coda alla vaccinara, rigatoni con la pajata, trippa.",
+   "it": "Gestito dalla stessa famiglia da sei generazioni davanti all'ex Mattatoio, è il posto per il quinto quarto romano: coda alla vaccinara, rigatoni con la pajata, trippa."
+  },
+  "text": {
+   "en": "Wed–Sun lunch 12:30–3pm and dinner 7:30–11pm. Closed Mondays and Tuesdays",
+   "it": "Mer–Dom pranzo 12:30–15:00 e cena 19:30–23:00. Chiuso lunedì e martedì"
+  },
+  "link": "https://www.checchino-dal-1887.com/",
+  "schedules": [
+   {
+    "days": [
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "12:30",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "19:30",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-nonna-betta",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Nonna Betta",
+   "it": "Nonna Betta"
+  },
+  "where": "Via del Portico d'Ottavia 16",
+  "q": "Nonna Betta, Via del Portico d'Ottavia 16, Roma",
+  "blurb": {
+   "en": "Roman-Jewish cooking in the heart of the Ghetto: carciofi alla giudia, fried courgette flowers, aliciotti con l'indivia and kosher-style dishes.",
+   "it": "Cucina giudaico-romanesca nel cuore del Ghetto: carciofi alla giudia, fiori di zucca fritti, aliciotti con l'indivia e piatti della tradizione ebraica."
+  },
+  "text": {
+   "en": "Lunch 12:15–3pm and dinner 6:30–10pm. Closed Tuesdays",
+   "it": "Pranzo 12:15–15:00 e cena 18:30–22:00. Chiuso il martedì"
+  },
+  "link": "https://www.nonnabetta.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "12:15",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     0
+    ],
+    "from": "18:30",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-tonnarello",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "trattoria",
+  "sync": true,
+  "title": {
+   "en": "Tonnarello",
+   "it": "Tonnarello"
+  },
+  "where": "Via della Paglia 1",
+  "q": "Tonnarello, Via della Paglia 1, Roma",
+  "blurb": {
+   "en": "Big, busy Trastevere trattoria for the Roman pastas (served in the pan) and meatballs, open all day. No bookings: come early or late.",
+   "it": "Grande trattoria di Trastevere, sempre piena, per le paste romane (servite in padella) e le polpette, aperta tutto il giorno. Non si prenota: meglio presto o tardi."
+  },
+  "text": {
+   "en": "Daily 11:30am–11pm",
+   "it": "Tutti i giorni 11:30–23:00"
+  },
+  "link": "https://www.tonnarello.it/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:30",
+    "to": "23:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-pizzarium-bonci",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Pizzarium Bonci",
+   "it": "Pizzarium Bonci"
+  },
+  "where": "Via della Meloria 43",
+  "q": "Pizzarium Bonci, Via della Meloria 43, Roma",
+  "blurb": {
+   "en": "Gabriele Bonci's pizza al taglio shop near the Vatican Museums: airy, crisp slices with toppings that change through the day, cut with scissors and sold by weight.",
+   "it": "La pizza al taglio di Gabriele Bonci vicino ai Musei Vaticani: impasto alto e croccante, condimenti che cambiano durante il giorno, tagliata con le forbici e venduta a peso."
+  },
+  "text": {
+   "en": "Mon–Sat 11am–10pm, Sun 11am–3pm and 5–10pm",
+   "it": "Lun–Sab 11:00–22:00, Dom 11:00–15:00 e 17:00–22:00"
+  },
+  "link": "https://www.bonci.it/pages/dove-siamo",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "22:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "11:00",
+    "to": "15:00"
+   },
+   {
+    "days": [
+     0
+    ],
+    "from": "17:00",
+    "to": "22:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-emma-pizzeria",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Emma",
+   "it": "Emma"
+  },
+  "where": "Via del Monte della Farina 28",
+  "q": "Emma, Via del Monte della Farina 28, Roma",
+  "blurb": {
+   "en": "Roomy pizzeria near Campo de' Fiori from the Roscioli circle: thin, crisp Roman pizza with good toppings, plus fried starters and pasta.",
+   "it": "Pizzeria spaziosa vicino a Campo de' Fiori, della galassia Roscioli: pizza romana sottile e croccante con ottimi ingredienti, fritti e qualche pasta."
+  },
+  "text": {
+   "en": "Daily lunch 12:30–3:30pm and dinner 6:30–11:30pm",
+   "it": "Tutti i giorni pranzo 12:30–15:30 e cena 18:30–23:30"
+  },
+  "link": "https://www.emmapizzeria.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:30",
+    "to": "15:30"
+   },
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "18:30",
+    "to": "23:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-dar-poeta",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "pizza",
+  "sync": true,
+  "title": {
+   "en": "Dar Poeta",
+   "it": "Dar Poeta"
+  },
+  "where": "Vicolo del Bologna 45",
+  "q": "Dar Poeta, Vicolo del Bologna 45, Roma",
+  "blurb": {
+   "en": "Trastevere pizzeria in a narrow lane, open non-stop: a slightly thicker, soft-edged round pizza, bruschette and a Nutella-and-ricotta calzone to finish.",
+   "it": "Pizzeria di Trastevere in un vicolo, aperta a orario continuato: pizza tonda un po' più alta e morbida, bruschette e il calzone con Nutella e ricotta per finire."
+  },
+  "text": {
+   "en": "Daily 12pm–midnight",
+   "it": "Tutti i giorni 12:00–24:00"
+  },
+  "link": "https://www.darpoeta.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "24:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-supplizio",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "street",
+  "sync": true,
+  "title": {
+   "en": "Supplizio",
+   "it": "Supplizio"
+  },
+  "where": "Via dei Banchi Vecchi 143",
+  "q": "Supplizio, Via dei Banchi Vecchi 143, Roma",
+  "blurb": {
+   "en": "A small shop devoted to the supplì, Rome's fried rice ball with a molten mozzarella heart: the classic with ragù, cacio e pepe, amatriciana and more, about €3 each.",
+   "it": "Una piccola bottega dedicata al supplì, la crocchetta di riso fritta con il cuore di mozzarella filante: il classico al ragù, cacio e pepe, amatriciana e altri, circa 3 € l'uno."
+  },
+  "text": {
+   "en": "Mon–Sat 12–3:30pm and 5–9:30pm. Closed Sundays",
+   "it": "Lun–Sab 12:00–15:30 e 17:00–21:30. Chiuso la domenica"
+  },
+  "link": "https://www.supplizioroma.it/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "15:30"
+   },
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "17:00",
+    "to": "21:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-mercato-centrale",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "street",
+  "sync": true,
+  "title": {
+   "en": "Mercato Centrale Roma",
+   "it": "Mercato Centrale Roma"
+  },
+  "where": "Via Giovanni Giolitti 36",
+  "q": "Mercato Centrale Roma, Via Giovanni Giolitti 36, Roma",
+  "blurb": {
+   "en": "Food hall inside Termini station's old vaulted hall: stalls for pizza, supplì, trapizzino, pasta, meat, fish, gelato and wine, with shared tables. Handy before or after a train.",
+   "it": "Food hall nell'antica sala a volte della stazione Termini: banchi di pizza, supplì, trapizzino, pasta, carne, pesce, gelato e vino, con tavoli in comune. Comodo prima o dopo un treno."
+  },
+  "text": {
+   "en": "Daily 7:30am–11:30pm",
+   "it": "Tutti i giorni 7:30–23:30"
+  },
+  "link": "https://www.mercatocentrale.it/roma/info/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "07:30",
+    "to": "23:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-volpetti",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "sandwiches",
+  "sync": true,
+  "title": {
+   "en": "Volpetti",
+   "it": "Volpetti"
+  },
+  "where": "Via Marmorata 47",
+  "q": "Volpetti, Via Marmorata 47, Roma",
+  "blurb": {
+   "en": "Testaccio's famous delicatessen: cheeses, cured meats, truffles and preserves, and made-to-order panini and slices of pizza to take away.",
+   "it": "La celebre gastronomia di Testaccio: formaggi, salumi, tartufi e conserve, con panini farciti al momento e pizza da portare via."
+  },
+  "text": {
+   "en": "Mon–Sat 9am–8:30pm. Closed Sundays",
+   "it": "Lun–Sab 9:00–20:30. Chiuso la domenica"
+  },
+  "link": "https://www.volpetti.com/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "09:00",
+    "to": "20:30"
+   }
+  ]
+ },
+ {
+  "id": "rm-otaleg",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "gelato",
+  "sync": true,
+  "title": {
+   "en": "Otaleg",
+   "it": "Otaleg"
+  },
+  "where": "Via di San Cosimato 14a",
+  "q": "Otaleg, Via di San Cosimato 14a, Roma",
+  "blurb": {
+   "en": "Marco Radicioni's gelateria in Trastevere, with seasonal fruit sorbets and inventive flavours next to the classics.",
+   "it": "La gelateria di Marco Radicioni a Trastevere, con sorbetti di frutta di stagione e gusti inventivi accanto ai classici."
+  },
+  "text": {
+   "en": "Daily 12pm–midnight",
+   "it": "Tutti i giorni 12:00–24:00"
+  },
+  "link": "https://www.otaleg.com/",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "12:00",
+    "to": "24:00"
+   }
+  ]
+ },
+ {
+  "id": "rm-il-sorpasso",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "wine",
+  "sync": true,
+  "title": {
+   "en": "Il Sorpasso",
+   "it": "Il Sorpasso"
+  },
+  "where": "Via Properzio 31",
+  "q": "Il Sorpasso, Via Properzio 31, Roma",
+  "blurb": {
+   "en": "All-day wine bar and kitchen in Prati, near the Vatican: coffee in the morning, lunch, then aperitivo with cured meats, cheeses and natural wines by the glass late into the night.",
+   "it": "Vineria con cucina in Prati, vicino al Vaticano, aperta tutto il giorno: caffè la mattina, pranzo, poi aperitivo con salumi, formaggi e vini naturali al calice fino a tarda sera."
+  },
+  "text": {
+   "en": "Mon–Sat 8:30am–1am. Closed Sundays",
+   "it": "Lun–Sab 8:30–1:00. Chiuso la domenica"
+  },
+  "link": "https://www.sorpasso.info/",
+  "schedules": [
+   {
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "08:30",
+    "to": "24:00"
+   }
+  ]
+ }
+]

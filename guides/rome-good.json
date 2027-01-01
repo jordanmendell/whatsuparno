@@ -1,0 +1,153 @@
+{
+  "basilica-san-pietro": {
+    "src": [
+      "https://www.basilicasanpietro.va/it/regole-per-il-bene-di-tutti",
+      "https://www.basilicasanpietro.va/it/orari"
+    ],
+    "en": [
+      [
+        "dress",
+        "No short clothes, vests or hats inside the basilica."
+      ],
+      [
+        "tip",
+        "Everyone goes through an airport-style security check under the colonnade; the queue is shortest first thing in the morning."
+      ],
+      [
+        "tip",
+        "No food, drinks or animals inside, and the basilica asks visitors not to take photos so as not to disturb services."
+      ],
+      [
+        "tickets",
+        "The basilica is free. The dome climb is ticketed (7:30am–5pm in winter), with the option of a lift for the first part."
+      ]
+    ],
+    "it": [
+      [
+        "dress",
+        "Niente abiti troppo corti, canottiere o cappelli all'interno della basilica."
+      ],
+      [
+        "tip",
+        "Si passa da un controllo di sicurezza tipo aeroporto sotto il colonnato; la fila è più corta la mattina presto."
+      ],
+      [
+        "tip",
+        "Vietati cibo, bevande e animali, e la basilica chiede di non scattare foto per non disturbare le celebrazioni."
+      ],
+      [
+        "tickets",
+        "La basilica è gratuita. La salita alla cupola è a pagamento (7:30–17 d'inverno), con la possibilità dell'ascensore per il primo tratto."
+      ]
+    ]
+  },
+  "san-clemente": {
+    "src": [
+      "https://www.basilicasanclemente.com/orari-e-info/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "The excavations (the 4th-century church and the Mithraeum) can only be entered with an online booking for a date and time slot: €10, €7 for students up to 21, free for under-16s with a parent."
+      ],
+      [
+        "entry",
+        "Last entry 30 minutes before closing."
+      ],
+      [
+        "tip",
+        "There are no guided tours: you get a brochure with the route at the entrance."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Agli scavi (la basilica del IV secolo e il mitreo) si entra solo con prenotazione online di data e fascia oraria: 10 €, 7 € per studenti fino a 21 anni, gratis sotto i 16 anni con un genitore."
+      ],
+      [
+        "entry",
+        "Ultimo ingresso mezz'ora prima della chiusura."
+      ],
+      [
+        "tip",
+        "Non ci sono visite guidate: all'ingresso si riceve una brochure con il percorso."
+      ]
+    ]
+  },
+  "san-paolo-fuori-le-mura": {
+    "src": [
+      "https://basilicasanpaolo.org/en/timetable"
+    ],
+    "en": [
+      [
+        "tickets",
+        "The basilica is free; the cloister costs €4 (€3 reduced), 9am–5:30pm."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "La basilica è gratuita; il chiostro costa 4 € (ridotto 3 €), 9–17:30."
+      ]
+    ]
+  },
+  "san-giovanni-laterano": {
+    "src": [
+      "https://www.basilicasangiovanni.va/en/info-e-orari.html"
+    ],
+    "en": [
+      [
+        "tickets",
+        "The basilica is free. The cloister (9am–5pm) and the museum (9am–5:30pm) have their own tickets; the Baptistery (9am–7pm) needs no booking."
+      ],
+      [
+        "tip",
+        "The excavations under the basilica are visited in groups of up to 20, booked by email at least 72 hours ahead (accoglienza.musei@scv.va)."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "La basilica è gratuita. Chiostro (9–17) e museo (9–17:30) hanno un biglietto a parte; il Battistero (9–19) non si prenota."
+      ],
+      [
+        "tip",
+        "Gli scavi sotto la basilica si visitano in gruppi fino a 20 persone, prenotando via email almeno 72 ore prima (accoglienza.musei@scv.va)."
+      ]
+    ]
+  },
+  "santa-prassede": {
+    "src": [
+      "https://santaprassede.wordpress.com"
+    ],
+    "en": [
+      [
+        "tip",
+        "Visits stop during services: Mass is at 6pm every day and also at 11am on Sundays."
+      ]
+    ],
+    "it": [
+      [
+        "tip",
+        "Durante le funzioni le visite sono sospese: la messa è alle 18 ogni giorno e anche alle 11 la domenica."
+      ]
+    ]
+  },
+  "santa-maria-maggiore": {
+    "src": [
+      "https://press.vatican.va/various/basiliche/sm_maggiore/en/vita_liturgica/informazioni.htm"
+    ],
+    "en": [
+      [
+        "tip",
+        "On Sundays and feast days the canons sing Mass in Latin at 10am and Vespers at 5:15pm."
+      ]
+    ],
+    "it": [
+      [
+        "tip",
+        "La domenica e nei giorni di festa i canonici celebrano la messa in latino alle 10 e i Vespri alle 17:15."
+      ]
+    ]
+  }
+}

@@ -1,5 +1,5 @@
-// mentelocale.it reader, shared by the cities it covers (Venice, Milan): used by syncAll in florence-feed.js (which passes its helpers in `h`).
-// mentelocale has a section per city (/venezia/, /milano/); the source's address says which, and CITY_RULES below which towns count.
+// mentelocale.it reader, shared by the cities it covers (Venice, Milan, Rome): used by syncAll in florence-feed.js (which passes its helpers in `h`).
+// mentelocale has a section per city (/venezia/, /milano/, /roma/); the source's address says which, and CITY_RULES below which towns count.
 // robots.txt allows these pages and the site carries no no-scraping notice (checked 2026-12-19 and 2026-12-21).
 
 const hhmm = (h, m) => String(h).padStart(2, '0') + ':' + String(m || 0).padStart(2, '0');
@@ -25,6 +25,14 @@ const CITY_RULES = {
     towns: /^(milano|milan|assago|rho)$/i,
     province: /\b(sesto san giovanni|milano ?sesto|cinisello|cologno monzese|segrate|pioltello|san donato milanese|san giuliano milanese|rozzano|corsico|buccinasco|trezzano|cesano boscone|lainate|arese|garbagnate|bollate|novate milanese|paderno dugnano|cormano|bresso|legnano|magenta|abbiategrasso|melzo|gorgonzola|vimercate|monza|brianza|malpensa|linate|orio al serio|bergamo|varese|lodi|pavia|vigevano|saronno|cernusco|peschiera borromeo|binasco|parabiago|cassano d.adda|lissone|desio|seregno|novegro|settimo milanese|cusano milanino|senago|limbiate|canegrate|cesate|trezzo)\b/i,
     provinceVenues: /sistina chapiteau|villa litta|villa reale di monza|autodromo/i,
+  },
+  // Rome: the city, which includes Ostia and the rest of Municipio X by the sea. The other towns of the metropolitan area (the Castelli,
+  // Tivoli, Fiumicino, the coast north and south) and the rest of Lazio are left out.
+  roma: {
+    towns: /^(roma|rome|ostia|lido di ostia|ostia lido|ostia antica|acilia|casal palocco|roma capitale)$/i,
+    province: /\b(fiumicino|tivoli|frascati|grottaferrata|marino|albano|ariccia|genzano|nemi|rocca di papa|rocca priora|castel gandolfo|monte porzio|montecompatri|colonna|velletri|lanuvio|ciampino|pomezia|ardea|anzio|nettuno|ladispoli|cerveteri|santa marinella|civitavecchia|bracciano|anguillara|trevignano|guidonia|monterotondo|mentana|fonte nuova|palestrina|zagarolo|valmontone|colleferro|subiaco|artena|segni|formello|campagnano|sacrofano|castelnuovo di porto|morlupo|rignano flaminio|fiano romano|capena|viterbo|latina|rieti|frosinone|sabaudia|terracina|gaeta|sperlonga|fondi|formia|cassino|anagni|fiuggi|alatri|tarquinia|tuscania|bagnoregio|orvieto)\b/i,
+    provinceVenues: /castelli romani|villa d.este|villa adriana|villa gregoriana|tuscolo/i,
+    home: 'roma',
   },
 };
 const rulesFor = (url) => CITY_RULES[new URL(url).pathname.split('/')[1]] || CITY_RULES.venezia;
@@ -86,7 +94,7 @@ async function mentelocaleEvents(src, now, h) {
       try { p = mlDetail(await h.fetchText(it.url), h, it.url); } catch { continue; }
     }
     const placeText = [p.place, p.street, p.mapQ, it.place].join(' ');
-    if (p.skip || !p.date || !R.towns.test(p.town || 'milano') || R.province.test(placeText) || R.provinceVenues.test(placeText)
+    if (p.skip || !p.date || !R.towns.test(p.town || R.home || 'milano') || R.province.test(placeText) || R.provinceVenues.test(placeText)
       || R.province.test((/\b(?:a|di|in)\s+([A-Z][\wàèéìòù'.]+(?:\s+(?:di|d'|al)?\s*[A-Z][\wàèéìòù']+)?)/.exec(p.desc) || [])[1] || '')) { mlSkipped.add(it.url); continue; }
     const category = mlCategory(p.tag, p.title + ' ' + p.desc);
     const long = category === 'exhibition', endDate = p.endDate && p.endDate >= p.date ? p.endDate : p.date;
@@ -94,7 +102,7 @@ async function mentelocaleEvents(src, now, h) {
     if (!category || (!long && dayDiff(p.date, endDate) > 14) || (long && (dayDiff(p.date, endDate) > 300 || /^(museo|muse[io]|visita)/i.test(p.title)))) { mlSkipped.add(it.url); continue; }
     if (endDate < today) continue;
     const mainland = R.mainland && (R.mainland.test(p.town) || R.mainland.test(p.street) || R.mainland.test(p.place));
-    const place = (p.place || p.town).replace(/\s+-\s+(venezia|milano)(\s+-\s+[\d\s]+)?$/i, '').replace(/,\s*(venezia|milano)$/i, '').trim();
+    const place = (p.place || p.town).replace(/\s+-\s+(venezia|milano|roma)(\s+-\s+[\d\s]+)?$/i, '').replace(/,\s*(venezia|milano|roma)$/i, '').trim();
     const where = [place, p.street && !place.includes(p.street) ? p.street : '', mainland && !new RegExp(R.mainlandName, 'i').test(place) ? R.mainlandName : ''].filter(Boolean).join(', ');
     out.push({ uid: ('ml|' + it.url).slice(0, 200), title: p.title, date: p.date, endDate, from: endDate === p.date ? p.from : '', to: '', where: where.slice(0, 160), url: it.url,
       desc: p.desc, category, ...(long ? { long: true } : {}), ...(p.image ? { image: p.image } : {}), page: p });
