@@ -1,0 +1,19 @@
+{
+  "cenacolo": {
+    "src": ["https://cenacolovinciano.org/info/"],
+    "en": [
+      ["tickets", "Booking is required for everyone, babies and free tickets included. Tickets are named and can't be changed or refunded."],
+      ["tickets", "New dates open every three months (February–April go on sale in December). Extra tickets for the following week go on sale every Wednesday at noon."],
+      ["entry", "Visits last 15 minutes, up to 40 people at a time. Be at the ticket office next to the entrance 30 minutes before your time, or you lose your slot. Last entry 6:45pm."],
+      ["free", "On the free first Sunday of the month, tickets are online only, released from noon on the Wednesday before, up to 5 per person."],
+      ["bags", "Large bags aren't allowed. There are a few free lockers at the ticket office, for up to an hour. No food or drink."]
+    ],
+    "it": [
+      ["tickets", "Prenotazione obbligatoria per tutti, neonati e biglietti gratuiti compresi. I biglietti sono nominativi, non modificabili né rimborsabili."],
+      ["tickets", "Le date si aprono ogni tre mesi (febbraio–aprile in vendita a dicembre). Ogni mercoledì alle 12 escono biglietti in più per la settimana successiva."],
+      ["entry", "La visita dura 15 minuti, al massimo 40 persone per turno. Presentati alla biglietteria accanto all'ingresso 30 minuti prima dell'orario, altrimenti perdi il turno. Ultimo ingresso 18:45."],
+      ["free", "Nella prima domenica del mese gratuita i biglietti sono solo online, dalle 12 del mercoledì precedente, massimo 5 a persona."],
+      ["bags", "Le borse grandi non sono ammesse. Alla biglietteria ci sono pochi armadietti gratuiti, per massimo un'ora. Vietato cibo e bevande."]
+    ]
+  }
+}

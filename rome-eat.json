@@ -566,7 +566,7 @@
   "kind": "event",
   "cat": "eat",
   "icon": "eat",
-  "type": "street",
+  "type": "streetfood",
   "sync": true,
   "title": {
    "en": "Supplizio",
@@ -615,7 +615,7 @@
   "kind": "event",
   "cat": "eat",
   "icon": "eat",
-  "type": "street",
+  "type": "streetfood",
   "sync": true,
   "title": {
    "en": "Mercato Centrale Roma",

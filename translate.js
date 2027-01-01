@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const path = require('path');
 
 const MODEL = 'claude-haiku-5-5';   // was claude-opus-5-5 until 2026-12-26; plain translation, Haiku is enough and costs a fortieth
-const BATCH = 40;
+const BATCH = 20;
 const MAX_NEW_PER_RUN = 400;   // a first run with a full feed is done over a few refreshes instead of all at once
 const RETRY_GAP = 3600e3;      // after a failure (key, credit or outage), no calls for an hour: every city's refresh would fail the same way
 
@@ -52,7 +52,7 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
       messages: [{ role: 'user', content: JSON.stringify(list.map(({ id, title, desc, film }) => ({ id, title, desc, ...(film ? { film: true } : {}) }))) }]
     });
-    if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') throw new Error('translation stopped: ' + response.stop_reason);
+    if (response.stop_reason !== 'end_turn') throw new Error('translation stopped: ' + response.stop_reason);
     const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
     const data = JSON.parse(text);
     return Array.isArray(data && data.items) ? data.items : [];
@@ -70,6 +70,15 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
     }
   }
 
+  // Whether a failure will happen again for every batch (no credit, bad key, a request the API rejects, rate limit, API or network down): then stop and wait an hour.
+  // Anything else (a refusal, a cut-off or unreadable answer) is about the items in that batch: the rest still go ahead.
+  const isGlobal = (err) => {
+    const st = err && err.status, msg = String(err && err.message || err);
+    return /APIConnection/.test(err && err.constructor && err.constructor.name || '') || st === 400 || st === 401 || st === 403 || st === 429 || st >= 500 || /credit balance|billing|api[_ ]key|authenticat|overloaded|timed? ?out|connection error|ECONN|ENOTFOUND|fetch failed/i.test(msg);
+  };
+  const badItems = new Map();   // key -> when it failed on its own; tried again after a day so one odd listing can't block all the others
+  let status = { ok: null, at: '', error: '' };
+
   // Translates the listings not in the cache yet, then applies all known translations. Never throws.
   async function translateEvents(events) {
     if (!enabled) { apply(events); return { off: true }; }
@@ -80,25 +89,40 @@ function create({ dataDir, readJson, writeJson, env = process.env, log = console
       if (!e || !e.title || e.kind === 'bar') continue;   // Surf Ventura's own events are written in English already
       const k = keyOf(e.title, e.desc);
       if (cache[k] && (!e.ov || 'language' in cache[k])) { cached++; continue; }   // films in the original language also need their language
+      if (badItems.has(k) && Date.now() - badItems.get(k) < 864e5) continue;
       if (!todo.has(k) && todo.size < MAX_NEW_PER_RUN) todo.set(k, { id: k, title: e.title, desc: String(e.desc || '').slice(0, 600), film: !!e.ov });
     }
-    let translated = 0, error = '';
-    const list = [...todo.values()], paused = list.length && Date.now() - lastFail < RETRY_GAP;
-    for (let i = 0; !paused && i < list.length; i += BATCH) {
-      try {
-        for (const r of await translateBatch(list.slice(i, i + BATCH))) {
-          if (!r || !todo.has(r.id)) continue;
-          cache[r.id] = { title: String(r.title || '').slice(0, 160), desc: String(r.desc || '').slice(0, 800), ...(todo.get(r.id).film ? { language: String(r.language || '').slice(0, 30), language_it: String(r.language_it || '').slice(0, 30) } : {}), at: new Date().toISOString().slice(0, 10) };
-          translated++;
-        }
-      } catch (err) { lastFail = Date.now(); error = String(err && err.message || err).slice(0, 300); log.warn('Translation failed: ' + error); break; }   // try again in an hour
+    let translated = 0, error = '', stop = false;
+    const paused = todo.size > 0 && Date.now() - lastFail < RETRY_GAP;
+    const save = (r) => {
+      if (!r || !todo.has(r.id) || !String(r.title || '').trim()) return;
+      cache[r.id] = { title: String(r.title || '').slice(0, 160), desc: String(r.desc || '').slice(0, 800), ...(todo.get(r.id).film ? { language: String(r.language || '').slice(0, 30), language_it: String(r.language_it || '').slice(0, 30) } : {}), at: new Date().toISOString().slice(0, 10) };
+      translated++;
+    };
+    // A batch that fails for its own reasons is split in half and tried again, down to single listings.
+    async function run(list) {
+      if (stop || !list.length) return;
+      try { for (const r of await translateBatch(list)) save(r); }
+      catch (err) {
+        const msg = String(err && err.message || err).slice(0, 300);
+        if (isGlobal(err)) { stop = true; lastFail = Date.now(); error = msg; log.warn('Translation failed: ' + msg); return; }   // try again in an hour
+        if (list.length === 1) { badItems.set(list[0].id, Date.now()); error = error || msg; log.warn('Translation skipped for one listing: ' + msg); return; }
+        const half = Math.ceil(list.length / 2);
+        await run(list.slice(0, half)); await run(list.slice(half));
+      }
     }
+    const list = [...todo.values()];
+    for (let i = 0; !paused && !stop && i < list.length; i += BATCH) await run(list.slice(i, i + BATCH));
     if (translated) writeJson(file, cache);
     apply(events, cache);
+    if (!paused && todo.size) status = { ok: !stop, at: new Date().toISOString(), error: stop ? error : '' };
     return { translated, cached, left: Math.max(0, todo.size - translated), ...(paused ? { paused: true } : {}), ...(error ? { error } : {}) };
   }
 
-  return { enabled, apply, translateEvents, file };
+  // For the public status line: is Claude answering? Only the kind of problem, never the message itself.
+  const health = () => ({ ok: status.ok, at: status.at, problem: !status.error ? '' : /credit balance|billing/i.test(status.error) ? 'credit' : /api[_ ]key|authenticat|401|403/i.test(status.error) ? 'key' : /429|rate/i.test(status.error) ? 'rate-limit' : 'other' });
+
+  return { enabled, apply, translateEvents, health, file };
 }
 
 module.exports = { create, keyOf };

@@ -1,0 +1,77 @@
+{
+ "ams-annefrank": {
+  "src": [
+   "https://www.annefrank.org/en/museum/tickets/"
+  ],
+  "en": [
+   [
+    "tickets",
+    "Tickets are sold only online, not at the door, each for a set time, children's too."
+   ],
+   [
+    "tickets",
+    "Every Tuesday at 10am all tickets are released for visits six weeks later; they often sell out fast."
+   ]
+  ],
+  "it": [
+   [
+    "tickets",
+    "I biglietti si vendono solo online, non all'ingresso, ognuno per un orario preciso, anche quelli dei bambini."
+   ],
+   [
+    "tickets",
+    "Ogni martedì alle 10 escono tutti i biglietti per le visite di sei settimane dopo; spesso finiscono in fretta."
+   ]
+  ]
+ },
+ "ams-rijksmuseum": {
+  "src": [
+   "https://www.rijksmuseum.nl/en/visit"
+  ],
+  "en": [
+   [
+    "tickets",
+    "Everyone books a start time, Museumkaart holders included. Tickets at the entrance only while there are places left."
+   ],
+   [
+    "free",
+    "Visitors aged 18 and under."
+   ]
+  ],
+  "it": [
+   [
+    "tickets",
+    "Tutti prenotano un orario di ingresso, anche chi ha la Museumkaart. All'ingresso biglietti solo se restano posti."
+   ],
+   [
+    "free",
+    "Fino a 18 anni compresi."
+   ]
+  ]
+ },
+ "ams-paleis": {
+  "src": [
+   "https://www.paleisamsterdam.nl/en/visit/"
+  ],
+  "en": [
+   [
+    "closed",
+    "For the official royal receptions in January. Other days can change too, so check the calendar on the palace's site."
+   ],
+   [
+    "free",
+    "Ages 17 and under. A free audio tour comes with every ticket."
+   ]
+  ],
+  "it": [
+   [
+    "closed",
+    "Per i ricevimenti ufficiali del Re a gennaio. Anche altri giorni possono cambiare, quindi controlla il calendario sul sito del palazzo."
+   ],
+   [
+    "free",
+    "Fino a 17 anni. Con ogni biglietto c'è un'audioguida gratuita."
+   ]
+  ]
+ }
+}

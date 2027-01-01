@@ -22,7 +22,7 @@ const TIPS_SHOWN = 3;   // newest approved tips on a listing's page
 const LOCAL_TIPS_MAX = 6, LOCAL_TIP_LEN = 280;   // Dante's own tips: per place, and characters per tip
 const TIP_KINDS = ['dante', 'fact'];
 
-function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, summaryStatus, people, backupStatus, rewriteTrial, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
+function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, marketsFile, feedFile, sync, remindStatus, updatesStatus, summaryStatus, people, backupStatus, rewriteTrial, translator = null, city = { prefix: 'florence', tz: 'Europe/Rome' }, env = process.env }) {
   const EVENTS_FILE = path.join(dataDir, city.prefix + '-events.json');
   const OVERRIDES_FILE = path.join(dataDir, city.prefix + '-overrides.json');
   const SUGGESTIONS_FILE = path.join(dataDir, city.prefix + '-suggestions.json');
@@ -87,14 +87,37 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     return { m };
   }
 
+  // English for text the admin wrote (an edited title or description, a hand-added event), from the same translation cache as the feed.
+  // Only fills what is missing, so the English of a field the admin didn't touch stays as it was.
+  let trCache = null, trAt = 0;
+  function english(o, srcDesc) {
+    if (!translator || !o || !o.title || (o.title_en && (o.desc_en || !o.desc))) return o;
+    if (!trCache || Date.now() - trAt > 6e4) { trCache = readJson(translator.file, {}); trAt = Date.now(); }
+    let x = { title: o.title, desc: o.desc }; translator.apply([x], trCache);
+    if (!x.title_en && srcDesc != null && srcDesc !== o.desc) { x = { title: o.title, desc: srcDesc }; translator.apply([x], trCache); delete x.desc_en; }   // a new title over a rewritten description: translated with the source text
+    if (!o.title_en && x.title_en) o.title_en = x.title_en;
+    if (!o.desc_en && x.desc_en) o.desc_en = x.desc_en;
+    return o;
+  }
+  // The admin-written listings still without English, for the next feed refresh to translate.
+  function needsEnglish(feed) {
+    const ov = readJson(OVERRIDES_FILE, {}), t = today(), out = [];
+    for (const e of Array.isArray(feed && feed.events) ? feed.events : []) {
+      const f = ov[e.uid] && ov[e.uid].fields;
+      if (f && ('title' in f || 'desc' in f) && !ov[e.uid].hidden) out.push({ title: f.title != null ? f.title : e.title, desc: (f.desc != null ? f.desc : e.desc) || '' });
+    }
+    for (const e of readJson(EVENTS_FILE, [])) if (e && e.title && e.endDate >= t) out.push({ title: e.title, desc: e.desc || '' });
+    return out;
+  }
+
   // ---------- data the public page reads ----------
   // Feed events with the admin's changes applied and hidden ones left out, plus the hand-added events that have not ended.
   function feedForPage(feed) {
     const ov = readJson(OVERRIDES_FILE, {}), t = today();
     // An edit to the title or description drops the automatic English for it, so the page never shows a translation of the old text.
     const out = (Array.isArray(feed.events) ? feed.events : []).filter((e) => !(ov[e.uid] && ov[e.uid].hidden)).map((e) => { const f = ov[e.uid] && ov[e.uid].fields; const { src_desc, page, ...ev } = e; if (!f) return ev; const o = { ...ev, ...f };   // src_desc: the source's own text, and page: what a reader kept of the event's own page, both for the next refresh only
-      if ('title' in f) delete o.title_en; if ('desc' in f) delete o.desc_en; return o; });
-    for (const e of readJson(EVENTS_FILE, [])) if (e && e.endDate >= t) out.push(e);
+      if ('title' in f) delete o.title_en; if ('desc' in f) delete o.desc_en; return english(o, src_desc); });
+    for (const e of readJson(EVENTS_FILE, [])) if (e && e.endDate >= t) out.push(english({ ...e }));
     out.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
     // A readable address for each event: "machiavelli-the-immortal-2027-04-07" (title and first day; a second one with the same title and day gets "-2").
     const used = new Map();
@@ -361,7 +384,7 @@ function create({ dataDir, readJson, writeJson, send, areaOf, florenceList, mark
     return send(req, res, 404, { error: 'Not found' });
   }
 
-  return { enabled: !!key, feedForPage, suggest, admin, recommend, recsForPage, body, signedIn, localTips, localTipsForPage };
+  return { enabled: !!key, feedForPage, needsEnglish, suggest, admin, recommend, recsForPage, body, signedIn, localTips, localTipsForPage };
 }
 
 function addDays(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }

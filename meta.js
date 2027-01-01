@@ -22,7 +22,7 @@ const CAT_PAGE = {
   theatre: { en: ['Theatre in {c}: plays and shows', 'Plays, dance, opera and shows on stage in {c}, with dates, times and theatres.'], it: ['Teatro a {c}: spettacoli in scena', 'Prosa, danza, opera e spettacoli in scena a {c}, con date, orari e teatri.'] },
   exhibition: { en: ['Exhibitions in {c} now', 'Art and photography exhibitions on now in {c}, with dates and venues.'], it: ['Mostre a {c} in corso', 'Mostre d\u2019arte e fotografia in corso a {c}, con date e luoghi.'] },
   museum: { en: ['Museums in {c}: opening hours', 'Museums in {c} with their opening hours and closing days.'], it: ['Musei a {c}: orari di apertura', 'I musei di {c} con orari di apertura e giorni di chiusura.'] },
-  eat: { en: ['Where to eat in {c}: trattorias, pizza, coffee', 'Hand-picked trattorias, pizzerias, street food, coffee and wine bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, caff\u00e8', 'Trattorie, pizzerie, cibo di strada, caff\u00e8 ed enoteche scelti a {c}, con orari di apertura e giorni di chiusura.'] },
+  eat: { en: ['Where to eat in {c}: trattorias, pizza, coffee', 'Hand-picked trattorias, pizzerias, lampredotto, coffee and wine bars in {c}, with opening hours and closing days.'], it: ['Dove mangiare a {c}: trattorie, pizza, caff\u00e8', 'Trattorie, pizzerie, lampredotto, caff\u00e8 ed enoteche scelti a {c}, con orari di apertura e giorni di chiusura.'] },
   film: { en: ['Films and cinema in {c}', 'Film screenings, festivals and original-language cinema in {c}, with dates and times.'], it: ['Cinema e film a {c}', 'Proiezioni, rassegne e film in lingua originale a {c}, con date e orari.'] },
   talks: { en: ['Talks and lectures in {c}', 'Talks, lectures, book presentations and readings in {c}, with dates and venues.'], it: ['Incontri e conferenze a {c}', 'Incontri, conferenze, presentazioni di libri e letture a {c}, con date e luoghi.'] },
   church: { en: ['Church concerts and events in {c}', 'Concerts, organ recitals, sung services and talks in the churches of {c}, with dates and times.'], it: ['Concerti ed eventi nelle chiese di {c}', 'Concerti, organo, celebrazioni in musica e incontri nelle chiese di {c}, con date e orari.'] },
@@ -106,6 +106,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   // This city's name in the titles and text below, and its home address ("/" for Florence, "/rome" for Rome).
   const CEN = city.name.en, CIT = city.name.it, P = city.base === '/' ? '/' : city.base;
   const inCity = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/Florence/g, CEN).replace(/Firenze/g, CIT)]));
+  const catText = (c, lang) => (c === 'eat' && city.eatText && city.eatText[lang]) || CAT_PAGE[c][lang];   // a city's own Eat wording (Amsterdam has no trattorias)
   const HT = HOME_TEXT[city.eat ? 'eat' : 'plain'], inC = (o) => ({ en: o.en.replace(/\{c\}/g, CEN), it: o.it.replace(/\{c\}/g, CIT) });
   const TAGLINE = inCity(TAGLINE0), HOME_TITLE = inC(HT.title), HOME_DESC = inC(HT.desc);
   // A listing's name with the city after it ("Basilica di San Lorenzo · Florence"), so searches for places in the city match;
@@ -156,7 +157,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const weekly = (it.schedules || []).filter(weeklyOnly);
     const hours = () => weekly.filter((s) => s.from && s.to).map((s) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: s.days.map((d) => 'https://schema.org/' + DAY_NAMES[d]), opens: s.from, closes: s.to }));
     if (it.cat === 'eat') {
-      const o = { ...base, '@type': { coffee: 'CafeOrCoffeeShop', wine: 'BarOrPub', gelato: 'IceCreamShop', sandwiches: 'FastFoodRestaurant', lampredotto: 'FastFoodRestaurant', street: 'FastFoodRestaurant' }[it.type] || 'Restaurant', address: placeOf(it).address };
+      const o = { ...base, '@type': { coffee: 'CafeOrCoffeeShop', wine: 'BarOrPub', brown: 'BarOrPub', gelato: 'IceCreamShop', bakery: 'Bakery', sandwiches: 'FastFoodRestaurant', lampredotto: 'FastFoodRestaurant', fries: 'FastFoodRestaurant', pastry: 'Bakery', aperitivo: 'BarOrPub', streetfood: 'FastFoodRestaurant' }[it.type] || 'Restaurant', address: placeOf(it).address };
       const h = hours(); if (h.length) o.openingHoursSpecification = h;
       return o;
     }
@@ -267,7 +268,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       return page(HOME_TITLE[lang] + ' \u00b7 ' + SITE, HOME_DESC[lang], { noindex, ld, ogTitle: SITE + ' \u00b7 ' + TAGLINE[lang] });
     }
     const cp = !when && !noindex && CAT_PAGE[cat];
-    if (cp) { const [t, ds] = cp[lang].map((x) => x.replace(/\{c\}/g, li ? CIT : CEN)); return page(t + ' \u00b7 ' + SITE, ds); }
+    if (cp) { const [t, ds] = catText(cat, lang).map((x) => x.replace(/\{c\}/g, li ? CIT : CEN)); return page(t + ' \u00b7 ' + SITE, ds); }
     const title = what + (when ? (li ? ', ' : mo ? ' in ' : ' on ') + when : '');
     return page(title + ' \u00b7 ' + SITE, (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything happening in ' + CEN + '') + (when ? ', ' + when : '') + (li ? ': mercati, eventi, teatro, musica e mostre.' : ': markets, events, theatre, music and exhibitions.'), { noindex });
   }
@@ -317,7 +318,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const byName = (a, b) => clean(pick(a.title, lang)).localeCompare(clean(pick(b.title, lang)));
     // Links to the other category pages that have something listed, so every one is reachable from the home page.
     const catLinks = () => { const up = upcoming(), has = (c) => up.some((x) => c === 'christmas' ? x.it.kind === 'christmas' : x.it.cat === c && !isMarket(x.it));
-      const l = Object.keys(CAT_PAGE).filter(has).map((c) => '<a href="' + P + '?cat=' + c + ql + '">' + esc(CAT_PAGE[c][lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a>');
+      const l = Object.keys(CAT_PAGE).filter(has).map((c) => '<a href="' + P + '?cat=' + c + ql + '">' + esc(catText(c, lang)[0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a>');
       return '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT : 'Everything on in ' + CEN) + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a>' + (l.length ? ' \u00b7 ' + l.join(' \u00b7 ') : '') + '</p>'; };
     const themeLinks = () => { const l = themeSlugs(); return l.length || topOk() ? '<p>' + (li ? 'Guide: ' : 'Guides: ') + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (l.length ? ' \u00b7 ' : '') : '') + l.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + (visitorOn() ? ' \u00b7 ' + ['food', 'plan'].map((k) => '<a href="' + esc(visitorUrl(k, lang)) + '">' + esc(visitorMeta(k, lang).h1) + '</a>').join(' \u00b7 ') : '') + '</p>' : ''; };
     let out = '';
@@ -331,7 +332,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
     } else if (cat) {
       // A category on its own: everything of that kind that still has a date ahead, soonest first (museums and Christmas markets by name).
-      const [t, ds] = CAT_PAGE[cat][lang].map((x) => x.replace(/\{c\}/g, li ? CIT : CEN)), of = (it) => cat === 'christmas' ? it.kind === 'christmas' : it.cat === cat && !isMarket(it);
+      const [t, ds] = catText(cat, lang).map((x) => x.replace(/\{c\}/g, li ? CIT : CEN)), of = (it) => cat === 'christmas' ? it.kind === 'christmas' : it.cat === cat && !isMarket(it);
       const up = upcoming().filter((x) => of(x.it)), byDate = cat === 'museum' || cat === 'eat' || cat === 'christmas' || cat === 'exhibition';
       out = '<h1>' + esc(t) + '</h1><p>' + esc(ds) + '</p>' + (up.length ? '<ul>' + (byDate ? up.map((x) => x.it).sort(byName) : up.sort((a, b) => a.nd.ms - b.nd.ms).map((x) => x.it)).slice(0, 300).map(row).join('') + '</ul>' : '<p>' + (li ? 'Niente in elenco per ora.' : 'Nothing listed right now.') + '</p>') + catLinks();
     } else if (p === 'markets') {
@@ -382,12 +383,12 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   // The home page's longer introduction (search engines and the plain-HTML copy): what is here, in Dante's voice.
   function homeIntro(lang) {
     const li = lang === 'it', guides = themeSlugs().length > 0, months = themeSlugs().some((t) => MONTH_SLUGS.includes(t)), top = topOk(), fl = !!city.eat;
-    if (li) return 'Tutto quello che succede a ' + CIT + ', in un unico posto: concerti, opera, teatro, mostre, ' + (fl ? 'film in lingua originale, incontri, musica nelle chiese' : 'film, incontri') +
-      ' e festival, letti ogni giorno da teatri, sale da concerto, ' + (fl ? 'cinema e chiese' : 'e cinema') + ' della citt\u00e0. Accanto: ogni mercato con giorni e orari, gli orari dei musei e i giorni gratuiti' +
+    if (li) return 'Tutto quello che succede a ' + CIT + ', in un unico posto: concerti, opera, teatro, mostre, ' + (fl ? (city.base === '/' ? 'film in lingua originale, ' : '') + 'incontri, musica nelle chiese' : 'film, incontri') +
+      ' e festival, letti ogni giorno da teatri, sale da concerto, ' + (fl ? (city.base === '/' ? 'cinema e chiese' : 'e chiese') : 'e cinema') + ' della citt\u00e0. Accanto: ogni mercato con giorni e orari, gli orari dei musei e i giorni gratuiti' +
       (fl ? ', i posti dove mangiare scelti uno per uno' : '') + (top ? ', le cose da fare' : '') + (guides ? ', guide per i giorni di pioggia, la domenica' + (months ? ' e ogni mese' : ' e la sera') : '') +
       ', e la mia nota su oggi e sulla settimana. In italiano e in inglese.';
-    return 'Everything on in ' + CEN + ', in one place: concerts, opera, plays, exhibitions, ' + (fl ? 'original-language films, talks, church concerts' : 'films, talks') +
-      ' and festivals, read every day from the city\u2019s theatres, concert halls' + (fl ? ', cinemas and churches' : ' and cinemas') + '. Next to them: every market with its days and hours, museum opening hours and free days' +
+    return 'Everything on in ' + CEN + ', in one place: concerts, opera, plays, exhibitions, ' + (fl ? (city.base === '/' ? 'original-language films, ' : '') + 'talks, church concerts' : 'films, talks') +
+      ' and festivals, read every day from the city\u2019s theatres, concert halls' + (fl ? (city.base === '/' ? ', cinemas and churches' : ' and churches') : ' and cinemas') + '. Next to them: every market with its days and hours, museum opening hours and free days' +
       (fl ? ', hand-picked places to eat' : '') + (top ? ', the top things to do' : '') + (guides ? ', guides for rainy days, Sundays' + (months ? ' and every month' : ' and evenings') : '') +
       ', and my own note on today and the week ahead. In English and Italian.';
   }

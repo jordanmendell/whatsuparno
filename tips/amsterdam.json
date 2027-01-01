@@ -1,0 +1,35 @@
+{
+  "_note": "Seeded practical facts only (kind 'fact', shown as 'Good to know'), each from the place's own site, checked 2027-01-01. Dante's first-hand tips are written in the admin (Tips tab) and saved in data/amsterdam-local-tips.json, which replaces a place's seeded list.",
+  "ams-van-stapele": [
+    {
+      "kind": "fact",
+      "en": "The shop's own advice: the best time to come is 10:30 to noon, before the queue builds. After 4pm cookies are only sold while they last.",
+      "it": "Il consiglio del negozio: l'ora migliore è tra le 10:30 e mezzogiorno, prima che si formi la fila. Dopo le 16 i biscotti si vendono solo fino a esaurimento.",
+      "src": "https://vanstapele.com/en/"
+    }
+  ],
+  "ams-winkel-43": [
+    {
+      "kind": "fact",
+      "en": "On market days (the Monday flea market and the Saturday farmers' market on the Noordermarkt) it opens at 7am.",
+      "it": "Nei giorni di mercato (le pulci del lunedì e il mercato contadino del sabato sul Noordermarkt) apre alle 7.",
+      "src": "https://www.winkel43.nl/"
+    }
+  ],
+  "ams-roopram-roti": [
+    {
+      "kind": "fact",
+      "en": "In the last hour and a half before closing it is takeaway only. Hours can change on Surinamese and Hindustani holidays.",
+      "it": "Nell'ultima ora e mezza prima della chiusura solo asporto. Gli orari possono cambiare nelle feste surinamesi e indostane.",
+      "src": "https://www.roopramroti.nl/"
+    }
+  ],
+  "ams-bakers-roasters": [
+    {
+      "kind": "fact",
+      "en": "No bookings at De Pijp: join the virtual waitlist on their site. The few reservations are only at the Kadijksplein branch.",
+      "it": "A De Pijp non si prenota: ci si mette in lista d'attesa virtuale sul loro sito. Le poche prenotazioni sono solo nella sede di Kadijksplein.",
+      "src": "https://www.bakersandroasters.com/"
+    }
+  ]
+}

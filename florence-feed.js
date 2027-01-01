@@ -881,38 +881,42 @@ async function santaCroceEvents(src, now, known = new Map()) {
 }
 
 // Lutheran church (chiesaluterana.it): the national church's WordPress "evento" type, filtered to the Florence & Emilia-Romagna community (citta 50).
-// Other cities' communities: { citta: 56, place: "Christuskirche, Via Sicilia 70" } (56 = Roma).
 // acf.data gives the day ("13 Dicembre 2026"), the text gives the hour ("ore 17", "alle ore 10,45"). Kept: music (organ vespers, concerts, choirs) and
 // the big services (Christmas). Events held in Bologna or elsewhere are left out.
 const isLutheran = (src) => src.type === 'luterana';
 const LUTHERAN_PLACE = 'Chiesa Luterana, Lungarno Torrigiani 11';
-function lutheranEvents0(list, todayIso, place) {
+// Other communities of the same church (Milan: citta 54) use the same reader with their own place and their own list of other towns.
+const LUTHERAN_AWAY = /\b(bologna|ferrara|parma|modena|reggio|rimini|ravenna|futa|siena|pisa|lucca|prato)\b/i;
+function lutheranEvents0(list, todayIso, place = LUTHERAN_PLACE, away = LUTHERAN_AWAY) {
   const out = [];
   for (const e of Array.isArray(list) ? list : []) {
     const title = decode0(decode0(String(e && e.title && e.title.rendered || ''))).replace(/\s+/g, ' ').trim();
     const text = decode0(decode0(String(e && e.content && e.content.rendered || '').replace(/<[^>]+>/g, ' '))).replace(/\s+/g, ' ').replace(/^.*?\bShare\b\s*(-->)?\s*/i, '').replace(/\s*Precedente\s+Successivo\s*$/i, '').trim();
     const d = /^(\d{1,2})\s+([a-zà]+)\s+(\d{4})$/i.exec(String(e && e.acf && e.acf.data || '').trim()); if (!title || !d) continue;
     const date = itDate(d[1], d[2].toLowerCase(), d[3], todayIso); if (!date || date < todayIso) continue;
-    if (/\b(bologna|ferrara|parma|modena|reggio|rimini|ravenna|futa|siena|pisa|lucca|prato)\b/i.test(title + ' ' + text)) continue;   // the community's other towns, or a trip out of town
+    if (away.test(title + ' ' + text)) continue;   // the community's other towns, or a trip out of town
     const all = title + ' ' + text, music = /vespro|concert|organo|orgel|coro\b|chor|musica|cantata|recital/i.test(all), feast = churchFeast(all);
-    if (!music && !feast) continue;
-    const h = /\b(?:ore|um)\s+(\d{1,2})(?:[.,:](\d{2}))?/i.exec(text);
-    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a (Firenze|Roma)$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
-      where: place || LUTHERAN_PLACE, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
+    if (!music && !feast || /mercatin|bambini|bazar/i.test(title) && !/concert/i.test(title)) continue;
+    const h = /\b(?:ore|um)\s+(\d{1,2})(?:[.,:](\d{2}))?/i.exec(text) || /\balle\s+(\d{1,2})[.:](\d{2})\b/i.exec(text);
+    out.push({ uid: ('luterana|' + e.link).slice(0, 200), title: title.replace(/\s+a (Firenze|Milano|Roma)$/i, '').slice(0, 120), date, endDate: date, from: h && +h[1] < 24 ? clockOf(h[1], h[2]) : '', to: '',
+      where: place, url: e.link, category: 'music', desc: shortText(text.split(/\s+(?=Zum |Am \d|Weihnachts)/)[0]) });
   }
   return out;
 }
 async function lutheranEvents(src, now) {
   const origin = new URL(src.url).origin, citta = src.citta || 50;
-  return lutheranEvents0(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/evento?per_page=30&citta=' + citta + '&_fields=link,title,content,acf')), romeParts(now.getTime()).date, src.place);
+  return lutheranEvents0(JSON.parse(await fetchText(origin + '/wp-json/wp/v2/evento?per_page=30&citta=' + citta + '&_fields=link,title,content,acf')), romeParts(now.getTime()).date,
+    src.place || LUTHERAN_PLACE, src.away ? new RegExp(src.away, 'i') : LUTHERAN_AWAY);
 }
 
 // The Events Calendar (WordPress plugin "tribe"): /wp-json/tribe/events/v1/events gives each event's start, end, venue (name, address, city) and cost.
 // Used by the Orchestra da Camera Fiorentina, which plays mostly in Florence churches (Santo Stefano al Ponte, Santa Felicita, San Jacopino…).
 // Any other site on this plugin can be added the same way: { type: "tribe", url: "<site>", category: "music" }. Events outside Florence are left out.
 const isTribe = (src) => src.type === 'tribe';
-function tribeEvents0(list, todayIso, category = 'music') {
-  const out = [];
+// Options from the source: city (a pattern for the venue's town, default Florence), skip (a pattern for titles to leave out, e.g. services),
+// where (the place when an event names no venue: a church site's own events are all in that church).
+function tribeEvents0(list, todayIso, category = 'music', opts = {}) {
+  const out = [], cityRe = new RegExp(opts.city || '^(firenze|florence)$', 'i'), skipRe = opts.skip ? new RegExp(opts.skip, 'i') : null;
   for (const e of Array.isArray(list) ? list : []) {
     if (!e || e.status && e.status !== 'publish' || e.hide_from_listings === true || e.is_virtual === true) continue;
     const s = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec(String(e.start_date || '')), en = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})/.exec(String(e.end_date || ''));
@@ -920,9 +924,10 @@ function tribeEvents0(list, todayIso, category = 'music') {
     const date = s[1], endDate = en && en[1] > date ? en[1] : date; if (endDate < todayIso) continue;
     const v = e.venue && typeof e.venue === 'object' && !Array.isArray(e.venue) ? e.venue : {};
     const city = decode0(String(v.city || '')).trim();
-    if (city && !/^(firenze|florence)$/i.test(city)) continue;
-    const title = decode0(decode0(String(e.title || ''))).replace(/\s+/g, ' ').trim(); if (!title) continue;
-    const venue = decode0(decode0(String(v.venue || ''))).trim(), addr = decode0(String(v.address || '')).trim();
+    if (city && !cityRe.test(city)) continue;
+    const title = decode0(decode0(String(e.title || ''))).replace(/\s+/g, ' ').trim(); if (!title || (skipRe && skipRe.test(title))) continue;
+    let venue = decode0(decode0(String(v.venue || ''))).trim(), addr = decode0(String(v.address || '')).trim();
+    if (opts.where && (!venue || String(opts.where).toLowerCase().startsWith(venue.toLowerCase()))) { venue = String(opts.where); addr = ''; }
     const allDay = e.all_day === true || e.all_day === 'true';
     const cents = (((e.cost_details || {}).values) || []).map((x) => Math.round(parseFloat(String(x).replace(',', '.')) * 100)).filter(Number.isFinite);
     const image = e.image && e.image.url ? String(e.image.url) : '';
@@ -943,15 +948,16 @@ async function tribeEvents(src, now) {
     if (!d || !d.next_rest_url || !list.length) break;
     await new Promise((r) => setTimeout(r, 400));
   }
-  return tribeEvents0(all, today, src.category || 'music');
+  return tribeEvents0(all, today, src.category || 'music', { city: src.city, skip: src.skip, where: src.where });
 }
 
 // ---- Hand-picked (guides/<prefix>-handpicked.json): events added by hand in the repository, e.g. shows the other sources miss.
 // Each entry: id, title (title_en, desc_en optional: kept as they are, the translator only fills in what is missing), date, endDate, where, url, category, desc.
 const isHandpicked = (src) => src.type === 'handpicked';
-// A weekly event can carry repeat: { days: [0], until: "2027-12-31", except: ["2027-07-05"] } instead of a date: it is listed
-// on each of those weekdays in the next `ahead` days (60), as separate dated events.
+// A weekly event can carry repeat: { days: [0], until: "2027-12-31", except: ["2027-07-05"], exceptMonths: [7] } instead of a date:
+// it is listed on each of those weekdays in the next `ahead` days (60), as separate dated events.
 function handpickedRepeat(list, now) {
+  if (!Array.isArray(list)) return list;
   const out = [], today = romeParts(now.getTime()).date;
   for (const e of list) {
     const r = e && e.repeat;
@@ -1169,10 +1175,14 @@ async function fetchText(url) {
 
 // The Churches category (Jordan, 2026-12-23): a concert, talk, show or service held in a church, from any source, is listed under "church" instead of
 // music or talks. Exhibitions and films keep their own category; museums inside a church complex (Cappelle Medicee, Museo dell'Opera…) are not churches.
-const CHURCH_PLACE = /\b(chiesa|chiese|basilica|church|kirche|kerk|cattedrale|cathedral|duomo|badia|pieve|oratorio|cappella|santuario|abbazia|tempio valdese|battistero|baptistery|orsanmichele|santo stefano al ponte|westerkerk|oude kerk|nieuwe kerk|frari)\b/i;
+// Dutch church names end in "kerk" (Westerkerk, Noorderkerk, Amstelkerk, Posthoornkerk) or are named for a basilica, chapel or order (De Krijtberg);
+// the Orgelpark is the former Parkkerk, still an organ church.
+const CHURCH_PLACE = /\b(chiesa|chiese|basilica|basiliek|church|kirche|\w*kerk|cattedrale|cathedral|duomo|badia|pieve|oratorio|cappella|santuario|abbazia|tempio valdese|battistero|baptistery|orsanmichele|santo stefano al ponte|begijnhofkapel|krijtberg|orgelpark|frari)\b/i;
+// Churches usually named without "chiesa" or "basilica" (mentelocale writes "San Maurizio al Monastero Maggiore").
+const CHURCH_NAMED = /\b(monastero maggiore|san satiro|sant'?\s?ambrogio|sant'?\s?eustorgio|san simpliciano|san lorenzo maggiore|san nazaro|santa maria delle grazie|santa maria della passione|santa maria presso san celso|san bernardino alle ossa|santa maria incoronata|san vittore al corpo|san pietro in gessate|sant'?\s?alessandro)\b/i;
 const churchCat = (category, where) => {   // the place's name only: "Piazza del Duomo" or "Via della Chiesa" is a street, not a church
   const name = String(where || '').split(',')[0].replace(/\b(piazza|piazzale|via|viale|borgo|lungarno|vicolo|sagrato)\b.*$/i, '');
-  return ['music', 'talks', 'theatre', 'festival', 'event', '', undefined].includes(category) && CHURCH_PLACE.test(name) && !/\b(museo|museum|cappelle medicee|cenacolo|teatro|cinema|libreria)\b/i.test(name);
+  return ['music', 'talks', 'theatre', 'festival', 'event', '', undefined].includes(category) && (CHURCH_PLACE.test(name) || CHURCH_NAMED.test(name) && !/\b(galleria|auditorium|piazza|corso|scuola|liceo|conservatorio|hotel|spazio|centro)\b/i.test(name)) && !/\b(museo|museum|cappelle medicee|cenacolo|teatro|cinema|libreria)\b/i.test(name);
 };
 // Returns { updated, sources: [{name, ok, count, error}], events }. Events outside the window, over 14 days long, or duplicated are dropped.
 // ---- A film's language, from what its own listing says (credits, notes, plot). Only explicit wording counts: nothing is guessed from the country. ----

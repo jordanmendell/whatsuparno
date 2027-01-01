@@ -197,5 +197,26 @@ async function iamsterdamEvents(src, now, h) {
   return out;
 }
 
-const READERS = { concertgebouw: concertgebouwEvents, bimhuis: bimhuisEvents, iamsterdam: iamsterdamEvents };
-module.exports = { READERS, cgListing, cgEnd, bimListing, iamsListing, iamsDetail, iamsTimes, nlDate };
+// ---- Churches (added 2027-01-01). Westerkerk, Zuiderkerk and De Krijtberg run The Events Calendar and use the shared "tribe" reader.
+// Not used: Oude Kerk (robots.txt disallows ClaudeBot), Noorderkerkconcerten (SiteGround captcha), Nieuwe Kerk (exhibitions, already via I amsterdam).
+// ---- Orgelpark (orgelpark.nl/en/agenda): organ concerts in the former Parkkerk. One page lists the season: <article class="listitem"> with a link,
+// <time datetime="2027-01-22T20:15"> and the title (h2). No description on the event pages, so none is kept.
+const OP_PLACE = 'Orgelpark (former Parkkerk), Gerard Brandtstraat 26';
+function orgelparkListing(html, h, todayIso) {
+  const out = [];
+  for (const b of String(html).split('<article class="listitem"').slice(1)) {
+    const link = /<a href="([^"]+)"/.exec(b), when = /<time[^>]+datetime="(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})"/.exec(b), title = /<h2[^>]*>([\s\S]*?)<\/h2>/.exec(b);
+    if (!link || !when || !title || when[1] < todayIso) continue;
+    const img = /data-srcset="([^\s"]+)/.exec(b);
+    out.push({ uid: ('orgelpark|' + link[1] + '|' + when[1]).slice(0, 200), title: clean(h, title[1]).slice(0, 120), date: when[1], endDate: when[1], from: when[2], to: '',
+      where: OP_PLACE, url: h.decode(link[1]), desc: '', category: 'music', ...(img ? { image: h.decode(img[1]) } : {}) });
+  }
+  return out;
+}
+async function orgelparkEvents(src, now, h) {
+  const skip = src.skip ? new RegExp(src.skip, 'i') : null;
+  return orgelparkListing(await h.fetchText(src.url), h, h.today(now)).filter((e) => !skip || !skip.test(e.title));
+}
+
+const READERS = { concertgebouw: concertgebouwEvents, bimhuis: bimhuisEvents, iamsterdam: iamsterdamEvents, orgelpark: orgelparkEvents };
+module.exports = { READERS, cgListing, cgEnd, bimListing, iamsListing, iamsDetail, iamsTimes, nlDate, orgelparkListing };
