@@ -407,8 +407,9 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .toptag { display: inline-block; margin: 0 0 10px; padding: 3px 11px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
   .toptag b { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
   .dstop { margin: 8px 0 0; font-size: 14px; } .dstop a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
-  .themes { margin: 22px 0 6px; font-size: 14px; color: var(--muted); line-height: 2; } .themes b { font-weight: 600; color: var(--text); margin-right: 6px; }
-  .themes a { display: inline-block; margin: 0 6px 6px 0; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); text-decoration: none; line-height: 1.6; } .themes a:hover { border-color: var(--accent-strong); }
+  /* The Guides row sits under the search box (Jordan, 2027-01-02): one line that scrolls sideways */
+  .themes { display: flex; align-items: center; gap: 6px; margin: 12px 0 10px; font-size: 14px; color: var(--muted); line-height: 2; overflow-x: auto; scrollbar-width: none; white-space: nowrap; padding-bottom: 2px; } .themes::-webkit-scrollbar { display: none; } .themes b { font-weight: 600; color: var(--text); margin-right: 2px; flex: none; }
+  .themes a { flex: none; display: inline-block; margin: 0; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); text-decoration: none; line-height: 1.6; } .themes a:hover { border-color: var(--accent-strong); }
   .ssr{padding:8px 0 24px}.ssr h1,.ssr h2{font-size:1.1rem;margin:18px 0 8px}.ssr ul{list-style:none;padding:0;margin:0}.ssr li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ssr li span{display:block;opacity:.7;font-size:.9em}.ssr a{color:inherit}
 </style>
 </head>
@@ -433,6 +434,7 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
     <div><h1 id="h1"></h1><p class="sub" id="sub"></p></div>
   </header>
   <div class="qwrap" id="qwrap"><span class="qic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></span><input class="search" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg"><button type="button" class="qx" id="qx"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></span></button><div class="sugg" id="sugg" role="listbox" hidden></div></div>
+  <nav class="themes" id="themes" aria-label="Guides" hidden></nav>
   <section class="dsum" id="dsum" hidden></section>
   <div class="cal2" id="calbox"></div>
   <div class="chips" id="chips" role="group"></div>
@@ -445,7 +447,6 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   <a class="back" id="mback" href="/" hidden></a>
   <h2 id="gh"></h2>
   <div class="list guide" id="guide"></div>
-  <nav class="themes" id="themes" aria-label="Guides" hidden></nav>
   <p class="fine" id="fine"></p>
 </main>
 <script>
@@ -1519,10 +1520,11 @@ function drawThemes() {
   nav.hidden = (!list.length && !TOP_PATH) || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
   nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
   if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: 'Top ' + CITY.top.n, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
+  const mt = list.find((x) => x.t === 'michelangelo'); if (mt) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));   // the Michelangelo tour, right after the top list
   if (CITY.visitor) for (const k of ['food', 'plan']) { const u = CITY.visitor[k] + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: CITY.visitor.label[k][lang] || CITY.visitor.label[k].en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
   const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
   const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)
-  for (const x of list.filter((x) => !mo.includes(x.t)).concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));
+  for (const x of list.filter((x) => !mo.includes(x.t)).filter((x) => x.t !== 'michelangelo').concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));
 }
 
 // Navigation bar.
