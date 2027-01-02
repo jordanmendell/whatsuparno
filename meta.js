@@ -329,7 +329,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       if (!it) return '';
       const w = whenText(it, lang), where = clean(it.where), d = clean(descOf(it, lang));
       const tp = topPos(it.id);
-      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (tp ? '<p><a href="' + esc(topUrl(lang)) + '#n' + tp + '">' + esc(topTag(tp, lang)) + '</a></p>' : '') + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') + tipsHtml(it, lang) + guideHtml(it, lang) + goodHtml(it, lang) +
+      out = '<article><h1>' + esc(clean(pick(it.title, lang))) + '</h1>' + (tp ? '<p><a href="' + esc(topUrl(lang)) + '#n' + tp + '">' + esc(topTag(tp, lang)) + '</a></p>' : '') + trailTag(it.id, lang) + (w ? '<p>' + esc(w) + '</p>' : '') + (where ? '<p>' + esc(saysCity(where) ? where : where + ', ' + cityName(lang)) + '</p>' : '') + (d ? '<p>' + esc(cut(d, 1200)) + '</p>' : '') + tipsHtml(it, lang) + guideHtml(it, lang) + goodHtml(it, lang) +
         (it.link && /^https?:\/\//.test(it.link) ? '<p><a href="' + esc(it.link) + '" rel="noopener">' + (li ? 'Sito ufficiale' : 'Official page') + '</a></p>' : '') + '</article>' +
         '<p><a href="' + home + '">' + (li ? 'Tutto quello che succede a ' + CIT + '' : 'Everything on in ' + CEN + '') + '</a> \u00b7 <a href="' + pq('markets') + '">' + (li ? 'Mercati' : 'Markets') + '</a></p>';
     } else if (cat) {
@@ -682,6 +682,10 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     return render({ title: tm.title + ' \u00b7 ' + SITE, ogTitle: tm.title, desc: tm.desc, url, img, imgAlt: first ? clean(pick(first.title, lang)) : SITE + ' \u00b7 ' + TAGLINE[lang], type: 'article',
       alt: [['en', origin + topUrl('en')], ['it', origin + topUrl('it')], ['x-default', origin + topUrl('en')]], ld }, origin, lang);
   }
+  // The Michelangelo tour's stops in order (listing ids or place keys), for the "Stop 5 on Dante's Michelangelo tour" tag on a place's page.
+  const trailStops = () => { const x = themeOk('michelangelo') ? themes.michelangelo : null, ix = getIndex(); return x && Array.isArray(x.stops) ? x.stops.filter((s) => s && s.title && s.text && (s.place || ix.get(s.id))).map((s) => s.key || s.id) : []; };
+  const trailInfo = () => { const l = trailStops(); return l.length ? { t: 'michelangelo', stops: l, label: { en: themeLabel('michelangelo', 'en'), it: themeLabel('michelangelo', 'it') } } : null; };
+  const trailTag = (id, lang) => { const n = trailStops().indexOf(id) + 1; return n ? '<p><a href="' + P + (lang === 'it' ? '?lang=it&amp;t=' : '?t=') + 'michelangelo#' + esc(id) + '">' + esc(lang === 'it' ? 'Tappa ' + n + ' del tour di Michelangelo di Dante' : 'Stop ' + n + ' on Dante\u2019s Michelangelo tour') + '</a></p>' : ''; };
   const topInfo = () => topOk() ? { n: topItems().length, path: topPath, ids: topItems().map((x) => x.id || '') } : null;
 
   // ---------- visitor helper: /food ("Florence for food lovers") and /plan ("Plan my free time") ----------
@@ -735,7 +739,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const lines = paths.map((pth) => entry(origin + pth, pth) + '\n' + entry(origin + itOf(pth), pth)).join('\n');
     return entriesOnly ? lines : SITEMAP_HEAD + lines + '\n</urlset>\n';
   }
-  return { head, body, sitemap, invalidate, theme, themeList, topList, topInfo, homeInfo, visitorInfo };
+  return { head, body, sitemap, invalidate, theme, themeList, trailInfo, topList, topInfo, homeInfo, visitorInfo };
 }
 
 const SITEMAP_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
