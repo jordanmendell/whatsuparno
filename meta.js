@@ -530,8 +530,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     if (t === 'tours') {
       // The tours page: a card for every tour this city has, in order of birth, then everyone's lives on one timeline.
       const l = TOUR_KEYS.filter((k) => themeOk(k) && themes[k].stops);
-      out = out.replace('<h1>' + esc(tm.h1) + '</h1>', '<header class="thero"><div class="thtxt"><p class="thk">' + esc(say('Self-guided tours', 'Itinerari fai da te')) + '</p><h1>' + esc(tm.h1) + '</h1><p class="thf"><span>' + esc(l.length + say(' tours', ' itinerari')) + '</span><span>' + esc(say('EN and IT', 'IT e EN')) + '</span><span>' + esc(say('Live hours', 'Orari aggiornati')) + '</span></p></div></header>');
-      out += '</div><div class="tmtl tall">' + tourCards(l, lang) + '</div>' + overlap(t, lang, themes.minds);
+      out = out.replace('<h1>' + esc(tm.h1) + '</h1>', '<header class="thero"><div class="thtxt"><p class="thk">' + esc(say('Self-guided tours', 'Itinerari fai da te')) + '</p><h1>' + esc(tm.h1) + '</h1><p class="thf"><span>' + esc(l.length + say(' tours', ' itinerari')) + '</span><span>' + esc(say('EN and IT', 'IT e EN')) + '</span><span>' + esc(say('Live hours', 'Orari aggiornati')) + '</span></p></div></header>' + overlap(t, lang, themes.minds));   // everyone's lives first, then the cards
+      out += '</div><div class="tmtl tall">' + tourCards(l, lang) + '</div>';
     } else if (themes[t] && Array.isArray(themes[t].stops)) {
       // A trail through one artist's work (themes.michelangelo, .vasari, …): stops grouped by period of his life, each a listing (live hours,
       // price, "Before you go") or a place with no listing (Directions), then the same stops as walking days with a map link.
