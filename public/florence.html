@@ -363,6 +363,15 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .ssr.themep .tlrow li, .themep .tlrow li { flex: 0 0 132px; scroll-snap-align: start; border: 0; padding: 0; }
   .themep .tlrow a, .themep .tlrow div { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 10px 11px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--pc); color: var(--text); text-decoration: none; font-weight: 400; }
   .themep .tlrow b { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 22px; color: var(--pc); line-height: 1; } .themep .tlrow span { font-size: 14px; line-height: 1.3; margin-top: 6px; flex: 1; } .themep .tlrow i { font-style: normal; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  /* Artist tours: cards to the other tours (meta.js moreTours()) */
+  .themep .tmtl { display: grid; gap: 10px; margin: 10px 0 8px; }
+  .themep .tmtc { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; color: var(--text); text-decoration: none; font-weight: 400; }
+  .themep .tmtc:hover { border-color: #5a4a22; } .themep .tmtc:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .themep .tmtc img { flex: none; width: 64px; height: 80px; object-fit: cover; object-position: 50% 15%; border-radius: 10px; background: var(--bg); }
+  .themep .tmtc span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .themep .tmtc b { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 20px; line-height: 1.1; } .themep .tmtc b::after { content: ' \203a'; color: #e3c072; }
+  .themep .tmtc small { color: #e3c072; font-size: 13px; font-weight: 600; } .themep .tmtc i { font-style: normal; color: var(--muted); font-size: 14px; line-height: 1.3; }
+  @media (min-width: 700px) { .themep .tmtl { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
   /* Artist tours: how the three lives overlapped (meta.js overlap()) */
   .themep .tovl { margin: 0 0 22px; padding: 14px 0 6px; border-bottom: 1px solid var(--line); --lw: 104px; }
   .ssr.themep .tovl h2, .themep .tovl h2 { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-family: inherit; }
@@ -1551,8 +1560,8 @@ function drawThemes() {
   nav.hidden = (!list.length && !TOP_PATH) || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
   nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
   if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: 'Top ' + CITY.top.n, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
-  const TOURS = ['michelangelo', 'leonardo', 'vasari'];   // artist tours, right after the top list
-  for (const mt of TOURS.map((k) => list.find((x) => x.t === k)).filter(Boolean)) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));
+  const TOURS = list.filter((x) => x.tour).map((x) => x.t);   // artist tours (meta.js TOUR_KEYS), right after the top list
+  for (const mt of list.filter((x) => x.tour)) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));
   if (CITY.visitor) for (const k of ['food', 'plan']) { const u = CITY.visitor[k] + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: CITY.visitor.label[k][lang] || CITY.visitor.label[k].en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
   const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
   const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)

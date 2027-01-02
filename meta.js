@@ -457,6 +457,18 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const others = ppl.filter((x) => x.key !== t);
     return h + '<p class="ovgo">' + others.map((x) => '<a href="' + P + '?t=' + esc(x.key) + ql + '">' + esc(themeLabel(x.key, lang)) + ' \u203a</a>').join('') + '</p></section>';
   }
+  // On an artist tour, a row of cards to every other tour (portrait, name, life years, stops). Driven by TOUR_KEYS and the
+  // themes file alone, so a new tour shows up here on all the others once it is added there.
+  function moreTours(t, lang) {
+    if (!TOUR_KEYS.includes(t)) return '';
+    const ql = lang === 'it' ? '&lang=it' : '', l = TOUR_KEYS.filter((k) => k !== t && themeOk(k) && themes[k].stops);
+    if (!l.length) return '';
+    return '<section class="tmt"><h2 class="sh">' + esc(lang === 'it' ? 'Altri itinerari d\u2019artista' : 'More artist tours') + '</h2><div class="tmtl">' + l.map((k) => {
+      const x = themes[k], im = x.image || {}, facts = [].concat(pick(x.facts, lang) || []), yrs = facts.find((f) => /^\d{4}\s*[\u2013-]\s*\d{4}$/.test(f)) || '', n = facts.find((f) => /^\d+\s/.test(f)) || '';
+      return '<a class="tmtc" href="' + P + '?t=' + esc(k) + ql + '">' + (im.src ? '<img src="' + esc(im.src) + '" alt="" width="64" height="80" loading="lazy" decoding="async">' : '') +
+        '<span><b>' + esc(themeLabel(k, lang)) + '</b>' + (yrs || n ? '<small>' + esc([yrs, n].filter(Boolean).join(' \u00b7 ')) + '</small>' : '') + (x.sub ? '<i>' + esc(pick(x.sub, lang)) + '</i>' : '') + '</span></a>';
+    }).join('') + '</div></section>';
+  }
   // The page's text and lists (no wrapper): used for the server's copy of the page and by the page itself (/api/<city>/theme).
   function theme(t, lang) {
     if (!themeOk(t)) return null;
@@ -619,6 +631,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       if (museums.length) out += '<p><a href="' + P + '?cat=museum' + ql + '">' + esc(CAT_PAGE.museum[lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a></p>';
       out += '<p><a href="' + P + '?view=month&amp;m=' + isoDay(Date.UTC(w.y, w.mi - 1, 1)).slice(0, 7) + ql + '">' + esc(say('Day-by-day calendar for ', 'Calendario giorno per giorno di ') + monthName(w.mi, lang) + ' ' + w.y) + '</a></p>';
     }
+    out += moreTours(t, lang);
     // Every other theme page, so each is reachable from the others.
     const others = themeSlugs().filter((x) => x !== t);
     if (others.length || topOk()) out += '<h2>' + esc(say('More guides to ', 'Altre guide di ') + (li ? CIT : CEN)) + '</h2><p class="tmore">' + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (others.length ? ' \u00b7 ' : '') : '') + others.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>';
@@ -748,7 +761,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   }
 
   // The theme pages for links (the home page's "Guides" row): their address and short name in each language.
-  const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') } }));
+  const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') }, ...(TOUR_KEYS.includes(t) ? { tour: true } : {}) }));   // tour: an artist tour (home Guides row puts these first, in TOUR_KEYS order)
 
   // Every page with a future date, in English and Italian; the Italian address is listed as the English page's alternate.
   // A city that isn't listed yet (cities.js) has no entries. `entriesOnly` gives just the <url> lines, for one sitemap of every city.
