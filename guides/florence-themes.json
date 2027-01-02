@@ -758,5 +758,473 @@
       "en": "Walk it in two days",
       "it": "Il percorso a piedi in due giorni"
     }
+  },
+  "vasari": {
+    "en": {
+      "label": "Vasari tour",
+      "title": "Giorgio Vasari in Florence: a tour of the city he built, place by place",
+      "desc": "Follow Giorgio Vasari through Florence in the order of his life: the Uffizi, the Vasari Corridor over the Ponte Vecchio, the Salone dei Cinquecento, the inside of the Duomo dome, Michelangelo's tomb and his own house. With live opening hours, tickets and a two-day walking route.",
+      "h1": "Giorgio Vasari in Florence",
+      "intro": [
+        "He painted me once, in 1544, sitting in the middle of six Tuscan poets, so I have a soft spot for him. Giorgio Vasari came to Florence from Arezzo at thirteen and ended up as Duke Cosimo de’ Medici’s everything: painter, architect, party planner, and the author of the Lives of the artists, the book that named what happened here a rebirth. More than anyone, he built the Florence you walk through: the Uffizi, the Corridor over the Ponte Vecchio, the great hall of Palazzo Vecchio, the Last Judgement inside the dome.",
+        "Here are his places in the order of his life. Hours are live, so you can see what is open today. At the bottom, the same stops as a two-day walk."
+      ]
+    },
+    "it": {
+      "label": "Tour di Vasari",
+      "title": "Giorgio Vasari a Firenze: itinerario nella città che ha costruito, luogo per luogo",
+      "desc": "Giorgio Vasari a Firenze nell’ordine della sua vita: gli Uffizi, il Corridoio Vasariano sopra Ponte Vecchio, il Salone dei Cinquecento, l’interno della cupola del Duomo, la tomba di Michelangelo e la sua casa. Con orari aggiornati, biglietti e un percorso a piedi in due giorni.",
+      "h1": "Giorgio Vasari a Firenze",
+      "intro": [
+        "Mi dipinse una volta, nel 1544, seduto in mezzo a sei poeti toscani, quindi ho un debole per lui. Giorgio Vasari arrivò a Firenze da Arezzo a tredici anni e diventò tutto per il duca Cosimo de’ Medici: pittore, architetto, regista di feste e autore delle Vite degli artisti, il libro che chiamò rinascita quello che era successo qui. Più di chiunque altro, ha costruito la Firenze in cui cammini: gli Uffizi, il Corridoio sopra Ponte Vecchio, il salone di Palazzo Vecchio, il Giudizio Universale dentro la cupola.",
+        "Ecco i suoi luoghi nell’ordine della sua vita. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in un percorso a piedi di due giorni."
+      ]
+    },
+    "image": {
+      "src": "/guides/vasari-portrait.jpg",
+      "w": 640,
+      "h": 790,
+      "share": "/guides/vasari-share.jpg",
+      "alt": {
+        "en": "Portrait of Giorgio Vasari in his last years, about 1571–74",
+        "it": "Ritratto di Giorgio Vasari negli ultimi anni, 1571–74 circa"
+      },
+      "credit": {
+        "en": "Vasari in his last years, c. 1571–74. Uffizi Galleries; long called his self-portrait, now often credited to his assistant Jacopo Zucchi. Public domain.",
+        "it": "Vasari negli ultimi anni, 1571–74 circa. Gallerie degli Uffizi; a lungo ritenuto un autoritratto, oggi spesso attribuito al suo allievo Jacopo Zucchi. Pubblico dominio."
+      },
+      "href": "https://commons.wikimedia.org/wiki/File:Giorgio_Vasari_-_Self-Portrait_-_WGA24284.jpg"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "A tour of the city he built, place by place, in the order of his life",
+      "it": "Un itinerario nella città che ha costruito, luogo per luogo, nell’ordine della sua vita"
+    },
+    "facts": {
+      "en": [
+        "10 stops",
+        "1511–1574",
+        "2 days on foot"
+      ],
+      "it": [
+        "10 tappe",
+        "1511–1574",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1537,
+      1555,
+      1565
+    ],
+    "timeline": [
+      {
+        "y": 1511,
+        "t": {
+          "en": "Born in Arezzo, 30 July",
+          "it": "Nasce ad Arezzo, 30 luglio"
+        }
+      },
+      {
+        "y": 1524,
+        "t": {
+          "en": "Brought to Florence to study with the Medici boys",
+          "it": "Portato a Firenze a studiare con i ragazzi Medici"
+        }
+      },
+      {
+        "y": 1527,
+        "t": {
+          "en": "Saves the pieces of David’s broken arm",
+          "it": "Salva i pezzi del braccio rotto del David"
+        },
+        "key": "piazza-della-signoria"
+      },
+      {
+        "y": 1532,
+        "t": {
+          "en": "First stay in Rome",
+          "it": "Primo soggiorno a Roma"
+        }
+      },
+      {
+        "y": 1537,
+        "t": {
+          "en": "Duke Alessandro murdered; he leaves Florence",
+          "it": "Ucciso il duca Alessandro; lascia Firenze"
+        }
+      },
+      {
+        "y": 1546,
+        "t": {
+          "en": "Last Supper for the Murate nuns",
+          "it": "Ultima Cena per le monache delle Murate"
+        },
+        "key": "last-supper"
+      },
+      {
+        "y": 1550,
+        "t": {
+          "en": "The Lives, first edition",
+          "it": "Le Vite, prima edizione"
+        }
+      },
+      {
+        "y": 1555,
+        "t": {
+          "en": "Enters Cosimo I’s service: Palazzo Vecchio",
+          "it": "Al servizio di Cosimo I: Palazzo Vecchio"
+        },
+        "key": "palazzo-vecchio"
+      },
+      {
+        "y": 1557,
+        "t": {
+          "en": "Cosimo gives him a house in Borgo Santa Croce",
+          "it": "Cosimo gli dà una casa in Borgo Santa Croce"
+        },
+        "key": "casa-vasari"
+      },
+      {
+        "y": 1560,
+        "t": {
+          "en": "Starts the Uffizi",
+          "it": "Comincia gli Uffizi"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1563,
+        "t": {
+          "en": "Founds the Academy of Drawing",
+          "it": "Fonda l’Accademia del Disegno"
+        }
+      },
+      {
+        "y": 1564,
+        "t": {
+          "en": "Michelangelo’s funeral and tomb",
+          "it": "Funerale e tomba di Michelangelo"
+        },
+        "key": "santa-croce"
+      },
+      {
+        "y": 1565,
+        "t": {
+          "en": "The Corridor, built in five months",
+          "it": "Il Corridoio, costruito in cinque mesi"
+        },
+        "key": "corridoio-vasariano"
+      },
+      {
+        "y": 1567,
+        "t": {
+          "en": "Remakes Santa Maria Novella",
+          "it": "Rinnova Santa Maria Novella"
+        },
+        "key": "santa-maria-novella"
+      },
+      {
+        "y": 1568,
+        "t": {
+          "en": "Fish market loggia; the Lives, second edition",
+          "it": "Loggia del Pesce; le Vite, seconda edizione"
+        },
+        "key": "loggia-del-pesce"
+      },
+      {
+        "y": 1572,
+        "t": {
+          "en": "Starts the Last Judgement in the dome",
+          "it": "Comincia il Giudizio nella cupola"
+        },
+        "key": "cupola-brunelleschi"
+      },
+      {
+        "y": 1574,
+        "t": {
+          "en": "Dies in Florence, 27 June; buried in Arezzo",
+          "it": "Muore a Firenze, 27 giugno; sepolto ad Arezzo"
+        }
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "vasari"
+    ],
+    "showsHead": {
+      "en": "Vasari exhibitions and visits, now and coming up",
+      "it": "Mostre e visite su Vasari, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso a piedi in due giorni"
+    },
+    "periods": [
+      {
+        "en": "1511–1536 · The boy from Arezzo",
+        "it": "1511–1536 · Il ragazzo di Arezzo"
+      },
+      {
+        "en": "1537–1554 · On the road, and the Lives",
+        "it": "1537–1554 · In viaggio, e le Vite"
+      },
+      {
+        "en": "1555–1564 · Cosimo’s man",
+        "it": "1555–1564 · L’uomo di Cosimo"
+      },
+      {
+        "en": "1565–1574 · Remaking the city",
+        "it": "1565–1574 · Rifare la città"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "A cardinal brought the thirteen-year-old to Florence to be educated with two Medici boys, Ippolito and Alessandro. He trained with Andrea del Sarto and met Michelangelo, and when Alessandro became duke he painted his portrait.",
+        "it": "Un cardinale portò il tredicenne a Firenze a studiare con due ragazzi Medici, Ippolito e Alessandro. Si formò con Andrea del Sarto e conobbe Michelangelo, e quando Alessandro diventò duca gli fece il ritratto."
+      },
+      {
+        "en": "After Alessandro was murdered in 1537 he worked wherever the commissions were: Rome, Venice, Naples, Bologna. On the way he gathered the stories that became the Lives, printed in Florence in 1550.",
+        "it": "Ucciso Alessandro nel 1537, lavorò dove c’erano commissioni: Roma, Venezia, Napoli, Bologna. Intanto raccolse le storie che diventarono le Vite, stampate a Firenze nel 1550."
+      },
+      {
+        "en": "Duke Cosimo I hired him in 1555 and never let him go. He rebuilt the old town hall as a palace, designed the Uffizi, founded an academy for artists, and buried Michelangelo.",
+        "it": "Il duca Cosimo I lo prese con sé nel 1555 e non lo lasciò più. Trasformò il vecchio municipio in una reggia, progettò gli Uffizi, fondò un’accademia per artisti e seppellì Michelangelo."
+      },
+      {
+        "en": "In his last ten years he built the Corridor, gutted and refitted the two great friars’ churches, rewrote the Lives, and climbed into the dome to paint the Last Judgement. He died two months after Cosimo. His own painted house in Arezzo is a museum, an hour away by train.",
+        "it": "Negli ultimi dieci anni costruì il Corridoio, svuotò e riallestì le due grandi chiese dei frati, riscrisse le Vite e salì nella cupola a dipingere il Giudizio. Morì due mesi dopo Cosimo. La casa che si dipinse da solo ad Arezzo è un museo, a un’ora di treno."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "key": "piazza-della-signoria",
+        "place": {
+          "where": "Piazza della Signoria",
+          "q": "Piazza della Signoria, Firenze"
+        },
+        "year": "1527",
+        "title": {
+          "en": "Piazza della Signoria: the day David lost an arm",
+          "it": "Piazza della Signoria: il giorno in cui il David perse un braccio"
+        },
+        "see": {
+          "en": "The David copy at the palace door (its left arm is the one that broke); the long Uffizi courtyard opening off the square, which he designed thirty years later",
+          "it": "La copia del David alla porta del palazzo (il braccio sinistro è quello che si ruppe); il lungo cortile degli Uffizi che si apre sulla piazza, progettato da lui trent’anni dopo"
+        },
+        "text": {
+          "en": "In 1527, when Florence threw out the Medici, rioters in Palazzo Vecchio hurled a bench from a window and it smashed David’s left arm into three pieces. Vasari, sixteen, and his friend Francesco Salviati crept into the square and carried the pieces home; they were put back in 1543. He tells the story himself in the Lives. The David here now is a copy; the original has stood in the Accademia since 1873.",
+          "it": "Nel 1527, quando Firenze cacciò i Medici, i rivoltosi in Palazzo Vecchio scagliarono una panca da una finestra che spezzò in tre il braccio sinistro del David. Vasari, sedicenne, e l’amico Francesco Salviati entrarono di nascosto in piazza e portarono a casa i pezzi; furono rimessi al loro posto nel 1543. Lo racconta lui stesso nelle Vite. Il David qui oggi è una copia; l’originale è all’Accademia dal 1873."
+        },
+        "free": true
+      },
+      {
+        "period": 2,
+        "key": "last-supper",
+        "id": "santa-croce",
+        "year": "1546",
+        "title": {
+          "en": "Santa Croce refectory: the Last Supper that survived the flood",
+          "it": "Refettorio di Santa Croce: l’Ultima Cena sopravvissuta all’alluvione"
+        },
+        "see": {
+          "en": "The Last Supper on the north wall of the refectory, on the museum route off the first cloister; Cimabue’s flood-damaged Crucifix in the same room",
+          "it": "L’Ultima Cena sulla parete nord del refettorio, nel percorso del museo dal primo chiostro; nella stessa sala il Crocifisso di Cimabue, anche lui danneggiato dall’alluvione"
+        },
+        "text": {
+          "en": "He painted this Last Supper, almost seven metres of oil on wood, in 1546 for the nuns of the Murate convent, and it came to Santa Croce in 1815. On 4 November 1966 the Arno flood left it under water and mud for hours. Restorers glued tissue paper over it so the paint would not fall off, and it took until 2016 to bring it back. It now hangs in the old refectory on counterweights, so it can be hoisted up if the river rises again.",
+          "it": "Dipinse questa Ultima Cena, quasi sette metri di olio su tavola, nel 1546 per le monache delle Murate, e arrivò a Santa Croce nel 1815. Il 4 novembre 1966 l’alluvione dell’Arno la lasciò per ore sotto acqua e fango. I restauratori la coprirono di carta velina perché il colore non cadesse, e ci sono voluti fino al 2016 per recuperarla. Oggi è nel vecchio refettorio, appesa a contrappesi, così si può sollevare se il fiume torna a salire."
+        }
+      },
+      {
+        "period": 3,
+        "id": "palazzo-vecchio",
+        "year": "1555–72",
+        "title": {
+          "en": "Palazzo Vecchio: the town hall he turned into a palace",
+          "it": "Palazzo Vecchio: il municipio che trasformò in reggia"
+        },
+        "see": {
+          "en": "The Salone ceiling and the “Cerca trova” flag; the Quartiere degli Elementi and the rooms of Leo X; the courtyard frescoed with Austrian cities in 1565 for Francesco’s bride; the Studiolo, usually seen through its doorway off the Salone (inside only on the museum’s Secret Passages tour)",
+          "it": "Il soffitto del Salone e la bandiera “Cerca trova”; il Quartiere degli Elementi e quello di Leone X; il cortile affrescato nel 1565 con le città austriache per la sposa di Francesco; lo Studiolo, di solito visto dalla porta sul Salone (dentro solo con il percorso Passaggi segreti del museo)"
+        },
+        "text": {
+          "en": "From 1555 he spent nearly twenty years here. He painted the Medici apartments room by room, then raised the roof of the Salone dei Cinquecento by about seven metres and filled the ceiling with Cosimo’s life and victories. On the battle scene on the east wall, a soldier’s green flag reads “Cerca trova”, seek and you shall find: some think Leonardo’s lost Battle of Anghiari is behind this wall, and probes in 2012 settled nothing. His last work here was the Studiolo, a tiny windowless room for Cosimo’s son Francesco, lined with paintings that hide his cupboards.",
+          "it": "Dal 1555 ci passò quasi vent’anni. Dipinse gli appartamenti medicei stanza per stanza, poi alzò il tetto del Salone dei Cinquecento di circa sette metri e riempì il soffitto con la vita e le vittorie di Cosimo. Nella battaglia sulla parete est, una bandierina verde dice “Cerca trova”: c’è chi pensa che la Battaglia di Anghiari di Leonardo sia dietro questo muro, e i sondaggi del 2012 non hanno chiarito nulla. L’ultimo lavoro qui fu lo Studiolo, una stanzina senza finestre per Francesco, figlio di Cosimo, foderata di dipinti che nascondono gli armadi."
+        }
+      },
+      {
+        "period": 3,
+        "key": "casa-vasari",
+        "place": {
+          "where": "Borgo Santa Croce 8",
+          "q": "Casa Vasari, Borgo Santa Croce 8, Firenze"
+        },
+        "year": "1557–72",
+        "title": {
+          "en": "Casa Vasari: the house Cosimo gave him",
+          "it": "Casa Vasari: la casa che gli regalò Cosimo"
+        },
+        "see": {
+          "en": "The façade and plaque at Borgo Santa Croce 8; inside, if you get in, the Sala Grande with Apelles, Zeuxis and the portraits of artists",
+          "it": "La facciata e la targa in Borgo Santa Croce 8; dentro, se riesci a entrare, la Sala Grande con Apelle, Zeusi e i ritratti degli artisti"
+        },
+        "text": {
+          "en": "Cosimo let him live here from 1557 and gave him the house outright in 1561. Around 1572 he and his workshop painted the great hall upstairs with stories of the painters of antiquity and a frieze of portraits of artists, his own among them. It is still a private house. Most days you can only see the plaque outside; it opens for booked visits now and then, arranged through the Museo Horne round the corner, so ask there.",
+          "it": "Cosimo lo fece abitare qui dal 1557 e gli regalò la casa nel 1561. Intorno al 1572 lui e la bottega dipinsero il salone al piano nobile con storie dei pittori antichi e un fregio di ritratti di artisti, tra cui il suo. È ancora una casa privata. Quasi sempre vedi solo la targa fuori; apre ogni tanto per visite su prenotazione, organizzate tramite il Museo Horne a due passi, quindi chiedi lì."
+        }
+      },
+      {
+        "period": 3,
+        "id": "uffizi",
+        "year": "1560–74",
+        "title": {
+          "en": "Uffizi: offices for thirteen magistrates",
+          "it": "Uffizi: gli uffici di tredici magistrature"
+        },
+        "see": {
+          "en": "From the Piazzale, the long frame with Palazzo Vecchio’s tower at one end and the river arch at the other; the top-floor corridors, built as an open loggia",
+          "it": "Dal Piazzale, la lunga cornice con la torre di Palazzo Vecchio da una parte e l’arco sul fiume dall’altra; i corridoi dell’ultimo piano, nati come loggia aperta"
+        },
+        "text": {
+          "en": "Cosimo wanted the city’s magistrates and guilds under one roof, next to his palace, and in 1560 Vasari gave him two long wings joined by an arch over the river. Uffizi just means offices. He did not live to finish it; Buontalenti did, and Cosimo’s son turned the top floor into a gallery for the family’s art, which is how the most famous museum in Italy began in a government building.",
+          "it": "Cosimo voleva le magistrature e le arti della città sotto un solo tetto, accanto al suo palazzo, e nel 1560 Vasari gli diede due lunghe ali unite da un arco sul fiume. Uffizi vuol dire semplicemente uffici. Non riuscì a finirlo; lo completò il Buontalenti, e il figlio di Cosimo trasformò l’ultimo piano in una galleria per l’arte di famiglia: così il museo più famoso d’Italia nacque in un palazzo di uffici."
+        }
+      },
+      {
+        "period": 4,
+        "id": "corridoio-vasariano",
+        "year": "1565",
+        "title": {
+          "en": "The Vasari Corridor: a private road over the Ponte Vecchio",
+          "it": "Il Corridoio Vasariano: una strada privata sopra Ponte Vecchio"
+        },
+        "see": {
+          "en": "The window over the middle of the Ponte Vecchio; the grille into Santa Felicita, where the Medici heard Mass unseen; the bend round the Mannelli tower. About 45 minutes in a group of up to 25, from room D19 in the Uffizi to the Buontalenti Grotto in Boboli, with no stopping",
+          "it": "La finestra a metà di Ponte Vecchio; la grata su Santa Felicita, da dove i Medici ascoltavano la Messa senza essere visti; la curva intorno alla torre dei Mannelli. Circa 45 minuti in gruppi fino a 25, dalla sala D19 degli Uffizi alla Grotta del Buontalenti a Boboli, senza soste"
+        },
+        "text": {
+          "en": "For Francesco’s wedding to Joanna of Austria in 1565, Cosimo wanted to walk from his office to his home at Pitti without meeting his subjects. Vasari built him this passage, about a kilometre long, in five months: out of the Uffizi, along the river, over the shops of the Ponte Vecchio and through the church of Santa Felicita. The Mannelli family refused to knock down their tower, so it bends round it. It reopened in December 2024; the self-portraits that once lined it have moved, so now it is the windows and the view.",
+          "it": "Per le nozze di Francesco con Giovanna d’Austria nel 1565, Cosimo voleva andare dall’ufficio a casa, a Pitti, senza incontrare i sudditi. Vasari gli costruì questo passaggio di circa un chilometro in cinque mesi: fuori dagli Uffizi, lungo il fiume, sopra le botteghe di Ponte Vecchio e dentro la chiesa di Santa Felicita. I Mannelli si rifiutarono di abbattere la loro torre, così il corridoio ci gira intorno. Ha riaperto a dicembre 2024; gli autoritratti che lo rivestivano sono stati spostati, e ora ci sono le finestre e la vista."
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-croce",
+        "year": "1564–78",
+        "title": {
+          "en": "Santa Croce: Michelangelo’s tomb, and a church made over",
+          "it": "Santa Croce: la tomba di Michelangelo e una chiesa rifatta"
+        },
+        "see": {
+          "en": "Michelangelo’s tomb, first on the right aisle; the matching stone altars down both aisles, all from his remodelling",
+          "it": "La tomba di Michelangelo, la prima nella navata destra; gli altari in pietra tutti uguali lungo le navate, tutti del suo rinnovamento"
+        },
+        "text": {
+          "en": "Michelangelo died in Rome in 1564 and his nephew smuggled the body home. Vasari, who worshipped him, staged the funeral at San Lorenzo and designed the tomb here, with three women mourning for Painting, Sculpture and Architecture. Two years later Cosimo had him remake the church: he took down the screen that cut the nave in two and lined the aisles with new altars in grey stone. That is why the nave feels so open today; it also cost some older frescoes.",
+          "it": "Michelangelo morì a Roma nel 1564 e il nipote riportò il corpo a Firenze di nascosto. Vasari, che lo venerava, organizzò il funerale a San Lorenzo e disegnò la tomba qui, con tre donne in lutto per la Pittura, la Scultura e l’Architettura. Due anni dopo Cosimo gli fece rifare la chiesa: tolse il tramezzo che divideva la navata e allineò lungo le navate nuovi altari in pietra serena. Per questo oggi la navata sembra così aperta; costò però alcuni affreschi più antichi."
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-maria-novella",
+        "year": "1567–70",
+        "title": {
+          "en": "Santa Maria Novella: the same treatment, and a hidden Masaccio",
+          "it": "Santa Maria Novella: lo stesso trattamento, e un Masaccio nascosto"
+        },
+        "see": {
+          "en": "The Madonna of the Rosary in the Bardi chapel; his Resurrection, restored in 2019; Masaccio’s Trinity halfway down the left aisle",
+          "it": "La Madonna del Rosario nella cappella Bardi; la sua Resurrezione, restaurata nel 2019; la Trinità di Masaccio a metà della navata sinistra"
+        },
+        "text": {
+          "en": "Cosimo had him do to the Dominicans what he did to the Franciscans: out went the screen and in went new altars between the columns, with his own Madonna of the Rosary (1568) among them. One of the new altars went up against Masaccio’s Trinity, the fresco Vasari praised in the Lives, and it was not seen again until the nineteenth century. Some think he covered it on purpose to keep it safe.",
+          "it": "Cosimo gli fece fare ai domenicani ciò che aveva fatto ai francescani: via il tramezzo, e nuovi altari tra le colonne, tra cui la sua Madonna del Rosario (1568). Uno dei nuovi altari fu addossato alla Trinità di Masaccio, l’affresco che Vasari lodava nelle Vite, e non fu più visto fino all’Ottocento. C’è chi pensa che l’abbia coperto apposta per salvarlo."
+        }
+      },
+      {
+        "period": 4,
+        "key": "loggia-del-pesce",
+        "place": {
+          "where": "Piazza dei Ciompi",
+          "q": "Loggia del Pesce, Piazza dei Ciompi, Firenze"
+        },
+        "year": "1567–68",
+        "title": {
+          "en": "Loggia del Pesce: the fish market that moved",
+          "it": "Loggia del Pesce: il mercato del pesce che ha traslocato"
+        },
+        "see": {
+          "en": "The glazed roundels with sea creatures above the arches; the Sant’Ambrogio market round the corner for lunch",
+          "it": "I tondi invetriati con le creature marine sopra gli archi; il mercato di Sant’Ambrogio dietro l’angolo per il pranzo"
+        },
+        "text": {
+          "en": "Cosimo also asked him for a loggia for the fishmongers of the Mercato Vecchio, in the old centre. When that quarter was knocked down in the 1880s to make Piazza della Repubblica, the loggia was taken apart and stored, and in 1955 it was put up again here, a few steps from the Sant’Ambrogio market. Look for the fish and sea creatures in the roundels.",
+          "it": "Cosimo gli chiese anche una loggia per i pescivendoli del Mercato Vecchio, nel centro antico. Quando il quartiere fu demolito negli anni ’80 dell’Ottocento per fare Piazza della Repubblica, la loggia fu smontata e conservata, e nel 1955 fu rimontata qui, a due passi dal mercato di Sant’Ambrogio. Cerca i pesci e le creature marine nei tondi."
+        },
+        "free": true
+      },
+      {
+        "period": 4,
+        "id": "cupola-brunelleschi",
+        "year": "1572–74",
+        "title": {
+          "en": "The dome: his last job, the Last Judgement",
+          "it": "La cupola: il suo ultimo lavoro, il Giudizio Universale"
+        },
+        "see": {
+          "en": "From the inner gallery on the way up: the elders and angels in the top rings (his), then the devils and the damned lower down (Zuccari’s)",
+          "it": "Dalla balconata interna durante la salita: i vegliardi e gli angeli negli anelli alti (suoi), poi diavoli e dannati più in basso (di Zuccari)"
+        },
+        "text": {
+          "en": "At sixty-one he started painting the inside of Brunelleschi’s dome, one of the largest painted surfaces anywhere, with a Last Judgement planned with his friend Vincenzo Borghini. He finished only the top rings before he died in 1574; Federico Zuccari painted the rest by 1579, with a different technique, which is why the lower part looks different close up. You can see it from the church floor, but the climb takes you along a gallery right beside it.",
+          "it": "A sessantun anni cominciò a dipingere l’interno della cupola del Brunelleschi, una delle superfici dipinte più grandi al mondo, con un Giudizio Universale pensato con l’amico Vincenzo Borghini. Finì solo gli anelli più alti prima di morire nel 1574; il resto lo dipinse Federico Zuccari entro il 1579, con un’altra tecnica, ed è per questo che da vicino la parte bassa sembra diversa. Si vede dal pavimento della chiesa, ma la salita ti porta lungo una balconata proprio accanto."
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · The Medici centre: Palazzo Vecchio, the Uffizi and the Corridor",
+          "it": "Giorno 1 · Il centro dei Medici: Palazzo Vecchio, Uffizi e Corridoio"
+        },
+        "stops": [
+          "piazza-della-signoria",
+          "palazzo-vecchio",
+          "uffizi",
+          "corridoio-vasariano"
+        ],
+        "text": {
+          "en": "Tuesday to Sunday (the Uffizi and the Corridor close on Mondays); on Thursdays Palazzo Vecchio shuts at 2pm, so start there at 9. Then the Piazza and the Uffizi on the Uffizi + Corridor ticket, booked ahead: you go into the gallery 2 hours before your Corridor time. The Corridor lets you out in the Boboli Gardens by Palazzo Pitti, so end the day across the river.",
+          "it": "Da martedì a domenica (Uffizi e Corridoio il lunedì sono chiusi); il giovedì Palazzo Vecchio chiude alle 14, quindi comincia lì alle 9. Poi la piazza e gli Uffizi con il biglietto Uffizi + Corridoio, prenotato prima: entri in galleria 2 ore prima dell’orario del Corridoio. Il Corridoio ti lascia nel Giardino di Boboli vicino a Palazzo Pitti, quindi finisci la giornata oltrarno."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · The churches and the dome, west to east",
+          "it": "Giorno 2 · Le chiese e la cupola, da ovest a est"
+        },
+        "stops": [
+          "santa-maria-novella",
+          "cupola-brunelleschi",
+          "loggia-del-pesce",
+          "casa-vasari",
+          "last-supper",
+          "santa-croce"
+        ],
+        "text": {
+          "en": "Monday to Saturday (on Sundays the dome and Santa Croce open only in the afternoon). Santa Maria Novella in the morning, the dome at your booked time, lunch at the Sant’Ambrogio market by the Loggia del Pesce, past Casa Vasari, and Santa Croce last, with the Last Supper in the refectory; last entry there is 5pm.",
+          "it": "Da lunedì a sabato (la domenica cupola e Santa Croce aprono solo il pomeriggio). Santa Maria Novella la mattina, la cupola all’orario prenotato, pranzo al mercato di Sant’Ambrogio vicino alla Loggia del Pesce, davanti a Casa Vasari, e per ultima Santa Croce, con l’Ultima Cena nel refettorio; lì l’ultimo ingresso è alle 17."
+        }
+      }
+    ]
   }
 }
