@@ -1,8 +1,8 @@
 {
  "_note": "Dante’s top things to do in Venice (see florence-top.json for the format).",
  "intro": {
-  "en": "Venice is the one city I’d forgive for being crowded. Here are the fifteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
-  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le quindici cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+  "en": "Venice is the one city I’d forgive for being crowded. Here are the sixteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le sedici cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
  },
  "checked": "2026-12",
  "top": 10,
@@ -23,7 +23,7 @@
    "free": true,
    "match": [
     "Basilica di San Marco",
-   "Piazza San Marco"
+    "Piazza San Marco"
    ],
    "photo": {
     "en": "The Basilica façade with the square in early light",
@@ -164,6 +164,25 @@
    "photo": {
     "en": "People with drinks along the Misericordia canal at dusk",
     "it": "Gente con il bicchiere lungo la Misericordia al tramonto"
+   }
+  },
+  {
+   "place": {
+    "where": "Campo Santa Margherita, Dorsoduro",
+    "q": "Campo Santa Margherita, Venezia"
+   },
+   "title": {
+    "en": "Evening in Campo Santa Margherita",
+    "it": "La sera in Campo Santa Margherita"
+   },
+   "text": {
+    "en": "A long, open square in Dorsoduro, a few minutes from Ca’ Foscari, so it belongs to students and locals more than tourists. In the morning a fish stall and a few produce stands set up; from late afternoon the bar tables fill and it stays loud well after dark. Look for Banksy’s migrant child on a canal wall by the bridge at the north end, and the Scuola dei Carmini is at the other end.",
+    "it": "Un campo lungo e aperto a Dorsoduro, a pochi minuti da Ca’ Foscari, per questo è più degli studenti e dei veneziani che dei turisti. La mattina ci sono un banco del pesce e qualche banco di frutta e verdura; dal tardo pomeriggio i tavolini dei bar si riempiono e resta vivace fino a tardi. Cerca il bambino migrante di Banksy su un muro sul rio, vicino al ponte all’estremità nord; all’altra estremità c’è la Scuola dei Carmini."
+   },
+   "free": true,
+   "photo": {
+    "en": "Bar tables filling the campo at dusk",
+    "it": "I tavolini dei bar nel campo al tramonto"
    }
   },
   {
