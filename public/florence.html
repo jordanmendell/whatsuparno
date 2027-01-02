@@ -367,6 +367,12 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .themep .tmtl { display: grid; gap: 10px; margin: 10px 0 8px; }
   .themep .tmtc { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; color: var(--text); text-decoration: none; font-weight: 400; }
   .themep .tmtc:hover { border-color: #5a4a22; } .themep .tmtc:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+  .themep .tmtall { margin: 4px 0 8px; } .themep .tmtall a { color: #e3c072; text-decoration: none; font-weight: 600; font-size: 15px; }
+  @media (max-width: 699px) { .themep .tmt .tmtl { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; scrollbar-width: thin; } .themep .tmt .tmtc { flex: 0 0 78%; scroll-snap-align: start; } }
+  .themep .tmtl.tall { margin: 16px 0 26px; } .themep .tmtl.tall .tmtc img { width: 76px; height: 96px; }
+  .themep .tovl.many .ovrow { height: 36px; } .themep .tovl.many .ovn { font-size: 13px; } .themep .tovl.many .ovn small { font-size: 11px; }
+  .themep .tovl.many .ovln b { width: 18px; height: 18px; left: -9px; line-height: 16px; font-size: 10px; } .themep .tovl.many .ovrow.ovax { height: 22px; }
+  @media (max-width: 699px) { .themep .tovl.many .ovax .mn { display: none; } } .themep .tovl.many .ovbar { height: 10px; margin-top: -5px; } .themep .tovl.many .ovrow.me .ovbar { height: 14px; margin-top: -7px; }
   .themep .tmtc img { flex: none; width: 64px; height: 80px; object-fit: cover; object-position: 50% 15%; border-radius: 10px; background: var(--bg); }
   .themep .tmtc span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .themep .tmtc b { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 20px; line-height: 1.1; } .themep .tmtc b::after { content: ' \203a'; color: #e3c072; }
@@ -1560,8 +1566,8 @@ function drawThemes() {
   nav.hidden = (!list.length && !TOP_PATH) || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
   nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
   if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: 'Top ' + CITY.top.n, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
-  const TOURS = list.filter((x) => x.tour).map((x) => x.t);   // artist tours (meta.js TOUR_KEYS), right after the top list
-  for (const mt of list.filter((x) => x.tour)) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));
+  const TOURS = list.filter((x) => x.tour || x.t === 'tours').map((x) => x.t);   // the people's tours (meta.js TOUR_KEYS): one "Tours" link to their page, right after the top list
+  for (const mt of list.some((x) => x.t === 'tours') ? list.filter((x) => x.t === 'tours') : list.filter((x) => x.tour)) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));
   if (CITY.visitor) for (const k of ['food', 'plan']) { const u = CITY.visitor[k] + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: CITY.visitor.label[k][lang] || CITY.visitor.label[k].en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
   const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
   const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)

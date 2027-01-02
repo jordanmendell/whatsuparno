@@ -2336,5 +2336,3115 @@
         }
       }
     ]
+  },
+  "brunelleschi": {
+    "en": {
+      "label": "Brunelleschi tour",
+      "title": "Brunelleschi in Florence: a tour of the dome and his buildings, place by place",
+      "desc": "Follow Filippo Brunelleschi through Florence in the order of his life: the panel he lost with at the Bargello, the Innocenti loggia, the dome and his tools, the Old Sacristy, the Pazzi Chapel, Santo Spirito and his tomb under the cathedral. With live opening hours, tickets and two walking days.",
+      "h1": "Filippo Brunelleschi in Florence",
+      "intro": [
+        "When I knew the cathedral it had no roof over the crossing, and nobody alive knew how to build one that wide. Filippo Brunelleschi, a goldsmith who had lost the most important art competition of his day, worked it out, and then built it without scaffolding from the ground. He also reinvented how a building should look, with round arches, grey stone on white plaster and proportions you can feel, and he showed painters how to draw a street so it goes back into the distance.",
+        "Here are his places in the order of his life. Most are still doing the job he built them for. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days."
+      ]
+    },
+    "it": {
+      "label": "Tour di Brunelleschi",
+      "title": "Brunelleschi a Firenze: itinerario tra la cupola e i suoi edifici, luogo per luogo",
+      "desc": "Filippo Brunelleschi a Firenze nell’ordine della sua vita: la formella con cui perse al Bargello, il loggiato degli Innocenti, la cupola e i suoi attrezzi, la Sagrestia Vecchia, la Cappella Pazzi, Santo Spirito e la sua tomba sotto il Duomo. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Filippo Brunelleschi a Firenze",
+      "intro": [
+        "Quando conoscevo io la cattedrale, sull’incrocio non c’era un tetto, e nessuno al mondo sapeva costruirne uno così largo. Filippo Brunelleschi, un orafo che aveva perso il concorso d’arte più importante del suo tempo, trovò il modo, e la costruì senza un’impalcatura che partisse da terra. Reinventò anche l’aspetto di un edificio, con archi a tutto sesto, pietra grigia sull’intonaco bianco e proporzioni che si sentono, e insegnò ai pittori a disegnare una strada che si allontana in profondità.",
+        "Ecco i suoi luoghi nell’ordine della sua vita. Quasi tutti fanno ancora il lavoro per cui li costruì. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi."
+      ]
+    },
+    "image": {
+      "src": "/guides/brunelleschi-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/brunelleschi-share.jpg",
+      "alt": {
+        "en": "Woodcut portrait of Brunelleschi in profile, wearing a hood, inside an oval",
+        "it": "Ritratto xilografico di Brunelleschi di profilo, con il cappuccio, in un ovale"
+      },
+      "credit": {
+        "en": "Brunelleschi, woodcut from an edition of Vasari’s Lives, about 1600, after the 1568 portraits. Rijksmuseum, Amsterdam, public domain.",
+        "it": "Brunelleschi, xilografia da un’edizione delle Vite di Vasari, 1600 circa, dai ritratti del 1568. Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-2020-4549"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "The dome, and the new way of building, place by place",
+      "it": "La cupola, e un nuovo modo di costruire, luogo per luogo"
+    },
+    "facts": {
+      "en": [
+        "11 stops",
+        "1377–1446",
+        "2 days on foot"
+      ],
+      "it": [
+        "11 tappe",
+        "1377–1446",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1401,
+      1418,
+      1437
+    ],
+    "timeline": [
+      {
+        "y": 1377,
+        "t": {
+          "en": "Born in Florence, son of a notary",
+          "it": "Nasce a Firenze, figlio di un notaio"
+        }
+      },
+      {
+        "y": 1398,
+        "t": {
+          "en": "Joins the silk guild as a goldsmith",
+          "it": "Entra nell’Arte della Seta come orafo"
+        }
+      },
+      {
+        "y": 1401,
+        "t": {
+          "en": "Enters the contest for the Baptistery doors",
+          "it": "Partecipa al concorso per le porte del Battistero"
+        },
+        "key": "museo-bargello"
+      },
+      {
+        "y": 1402,
+        "t": {
+          "en": "Loses to Ghiberti and leaves for Rome",
+          "it": "Perde contro Ghiberti e parte per Roma"
+        }
+      },
+      {
+        "y": 1410,
+        "t": {
+          "en": "Carves the crucifix in Santa Maria Novella (about then)",
+          "it": "Scolpisce il crocifisso di Santa Maria Novella (circa)"
+        },
+        "key": "santa-maria-novella"
+      },
+      {
+        "y": 1415,
+        "t": {
+          "en": "Shows painters how perspective works (about then)",
+          "it": "Mostra ai pittori come funziona la prospettiva (circa)"
+        },
+        "key": "battistero"
+      },
+      {
+        "y": 1418,
+        "t": {
+          "en": "Enters the competition for the dome",
+          "it": "Partecipa al concorso per la cupola"
+        }
+      },
+      {
+        "y": 1419,
+        "t": {
+          "en": "Begins the Innocenti loggia",
+          "it": "Inizia il loggiato degli Innocenti"
+        },
+        "key": "museo-innocenti"
+      },
+      {
+        "y": 1420,
+        "t": {
+          "en": "Work on the dome begins, 7 August",
+          "it": "Iniziano i lavori della cupola, 7 agosto"
+        },
+        "key": "cupola-brunelleschi"
+      },
+      {
+        "y": 1421,
+        "t": {
+          "en": "Starts the Old Sacristy at San Lorenzo",
+          "it": "Inizia la Sagrestia Vecchia di San Lorenzo"
+        },
+        "key": "basilica-san-lorenzo"
+      },
+      {
+        "y": 1434,
+        "t": {
+          "en": "Jailed for a few days for not paying guild dues",
+          "it": "In carcere per qualche giorno per non aver pagato la tassa dell’Arte"
+        }
+      },
+      {
+        "y": 1436,
+        "t": {
+          "en": "The dome is consecrated, 25 March",
+          "it": "La cupola viene consacrata, 25 marzo"
+        },
+        "key": "museo-opera-duomo"
+      },
+      {
+        "y": 1440,
+        "t": {
+          "en": "Pazzi Chapel and Santo Spirito under way (1440s)",
+          "it": "Cappella Pazzi e Santo Spirito in costruzione (anni Quaranta)"
+        },
+        "key": "santa-croce"
+      },
+      {
+        "y": 1446,
+        "t": {
+          "en": "Lantern begun; dies 15 April",
+          "it": "Iniziata la lanterna; muore il 15 aprile"
+        },
+        "key": "cripta-santa-reparata"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "brunelleschi"
+    ],
+    "showsHead": {
+      "en": "Brunelleschi events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Brunelleschi, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1377–1400 · A goldsmith’s son of a notary",
+        "it": "1377–1400 · Un orafo figlio di notaio"
+      },
+      {
+        "en": "1401–1417 · A lost contest, Rome, and perspective",
+        "it": "1401–1417 · Un concorso perso, Roma e la prospettiva"
+      },
+      {
+        "en": "1418–1436 · The dome, and the first new buildings",
+        "it": "1418–1436 · La cupola e i primi edifici nuovi"
+      },
+      {
+        "en": "1437–1446 · Last works, and a tomb under the cathedral",
+        "it": "1437–1446 · Le ultime opere e una tomba sotto il Duomo"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "His father wanted a notary; Filippo wanted to make things. He trained as a goldsmith, which in Florence meant drawing, casting, engraving and a good deal of mechanics, and he was famously prickly, secretive and clever.",
+        "it": "Il padre lo voleva notaio; Filippo voleva fare cose. Si formò come orafo, che a Firenze voleva dire disegno, fusione, incisione e parecchia meccanica, ed era famoso per essere permaloso, riservato e geniale."
+      },
+      {
+        "en": "After losing the doors to Ghiberti he went to Rome, according to his early biographers with the young Donatello, to measure the ancient ruins. He came back an architect, and with a trick of mirrors that changed painting.",
+        "it": "Dopo aver perso le porte contro Ghiberti andò a Roma, secondo i primi biografi con il giovane Donatello, a misurare le rovine antiche. Tornò architetto, e con un gioco di specchi che cambiò la pittura."
+      },
+      {
+        "en": "In 1418 the cathedral builders asked for ideas for the dome. He won, with Ghiberti at first yoked to him, and for the next sixteen years he invented the hoists, the brick patterns and the chains that held it up, while starting the first buildings of the new style.",
+        "it": "Nel 1418 l’Opera del Duomo chiese idee per la cupola. Vinse lui, con Ghiberti all’inizio affiancato, e per sedici anni inventò argani, disposizioni dei mattoni e catene per tenerla su, mentre avviava i primi edifici del nuovo stile."
+      },
+      {
+        "en": "With the dome closed he kept designing: the lantern on top, the Pazzi Chapel, Santo Spirito. He lived to lay the lantern’s first stone and to see the first column of Santo Spirito arrive, and little more; others finished all three.",
+        "it": "Chiusa la cupola continuò a progettare: la lanterna in cima, la Cappella Pazzi, Santo Spirito. Fece in tempo a posare la prima pietra della lanterna e a veder arrivare la prima colonna di Santo Spirito, poco altro; tutte e tre le finirono altri."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "duomo",
+        "year": "1377",
+        "title": {
+          "en": "Duomo: the hole in the roof",
+          "it": "Duomo: il buco nel tetto"
+        },
+        "text": {
+          "en": "Brunelleschi grew up in the shadow of a cathedral that had a huge open octagon where the dome should be. The plan, approved decades before he was born, called for a dome wider than anyone had built since antiquity, and no one knew how. Inside, look for the round marble portrait of him on the right aisle wall, carved by his adopted son Buggiano soon after his death, and, nearby, the memorial to Giotto that Lorenzo de’ Medici paid for.",
+          "it": "Brunelleschi crebbe all’ombra di una cattedrale con un enorme ottagono aperto dove doveva esserci la cupola. Il progetto, approvato decenni prima che nascesse, prevedeva una cupola più larga di qualsiasi altra dall’antichità, e nessuno sapeva come farla. Dentro, cerca il suo ritratto in un tondo di marmo sulla parete della navata destra, scolpito dal figlio adottivo Buggiano poco dopo la sua morte, e lì vicino il monumento a Giotto pagato da Lorenzo de’ Medici."
+        },
+        "see": {
+          "en": "His portrait medallion by Buggiano, right aisle",
+          "it": "Il suo ritratto nel tondo del Buggiano, navata destra"
+        }
+      },
+      {
+        "period": 2,
+        "id": "museo-bargello",
+        "year": "1401",
+        "title": {
+          "en": "Bargello: the panel he lost with",
+          "it": "Bargello: la formella con cui perse"
+        },
+        "text": {
+          "en": "In 1401 the cloth merchants’ guild held a contest for the Baptistery’s second pair of bronze doors. Each finalist cast one panel of the Sacrifice of Isaac. Brunelleschi’s Isaac twists under the knife and an angel grabs Abraham’s wrist; Lorenzo Ghiberti’s is smoother and was cast in fewer pieces, which saved bronze. Ghiberti won. Both panels survive and hang side by side in the Donatello hall upstairs, so you can be the judge.",
+          "it": "Nel 1401 l’Arte di Calimala bandì un concorso per la seconda porta di bronzo del Battistero. Ogni finalista fuse una formella con il Sacrificio di Isacco. L’Isacco di Brunelleschi si torce sotto il coltello e un angelo afferra il polso di Abramo; quello di Lorenzo Ghiberti è più morbido e fuso in meno pezzi, il che fece risparmiare bronzo. Vinse Ghiberti. Le due formelle sono sopravvissute e stanno una accanto all’altra nel salone di Donatello al primo piano, così puoi giudicare tu."
+        },
+        "see": {
+          "en": "The two Sacrifice of Isaac panels, side by side",
+          "it": "Le due formelle del Sacrificio di Isacco, affiancate"
+        }
+      },
+      {
+        "period": 2,
+        "id": "santa-maria-novella",
+        "year": "1410",
+        "title": {
+          "en": "Santa Maria Novella: the crucifix that answered Donatello",
+          "it": "Santa Maria Novella: il crocifisso che rispose a Donatello"
+        },
+        "text": {
+          "en": "Vasari tells the story: Donatello showed his friend a wooden crucifix he had carved for Santa Croce, and Filippo said he had put a peasant on the cross. Challenged to do better, he carved this one in secret. When Donatello saw it he was so stunned that he dropped the eggs he was carrying for their lunch. True or not, the crucifix is his only surviving sculpture in wood, in the Gondi chapel to the left of the main altar.",
+          "it": "Lo racconta Vasari: Donatello mostrò all’amico un crocifisso di legno scolpito per Santa Croce, e Filippo gli disse che aveva messo in croce un contadino. Sfidato a fare di meglio, scolpì questo in segreto. Quando Donatello lo vide rimase così colpito che lasciò cadere le uova che portava per il pranzo. Vera o no, la croce è la sua unica scultura in legno rimasta, nella cappella Gondi a sinistra dell’altare maggiore."
+        },
+        "see": {
+          "en": "The crucifix in the Gondi chapel, left of the high altar",
+          "it": "Il crocifisso nella cappella Gondi, a sinistra dell’altare maggiore"
+        }
+      },
+      {
+        "period": 2,
+        "id": "battistero",
+        "year": "1415",
+        "title": {
+          "en": "Baptistery: the perspective experiment",
+          "it": "Battistero: l’esperimento della prospettiva"
+        },
+        "text": {
+          "en": "Around 1415, his early biographer Manetti says, Brunelleschi stood just inside the cathedral’s central door and painted the Baptistery on a small panel, exactly as he saw it. He drilled a hole in the panel, and viewers looked through it from behind at a mirror held in front: the painting and the real building lined up. It was the first demonstration of the rules of linear perspective, and within a few years painters like Masaccio were using them. Stand at the Duomo’s door and look back.",
+          "it": "Intorno al 1415, racconta il primo biografo Manetti, Brunelleschi si mise appena dentro la porta centrale del Duomo e dipinse il Battistero su una tavoletta, esattamente come lo vedeva. Fece un foro nella tavoletta, e si guardava da dietro attraverso il foro verso uno specchio tenuto davanti: dipinto ed edificio vero combaciavano. Fu la prima dimostrazione delle regole della prospettiva lineare, e in pochi anni pittori come Masaccio le usavano. Mettiti sulla porta del Duomo e guarda indietro."
+        },
+        "see": {
+          "en": "The view of the Baptistery from the Duomo’s central door",
+          "it": "La vista del Battistero dalla porta centrale del Duomo"
+        }
+      },
+      {
+        "period": 3,
+        "id": "museo-innocenti",
+        "year": "1419",
+        "title": {
+          "en": "Innocenti: the first building of the new style",
+          "it": "Innocenti: il primo edificio del nuovo stile"
+        },
+        "text": {
+          "en": "The silk guild, his own guild, hired him in 1419 to design a hospital for abandoned children. The loggia on the square is often called the first Renaissance building: slender columns, round arches, each bay a perfect square, grey pietra serena on white. The blue roundels of swaddled babies were added by Andrea della Robbia decades later. The museum inside tells the story of the children who were left here, some with half a token so a parent could one day claim them back.",
+          "it": "L’Arte della Seta, la sua, gli affidò nel 1419 il progetto di un ospedale per i bambini abbandonati. Il loggiato sulla piazza è spesso detto il primo edificio del Rinascimento: colonne sottili, archi a tutto sesto, ogni campata un quadrato perfetto, pietra serena grigia sul bianco. I tondi azzurri con i neonati in fasce li aggiunse Andrea della Robbia decenni dopo. Il museo all’interno racconta i bambini lasciati qui, alcuni con mezzo segno di riconoscimento perché un genitore potesse un giorno riprenderli."
+        },
+        "see": {
+          "en": "The loggia from the middle of the square, then the wheel where babies were left",
+          "it": "Il loggiato dal centro della piazza, poi la ruota dove si lasciavano i neonati"
+        }
+      },
+      {
+        "period": 3,
+        "id": "cupola-brunelleschi",
+        "year": "1420",
+        "title": {
+          "en": "The dome: climb inside it",
+          "it": "La cupola: salirci dentro"
+        },
+        "text": {
+          "en": "Work began on 7 August 1420. His answer was two shells, an inner and a lighter outer one, built of bricks laid in a herringbone pattern so each ring held itself up as it rose, tied with chains of stone and wood. He designed the ox-powered hoist that lifted the materials, and had food and wine sent up so the builders did not lose time climbing down. The 463 steps take you between the two shells, under Vasari’s Last Judgement, and out onto the lantern’s terrace.",
+          "it": "I lavori iniziarono il 7 agosto 1420. La sua soluzione furono due calotte, una interna e una esterna più leggera, fatte di mattoni disposti a spina di pesce perché ogni anello si reggesse da solo mentre saliva, legate da catene di pietra e legno. Progettò l’argano mosso dai buoi che sollevava i materiali, e faceva portare su cibo e vino perché i muratori non perdessero tempo a scendere. I 463 gradini passano tra le due calotte, sotto il Giudizio di Vasari, fino alla terrazza della lanterna."
+        },
+        "see": {
+          "en": "The herringbone brickwork between the two shells",
+          "it": "I mattoni a spina di pesce tra le due calotte"
+        }
+      },
+      {
+        "period": 3,
+        "id": "basilica-san-lorenzo",
+        "year": "1421",
+        "title": {
+          "en": "San Lorenzo: the Old Sacristy",
+          "it": "San Lorenzo: la Sagrestia Vecchia"
+        },
+        "text": {
+          "en": "Giovanni di Bicci de’ Medici, Cosimo’s father, asked him for a family burial chapel, and from 1421 he built the Old Sacristy: a cube under a ribbed dome, every line drawn in grey stone. Giovanni is buried under the marble table in the middle. He then designed the whole church on the same clean rules, though it was finished after his death. Donatello did the sacristy’s roundels and bronze doors.",
+          "it": "Giovanni di Bicci de’ Medici, padre di Cosimo, gli chiese una cappella funeraria di famiglia, e dal 1421 costruì la Sagrestia Vecchia: un cubo sotto una cupola a ombrello, ogni linea disegnata in pietra grigia. Giovanni è sepolto sotto il tavolo di marmo al centro. Poi progettò tutta la chiesa sulle stesse regole pulite, anche se fu finita dopo la sua morte. I tondi e le porte di bronzo della sagrestia sono di Donatello."
+        },
+        "see": {
+          "en": "The Old Sacristy’s dome, and the floor plan drawn in stone",
+          "it": "La cupola della Sagrestia Vecchia, e la pianta disegnata nella pietra"
+        }
+      },
+      {
+        "period": 3,
+        "id": "museo-opera-duomo",
+        "year": "1436",
+        "title": {
+          "en": "Opera del Duomo Museum: his tools and his face",
+          "it": "Museo dell’Opera del Duomo: i suoi attrezzi e il suo volto"
+        },
+        "text": {
+          "en": "The dome was consecrated by Pope Eugene IV on 25 March 1436, the Florentine New Year. This museum keeps what was left on the building site: wooden models, the pulleys, ropes and tools of his workmen, and the rooms on how he lifted it all. It also has his death mask, taken in 1446, the nearest thing we have to his real face.",
+          "it": "La cupola fu consacrata da papa Eugenio IV il 25 marzo 1436, il capodanno fiorentino. Questo museo conserva quello che rimase del cantiere: modelli di legno, carrucole, corde e attrezzi dei suoi operai, e le sale su come sollevava tutto. C’è anche la sua maschera funebre, presa nel 1446, la cosa più vicina al suo vero volto."
+        },
+        "see": {
+          "en": "His death mask, and the hoist and tools from the building site",
+          "it": "La maschera funebre, e l’argano e gli attrezzi del cantiere"
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-croce",
+        "year": "1440s",
+        "title": {
+          "en": "Santa Croce: the Pazzi Chapel",
+          "it": "Santa Croce: la Cappella Pazzi"
+        },
+        "text": {
+          "en": "The chapter house the Pazzi family paid for in the cloister of Santa Croce is traditionally his design, built from the 1440s and finished long after: a small, calm room of grey stone and white walls, with a portico in front and Luca della Robbia’s blue and white apostles in the roundels. The family behind it tried to murder Lorenzo de’ Medici in 1478, which is why their name sounds familiar. It is on the Santa Croce ticket, through the church to the first cloister.",
+          "it": "La sala capitolare pagata dalla famiglia Pazzi nel chiostro di Santa Croce è tradizionalmente un suo progetto, costruita dagli anni Quaranta e finita molto dopo: una stanza piccola e calma di pietra grigia e pareti bianche, con un portico davanti e gli apostoli bianchi e azzurri di Luca della Robbia nei tondi. La famiglia che la pagò tentò di uccidere Lorenzo de’ Medici nel 1478, ed ecco perché il nome suona familiare. È compresa nel biglietto di Santa Croce, attraverso la chiesa fino al primo chiostro."
+        },
+        "see": {
+          "en": "The portico and the della Robbia roundels inside",
+          "it": "Il portico e i tondi dei della Robbia all’interno"
+        }
+      },
+      {
+        "period": 4,
+        "key": "santo-spirito",
+        "place": {
+          "where": "Piazza Santo Spirito",
+          "q": "Basilica di Santo Spirito, Piazza Santo Spirito, Firenze"
+        },
+        "year": "1446",
+        "title": {
+          "en": "Santo Spirito: his last church",
+          "it": "Santo Spirito: la sua ultima chiesa"
+        },
+        "text": {
+          "en": "He designed this church for the Augustinian friars, a forest of grey columns with chapels all the way round. The first column was delivered in 1446, days before he died, and the church was finished decades later, with changes he would have hated; the plain façade was never completed. Inside, in the sacristy, is the wooden crucifix the young Michelangelo carved. The church opens Monday, Tuesday and Thursday to Saturday 10am–1pm and 3–6pm, Sundays and holidays 11:30am–1:30pm and 3–6pm; closed Wednesdays (destinationflorence.com, December 2026). The church is free; the sacristy and cloisters are €2.",
+          "it": "Progettò questa chiesa per i frati agostiniani, una foresta di colonne grigie con cappelle tutt’intorno. La prima colonna fu consegnata nel 1446, pochi giorni prima che morisse, e la chiesa fu finita decenni dopo, con modifiche che avrebbe detestato; la facciata spoglia non fu mai completata. Dentro, in sagrestia, c’è il crocifisso di legno scolpito dal giovane Michelangelo. La chiesa è aperta lunedì, martedì e da giovedì a sabato 10–13 e 15–18, domenica e festivi 11:30–13:30 e 15–18; chiusa il mercoledì (destinationflorence.com, dicembre 2026). La chiesa è gratuita; sagrestia e chiostri 2 €."
+        },
+        "see": {
+          "en": "The rows of columns, and the view down the nave from the entrance",
+          "it": "Le file di colonne, e la navata vista dall’ingresso"
+        }
+      },
+      {
+        "period": 4,
+        "id": "cripta-santa-reparata",
+        "year": "1446",
+        "title": {
+          "en": "Santa Reparata crypt: his tomb",
+          "it": "Cripta di Santa Reparata: la sua tomba"
+        },
+        "text": {
+          "en": "He died on 15 April 1446 and, a rare honour, was buried inside the cathedral he had roofed. His grave was forgotten until 1972, when excavations of the old church of Santa Reparata under the Duomo found a slab inscribed to “the man of great genius, Filippo of Florence”. It is down in the crypt, the ticketed excavations entered from inside the cathedral, a few metres under his dome.",
+          "it": "Morì il 15 aprile 1446 e, onore raro, fu sepolto dentro la cattedrale che aveva coperto. La tomba fu dimenticata fino al 1972, quando gli scavi dell’antica chiesa di Santa Reparata sotto il Duomo trovarono una lastra dedicata al “grande ingegno” di Filippo fiorentino. È giù nella cripta, gli scavi a pagamento con ingresso dall’interno della cattedrale, pochi metri sotto la sua cupola."
+        },
+        "see": {
+          "en": "His tomb slab, behind a grille",
+          "it": "La lastra della sua tomba, dietro una grata"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · The cathedral square and the Innocenti",
+          "it": "Giorno 1 · Piazza del Duomo e gli Innocenti"
+        },
+        "stops": [
+          "battistero",
+          "duomo",
+          "cripta-santa-reparata",
+          "cupola-brunelleschi",
+          "museo-opera-duomo",
+          "museo-innocenti"
+        ],
+        "text": {
+          "en": "Monday to Saturday (the Duomo and the crypt are closed to visits on Sundays). Book the dome climb for the morning. Stand in the Duomo’s doorway for the perspective view, then the cathedral and crypt, the climb, and the museum after lunch. Finish with a short walk up Via dei Servi to the Innocenti, with the dome behind you.",
+          "it": "Dal lunedì al sabato (la domenica il Duomo e la cripta non si visitano). Prenota la salita alla cupola per la mattina. Mettiti sulla porta del Duomo per la vista prospettica, poi cattedrale e cripta, la salita e il museo dopo pranzo. Chiudi con una breve passeggiata lungo via dei Servi fino agli Innocenti, con la cupola alle spalle."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · Bargello to Santo Spirito",
+          "it": "Giorno 2 · Dal Bargello a Santo Spirito"
+        },
+        "stops": [
+          "museo-bargello",
+          "santa-croce",
+          "basilica-san-lorenzo",
+          "santa-maria-novella",
+          "santo-spirito"
+        ],
+        "text": {
+          "en": "Not Sunday or Wednesday (San Lorenzo is closed on Sundays, Santo Spirito on Wednesdays, and the Bargello on some Mondays). The Bargello at opening, Santa Croce and the Pazzi Chapel, then west to San Lorenzo and Santa Maria Novella. Cross the Arno to Santo Spirito for the afternoon opening at 3pm and stay for the square.",
+          "it": "Non di domenica né di mercoledì (San Lorenzo chiude la domenica, Santo Spirito il mercoledì, il Bargello alcuni lunedì). Il Bargello all’apertura, Santa Croce e la Cappella Pazzi, poi verso ovest a San Lorenzo e Santa Maria Novella. Passa l’Arno fino a Santo Spirito per la riapertura delle 15 e resta per la piazza."
+        }
+      }
+    ]
+  },
+  "donatello": {
+    "en": {
+      "label": "Donatello tour",
+      "title": "Donatello in Florence: a tour of his sculpture, place by place",
+      "desc": "Follow Donatello through Florence in the order of his life: Saint Mark at Orsanmichele, both Davids at the Bargello, the prophets and the Magdalene at the Opera del Duomo, the Annunciation in Santa Croce, Judith in Palazzo Vecchio and his last pulpits in San Lorenzo. With live opening hours, tickets and two walking days.",
+      "h1": "Donatello in Florence",
+      "intro": [
+        "Donato di Niccolò di Betto Bardi, whom everyone called Donatello, was born some twenty years after I died, and I would have liked him: stubborn, untidy, careless with money and so good that the rich put up with him. He made the first life-size free-standing nude since antiquity, gave marble saints real weight and worry, and carved reliefs so shallow they look drawn. Florence is still full of him, often in two places at once, with copies outside and originals indoors.",
+        "Here are his works in the order of his life. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days."
+      ]
+    },
+    "it": {
+      "label": "Tour di Donatello",
+      "title": "Donatello a Firenze: itinerario tra le sue sculture, luogo per luogo",
+      "desc": "Donatello a Firenze nell’ordine della sua vita: il San Marco di Orsanmichele, i due David del Bargello, i profeti e la Maddalena all’Opera del Duomo, l’Annunciazione di Santa Croce, la Giuditta in Palazzo Vecchio e gli ultimi pulpiti di San Lorenzo. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Donatello a Firenze",
+      "intro": [
+        "Donato di Niccolò di Betto Bardi, che tutti chiamavano Donatello, nacque una ventina d’anni dopo la mia morte, e mi sarebbe piaciuto: testardo, disordinato, incurante del denaro e così bravo che i ricchi lo sopportavano. Fece il primo nudo a grandezza naturale a tutto tondo dall’antichità, diede ai santi di marmo peso e pensieri veri, e scolpì rilievi così bassi che sembrano disegnati. Firenze ne è ancora piena, spesso in due posti insieme, con le copie fuori e gli originali al chiuso.",
+        "Ecco le sue opere nell’ordine della sua vita. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi."
+      ]
+    },
+    "image": {
+      "src": "/guides/donatello-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/donatello-share.jpg",
+      "alt": {
+        "en": "Woodcut portrait of Donatello, bearded, wearing a cloth cap, inside an oval",
+        "it": "Ritratto xilografico di Donatello, con la barba e un berretto di stoffa, in un ovale"
+      },
+      "credit": {
+        "en": "Donatello, woodcut of the portrait used in Vasari’s Lives (Florence, 1568). Rijksmuseum, Amsterdam, public domain.",
+        "it": "Donatello, xilografia del ritratto usato nelle Vite di Vasari (Firenze, 1568). Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-2020-3459"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "His sculpture, place by place, in the order of his life",
+      "it": "Le sue sculture, luogo per luogo, nell’ordine della sua vita"
+    },
+    "facts": {
+      "en": [
+        "8 stops",
+        "1386–1466",
+        "2 days on foot"
+      ],
+      "it": [
+        "8 tappe",
+        "1386–1466",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1416,
+      1434,
+      1454
+    ],
+    "timeline": [
+      {
+        "y": 1386,
+        "t": {
+          "en": "Born in Florence (about then)",
+          "it": "Nasce a Firenze (circa)"
+        }
+      },
+      {
+        "y": 1408,
+        "t": {
+          "en": "Marble David for the cathedral",
+          "it": "David di marmo per il Duomo"
+        },
+        "key": "museo-bargello"
+      },
+      {
+        "y": 1411,
+        "t": {
+          "en": "Saint Mark for the linen weavers at Orsanmichele",
+          "it": "San Marco per i Linaioli a Orsanmichele"
+        },
+        "key": "orsanmichele"
+      },
+      {
+        "y": 1415,
+        "t": {
+          "en": "Saint George for the armourers (about then)",
+          "it": "San Giorgio per i Corazzai (circa)"
+        }
+      },
+      {
+        "y": 1418,
+        "t": {
+          "en": "Marzocco, the city’s lion",
+          "it": "Il Marzocco, il leone della città"
+        }
+      },
+      {
+        "y": 1423,
+        "t": {
+          "en": "Prophets for Giotto’s bell tower, among them the Zuccone",
+          "it": "Profeti per il campanile di Giotto, tra cui lo Zuccone"
+        },
+        "key": "museo-opera-duomo"
+      },
+      {
+        "y": 1425,
+        "t": {
+          "en": "Tomb of the antipope John XXIII in the Baptistery",
+          "it": "Tomba dell’antipapa Giovanni XXIII nel Battistero"
+        },
+        "key": "battistero"
+      },
+      {
+        "y": 1435,
+        "t": {
+          "en": "Cavalcanti Annunciation in Santa Croce (about then)",
+          "it": "Annunciazione Cavalcanti in Santa Croce (circa)"
+        },
+        "key": "santa-croce"
+      },
+      {
+        "y": 1440,
+        "t": {
+          "en": "Bronze David for the Medici (1440s)",
+          "it": "David di bronzo per i Medici (anni Quaranta)"
+        },
+        "key": "palazzo-medici-riccardi"
+      },
+      {
+        "y": 1443,
+        "t": {
+          "en": "Leaves for ten years in Padua",
+          "it": "Parte per dieci anni a Padova"
+        }
+      },
+      {
+        "y": 1455,
+        "t": {
+          "en": "Mary Magdalene in wood (about then)",
+          "it": "Maddalena di legno (circa)"
+        }
+      },
+      {
+        "y": 1457,
+        "t": {
+          "en": "Judith and Holofernes for the Medici (about then)",
+          "it": "Giuditta e Oloferne per i Medici (circa)"
+        },
+        "key": "palazzo-vecchio"
+      },
+      {
+        "y": 1460,
+        "t": {
+          "en": "The bronze pulpits of San Lorenzo (1460s)",
+          "it": "I pulpiti di bronzo di San Lorenzo (anni Sessanta)"
+        },
+        "key": "basilica-san-lorenzo"
+      },
+      {
+        "y": 1466,
+        "t": {
+          "en": "Dies 13 December; buried near Cosimo",
+          "it": "Muore il 13 dicembre; sepolto vicino a Cosimo"
+        }
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "donatello"
+    ],
+    "showsHead": {
+      "en": "Donatello events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Donatello, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1386–1415 · Marble saints for the cathedral and the guilds",
+        "it": "1386–1415 · Santi di marmo per il Duomo e le Arti"
+      },
+      {
+        "en": "1416–1433 · Bronze, and the new relief",
+        "it": "1416–1433 · Il bronzo e il nuovo rilievo"
+      },
+      {
+        "en": "1434–1453 · The Medici years, then Padua",
+        "it": "1434–1453 · Gli anni dei Medici, poi Padova"
+      },
+      {
+        "en": "1454–1466 · Old age: wood, Judith and the pulpits",
+        "it": "1454–1466 · La vecchiaia: il legno, Giuditta e i pulpiti"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "A wool-carder’s son, he trained as a goldsmith and in Ghiberti’s workshop on the Baptistery doors. By his early twenties the cathedral and the guilds were giving him their biggest marble figures.",
+        "it": "Figlio di un cardatore di lana, si formò come orafo e nella bottega di Ghiberti sulle porte del Battistero. Poco più che ventenne, l’Opera del Duomo e le Arti gli affidavano le loro figure di marmo più grandi."
+      },
+      {
+        "en": "He worked in bronze and stone, often with Michelozzo as a partner, and after the trip to Rome with Brunelleschi his reliefs begin to open into deep space.",
+        "it": "Lavorava il bronzo e la pietra, spesso in società con Michelozzo, e dopo il viaggio a Roma con Brunelleschi i suoi rilievi cominciano ad aprirsi in uno spazio profondo."
+      },
+      {
+        "en": "Cosimo de’ Medici became his friend and patron, kept him in work and, Vasari says, gave him a red cloak he was too embarrassed to wear. From 1443 he spent ten years in Padua, where he cast the horseman Gattamelata.",
+        "it": "Cosimo de’ Medici divenne amico e mecenate, gli diede lavoro e, dice Vasari, gli regalò un mantello rosso che si vergognava a portare. Dal 1443 passò dieci anni a Padova, dove fuse il Gattamelata a cavallo."
+      },
+      {
+        "en": "He came home old and rougher: gaunt saints in wood, a Judith for the Medici garden, and the pulpits of San Lorenzo, finished by his assistants. When he died in 1466 he was buried next to Cosimo, as he had asked.",
+        "it": "Tornò vecchio e più aspro: santi scavati nel legno, una Giuditta per il giardino dei Medici e i pulpiti di San Lorenzo, finiti dai suoi aiuti. Quando morì nel 1466 fu sepolto accanto a Cosimo, come aveva chiesto."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "museo-bargello",
+        "year": "1408",
+        "title": {
+          "en": "Bargello: the marble David and Saint George",
+          "it": "Bargello: il David di marmo e il San Giorgio"
+        },
+        "text": {
+          "en": "The great hall upstairs is his room. The marble David of 1408–09, a slim young man with Goliath’s head at his feet, was made for the cathedral and soon moved to the city’s palace as a symbol of the Republic. The Saint George, carved around 1415 for the armourers’ niche at Orsanmichele, stands calm and ready in his armour; below him is the relief of the fight with the dragon, one of the first carvings to use perspective. The bronze David and the Marzocco lion are in the same hall.",
+          "it": "Il salone del primo piano è la sua sala. Il David di marmo del 1408–09, un ragazzo snello con la testa di Golia ai piedi, fu fatto per il Duomo e presto portato nel palazzo della città come simbolo della Repubblica. Il San Giorgio, scolpito intorno al 1415 per la nicchia dei Corazzai a Orsanmichele, sta calmo e pronto nella sua armatura; sotto c’è il rilievo della lotta con il drago, tra le prime sculture a usare la prospettiva. Il David di bronzo e il Marzocco sono nello stesso salone."
+        },
+        "see": {
+          "en": "Saint George’s face, then the flat relief below him",
+          "it": "Il volto di San Giorgio, poi il rilievo sottile sotto di lui"
+        }
+      },
+      {
+        "period": 1,
+        "id": "orsanmichele",
+        "year": "1411",
+        "title": {
+          "en": "Orsanmichele: Saint Mark",
+          "it": "Orsanmichele: il San Marco"
+        },
+        "text": {
+          "en": "Each guild had a niche on the outside of this grain hall turned church, and competed to fill it. For the linen weavers he carved Saint Mark in 1411–13, standing with his weight on one leg so his robe falls like real cloth. The statue outside is a copy; the original, cleaned in 2021, is upstairs in the museum with the other guild saints, where you can look him in the eye. His Saint George stood on the north side; its copy is there now.",
+          "it": "Ogni Arte aveva una nicchia all’esterno di questo granaio diventato chiesa, e faceva a gara per riempirla. Per i Linaioli scolpì il San Marco nel 1411–13, con il peso su una gamba perché la veste cada come stoffa vera. La statua fuori è una copia; l’originale, restaurato nel 2021, è al piano di sopra nel museo con gli altri santi delle Arti, dove puoi guardarlo negli occhi. Il suo San Giorgio stava sul lato nord; lì ora c’è la copia."
+        },
+        "see": {
+          "en": "Saint Mark upstairs, then the copy in his niche on Via dell’Arte della Lana",
+          "it": "Il San Marco al piano di sopra, poi la copia nella nicchia su via dell’Arte della Lana"
+        }
+      },
+      {
+        "period": 2,
+        "id": "museo-opera-duomo",
+        "year": "1423",
+        "title": {
+          "en": "Opera del Duomo Museum: the prophets, the singing gallery and the Magdalene",
+          "it": "Museo dell’Opera del Duomo: i profeti, la cantoria e la Maddalena"
+        },
+        "text": {
+          "en": "This museum has more of him than anywhere: the seated Saint John from the old cathedral front, the prophets from Giotto’s bell tower, among them the bald Habakkuk Florentines nicknamed the Zuccone, “the big pumpkin”, to whom Vasari says he shouted “speak, speak!”, and the cantoria, the singing gallery of dancing children he made for the cathedral in the 1430s. In a room of her own is the Mary Magdalene of about 1455, carved in poplar wood, starved and ragged, one of the most unsettling statues in Florence.",
+          "it": "Questo museo ha più Donatello di ogni altro luogo: il San Giovanni seduto dalla vecchia facciata del Duomo, i profeti del campanile di Giotto, tra cui l’Abacuc calvo che i fiorentini chiamarono lo Zuccone, al quale secondo Vasari gridava “favella, favella!”, e la cantoria con i bambini che danzano, fatta per il Duomo negli anni Trenta. In una sala tutta per sé c’è la Maddalena del 1455 circa, scolpita nel pioppo, smunta e coperta di stracci, una delle statue più inquietanti di Firenze."
+        },
+        "see": {
+          "en": "The Zuccone’s face, and the Magdalene’s hands",
+          "it": "Il volto dello Zuccone, e le mani della Maddalena"
+        }
+      },
+      {
+        "period": 2,
+        "id": "battistero",
+        "year": "1425",
+        "title": {
+          "en": "Baptistery: the antipope’s tomb",
+          "it": "Battistero: la tomba dell’antipapa"
+        },
+        "text": {
+          "en": "Baldassarre Cossa, deposed as the antipope John XXIII, died in Florence in 1419 and left money for a tomb. Donatello and Michelozzo squeezed it in between two of the Baptistery’s columns in the 1420s, with a gilded bronze effigy of the dead man lying on a bier. It was the first great tomb of the new style, and the pope in Rome was not pleased that it still called Cossa a pope.",
+          "it": "Baldassarre Cossa, deposto come antipapa Giovanni XXIII, morì a Firenze nel 1419 e lasciò denaro per una tomba. Donatello e Michelozzo la incastrarono tra due colonne del Battistero negli anni Venti, con la figura del defunto in bronzo dorato distesa sul letto funebre. Fu la prima grande tomba del nuovo stile, e al papa di Roma non piacque che lo chiamasse ancora papa."
+        },
+        "see": {
+          "en": "The gilded effigy, to the right of the altar",
+          "it": "La figura dorata del defunto, a destra dell’altare"
+        }
+      },
+      {
+        "period": 3,
+        "id": "santa-croce",
+        "year": "1435",
+        "title": {
+          "en": "Santa Croce: the Annunciation and the crucifix",
+          "it": "Santa Croce: l’Annunciazione e il crocifisso"
+        },
+        "text": {
+          "en": "On the right wall of the nave is the Cavalcanti Annunciation, carved in grey stone and gilded around 1435: the Virgin half turns away from the angel, startled, as if about to leave. In the Bardi di Vernio chapel, left transept, hangs the wooden crucifix of his youth, the one Brunelleschi mocked as a peasant on the cross. His gilded bronze Saint Louis of Toulouse, made for Orsanmichele, stands in the museum in the old refectory.",
+          "it": "Sulla parete destra della navata c’è l’Annunciazione Cavalcanti, scolpita in pietra serena e dorata intorno al 1435: la Vergine si volta a metà dall’angelo, sorpresa, come se stesse per andarsene. Nella cappella Bardi di Vernio, nel transetto sinistro, c’è il crocifisso di legno della sua giovinezza, quello che Brunelleschi derise come un contadino in croce. Il suo San Ludovico di Tolosa in bronzo dorato, fatto per Orsanmichele, è nel museo dell’antico refettorio."
+        },
+        "see": {
+          "en": "The Virgin’s turning shoulders in the Annunciation",
+          "it": "Le spalle della Vergine che si volta, nell’Annunciazione"
+        }
+      },
+      {
+        "period": 3,
+        "id": "palazzo-medici-riccardi",
+        "year": "1440s",
+        "title": {
+          "en": "Palazzo Medici Riccardi: where the bronze David stood",
+          "it": "Palazzo Medici Riccardi: dove stava il David di bronzo"
+        },
+        "text": {
+          "en": "His bronze David, the first free-standing nude since antiquity, stood on a column in the courtyard of the Medici palace, and his Judith in its garden. When the Medici were thrown out in 1495 the city took both statues to the Palazzo della Signoria. The courtyard is still here, with marble roundels copied from ancient gems that are often linked to his workshop. Michelozzo, his old partner, designed the palace for Cosimo.",
+          "it": "Il suo David di bronzo, il primo nudo a tutto tondo dall’antichità, stava su una colonna nel cortile del palazzo dei Medici, e la sua Giuditta nel giardino. Quando i Medici furono cacciati nel 1495 la città portò entrambe le statue al palazzo della Signoria. Il cortile c’è ancora, con i tondi di marmo copiati da gemme antiche che spesso si legano alla sua bottega. Il palazzo lo progettò per Cosimo Michelozzo, il suo vecchio socio."
+        },
+        "see": {
+          "en": "The courtyard, where the David stood in the middle",
+          "it": "Il cortile, dove al centro stava il David"
+        }
+      },
+      {
+        "period": 4,
+        "id": "palazzo-vecchio",
+        "year": "1457",
+        "title": {
+          "en": "Palazzo Vecchio: Judith and Holofernes",
+          "it": "Palazzo Vecchio: Giuditta e Oloferne"
+        },
+        "text": {
+          "en": "The bronze Judith, about to cut off the drunk general’s head, was cast for the Medici around 1457–64 and is signed on the cushion. Taken from the Medici in 1495, it was set up in front of the palace as a warning to tyrants. The statue by the door today is a copy; the original, restored, stands inside in the Sala dei Gigli, the hall of the lilies, on the second floor. A copy of his Marzocco lion guards the corner of the piazza.",
+          "it": "La Giuditta di bronzo, sul punto di tagliare la testa al generale ubriaco, fu fusa per i Medici intorno al 1457–64 ed è firmata sul cuscino. Tolta ai Medici nel 1495, fu messa davanti al palazzo come ammonimento ai tiranni. La statua vicino alla porta oggi è una copia; l’originale, restaurato, è dentro nella Sala dei Gigli, al secondo piano. Una copia del suo Marzocco fa la guardia all’angolo della piazza."
+        },
+        "see": {
+          "en": "His signature, OPUS DONATELLI FLO, on Judith’s cushion",
+          "it": "La firma, OPUS DONATELLI FLO, sul cuscino di Giuditta"
+        }
+      },
+      {
+        "period": 4,
+        "id": "basilica-san-lorenzo",
+        "year": "1466",
+        "title": {
+          "en": "San Lorenzo: the last pulpits, and his grave",
+          "it": "San Lorenzo: gli ultimi pulpiti e la sua tomba"
+        },
+        "text": {
+          "en": "The two bronze pulpits in the nave, with the Passion and the Resurrection crowded with figures, were his last work; he was nearly eighty and his assistants finished them. He had already done the roundels and doors of Brunelleschi’s Old Sacristy here. He died on 13 December 1466 and was buried in the crypt close to his friend Cosimo de’ Medici, as he wished; a plaque marks the place. Michelangelo’s Medici Chapels are at the back of the same church.",
+          "it": "I due pulpiti di bronzo nella navata, con la Passione e la Resurrezione gremite di figure, furono il suo ultimo lavoro; aveva quasi ottant’anni e li finirono i suoi aiuti. Qui aveva già fatto i tondi e le porte della Sagrestia Vecchia di Brunelleschi. Morì il 13 dicembre 1466 e fu sepolto nella cripta vicino all’amico Cosimo de’ Medici, come desiderava; una lapide indica il punto. Le Cappelle Medicee di Michelangelo sono sul retro della stessa chiesa."
+        },
+        "see": {
+          "en": "The crowds of figures on the pulpits, and the Old Sacristy doors",
+          "it": "Le folle di figure sui pulpiti, e le porte della Sagrestia Vecchia"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · Bargello, Orsanmichele and the cathedral",
+          "it": "Giorno 1 · Bargello, Orsanmichele e il Duomo"
+        },
+        "stops": [
+          "museo-bargello",
+          "orsanmichele",
+          "battistero",
+          "museo-opera-duomo"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (the Bargello and Orsanmichele close on Mondays). The Bargello at opening, Orsanmichele five minutes away, then the Baptistery and the Opera del Duomo Museum, which needs a good two hours on its own.",
+          "it": "Dal martedì al sabato (il Bargello e Orsanmichele chiudono il lunedì). Il Bargello all’apertura, Orsanmichele a cinque minuti, poi il Battistero e il Museo dell’Opera del Duomo, che da solo vuole almeno due ore."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · San Lorenzo to Santa Croce",
+          "it": "Giorno 2 · Da San Lorenzo a Santa Croce"
+        },
+        "stops": [
+          "basilica-san-lorenzo",
+          "palazzo-medici-riccardi",
+          "palazzo-vecchio",
+          "santa-croce"
+        ],
+        "text": {
+          "en": "Monday to Saturday (San Lorenzo is closed on Sundays, and on Thursdays Palazzo Vecchio shuts at 2pm). San Lorenzo in the morning, the Medici palace across the road, then Palazzo Vecchio for Judith, and Santa Croce in the afternoon.",
+          "it": "Dal lunedì al sabato (San Lorenzo chiude la domenica, e il giovedì Palazzo Vecchio chiude alle 14). San Lorenzo la mattina, il palazzo dei Medici di fronte, poi Palazzo Vecchio per la Giuditta, e Santa Croce nel pomeriggio."
+        }
+      }
+    ]
+  },
+  "giotto": {
+    "en": {
+      "label": "Giotto tour",
+      "title": "Giotto in Florence: a tour of his painting and his bell tower, place by place",
+      "desc": "Follow Giotto through Florence in the order of his life: his early crucifix in Santa Maria Novella, the Madonnas in the Uffizi, the crucifix in Ognissanti, the chapels in Santa Croce, the Bargello chapel with my portrait, and the bell tower he began. With live opening hours, tickets and two walking days.",
+      "h1": "Giotto in Florence",
+      "intro": [
+        "Giotto was my age, near enough, and I said it first: “Cimabue thought he held the field in painting, and now Giotto has the cry, so that the other’s fame is dimmed.” That is Purgatorio XI, and I put it there as a lesson about pride, but it was also just true. Giotto took painting off its gold background and put real people on the ground, with weight, faces and feelings. He ended his life as the city’s architect, building the bell tower everyone still calls his.",
+        "These are his places in the order of his life, all within a short walk. Much of his greatest work is in Padua and Assisi; Florence has the beginning and the end. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days."
+      ]
+    },
+    "it": {
+      "label": "Tour di Giotto",
+      "title": "Giotto a Firenze: itinerario tra i suoi dipinti e il suo campanile, luogo per luogo",
+      "desc": "Giotto a Firenze nell’ordine della sua vita: il crocifisso giovanile di Santa Maria Novella, le Madonne degli Uffizi, il crocifisso di Ognissanti, le cappelle di Santa Croce, la cappella del Bargello con il mio ritratto e il campanile che iniziò. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Giotto a Firenze",
+      "intro": [
+        "Giotto aveva più o meno la mia età, e l’ho detto io per primo: “Credette Cimabue ne la pittura tener lo campo, e ora ha Giotto il grido, sì che la fama di colui è scura.” È il canto XI del Purgatorio, e lo scrissi come lezione sulla superbia, ma era anche semplicemente vero. Giotto tolse la pittura dal fondo d’oro e mise per terra persone vere, con peso, volti e sentimenti. Finì la vita come architetto della città, costruendo il campanile che tutti chiamano ancora suo.",
+        "Questi sono i suoi luoghi nell’ordine della sua vita, tutti a breve distanza a piedi. Molti dei suoi capolavori sono a Padova e ad Assisi; Firenze ha l’inizio e la fine. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi."
+      ]
+    },
+    "image": {
+      "src": "/guides/giotto-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/giotto-share.jpg",
+      "alt": {
+        "en": "Woodcut portrait of Giotto with a cloth hood over his head, inside an oval",
+        "it": "Ritratto xilografico di Giotto con un cappuccio di stoffa sul capo, in un ovale"
+      },
+      "credit": {
+        "en": "Giotto, woodcut of the portrait used in Vasari’s Lives (Florence, 1568). Rijksmuseum, Amsterdam, public domain.",
+        "it": "Giotto, xilografia del ritratto usato nelle Vite di Vasari (Firenze, 1568). Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-2020-5811"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "His painting and his bell tower, place by place",
+      "it": "I suoi dipinti e il suo campanile, luogo per luogo"
+    },
+    "facts": {
+      "en": [
+        "9 stops",
+        "1267–1337",
+        "2 days on foot"
+      ],
+      "it": [
+        "9 tappe",
+        "1267–1337",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1300,
+      1320,
+      1334
+    ],
+    "timeline": [
+      {
+        "y": 1267,
+        "t": {
+          "en": "Born in the Mugello, north of Florence (about then)",
+          "it": "Nasce nel Mugello, a nord di Firenze (circa)"
+        }
+      },
+      {
+        "y": 1290,
+        "t": {
+          "en": "Paints the crucifix for Santa Maria Novella (early 1290s)",
+          "it": "Dipinge il crocifisso di Santa Maria Novella (primi anni Novanta)"
+        },
+        "key": "santa-maria-novella"
+      },
+      {
+        "y": 1300,
+        "t": {
+          "en": "The Badia altarpiece (about then)",
+          "it": "Il polittico di Badia (circa)"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1303,
+        "t": {
+          "en": "Paints the Scrovegni Chapel in Padua (1303–05)",
+          "it": "Dipinge la Cappella degli Scrovegni a Padova (1303–05)"
+        }
+      },
+      {
+        "y": 1310,
+        "t": {
+          "en": "The Ognissanti Madonna and crucifix (about then)",
+          "it": "La Madonna e il crocifisso di Ognissanti (circa)"
+        },
+        "key": "ognissanti"
+      },
+      {
+        "y": 1315,
+        "t": {
+          "en": "Dante names him in Purgatorio XI (about then)",
+          "it": "Dante lo nomina nel canto XI del Purgatorio (circa)"
+        }
+      },
+      {
+        "y": 1320,
+        "t": {
+          "en": "The Peruzzi and Bardi chapels in Santa Croce (1320s)",
+          "it": "Le cappelle Peruzzi e Bardi in Santa Croce (anni Venti)"
+        },
+        "key": "santa-croce"
+      },
+      {
+        "y": 1328,
+        "t": {
+          "en": "Court painter in Naples (1328–33)",
+          "it": "Pittore di corte a Napoli (1328–33)"
+        }
+      },
+      {
+        "y": 1334,
+        "t": {
+          "en": "Made the city’s master builder; bell tower begun 18 July",
+          "it": "Nominato capomaestro; iniziato il campanile il 18 luglio"
+        },
+        "key": "campanile-giotto"
+      },
+      {
+        "y": 1337,
+        "t": {
+          "en": "Dies 8 January; buried in the cathedral",
+          "it": "Muore l’8 gennaio; sepolto nella cattedrale"
+        },
+        "key": "duomo"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "giotto"
+    ],
+    "showsHead": {
+      "en": "Giotto events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Giotto, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1267–1299 · From the Mugello to a cross in Santa Maria Novella",
+        "it": "1267–1299 · Dal Mugello a una croce in Santa Maria Novella"
+      },
+      {
+        "en": "1300–1319 · The Madonnas, and fame",
+        "it": "1300–1319 · Le Madonne e la fama"
+      },
+      {
+        "en": "1320–1333 · Santa Croce, and Naples",
+        "it": "1320–1333 · Santa Croce e Napoli"
+      },
+      {
+        "en": "1334–1337 · The city’s architect",
+        "it": "1334–1337 · L’architetto della città"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "Vasari tells how Cimabue found the shepherd boy drawing a sheep on a rock and took him on as a pupil. It is a story, but Giotto did come from the Mugello valley and did learn in Florence, and by his twenties he was painting for its richest church.",
+        "it": "Vasari racconta che Cimabue trovò il pastorello mentre disegnava una pecora su un sasso e lo prese a bottega. È una leggenda, ma Giotto veniva davvero dal Mugello e imparò davvero a Firenze, e a vent’anni e poco più dipingeva per la sua chiesa più ricca."
+      },
+      {
+        "en": "By 1300 he was the most famous painter in Italy, working in Rome, Assisi and Padua as well as at home, and running a big workshop. He also did well out of property and money-lending, which painters rarely admit.",
+        "it": "Nel 1300 era il pittore più famoso d’Italia, lavorava a Roma, ad Assisi e a Padova oltre che a casa, e dirigeva una grande bottega. Si arricchì anche con case e prestiti, cosa che i pittori ammettono di rado."
+      },
+      {
+        "en": "The banking families of the Oltrarno and Santa Croce paid for his mature work: the chapels of the Bardi and the Peruzzi, the richest men in Florence before their banks failed. Then the king of Naples called him south.",
+        "it": "Le famiglie di banchieri di Santa Croce pagarono le opere della maturità: le cappelle dei Bardi e dei Peruzzi, gli uomini più ricchi di Firenze prima che le loro banche fallissero. Poi il re di Napoli lo chiamò al sud."
+      },
+      {
+        "en": "Back in Florence in his late sixties, he was put in charge of the cathedral works and of the city’s walls, and started the bell tower. He lived to see only its first level.",
+        "it": "Tornato a Firenze verso i settant’anni, fu messo a capo dei lavori del Duomo e delle mura della città, e iniziò il campanile. Fece in tempo a vederne solo il primo livello."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "santa-maria-novella",
+        "year": "1290s",
+        "title": {
+          "en": "Santa Maria Novella: the crucifix",
+          "it": "Santa Maria Novella: il crocifisso"
+        },
+        "text": {
+          "en": "Hanging high in the middle of the nave is the great painted cross he made in the early 1290s, when he was in his twenties. Earlier crosses show Christ upright and serene against gold; Giotto’s hangs, heavy and dead, the body sagging forward and the head dropped. It went back up where the friars first hung it after a long restoration that ended in 2001.",
+          "it": "Appesa in alto al centro della navata c’è la grande croce dipinta che fece nei primi anni Novanta del Duecento, a vent’anni e poco più. Le croci precedenti mostrano Cristo dritto e sereno sull’oro; quello di Giotto pende, pesante e morto, il corpo che cede in avanti e la testa abbandonata. Dopo un lungo restauro concluso nel 2001 è tornata dove i frati la appesero."
+        },
+        "see": {
+          "en": "The weight of the body, and Christ’s feet nailed one on the other",
+          "it": "Il peso del corpo, e i piedi di Cristo inchiodati uno sull’altro"
+        }
+      },
+      {
+        "period": 2,
+        "id": "uffizi",
+        "year": "1310",
+        "title": {
+          "en": "Uffizi: the Ognissanti Madonna",
+          "it": "Uffizi: la Madonna di Ognissanti"
+        },
+        "text": {
+          "en": "The first room of paintings puts three huge Madonnas side by side: Cimabue’s, Duccio’s, and Giotto’s from the church of Ognissanti, about 1310. Look at his: the throne has depth, the Virgin has a body under her robe and knees you can feel, and the angels peer round the throne to see. It is my line from Purgatorio hung on a wall. The same room has his polyptych from the Badia, the abbey church of my childhood.",
+          "it": "La prima sala di dipinti mette affiancate tre Madonne enormi: quella di Cimabue, quella di Duccio e quella di Giotto dalla chiesa di Ognissanti, del 1310 circa. Guarda la sua: il trono ha profondità, la Vergine ha un corpo sotto la veste e ginocchia che si sentono, e gli angeli si sporgono dietro il trono per vedere. È il mio verso del Purgatorio appeso a una parete. Nella stessa sala c’è il suo polittico della Badia, la chiesa della mia infanzia."
+        },
+        "see": {
+          "en": "The three Madonnas together, Cimabue’s first",
+          "it": "Le tre Madonne insieme, partendo da Cimabue"
+        }
+      },
+      {
+        "period": 2,
+        "key": "ognissanti",
+        "place": {
+          "where": "Borgo Ognissanti 42",
+          "q": "Chiesa di Ognissanti, Borgo Ognissanti 42, Firenze"
+        },
+        "year": "1310",
+        "title": {
+          "en": "Ognissanti: the crucifix of his prime",
+          "it": "Ognissanti: il crocifisso della maturità"
+        },
+        "text": {
+          "en": "His Madonna for this church is in the Uffizi, but his large painted crucifix came back here in 2010 after a long restoration by the Opificio delle Pietre Dure and hangs in the left transept again. The church also has Botticelli’s Saint Augustine and his grave. Open 9am–1pm and 3–7:30pm, closed Tuesdays (destinationflorence.com, December 2026); free.",
+          "it": "La sua Madonna per questa chiesa è agli Uffizi, ma il grande crocifisso dipinto è tornato qui nel 2010 dopo un lungo restauro dell’Opificio delle Pietre Dure ed è di nuovo appeso nel transetto sinistro. In chiesa ci sono anche il Sant’Agostino di Botticelli e la sua tomba. Aperta 9–13 e 15–19:30, chiusa il martedì (destinationflorence.com, dicembre 2026); ingresso libero."
+        },
+        "see": {
+          "en": "The crucifix, back in the church since 2010",
+          "it": "Il crocifisso, di nuovo in chiesa dal 2010"
+        }
+      },
+      {
+        "period": 3,
+        "id": "museo-horne",
+        "year": "1320s",
+        "title": {
+          "en": "Museo Horne: Saint Stephen",
+          "it": "Museo Horne: Santo Stefano"
+        },
+        "text": {
+          "en": "The English collector Herbert Horne filled his Renaissance house with small treasures, and the best is a little panel of Saint Stephen by Giotto, from the 1320s: a young deacon in a richly patterned robe, holding the stones of his martyrdom on his head and a book in his hands. It is one of the few works by him you can see up close, at eye level, in a quiet room.",
+          "it": "Il collezionista inglese Herbert Horne riempì la sua casa rinascimentale di piccoli tesori, e il migliore è una tavoletta con Santo Stefano di Giotto, degli anni Venti del Trecento: un giovane diacono in una veste a ricchi motivi, con le pietre del martirio sul capo e un libro tra le mani. È una delle poche sue opere che si possano vedere da vicino, all’altezza degli occhi, in una sala tranquilla."
+        },
+        "see": {
+          "en": "The patterns of the robe, and the stones on his head",
+          "it": "I motivi della veste, e le pietre sulla testa"
+        }
+      },
+      {
+        "period": 3,
+        "id": "santa-croce",
+        "year": "1320s",
+        "title": {
+          "en": "Santa Croce: the Bardi and Peruzzi chapels",
+          "it": "Santa Croce: le cappelle Bardi e Peruzzi"
+        },
+        "text": {
+          "en": "The two chapels just right of the main altar are his late masterpieces. The Peruzzi chapel tells the lives of the two Saint Johns; the Bardi chapel, next to the altar, the life of Saint Francis, including his death surrounded by weeping friars. Both were whitewashed in the 1700s and uncovered in the 1800s, with losses. The Bardi chapel has been cleaned in a recent restoration and looks brighter than it has for centuries.",
+          "it": "Le due cappelle subito a destra dell’altare maggiore sono i capolavori della sua maturità. La cappella Peruzzi racconta le vite dei due san Giovanni; la cappella Bardi, accanto all’altare, la vita di san Francesco, con la sua morte tra i frati in lacrime. Furono scialbate nel Settecento e riscoperte nell’Ottocento, con perdite. La cappella Bardi è stata pulita da un restauro recente e appare più luminosa di quanto sia stata da secoli."
+        },
+        "see": {
+          "en": "The Funeral of Saint Francis, in the Bardi chapel",
+          "it": "Le esequie di san Francesco, nella cappella Bardi"
+        }
+      },
+      {
+        "period": 4,
+        "id": "museo-bargello",
+        "year": "1334",
+        "title": {
+          "en": "Bargello: the chapel with my portrait",
+          "it": "Bargello: la cappella con il mio ritratto"
+        },
+        "text": {
+          "en": "The chapel of the Podestà upstairs was frescoed by Giotto’s workshop in the last years of his life, with Hell and Paradise on the walls. In 1840 restorers uncovering the Paradise found a young man in profile, dressed in red, among the blessed, and Florence decided it was me. It is the oldest portrait of me there is, painted in my lifetime’s city by the painter I praised.",
+          "it": "La cappella del Podestà al primo piano fu affrescata dalla bottega di Giotto negli ultimi anni della sua vita, con Inferno e Paradiso alle pareti. Nel 1840 i restauratori, liberando il Paradiso, trovarono tra i beati un giovane di profilo, vestito di rosso, e Firenze decise che ero io. È il mio ritratto più antico, dipinto nella mia città dalla bottega del pittore che avevo lodato."
+        },
+        "see": {
+          "en": "The young man in red, on the Paradise wall",
+          "it": "Il giovane vestito di rosso, sulla parete del Paradiso"
+        }
+      },
+      {
+        "period": 4,
+        "id": "campanile-giotto",
+        "year": "1334",
+        "title": {
+          "en": "The bell tower: climb what he began",
+          "it": "Il campanile: sali su quello che iniziò"
+        },
+        "text": {
+          "en": "On 12 April 1334 the city made him master builder of the cathedral, and on 18 July the first stone of the bell tower was laid. He designed it as a tower of coloured marble, white, green and pink like the cathedral, and lived to see only the lowest level with its carved panels. Andrea Pisano and then Francesco Talenti finished it by 1359. It is about 85 metres tall, with 414 steps and no lift.",
+          "it": "Il 12 aprile 1334 la città lo nominò capomaestro del Duomo, e il 18 luglio fu posata la prima pietra del campanile. Lo disegnò come una torre di marmi colorati, bianco, verde e rosa come la cattedrale, e fece in tempo a vederne solo il livello più basso con le formelle scolpite. Andrea Pisano e poi Francesco Talenti lo finirono entro il 1359. È alto circa 85 metri, con 414 gradini e niente ascensore."
+        },
+        "see": {
+          "en": "The line between his base and the later levels",
+          "it": "Il confine tra la sua base e i livelli successivi"
+        }
+      },
+      {
+        "period": 4,
+        "id": "museo-opera-duomo",
+        "year": "1334",
+        "title": {
+          "en": "Opera del Duomo Museum: the tower’s panels",
+          "it": "Museo dell’Opera del Duomo: le formelle del campanile"
+        },
+        "text": {
+          "en": "The hexagonal panels around the bell tower’s base, with the Creation and the arts and trades of mankind, from farming and weaving to painting and sculpture, are copies. The originals, carved by Andrea Pisano and his workshop, some perhaps from Giotto’s designs, are in this museum at eye level, along with the tower’s statues and the drawings and history of how it was built.",
+          "it": "Le formelle esagonali alla base del campanile, con la Creazione e le arti e i mestieri dell’uomo, dall’agricoltura alla tessitura, alla pittura e alla scultura, sono copie. Gli originali, scolpiti da Andrea Pisano e dalla sua bottega, alcuni forse su disegno di Giotto, sono in questo museo all’altezza degli occhi, con le statue del campanile e la storia di come fu costruito."
+        },
+        "see": {
+          "en": "The panel of the painter at work, and the one of the sculptor",
+          "it": "La formella del pittore al lavoro, e quella dello scultore"
+        }
+      },
+      {
+        "period": 4,
+        "id": "duomo",
+        "year": "1337",
+        "title": {
+          "en": "Duomo: the memorial Lorenzo paid for",
+          "it": "Duomo: il monumento pagato da Lorenzo"
+        },
+        "text": {
+          "en": "He died on 8 January 1337, and the chronicler Giovanni Villani says he was buried in the cathedral with great honour. A century and a half later Lorenzo de’ Medici paid for a memorial on the right aisle wall: a marble bust of Giotto at work by Benedetto da Maiano, 1490, with a Latin epitaph by the poet Poliziano that begins “I am he through whom the dead art of painting came back to life.” Brunelleschi’s portrait is a few steps away.",
+          "it": "Morì l’8 gennaio 1337, e il cronista Giovanni Villani dice che fu sepolto nella cattedrale con grande onore. Un secolo e mezzo dopo Lorenzo de’ Medici pagò un monumento sulla parete della navata destra: un busto di marmo di Giotto al lavoro di Benedetto da Maiano, del 1490, con un epitaffio latino del poeta Poliziano che comincia “Io sono colui per cui la pittura morta tornò in vita.” Il ritratto di Brunelleschi è a pochi passi."
+        },
+        "see": {
+          "en": "Giotto’s bust on the right aisle wall, with Poliziano’s lines below",
+          "it": "Il busto di Giotto sulla parete della navata destra, con i versi di Poliziano sotto"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · Santa Maria Novella to the Uffizi",
+          "it": "Giorno 1 · Da Santa Maria Novella agli Uffizi"
+        },
+        "stops": [
+          "santa-maria-novella",
+          "ognissanti",
+          "uffizi",
+          "museo-horne",
+          "santa-croce"
+        ],
+        "text": {
+          "en": "Wednesday to Saturday (the Uffizi is closed on Mondays, Ognissanti on Tuesdays, Museo Horne on Wednesdays and holidays, and Santa Croce only opens at 2pm on Sundays). Santa Maria Novella, then Ognissanti five minutes away, the Uffizi at midday with a booked ticket, Museo Horne before it shuts at 2pm, and Santa Croce in the afternoon. If Horne is closed, swap it for a slower Uffizi.",
+          "it": "Da mercoledì a sabato (gli Uffizi chiudono il lunedì, Ognissanti il martedì, il Museo Horne il mercoledì e i festivi, e la domenica Santa Croce apre solo alle 14). Santa Maria Novella, poi Ognissanti a cinque minuti, gli Uffizi a mezzogiorno con biglietto prenotato, il Museo Horne prima che chiuda alle 14, e Santa Croce nel pomeriggio. Se Horne è chiuso, concediti Uffizi più lenti."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · The bell tower and the Bargello",
+          "it": "Giorno 2 · Il campanile e il Bargello"
+        },
+        "stops": [
+          "campanile-giotto",
+          "duomo",
+          "museo-opera-duomo",
+          "museo-bargello"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (the Duomo is closed to visits on Sundays, the Bargello on Mondays). Climb the bell tower first thing before it gets busy, then the Duomo for the memorial, the museum for the panels, and the Bargello chapel in the afternoon.",
+          "it": "Dal martedì al sabato (la domenica il Duomo non si visita, il lunedì chiude il Bargello). Sali sul campanile appena apre, prima che si affolli, poi il Duomo per il monumento, il museo per le formelle, e la cappella del Bargello nel pomeriggio."
+        }
+      }
+    ]
+  },
+  "botticelli": {
+    "en": {
+      "label": "Botticelli tour",
+      "title": "Botticelli in Florence: a tour of his paintings and his neighbourhood, place by place",
+      "desc": "Follow Sandro Botticelli through Florence in the order of his life: his parish church of Ognissanti, the self-portrait in the Uffizi, the Duomo where the Medici were attacked, the villa where Venus and Primavera hung, Savonarola’s San Marco and his grave. With live opening hours, tickets and two walking days.",
+      "h1": "Sandro Botticelli in Florence",
+      "intro": [
+        "He illustrated me, which is how I came to know him: Sandro Botticelli spent years drawing the whole Comedy, canto by canto, and his map of my Hell is still the one people picture. He was born and buried in the same few streets by the Arno, painted for the Medici the two most famous pictures in Florence, and lived long enough to see the city turn against everything they stood for.",
+        "Here are his places in the order of his life. Most of his Florence is in one museum and one neighbourhood, so this is an easy walk. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days."
+      ]
+    },
+    "it": {
+      "label": "Tour di Botticelli",
+      "title": "Botticelli a Firenze: itinerario tra i suoi dipinti e il suo quartiere, luogo per luogo",
+      "desc": "Sandro Botticelli a Firenze nell’ordine della sua vita: la sua parrocchia di Ognissanti, l’autoritratto agli Uffizi, il Duomo dove furono aggrediti i Medici, la villa dove stavano la Venere e la Primavera, il San Marco di Savonarola e la sua tomba. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Sandro Botticelli a Firenze",
+      "intro": [
+        "Mi ha illustrato, ed è così che l’ho conosciuto: Sandro Botticelli passò anni a disegnare tutta la Commedia, canto per canto, e la sua mappa del mio Inferno è ancora quella che la gente ha in mente. Nacque e fu sepolto nelle stesse poche strade lungo l’Arno, dipinse per i Medici i due quadri più famosi di Firenze, e visse abbastanza per vedere la città rivoltarsi contro tutto ciò che rappresentavano.",
+        "Ecco i suoi luoghi nell’ordine della sua vita. La sua Firenze è quasi tutta in un museo e in un quartiere, quindi è una passeggiata facile. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi."
+      ]
+    },
+    "image": {
+      "src": "/guides/botticelli-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/botticelli-share.jpg",
+      "alt": {
+        "en": "Woodcut portrait of Botticelli in profile, with long hair and a cap, inside an oval",
+        "it": "Ritratto xilografico di Botticelli di profilo, con i capelli lunghi e un berretto, in un ovale"
+      },
+      "credit": {
+        "en": "Botticelli, woodcut from an edition of Vasari’s Lives, about 1600, after his self-portrait in the Adoration of the Magi. Rijksmuseum, Amsterdam, public domain.",
+        "it": "Botticelli, xilografia da un’edizione delle Vite di Vasari, 1600 circa, dal suo autoritratto nell’Adorazione dei Magi. Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-2020-2897"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "His paintings and his neighbourhood, place by place",
+      "it": "I suoi dipinti e il suo quartiere, luogo per luogo"
+    },
+    "facts": {
+      "en": [
+        "9 stops",
+        "1445–1510",
+        "2 days on foot"
+      ],
+      "it": [
+        "9 tappe",
+        "1445–1510",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1470,
+      1482,
+      1490
+    ],
+    "timeline": [
+      {
+        "y": 1445,
+        "t": {
+          "en": "Born in the Ognissanti parish (about then)",
+          "it": "Nasce nel popolo di Ognissanti (circa)"
+        },
+        "key": "ognissanti"
+      },
+      {
+        "y": 1461,
+        "t": {
+          "en": "Apprenticed to Filippo Lippi (early 1460s)",
+          "it": "A bottega da Filippo Lippi (primi anni Sessanta)"
+        }
+      },
+      {
+        "y": 1470,
+        "t": {
+          "en": "Fortitude, his first known public commission",
+          "it": "La Fortezza, la prima commissione pubblica nota"
+        }
+      },
+      {
+        "y": 1475,
+        "t": {
+          "en": "Adoration of the Magi, with his self-portrait (about then)",
+          "it": "Adorazione dei Magi, con l’autoritratto (circa)"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1476,
+        "t": {
+          "en": "Nativity fresco in Santa Maria Novella (about then)",
+          "it": "Natività affrescata in Santa Maria Novella (circa)"
+        },
+        "key": "santa-maria-novella"
+      },
+      {
+        "y": 1478,
+        "t": {
+          "en": "Pazzi conspiracy; he paints the hanged conspirators",
+          "it": "Congiura dei Pazzi; dipinge i congiurati impiccati"
+        },
+        "key": "duomo"
+      },
+      {
+        "y": 1480,
+        "t": {
+          "en": "Saint Augustine at Ognissanti; Primavera (about then)",
+          "it": "Sant’Agostino a Ognissanti; la Primavera (circa)"
+        }
+      },
+      {
+        "y": 1481,
+        "t": {
+          "en": "Paints on the Sistine Chapel walls in Rome",
+          "it": "Dipinge sulle pareti della Cappella Sistina a Roma"
+        }
+      },
+      {
+        "y": 1485,
+        "t": {
+          "en": "The Birth of Venus (about then)",
+          "it": "La Nascita di Venere (circa)"
+        },
+        "key": "uffizi-venus"
+      },
+      {
+        "y": 1494,
+        "t": {
+          "en": "The Medici are expelled; Savonarola’s years begin",
+          "it": "I Medici sono cacciati; iniziano gli anni di Savonarola"
+        },
+        "key": "museo-san-marco"
+      },
+      {
+        "y": 1498,
+        "t": {
+          "en": "Savonarola is burned in the piazza, 23 May",
+          "it": "Savonarola è bruciato in piazza, 23 maggio"
+        },
+        "key": "piazza-della-signoria"
+      },
+      {
+        "y": 1504,
+        "t": {
+          "en": "Sits on the committee that places the David",
+          "it": "È nella commissione che decide dove mettere il David"
+        }
+      },
+      {
+        "y": 1510,
+        "t": {
+          "en": "Dies 17 May; buried at Ognissanti",
+          "it": "Muore il 17 maggio; sepolto a Ognissanti"
+        },
+        "key": "ognissanti-tomb"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "botticelli"
+    ],
+    "showsHead": {
+      "en": "Botticelli events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Botticelli, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1445–1469 · A tanner’s son by the river",
+        "it": "1445–1469 · Il figlio di un conciatore vicino al fiume"
+      },
+      {
+        "en": "1470–1481 · The Medici’s painter",
+        "it": "1470–1481 · Il pittore dei Medici"
+      },
+      {
+        "en": "1482–1489 · Venus and Primavera",
+        "it": "1482–1489 · Venere e la Primavera"
+      },
+      {
+        "en": "1490–1510 · Savonarola and the last years",
+        "it": "1490–1510 · Savonarola e gli ultimi anni"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "Alessandro Filipepi got his nickname, “little barrel”, from his older brother. His father tanned leather in the streets near the river, the Vespucci were neighbours, and he learned to paint with Fra Filippo Lippi, a friar with a famously complicated private life.",
+        "it": "Alessandro Filipepi ebbe il soprannome, “botticello”, dal fratello maggiore. Il padre conciava pelli nelle strade vicino al fiume, i Vespucci erano vicini di casa, e imparò a dipingere da fra Filippo Lippi, un frate dalla vita privata notoriamente complicata."
+      },
+      {
+        "en": "By his late twenties he had his own workshop and the Medici circle as clients: portraits, altarpieces, banners for their tournaments. He painted their faces into his pictures, and his own.",
+        "it": "Prima dei trent’anni aveva una bottega sua e come clienti la cerchia dei Medici: ritratti, pale d’altare, stendardi per i loro tornei. Dipinse i loro volti nei suoi quadri, e anche il suo."
+      },
+      {
+        "en": "Back from Rome, he painted the pagan goddesses that made him famous four centuries later, for the villas and palaces of Lorenzo’s cousins.",
+        "it": "Tornato da Roma, dipinse le dee pagane che lo resero famoso quattro secoli dopo, per le ville e i palazzi dei cugini di Lorenzo."
+      },
+      {
+        "en": "Lorenzo died in 1492 and the friar Girolamo Savonarola preached against vanity and pagan art. Vasari says Botticelli became one of his followers and painted less and less. He died old and poor, and was forgotten until the Victorians rediscovered him.",
+        "it": "Lorenzo morì nel 1492 e il frate Girolamo Savonarola predicava contro la vanità e l’arte pagana. Vasari dice che Botticelli divenne uno dei suoi seguaci e dipinse sempre meno. Morì vecchio e povero, e fu dimenticato finché i vittoriani non lo riscoprirono."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "key": "ognissanti",
+        "place": {
+          "where": "Borgo Ognissanti 42",
+          "q": "Chiesa di Ognissanti, Borgo Ognissanti 42, Firenze"
+        },
+        "year": "1445",
+        "title": {
+          "en": "Ognissanti: his parish, and Saint Augustine",
+          "it": "Ognissanti: la sua parrocchia e il Sant’Agostino"
+        },
+        "text": {
+          "en": "He was born a few streets from this church and lived near it most of his life. It was the Vespucci family’s church, and in 1480 they asked him to paint Saint Augustine in his study on the nave wall, facing Ghirlandaio’s Saint Jerome: a duel of two painters, one wall each. Augustine looks up from his books at a vision, surrounded by clocks and instruments. Giotto’s crucifix hangs in the same church. Open 9am–1pm and 3–7:30pm, closed Tuesdays (destinationflorence.com, December 2026); free.",
+          "it": "Nacque a poche strade da questa chiesa e visse qui vicino quasi tutta la vita. Era la chiesa dei Vespucci, e nel 1480 gli chiesero di dipingere Sant’Agostino nello studio sulla parete della navata, di fronte al San Girolamo del Ghirlandaio: un duello tra due pittori, una parete ciascuno. Agostino alza gli occhi dai libri verso una visione, tra orologi e strumenti. Nella stessa chiesa c’è il crocifisso di Giotto. Aperta 9–13 e 15–19:30, chiusa il martedì (destinationflorence.com, dicembre 2026); ingresso libero."
+        },
+        "see": {
+          "en": "Saint Augustine on one side of the nave, Saint Jerome on the other",
+          "it": "Sant’Agostino da un lato della navata, San Girolamo dall’altro"
+        }
+      },
+      {
+        "period": 2,
+        "id": "santa-maria-novella",
+        "year": "1476",
+        "title": {
+          "en": "Santa Maria Novella: the Nativity over the door",
+          "it": "Santa Maria Novella: la Natività sopra la porta"
+        },
+        "text": {
+          "en": "Turn round once you are inside: above the central door is his fresco of the Nativity, from the mid-1470s. His Adoration of the Magi, now in the Uffizi, was painted for an altar on this same entrance wall, paid for by a money-changer named Gaspare del Lama, who wanted the Medici in it.",
+          "it": "Una volta dentro, voltati: sopra la porta centrale c’è il suo affresco della Natività, della metà degli anni Settanta. La sua Adorazione dei Magi, oggi agli Uffizi, fu dipinta per un altare su questa stessa parete d’ingresso, pagato da un cambiavalute di nome Guasparre del Lama, che ci voleva i Medici."
+        },
+        "see": {
+          "en": "The Nativity lunette above the central door, inside",
+          "it": "La lunetta della Natività sopra la porta centrale, all’interno"
+        }
+      },
+      {
+        "period": 2,
+        "id": "uffizi",
+        "year": "1475",
+        "title": {
+          "en": "Uffizi: the Adoration of the Magi, and his face",
+          "it": "Uffizi: l’Adorazione dei Magi e il suo volto"
+        },
+        "text": {
+          "en": "In the Adoration of the Magi, about 1475, the kings are the Medici: old Cosimo kneels at the Child’s feet, and his sons and grandsons crowd around. At the far right, in a yellow cloak, a young man turns to look straight out at you. It is generally taken to be Botticelli himself, the only self-portrait he left. Nearby hangs Fortitude, his first public commission, from 1470.",
+          "it": "Nell’Adorazione dei Magi, del 1475 circa, i re sono i Medici: il vecchio Cosimo è inginocchiato ai piedi del Bambino, e figli e nipoti si affollano intorno. All’estrema destra, in un mantello giallo, un giovane si volta a guardarti dritto negli occhi. Di solito si riconosce in lui Botticelli stesso, l’unico autoritratto che ha lasciato. Lì vicino c’è la Fortezza, la sua prima commissione pubblica, del 1470."
+        },
+        "see": {
+          "en": "The young man in yellow at the right edge",
+          "it": "Il giovane in giallo sul bordo destro"
+        }
+      },
+      {
+        "period": 2,
+        "id": "duomo",
+        "year": "1478",
+        "title": {
+          "en": "Duomo: the Pazzi conspiracy",
+          "it": "Duomo: la congiura dei Pazzi"
+        },
+        "text": {
+          "en": "On Sunday 26 April 1478, during Mass here, the Pazzi and their allies attacked the Medici brothers. Giuliano, whose portrait Botticelli had painted, was stabbed to death; Lorenzo escaped into the north sacristy. The city hanged the conspirators, and Botticelli was paid to paint their dangling figures on an outside wall of the Palazzo della Signoria as a warning. Those paintings were scrubbed off when the Medici fell in 1494.",
+          "it": "Domenica 26 aprile 1478, durante la messa, i Pazzi e i loro alleati aggredirono qui i fratelli Medici. Giuliano, di cui Botticelli aveva dipinto il ritratto, fu ucciso a pugnalate; Lorenzo si salvò nella sagrestia nord. La città impiccò i congiurati, e Botticelli fu pagato per dipingerne le figure appese su un muro esterno del palazzo della Signoria, come monito. Quelle pitture furono cancellate quando i Medici caddero nel 1494."
+        },
+        "see": {
+          "en": "The bronze doors of the north sacristy, behind the altar on the left",
+          "it": "Le porte di bronzo della sagrestia nord, dietro l’altare a sinistra"
+        }
+      },
+      {
+        "period": 3,
+        "id": "giardino-villa-castello",
+        "year": "1480s",
+        "title": {
+          "en": "Villa di Castello: where Venus and Primavera hung",
+          "it": "Villa di Castello: dove stavano la Venere e la Primavera"
+        },
+        "text": {
+          "en": "This villa belonged to Lorenzo di Pierfrancesco de’ Medici, Lorenzo the Magnificent’s younger cousin and one of Botticelli’s best clients. When Vasari wrote the first edition of his Lives in 1550, he saw both the Birth of Venus and the Primavera here. The villa is now home to the Accademia della Crusca and not open, but the later Medici gardens, with their grotto of animals and fountains, are. It is a short train or bus ride north of the centre.",
+          "it": "Questa villa era di Lorenzo di Pierfrancesco de’ Medici, cugino più giovane del Magnifico e uno dei migliori clienti di Botticelli. Quando Vasari scrisse la prima edizione delle Vite, nel 1550, vide qui sia la Nascita di Venere sia la Primavera. La villa oggi ospita l’Accademia della Crusca e non si visita, ma i giardini medicei successivi, con la grotta degli animali e le fontane, sì. È a un breve tragitto in treno o in autobus a nord del centro."
+        },
+        "see": {
+          "en": "The Grotto of the Animals at the top of the garden",
+          "it": "La Grotta degli Animali in cima al giardino"
+        }
+      },
+      {
+        "period": 3,
+        "key": "uffizi-venus",
+        "id": "uffizi",
+        "year": "1485",
+        "title": {
+          "en": "Uffizi: the Birth of Venus and Primavera",
+          "it": "Uffizi: la Nascita di Venere e la Primavera"
+        },
+        "text": {
+          "en": "The Botticelli rooms hold the two pictures everyone comes for: Primavera, about 1480, with its orange grove and dancing Graces, and the Birth of Venus, about 1485, the goddess blown ashore on a shell. Both are big, both are painted for private rooms, not churches, and both were almost unknown until the nineteenth century. Pallas and the Centaur, the Calumny of Apelles and several Madonnas hang with them.",
+          "it": "Le sale di Botticelli hanno i due quadri per cui vengono tutti: la Primavera, del 1480 circa, con il boschetto di aranci e le Grazie che danzano, e la Nascita di Venere, del 1485 circa, con la dea spinta a riva su una conchiglia. Sono grandi, dipinti per stanze private e non per chiese, e quasi sconosciuti fino all’Ottocento. Con loro ci sono Pallade e il Centauro, la Calunnia di Apelle e diverse Madonne."
+        },
+        "see": {
+          "en": "The flowers in Primavera: botanists have named nearly two hundred species",
+          "it": "I fiori della Primavera: i botanici ne hanno riconosciute quasi duecento specie"
+        }
+      },
+      {
+        "period": 4,
+        "id": "museo-san-marco",
+        "year": "1490s",
+        "title": {
+          "en": "San Marco: Savonarola’s cells",
+          "it": "San Marco: le celle di Savonarola"
+        },
+        "text": {
+          "en": "Girolamo Savonarola became prior of this convent in 1491 and, after the Medici fled in 1494, the most powerful voice in Florence. His cells at the end of the upper corridor keep his portrait by Fra Bartolomeo, his cloak and his rosary. Botticelli’s brother Simone was a devoted follower, and Vasari says Sandro was one too. Fra Angelico’s frescoes, one in each friar’s cell, are reason enough to come.",
+          "it": "Girolamo Savonarola divenne priore di questo convento nel 1491 e, dopo la fuga dei Medici nel 1494, la voce più potente di Firenze. Le sue celle in fondo al corridoio del piano superiore conservano il ritratto di fra Bartolomeo, il mantello e il rosario. Simone, fratello di Botticelli, era un suo seguace devoto, e Vasari dice che lo era anche Sandro. Gli affreschi del Beato Angelico, uno in ogni cella, bastano da soli a venire."
+        },
+        "see": {
+          "en": "Savonarola’s portrait in profile, by Fra Bartolomeo",
+          "it": "Il ritratto di profilo di Savonarola, di fra Bartolomeo"
+        }
+      },
+      {
+        "period": 4,
+        "key": "piazza-della-signoria",
+        "place": {
+          "where": "Piazza della Signoria",
+          "q": "Piazza della Signoria, Firenze"
+        },
+        "year": "1498",
+        "title": {
+          "en": "Piazza della Signoria: the bonfire and the plaque",
+          "it": "Piazza della Signoria: il rogo e la lapide"
+        },
+        "text": {
+          "en": "On 7 February 1497 Savonarola’s followers burned mirrors, cards, fine clothes, books and paintings here in the Bonfire of the Vanities. Legend says Botticelli threw some of his own pictures on it; there is no proof. A year later the tide turned, and on 23 May 1498 Savonarola himself was hanged and burned on the same spot. A round plaque in the pavement, in front of the Neptune fountain, marks it.",
+          "it": "Il 7 febbraio 1497 i seguaci di Savonarola bruciarono qui specchi, carte, abiti di lusso, libri e quadri nel falò delle vanità. La leggenda vuole che Botticelli vi gettasse alcuni suoi dipinti; non c’è nessuna prova. Un anno dopo il vento cambiò, e il 23 maggio 1498 Savonarola stesso fu impiccato e bruciato nello stesso punto. Lo segna una lapide rotonda nel selciato, davanti alla fontana del Nettuno."
+        },
+        "see": {
+          "en": "The round plaque in the paving in front of the fountain",
+          "it": "La lapide rotonda nel selciato davanti alla fontana"
+        },
+        "free": true
+      },
+      {
+        "period": 4,
+        "key": "ognissanti-tomb",
+        "place": {
+          "where": "Borgo Ognissanti 42",
+          "q": "Chiesa di Ognissanti, Borgo Ognissanti 42, Firenze"
+        },
+        "year": "1510",
+        "title": {
+          "en": "Ognissanti: his grave",
+          "it": "Ognissanti: la sua tomba"
+        },
+        "text": {
+          "en": "He died on 17 May 1510 and was buried back in his parish church, where a round marker in the floor of the second chapel of the right transept covers his grave. Simonetta Vespucci, the young beauty of Medici Florence who died in 1476, was buried in this church too, and a romantic legend says Botticelli asked to lie near her and that she is the face of his Venus. Nobody knows. Same church hours as the first stop.",
+          "it": "Morì il 17 maggio 1510 e fu sepolto di nuovo nella sua chiesa parrocchiale, dove un tondo nel pavimento della seconda cappella del transetto destro copre la tomba. Anche Simonetta Vespucci, la giovane bellezza della Firenze medicea morta nel 1476, fu sepolta in questa chiesa, e una leggenda romantica vuole che Botticelli chiedesse di riposare vicino a lei e che il volto della sua Venere sia il suo. Nessuno lo sa. Orari come alla prima tappa."
+        },
+        "see": {
+          "en": "The round marker in the second chapel of the right transept",
+          "it": "Il tondo nella seconda cappella del transetto destro"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · His neighbourhood, and San Marco",
+          "it": "Giorno 1 · Il suo quartiere e San Marco"
+        },
+        "stops": [
+          "ognissanti",
+          "santa-maria-novella",
+          "duomo",
+          "museo-san-marco",
+          "piazza-della-signoria"
+        ],
+        "text": {
+          "en": "Wednesday to Saturday (Ognissanti closes on Tuesdays, San Marco on Mondays and after 1:50pm on weekdays, the Duomo to visits on Sundays). Ognissanti at 9am, Santa Maria Novella, then straight to San Marco before it closes at lunchtime. The Duomo in the afternoon, and end in Piazza della Signoria at dusk.",
+          "it": "Da mercoledì a sabato (Ognissanti chiude il martedì, San Marco il lunedì e nei feriali dopo le 13:50, il Duomo la domenica). Ognissanti alle 9, Santa Maria Novella, poi dritto a San Marco prima che chiuda all’ora di pranzo. Il Duomo nel pomeriggio, e finisci in piazza della Signoria al tramonto."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · The Uffizi and Castello",
+          "it": "Giorno 2 · Gli Uffizi e Castello"
+        },
+        "stops": [
+          "uffizi",
+          "uffizi-venus",
+          "giardino-villa-castello",
+          "ognissanti-tomb"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (the Uffizi is closed on Mondays and Ognissanti on Tuesdays, so on a Tuesday skip the last stop). The Uffizi at opening with a booked ticket, straight to the Botticelli rooms before the crowds. After lunch, a train from Santa Maria Novella to Castello station and a short walk up to the garden. Back in town, finish at Ognissanti by his grave.",
+          "it": "Dal martedì al sabato (gli Uffizi chiudono il lunedì e Ognissanti il martedì, quindi il martedì salta l’ultima tappa). Gli Uffizi all’apertura con biglietto prenotato, dritto alle sale di Botticelli prima della folla. Dopo pranzo, un treno da Santa Maria Novella alla stazione di Castello e una breve salita al giardino. Tornato in città, chiudi a Ognissanti accanto alla sua tomba."
+        }
+      }
+    ]
+  },
+  "lorenzo": {
+    "en": {
+      "label": "Lorenzo de’ Medici tour",
+      "title": "Lorenzo the Magnificent in Florence: a tour of his city, place by place",
+      "desc": "Follow Lorenzo de’ Medici through Florence in the order of his life: the family palace and its Magi chapel, the square of his joust, the Duomo where he was nearly killed, his portrait in Santa Trinita, his vases at Pitti, San Marco and his tomb under Michelangelo’s Madonna. With live opening hours, tickets and two walking days.",
+      "h1": "Lorenzo de’ Medici, the Magnificent",
+      "intro": [
+        "He never held a title. Lorenzo de’ Medici ran Florence for twenty-three years as a private citizen, a banker’s son who sat on committees and let everyone know where power was. He was ugly, charming, ruthless when he had to be, a real poet in my own language, and the man who spotted a fifteen-year-old Michelangelo in his garden. Half the art of this city passed through his hands or his family’s.",
+        "Here are his places in the order of his life. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days, and his villa at Poggio a Caiano as a half-day trip."
+      ]
+    },
+    "it": {
+      "label": "Tour di Lorenzo il Magnifico",
+      "title": "Lorenzo il Magnifico a Firenze: itinerario nella sua città, luogo per luogo",
+      "desc": "Lorenzo de’ Medici a Firenze nell’ordine della sua vita: il palazzo di famiglia e la cappella dei Magi, la piazza della sua giostra, il Duomo dove rischiò la vita, il ritratto in Santa Trinita, i suoi vasi a Pitti, San Marco e la tomba sotto la Madonna di Michelangelo. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Lorenzo de’ Medici, il Magnifico",
+      "intro": [
+        "Non ebbe mai un titolo. Lorenzo de’ Medici governò Firenze per ventitré anni da privato cittadino, un figlio di banchieri che sedeva nei consigli e faceva capire a tutti dove stava il potere. Era brutto, affascinante, spietato quando serviva, un vero poeta nella mia lingua, e l’uomo che notò un Michelangelo quindicenne nel suo giardino. Metà dell’arte di questa città è passata per le mani sue o della sua famiglia.",
+        "Ecco i suoi luoghi nell’ordine della sua vita. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi, e la sua villa di Poggio a Caiano come gita di mezza giornata."
+      ]
+    },
+    "image": {
+      "src": "/guides/lorenzo-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/lorenzo-share.jpg",
+      "alt": {
+        "en": "Woodcut portrait of Lorenzo de’ Medici in three-quarter view, with his strong nose and long hair",
+        "it": "Ritratto xilografico di Lorenzo de’ Medici di tre quarti, con il naso pronunciato e i capelli lunghi"
+      },
+      "credit": {
+        "en": "Lorenzo de’ Medici, woodcut from Paolo Giovio’s Elogia virorum literis illustrium (Basel, Peter Perna, 1577). Rijksmuseum, Amsterdam, public domain.",
+        "it": "Lorenzo de’ Medici, xilografia dagli Elogia virorum literis illustrium di Paolo Giovio (Basilea, Peter Perna, 1577). Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-1874-12-48-4"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "His Florence, place by place, in the order of his life",
+      "it": "La sua Firenze, luogo per luogo, nell’ordine della sua vita"
+    },
+    "facts": {
+      "en": [
+        "10 stops",
+        "1449–1492",
+        "2 days on foot + Poggio a Caiano"
+      ],
+      "it": [
+        "10 tappe",
+        "1449–1492",
+        "2 giorni a piedi + Poggio a Caiano"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1469,
+      1478,
+      1485
+    ],
+    "timeline": [
+      {
+        "y": 1449,
+        "t": {
+          "en": "Born 1 January, grandson of Cosimo",
+          "it": "Nasce il 1° gennaio, nipote di Cosimo"
+        }
+      },
+      {
+        "y": 1459,
+        "t": {
+          "en": "Benozzo Gozzoli paints the Magi chapel in the new palace",
+          "it": "Benozzo Gozzoli affresca la cappella dei Magi nel nuovo palazzo"
+        },
+        "key": "palazzo-medici-riccardi"
+      },
+      {
+        "y": 1469,
+        "t": {
+          "en": "Joust in Santa Croce; marriage; at 20, head of the family",
+          "it": "Giostra in Santa Croce; matrimonio; a vent’anni capo della famiglia"
+        },
+        "key": "piazza-santa-croce"
+      },
+      {
+        "y": 1472,
+        "t": {
+          "en": "Verrocchio’s tomb for his father and uncle",
+          "it": "La tomba del Verrocchio per il padre e lo zio"
+        },
+        "key": "basilica-san-lorenzo"
+      },
+      {
+        "y": 1476,
+        "t": {
+          "en": "Sells Verrocchio’s David to the city",
+          "it": "Vende alla città il David del Verrocchio"
+        },
+        "key": "museo-bargello"
+      },
+      {
+        "y": 1478,
+        "t": {
+          "en": "Pazzi conspiracy: wounded, his brother killed, 26 April",
+          "it": "Congiura dei Pazzi: ferito, il fratello ucciso, 26 aprile"
+        },
+        "key": "duomo"
+      },
+      {
+        "y": 1479,
+        "t": {
+          "en": "Sails to Naples to make peace (to March 1480)",
+          "it": "Va per mare a Napoli a trattare la pace (fino a marzo 1480)"
+        }
+      },
+      {
+        "y": 1483,
+        "t": {
+          "en": "Painted in the Sassetti chapel (1483–85)",
+          "it": "Ritratto nella cappella Sassetti (1483–85)"
+        },
+        "key": "santa-trinita"
+      },
+      {
+        "y": 1485,
+        "t": {
+          "en": "Building his villa at Poggio a Caiano (about then)",
+          "it": "Costruisce la villa di Poggio a Caiano (circa)"
+        },
+        "key": "poggio-a-caiano"
+      },
+      {
+        "y": 1490,
+        "t": {
+          "en": "Young Michelangelo in his sculpture garden (about then)",
+          "it": "Il giovane Michelangelo nel suo giardino di sculture (circa)"
+        },
+        "key": "museo-san-marco"
+      },
+      {
+        "y": 1491,
+        "t": {
+          "en": "Savonarola becomes prior of San Marco",
+          "it": "Savonarola diventa priore di San Marco"
+        }
+      },
+      {
+        "y": 1492,
+        "t": {
+          "en": "Dies at Careggi, 8 April, aged 43",
+          "it": "Muore a Careggi l’8 aprile, a 43 anni"
+        },
+        "key": "cappelle-medicee"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "lorenzo il magnifico",
+      "lorenzo de' medici",
+      "lorenzo de’ medici"
+    ],
+    "showsHead": {
+      "en": "Lorenzo events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Lorenzo, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1449–1468 · The boy in the palace",
+        "it": "1449–1468 · Il ragazzo nel palazzo"
+      },
+      {
+        "en": "1469–1477 · At twenty, in charge",
+        "it": "1469–1477 · A vent’anni, al comando"
+      },
+      {
+        "en": "1478–1484 · The conspiracy, and the peace",
+        "it": "1478–1484 · La congiura e la pace"
+      },
+      {
+        "en": "1485–1492 · The Magnificent",
+        "it": "1485–1492 · Il Magnifico"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "His grandfather Cosimo had made the Medici bank the richest in Europe and the family the real power in Florence. Lorenzo was raised to inherit it: Latin and Greek with the best humanists, diplomacy on small missions, poetry for pleasure.",
+        "it": "Il nonno Cosimo aveva fatto della banca Medici la più ricca d’Europa e della famiglia il vero potere di Firenze. Lorenzo fu cresciuto per ereditarlo: latino e greco con i migliori umanisti, diplomazia in piccole missioni, poesia per diletto."
+      },
+      {
+        "en": "In 1469 he jousted, married a Roman noblewoman, Clarice Orsini, and buried his father, all in one year. Leading citizens came to ask him to take over the family’s place in the state, and he did.",
+        "it": "Nel 1469 giostrò, sposò una nobile romana, Clarice Orsini, e seppellì il padre, tutto nello stesso anno. I cittadini più in vista vennero a chiedergli di prendere il posto della famiglia nello Stato, e lo fece."
+      },
+      {
+        "en": "The Pazzi family, with the Pope’s blessing, tried to kill both brothers at Mass. Lorenzo survived, the city took its revenge, and a war followed, which he ended by sailing to Naples and talking its king round.",
+        "it": "La famiglia Pazzi, con la benedizione del papa, tentò di uccidere i due fratelli a messa. Lorenzo si salvò, la città si vendicò, e seguì una guerra, che chiuse andando per mare a Napoli a convincere il re."
+      },
+      {
+        "en": "His last years were the ones that earned him the name: villas, poems, a garden full of ancient statues open to young artists, and a balance of power among the Italian states that ended two years after he died.",
+        "it": "Gli ultimi anni furono quelli che gli valsero il nome: ville, poesie, un giardino pieno di statue antiche aperto ai giovani artisti, e un equilibrio tra gli Stati italiani che finì due anni dopo la sua morte."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "palazzo-medici-riccardi",
+        "year": "1459",
+        "title": {
+          "en": "Palazzo Medici Riccardi: the family palace",
+          "it": "Palazzo Medici Riccardi: il palazzo di famiglia"
+        },
+        "text": {
+          "en": "Cosimo had Michelozzo build this palace in the 1440s and 1450s, and Lorenzo grew up in it, ran the state from it and kept his collections here. Upstairs, the tiny Magi chapel was frescoed by Benozzo Gozzoli in 1459: a glittering procession winding through the Tuscan hills, with the Medici riding in it. The golden-haired boy on a white horse at the front is often said to be the ten-year-old Lorenzo; scholars argue about it, which is part of the fun.",
+          "it": "Cosimo fece costruire questo palazzo da Michelozzo tra gli anni Quaranta e Cinquanta, e Lorenzo ci crebbe, ci governò lo Stato e ci tenne le sue collezioni. Al piano di sopra, la piccola cappella dei Magi fu affrescata da Benozzo Gozzoli nel 1459: un corteo scintillante che si snoda tra le colline toscane, con i Medici a cavallo. Il ragazzo biondo sul cavallo bianco in testa si dice spesso sia Lorenzo a dieci anni; gli studiosi discutono, ed è parte del divertimento."
+        },
+        "see": {
+          "en": "The young king on the white horse in the Magi chapel",
+          "it": "Il giovane re sul cavallo bianco nella cappella dei Magi"
+        }
+      },
+      {
+        "period": 2,
+        "key": "piazza-santa-croce",
+        "place": {
+          "where": "Piazza di Santa Croce",
+          "q": "Piazza di Santa Croce, Firenze"
+        },
+        "year": "1469",
+        "title": {
+          "en": "Piazza Santa Croce: his joust",
+          "it": "Piazza Santa Croce: la sua giostra"
+        },
+        "text": {
+          "en": "On 7 February 1469, to celebrate his engagement, Lorenzo rode in a great joust in this square, in armour and silks, with a banner and an army of attendants, and was awarded the prize. The poet Luigi Pulci wrote a poem about it. The square has been Florence’s arena ever since: every June it still hosts the rough historic football matches of the calcio storico. It is free and always open.",
+          "it": "Il 7 febbraio 1469, per festeggiare il fidanzamento, Lorenzo corse in questa piazza una grande giostra, in armatura e sete, con uno stendardo e un esercito di accompagnatori, e vinse il premio. Il poeta Luigi Pulci ci scrisse un poema. Da allora la piazza è l’arena di Firenze: ogni giugno ospita ancora le partite durissime del calcio storico. È gratuita e sempre aperta."
+        },
+        "see": {
+          "en": "The long open square in front of the church, built for crowds",
+          "it": "La lunga piazza aperta davanti alla chiesa, fatta per le folle"
+        },
+        "free": true
+      },
+      {
+        "period": 2,
+        "id": "basilica-san-lorenzo",
+        "year": "1472",
+        "title": {
+          "en": "San Lorenzo: his father’s tomb",
+          "it": "San Lorenzo: la tomba del padre"
+        },
+        "text": {
+          "en": "San Lorenzo was the Medici parish church. In the Old Sacristy, between the sacristy and the chapel next to it, is the tomb Lorenzo and his brother Giuliano ordered from Verrocchio for their father Piero and uncle Giovanni, finished in 1472: a porphyry and bronze chest behind a net of bronze rope. Lorenzo himself was buried in this sacristy in 1492, beside the murdered Giuliano, before both were moved to Michelangelo’s New Sacristy.",
+          "it": "San Lorenzo era la chiesa parrocchiale dei Medici. Nella Sagrestia Vecchia, tra la sagrestia e la cappella accanto, c’è la tomba che Lorenzo e il fratello Giuliano ordinarono al Verrocchio per il padre Piero e lo zio Giovanni, finita nel 1472: un sarcofago di porfido e bronzo dietro una rete di corde di bronzo. Lorenzo stesso fu sepolto in questa sagrestia nel 1492, accanto al Giuliano assassinato, prima che entrambi fossero spostati nella Sagrestia Nuova di Michelangelo."
+        },
+        "see": {
+          "en": "The bronze rope net around Verrocchio’s tomb",
+          "it": "La rete di corde di bronzo intorno alla tomba del Verrocchio"
+        }
+      },
+      {
+        "period": 2,
+        "id": "museo-bargello",
+        "year": "1476",
+        "title": {
+          "en": "Bargello: Verrocchio’s David",
+          "it": "Bargello: il David del Verrocchio"
+        },
+        "text": {
+          "en": "Verrocchio made his bronze David, a cocky boy with Goliath’s head at his feet, for the Medici, and in 1476 Lorenzo and Giuliano sold it to the city, which set it up in the Palazzo della Signoria. It is now in the Bargello, in the hall of Verrocchio. The Bargello was also where justice was done after the conspiracy: in December 1479 Bernardo Bandini, who had stabbed Giuliano, was brought back from Constantinople and hanged from a window of this building, and Leonardo sketched his body.",
+          "it": "Il Verrocchio fece il David di bronzo, un ragazzo spavaldo con la testa di Golia ai piedi, per i Medici, e nel 1476 Lorenzo e Giuliano lo vendettero alla città, che lo mise nel palazzo della Signoria. Oggi è al Bargello, nella sala del Verrocchio. Il Bargello fu anche il luogo della giustizia dopo la congiura: nel dicembre 1479 Bernardo Bandini, che aveva pugnalato Giuliano, fu riportato da Costantinopoli e impiccato a una finestra di questo edificio, e Leonardo ne schizzò il corpo."
+        },
+        "see": {
+          "en": "Verrocchio’s David, and his bust of the Lady with Flowers nearby",
+          "it": "Il David del Verrocchio, e lì vicino il suo busto della Dama col mazzolino"
+        }
+      },
+      {
+        "period": 3,
+        "id": "duomo",
+        "year": "1478",
+        "title": {
+          "en": "Duomo: the Pazzi conspiracy",
+          "it": "Duomo: la congiura dei Pazzi"
+        },
+        "text": {
+          "en": "On Sunday 26 April 1478, at the elevation during Mass, the conspirators struck. Giuliano was stabbed nineteen times and died on the floor of the cathedral. Lorenzo, cut in the neck, vaulted the choir rail and escaped into the north sacristy, where his friends slammed Luca della Robbia’s bronze doors behind him. The doors are still there, behind the altar on the left. Lorenzo also paid, in 1490, for the memorial to Giotto on the right aisle wall.",
+          "it": "Domenica 26 aprile 1478, all’elevazione durante la messa, i congiurati colpirono. Giuliano fu pugnalato diciannove volte e morì sul pavimento della cattedrale. Lorenzo, ferito al collo, scavalcò il recinto del coro e si salvò nella sagrestia nord, dove gli amici gli chiusero alle spalle le porte di bronzo di Luca della Robbia. Le porte ci sono ancora, dietro l’altare a sinistra. Nel 1490 Lorenzo pagò anche il monumento a Giotto sulla parete della navata destra."
+        },
+        "see": {
+          "en": "Luca della Robbia’s bronze sacristy doors",
+          "it": "Le porte di bronzo della sagrestia, di Luca della Robbia"
+        }
+      },
+      {
+        "period": 3,
+        "key": "santa-trinita",
+        "place": {
+          "where": "Piazza Santa Trinita",
+          "q": "Basilica di Santa Trinita, Piazza Santa Trinita, Firenze"
+        },
+        "year": "1483",
+        "title": {
+          "en": "Santa Trinita: his portrait in the Sassetti chapel",
+          "it": "Santa Trinita: il suo ritratto nella cappella Sassetti"
+        },
+        "text": {
+          "en": "Francesco Sassetti, general manager of the Medici bank, had Domenico Ghirlandaio fresco his family chapel here in 1483–85 with the life of Saint Francis, set in the Florence of the day. In the scene of the Rule being confirmed, Lorenzo stands on the right next to Sassetti, with that unmistakable nose, and his young sons climb the steps below with their tutor, the poet Poliziano. Piazza della Signoria is painted in the background. The church opens Monday to Saturday 8am–noon and 4–6:15pm, Sundays 8:15–10:45am and 4–6:15pm (destinationflorence.com, December 2026); free.",
+          "it": "Francesco Sassetti, direttore generale della banca Medici, fece affrescare da Domenico Ghirlandaio la cappella di famiglia nel 1483–85 con la vita di san Francesco, ambientata nella Firenze del tempo. Nella scena della Conferma della Regola, Lorenzo è a destra accanto a Sassetti, con quel naso inconfondibile, e i figli piccoli salgono le scale sotto con il loro precettore, il poeta Poliziano. Sullo sfondo è dipinta piazza della Signoria. La chiesa è aperta dal lunedì al sabato 8–12 e 16–18:15, la domenica 8:15–10:45 e 16–18:15 (destinationflorence.com, dicembre 2026); ingresso libero."
+        },
+        "see": {
+          "en": "Lorenzo on the right of the Confirmation of the Rule, top of the altar wall",
+          "it": "Lorenzo a destra nella Conferma della Regola, in alto sulla parete dell’altare"
+        }
+      },
+      {
+        "period": 4,
+        "id": "palazzo-pitti",
+        "year": "1480s",
+        "title": {
+          "en": "Palazzo Pitti: his vases in the Treasury",
+          "it": "Palazzo Pitti: i suoi vasi nel Tesoro"
+        },
+        "text": {
+          "en": "Lorenzo collected ancient gems, coins and vases cut from hardstone, and had his name, LAUR. MED., engraved on his favourites. A group of them survives in the Treasury of the Grand Dukes on the ground floor of Palazzo Pitti, the palace the later Medici moved into: jasper, amethyst and rock crystal in gilded silver mounts. They are on the main Pitti ticket.",
+          "it": "Lorenzo collezionava gemme antiche, monete e vasi ricavati da pietre dure, e sui preferiti faceva incidere il suo nome, LAUR. MED. Un gruppo è sopravvissuto nel Tesoro dei Granduchi, al piano terra di Palazzo Pitti, il palazzo in cui si trasferirono i Medici successivi: diaspro, ametista e cristallo di rocca in montature d’argento dorato. Sono compresi nel biglietto di Pitti."
+        },
+        "see": {
+          "en": "The letters LAUR. MED. cut into the stone of his vases",
+          "it": "Le lettere LAUR. MED. incise nella pietra dei suoi vasi"
+        }
+      },
+      {
+        "period": 4,
+        "key": "poggio-a-caiano",
+        "place": {
+          "where": "Piazza dei Medici 12, Poggio a Caiano",
+          "q": "Villa Medicea di Poggio a Caiano, Piazza dei Medici 12, Poggio a Caiano"
+        },
+        "year": "1485",
+        "title": {
+          "en": "Poggio a Caiano: his villa",
+          "it": "Poggio a Caiano: la sua villa"
+        },
+        "text": {
+          "en": "Giuliano da Sangallo built this villa for him from the mid-1480s, with a temple front that made it the model for country houses for centuries. He wrote a poem, Ambra, about the river and the nymph of the estate. The later Medici added the frescoed hall and the grand dukes finished it. It is about 17 km west of Florence by bus. The garden opens 8:30am–5:30pm; the villa is seen on guided visits, about hourly from 8:30am to 3:30pm, and it is closed on Mondays (destinationflorence.com, December 2026). Book through coopculture.it.",
+          "it": "Giuliano da Sangallo gli costruì questa villa dalla metà degli anni Ottanta, con un pronao a tempio che la rese il modello delle case di campagna per secoli. Lorenzo ci scrisse un poemetto, Ambra, sul fiume e la ninfa della tenuta. I Medici successivi aggiunsero il salone affrescato e i granduchi la completarono. È a circa 17 km a ovest di Firenze in autobus. Il giardino è aperto 8:30–17:30; la villa si vede con visite accompagnate, circa ogni ora dalle 8:30 alle 15:30, ed è chiusa il lunedì (destinationflorence.com, dicembre 2026). Prenotazioni su coopculture.it."
+        },
+        "see": {
+          "en": "The temple front, and the glazed frieze under it",
+          "it": "Il pronao a tempio, e il fregio invetriato sotto"
+        }
+      },
+      {
+        "period": 4,
+        "id": "museo-san-marco",
+        "year": "1490",
+        "title": {
+          "en": "San Marco: his garden, and Savonarola",
+          "it": "San Marco: il suo giardino e Savonarola"
+        },
+        "text": {
+          "en": "Near this convent, on land now covered by buildings, Lorenzo kept a garden full of ancient statues where young artists could learn, and there, around 1490, he noticed the teenage Michelangelo and took him into his house. The convent itself was rebuilt by Cosimo, with Michelozzo’s library and Fra Angelico’s frescoes. In 1491 its new prior, Savonarola, began preaching against the Medici. Poliziano says Lorenzo died at peace; a later story says the friar came to his deathbed and refused him absolution.",
+          "it": "Vicino a questo convento, su un terreno oggi coperto da edifici, Lorenzo teneva un giardino pieno di statue antiche dove i giovani artisti potevano imparare, e lì, intorno al 1490, notò il Michelangelo adolescente e lo prese in casa. Il convento era stato ricostruito da Cosimo, con la biblioteca di Michelozzo e gli affreschi del Beato Angelico. Nel 1491 il nuovo priore, Savonarola, cominciò a predicare contro i Medici. Poliziano dice che Lorenzo morì sereno; un racconto posteriore vuole che il frate venne al suo capezzale e gli negò l’assoluzione."
+        },
+        "see": {
+          "en": "Michelozzo’s library, built for Cosimo’s books",
+          "it": "La biblioteca di Michelozzo, costruita per i libri di Cosimo"
+        }
+      },
+      {
+        "period": 4,
+        "id": "cappelle-medicee",
+        "year": "1492",
+        "title": {
+          "en": "Medici Chapels: his tomb",
+          "it": "Cappelle Medicee: la sua tomba"
+        },
+        "text": {
+          "en": "He died at the Careggi villa on 8 April 1492, aged 43. Michelangelo, who had eaten at his table, later built the New Sacristy for the family, and in 1559 the remains of Lorenzo and Giuliano were laid under the simple chest on which Michelangelo’s Madonna and Child sits, between Saints Cosmas and Damian. The grand marble tombs in the room are for two lesser Medici; the greatest of them lies under the plainest one.",
+          "it": "Morì nella villa di Careggi l’8 aprile 1492, a 43 anni. Michelangelo, che aveva mangiato alla sua tavola, costruì poi la Sagrestia Nuova per la famiglia, e nel 1559 i resti di Lorenzo e Giuliano furono deposti sotto il semplice cassone su cui siede la Madonna col Bambino di Michelangelo, tra i santi Cosma e Damiano. Le grandi tombe di marmo della sala sono per due Medici minori; il più grande di tutti giace sotto la più semplice."
+        },
+        "see": {
+          "en": "Michelangelo’s Madonna, above the Magnificent’s grave",
+          "it": "La Madonna di Michelangelo, sopra la tomba del Magnifico"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · The Medici quarter",
+          "it": "Giorno 1 · Il quartiere dei Medici"
+        },
+        "stops": [
+          "palazzo-medici-riccardi",
+          "basilica-san-lorenzo",
+          "cappelle-medicee",
+          "museo-san-marco",
+          "duomo"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (San Marco closes on Mondays and at 1:50pm on weekdays, San Lorenzo on Sundays, and the Medici palace on Wednesdays). San Marco at 8:30, the Medici palace, then San Lorenzo and the Medici Chapels behind it. The Duomo in the afternoon.",
+          "it": "Dal martedì al sabato (San Marco chiude il lunedì e nei feriali alle 13:50, San Lorenzo la domenica, il palazzo Medici il mercoledì). San Marco alle 8:30, il palazzo Medici, poi San Lorenzo e dietro le Cappelle Medicee. Il Duomo nel pomeriggio."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · Santa Croce to Pitti",
+          "it": "Giorno 2 · Da Santa Croce a Pitti"
+        },
+        "stops": [
+          "piazza-santa-croce",
+          "museo-bargello",
+          "santa-trinita",
+          "palazzo-pitti"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (the Bargello and Pitti close on Mondays). Start in Piazza Santa Croce, then the Bargello. Santa Trinita closes from noon to 4pm, so go there before lunch, and cross the river to Pitti for the afternoon. Poggio a Caiano is a half-day trip by bus on another morning, not on a Monday.",
+          "it": "Dal martedì al sabato (il Bargello e Pitti chiudono il lunedì). Parti da piazza Santa Croce, poi il Bargello. Santa Trinita chiude da mezzogiorno alle 16, quindi vacci prima di pranzo, e passa il fiume verso Pitti per il pomeriggio. Poggio a Caiano è una gita di mezza giornata in autobus un’altra mattina, non di lunedì."
+        }
+      }
+    ]
+  },
+  "machiavelli": {
+    "en": {
+      "label": "Machiavelli tour",
+      "title": "Machiavelli in Florence: a tour of his city, place by place",
+      "desc": "Follow Niccolò Machiavelli through Florence in the order of his life: the Baptistery, his street in the Oltrarno, his office in Palazzo Vecchio, the prison where he was tortured, the farm where he wrote The Prince, the Medici he dedicated it to and his tomb in Santa Croce. With live opening hours and two walking days.",
+      "h1": "Niccolò Machiavelli in Florence",
+      "intro": [
+        "Niccolò Machiavelli and I have a lot in common: both of us served this republic, both of us lost everything when the other side came back, and both of us wrote our best books because we had nothing else left to do. He was a civil servant for fourteen years, was tortured, retired to a farm, and in a few months wrote the most notorious little book in politics. His name became an adjective. In Florence he is remembered more kindly, as a patriot with a sharp tongue and a very good comedy to his name.",
+        "Here are his places in the order of his life. Several are streets and plaques rather than museums, so much of this is free. At the bottom, the same stops as two walking days, with his farm at Sant’Andrea in Percussina as a trip out."
+      ]
+    },
+    "it": {
+      "label": "Tour di Machiavelli",
+      "title": "Machiavelli a Firenze: itinerario nella sua città, luogo per luogo",
+      "desc": "Niccolò Machiavelli a Firenze nell’ordine della sua vita: il Battistero, la sua strada in Oltrarno, il suo ufficio in Palazzo Vecchio, il carcere dove fu torturato, il podere dove scrisse il Principe, il Medici a cui lo dedicò e la sua tomba in Santa Croce. Con orari aggiornati e due giornate a piedi.",
+      "h1": "Niccolò Machiavelli a Firenze",
+      "intro": [
+        "Niccolò Machiavelli e io abbiamo molto in comune: entrambi servimmo questa repubblica, entrambi perdemmo tutto quando tornò l’altra parte, ed entrambi scrivemmo i libri migliori perché non ci restava altro da fare. Fu funzionario per quattordici anni, fu torturato, si ritirò in campagna e in pochi mesi scrisse il libretto più famigerato della politica. Il suo nome è diventato un aggettivo. A Firenze lo si ricorda con più affetto, come un patriota dalla lingua tagliente e autore di un’ottima commedia.",
+        "Ecco i suoi luoghi nell’ordine della sua vita. Diversi sono strade e lapidi più che musei, quindi gran parte è gratis. In fondo, le stesse tappe in due giornate a piedi, con il podere di Sant’Andrea in Percussina come gita fuori porta."
+      ]
+    },
+    "image": {
+      "src": "/guides/machiavelli-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/machiavelli-share.jpg",
+      "alt": {
+        "en": "Engraved portrait of Machiavelli in profile, wearing a cap, inside an arch inscribed NICOLAUS MACHIAVELUS FLORENTIN",
+        "it": "Ritratto inciso di Machiavelli di profilo, con un berretto, sotto un arco con la scritta NICOLAUS MACHIAVELUS FLORENTIN"
+      },
+      "credit": {
+        "en": "Machiavelli, engraving from Theodor de Bry’s series of portraits of scholars, about 1597–1628. Rijksmuseum, Amsterdam, public domain.",
+        "it": "Machiavelli, incisione dalla serie di ritratti di letterati di Theodor de Bry, 1597–1628 circa. Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-1909-4335"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "His Florence, place by place, in the order of his life",
+      "it": "La sua Firenze, luogo per luogo, nell’ordine della sua vita"
+    },
+    "facts": {
+      "en": [
+        "9 stops",
+        "1469–1527",
+        "2 days on foot"
+      ],
+      "it": [
+        "9 tappe",
+        "1469–1527",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1498,
+      1513,
+      1520
+    ],
+    "timeline": [
+      {
+        "y": 1469,
+        "t": {
+          "en": "Born 3 May; baptised the next day",
+          "it": "Nasce il 3 maggio; battezzato il giorno dopo"
+        },
+        "key": "battistero"
+      },
+      {
+        "y": 1494,
+        "t": {
+          "en": "The Medici are driven out",
+          "it": "I Medici vengono cacciati"
+        }
+      },
+      {
+        "y": 1498,
+        "t": {
+          "en": "Savonarola burned; weeks later he is Secretary",
+          "it": "Savonarola bruciato; poche settimane dopo lui è Segretario"
+        },
+        "key": "piazza-della-signoria"
+      },
+      {
+        "y": 1500,
+        "t": {
+          "en": "First mission, to the king of France",
+          "it": "Prima missione, dal re di Francia"
+        }
+      },
+      {
+        "y": 1502,
+        "t": {
+          "en": "Follows Cesare Borgia for months as an envoy",
+          "it": "Segue per mesi Cesare Borgia come inviato"
+        }
+      },
+      {
+        "y": 1504,
+        "t": {
+          "en": "Witnesses Leonardo’s contract for the battle mural",
+          "it": "Testimone del contratto di Leonardo per la battaglia"
+        },
+        "key": "palazzo-vecchio"
+      },
+      {
+        "y": 1506,
+        "t": {
+          "en": "Raises a citizen militia",
+          "it": "Organizza una milizia di cittadini"
+        }
+      },
+      {
+        "y": 1512,
+        "t": {
+          "en": "The Medici return; he is dismissed, 7 November",
+          "it": "Tornano i Medici; viene licenziato, 7 novembre"
+        }
+      },
+      {
+        "y": 1513,
+        "t": {
+          "en": "Arrested, tortured, in prison; then The Prince",
+          "it": "Arrestato, torturato, in carcere; poi il Principe"
+        },
+        "key": "le-stinche"
+      },
+      {
+        "y": 1518,
+        "t": {
+          "en": "The Mandrake, his comedy (about then)",
+          "it": "La Mandragola, la sua commedia (circa)"
+        },
+        "key": "orti-oricellari"
+      },
+      {
+        "y": 1520,
+        "t": {
+          "en": "Commissioned to write the history of Florence",
+          "it": "Incaricato di scrivere la storia di Firenze"
+        }
+      },
+      {
+        "y": 1521,
+        "t": {
+          "en": "The Art of War is printed",
+          "it": "Esce a stampa l’Arte della guerra"
+        }
+      },
+      {
+        "y": 1525,
+        "t": {
+          "en": "Presents the Florentine Histories to the Pope",
+          "it": "Presenta le Istorie fiorentine al papa"
+        }
+      },
+      {
+        "y": 1527,
+        "t": {
+          "en": "Dies 21 June; buried in Santa Croce",
+          "it": "Muore il 21 giugno; sepolto in Santa Croce"
+        },
+        "key": "santa-croce"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "machiavelli",
+      "mandragola",
+      "il principe"
+    ],
+    "showsHead": {
+      "en": "Machiavelli events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Machiavelli, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1469–1497 · A lawyer’s son in the Oltrarno",
+        "it": "1469–1497 · Il figlio di un giurista in Oltrarno"
+      },
+      {
+        "en": "1498–1512 · The Secretary",
+        "it": "1498–1512 · Il Segretario"
+      },
+      {
+        "en": "1513–1519 · Prison, the farm and The Prince",
+        "it": "1513–1519 · Il carcere, il podere e il Principe"
+      },
+      {
+        "en": "1520–1527 · The historian, and the end",
+        "it": "1520–1527 · Lo storico, e la fine"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "His father Bernardo was a doctor of law with more books than money, who noted in his diary what he paid to have Livy bound. Niccolò grew up with the Latin classics, and we know almost nothing else about his first twenty-nine years.",
+        "it": "Il padre Bernardo era un dottore in legge con più libri che soldi, che annotava nel suo diario quanto aveva speso per far rilegare Livio. Niccolò crebbe con i classici latini, e dei suoi primi ventinove anni non sappiamo quasi altro."
+      },
+      {
+        "en": "With the Medici gone and Savonarola dead, the republic needed clever men. He ran the Second Chancery, wrote thousands of letters, rode to the courts of France, the Pope and Cesare Borgia, and built Florence an army of its own.",
+        "it": "Partiti i Medici e morto Savonarola, la repubblica aveva bisogno di uomini svegli. Diresse la Seconda Cancelleria, scrisse migliaia di lettere, cavalcò alle corti di Francia, del papa e di Cesare Borgia, e diede a Firenze un esercito tutto suo."
+      },
+      {
+        "en": "The republic fell in 1512 and he fell with it. Suspected of a plot, he was jailed and given six drops on the rope; freed in an amnesty, he went to his farm south of the city and wrote.",
+        "it": "La repubblica cadde nel 1512 e lui con lei. Sospettato di una congiura, fu incarcerato e gli diedero sei tratti di corda; liberato con un’amnistia, andò nel suo podere a sud della città e scrisse."
+      },
+      {
+        "en": "The Medici slowly forgave him and gave him work: a history of the city, small missions. In 1527 they were driven out again, the new republic had no use for a man the Medici had paid, and a few weeks later he died.",
+        "it": "Lentamente i Medici lo perdonarono e gli diedero lavoro: una storia della città, piccole missioni. Nel 1527 furono cacciati di nuovo, la nuova repubblica non voleva un uomo pagato dai Medici, e poche settimane dopo morì."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "battistero",
+        "year": "1469",
+        "title": {
+          "en": "Baptistery: where every Florentine began",
+          "it": "Battistero: dove cominciava ogni fiorentino"
+        },
+        "text": {
+          "en": "He was born on 3 May 1469 and baptised here the next day, like every child of the city, as I was two centuries before. Look up at the mosaic ceiling we both stared at as boys. Outside, the east doors, Ghiberti’s Gates of Paradise, are copies; the originals are in the Opera del Duomo Museum across the square.",
+          "it": "Nacque il 3 maggio 1469 e fu battezzato qui il giorno dopo, come ogni bambino della città, e come me due secoli prima. Alza gli occhi ai mosaici della cupola che abbiamo fissato entrambi da ragazzi. Fuori, le porte est, la Porta del Paradiso di Ghiberti, sono copie; gli originali sono al Museo dell’Opera del Duomo, dall’altra parte della piazza."
+        },
+        "see": {
+          "en": "The mosaic ceiling",
+          "it": "I mosaici della cupola"
+        }
+      },
+      {
+        "period": 1,
+        "key": "via-guicciardini",
+        "place": {
+          "where": "Via Guicciardini 16",
+          "q": "Via Guicciardini 16, Firenze"
+        },
+        "year": "1470s",
+        "title": {
+          "en": "Via Guicciardini: the family houses",
+          "it": "Via Guicciardini: le case di famiglia"
+        },
+        "text": {
+          "en": "The Machiavelli family had its houses on this street, the road from the Ponte Vecchio to Palazzo Pitti, and Niccolò lived here as a boy and again at the end of his life. A plaque on no. 16 remembers him. The building was rebuilt after the Germans blew up the streets around the Ponte Vecchio in 1944, so this is a place to stand, not to go in. It is free and always there.",
+          "it": "La famiglia Machiavelli aveva le sue case in questa strada, tra il Ponte Vecchio e Palazzo Pitti, e Niccolò ci visse da ragazzo e di nuovo alla fine della vita. Una lapide al numero 16 lo ricorda. L’edificio fu ricostruito dopo che i tedeschi fecero saltare le strade intorno al Ponte Vecchio nel 1944, quindi è un luogo dove fermarsi, non dove entrare. È gratuito e sempre lì."
+        },
+        "see": {
+          "en": "The plaque on no. 16",
+          "it": "La lapide al numero 16"
+        },
+        "free": true
+      },
+      {
+        "period": 2,
+        "key": "piazza-della-signoria",
+        "place": {
+          "where": "Piazza della Signoria",
+          "q": "Piazza della Signoria, Firenze"
+        },
+        "year": "1498",
+        "title": {
+          "en": "Piazza della Signoria: Savonarola’s end, his beginning",
+          "it": "Piazza della Signoria: la fine di Savonarola, il suo inizio"
+        },
+        "text": {
+          "en": "On 23 May 1498 the friar Girolamo Savonarola, who had ruled Florence from the pulpit, was hanged and burned here; a round plaque in the pavement in front of the Neptune fountain marks the spot. Within a few weeks Machiavelli, twenty-nine, was named secretary of the Second Chancery. He had heard Savonarola preach and wrote later that unarmed prophets always fail.",
+          "it": "Il 23 maggio 1498 il frate Girolamo Savonarola, che aveva governato Firenze dal pulpito, fu impiccato e bruciato qui; una lapide rotonda nel selciato davanti alla fontana del Nettuno segna il punto. Nel giro di poche settimane Machiavelli, ventinove anni, fu nominato segretario della Seconda Cancelleria. Aveva sentito predicare Savonarola e scrisse poi che i profeti disarmati finiscono sempre male."
+        },
+        "see": {
+          "en": "The round plaque in front of the fountain",
+          "it": "La lapide rotonda davanti alla fontana"
+        },
+        "free": true
+      },
+      {
+        "period": 2,
+        "id": "palazzo-vecchio",
+        "year": "1498",
+        "title": {
+          "en": "Palazzo Vecchio: his office",
+          "it": "Palazzo Vecchio: il suo ufficio"
+        },
+        "text": {
+          "en": "For fourteen years he worked in this palace. The Old Chancellery, a room opened off the Hall of Lilies on the second floor, now keeps two likenesses of him, one a painted bust cast from his death mask. In 1504 he was among the witnesses when Leonardo signed the contract to paint a battle in the hall of the Great Council, next door. Outside, in a niche of the Uffizi colonnade a few steps away, stands a nineteenth-century statue of him.",
+          "it": "Per quattordici anni lavorò in questo palazzo. La Cancelleria, una stanza che si apre dalla Sala dei Gigli al secondo piano, conserva oggi due sue immagini, tra cui un busto dipinto tratto dalla maschera funebre. Nel 1504 fu tra i testimoni quando Leonardo firmò il contratto per dipingere una battaglia nella sala del Gran Consiglio, qui accanto. Fuori, in una nicchia del loggiato degli Uffizi a pochi passi, c’è una sua statua dell’Ottocento."
+        },
+        "see": {
+          "en": "His bust in the Old Chancellery, next to Donatello’s Judith",
+          "it": "Il suo busto nella Cancelleria, accanto alla Giuditta di Donatello"
+        }
+      },
+      {
+        "period": 3,
+        "key": "le-stinche",
+        "place": {
+          "where": "Via Ghibellina 99",
+          "q": "Teatro Verdi, Via Ghibellina 99, Firenze"
+        },
+        "year": "1513",
+        "title": {
+          "en": "Teatro Verdi: the site of Le Stinche prison",
+          "it": "Teatro Verdi: dove erano le Stinche"
+        },
+        "text": {
+          "en": "In February 1513 his name turned up on a list found on a plotter against the Medici. He was arrested, held in Le Stinche, the city prison that stood on this block, and given the strappado, hoisted by his wrists tied behind his back and dropped, six times. He wrote wry sonnets about the lice. In March the new Medici pope declared an amnesty and he walked out. The prison was pulled down in the 1830s and the Teatro Verdi stands on the site.",
+          "it": "Nel febbraio 1513 il suo nome comparve in una lista trovata addosso a un congiurato contro i Medici. Fu arrestato, rinchiuso nelle Stinche, il carcere cittadino che sorgeva in questo isolato, e sottoposto alla corda, issato per i polsi legati dietro la schiena e lasciato cadere, sei volte. Scrisse sonetti ironici sui pidocchi. A marzo il nuovo papa Medici concesse un’amnistia e lui uscì. Il carcere fu demolito negli anni Trenta dell’Ottocento e sul luogo sorge il Teatro Verdi."
+        },
+        "see": {
+          "en": "The long wall of the theatre on Via Ghibellina, once the prison’s",
+          "it": "Il lungo muro del teatro su via Ghibellina, un tempo del carcere"
+        },
+        "free": true
+      },
+      {
+        "period": 3,
+        "key": "sant-andrea",
+        "place": {
+          "where": "Sant’Andrea in Percussina, San Casciano in Val di Pesa",
+          "q": "Sant'Andrea in Percussina, San Casciano in Val di Pesa"
+        },
+        "year": "1513",
+        "title": {
+          "en": "Sant’Andrea in Percussina: where he wrote The Prince",
+          "it": "Sant’Andrea in Percussina: dove scrisse il Principe"
+        },
+        "text": {
+          "en": "His family farm is in the hills near San Casciano, about 15 km south of Florence. In his most famous letter, of 10 December 1513, he describes his days here: snaring thrushes, quarrelling over cards in the inn across the road, and then at night changing into court clothes to talk with the ancients in his study, where he has written a little work on principalities. The house is privately owned and visits are arranged by its owners, so check before you go; the hamlet and the view are open to all.",
+          "it": "Il podere di famiglia è sulle colline vicino a San Casciano, circa 15 km a sud di Firenze. Nella lettera più famosa, del 10 dicembre 1513, descrive le sue giornate qui: tordi presi al laccio, liti a carte nell’osteria di fronte, e la sera i panni curiali per conversare con gli antichi nello scrittoio, dove ha composto un opuscolo sui principati. La casa è di proprietà privata e le visite le organizzano i proprietari, quindi informati prima di andare; il borgo e la vista sono di tutti."
+        },
+        "see": {
+          "en": "The inn across the road from the house",
+          "it": "L’osteria di fronte alla casa"
+        }
+      },
+      {
+        "period": 3,
+        "key": "orti-oricellari",
+        "place": {
+          "where": "Via degli Orti Oricellari",
+          "q": "Via degli Orti Oricellari, Firenze"
+        },
+        "year": "1515",
+        "title": {
+          "en": "Orti Oricellari: the garden of talk",
+          "it": "Orti Oricellari: il giardino delle conversazioni"
+        },
+        "text": {
+          "en": "In the gardens the Rucellai family kept here, young republican aristocrats met to talk politics and letters, and from about 1515 Machiavelli was their favourite guest. He read them his Discourses on Livy, dedicated the book to two of them and set his Art of War, printed in 1521, in this garden. What is left is private, behind the walls of Palazzo Venturi Ginori; from the street you can glimpse the trees and the huge seventeenth-century statue of the giant Polyphemus.",
+          "it": "Nei giardini che i Rucellai avevano qui, giovani aristocratici repubblicani si riunivano a parlare di politica e di lettere, e dal 1515 circa Machiavelli era il loro ospite preferito. Lesse loro i Discorsi sopra la prima deca di Tito Livio, dedicò il libro a due di loro e ambientò in questo giardino l’Arte della guerra, stampata nel 1521. Quel che resta è privato, dietro i muri di Palazzo Venturi Ginori; dalla strada si intravedono gli alberi e l’enorme statua secentesca del gigante Polifemo."
+        },
+        "see": {
+          "en": "The giant Polyphemus above the garden wall",
+          "it": "Il gigante Polifemo oltre il muro del giardino"
+        }
+      },
+      {
+        "period": 3,
+        "id": "cappelle-medicee",
+        "year": "1516",
+        "title": {
+          "en": "Medici Chapels: the man he wrote The Prince for",
+          "it": "Cappelle Medicee: l’uomo a cui dedicò il Principe"
+        },
+        "text": {
+          "en": "He dedicated The Prince to Lorenzo di Piero de’ Medici, grandson of the Magnificent and duke of Urbino, hoping for a job. Legend says the duke paid more attention to a pair of hunting dogs he was given the same day. Lorenzo died in 1519, and here in the New Sacristy Michelangelo carved him as a brooding armoured figure, chin in hand, above the statues of Dawn and Dusk. The book outlived its reader by five centuries.",
+          "it": "Dedicò il Principe a Lorenzo di Piero de’ Medici, nipote del Magnifico e duca di Urbino, sperando in un incarico. La leggenda vuole che il duca badasse di più a una coppia di cani da caccia ricevuti lo stesso giorno. Lorenzo morì nel 1519, e qui nella Sagrestia Nuova Michelangelo lo scolpì come una figura in armatura pensosa, il mento nella mano, sopra le statue dell’Aurora e del Crepuscolo. Il libro è sopravvissuto al suo lettore di cinque secoli."
+        },
+        "see": {
+          "en": "Lorenzo, duke of Urbino, the statue called il Pensieroso",
+          "it": "Lorenzo duca di Urbino, la statua detta il Pensieroso"
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-croce",
+        "year": "1527",
+        "title": {
+          "en": "Santa Croce: his tomb",
+          "it": "Santa Croce: la sua tomba"
+        },
+        "text": {
+          "en": "He died on 21 June 1527 and was buried the next day in the family grave in Santa Croce. His monument, on the right wall of the nave, was only put up in 1787, when Europe had decided he was a great man. The Latin epitaph says “No praise is equal to so great a name.” Michelangelo, Galileo and my own empty tomb are in the same church.",
+          "it": "Morì il 21 giugno 1527 e fu sepolto il giorno dopo nella tomba di famiglia in Santa Croce. Il suo monumento, sulla parete destra della navata, fu eretto solo nel 1787, quando l’Europa aveva deciso che era un grande. L’epitaffio latino dice “A un nome così grande nessun elogio è pari.” Michelangelo, Galileo e la mia tomba vuota sono nella stessa chiesa."
+        },
+        "see": {
+          "en": "TANTO NOMINI NULLUM PAR ELOGIUM, on his monument",
+          "it": "TANTO NOMINI NULLUM PAR ELOGIUM, sul suo monumento"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · The Baptistery to Santa Croce",
+          "it": "Giorno 1 · Dal Battistero a Santa Croce"
+        },
+        "stops": [
+          "battistero",
+          "cappelle-medicee",
+          "piazza-della-signoria",
+          "palazzo-vecchio",
+          "le-stinche",
+          "santa-croce"
+        ],
+        "text": {
+          "en": "Monday to Saturday (Santa Croce only opens at 2pm on Sundays, and on Thursdays Palazzo Vecchio shuts at 2pm). The Baptistery at 8:30am, the Medici Chapels, then down to the piazza and Palazzo Vecchio. After lunch walk east along Via Ghibellina past the Teatro Verdi to Santa Croce.",
+          "it": "Dal lunedì al sabato (la domenica Santa Croce apre solo alle 14, e il giovedì Palazzo Vecchio chiude alle 14). Il Battistero alle 8:30, le Cappelle Medicee, poi giù in piazza e a Palazzo Vecchio. Dopo pranzo cammina verso est lungo via Ghibellina, davanti al Teatro Verdi, fino a Santa Croce."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · The Oltrarno, the gardens and the farm",
+          "it": "Giorno 2 · L’Oltrarno, i giardini e il podere"
+        },
+        "stops": [
+          "orti-oricellari",
+          "via-guicciardini",
+          "sant-andrea"
+        ],
+        "text": {
+          "en": "Any day. A morning walk from the Orti Oricellari near the station down to the Arno, across the Ponte Vecchio and into Via Guicciardini. Then a bus or car south to San Casciano and Sant’Andrea in Percussina for the afternoon, with lunch in the hills.",
+          "it": "Qualsiasi giorno. Una passeggiata mattutina dagli Orti Oricellari, vicino alla stazione, fino all’Arno, oltre il Ponte Vecchio e in via Guicciardini. Poi un autobus o l’auto verso sud fino a San Casciano e Sant’Andrea in Percussina per il pomeriggio, con pranzo in collina."
+        }
+      }
+    ]
+  },
+  "galileo": {
+    "en": {
+      "label": "Galileo tour",
+      "title": "Galileo in Florence: a tour of his telescopes, houses and tomb, place by place",
+      "desc": "Follow Galileo Galilei through Florence in the order of his life: the instruments on Santa Maria Novella, his telescopes at the Museo Galileo, the Medici court at Pitti, his house on the Costa San Giorgio, the villa at Arcetri where he was confined, his tomb in Santa Croce and his fingers. With live opening hours, tickets and two walking days.",
+      "h1": "Galileo Galilei in Florence",
+      "intro": [
+        "Galileo measured my Hell. In 1588, aged twenty-four, he gave two lectures in Florence on the shape, position and size of the Inferno, working out from my verses how deep the pit goes and how tall Lucifer stands. Then he turned a spyglass on the sky, found moons around Jupiter, named them after the Medici, and came home to Florence a star himself. The Church made him deny what he had seen, and he spent his last years under house arrest in the hills above the city.",
+        "Here are his places in the order of his life. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days: one in the centre, one south of the river and up to Arcetri."
+      ]
+    },
+    "it": {
+      "label": "Tour di Galileo",
+      "title": "Galileo a Firenze: itinerario tra cannocchiali, case e tomba, luogo per luogo",
+      "desc": "Galileo Galilei a Firenze nell’ordine della sua vita: gli strumenti sulla facciata di Santa Maria Novella, i cannocchiali al Museo Galileo, la corte medicea a Pitti, la casa in Costa San Giorgio, la villa di Arcetri dove fu confinato, la tomba in Santa Croce e le sue dita. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Galileo Galilei a Firenze",
+      "intro": [
+        "Galileo ha misurato il mio Inferno. Nel 1588, a ventiquattro anni, tenne a Firenze due lezioni sulla figura, il sito e la grandezza dell’Inferno, ricavando dai miei versi quanto è profonda la voragine e quanto è alto Lucifero. Poi puntò un cannocchiale al cielo, trovò lune intorno a Giove, le chiamò come i Medici, e tornò a Firenze da stella anche lui. La Chiesa lo costrinse a negare ciò che aveva visto, e passò gli ultimi anni agli arresti domiciliari sulle colline sopra la città.",
+        "Ecco i suoi luoghi nell’ordine della sua vita. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi: una in centro, una oltre l’Arno e su fino ad Arcetri."
+      ]
+    },
+    "image": {
+      "src": "/guides/galileo-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/galileo-share.jpg",
+      "alt": {
+        "en": "Engraved portrait of Galileo in old age, with a long beard and a wide white collar, inside an oval",
+        "it": "Ritratto inciso di Galileo anziano, con la barba lunga e un ampio colletto bianco, in un ovale"
+      },
+      "credit": {
+        "en": "Galileo, engraved by Ottavio Leoni from his own drawing, 1624. Rijksmuseum, Amsterdam, public domain.",
+        "it": "Galileo, incisione di Ottavio Leoni da un suo disegno, 1624. Rijksmuseum, Amsterdam, pubblico dominio."
+      },
+      "href": "https://www.rijksmuseum.nl/en/collection/RP-P-1944-802"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "His telescopes, houses and tomb, place by place",
+      "it": "Cannocchiali, case e tomba, luogo per luogo"
+    },
+    "facts": {
+      "en": [
+        "9 stops",
+        "1564–1642",
+        "2 days on foot"
+      ],
+      "it": [
+        "9 tappe",
+        "1564–1642",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, at a glance",
+      "it": "La sua vita, in breve"
+    },
+    "bounds": [
+      1589,
+      1610,
+      1633
+    ],
+    "timeline": [
+      {
+        "y": 1564,
+        "t": {
+          "en": "Born in Pisa, 15 February, to a Florentine family",
+          "it": "Nasce a Pisa il 15 febbraio, da famiglia fiorentina"
+        }
+      },
+      {
+        "y": 1574,
+        "t": {
+          "en": "The family moves to Florence",
+          "it": "La famiglia si trasferisce a Firenze"
+        },
+        "key": "santa-maria-novella"
+      },
+      {
+        "y": 1581,
+        "t": {
+          "en": "Studies medicine at Pisa, and drops it for maths",
+          "it": "Studia medicina a Pisa, e la lascia per la matematica"
+        }
+      },
+      {
+        "y": 1588,
+        "t": {
+          "en": "Lectures in Florence on the shape of Dante’s Hell",
+          "it": "Tiene a Firenze le lezioni sulla figura dell’Inferno di Dante"
+        }
+      },
+      {
+        "y": 1592,
+        "t": {
+          "en": "Professor at Padua for eighteen years",
+          "it": "Professore a Padova per diciotto anni"
+        }
+      },
+      {
+        "y": 1609,
+        "t": {
+          "en": "Builds his first telescopes",
+          "it": "Costruisce i primi cannocchiali"
+        },
+        "key": "museo-galileo"
+      },
+      {
+        "y": 1610,
+        "t": {
+          "en": "Moons of Jupiter; back to Florence as the grand duke’s philosopher",
+          "it": "Le lune di Giove; torna a Firenze come filosofo del granduca"
+        },
+        "key": "palazzo-pitti"
+      },
+      {
+        "y": 1614,
+        "t": {
+          "en": "A friar preaches against him in Santa Maria Novella",
+          "it": "Un frate predica contro di lui in Santa Maria Novella"
+        },
+        "key": "smn-caccini"
+      },
+      {
+        "y": 1616,
+        "t": {
+          "en": "The Church condemns the idea that the Earth moves",
+          "it": "La Chiesa condanna l’idea che la Terra si muova"
+        }
+      },
+      {
+        "y": 1632,
+        "t": {
+          "en": "The Dialogue is printed in Florence",
+          "it": "Esce a Firenze il Dialogo"
+        }
+      },
+      {
+        "y": 1633,
+        "t": {
+          "en": "Tried in Rome; confined to his villa at Arcetri",
+          "it": "Processato a Roma; confinato nella villa di Arcetri"
+        },
+        "key": "il-gioiello"
+      },
+      {
+        "y": 1638,
+        "t": {
+          "en": "Blind; the young John Milton visits",
+          "it": "Cieco; lo visita il giovane John Milton"
+        }
+      },
+      {
+        "y": 1642,
+        "t": {
+          "en": "Dies at Arcetri, 8 January",
+          "it": "Muore ad Arcetri l’8 gennaio"
+        },
+        "key": "santa-croce"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "galileo",
+      "galilei"
+    ],
+    "showsHead": {
+      "en": "Galileo events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Galileo, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1564–1588 · A musician’s son who measured Hell",
+        "it": "1564–1588 · Il figlio di un musicista che misurò l’Inferno"
+      },
+      {
+        "en": "1589–1609 · Pisa, Padua and the telescope",
+        "it": "1589–1609 · Pisa, Padova e il cannocchiale"
+      },
+      {
+        "en": "1610–1632 · The Medici’s mathematician",
+        "it": "1610–1632 · Il matematico dei Medici"
+      },
+      {
+        "en": "1633–1642 · Trial, Arcetri, and after",
+        "it": "1633–1642 · Il processo, Arcetri, e dopo"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "His father Vincenzo was a lute player and music theorist who experimented with strings and weights, and Galileo learned from him to test things rather than trust books. The family moved from Pisa to Florence when he was ten.",
+        "it": "Il padre Vincenzo era un liutista e teorico della musica che sperimentava con corde e pesi, e da lui Galileo imparò a mettere le cose alla prova invece di fidarsi dei libri. La famiglia si trasferì da Pisa a Firenze quando aveva dieci anni."
+      },
+      {
+        "en": "He taught at Pisa and then, for eighteen happy years, at Padua in the Venetian republic, where he studied falling bodies and in 1609 heard of a Dutch spyglass and built a better one.",
+        "it": "Insegnò a Pisa e poi, per diciotto anni felici, a Padova nella repubblica di Venezia, dove studiò la caduta dei gravi e nel 1609 sentì parlare di un occhiale olandese e ne costruì uno migliore."
+      },
+      {
+        "en": "The moons of Jupiter bought him a job at the Medici court with no teaching, and he moved back to Florence. He argued openly for Copernicus, was warned in 1616, and in 1632 published the Dialogue that brought him to trial.",
+        "it": "Le lune di Giove gli valsero un posto alla corte medicea senza obbligo d’insegnare, e tornò a Firenze. Sostenne apertamente Copernico, fu ammonito nel 1616, e nel 1632 pubblicò il Dialogo che lo portò al processo."
+      },
+      {
+        "en": "After the trial he lived under guard at Arcetri, went blind, and still wrote his most important book on motion. Florence buried him quietly; it took almost a century before it dared give him a monument.",
+        "it": "Dopo il processo visse sorvegliato ad Arcetri, divenne cieco e scrisse comunque il suo libro più importante sul moto. Firenze lo seppellì in silenzio; ci volle quasi un secolo prima che osasse dargli un monumento."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "santa-maria-novella",
+        "year": "1574",
+        "title": {
+          "en": "Santa Maria Novella: the instruments on the façade",
+          "it": "Santa Maria Novella: gli strumenti sulla facciata"
+        },
+        "text": {
+          "en": "In the years the Galilei family arrived in Florence, the Medici cosmographer Ignazio Danti fixed two astronomical instruments to this church’s façade: a marble quadrant on the right, and on the left an armillary sphere of bronze rings, used to track the equinoxes and show the calendar had drifted. Look up before you go in. Forty years later, on 20 December 1614, the friar Tommaso Caccini stood in this church’s pulpit and attacked Galileo and all mathematicians; you will meet that sermon again further down.",
+          "it": "Negli anni in cui la famiglia Galilei arrivò a Firenze, il cosmografo dei Medici Ignazio Danti fissò alla facciata di questa chiesa due strumenti astronomici: un quadrante di marmo a destra e a sinistra una sfera armillare di anelli di bronzo, che servivano a seguire gli equinozi e a mostrare che il calendario era andato fuori tempo. Alza gli occhi prima di entrare. Quarant’anni dopo, il 20 dicembre 1614, il frate Tommaso Caccini salì sul pulpito di questa chiesa e attaccò Galileo e tutti i matematici; di quella predica si parla più sotto."
+        },
+        "see": {
+          "en": "The armillary sphere high on the left of the façade",
+          "it": "La sfera armillare in alto a sinistra sulla facciata"
+        }
+      },
+      {
+        "period": 2,
+        "id": "museo-galileo",
+        "year": "1609",
+        "title": {
+          "en": "Museo Galileo: his telescopes",
+          "it": "Museo Galileo: i suoi cannocchiali"
+        },
+        "text": {
+          "en": "The Medici’s scientific collections are here, and the star of the collection is Galileo: the only two of his telescopes known to survive, long tubes of wood and paper covered in leather, and, in an ivory frame, the cracked lens of the one with which he found the moons of Jupiter in January 1610. There are also his compass for calculation and the instruments he used to study falling bodies. Leave time for the rest: globes, maps and clocks from two centuries of Medici curiosity.",
+          "it": "Qui ci sono le collezioni scientifiche dei Medici, e la stella della collezione è Galileo: gli unici due suoi cannocchiali sopravvissuti, lunghi tubi di legno e carta rivestiti di pelle, e, in una cornice d’avorio, la lente incrinata di quello con cui scoprì le lune di Giove nel gennaio 1610. Ci sono anche il suo compasso per i calcoli e gli strumenti per studiare la caduta dei corpi. Lascia tempo per il resto: globi, mappe e orologi da due secoli di curiosità medicea."
+        },
+        "see": {
+          "en": "The cracked objective lens in its ivory frame",
+          "it": "La lente incrinata nella cornice d’avorio"
+        }
+      },
+      {
+        "period": 3,
+        "id": "palazzo-pitti",
+        "year": "1610",
+        "title": {
+          "en": "Palazzo Pitti: the Medici court",
+          "it": "Palazzo Pitti: la corte dei Medici"
+        },
+        "text": {
+          "en": "He called the four moons of Jupiter the Medicean Stars, after Grand Duke Cosimo II and his three brothers, and dedicated his little book on them, the Sidereus Nuncius of March 1610, to Cosimo, his former pupil. It worked: by September he was back in Florence as Philosopher and Chief Mathematician to the Grand Duke, with no teaching to do. This palace was the court he served. Walk through the state rooms the Medici lived in, then up into the Boboli Gardens behind.",
+          "it": "Chiamò le quattro lune di Giove Stelle Medicee, in onore del granduca Cosimo II e dei suoi tre fratelli, e dedicò il libretto che le annunciava, il Sidereus Nuncius del marzo 1610, a Cosimo, suo ex allievo. Funzionò: a settembre era di nuovo a Firenze come Filosofo e Matematico primario del Granduca, senza obbligo d’insegnare. Questo palazzo era la corte che serviva. Attraversa le sale in cui vivevano i Medici, poi sali nel giardino di Boboli alle spalle."
+        },
+        "see": {
+          "en": "The grand ducal state apartments",
+          "it": "Gli appartamenti di rappresentanza dei granduchi"
+        }
+      },
+      {
+        "period": 3,
+        "key": "costa-san-giorgio",
+        "place": {
+          "where": "Costa San Giorgio 19",
+          "q": "Costa San Giorgio 19, Firenze"
+        },
+        "year": "1610s",
+        "title": {
+          "en": "Costa San Giorgio: his house in town",
+          "it": "Costa San Giorgio: la sua casa in città"
+        },
+        "text": {
+          "en": "Back in Florence he lived for some years in a house on this steep lane climbing from the Ponte Vecchio towards the Forte di Belvedere; a plaque and a bust over the door of no. 19 mark it. From a roof here he could watch the sky over the city. It is a private house, so look from the street, then carry on up to the fort and the Bardini Garden for the view he had.",
+          "it": "Tornato a Firenze visse per alcuni anni in una casa su questa ripida strada che sale dal Ponte Vecchio verso il Forte di Belvedere; una lapide e un busto sopra la porta del numero 19 la indicano. Da un tetto qui poteva osservare il cielo sopra la città. È una casa privata, quindi guardala dalla strada, poi prosegui fino al forte e al Giardino Bardini per la vista che aveva lui."
+        },
+        "see": {
+          "en": "The bust above the door of no. 19",
+          "it": "Il busto sopra la porta del numero 19"
+        },
+        "free": true
+      },
+      {
+        "period": 3,
+        "key": "smn-caccini",
+        "id": "santa-maria-novella",
+        "year": "1614",
+        "title": {
+          "en": "Santa Maria Novella: the sermon against him",
+          "it": "Santa Maria Novella: la predica contro di lui"
+        },
+        "text": {
+          "en": "On the fourth Sunday of Advent 1614 the Dominican Tommaso Caccini preached here on the Bible verse “Ye men of Galilee, why stand ye gazing up into heaven?”, a pun on Galileo’s name, and denounced the idea that the Earth moves as heresy. It was the first public attack on him from a pulpit, and within little more than a year Rome had condemned Copernicus. Stand in the nave and picture it.",
+          "it": "Nella quarta domenica d’Avvento del 1614 il domenicano Tommaso Caccini predicò qui sul versetto “Viri Galilaei, quid statis aspicientes in caelum?”, “Uomini di Galilea, perché state a guardare il cielo?”, un gioco di parole sul nome di Galileo, e denunciò come eresia l’idea che la Terra si muova. Fu il primo attacco pubblico contro di lui da un pulpito, e in poco più di un anno Roma condannò Copernico. Mettiti nella navata e immaginala."
+        },
+        "see": {
+          "en": "The pulpit on the left of the nave, designed by Brunelleschi",
+          "it": "Il pulpito a sinistra nella navata, disegnato da Brunelleschi"
+        }
+      },
+      {
+        "period": 4,
+        "key": "il-gioiello",
+        "place": {
+          "where": "Via del Pian dei Giullari 42, Arcetri",
+          "q": "Villa Il Gioiello, Via del Pian dei Giullari 42, Firenze"
+        },
+        "year": "1633",
+        "title": {
+          "en": "Villa Il Gioiello, Arcetri: house arrest",
+          "it": "Villa Il Gioiello, Arcetri: gli arresti domiciliari"
+        },
+        "text": {
+          "en": "He had rented this farmhouse in 1631 to be near his daughter, Sister Maria Celeste, a nun in the convent of San Matteo just down the road. After the trial in Rome and his forced recantation in June 1633, he was allowed back here under house arrest, and never left. Maria Celeste died in 1634; he went blind by 1638, the year the young John Milton came to see him; and he died here on 8 January 1642. The villa belongs to the state and opens only for occasional visits, but the walk up through the olive groves from Porta Romana or San Miniato, about half an hour, is worth it for itself.",
+          "it": "Aveva preso in affitto questa casa di campagna nel 1631 per stare vicino alla figlia, suor Maria Celeste, monaca nel convento di San Matteo poco più in basso. Dopo il processo a Roma e l’abiura forzata del giugno 1633, gli fu permesso di tornare qui agli arresti domiciliari, e non se ne andò più. Maria Celeste morì nel 1634; lui divenne cieco entro il 1638, l’anno in cui venne a trovarlo il giovane John Milton; e qui morì l’8 gennaio 1642. La villa è dello Stato e apre solo per visite occasionali, ma la salita tra gli ulivi da Porta Romana o da San Miniato, circa mezz’ora, vale da sola."
+        },
+        "see": {
+          "en": "The plaque on the villa, and the view from the lane",
+          "it": "La lapide sulla villa, e la vista dalla strada"
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-croce",
+        "year": "1642",
+        "title": {
+          "en": "Santa Croce: his tomb",
+          "it": "Santa Croce: la sua tomba"
+        },
+        "text": {
+          "en": "A man condemned by the Inquisition could not have a grand tomb, so he was buried almost secretly in a small room under the bell tower. Only in 1737 was he moved into the church, to a monument on the left wall directly opposite Michelangelo’s, with statues of Astronomy and Geometry. Machiavelli is across the nave, and my empty tomb is not far away.",
+          "it": "Un uomo condannato dall’Inquisizione non poteva avere una tomba solenne, così fu sepolto quasi di nascosto in una piccola stanza sotto il campanile. Solo nel 1737 fu portato in chiesa, in un monumento sulla parete sinistra proprio di fronte a quello di Michelangelo, con le statue dell’Astronomia e della Geometria. Machiavelli è dall’altra parte della navata, e la mia tomba vuota non è lontana."
+        },
+        "see": {
+          "en": "His monument, facing Michelangelo’s across the nave",
+          "it": "Il suo monumento, di fronte a quello di Michelangelo"
+        }
+      },
+      {
+        "period": 4,
+        "key": "galileo-fingers",
+        "id": "museo-galileo",
+        "year": "1737",
+        "title": {
+          "en": "Museo Galileo: his fingers",
+          "it": "Museo Galileo: le sue dita"
+        },
+        "text": {
+          "en": "When his body was moved into Santa Croce in 1737, admirers took relics: the middle finger of his right hand, a thumb, an index finger, a tooth and a vertebra. The middle finger has been on show for centuries, pointing upwards in a glass egg; the thumb, the index finger and the tooth turned up at auction in 2009 and joined it. Back in the same museum as his telescopes, it is a strange, very Florentine ending.",
+          "it": "Quando il corpo fu portato in Santa Croce nel 1737, gli ammiratori presero delle reliquie: il dito medio della mano destra, un pollice, un indice, un dente e una vertebra. Il dito medio è esposto da secoli, puntato verso l’alto in un uovo di vetro; pollice, indice e dente sono ricomparsi a un’asta nel 2009 e lo hanno raggiunto. Nello stesso museo dei suoi cannocchiali, è una fine strana e molto fiorentina."
+        },
+        "see": {
+          "en": "The middle finger, pointing at the sky",
+          "it": "Il dito medio, puntato verso il cielo"
+        }
+      },
+      {
+        "period": 4,
+        "id": "la-specola",
+        "year": "1841",
+        "title": {
+          "en": "La Specola: the Tribune of Galileo",
+          "it": "La Specola: la Tribuna di Galileo"
+        },
+        "text": {
+          "en": "Two centuries after his death the grand duke Leopold II built him a shrine in the natural history museum: the Tribune of Galileo, opened in 1841 for a congress of Italian scientists, a domed hall of marble and frescoes of his life, with a statue of him in the apse. It is seen on guided visits that must be booked, for a few euros on top of the museum ticket (destinationflorence.com, December 2026).",
+          "it": "Due secoli dopo la sua morte il granduca Leopoldo II gli costruì un santuario nel museo di storia naturale: la Tribuna di Galileo, inaugurata nel 1841 per un congresso di scienziati italiani, una sala con cupola di marmi e affreschi sulla sua vita, con una sua statua nell’abside. Si visita con visite guidate su prenotazione obbligatoria, con pochi euro in più sul biglietto del museo (destinationflorence.com, dicembre 2026)."
+        },
+        "see": {
+          "en": "The statue of Galileo in the apse of the Tribune",
+          "it": "La statua di Galileo nell’abside della Tribuna"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · The centre",
+          "it": "Giorno 1 · Il centro"
+        },
+        "stops": [
+          "santa-maria-novella",
+          "smn-caccini",
+          "museo-galileo",
+          "galileo-fingers",
+          "santa-croce"
+        ],
+        "text": {
+          "en": "Wednesday to Saturday (the Museo Galileo shuts at 1pm on Tuesdays, and Santa Croce only opens at 2pm on Sundays). Santa Maria Novella in the morning for the façade and the pulpit, then along the Arno to the Museo Galileo, and Santa Croce in the afternoon.",
+          "it": "Da mercoledì a sabato (il martedì il Museo Galileo chiude alle 13, e la domenica Santa Croce apre solo alle 14). Santa Maria Novella la mattina per la facciata e il pulpito, poi lungo l’Arno fino al Museo Galileo, e Santa Croce nel pomeriggio."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · Oltrarno and Arcetri",
+          "it": "Giorno 2 · Oltrarno e Arcetri"
+        },
+        "stops": [
+          "palazzo-pitti",
+          "la-specola",
+          "costa-san-giorgio",
+          "il-gioiello"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (Pitti and La Specola close on Mondays). Pitti in the morning, La Specola a few minutes up Via Romana with a booked visit to the Tribune, then the Costa San Giorgio. Climb past the Forte di Belvedere and along the lanes to Arcetri in the late afternoon light.",
+          "it": "Dal martedì al sabato (Pitti e la Specola chiudono il lunedì). Pitti la mattina, la Specola a pochi minuti lungo via Romana con visita prenotata alla Tribuna, poi la Costa San Giorgio. Sali oltre il Forte di Belvedere e per le stradine fino ad Arcetri nella luce del tardo pomeriggio."
+        }
+      }
+    ]
+  },
+  "tours": {
+    "en": {
+      "label": "Tours",
+      "title": "Tours of Florence’s great people: Dante, Giotto, Brunelleschi, Botticelli, Leonardo, Michelangelo, Galileo and more",
+      "desc": "Eleven self-guided tours of Florence, one for each of its great people, from Dante and Giotto to Michelangelo and Galileo: their places in the order of their lives, with live opening hours, walking days and a timeline of how their lives overlapped.",
+      "h1": "Florence’s great people, one tour each",
+      "intro": [
+        "This city made more geniuses per street than anywhere else, and most of them left something you can still stand in front of. Each tour follows one person through Florence in the order of their life: where they were born, worked, fought, were painted and were buried, with today’s hours on every stop and the same places as two walking days.",
+        "I am on the list myself, which is a little embarrassing. They are in order of birth. Below them, everyone’s life on one line, so you can see who could have met whom."
+      ]
+    },
+    "it": {
+      "label": "Itinerari",
+      "title": "Itinerari sui grandi di Firenze: Dante, Giotto, Brunelleschi, Botticelli, Leonardo, Michelangelo, Galileo e altri",
+      "desc": "Undici itinerari fai da te a Firenze, uno per ciascuno dei suoi grandi, da Dante e Giotto a Michelangelo e Galileo: i loro luoghi nell’ordine della vita, con orari aggiornati, giornate a piedi e una linea del tempo di come si sono incrociate le loro vite.",
+      "h1": "I grandi di Firenze, un itinerario per ciascuno",
+      "intro": [
+        "Questa città ha prodotto più geni per strada di qualunque altro posto, e quasi tutti hanno lasciato qualcosa davanti a cui si può ancora stare. Ogni itinerario segue una persona per Firenze nell’ordine della sua vita: dove nacque, lavorò, combatté, fu ritratta e fu sepolta, con gli orari di oggi a ogni tappa e gli stessi luoghi in due giornate a piedi.",
+        "Nell’elenco ci sono anch’io, il che mi imbarazza un po’. Sono in ordine di nascita. Sotto, la vita di tutti su un’unica linea, così vedi chi avrebbe potuto incontrare chi."
+      ]
+    },
+    "image": {
+      "share": "/guides/tours-share.jpg",
+      "alt": {
+        "en": "Portraits of Dante, Giotto, Brunelleschi, Donatello, Botticelli, Lorenzo de’ Medici, Leonardo, Machiavelli, Michelangelo, Vasari and Galileo",
+        "it": "Ritratti di Dante, Giotto, Brunelleschi, Donatello, Botticelli, Lorenzo de’ Medici, Leonardo, Machiavelli, Michelangelo, Vasari e Galileo"
+      }
+    }
+  },
+  "minds": {
+    "head": {
+      "en": "Florence’s great minds, side by side",
+      "it": "I grandi di Firenze, a confronto"
+    },
+    "people": [
+      {
+        "key": "dante",
+        "name": {
+          "en": "Dante",
+          "it": "Dante"
+        },
+        "b": 1265,
+        "d": 1321
+      },
+      {
+        "key": "giotto",
+        "name": {
+          "en": "Giotto",
+          "it": "Giotto"
+        },
+        "b": 1267,
+        "d": 1337
+      },
+      {
+        "key": "brunelleschi",
+        "name": {
+          "en": "Brunelleschi",
+          "it": "Brunelleschi"
+        },
+        "b": 1377,
+        "d": 1446
+      },
+      {
+        "key": "donatello",
+        "name": {
+          "en": "Donatello",
+          "it": "Donatello"
+        },
+        "b": 1386,
+        "d": 1466
+      },
+      {
+        "key": "botticelli",
+        "name": {
+          "en": "Botticelli",
+          "it": "Botticelli"
+        },
+        "b": 1445,
+        "d": 1510
+      },
+      {
+        "key": "lorenzo",
+        "name": {
+          "en": "Lorenzo",
+          "it": "Lorenzo"
+        },
+        "b": 1449,
+        "d": 1492
+      },
+      {
+        "key": "leonardo",
+        "name": {
+          "en": "Leonardo",
+          "it": "Leonardo"
+        },
+        "b": 1452,
+        "d": 1519
+      },
+      {
+        "key": "machiavelli",
+        "name": {
+          "en": "Machiavelli",
+          "it": "Machiavelli"
+        },
+        "b": 1469,
+        "d": 1527
+      },
+      {
+        "key": "michelangelo",
+        "name": {
+          "en": "Michelangelo",
+          "it": "Michelangelo"
+        },
+        "b": 1475,
+        "d": 1564
+      },
+      {
+        "key": "vasari",
+        "name": {
+          "en": "Vasari",
+          "it": "Vasari"
+        },
+        "b": 1511,
+        "d": 1574
+      },
+      {
+        "key": "galileo",
+        "name": {
+          "en": "Galileo",
+          "it": "Galileo"
+        },
+        "b": 1564,
+        "d": 1642
+      }
+    ],
+    "axis": [
+      1250,
+      1650
+    ],
+    "moments": [
+      {
+        "y": 1302,
+        "t": {
+          "en": "Dante is exiled. Giotto, his age, is about to paint the Scrovegni Chapel in Padua; Dante will praise him in Purgatorio.",
+          "it": "Dante è esiliato. Giotto, suo coetaneo, sta per dipingere la Cappella degli Scrovegni a Padova; Dante lo loderà nel Purgatorio."
+        }
+      },
+      {
+        "y": 1401,
+        "t": {
+          "en": "Brunelleschi loses the contest for the Baptistery doors to Ghiberti. Within a few years the young Donatello is working in Ghiberti’s workshop, and the two friends go to Rome together.",
+          "it": "Brunelleschi perde contro Ghiberti il concorso per le porte del Battistero. Pochi anni dopo il giovane Donatello lavora nella bottega di Ghiberti, e i due amici vanno insieme a Roma."
+        }
+      },
+      {
+        "y": 1478,
+        "t": {
+          "en": "The Pazzi conspiracy. Lorenzo survives, Botticelli paints the hanged conspirators, Leonardo sketches one of them the next year, and Machiavelli is nine.",
+          "it": "La congiura dei Pazzi. Lorenzo si salva, Botticelli dipinge i congiurati impiccati, Leonardo ne schizza uno l’anno dopo, e Machiavelli ha nove anni."
+        }
+      },
+      {
+        "y": 1504,
+        "t": {
+          "en": "Michelangelo’s David goes up. Botticelli and Leonardo sit on the committee that places it, and Machiavelli witnesses Leonardo’s contract for the battle mural.",
+          "it": "Il David di Michelangelo viene collocato. Botticelli e Leonardo sono nella commissione che decide dove, e Machiavelli è testimone del contratto di Leonardo per la battaglia."
+        }
+      },
+      {
+        "y": 1564,
+        "t": {
+          "en": "Michelangelo dies in Rome on 18 February. Galileo had been born in Pisa three days earlier.",
+          "it": "Michelangelo muore a Roma il 18 febbraio. Galileo era nato a Pisa tre giorni prima."
+        }
+      }
+    ]
   }
 }

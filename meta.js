@@ -55,9 +55,10 @@ function aboutText(lang) {
 }
 // Saturday and Sunday of this weekend (today and tomorrow when it is already Saturday; just today on a Sunday).
 function weekendDays() { const t0 = romeToday(), dow = new Date(t0).getUTCDay(); return dow === 0 ? [t0] : dow === 6 ? [t0, t0 + 864e5] : [t0 + (6 - dow) * 864e5, t0 + (7 - dow) * 864e5]; }
-// Artist tours (trail pages): a theme whose entry has stops renders as a tour (meta.js theme()); the home Guides row puts them right after the top list.
-const TOUR_KEYS = ['michelangelo', 'leonardo', 'vasari', 'dante'];
-const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', ...TOUR_KEYS];
+// Tours of Florence's great people (trail pages): a theme whose entry has stops renders as a tour (meta.js theme()). In order of birth,
+// which is the order of the tours page (?t=tours) and the "More tours" cards. The home Guides row has one "Tours" link to that page.
+const TOUR_KEYS = ['dante', 'giotto', 'brunelleschi', 'donatello', 'botticelli', 'lorenzo', 'leonardo', 'machiavelli', 'michelangelo', 'vasari', 'galileo'];
+const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', 'tours', ...TOUR_KEYS];
 const MONTH_SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -433,41 +434,50 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   // The artist tours' shared "how their lives overlapped" chart (themes.overlap): one lifetime bar each on a shared axis, the
   // years all of them were alive shaded, numbered lines at the moments their lives touched. The page's own artist is in gold;
   // the others link to their tours. Drawn with plain positioned boxes, so it needs no script and the server's copy is the page.
-  function overlap(t, lang) {
-    const o = themes.overlap, ppl = o && Array.isArray(o.people) ? o.people.filter((x) => themeOk(x.key)) : [];
-    if (!ppl.some((x) => x.key === t) || ppl.length < 2) return '';
+  // The same drawing serves themes.minds, every tour's person on one long axis ("Florence's great minds"): there only the page's own
+  // pairs are counted, and on the tours page (t 'tours') nobody is picked out.
+  function overlap(t, lang, o = themes.overlap) {
+    const ppl = o && Array.isArray(o.people) ? o.people.filter((x) => themeOk(x.key)) : [];
+    const all = t === 'tours';
+    if ((!all && !ppl.some((x) => x.key === t)) || ppl.length < 2) return '';
     const li = lang === 'it', ql = li ? '&lang=it' : '', say = (en, it) => li ? it : en;
     const a0 = (o.axis || [])[0] || Math.min(...ppl.map((x) => x.b)), a1 = (o.axis || [])[1] || Math.max(...ppl.map((x) => x.d));
     const pos = (y) => ((y - a0) / (a1 - a0) * 100).toFixed(2), wid = (f, u) => (pos(u) - pos(f)).toFixed(2);
     const ms = (o.moments || []).filter((m) => m.y >= a0 && m.y <= a1);
-    let h = '<section class="tovl" aria-label="' + esc(pick(o.head, lang)) + '"><h2>' + esc(pick(o.head, lang)) + '</h2><div class="ovg">';
+    let h = '<section class="tovl' + (ppl.length > 5 ? ' many' : '') + '" aria-label="' + esc(pick(o.head, lang)) + '"><h2>' + esc(pick(o.head, lang)) + '</h2><div class="ovg">';
     h += '<div class="ovlay" aria-hidden="true">' + (o.band ? '<span class="ovband" style="left:' + pos(o.band.from) + '%;width:' + wid(o.band.from, o.band.to) + '%"></span>' : '') +
       ms.map((m, i) => '<span class="ovln" style="left:' + pos(m.y) + '%"><b>' + (i + 1) + '</b></span>').join('') + '</div>';
     for (const x of ppl) {
       const me = x.key === t, inner = '<span class="ovn"><span class="ovnm">' + esc(pick(x.name, lang)) + '</span><small>' + x.b + '\u2013' + x.d + '</small></span><span class="ovt"><i class="ovbar" style="left:' + pos(x.b) + '%;width:' + wid(x.b, x.d) + '%"></i></span>';
       h += me ? '<div class="ovrow me">' + inner + '</div>' : '<a class="ovrow" href="' + P + '?t=' + esc(x.key) + ql + '" aria-label="' + esc(themeLabel(x.key, lang)) + '">' + inner + '</a>';
     }
-    const ticks = []; for (let y = Math.ceil(a0 / 25) * 25; y <= a1; y += 25) ticks.push(y);
-    h += '<div class="ovrow ovax" aria-hidden="true"><span class="ovn"></span><span class="ovt">' + ticks.map((y) => '<span' + (y % 50 ? ' class="mn"' : '') + ' style="left:' + pos(y) + '%">' + y + '</span>').join('') + '</span></div></div>';
-    // How long each pair were alive at the same time, worked out from the dates above.
-    const pairs = []; for (let i = 0; i < ppl.length; i++) for (let j = i + 1; j < ppl.length; j++) { const n = Math.min(ppl[i].d, ppl[j].d) - Math.max(ppl[i].b, ppl[j].b); if (n > 0) pairs.push([ppl[i], ppl[j], n]); }
-    h += '<p class="ovsum"><em>' + esc(say('Years alive at the same time', 'Anni vissuti in contemporanea')) + '</em>' + pairs.map(([p1, p2, n]) => '<span>' + esc(pick(p1.name, lang) + ' & ' + pick(p2.name, lang)) + ' <b>' + n + '</b></span>').join('') +
+    const step = a1 - a0 > 200 ? 50 : 25, ticks = []; for (let y = Math.ceil(a0 / step) * step; y <= a1; y += step) ticks.push(y);
+    h += '<div class="ovrow ovax" aria-hidden="true"><span class="ovn"></span><span class="ovt">' + ticks.map((y) => '<span' + (y % (2 * step) ? ' class="mn"' : '') + ' style="left:' + pos(y) + '%">' + y + '</span>').join('') + '</span></div></div>';
+    // How long each pair were alive at the same time, worked out from the dates above (on a long chart, only the page's own person's pairs).
+    const pairs = []; for (let i = 0; i < ppl.length; i++) for (let j = i + 1; j < ppl.length; j++) { const n = Math.min(ppl[i].d, ppl[j].d) - Math.max(ppl[i].b, ppl[j].b); if (n > 0 && (ppl.length <= 5 || ppl[i].key === t || ppl[j].key === t)) pairs.push([ppl[i], ppl[j], n]); }
+    if (pairs.length || o.band) h += '<p class="ovsum"><em>' + esc(say('Years alive at the same time', 'Anni vissuti in contemporanea')) + '</em>' + pairs.map(([p1, p2, n]) => '<span>' + esc(pick(p1.name, lang) + ' & ' + pick(p2.name, lang)) + ' <b>' + n + '</b></span>').join('') +
       (o.band ? '<span class="ovbk"><i></i>' + esc(pick(o.band.t, lang)) + ' ' + o.band.from + '\u2013' + o.band.to + '</span>' : '') + '</p>';
     h += '<ol class="ovm">' + ms.map((m, i) => '<li><b>' + (i + 1) + '</b><span><strong>' + m.y + '</strong> ' + esc(pick(m.t, lang)) + '</span></li>').join('') + '</ol>';
     const others = ppl.filter((x) => x.key !== t);
+    if (ppl.length > 5) return h + '</section>';   // the long chart: every name is already a link
     return h + '<p class="ovgo">' + others.map((x) => '<a href="' + P + '?t=' + esc(x.key) + ql + '">' + esc(themeLabel(x.key, lang)) + ' \u203a</a>').join('') + '</p></section>';
   }
-  // On an artist tour, a row of cards to every other tour (portrait, name, life years, stops). Driven by TOUR_KEYS and the
+  // On a person's tour, a row of cards to every other tour (portrait, name, life years, stops). Driven by TOUR_KEYS and the
   // themes file alone, so a new tour shows up here on all the others once it is added there.
   function moreTours(t, lang) {
     if (!TOUR_KEYS.includes(t)) return '';
     const ql = lang === 'it' ? '&lang=it' : '', l = TOUR_KEYS.filter((k) => k !== t && themeOk(k) && themes[k].stops);
     if (!l.length) return '';
-    return '<section class="tmt"><h2 class="sh">' + esc(lang === 'it' ? 'Altri itinerari' : 'More tours') + '</h2><div class="tmtl">' + l.map((k) => {
+    return '<section class="tmt"><h2 class="sh">' + esc(lang === 'it' ? 'Altri itinerari' : 'More tours') + '</h2><div class="tmtl">' + tourCards(l, lang) + '</div>' +
+      (themeOk('tours') ? '<p class="tmtall"><a href="' + P + '?t=tours' + ql + '">' + esc(lang === 'it' ? 'Tutti gli itinerari, con le loro vite a confronto' : 'All the tours, with their lives side by side') + ' \u203a</a></p>' : '') + '</section>';
+  }
+  function tourCards(l, lang) {
+    const ql = lang === 'it' ? '&lang=it' : '';
+    return l.map((k) => {
       const x = themes[k], im = x.image || {}, facts = [].concat(pick(x.facts, lang) || []), yrs = facts.find((f) => /^\d{4}\s*[\u2013-]\s*\d{4}$/.test(f)) || '', n = facts.find((f) => /^\d+\s/.test(f)) || '';
       return '<a class="tmtc" href="' + P + '?t=' + esc(k) + ql + '">' + (im.src ? '<img src="' + esc(im.src) + '" alt="" width="64" height="80" loading="lazy" decoding="async">' : '') +
         '<span><b>' + esc(themeLabel(k, lang)) + '</b>' + (yrs || n ? '<small>' + esc([yrs, n].filter(Boolean).join(' \u00b7 ')) + '</small>' : '') + (x.sub ? '<i>' + esc(pick(x.sub, lang)) + '</i>' : '') + '</span></a>';
-    }).join('') + '</div></section>';
+    }).join('');
   }
   // The page's text and lists (no wrapper): used for the server's copy of the page and by the page itself (/api/<city>/theme).
   function theme(t, lang) {
@@ -517,7 +527,12 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         (shut.length ? '<p class="tshut"><strong>' + esc(closedH) + ':</strong> ' + shut.map(link).join(', ') + '</p>' : '');
     };
     const eventsOn = (ms, keep) => all.filter((it) => isEvent(it) && (!keep || keep(it)) && sched(it, ms)).sort(byTime(ms));
-    if (themes[t] && Array.isArray(themes[t].stops)) {
+    if (t === 'tours') {
+      // The tours page: a card for every tour this city has, in order of birth, then everyone's lives on one timeline.
+      const l = TOUR_KEYS.filter((k) => themeOk(k) && themes[k].stops);
+      out = out.replace('<h1>' + esc(tm.h1) + '</h1>', '<header class="thero"><div class="thtxt"><p class="thk">' + esc(say('Self-guided tours', 'Itinerari fai da te')) + '</p><h1>' + esc(tm.h1) + '</h1><p class="thf"><span>' + esc(l.length + say(' tours', ' itinerari')) + '</span><span>' + esc(say('EN and IT', 'IT e EN')) + '</span><span>' + esc(say('Live hours', 'Orari aggiornati')) + '</span></p></div></header>');
+      out += '</div><div class="tmtl tall">' + tourCards(l, lang) + '</div>' + overlap(t, lang, themes.minds);
+    } else if (themes[t] && Array.isArray(themes[t].stops)) {
       // A trail through one artist's work (themes.michelangelo, .vasari, …): stops grouped by period of his life, each a listing (live hours,
       // price, "Before you go") or a place with no listing (Directions), then the same stops as walking days with a map link.
       const x = themes[t], ix = getIndex(), money = (c) => c === 0 ? say('Free', 'Gratis') : '\u20ac' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
@@ -631,9 +646,10 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       if (museums.length) out += '<p><a href="' + P + '?cat=museum' + ql + '">' + esc(CAT_PAGE.museum[lang][0].replace(/\{c\}/g, li ? CIT : CEN)) + '</a></p>';
       out += '<p><a href="' + P + '?view=month&amp;m=' + isoDay(Date.UTC(w.y, w.mi - 1, 1)).slice(0, 7) + ql + '">' + esc(say('Day-by-day calendar for ', 'Calendario giorno per giorno di ') + monthName(w.mi, lang) + ' ' + w.y) + '</a></p>';
     }
+    if (hx && TOUR_KEYS.includes(t) && !overlap(t, lang)) out += overlap(t, lang, themes.minds);   // everyone's lives on one line, for the tours without a close-up chart of their own
     out += moreTours(t, lang);
     // Every other theme page, so each is reachable from the others.
-    const others = themeSlugs().filter((x) => x !== t);
+    const others = themeSlugs().filter((x) => x !== t && !(themeOk('tours') && TOUR_KEYS.includes(x)));
     if (others.length || topOk()) out += '<h2>' + esc(say('More guides to ', 'Altre guide di ') + (li ? CIT : CEN)) + '</h2><p class="tmore">' + (topOk() ? '<a href="' + esc(topUrl(lang)) + '">' + esc(topMeta(lang).h1) + '</a>' + (others.length ? ' \u00b7 ' : '') : '') + others.map((x) => '<a href="' + P + '?t=' + x + ql + '">' + esc(themeLabel(x, lang)) + '</a>').join(' \u00b7 ') + '</p>';
     return { title: tm.title + ' \u00b7 ' + SITE, h1: tm.h1, html: out };
   }
@@ -761,7 +777,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
   }
 
   // The theme pages for links (the home page's "Guides" row): their address and short name in each language.
-  const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') }, ...(TOUR_KEYS.includes(t) ? { tour: true } : {}) }));   // tour: an artist tour (home Guides row puts these first, in TOUR_KEYS order)
+  const themeList = () => themeSlugs().map((t) => ({ t, label: { en: themeLabel(t, 'en'), it: themeLabel(t, 'it') }, ...(TOUR_KEYS.includes(t) ? { tour: true } : {}) }));   // tour: one person's tour (the home Guides row shows the tours page instead, when there is one)
 
   // Every page with a future date, in English and Italian; the Italian address is listed as the English page's alternate.
   // A city that isn't listed yet (cities.js) has no entries. `entriesOnly` gives just the <url> lines, for one sitemap of every city.
