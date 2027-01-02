@@ -2122,5 +2122,83 @@
         "to": "18:00"
       }
     ]
+  },
+  {
+    "id": "museo-ebraico",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Jewish Museum and the Ghetto",
+      "it": "Museo Ebraico e il Ghetto"
+    },
+    "where": "Campo del Ghetto Nuovo, Cannaregio (Guglie stop)",
+    "q": "Museo Ebraico di Venezia, Campo del Ghetto Nuovo, Venezia",
+    "blurb": {
+      "en": "Venice's Ghetto, set up in 1516, gave the word to the world. The museum reopened in October 2026 after seven years of work, and its route takes you up into three of the old synagogues hidden on the top floors of the tall houses around the campo.",
+      "it": "Il Ghetto di Venezia, istituito nel 1516, ha dato la parola al mondo. Il museo ha riaperto a ottobre 2026 dopo sette anni di lavori, e il percorso porta dentro tre delle antiche sinagoghe nascoste agli ultimi piani delle case alte intorno al campo."
+    },
+    "text": {
+      "en": "Sun–Thu 10am–5:30pm, Fri 9am–3pm. Closed Saturdays and Jewish holidays",
+      "it": "Dom–Gio 10–17:30, Ven 9–15. Chiuso il sabato e nelle festività ebraiche"
+    },
+    "link": "https://ghettovenezia.com/orari",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "from": "10:00",
+        "to": "17:30"
+      },
+      {
+        "days": [
+          5
+        ],
+        "from": "09:00",
+        "to": "15:00"
+      }
+    ]
+  },
+  {
+    "id": "palazzo-grimani",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Palazzo Grimani",
+      "it": "Museo di Palazzo Grimani"
+    },
+    "where": "Ramo Grimani, Castello 4858 (near Santa Maria Formosa)",
+    "q": "Museo di Palazzo Grimani, Castello 4858, Venezia",
+    "blurb": {
+      "en": "A Renaissance palace built by a family of cardinals to show off their collection of ancient sculpture. The painted ceilings, the grotesque-covered rooms and the Tribuna, with its statues stacked up to a skylight, are the reason to go, and it is rarely crowded.",
+      "it": "Un palazzo rinascimentale costruito da una famiglia di cardinali per mettere in mostra la propria collezione di sculture antiche. I soffitti dipinti, le sale a grottesche e la Tribuna, con le statue disposte fino al lucernario, valgono la visita, e di solito c'è poca gente."
+    },
+    "text": {
+      "en": "Tue–Sun 10am–7pm (ticket office until 6pm). Closed Mondays",
+      "it": "Mar–Dom 10–19 (biglietteria fino alle 18). Chiuso il lunedì"
+    },
+    "link": "https://cultura.gov.it/luogo/museo-di-palazzo-grimani",
+    "schedules": [
+      {
+        "days": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "19:00"
+      }
+    ]
   }
 ]

@@ -218,5 +218,17 @@
     "category": "festival",
     "desc": "Dal 1631, per la fine della peste, i veneziani attraversano il ponte votivo di barche sul Canal Grande per accendere una candela alla Salute. Bancarelle davanti alla basilica e la castradina, il piatto del giorno.",
     "desc_en": "Since 1631, for the end of the plague, Venetians cross a votive bridge of boats over the Grand Canal to light a candle at the Salute. Stalls outside the basilica, and castradina, the day's traditional dish."
+  },
+  {
+    "id": "biennale-architettura-2027",
+    "title": "Biennale Architettura 2027",
+    "title_en": "Venice Architecture Biennale 2027",
+    "date": "2027-05-08",
+    "endDate": "2027-11-21",
+    "where": "Giardini e Arsenale, Castello",
+    "url": "https://www.labiennale.org/en/architecture/2027/information",
+    "category": "exhibition",
+    "desc": "La mostra internazionale di architettura, curata da Wang Shu e Lu Wenyu, con i padiglioni nazionali ai Giardini e le Corderie e i cantieri dell'Arsenale. Tutti i giorni 10–18 tranne il lunedì; il biglietto dà un ingresso a ciascuna sede, e comprato entro il 31 marzo costa meno.",
+    "desc_en": "The international architecture show, curated by Wang Shu and Lu Wenyu, with the national pavilions in the Giardini and the rope-works and shipyards of the Arsenale. Daily 10am–6pm except Mondays; one ticket gives one entry to each site, and it is cheaper bought by 31 March."
   }
 ]

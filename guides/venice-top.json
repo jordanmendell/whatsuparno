@@ -193,25 +193,18 @@
    }
   },
   {
-   "place": {
-    "where": "Campo del Ghetto Novo, Cannaregio",
-    "q": "Campo del Ghetto Novo, Venezia"
-   },
+   "id": "museo-ebraico",
    "title": {
-    "en": "The Ghetto, where the word began",
-    "it": "Il Ghetto, dove è nata la parola"
+    "en": "The Ghetto and its hidden synagogues",
+    "it": "Il Ghetto e le sue sinagoghe nascoste"
    },
    "text": {
-    "en": "In 1516 the Republic made Venice’s Jews live on this island of an old foundry, the getto, and the name spread to the whole world. Look up at the tall houses, built higher because there was no room to grow outward, and for the windows of the synagogues hidden in them. The Jewish Museum reopened in October 2026 after years of works.",
-    "it": "Nel 1516 la Repubblica obbligò gli ebrei di Venezia a vivere su quest’isola di una vecchia fonderia, il getto, e il nome si è sparso nel mondo. Alza lo sguardo sulle case altissime, cresciute in altezza perché non c’era spazio per allargarsi, e cerca le finestre delle sinagoghe nascoste al loro interno. Il Museo Ebraico ha riaperto nell’ottobre 2026 dopo anni di lavori."
+    "en": "Walk into Campo del Ghetto Nuovo in Cannaregio, the first ghetto, where the houses rise higher than anywhere else in Venice because there was no room to spread. The reopened Jewish Museum takes you up into the synagogues tucked on the top floors.",
+    "it": "Entra in Campo del Ghetto Nuovo, a Cannaregio, il primo ghetto, dove le case salgono più in alto che nel resto di Venezia perché non c'era spazio per allargarsi. Il Museo Ebraico riaperto porta dentro le sinagoghe nascoste agli ultimi piani."
    },
-   "free": true,
-   "match": [
-    "Ghetto"
-   ],
    "photo": {
-    "en": "Campo del Ghetto Novo with its tall houses",
-    "it": "Campo del Ghetto Novo con le case alte"
+    "en": "Campo del Ghetto Nuovo with its tall houses",
+    "it": "Campo del Ghetto Nuovo con le sue case alte"
    }
   },
   {
