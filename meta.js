@@ -456,13 +456,13 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     let out = '<h1>' + esc(tm.h1) + '</h1>';
     const hx = themes[t] && themes[t].timeline ? themes[t] : null;   // a trail page with a hero (portrait, big title) and a timeline of the artist's life
     if (hx) {
-      const im = hx.image, per = (y) => (y < 1501 ? 1 : y < 1516 ? 2 : y < 1534 ? 3 : 4);
+      const im = hx.image, bnd = Array.isArray(hx.bounds) && hx.bounds.length === 3 ? hx.bounds : [1501, 1516, 1534], per = (y) => (y < bnd[0] ? 1 : y < bnd[1] ? 2 : y < bnd[2] ? 3 : 4);   // bounds: the years periods 2, 3 and 4 start on the bar (default: Michelangelo's)
       out = '<header class="thero">' + (im && im.src ? '<figure class="thimg"><img src="' + esc(im.src) + '" alt="' + esc(pick(im.alt, lang)) + '"' + (im.w ? ' width="' + (+im.w) + '" height="' + (+im.h) + '"' : '') + ' decoding="async"><figcaption>' + (im.href ? '<a href="' + esc(im.href) + '" target="_blank" rel="noopener">' + esc(pick(im.credit, lang)) + '</a>' : esc(pick(im.credit, lang))) + '</figcaption></figure>' : '') +
         '<div class="thtxt">' + (hx.kicker ? '<p class="thk">' + esc(pick(hx.kicker, lang)) + '</p>' : '') + '<h1>' + esc(tm.h1) + '</h1>' + (hx.sub ? '<p class="thsub">' + esc(pick(hx.sub, lang)) + '</p>' : '') +
         (hx.facts ? '<p class="thf">' + [].concat(pick(hx.facts, lang) || []).map((f) => '<span>' + esc(f) + '</span>').join('') + '</p>' : '') + '</div></header>';
       const y0 = hx.timeline[0].y, y1 = hx.timeline[hx.timeline.length - 1].y, pos = (y) => ((y - y0) / (y1 - y0) * 100).toFixed(2);
-      const bounds = [y0, 1501, 1516, 1534, y1];
-      out += '<section class="tline" aria-label="' + esc(say('Timeline', 'Cronologia')) + '"><h2>' + esc(say('His life in Florence, at a glance', 'La sua vita a Firenze, in breve')) + '</h2>';
+      const bounds = [y0, bnd[0], bnd[1], bnd[2], y1];
+      out += '<section class="tline" aria-label="' + esc(say('Timeline', 'Cronologia')) + '"><h2>' + esc(pick(hx.tlHead, lang) || say('His life in Florence, at a glance', 'La sua vita a Firenze, in breve')) + '</h2>';
       out += '<div class="tlbar">' + [1, 2, 3, 4].map((k) => '<a class="tlseg p' + k + '" href="#p' + k + '" style="left:' + pos(bounds[k - 1]) + '%;width:' + (pos(bounds[k]) - pos(bounds[k - 1])).toFixed(2) + '%" aria-label="' + esc(pick((hx.periods || [])[k - 1], lang) || '') + '"></a>').join('') +
         hx.timeline.map((e) => '<span class="tldot" style="left:' + pos(e.y) + '%"></span>').join('') + '<span class="tly l">' + y0 + '</span><span class="tly r">' + y1 + '</span></div>';
       out += '<p class="tlleg">' + (hx.periods || []).map((pd, i) => '<a class="p' + (i + 1) + '" href="#p' + (i + 1) + '">' + esc(String(pick(pd, lang)).split(' \u00b7 ').pop()) + '</a>').join('') + '</p>';
