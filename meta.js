@@ -430,6 +430,33 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
     return Date.UTC(y, mo - 1, da);
   }
+  // The artist tours' shared "how their lives overlapped" chart (themes.overlap): one lifetime bar each on a shared axis, the
+  // years all of them were alive shaded, numbered lines at the moments their lives touched. The page's own artist is in gold;
+  // the others link to their tours. Drawn with plain positioned boxes, so it needs no script and the server's copy is the page.
+  function overlap(t, lang) {
+    const o = themes.overlap, ppl = o && Array.isArray(o.people) ? o.people.filter((x) => themeOk(x.key)) : [];
+    if (!ppl.some((x) => x.key === t) || ppl.length < 2) return '';
+    const li = lang === 'it', ql = li ? '&lang=it' : '', say = (en, it) => li ? it : en;
+    const a0 = (o.axis || [])[0] || Math.min(...ppl.map((x) => x.b)), a1 = (o.axis || [])[1] || Math.max(...ppl.map((x) => x.d));
+    const pos = (y) => ((y - a0) / (a1 - a0) * 100).toFixed(2), wid = (f, u) => (pos(u) - pos(f)).toFixed(2);
+    const ms = (o.moments || []).filter((m) => m.y >= a0 && m.y <= a1);
+    let h = '<section class="tovl" aria-label="' + esc(pick(o.head, lang)) + '"><h2>' + esc(pick(o.head, lang)) + '</h2><div class="ovg">';
+    h += '<div class="ovlay" aria-hidden="true">' + (o.band ? '<span class="ovband" style="left:' + pos(o.band.from) + '%;width:' + wid(o.band.from, o.band.to) + '%"></span>' : '') +
+      ms.map((m, i) => '<span class="ovln" style="left:' + pos(m.y) + '%"><b>' + (i + 1) + '</b></span>').join('') + '</div>';
+    for (const x of ppl) {
+      const me = x.key === t, inner = '<span class="ovn"><span class="ovnm">' + esc(pick(x.name, lang)) + '</span><small>' + x.b + '\u2013' + x.d + '</small></span><span class="ovt"><i class="ovbar" style="left:' + pos(x.b) + '%;width:' + wid(x.b, x.d) + '%"></i></span>';
+      h += me ? '<div class="ovrow me">' + inner + '</div>' : '<a class="ovrow" href="' + P + '?t=' + esc(x.key) + ql + '" aria-label="' + esc(themeLabel(x.key, lang)) + '">' + inner + '</a>';
+    }
+    const ticks = []; for (let y = Math.ceil(a0 / 25) * 25; y <= a1; y += 25) ticks.push(y);
+    h += '<div class="ovrow ovax" aria-hidden="true"><span class="ovn"></span><span class="ovt">' + ticks.map((y) => '<span' + (y % 50 ? ' class="mn"' : '') + ' style="left:' + pos(y) + '%">' + y + '</span>').join('') + '</span></div></div>';
+    // How long each pair were alive at the same time, worked out from the dates above.
+    const pairs = []; for (let i = 0; i < ppl.length; i++) for (let j = i + 1; j < ppl.length; j++) { const n = Math.min(ppl[i].d, ppl[j].d) - Math.max(ppl[i].b, ppl[j].b); if (n > 0) pairs.push([ppl[i], ppl[j], n]); }
+    h += '<p class="ovsum"><em>' + esc(say('Years alive at the same time', 'Anni vissuti in contemporanea')) + '</em>' + pairs.map(([p1, p2, n]) => '<span>' + esc(pick(p1.name, lang) + ' & ' + pick(p2.name, lang)) + ' <b>' + n + '</b></span>').join('') +
+      (o.band ? '<span class="ovbk"><i></i>' + esc(pick(o.band.t, lang)) + ' ' + o.band.from + '\u2013' + o.band.to + '</span>' : '') + '</p>';
+    h += '<ol class="ovm">' + ms.map((m, i) => '<li><b>' + (i + 1) + '</b><span><strong>' + m.y + '</strong> ' + esc(pick(m.t, lang)) + '</span></li>').join('') + '</ol>';
+    const others = ppl.filter((x) => x.key !== t);
+    return h + '<p class="ovgo">' + others.map((x) => '<a href="' + P + '?t=' + esc(x.key) + ql + '">' + esc(themeLabel(x.key, lang)) + ' \u203a</a>').join('') + '</p></section>';
+  }
   // The page's text and lists (no wrapper): used for the server's copy of the page and by the page itself (/api/<city>/theme).
   function theme(t, lang) {
     if (!themeOk(t)) return null;
@@ -467,6 +494,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         hx.timeline.map((e) => '<span class="tldot" style="left:' + pos(e.y) + '%"></span>').join('') + '<span class="tly l">' + y0 + '</span><span class="tly r">' + y1 + '</span></div>';
       out += '<p class="tlleg">' + (hx.periods || []).map((pd, i) => '<a class="p' + (i + 1) + '" href="#p' + (i + 1) + '">' + esc(String(pick(pd, lang)).split(' \u00b7 ').pop()) + '</a>').join('') + '</p>';
       out += '<ol class="tlrow">' + hx.timeline.map((e) => { const inner = '<b>' + e.y + '</b><span>' + esc(pick(e.t, lang)) + '</span>'; return '<li class="p' + per(e.y) + '">' + (e.key ? '<a href="#' + esc(e.key) + '">' + inner + '<i>' + say('See it', 'Vedila') + ' \u2193</i></a>' : '<div>' + inner + '</div>') + '</li>'; }).join('') + '</ol></section>';
+      out += overlap(t, lang);
     }
     const intro = MONTH_SLUGS.includes(t) ? themes.months[MONTH_SLUGS.indexOf(t) + 1][lang] || themes.months[MONTH_SLUGS.indexOf(t) + 1].en : (themes[t][lang] || themes[t].en).intro;
     out += '<div class="tintro">' + (intro || []).map(para).join('');

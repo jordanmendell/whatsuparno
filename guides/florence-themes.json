@@ -1725,5 +1725,82 @@
         }
       }
     ]
+  },
+  "overlap": {
+    "head": {
+      "en": "How their lives overlapped",
+      "it": "Come si sono incrociate le loro vite"
+    },
+    "people": [
+      {
+        "key": "leonardo",
+        "name": {
+          "en": "Leonardo",
+          "it": "Leonardo"
+        },
+        "b": 1452,
+        "d": 1519
+      },
+      {
+        "key": "michelangelo",
+        "name": {
+          "en": "Michelangelo",
+          "it": "Michelangelo"
+        },
+        "b": 1475,
+        "d": 1564
+      },
+      {
+        "key": "vasari",
+        "name": {
+          "en": "Vasari",
+          "it": "Vasari"
+        },
+        "b": 1511,
+        "d": 1574
+      }
+    ],
+    "axis": [
+      1450,
+      1575
+    ],
+    "band": {
+      "from": 1511,
+      "to": 1519,
+      "t": {
+        "en": "All three alive",
+        "it": "Tutti e tre vivi"
+      }
+    },
+    "moments": [
+      {
+        "y": 1504,
+        "t": {
+          "en": "Both in Florence. Leonardo sits on the committee that decides where Michelangelo’s David will stand, and the city gives each of them a wall in the Great Council hall of Palazzo Vecchio for rival battle scenes.",
+          "it": "Entrambi a Firenze. Leonardo è nella commissione che decide dove mettere il David di Michelangelo, e la città dà a ciascuno una parete della sala del Gran Consiglio in Palazzo Vecchio per due battaglie rivali."
+        }
+      },
+      {
+        "y": 1519,
+        "t": {
+          "en": "Leonardo dies in France. Vasari is seven.",
+          "it": "Leonardo muore in Francia. Vasari ha sette anni."
+        }
+      },
+      {
+        "y": 1550,
+        "t": {
+          "en": "Vasari publishes the Lives. Michelangelo is the only living artist in it.",
+          "it": "Vasari pubblica le Vite. Michelangelo è l’unico artista vivente che vi compare."
+        }
+      },
+      {
+        "y": 1564,
+        "t": {
+          "en": "Michelangelo dies in Rome. Vasari stages his funeral in San Lorenzo and designs his tomb in Santa Croce.",
+          "it": "Michelangelo muore a Roma. Vasari organizza il funerale a San Lorenzo e disegna la tomba a Santa Croce."
+        }
+      }
+    ]
   }
 }
