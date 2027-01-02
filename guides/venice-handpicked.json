@@ -378,5 +378,65 @@
     "category": "exhibition",
     "desc": "La mostra internazionale di architettura, curata da Wang Shu e Lu Wenyu, con i padiglioni nazionali ai Giardini e le Corderie e i cantieri dell'Arsenale. Tutti i giorni 10–18 tranne il lunedì; il biglietto dà un ingresso a ciascuna sede, e comprato entro il 31 marzo costa meno.",
     "desc_en": "The international architecture show, curated by Wang Shu and Lu Wenyu, with the national pavilions in the Giardini and the rope-works and shipyards of the Arsenale. Daily 10am–6pm except Mondays; one ticket gives one entry to each site, and it is cheaper bought by 31 March."
+  },
+  {
+    "id": "oplatek-san-salvador-2027",
+    "title": "Epifania a San Salvador: Vespri cantati e Opłatek",
+    "title_en": "Epiphany at San Salvador: sung Vespers and the Opłatek wafer",
+    "date": "2027-01-06",
+    "from": "17:30",
+    "where": "Chiesa di San Salvador, Campo San Salvador (San Marco)",
+    "url": "https://www.genteveneta.it/cultura/natale-tra-spiritualita-e-cultura-nel-veneziano-la-guida-diffusa-agli-eventi",
+    "category": "church",
+    "desc": "Per l'Epifania la chiesa di San Salvador, a due passi da Rialto, canta i Vespri e poi condivide l'Opłatek: la sottile cialda non consacrata che nella tradizione polacca si spezza insieme scambiandosi gli auguri.",
+    "desc_en": "For Epiphany, San Salvador church near Rialto sings Vespers and then shares the Opłatek: the thin unconsecrated wafer that, in the Polish custom, people break together while exchanging good wishes."
+  },
+  {
+    "id": "preghiera-ecumenica-san-marco-2027",
+    "title": "Preghiera ecumenica in San Marco",
+    "title_en": "Ecumenical prayer at St Mark's",
+    "date": "2027-01-22",
+    "from": "18:00",
+    "where": "Basilica di San Marco, Piazza San Marco",
+    "url": "https://www.patriarcatovenezia.it/",
+    "category": "church",
+    "desc": "Durante la Settimana di preghiera per l'unità dei cristiani, le chiese di Venezia (cattolica, ortodossa, protestante, anglicana) pregano insieme nella basilica di San Marco. Ingresso dalla Porta dei Fiori, in Piazzetta dei Leoncini.",
+    "desc_en": "During the Week of Prayer for Christian Unity, Venice's churches (Catholic, Orthodox, Protestant, Anglican) pray together in St Mark's Basilica. Enter by the Porta dei Fiori on Piazzetta dei Leoncini."
+  },
+  {
+    "id": "volto-femminile-fede-2027",
+    "title": "Il volto femminile della fede",
+    "title_en": "The female face of faith: holy cards and parchments",
+    "date": "2026-12-05",
+    "endDate": "2027-01-31",
+    "where": "Biblioteca di San Francesco della Vigna, Campo San Francesco della Vigna (Castello)",
+    "url": "https://www.genteveneta.it/cultura/natale-tra-spiritualita-e-cultura-nel-veneziano-la-guida-diffusa-agli-eventi",
+    "category": "exhibition",
+    "desc": "Nella biblioteca del convento francescano di San Francesco della Vigna, santini e pergamene dal Seicento al Novecento che raccontano le donne nella devozione popolare. Ore 11–17: tutti i giorni fino al 10 gennaio, poi solo sabato e domenica.",
+    "desc_en": "In the library of the Franciscan friary at San Francesco della Vigna, holy cards and parchments from the 1600s to the 1900s showing women in popular devotion. 11am–5pm: daily until 10 January, then weekends only."
+  },
+  {
+    "id": "mechitar-san-lazzaro-2027",
+    "title": "L'abate Mechitar: cimeli e documenti a San Lazzaro degli Armeni",
+    "title_en": "Abbot Mechitar: relics and documents at San Lazzaro degli Armeni",
+    "date": "2026-10-19",
+    "endDate": "2027-02-28",
+    "where": "Abbazia Mechitarista, Isola di San Lazzaro degli Armeni (vaporetto 20 from San Zaccaria)",
+    "url": "https://www.genteveneta.it/cultura/natale-tra-spiritualita-e-cultura-nel-veneziano-la-guida-diffusa-agli-eventi",
+    "category": "exhibition",
+    "desc": "Per i 350 anni dalla nascita dell'abate Mechitar di Sebaste, il fondatore del monastero armeno sull'isola di San Lazzaro, la sala della biblioteca antica espone suoi oggetti e documenti. Visite solo su prenotazione: visite@mechitar.org, 041 526 0104.",
+    "desc_en": "For the 350th anniversary of the birth of Abbot Mechitar of Sebaste, founder of the Armenian monastery on San Lazzaro island, the old library hall shows his belongings and papers. Visits by booking only: visite@mechitar.org, +39 041 526 0104."
+  },
+  {
+    "id": "presepe-santa-barbara-mestre-2027",
+    "title": "Il presepe di Santa Barbara",
+    "title_en": "Santa Barbara's nativity scene (after Caravaggio)",
+    "date": "2026-12-25",
+    "endDate": "2027-02-02",
+    "where": "Parrocchia di Santa Barbara, Mestre",
+    "url": "https://www.genteveneta.it/cultura/natale-tra-spiritualita-e-cultura-nel-veneziano-la-guida-diffusa-agli-eventi",
+    "category": "church",
+    "desc": "Il grande presepe della parrocchia di Santa Barbara a Mestre, ogni anno diverso: quest'anno la scena rilegge l'Adorazione dei pastori di Caravaggio. Feriali 8.30–12 e 16.30–18, festivi 16.30–18.",
+    "desc_en": "The big nativity scene of Santa Barbara parish in Mestre, different every year: this year's scene reworks Caravaggio's Adoration of the Shepherds. Weekdays 8:30am–12 and 4:30–6pm, holidays 4:30–6pm."
   }
 ]
