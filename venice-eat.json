@@ -334,5 +334,43 @@
     "to": "20:00"
    }
   ]
+ },
+ {
+  "id": "harrys-bar",
+  "kind": "event",
+  "cat": "eat",
+  "icon": "eat",
+  "type": "aperitivo",
+  "sync": true,
+  "title": {
+   "en": "Harry's Bar",
+   "it": "Harry's Bar"
+  },
+  "where": "Calle Vallaresso, San Marco 1323 (San Marco Vallaresso stop)",
+  "q": "Harry's Bar, Calle Vallaresso, San Marco 1323, Venezia",
+  "blurb": {
+   "en": "Giuseppe Cipriani's small bar by the San Marco boat stop, open since 1931, where the Bellini (white peach and prosecco) and beef carpaccio were first served. Plain room, white-jacketed waiters, very high prices: come for one drink at the bar.",
+   "it": "Il piccolo bar di Giuseppe Cipriani accanto all'imbarcadero di San Marco, aperto dal 1931, dove sono nati il Bellini (pesca bianca e prosecco) e il carpaccio. Sala semplice, camerieri in giacca bianca, prezzi altissimi: vale un drink al banco."
+  },
+  "text": {
+   "en": "Daily 11am–11pm",
+   "it": "Tutti i giorni 11–23"
+  },
+  "link": "https://cipriani.com/harrys-bar",
+  "schedules": [
+   {
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "from": "11:00",
+    "to": "23:00"
+   }
+  ]
  }
 ]

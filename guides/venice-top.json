@@ -1,8 +1,8 @@
 {
  "_note": "Dante’s top things to do in Venice (see florence-top.json for the format).",
  "intro": {
-  "en": "Venice is the one city I’d forgive for being crowded. Here are the sixteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
-  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le sedici cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+  "en": "Venice is the one city I’d forgive for being crowded. Here are the seventeen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le diciassette cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
  },
  "checked": "2026-12",
  "top": 10,
@@ -279,6 +279,21 @@
    "photo": {
     "en": "San Marco seen from the bell tower",
     "it": "San Marco visto dal campanile"
+   }
+  },
+  {
+   "id": "museo-ebraico",
+   "title": {
+    "en": "The Ghetto and its hidden synagogues",
+    "it": "Il Ghetto e le sue sinagoghe nascoste"
+   },
+   "text": {
+    "en": "Walk into Campo del Ghetto Nuovo in Cannaregio, the first ghetto, where the houses rise higher than anywhere else in Venice because there was no room to spread. The reopened Jewish Museum takes you up into the synagogues tucked on the top floors.",
+    "it": "Entra in Campo del Ghetto Nuovo, a Cannaregio, il primo ghetto, dove le case salgono più in alto che nel resto di Venezia perché non c'era spazio per allargarsi. Il Museo Ebraico riaperto porta dentro le sinagoghe nascoste agli ultimi piani."
+   },
+   "photo": {
+    "en": "Campo del Ghetto Nuovo with its tall houses",
+    "it": "Campo del Ghetto Nuovo con le sue case alte"
    }
   }
  ]
