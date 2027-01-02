@@ -65,5 +65,115 @@
     "12 €; 2 € per i cittadini UE tra 18 e 25 anni. Prenotabile su museiitaliani.it."
    ]
   ]
+ },
+ "basilica-san-marco": {
+  "src": [
+   "https://tickets.basilicasanmarco.it/it/negozio#/it/support/service",
+   "https://tickets.basilicasanmarco.it/it/negozio#/it/acquista?skugroup_id=2524"
+  ],
+  "en": [
+   [
+    "tickets",
+    "Entry is by timed ticket for the slot you book online, at most 5 tickets per account. The Pala d'Oro, the museum with the loggia and the Campanile each have their own ticket options."
+   ],
+   [
+    "dress",
+    "Shoulders and knees must be covered."
+   ],
+   [
+    "tip",
+    "Within six months, the same ticket also gets you into the Salute sacristy, Torcello cathedral, about forty city churches and the Human Safety Net house in the Procuratie."
+   ]
+  ],
+  "it": [
+   [
+    "tickets",
+    "Si entra con biglietto a orario, nella fascia prenotata online, al massimo 5 biglietti per account. Pala d'Oro, museo con la loggia e Campanile hanno biglietti a parte."
+   ],
+   [
+    "dress",
+    "Spalle e ginocchia coperte."
+   ],
+   [
+    "tip",
+    "Entro sei mesi lo stesso biglietto vale anche per la sacrestia della Salute, la basilica di Torcello, una quarantina di chiese della città e la casa di The Human Safety Net nelle Procuratie."
+   ]
+  ]
+ },
+ "torre-orologio": {
+  "src": [
+   "https://torreorologio.visitmuve.it/informazioni-pratiche/"
+  ],
+  "en": [
+   [
+    "tickets",
+    "€15, reduced €11. Guided visits only, booked ahead; children from 6."
+   ],
+   [
+    "tip",
+    "The visit starts at the Museo Correr ticket desk: be there 5 minutes early, as you lose your place if you are more than 15 minutes late."
+   ]
+  ],
+  "it": [
+   [
+    "tickets",
+    "15 €, ridotto 11 €. Solo visite guidate su prenotazione; bambini dai 6 anni."
+   ],
+   [
+    "tip",
+    "Il ritrovo è alla biglietteria del Museo Correr: arriva 5 minuti prima, con più di 15 minuti di ritardo si perde la visita."
+   ]
+  ]
+ },
+ "scala-bovolo": {
+  "src": [
+   "https://www.gioiellinascostidivenezia.it/scala-contarini-del-bovolo/"
+  ],
+  "en": [
+   [
+    "tickets",
+    "€9, reduced €7 (ages 12–26 and over 65), free under 12. Booking isn't required but is recommended."
+   ]
+  ],
+  "it": [
+   [
+    "tickets",
+    "9 €, ridotto 7 € (12–26 anni e over 65), gratis sotto i 12 anni. Prenotazione non obbligatoria ma consigliata."
+   ]
+  ]
+ },
+ "teatro-la-fenice": {
+  "src": [
+   "https://festfenice.com/visita-il-teatro",
+   "https://festfenice.com/orari"
+  ],
+  "en": [
+   [
+    "tickets",
+    "€13, over 65 €10, students 7–26 €7, free up to 6. No booking: buy at the theatre box office."
+   ],
+   [
+    "entry",
+    "The times published are first and last entry; the theatre closes 45 minutes after the last one."
+   ],
+   [
+    "tip",
+    "Photos are allowed on days without rehearsals. The free audio guide also comes as the theatre's app."
+   ]
+  ],
+  "it": [
+   [
+    "tickets",
+    "13 €, over 65 10 €, studenti 7–26 anni 7 €, gratis fino a 6 anni. Niente prenotazione: biglietti alla biglietteria del teatro."
+   ],
+   [
+    "entry",
+    "Gli orari indicati sono di primo e ultimo ingresso; il teatro chiude 45 minuti dopo l'ultimo."
+   ],
+   [
+    "tip",
+    "Si possono fare foto nei giorni senza prove. L'audioguida gratuita c'è anche come app del teatro."
+   ]
+  ]
  }
 }

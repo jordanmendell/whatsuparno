@@ -1,26 +1,31 @@
 {
  "_note": "Dante’s top things to do in Venice (see florence-top.json for the format).",
  "intro": {
-  "en": "Venice is the one city I’d forgive for being crowded. Here are the seventeen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
-  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le diciassette cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
+  "en": "Venice is the one city I’d forgive for being crowded. Here are the nineteen things I’d send a friend to, in order. The hours are live, so you can see what is open right now.",
+  "it": "Venezia è l’unica città a cui perdono la folla. Ecco le diciannove cose che consiglierei a un amico, in ordine. Gli orari sono aggiornati, così vedi cosa è aperto adesso."
  },
- "checked": "2026-12",
+ "checked": "2027-01",
  "top": 10,
  "items": [
   {
-   "place": {
-    "where": "Piazza San Marco",
-    "q": "Piazza San Marco, Venezia"
-   },
+   "id": "basilica-san-marco",
    "title": {
     "en": "Piazza San Marco and the Basilica",
     "it": "Piazza San Marco e la Basilica"
    },
    "text": {
-    "en": "Napoleon may or may not have called it the finest drawing room in Europe, but the saying stuck. Inside the Basilica, the domes are covered in gold mosaic; climb to the terrace by the bronze horses for the view over the square. Come back after dark, when the cafe orchestras play to an emptier piazza.",
-    "it": "Napoleone forse l’ha chiamata il salotto più bello d’Europa, forse no, ma il detto è rimasto. Dentro la Basilica le cupole sono coperte di mosaici d’oro; sali alla terrazza dei cavalli di bronzo per la vista sulla piazza. Torna dopo il tramonto, quando le orchestrine dei caffè suonano per una piazza più vuota."
+    "en": "Napoleon may or may not have called it the finest drawing room in Europe, but the saying stuck. Inside the Basilica, the domes are covered in gold mosaic; climb to the terrace by the bronze horses for the view over the square. The blue clock tower at the end of the square can be climbed on a guided visit, and the Campanile has a lift to the top. Come back after dark, when the cafe orchestras play to an emptier piazza.",
+    "it": "Napoleone forse l’ha chiamata il salotto più bello d’Europa, forse no, ma il detto è rimasto. Dentro la Basilica le cupole sono coperte di mosaici d’oro; sali alla terrazza dei cavalli di bronzo per la vista sulla piazza. La torre dell’orologio blu in fondo alla piazza si sale con una visita guidata, e il Campanile ha l’ascensore fino in cima. Torna dopo il tramonto, quando le orchestrine dei caffè suonano per una piazza più vuota."
    },
-   "free": true,
+   "also": {
+    "en": "Same ticket, within six months: the Salute sacristy, Torcello cathedral and about forty city churches",
+    "it": "Stesso biglietto, entro sei mesi: la sacrestia della Salute, la basilica di Torcello e una quarantina di chiese della città"
+   },
+   "rel": {
+    "id": "campanile-san-marco",
+    "en": "Go up: the Campanile",
+    "it": "Salire: il Campanile"
+   },
    "match": [
     "Basilica di San Marco",
     "Piazza San Marco"
@@ -91,6 +96,27 @@
    "photo": {
     "en": "The terrace on the Grand Canal",
     "it": "La terrazza sul Canal Grande"
+   }
+  },
+  {
+   "place": {
+    "where": "Campo della Salute, Dorsoduro",
+    "q": "Basilica di Santa Maria della Salute, Venezia"
+   },
+   "title": {
+    "en": "The Salute at the mouth of the Grand Canal",
+    "it": "La Salute all’imbocco del Canal Grande"
+   },
+   "text": {
+    "en": "Venice promised the Virgin a church if the plague of 1630 ended, and Longhena built this white domed one on the point facing San Marco. The sacristy, with Titian’s ceiling paintings and Tintoretto’s Wedding at Cana, is on the St Mark’s ticket. Sit on the steps at sunset, then walk round to the tip of the Dogana.",
+    "it": "Venezia promise alla Vergine una chiesa se la peste del 1630 fosse finita, e Longhena costruì questa chiesa bianca con la cupola sulla punta davanti a San Marco. La sacrestia, con i soffitti di Tiziano e le Nozze di Cana del Tintoretto, è compresa nel biglietto di San Marco. Siediti sulla scalinata al tramonto, poi fai il giro fino alla punta della Dogana."
+   },
+   "match": [
+    "Salute"
+   ],
+   "photo": {
+    "en": "The dome of the Salute from the water at sunset",
+    "it": "La cupola della Salute dall’acqua al tramonto"
    }
   },
   {
@@ -167,6 +193,21 @@
    }
   },
   {
+   "id": "museo-ebraico",
+   "title": {
+    "en": "The Ghetto and its hidden synagogues",
+    "it": "Il Ghetto e le sue sinagoghe nascoste"
+   },
+   "text": {
+    "en": "Walk into Campo del Ghetto Nuovo in Cannaregio, the first ghetto, where the houses rise higher than anywhere else in Venice because there was no room to spread. The reopened Jewish Museum takes you up into the synagogues tucked on the top floors.",
+    "it": "Entra in Campo del Ghetto Nuovo, a Cannaregio, il primo ghetto, dove le case salgono più in alto che nel resto di Venezia perché non c'era spazio per allargarsi. Il Museo Ebraico riaperto porta dentro le sinagoghe nascoste agli ultimi piani."
+   },
+   "photo": {
+    "en": "Campo del Ghetto Nuovo with its tall houses",
+    "it": "Campo del Ghetto Nuovo con le sue case alte"
+   }
+  },
+  {
    "place": {
     "where": "Campo Santa Margherita, Dorsoduro",
     "q": "Campo Santa Margherita, Venezia"
@@ -183,6 +224,24 @@
    "photo": {
     "en": "Bar tables filling the campo at dusk",
     "it": "I tavolini dei bar nel campo al tramonto"
+   }
+  },
+  {
+   "id": "teatro-la-fenice",
+   "title": {
+    "en": "A night at La Fenice",
+    "it": "Una sera alla Fenice"
+   },
+   "text": {
+    "en": "The opera house where La traviata had its first night, rebuilt after every fire, most recently in 2003. See an opera or a concert if you can; if not, the daytime visit shows you the gilded hall and the rooms upstairs with a free audio guide.",
+    "it": "Il teatro dove debuttò La traviata, ricostruito dopo ogni incendio, l’ultima volta nel 2003. Se puoi, vai a un’opera o a un concerto; altrimenti la visita di giorno ti fa vedere la sala dorata e le sale del piano di sopra con l’audioguida gratuita."
+   },
+   "match": [
+    "Fenice"
+   ],
+   "photo": {
+    "en": "The gold and pale blue hall from a box",
+    "it": "La sala oro e azzurro vista da un palco"
    }
   },
   {
@@ -279,21 +338,6 @@
    "photo": {
     "en": "San Marco seen from the bell tower",
     "it": "San Marco visto dal campanile"
-   }
-  },
-  {
-   "id": "museo-ebraico",
-   "title": {
-    "en": "The Ghetto and its hidden synagogues",
-    "it": "Il Ghetto e le sue sinagoghe nascoste"
-   },
-   "text": {
-    "en": "Walk into Campo del Ghetto Nuovo in Cannaregio, the first ghetto, where the houses rise higher than anywhere else in Venice because there was no room to spread. The reopened Jewish Museum takes you up into the synagogues tucked on the top floors.",
-    "it": "Entra in Campo del Ghetto Nuovo, a Cannaregio, il primo ghetto, dove le case salgono più in alto che nel resto di Venezia perché non c'era spazio per allargarsi. Il Museo Ebraico riaperto porta dentro le sinagoghe nascoste agli ultimi piani."
-   },
-   "photo": {
-    "en": "Campo del Ghetto Nuovo with its tall houses",
-    "it": "Campo del Ghetto Nuovo con le sue case alte"
    }
   }
  ]
