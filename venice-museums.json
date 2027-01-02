@@ -74,6 +74,169 @@
     ]
   },
   {
+    "id": "basilica-san-marco",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "church",
+    "sync": true,
+    "title": {
+      "en": "St Mark's Basilica",
+      "it": "Basilica di San Marco"
+    },
+    "where": "Piazza San Marco",
+    "q": "Basilica di San Marco, Piazza San Marco, Venezia",
+    "blurb": {
+      "en": "The doges' own church, covered inside with gold-ground mosaics. Separate tickets take you to the Pala d'Oro, the jewelled altarpiece behind the high altar, and up to the museum, where the original bronze horses stand, and the loggia over the square.",
+      "it": "La chiesa dei dogi, rivestita all'interno di mosaici a fondo oro. Con biglietti a parte si vedono la Pala d'Oro, la pala d'altare tempestata di gemme dietro l'altare maggiore, e si sale al museo, dove stanno i cavalli di bronzo originali, e alla loggia sulla piazza."
+    },
+    "text": {
+      "en": "Mon–Sat 9:30am–5:15pm; Sundays and holidays the basilica opens at 2pm (museum and loggia from 9:30am). Last entry 4:45pm. Timed ticket, book online",
+      "it": "Lun–sab 9:30–17:15; domenica e festivi la basilica apre alle 14 (museo e loggia dalle 9:30). Ultimo ingresso 16:45. Biglietto con orario, da prenotare online"
+    },
+    "link": "https://tickets.basilicasanmarco.it/it/negozio#/it/support/service",
+    "schedules": [
+      {
+        "dates": [
+          "2027-01-06",
+          "2027-04-05",
+          "2027-05-01",
+          "2027-06-02",
+          "2027-11-01",
+          "2027-12-08",
+          "2027-12-25"
+        ],
+        "from": "14:00",
+        "to": "17:15"
+      },
+      {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "17:15",
+        "exceptDays": [
+          "2027-01-06",
+          "2027-04-05",
+          "2027-05-01",
+          "2027-06-02",
+          "2027-11-01",
+          "2027-12-08",
+          "2027-12-25"
+        ]
+      },
+      {
+        "days": [
+          0
+        ],
+        "from": "14:00",
+        "to": "17:15"
+      }
+    ]
+  },
+  {
+    "id": "campanile-san-marco",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "St Mark's Campanile (bell tower)",
+      "it": "Campanile di San Marco"
+    },
+    "where": "Piazza San Marco",
+    "q": "Campanile di San Marco, Venezia",
+    "blurb": {
+      "en": "The tall brick bell tower in the square, with a lift to the top and the whole lagoon below. The one you see was rebuilt after the original fell down in 1902.",
+      "it": "L'alto campanile di mattoni della piazza, con l'ascensore fino in cima e tutta la laguna sotto. Quello di oggi è stato ricostruito dopo il crollo dell'originale nel 1902."
+    },
+    "text": {
+      "en": "Daily from 9:30am. Winter: last entry 6–6:45pm, closes 7:15pm. Summer: open until 9:15pm. Can close in bad weather",
+      "it": "Tutti i giorni dalle 9:30. In inverno ultimo ingresso 18–18:45, chiusura 19:15. In estate aperto fino alle 21:15. Può chiudere col maltempo"
+    },
+    "link": "https://tickets.basilicasanmarco.it/it/negozio#/it/support/service",
+    "schedules": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "19:15"
+      }
+    ]
+  },
+  {
+    "id": "torre-orologio",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Clock Tower (Torre dell'Orologio)",
+      "it": "Torre dell'Orologio"
+    },
+    "where": "Piazza San Marco",
+    "q": "Torre dell'Orologio, Piazza San Marco, Venezia",
+    "blurb": {
+      "en": "The blue and gold clock over the arch into the Mercerie. A guided climb goes up past the clockwork to the terrace where the two bronze Moors strike the bell.",
+      "it": "L'orologio blu e oro sopra l'arco delle Mercerie. La salita guidata passa accanto ai meccanismi fino alla terrazza dove i due Mori di bronzo battono la campana."
+    },
+    "text": {
+      "en": "Guided visits only, booked ahead, from age 6. In English: Mon 11am and 2pm, Tue–Wed noon and 2pm, Thu noon, Fri 11am, 2pm and 4pm, Sat 2pm and 4pm, Sun 11am. In Italian: Mon, Fri, Sat, Sun noon; Thu–Sun 3pm",
+      "it": "Solo visite guidate su prenotazione, dai 6 anni. In italiano: lunedì, venerdì, sabato e domenica alle 12; da giovedì a domenica alle 15. In inglese: lun 11 e 14, mar–mer 12 e 14, gio 12, ven 11, 14 e 16, sab 14 e 16, dom 11"
+    },
+    "link": "https://torreorologio.visitmuve.it/informazioni-pratiche/",
+    "schedules": [
+      {
+        "days": [
+          1
+        ],
+        "from": "11:00",
+        "to": "15:00"
+      },
+      {
+        "days": [
+          2,
+          3,
+          4
+        ],
+        "from": "12:00",
+        "to": "16:00"
+      },
+      {
+        "days": [
+          5
+        ],
+        "from": "11:00",
+        "to": "17:00"
+      },
+      {
+        "days": [
+          6
+        ],
+        "from": "12:00",
+        "to": "17:00"
+      },
+      {
+        "days": [
+          0
+        ],
+        "from": "11:00",
+        "to": "16:00"
+      }
+    ]
+  },
+  {
     "id": "museo-correr",
     "kind": "event",
     "cat": "museum",
@@ -647,6 +810,180 @@
         ],
         "from": "10:00",
         "to": "18:00"
+      }
+    ]
+  },
+  {
+    "id": "scala-bovolo",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Scala Contarini del Bovolo",
+      "it": "Scala Contarini del Bovolo"
+    },
+    "where": "Corte Contarini del Bovolo, San Marco 4303",
+    "q": "Scala Contarini del Bovolo, Venezia",
+    "blurb": {
+      "en": "A spiral staircase of open arches wrapped around a palace tower, hidden in a courtyard near Campo Manin. Eighty steps take you to a small terrace over the rooftops.",
+      "it": "Una scala a chiocciola di archi aperti attorno alla torre di un palazzo, nascosta in una corte vicino a Campo Manin. Ottanta gradini portano a una piccola terrazza sopra i tetti."
+    },
+    "text": {
+      "en": "Daily 9:30am–5:30pm until 28 Feb (last entry 5pm); from 1 March daily 10am–6pm (last entry 5:30pm). Closed 25–26 Dec",
+      "it": "Tutti i giorni 9:30–17:30 fino al 28 febbraio (ultimo ingresso 17); dal 1° marzo tutti i giorni 10–18 (ultimo ingresso 17:30). Chiuso 25 e 26 dicembre"
+    },
+    "link": "https://www.gioiellinascostidivenezia.it/scala-contarini-del-bovolo/",
+    "schedules": [
+      {
+        "range": [
+          "2026-10-26",
+          "2027-02-28"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "17:30",
+        "exceptDates": [
+          "12-25",
+          "12-26"
+        ]
+      },
+      {
+        "range": [
+          "2027-03-01",
+          "2027-10-31"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "10:00",
+        "to": "18:00"
+      }
+    ]
+  },
+  {
+    "id": "teatro-la-fenice",
+    "kind": "event",
+    "cat": "museum",
+    "icon": "museum",
+    "sync": true,
+    "title": {
+      "en": "Teatro La Fenice (daytime visit)",
+      "it": "Teatro La Fenice (visita di giorno)"
+    },
+    "where": "Campo San Fantin, San Marco 1965",
+    "q": "Teatro La Fenice, Venezia",
+    "blurb": {
+      "en": "Venice's opera house, where Verdi's La traviata and Rigoletto had their first nights. Burned down and rebuilt more than once, most recently reopened in 2003. On the day visit you see the hall, the boxes and the foyer rooms, plus a small Maria Callas exhibition; a free audio guide comes with the ticket.",
+      "it": "Il teatro d'opera di Venezia, dove debuttarono La traviata e Rigoletto di Verdi. Bruciato e ricostruito più volte, l'ultima riapertura è del 2003. Con la visita di giorno si vedono la sala, i palchi e le sale del foyer, più una piccola mostra su Maria Callas; l'audioguida gratuita è compresa."
+    },
+    "text": {
+      "en": "Usually daily from 9:30am, last entry 6pm (closes 45 minutes later), but often shorter or closed on rehearsal days: check the day's hours. No booking, tickets at the box office",
+      "it": "Di solito tutti i giorni dalle 9:30, ultimo ingresso alle 18 (chiude 45 minuti dopo), ma spesso orario ridotto o chiuso nei giorni di prova: controlla l'orario del giorno. Niente prenotazione, biglietti in biglietteria"
+    },
+    "link": "https://festfenice.com/orari",
+    "schedules": [
+      {
+        "dates": [
+          "2027-01-02",
+          "2027-01-04",
+          "2027-01-05",
+          "2027-01-06",
+          "2027-01-07",
+          "2027-01-09",
+          "2027-01-10",
+          "2027-01-11",
+          "2027-01-18",
+          "2027-01-19",
+          "2027-01-20",
+          "2027-01-21",
+          "2027-01-22",
+          "2027-01-23",
+          "2027-01-24",
+          "2027-01-27",
+          "2027-01-28"
+        ],
+        "from": "09:30",
+        "to": "18:45"
+      },
+      {
+        "dates": [
+          "2027-01-01"
+        ],
+        "from": "15:00",
+        "to": "18:45"
+      },
+      {
+        "dates": [
+          "2027-01-03"
+        ],
+        "from": "09:30",
+        "to": "15:45"
+      },
+      {
+        "dates": [
+          "2027-01-12"
+        ],
+        "from": "09:30",
+        "to": "13:45"
+      },
+      {
+        "dates": [
+          "2027-01-13",
+          "2027-01-14",
+          "2027-01-15",
+          "2027-01-16",
+          "2027-01-17",
+          "2027-01-29",
+          "2027-01-31"
+        ],
+        "from": "09:30",
+        "to": "14:15"
+      },
+      {
+        "dates": [
+          "2027-01-26"
+        ],
+        "from": "14:00",
+        "to": "18:45"
+      },
+      {
+        "dates": [
+          "2027-01-30"
+        ],
+        "from": "09:30",
+        "to": "17:45"
+      },
+      {
+        "range": [
+          "2027-02-01",
+          "2027-12-31"
+        ],
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "from": "09:30",
+        "to": "18:45"
       }
     ]
   },
