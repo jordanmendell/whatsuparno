@@ -1520,11 +1520,12 @@ function drawThemes() {
   nav.hidden = (!list.length && !TOP_PATH) || !!query.trim(); nav.textContent = ''; if (nav.hidden) return;
   nav.append(el('b', { textContent: lang === 'it' ? 'Guide' : 'Guides' }));
   if (TOP_PATH) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: 'Top ' + CITY.top.n, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
-  const mt = list.find((x) => x.t === 'michelangelo'); if (mt) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));   // the Michelangelo tour, right after the top list
+  const TOURS = ['michelangelo', 'leonardo', 'vasari'];   // artist tours, right after the top list
+  for (const mt of TOURS.map((k) => list.find((x) => x.t === k)).filter(Boolean)) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t, textContent: mt.label[lang] || mt.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + mt.t); } }));
   if (CITY.visitor) for (const k of ['food', 'plan']) { const u = CITY.visitor[k] + (lang === 'it' ? '?lang=it' : ''); nav.append(el('a', { href: u, textContent: CITY.visitor.label[k][lang] || CITY.visitor.label[k].en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } })); }
   const mo = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'], m0 = new Date(romeToday()).getUTCMonth();
   const soon = [0, 1, 2].map((k) => mo[(m0 + k) % 12]);   // of the month pages, just this month and the next two (each guide links to the rest)
-  for (const x of list.filter((x) => !mo.includes(x.t)).filter((x) => x.t !== 'michelangelo').concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));
+  for (const x of list.filter((x) => !mo.includes(x.t)).filter((x) => !TOURS.includes(x.t)).concat(soon.map((m) => list.find((x) => x.t === m)).filter(Boolean))) nav.append(el('a', { href: (lang === 'it' ? '?lang=it&t=' : '?t=') + x.t, textContent: x.label[lang] || x.label.en, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go((lang === 'it' ? '?lang=it&t=' : '?t=') + x.t); } }));
 }
 
 // Navigation bar.

@@ -22,7 +22,10 @@
         "Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
       ]
     },
-    "covered": ["san-lorenzo", "sant-ambrogio"]
+    "covered": [
+      "san-lorenzo",
+      "sant-ambrogio"
+    ]
   },
   "sunday": {
     "en": {
@@ -746,6 +749,14 @@
           "it": "Qualsiasi giorno tranne il lunedì (Uffizi e Bargello) o il martedì (Casa Buonarroti); il giovedì Palazzo Vecchio chiude alle 14. Prima gli Uffizi, poi la piazza e Palazzo Vecchio, il Bargello, Casa Buonarroti e Santa Croce. Attraversa l’Arno per il crocifisso di Santo Spirito, poi sali al Piazzale Michelangelo per il tramonto."
         }
       }
-    ]
+    ],
+    "showsHead": {
+      "en": "Michelangelo exhibitions, now and coming up",
+      "it": "Mostre su Michelangelo, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso a piedi in due giorni"
+    }
   }
 }

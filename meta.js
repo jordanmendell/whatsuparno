@@ -55,7 +55,9 @@ function aboutText(lang) {
 }
 // Saturday and Sunday of this weekend (today and tomorrow when it is already Saturday; just today on a Sunday).
 function weekendDays() { const t0 = romeToday(), dow = new Date(t0).getUTCDay(); return dow === 0 ? [t0] : dow === 6 ? [t0, t0 + 864e5] : [t0 + (6 - dow) * 864e5, t0 + (7 - dow) * 864e5]; }
-const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', 'michelangelo'];
+// Artist tours (trail pages): a theme whose entry has stops renders as a tour (meta.js theme()); the home Guides row puts them right after the top list.
+const TOUR_KEYS = ['michelangelo', 'leonardo', 'vasari'];
+const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', ...TOUR_KEYS];
 const MONTH_SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -475,8 +477,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         (shut.length ? '<p class="tshut"><strong>' + esc(closedH) + ':</strong> ' + shut.map(link).join(', ') + '</p>' : '');
     };
     const eventsOn = (ms, keep) => all.filter((it) => isEvent(it) && (!keep || keep(it)) && sched(it, ms)).sort(byTime(ms));
-    if (t === 'michelangelo') {
-      // A trail through one artist's work (themes.michelangelo): stops grouped by period of his life, each a listing (live hours,
+    if (themes[t] && Array.isArray(themes[t].stops)) {
+      // A trail through one artist's work (themes.michelangelo, .vasari, …): stops grouped by period of his life, each a listing (live hours,
       // price, "Before you go") or a place with no listing (Directions), then the same stops as walking days with a map link.
       const x = themes[t], ix = getIndex(), money = (c) => c === 0 ? say('Free', 'Gratis') : '\u20ac' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
       const stops = (x.stops || []).filter((s) => s && s.title && s.text && (s.place || ix.get(s.id)));
@@ -485,7 +487,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       const shows = words.length ? all.filter((it) => isEvent(it) && words.some((w) => clean(pick(it.title, 'it') + ' ' + pick(it.title, 'en')).toLowerCase().includes(w))).map((it) => ({ it, nd: nextDate(it) })).filter((y) => y.nd).sort((a, b) => a.nd.ms - b.nd.ms) : [];
       const checked = /^\d{4}-\d{2}$/.test(x.checked || '') ? new Date(Date.parse(x.checked + '-01')).toLocaleDateString(LOC(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
       out += '</div><p class="tupd">' + esc(say('Checked by Dante', 'Controllato da Dante') + (checked ? ' \u00b7 ' + checked : '')) + '<span id="topnow"></span></p>';
-      if (shows.length) out += '<h2 class="sh">' + esc(say('Michelangelo exhibitions, now and coming up', 'Mostre su Michelangelo, in corso e in arrivo')) + '</h2>' + ul(shows.map(({ it }) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
+      if (shows.length) out += '<h2 class="sh">' + esc(pick(x.showsHead, lang) || say('Exhibitions, now and coming up', 'Mostre in corso e in arrivo')) + '</h2>' + ul(shows.map(({ it }) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
       const card = (s, num) => {
         const it = s.id ? ix.get(s.id) : null, title = clean(pick(s.title, lang)), where = clean(it ? it.where : s.place.where), meta = [];
         if (it) {
@@ -514,7 +516,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       });
       const days = (x.days || []).map((dy) => ({ dy, l: (dy.stops || []).map((k) => byKey.get(k)).filter(Boolean) })).filter((y) => y.l.length);
       if (days.length) {
-        out += '<h2 class="sh">' + esc(say('Walk it in two days', 'Il percorso a piedi in due giorni')) + '</h2>';
+        out += '<h2 class="sh">' + esc(pick(x.daysHead, lang) || (days.length === 1 ? say('Walk it in a day', 'Il percorso a piedi in un giorno') : say('Walk it in ' + days.length + ' days', 'Il percorso a piedi in ' + days.length + ' giorni'))) + '</h2>';
         for (const { dy, l } of days) {
           const q = (s) => { const it = s.id ? ix.get(s.id) : null; return it ? clean(pick(it.title, 'it')) + ', ' + clean(it.where) + ', Firenze' : s.place.q || s.place.where; };
           const map = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + encodeURIComponent(q(l[0])) + '&destination=' + encodeURIComponent(q(l[l.length - 1])) + (l.length > 2 ? '&waypoints=' + encodeURIComponent(l.slice(1, -1).map(q).join('|')) : '');
