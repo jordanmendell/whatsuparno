@@ -1,7 +1,7 @@
 // Venice event sources: one reader per site, used by syncAll in florence-feed.js (which passes its helpers in `h`).
 // Each returns events in the feed's shape: { uid, title, date, endDate, from, to, where, url, desc, category, image? }.
 // Sources checked on 2026-12-19/20: pages fetch without a bot check and robots.txt allows them.
-// Not used: the City of Venice's own sites (veneziaunica.it, comune.venezia.it, and with them the Circuito Cinema programme) sit behind
+// Not used: the City of Venice's own sites (veneziaunica.it, comune.venezia.it incl. its events calendar, and with them the Circuito Cinema programme) sit behind
 // an Incapsula bot check; Fondazione Cini behind Cloudflare; Teatro Stabile del Veneto (Goldoni) draws its programme from a private API
 // (its Venice shows reach us through mentelocale.it).
 
@@ -251,5 +251,64 @@ async function marcianaEvents(src, now, h) {
 }
 
 // mentelocale.it (the province-wide listings site) has its own reader, shared with Milan: mentelocale-feed.js.
-const READERS = { fenice: feniceEvents, guggenheim: guggenheimEvents, unive: univeEvents, interpreti: interpretiEvents, bruzane: bruZaneEvents, venezianet: vnetEvents, imgcinemas: imgEvents, marciana: marcianaEvents };
-module.exports = { READERS, feniceListing, guggListing, univeListing, ivDay, bzCards, bzDetail, vnetPosts, imgShows, marcianaProgramme };
+// ---- MUVE, Fondazione Musei Civici di Venezia (2027-01-02): each civic museum has its own WordPress site (<museo>.visitmuve.it) with
+// /mostre/ and /eventi/ pages of cards: museum, state ("In corso"/"In programma"), a date range "12/12/26 - 7/02/27" and the title.
+// These are most of the exhibitions in the City of Venice's own calendar (comune.venezia.it/eventi-calendario), which sits behind an
+// Imperva bot check and can't be read. robots.txt allows everything. The description is the page's own summary (og:description), read once.
+// Events that run for months are displays in the museum ("Ospiti a Palazzo") and are listed like exhibitions; talk series, labs and
+// courses spread over months give no single date and are left out.
+const MUVE_SITES = {
+  palazzoducale: "Palazzo Ducale, Piazza San Marco 1", correr: "Museo Correr, Piazza San Marco 52", carezzonico: "Ca' Rezzonico, Dorsoduro 3136 (Ca' Rezzonico stop)",
+  capesaro: "Ca' Pesaro, Santa Croce 2076 (San Stae stop)", mocenigo: "Palazzo Mocenigo, Santa Croce 1992 (San Stae stop)",
+  fortuny: "Palazzo Fortuny, Campo San Beneto, San Marco 3958", carlogoldoni: "Casa di Carlo Goldoni, San Polo 2794",
+  museovetro: "Museo del Vetro, Fondamenta Giustinian 8, Murano (Museo stop)", museomerletto: "Museo del Merletto, Piazza Galuppi 187, Burano",
+  msn: "Museo di Storia Naturale, Fontego dei Turchi, Santa Croce 1730", muvemestre: "Forte Marghera, Via Forte Marghera 30, Mestre", torcello: "Museo di Torcello, Torcello" };
+const MUVE_SKIP = /conferenz|ciclo|incontri|living lab|\blab\b|laborator|corso|corsi|workshop|visite guidate/i;
+function muveCards(html, h, kind) {
+  const out = [], dmy = (x) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(x.trim()); return m ? iso(2000 + +m[3], +m[2], +m[1]) : ''; };
+  for (const c of String(html).split('<div class="thumb">').slice(1)) {
+    const t = /class="title">\s*<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(c), d = /class="d-md-none">([\s\S]*?)<\/div>/.exec(c);
+    if (!t || !d) continue;
+    const [a, b] = h.decode(d[1]).trim().split(/\s+-\s+/), date = dmy(a || ''), endDate = b ? dmy(b) : date;
+    if (!date || !endDate) continue;
+    const img = /<img src="([^"]+)"/.exec(c), museum = h.decode((/label site-name">([\s\S]*?)<\/div>/.exec(c) || [])[1] || '').replace(/\s+/g, ' ').trim();
+    out.push({ url: h.decode(t[1]), title: h.decode(t[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(), date, endDate: endDate < date ? date : endDate, museum, kind, ...(img ? { image: img[1] } : {}) });
+  }
+  return out;
+}
+function muveDetail(html, h, url) {
+  const og = /<meta property="og:description" content="([^"]*)"/.exec(html), side = /class="details[^"]*">([\s\S]*?)<div class="mt-4">/.exec(html);
+  const lines = side ? h.decode(side[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ')).split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean) : [];
+  const rest = lines.filter((x) => !/^(dal|al|il)\s/i.test(x));
+  return { src: url, desc: og ? h.shortText(h.decode(og[1])) : '', venue: (rest[0] || '').slice(0, 80), room: rest.slice(1).join(', ').slice(0, 80) };
+}
+async function muveEvents(src, now, h) {
+  const today = h.today(now), out = [], seen = new Set();
+  const sites = Array.isArray(src.sites) && src.sites.length ? src.sites : Object.keys(MUVE_SITES);
+  let okPages = 0, lastErr = null;
+  for (const site of sites) {
+    if (!MUVE_SITES[site]) continue;
+    for (const kind of ['mostre', 'eventi']) {
+      let cards; try { cards = muveCards(await h.fetchText('https://' + site + '.visitmuve.it/' + kind + '/'), h, kind); okPages++; } catch (e) { lastErr = e; continue; }
+      await new Promise((r) => setTimeout(r, 1500));   // the museum sites refuse quick bursts
+      for (const c of cards) {
+        if (c.endDate < today || seen.has(c.url)) continue;
+        const long = dayDiff(c.date, c.endDate) > 14;
+        if (kind === 'eventi' && long && MUVE_SKIP.test(c.title)) continue;
+        seen.add(c.url);
+        let p = h.pageKnown.get(c.url);
+        if (!p) { try { p = muveDetail(await h.fetchText(c.url), h, c.url); } catch { p = { src: c.url, desc: '', room: '' }; } await new Promise((r) => setTimeout(r, 1500)); }
+        // MUVE Mestre shows are held in several places (MUVEC in Mestre, Forte Marghera): the page names which.
+        const place = site === 'muvemestre' && p.venue && !/forte marghera/i.test(p.venue) ? p.venue : MUVE_SITES[site];
+        out.push({ uid: ('muve|' + c.url).slice(0, 200), title: titleCase(c.title).slice(0, 120), date: c.date, endDate: c.endDate, from: '', to: '',
+          where: place, url: c.url, desc: p.desc || '', category: kind === 'mostre' || long ? 'exhibition' : MUVE_SKIP.test(c.title) ? 'talks' : 'exhibition', long: true,
+          ...(c.image ? { image: c.image } : {}), page: p });
+      }
+    }
+  }
+  if (!okPages && lastErr) throw lastErr;
+  return out;
+}
+
+const READERS = { fenice: feniceEvents, guggenheim: guggenheimEvents, unive: univeEvents, interpreti: interpretiEvents, bruzane: bruZaneEvents, venezianet: vnetEvents, imgcinemas: imgEvents, marciana: marcianaEvents, muve: muveEvents };
+module.exports = { READERS, feniceListing, guggListing, univeListing, ivDay, bzCards, bzDetail, vnetPosts, imgShows, marcianaProgramme, muveCards, muveDetail };

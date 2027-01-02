@@ -71,6 +71,13 @@
     "hideSource": true
   },
   {
+    "name": "MUVE civic museums",
+    "type": "muve",
+    "url": "https://www.visitmuve.it/",
+    "fuzzyDedupe": true,
+    "hideSource": true
+  },
+  {
     "name": "Added by hand (DanteKnows)",
     "type": "handpicked",
     "url": "https://danteknows.com/handpicked/venice",
