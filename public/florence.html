@@ -342,6 +342,12 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
   .themep .tends { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ssr.themep .tends li { border: 0; padding: 0; } .themep .tends a { display: block; height: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 12px; color: var(--text); font-size: 14px; }
   .themep .tempty { color: var(--muted); font-size: 15px; }
+  /* Trail pages (?t=michelangelo, meta.js theme()): period headings, year on each stop, walking days */
+  .themep .tper { color: var(--muted); font-size: 15px; margin: 6px 0 0; } .themep .tt .tm .yr { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
+  .themep .tt { scroll-margin-top: 12px; } .themep .tday { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px 12px; margin: 14px 0; }
+  .themep .tday h3 { font-size: 16px; margin: 12px 0 6px; } .themep .tday ol { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; } .ssr.themep .tday li { border: 0; padding: 0; }
+  .themep .tday li a { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: 5px 11px; font-size: 14px; font-weight: 400; color: var(--text); background: var(--bg); }
+  .themep .tday .acts a.sec { display: inline-block; text-decoration: none; border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font-size: 14px; color: var(--text); }
   /* Visitor helper (preview, visitor.js): /food and /plan */
   .themep .vh h1 { font-family: 'Marcellus', var(--display); font-weight: 400; font-size: 30px; line-height: 1.15; margin: 2px 0 14px; color: var(--text); }
   .themep .vh .kick { color: var(--accent-text, var(--accent-strong)); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 10px; }
@@ -1439,9 +1445,9 @@ function renderTheme(slug) {
     box.innerHTML = html; themeKey = key; themeTitle = title || themeTitle;
     box.prepend(el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(isTop ? CITY.base : location.pathname); } }));
     document.title = themeTitle || document.title;
-    if (isTop) { topLive(); topJump(); }
+    if (isTop) { topLive(); topJump(); } else if (box.querySelector('.tt')) topLive();   // a trail page (?t=michelangelo): live open/closed pills on its stops
   };
-  if (themeKey === key) { document.title = themeTitle || document.title; if (isTop) { topLive(); topJump(); } return; }
+  if (themeKey === key) { document.title = themeTitle || document.title; if (isTop) { topLive(); topJump(); } else if (box.querySelector('.tt')) topLive(); return; }
   if (SSR_THEME && SSR_THEME.lang === lang && (isTop ? SSR_PATH === TOP_PATH : SSR_PATH !== TOP_PATH && SSR_AT.includes('t=' + slug)) && !themeKey) return show(SSR_THEME.html, SSR_TITLE);
   if (!box.firstChild || themeKey.split('|')[0] !== slug) { box.textContent = ''; box.append(skelList(4)); }
   const still = () => (isTop ? onTop() : themeOf(new URLSearchParams(location.search).get('t')) === slug) && lang === key.split('|')[1];
@@ -1482,7 +1488,7 @@ function topLive() {
 }
 // Links inside a theme page open in the page (no reload); other cities' and outside links work as usual.
 $('themep').addEventListener('click', (e) => {
-  const a = e.target.closest('a'); if (!a || a.classList.contains('back') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const a = e.target.closest('a'); if (!a || a.classList.contains('back') || (a.getAttribute('href') || '').startsWith('#') || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;   // #stop links scroll within the page
   const u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname !== location.pathname && u.pathname !== CITY.base)) return;
   e.preventDefault(); if (u.searchParams.has('e') || u.searchParams.has('t')) go(u.pathname + u.search); else location.href = u.href;   // listing and theme pages open in place; list views (a month, a category) load afresh so they start from their address
 });

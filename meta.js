@@ -55,7 +55,7 @@ function aboutText(lang) {
 }
 // Saturday and Sunday of this weekend (today and tomorrow when it is already Saturday; just today on a Sunday).
 function weekendDays() { const t0 = romeToday(), dow = new Date(t0).getUTCDay(); return dow === 0 ? [t0] : dow === 6 ? [t0, t0 + 864e5] : [t0 + (6 - dow) * 864e5, t0 + (7 - dow) * 864e5]; }
-const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night'];
+const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', 'michelangelo'];
 const MONTH_SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -461,7 +461,53 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         (shut.length ? '<p class="tshut"><strong>' + esc(closedH) + ':</strong> ' + shut.map(link).join(', ') + '</p>' : '');
     };
     const eventsOn = (ms, keep) => all.filter((it) => isEvent(it) && (!keep || keep(it)) && sched(it, ms)).sort(byTime(ms));
-    if (t === 'rainy-day') {
+    if (t === 'michelangelo') {
+      // A trail through one artist's work (themes.michelangelo): stops grouped by period of his life, each a listing (live hours,
+      // price, "Before you go") or a place with no listing (Directions), then the same stops as walking days with a map link.
+      const x = themes[t], ix = getIndex(), money = (c) => c === 0 ? say('Free', 'Gratis') : '\u20ac' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
+      const stops = (x.stops || []).filter((s) => s && s.title && s.text && (s.place || ix.get(s.id)));
+      const keyOf = (s) => s.key || s.id, byKey = new Map(stops.map((s) => [keyOf(s), s]));
+      const words = (x.match || []).map((w) => String(w).toLowerCase());
+      const shows = words.length ? all.filter((it) => isEvent(it) && words.some((w) => clean(pick(it.title, 'it') + ' ' + pick(it.title, 'en')).toLowerCase().includes(w))).map((it) => ({ it, nd: nextDate(it) })).filter((y) => y.nd).sort((a, b) => a.nd.ms - b.nd.ms) : [];
+      const checked = /^\d{4}-\d{2}$/.test(x.checked || '') ? new Date(Date.parse(x.checked + '-01')).toLocaleDateString(LOC(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      out += '</div><p class="tupd">' + esc(say('Checked by Dante', 'Controllato da Dante') + (checked ? ' \u00b7 ' + checked : '')) + '<span id="topnow"></span></p>';
+      if (shows.length) out += '<h2 class="sh">' + esc(say('Michelangelo exhibitions, now and coming up', 'Mostre su Michelangelo, in corso e in arrivo')) + '</h2>' + ul(shows.map(({ it }) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
+      const card = (s, num) => {
+        const it = s.id ? ix.get(s.id) : null, title = clean(pick(s.title, lang)), where = clean(it ? it.where : s.place.where), meta = [];
+        if (it) {
+          const today = (it.schedules || []).filter((y) => y.from && schedMatches(y, t0)).sort((a, b) => String(a.from).localeCompare(String(b.from)));
+          meta.push('<span class="tst"></span><span class="hrs">' + esc(today.length ? say('Today ', 'Oggi ') + span(today[0]) : (it.schedules || []).length ? say('Closed today', 'Chiuso oggi') : cut(whenText(it, lang), 60)) + '</span>');
+          if (typeof it.price === 'number' && it.price >= 0) meta.push(esc(money(it.price)));
+        } else if (s.free) meta.push('<span class="hrs">' + say('Always open', 'Sempre aperto') + '</span>', say('Free', 'Gratis'));
+        if (where) meta.push(esc(where));
+        let h = '<article class="tt" id="' + esc(keyOf(s)) + '"' + (it ? ' data-id="' + esc(it.id) + '"' : '') + '>';
+        h += '<h2><span class="n">' + num + '</span>' + esc(title) + '</h2><p class="tm">' + (s.year ? '<span class="yr">' + esc(s.year) + '</span><span class="dot"> \u00b7 </span>' : '') + meta.join('<span class="dot"> \u00b7 </span>') + '</p>';
+        h += '<p>' + esc(pick(s.text, lang)) + '</p>';
+        if (s.see) h += '<p class="also"><b>' + say('What to look for: ', 'Cosa cercare: ') + '</b>' + esc(pick(s.see, lang)) + '</p>';
+        const g = it ? good(it.id) : null, gl = g && Array.isArray(g[lang]) ? g[lang].slice(0, 3) : [];
+        if (gl.length) h += '<div class="gtk"><b>' + say('Before you go', 'Prima di andare') + '</b>' + gl.map(([k, v]) => esc(k) + ': ' + esc(v)).join('<br>') + '</div>';
+        if (it && clean(it.where)) for (const { it: e } of shows.filter((y) => clean(y.it.where).toLowerCase().includes(clean(it.where).toLowerCase())).slice(0, 2))
+          h += '<a class="onh" href="' + esc(P + '?e=' + encodeURIComponent(e.slug || e.id) + ql) + '"><span>' + say('On here: ', 'Qui: ') + esc(cut(pick(e.title, lang), 80)) + ', ' + esc(cut(whenText(e, lang), 50)) + '</span></a>';
+        h += '<p class="acts">';
+        if (it) h += '<a class="go" href="' + esc(P + '?e=' + encodeURIComponent(it.slug || it.id) + ql) + '">' + say('Hours, tickets and directions', 'Orari, biglietti e indicazioni') + ' \u203a</a>';
+        else h += '<a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + esc(encodeURIComponent(s.place.q || s.place.where)) + '" target="_blank" rel="noopener">' + say('Directions', 'Indicazioni') + ' \u2197</a>';
+        return h + '</p></article>';
+      };
+      const num = new Map(stops.map((s, i) => [keyOf(s), i + 1]));
+      (x.periods || []).forEach((pd, i) => {
+        const here = stops.filter((s) => s.period === i + 1); if (!here.length) return;
+        out += '<h2 class="sh">' + esc(pick(pd, lang)) + '</h2>' + (x.periodText && x.periodText[i] ? '<p class="tper">' + esc(pick(x.periodText[i], lang)) + '</p>' : '') + here.map((s) => card(s, num.get(keyOf(s)))).join('');
+      });
+      const days = (x.days || []).map((dy) => ({ dy, l: (dy.stops || []).map((k) => byKey.get(k)).filter(Boolean) })).filter((y) => y.l.length);
+      if (days.length) {
+        out += '<h2 class="sh">' + esc(say('Walk it in two days', 'Il percorso a piedi in due giorni')) + '</h2>';
+        for (const { dy, l } of days) {
+          const q = (s) => { const it = s.id ? ix.get(s.id) : null; return it ? clean(pick(it.title, 'it')) + ', ' + clean(it.where) + ', Firenze' : s.place.q || s.place.where; };
+          const map = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + encodeURIComponent(q(l[0])) + '&destination=' + encodeURIComponent(q(l[l.length - 1])) + (l.length > 2 ? '&waypoints=' + encodeURIComponent(l.slice(1, -1).map(q).join('|')) : '');
+          out += '<div class="tday"><h3>' + esc(pick(dy.name, lang)) + '</h3><p>' + esc(pick(dy.text, lang)) + '</p><ol>' + l.map((s) => '<li><a href="#' + esc(keyOf(s)) + '">' + num.get(keyOf(s)) + '. ' + esc(clean(pick(s.title, lang)).split(':')[0]) + '</a></li>').join('') + '</ol><p class="acts"><a class="sec" href="' + esc(map) + '" target="_blank" rel="noopener">' + say('Walking route on the map', 'Percorso a piedi sulla mappa') + ' \u2197</a></p></div>';
+        }
+      }
+    } else if (t === 'rainy-day') {
       out += '</div>';
       const tom = t0 + 864e5, indoor = (it) => ['music', 'theatre', 'film', 'talks', 'church'].includes(it.cat) || it.kind === 'bar';
       out += '<h2>' + esc(say('Museums open today', 'Musei aperti oggi')) + ' (' + esc(dayName(t0)) + ')</h2>' + museumLists(t0, say('Open today', 'Aperti oggi'), say('Closed today', 'Chiusi oggi'));

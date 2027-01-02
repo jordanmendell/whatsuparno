@@ -221,5 +221,362 @@
         "Molti musei chiudono il 25 dicembre e il primo gennaio, e alcuni il 24 e il 31 o con orario ridotto: la pagina di ogni museo qui riporta i suoi giorni di chiusura. A Capodanno ci sono concerti gratuiti nelle piazze."
       ]
     }
+  },
+  "michelangelo": {
+    "en": {
+      "label": "Michelangelo",
+      "title": "Michelangelo in Florence: a tour of his work, place by place",
+      "desc": "See Michelangelo’s work across Florence in the order he made it: his teenage reliefs, David, the Doni Tondo, the Medici Chapels, the Laurentian Library and the Pietà he made for his own tomb. With live opening hours, tickets and a two-day walking route.",
+      "h1": "Michelangelo in Florence",
+      "intro": [
+        "He knew my Comedy by heart and wrote sonnets about me, so I have followed him closely. Florence has his work from every age, from the relief he carved at fifteen to the Pietà he took a hammer to at about eighty, spread over fourteen places within a half-hour walk.",
+        "Here they are in the order of his life, so you can watch him grow old. Hours are live, so you can see what is open today. At the bottom, the same stops as a two-day walk."
+      ]
+    },
+    "it": {
+      "label": "Michelangelo",
+      "title": "Michelangelo a Firenze: itinerario tra le sue opere, luogo per luogo",
+      "desc": "Le opere di Michelangelo a Firenze nell’ordine in cui le fece: i rilievi giovanili, il David, il Tondo Doni, le Cappelle Medicee, la Biblioteca Laurenziana e la Pietà per la sua tomba. Con orari aggiornati, biglietti e un percorso a piedi in due giorni.",
+      "h1": "Michelangelo a Firenze",
+      "intro": [
+        "Sapeva la mia Commedia a memoria e mi dedicò dei sonetti, così l’ho seguito da vicino. Firenze ha sue opere di ogni età, dal rilievo scolpito a quindici anni alla Pietà presa a martellate verso gli ottant’anni, sparse in quattordici luoghi a mezz’ora a piedi l’uno dall’altro.",
+        "Eccoli nell’ordine della sua vita, così lo vedi invecchiare. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in un percorso a piedi di due giorni."
+      ]
+    },
+    "checked": "2027-01",
+    "match": [
+      "michelangelo",
+      "buonarroti"
+    ],
+    "periods": [
+      {
+        "en": "1488–1500 · The young sculptor",
+        "it": "1488–1500 · Il giovane scultore"
+      },
+      {
+        "en": "1501–1508 · The David years",
+        "it": "1501–1508 · Gli anni del David"
+      },
+      {
+        "en": "1516–1534 · Working for the Medici",
+        "it": "1516–1534 · Al servizio dei Medici"
+      },
+      {
+        "en": "1534–1564 · Rome, and the way home",
+        "it": "1534–1564 · Roma, e il ritorno"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "Born in Caprese in 1475, raised in Florence. In ten years he went from apprentice to the man who carved the Pietà in Rome.",
+        "it": "Nato a Caprese nel 1475, cresciuto a Firenze. In dieci anni passò da apprendista all’autore della Pietà di Roma."
+      },
+      {
+        "en": "Back from Rome a celebrity, he made David, took on Leonardo, and was called away by Pope Julius II to paint the Sistine ceiling.",
+        "it": "Tornato da Roma famoso, fece il David, sfidò Leonardo e fu chiamato da papa Giulio II a dipingere la volta della Sistina."
+      },
+      {
+        "en": "Two Medici popes kept him in Florence building for the family, until the Republic rose against them and he took its side.",
+        "it": "Due papi Medici lo tennero a Firenze a costruire per la famiglia, finché la Repubblica si ribellò e lui si schierò con lei."
+      },
+      {
+        "en": "He left for good in 1534 and spent his last thirty years in Rome, on the Last Judgement and St Peter’s dome. Florence got him back in the end.",
+        "it": "Partì per sempre nel 1534 e passò gli ultimi trent’anni a Roma, tra il Giudizio universale e la cupola di San Pietro. Alla fine Firenze lo riebbe."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "palazzo-medici-riccardi",
+        "year": "1490–92",
+        "title": {
+          "en": "Palazzo Medici Riccardi: where Lorenzo took him in",
+          "it": "Palazzo Medici Riccardi: dove Lorenzo lo accolse"
+        },
+        "see": {
+          "en": "The house itself; the Magi Chapel he would have known; the kneeling windows on the corner, traditionally credited to him (1517)",
+          "it": "Il palazzo stesso; la Cappella dei Magi che conosceva bene; le finestre inginocchiate sull’angolo, attribuite per tradizione a lui (1517)"
+        },
+        "text": {
+          "en": "At thirteen he was an apprentice in Ghirlandaio’s workshop. Within a year Lorenzo the Magnificent had spotted him carving in the Medici sculpture garden at San Marco and brought him to live here, eating at the same table as the family’s philosophers and poets. Nothing he made in these rooms survives in them, but this is where the boy who said he had taken in chisels with his wet-nurse’s milk (she was a stonecutter’s wife) became an artist.",
+          "it": "A tredici anni era apprendista nella bottega del Ghirlandaio. Dopo un anno Lorenzo il Magnifico lo notò mentre scolpiva nel giardino mediceo di San Marco e lo portò a vivere qui, alla stessa tavola dei filosofi e dei poeti di casa. Di ciò che fece in queste stanze non resta nulla qui, ma è qui che il ragazzo che diceva di aver succhiato scalpelli col latte della balia (moglie di uno scalpellino) diventò un artista."
+        }
+      },
+      {
+        "period": 1,
+        "id": "casa-buonarroti",
+        "year": "c. 1490–92",
+        "title": {
+          "en": "Casa Buonarroti: his first two reliefs",
+          "it": "Casa Buonarroti: i suoi primi due rilievi"
+        },
+        "see": {
+          "en": "Madonna of the Stairs (about age 15) and the Battle of the Centaurs (about 17); his wooden model for the San Lorenzo façade; drawings",
+          "it": "Madonna della Scala (a circa 15 anni) e Battaglia dei Centauri (a circa 17); il modello in legno per la facciata di San Lorenzo; disegni"
+        },
+        "text": {
+          "en": "Start with the two marble panels he carved as a teenager in Lorenzo’s household: one quiet and flat, one a knot of fighting bodies. You can already see the whole of him in the second. He bought the houses here in 1508; his great-nephew turned it into a shrine to him, and it still keeps his drawings.",
+          "it": "Comincia dai due rilievi di marmo scolpiti da ragazzo in casa di Lorenzo: uno calmo e piatto, l’altro un groviglio di corpi in lotta. Nel secondo c’è già tutto lui. Comprò le case qui nel 1508; il pronipote la trasformò in un luogo in sua memoria, e custodisce ancora i suoi disegni."
+        }
+      },
+      {
+        "period": 1,
+        "key": "santo-spirito",
+        "place": {
+          "where": "Piazza Santo Spirito",
+          "q": "Basilica di Santo Spirito, Firenze"
+        },
+        "year": "1492–93",
+        "title": {
+          "en": "Santo Spirito: the crucifix he carved at 17",
+          "it": "Santo Spirito: il crocifisso scolpito a 17 anni"
+        },
+        "see": {
+          "en": "The painted wooden Crucifix, in the centre of the sacristy, so you can walk all the way round it",
+          "it": "Il Crocifisso in legno dipinto, al centro della sagrestia, così puoi girargli intorno"
+        },
+        "text": {
+          "en": "After Lorenzo died, the prior of Santo Spirito let the young man study corpses in the convent’s hospital, and he thanked him with this slender, naked Christ. It is the gentlest thing he ever made. The church is free; the sacristy is on the museum route through the cloisters, Monday to Saturday 10am–6pm and Sunday afternoons from 2pm, last ticket 5:30pm (Ministry of Culture page, checked January 2027).",
+          "it": "Morto Lorenzo, il priore di Santo Spirito permise al giovane di studiare l’anatomia sui cadaveri dell’ospedale del convento, e lui lo ringraziò con questo Cristo nudo e sottile. È la cosa più delicata che abbia mai fatto. La chiesa è gratuita; la sagrestia fa parte del percorso museale dei chiostri, dal lunedì al sabato 10–18 e la domenica dalle 14, ultimo biglietto alle 17:30 (sito del Ministero della Cultura, controllato a gennaio 2027)."
+        }
+      },
+      {
+        "period": 1,
+        "id": "museo-bargello",
+        "year": "1496–1540",
+        "title": {
+          "en": "Bargello: Bacchus, and three more",
+          "it": "Bargello: il Bacco, e altri tre"
+        },
+        "see": {
+          "en": "Drunken Bacchus (carved in Rome at 21), the Pitti Tondo, David-Apollo, and the late bust of Brutus, all in the ground-floor Michelangelo room",
+          "it": "Il Bacco ebbro (scolpito a Roma a 21 anni), il Tondo Pitti, il David-Apollo e il tardo busto di Bruto, tutti nella sala di Michelangelo al pianterreno"
+        },
+        "text": {
+          "en": "One room that spans forty years. Bacchus sways, drunk, with a satyr stealing his grapes: his first life-size statue, made for a Roman cardinal who turned it down. Brutus, from around 1540, is the work of an old republican in exile. Also in the room: work by the sculptors who came after him, which shows how far he changed everything.",
+          "it": "Una sola sala che copre quarant’anni. Il Bacco barcolla ubriaco, con un satiro che gli ruba l’uva: la sua prima statua a grandezza naturale, fatta per un cardinale romano che la rifiutò. Il Bruto, del 1540 circa, è l’opera di un vecchio repubblicano in esilio. Nella stessa sala, i lavori degli scultori venuti dopo di lui: si vede quanto cambiò tutto."
+        }
+      },
+      {
+        "period": 2,
+        "id": "galleria-accademia",
+        "year": "1501–04",
+        "title": {
+          "en": "Accademia: David, and the Prisoners",
+          "it": "Accademia: il David e i Prigioni"
+        },
+        "see": {
+          "en": "David (1501–04); the four unfinished Prisoners and St Matthew, still half inside the block",
+          "it": "Il David (1501–04); i quattro Prigioni incompiuti e il San Matteo, ancora mezzi dentro il blocco"
+        },
+        "text": {
+          "en": "He was 26 when the cathedral gave him a huge block that another sculptor had botched and left in the yard for forty years. Three years later the city decided to stand the result outside the town hall, a young giant-killer facing its enemies. Walk up the hall of the Prisoners slowly: they show you how he worked, pulling figures out of the stone from the front, like lifting them out of water.",
+          "it": "Aveva 26 anni quando l’Opera del Duomo gli affidò un enorme blocco rovinato da un altro scultore e lasciato nel cortile per quarant’anni. Tre anni dopo la città decise di metterlo davanti al palazzo del governo: un giovane che abbatte i giganti, rivolto verso i nemici. Percorri piano la galleria dei Prigioni: mostrano come lavorava, tirando fuori le figure dal davanti, come se le sollevasse dall’acqua."
+        }
+      },
+      {
+        "period": 2,
+        "key": "piazza-della-signoria",
+        "place": {
+          "where": "Piazza della Signoria",
+          "q": "Piazza della Signoria, Firenze"
+        },
+        "free": true,
+        "year": "1504",
+        "title": {
+          "en": "Piazza della Signoria: where David stood",
+          "it": "Piazza della Signoria: dove stava il David"
+        },
+        "see": {
+          "en": "The marble copy by the door of Palazzo Vecchio, on the spot where the original stood from 1504 to 1873",
+          "it": "La copia in marmo accanto alla porta di Palazzo Vecchio, nel punto dove l’originale restò dal 1504 al 1873"
+        },
+        "text": {
+          "en": "It took four days and forty men to drag David here from the cathedral workshop. He stood in the open for nearly 370 years, lost an arm in a riot in 1527 and was only moved indoors to save him from the weather. See the copy here, in the open air where the city chose to put him, then the original in the Accademia.",
+          "it": "Ci vollero quattro giorni e quaranta uomini per trascinare il David fin qui dal cantiere del Duomo. Restò all’aperto per quasi 370 anni, perse un braccio in un tumulto nel 1527 e fu portato al chiuso solo per salvarlo dalle intemperie. Guarda la copia qui, all’aria aperta dove la città volle metterlo, poi l’originale all’Accademia."
+        }
+      },
+      {
+        "period": 2,
+        "id": "palazzo-vecchio",
+        "year": "1504 and 1530s",
+        "title": {
+          "en": "Palazzo Vecchio: the battle he never painted",
+          "it": "Palazzo Vecchio: la battaglia mai dipinta"
+        },
+        "see": {
+          "en": "The Genius of Victory in the Hall of the Five Hundred; the walls where he and Leonardo were to paint rival battles",
+          "it": "Il Genio della Vittoria nel Salone dei Cinquecento; le pareti dove lui e Leonardo dovevano dipingere due battaglie rivali"
+        },
+        "text": {
+          "en": "In 1504 the Republic set its two great men against each other in this hall: Leonardo painting one battle, Michelangelo the other. Neither finished; Michelangelo only got as far as his drawing before the Pope called him to Rome. What you can see is the Genius of Victory, a twisting young man kneeling on an old one, carved for the Pope’s tomb and brought here after his death.",
+          "it": "Nel 1504 la Repubblica mise i suoi due grandi uno contro l’altro in questa sala: Leonardo a dipingere una battaglia, Michelangelo l’altra. Nessuno dei due finì; Michelangelo arrivò solo al cartone prima che il papa lo chiamasse a Roma. Quello che si vede è il Genio della Vittoria, un giovane che si torce inginocchiato su un vecchio, scolpito per la tomba del papa e portato qui dopo la sua morte."
+        }
+      },
+      {
+        "period": 2,
+        "id": "uffizi",
+        "year": "c. 1505–07",
+        "title": {
+          "en": "Uffizi: the Doni Tondo",
+          "it": "Uffizi: il Tondo Doni"
+        },
+        "see": {
+          "en": "The Holy Family (Doni Tondo), his only finished panel painting in Florence, still in the frame he is thought to have designed",
+          "it": "La Sacra Famiglia (Tondo Doni), l’unico suo dipinto su tavola finito a Firenze, ancora nella cornice che si pensa abbia disegnato lui"
+        },
+        "text": {
+          "en": "He thought of himself as a sculptor, not a painter, and painted this round picture for a wealthy merchant, Agnolo Doni, probably for his wedding. The colours are hard and bright, the bodies carved more than painted, and the naked young men in the background look forward to the Sistine ceiling he started a year or two later.",
+          "it": "Si considerava scultore, non pittore, e dipinse questa tavola rotonda per un ricco mercante, Agnolo Doni, probabilmente per le sue nozze. I colori sono duri e accesi, i corpi più scolpiti che dipinti, e i giovani nudi sullo sfondo anticipano la volta della Sistina, cominciata un anno o due dopo."
+        }
+      },
+      {
+        "period": 3,
+        "id": "basilica-san-lorenzo",
+        "year": "1516–32",
+        "title": {
+          "en": "San Lorenzo: the façade that never was",
+          "it": "San Lorenzo: la facciata mai fatta"
+        },
+        "see": {
+          "en": "The bare brick front (his marble façade was cancelled in 1520; the model is in Casa Buonarroti); inside, the relics balcony he designed over the main door",
+          "it": "La facciata in mattoni grezzi (la sua in marmo fu annullata nel 1520; il modello è a Casa Buonarroti); dentro, la tribuna delle reliquie da lui progettata sopra la porta"
+        },
+        "text": {
+          "en": "The Medici pope gave him the family church to finish and he spent years in the quarries choosing marble for a front that was then called off. He was furious. Stand outside and imagine it, then turn round inside: the small balcony above the entrance, for showing relics to the crowd, is his.",
+          "it": "Il papa Medici gli affidò la chiesa di famiglia e lui passò anni nelle cave a scegliere il marmo per una facciata che poi fu annullata. Ne fu furioso. Fermati fuori e immaginala, poi voltati dentro: la piccola tribuna sopra l’ingresso, per mostrare le reliquie alla folla, è sua."
+        }
+      },
+      {
+        "period": 3,
+        "id": "biblioteca-laurenziana",
+        "year": "1524–59",
+        "title": {
+          "en": "Laurentian Library: the staircase",
+          "it": "Biblioteca Laurenziana: lo scalone"
+        },
+        "see": {
+          "en": "The vestibule and its staircase that pours down like lava, and the long reading room with the desks he designed",
+          "it": "Il vestibolo e lo scalone che scende come lava, e la lunga sala di lettura con i banchi da lui disegnati"
+        },
+        "text": {
+          "en": "Architects still come to stare at this entrance hall: columns sunk into the walls, brackets holding nothing up, a staircase that seems to flow out of the room above. He had left for Rome before it was built and sent instructions by letter. Open weekday mornings only, so plan it first.",
+          "it": "Gli architetti vengono ancora a guardare questo vestibolo: colonne incassate nei muri, mensole che non reggono niente, uno scalone che sembra colare dalla sala di sopra. Era già partito per Roma quando fu costruito e mandò le istruzioni per lettera. Aperta solo le mattine dei giorni feriali: mettila per prima."
+        }
+      },
+      {
+        "period": 3,
+        "id": "cappelle-medicee",
+        "year": "1520–34",
+        "title": {
+          "en": "Medici Chapels: the New Sacristy",
+          "it": "Cappelle Medicee: la Sagrestia Nuova"
+        },
+        "see": {
+          "en": "The tombs of two Medici dukes with Night, Day, Dawn and Dusk; the Medici Madonna; the small room below with charcoal drawings on the walls (booking only)",
+          "it": "Le tombe di due duchi Medici con Notte, Giorno, Aurora e Crepuscolo; la Madonna Medici; la stanzetta sotto con disegni a carboncino sui muri (solo su prenotazione)"
+        },
+        "text": {
+          "en": "The only place where his building and his sculpture are his together: he designed the room and carved the figures in it. Night sleeps with an owl under her leg; Day glares over his shoulder, face still rough. In 1530, after the Republic fell, he is thought to have hidden for weeks in a room under this chapel and drawn on its walls; it opened to visitors in 2023, four at a time.",
+          "it": "È l’unico luogo in cui architettura e scultura sono entrambe sue: disegnò la stanza e scolpì le figure. La Notte dorme con una civetta sotto la gamba; il Giorno guarda di sbieco, il volto ancora sbozzato. Nel 1530, caduta la Repubblica, si pensa che si sia nascosto per settimane in una stanza sotto questa cappella, disegnando sui muri; è aperta al pubblico dal 2023, quattro persone alla volta."
+        }
+      },
+      {
+        "period": 3,
+        "key": "piazzale-michelangelo",
+        "place": {
+          "where": "Piazzale Michelangelo",
+          "q": "Piazzale Michelangelo, Firenze"
+        },
+        "free": true,
+        "year": "1529",
+        "title": {
+          "en": "Piazzale Michelangelo and San Miniato: the walls he built",
+          "it": "Piazzale Michelangelo e San Miniato: le mura che costruì"
+        },
+        "see": {
+          "en": "The bronze copies of David and the Medici Chapel figures (1870s); above, the walls around San Miniato he raised in the 1529 siege",
+          "it": "Le copie in bronzo del David e delle figure delle Cappelle Medicee (anni 1870); più su, le mura intorno a San Miniato che alzò durante l’assedio del 1529"
+        },
+        "text": {
+          "en": "When the Pope’s and the Emperor’s armies came for the Republic in 1529, the city made him head of its fortifications. He threw up earth ramparts around San Miniato and, as the story goes, hung mattresses down the bell tower to take the cannonballs. The square named after him came 340 years later. Come at sunset, then walk up the steps to San Miniato.",
+          "it": "Quando nel 1529 gli eserciti del papa e dell’imperatore marciarono contro la Repubblica, la città lo nominò capo delle fortificazioni. Alzò bastioni di terra intorno a San Miniato e, si racconta, fece calare materassi dal campanile per attutire le cannonate. La piazza che porta il suo nome arrivò 340 anni dopo. Vieni al tramonto, poi sali le scale fino a San Miniato."
+        }
+      },
+      {
+        "period": 4,
+        "id": "museo-opera-duomo",
+        "year": "c. 1547–55",
+        "title": {
+          "en": "Duomo Museum: the Pietà he made for his own tomb",
+          "it": "Museo dell’Opera del Duomo: la Pietà per la sua tomba"
+        },
+        "see": {
+          "en": "The Florentine (Bandini) Pietà, in its own room; the hooded Nicodemus at the top is thought to be his self-portrait",
+          "it": "La Pietà Bandini, in una sala tutta sua; il Nicodemo incappucciato in alto è ritenuto il suo autoritratto"
+        },
+        "text": {
+          "en": "Carved in Rome in his seventies, for his own grave. He grew frustrated, broke off Christ’s left leg with a hammer and gave the rest away; a pupil patched it up. Look up at Nicodemus holding everyone together: it is an old man’s face, and most people think it is his own. Cleaned in 2019–21, it is the best room in the museum.",
+          "it": "Scolpita a Roma dopo i settant’anni, per la sua tomba. Insoddisfatto, spezzò a martellate la gamba sinistra di Cristo e regalò il resto; un allievo la rimise insieme. Guarda in alto il Nicodemo che regge tutti: è il volto di un vecchio, e quasi tutti credono sia il suo. Restaurata nel 2019–21, è la sala migliore del museo."
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-croce",
+        "year": "1564",
+        "title": {
+          "en": "Santa Croce: he came home",
+          "it": "Santa Croce: il ritorno a casa"
+        },
+        "see": {
+          "en": "His tomb, designed by Vasari, first on the right as you enter, with Painting, Sculpture and Architecture mourning him",
+          "it": "La sua tomba, disegnata dal Vasari, la prima a destra entrando, con Pittura, Scultura e Architettura che lo piangono"
+        },
+        "text": {
+          "en": "He left Florence in 1534 and never came back alive. When he died in Rome at 88 his nephew had the body smuggled out in a bale of goods, and the whole city turned out for the funeral. He wanted to lie where, on Judgement Day, the first thing he would see through the open doors was the Duomo. End your tour here; Casa Buonarroti is four minutes away.",
+          "it": "Lasciò Firenze nel 1534 e non ci tornò più da vivo. Quando morì a Roma a 88 anni, il nipote fece uscire il corpo di nascosto, imballato come una merce, e tutta la città venne al funerale. Voleva riposare dove, il giorno del Giudizio, la prima cosa vista dalle porte aperte fosse la cupola. Chiudi qui il giro: Casa Buonarroti è a quattro minuti."
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · North: David and the Medici",
+          "it": "Giorno 1 · Nord: il David e i Medici"
+        },
+        "stops": [
+          "galleria-accademia",
+          "biblioteca-laurenziana",
+          "basilica-san-lorenzo",
+          "cappelle-medicee",
+          "palazzo-medici-riccardi",
+          "museo-opera-duomo"
+        ],
+        "text": {
+          "en": "Tuesday, Thursday or Friday (Palazzo Medici Riccardi closes on Wednesdays). Accademia at opening (book the 8:15 slot), then the Laurentian Library before it shuts at 1:30pm, San Lorenzo, lunch at the Mercato Centrale, the Medici Chapels, Palazzo Medici Riccardi, and the Pietà in the Duomo Museum to end. All within ten minutes’ walk of each other.",
+          "it": "Martedì, giovedì o venerdì (Palazzo Medici Riccardi il mercoledì è chiuso). Accademia all’apertura (prenota il turno delle 8:15), poi la Biblioteca Laurenziana prima che chiuda alle 13:30, San Lorenzo, pranzo al Mercato Centrale, le Cappelle Medicee, Palazzo Medici Riccardi e per finire la Pietà al Museo dell’Opera. Tutto a dieci minuti a piedi."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · South: the Signoria to Santa Croce, sunset across the river",
+          "it": "Giorno 2 · Sud: dalla Signoria a Santa Croce, tramonto oltrarno"
+        },
+        "stops": [
+          "uffizi",
+          "piazza-della-signoria",
+          "palazzo-vecchio",
+          "museo-bargello",
+          "casa-buonarroti",
+          "santa-croce",
+          "santo-spirito",
+          "piazzale-michelangelo"
+        ],
+        "text": {
+          "en": "Any day but Monday (Uffizi and Bargello) or Tuesday (Casa Buonarroti); on Thursdays Palazzo Vecchio closes at 2pm. Uffizi first, then the Piazza and Palazzo Vecchio, the Bargello, Casa Buonarroti and Santa Croce. Cross to Santo Spirito for the crucifix, then climb to Piazzale Michelangelo for sunset.",
+          "it": "Qualsiasi giorno tranne il lunedì (Uffizi e Bargello) o il martedì (Casa Buonarroti); il giovedì Palazzo Vecchio chiude alle 14. Prima gli Uffizi, poi la piazza e Palazzo Vecchio, il Bargello, Casa Buonarroti e Santa Croce. Attraversa l’Arno per il crocifisso di Santo Spirito, poi sali al Piazzale Michelangelo per il tramonto."
+        }
+      }
+    ]
   }
 }

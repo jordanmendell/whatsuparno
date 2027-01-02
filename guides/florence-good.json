@@ -1147,5 +1147,38 @@
         "Bastano circa 30 minuti. Non c'è ascensore."
       ]
     ]
+  },
+  "cappelle-medicee": {
+    "src": [
+      "https://bargellomusei.it/en/museum/cappelle-medicee/"
+    ],
+    "en": [
+      [
+        "tickets",
+        "Booking is optional (€4)."
+      ],
+      [
+        "entry",
+        "40 minutes before closing."
+      ],
+      [
+        "tip",
+        "Michelangelo’s secret room under the New Sacristy is by booking only: 15-minute visits, four people at a time, down 12 narrow steps, no children under 10 (+39 055 294883)."
+      ]
+    ],
+    "it": [
+      [
+        "tickets",
+        "Prenotazione facoltativa (4 €)."
+      ],
+      [
+        "entry",
+        "40 minuti prima della chiusura."
+      ],
+      [
+        "tip",
+        "La stanza segreta di Michelangelo sotto la Sagrestia Nuova si visita solo su prenotazione: 15 minuti, quattro persone alla volta, 12 gradini stretti, non ammessi bambini sotto i 10 anni (+39 055 294883)."
+      ]
+    ]
   }
 }
