@@ -758,5 +758,504 @@
       "en": "Walk it in two days",
       "it": "Il percorso a piedi in due giorni"
     }
+  },
+  "leonardo": {
+    "en": {
+      "label": "Leonardo tour",
+      "title": "Leonardo da Vinci in Florence: a tour of his work, place by place",
+      "desc": "Follow Leonardo da Vinci through Florence in the order of his life: Verrocchio’s workshop, the Annunciation and Adoration at the Uffizi, the lost Battle of Anghiari in Palazzo Vecchio, and a day trip to Vinci. With live opening hours, tickets and walking routes.",
+      "h1": "Leonardo da Vinci in Florence",
+      "intro": [
+        "He was born more than a century after I died, in a hill town a day’s walk from here, and this city made him: it trained him, paid him, doubted him and let him go. Few of his finished works stayed behind, so this tour is as much about the places where he worked, argued and was talked about as about the paintings.",
+        "The stops are in the order of his life. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days in Florence and one day in Vinci."
+      ]
+    },
+    "it": {
+      "label": "Tour di Leonardo",
+      "title": "Leonardo da Vinci a Firenze: itinerario tra le sue opere, luogo per luogo",
+      "desc": "Leonardo da Vinci a Firenze nell’ordine della sua vita: la bottega del Verrocchio, l’Annunciazione e l’Adorazione agli Uffizi, la perduta Battaglia di Anghiari in Palazzo Vecchio e una gita a Vinci. Con orari aggiornati, biglietti e percorsi a piedi.",
+      "h1": "Leonardo da Vinci a Firenze",
+      "intro": [
+        "Nacque più di un secolo dopo la mia morte, in un paese di collina a una giornata di cammino da qui, e fu questa città a farlo: lo formò, lo pagò, dubitò di lui e lo lasciò andare. Delle sue opere finite qui ne sono rimaste poche, così questo itinerario è fatto tanto dei luoghi dove lavorò, discusse e fece parlare di sé quanto dei dipinti.",
+        "Le tappe seguono l’ordine della sua vita. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe come due giornate a piedi a Firenze e una a Vinci."
+      ]
+    },
+    "image": {
+      "src": "/guides/leonardo-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/leonardo-share.jpg",
+      "alt": {
+        "en": "Portrait of Leonardo da Vinci, long-bearded in a dark cap, from a 1786 print",
+        "it": "Ritratto di Leonardo da Vinci con la lunga barba e il berretto scuro, da una stampa del 1786"
+      },
+      "credit": {
+        "en": "Leonardo in old age, from an English print of 1786 (aquatint and etching). The Metropolitan Museum of Art, public domain.",
+        "it": "Leonardo da vecchio, da una stampa inglese del 1786 (acquatinta e acquaforte). The Metropolitan Museum of Art, pubblico dominio."
+      },
+      "href": "https://www.metmuseum.org/art/collection/search/411913"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "A tour of his Florence, place by place, in the order of his life",
+      "it": "Un itinerario nella sua Firenze, luogo per luogo, nell’ordine della sua vita"
+    },
+    "facts": {
+      "en": [
+        "12 stops",
+        "1452–1519",
+        "2 days on foot + Vinci"
+      ],
+      "it": [
+        "12 tappe",
+        "1452–1519",
+        "2 giorni a piedi + Vinci"
+      ]
+    },
+    "tlHead": {
+      "en": "His life, and his Florence years, at a glance",
+      "it": "La sua vita, e gli anni fiorentini, in breve"
+    },
+    "bounds": [
+      1477,
+      1500,
+      1508
+    ],
+    "timeline": [
+      {
+        "y": 1452,
+        "t": {
+          "en": "Born in Vinci, 15 April",
+          "it": "Nasce a Vinci, 15 aprile"
+        },
+        "key": "anchiano"
+      },
+      {
+        "y": 1471,
+        "t": {
+          "en": "Verrocchio’s workshop raises the ball on the Duomo",
+          "it": "La bottega del Verrocchio issa la palla sul Duomo"
+        },
+        "key": "duomo-ball"
+      },
+      {
+        "y": 1472,
+        "t": {
+          "en": "Joins the painters’ guild; the Annunciation",
+          "it": "Entra nella compagnia dei pittori; l’Annunciazione"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1475,
+        "t": {
+          "en": "Paints an angel in Verrocchio’s Baptism",
+          "it": "Dipinge un angelo nel Battesimo del Verrocchio"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1479,
+        "t": {
+          "en": "Sketches a hanged Pazzi conspirator",
+          "it": "Disegna un congiurato dei Pazzi impiccato"
+        },
+        "key": "museo-bargello"
+      },
+      {
+        "y": 1481,
+        "t": {
+          "en": "Adoration of the Magi, left unfinished",
+          "it": "Adorazione dei Magi, lasciata incompiuta"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1482,
+        "t": {
+          "en": "Sent to Milan with a silver lyre",
+          "it": "Mandato a Milano con una lira d’argento"
+        },
+        "key": "palazzo-medici-riccardi"
+      },
+      {
+        "y": 1500,
+        "t": {
+          "en": "Back in Florence, lodging with the Servite friars",
+          "it": "Di nuovo a Firenze, ospite dei frati serviti"
+        },
+        "key": "santissima-annunziata"
+      },
+      {
+        "y": 1503,
+        "t": {
+          "en": "Mona Lisa begun; the Anghiari cartoon",
+          "it": "Inizia la Gioconda; il cartone di Anghiari"
+        },
+        "key": "santa-maria-novella"
+      },
+      {
+        "y": 1504,
+        "t": {
+          "en": "Helps decide where David will stand",
+          "it": "Decide con altri dove mettere il David"
+        },
+        "key": "museo-opera-duomo"
+      },
+      {
+        "y": 1505,
+        "t": {
+          "en": "Paints the Battle of Anghiari on the wall",
+          "it": "Dipinge la Battaglia di Anghiari sul muro"
+        },
+        "key": "palazzo-vecchio"
+      },
+      {
+        "y": 1508,
+        "t": {
+          "en": "Helps Rustici with the Baptistery bronzes, then leaves",
+          "it": "Aiuta Rustici con i bronzi del Battistero, poi parte"
+        },
+        "key": "museo-opera-duomo"
+      },
+      {
+        "y": 1516,
+        "t": {
+          "en": "Leaves Italy for France",
+          "it": "Lascia l’Italia per la Francia"
+        }
+      },
+      {
+        "y": 1519,
+        "t": {
+          "en": "Dies at Amboise, 2 May",
+          "it": "Muore ad Amboise, 2 maggio"
+        }
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "da vinci",
+      "leonardesc",
+      "leonardian"
+    ],
+    "showsHead": {
+      "en": "Leonardo exhibitions, now and coming up",
+      "it": "Mostre su Leonardo, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days, plus a day in Vinci",
+      "it": "Il percorso in due giorni a piedi, più una giornata a Vinci"
+    },
+    "periods": [
+      {
+        "en": "1452–1476 · Vinci, and Verrocchio’s workshop",
+        "it": "1452–1476 · Vinci e la bottega del Verrocchio"
+      },
+      {
+        "en": "1477–1499 · His own master, then Milan",
+        "it": "1477–1499 · Maestro in proprio, poi Milano"
+      },
+      {
+        "en": "1500–1508 · The return: Anne, Lisa and a battle",
+        "it": "1500–1508 · Il ritorno: Sant’Anna, la Gioconda e una battaglia"
+      },
+      {
+        "en": "1508–1519 · After Florence, and where to find him now",
+        "it": "1508–1519 · Dopo Firenze, e dove trovarlo oggi"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "The illegitimate son of a Florentine notary, he grew up in Vinci and was apprenticed in his teens to Andrea del Verrocchio, the busiest workshop in town: sculpture, painting, goldwork, even engineering.",
+        "it": "Figlio naturale di un notaio fiorentino, crebbe a Vinci e da ragazzo entrò nella bottega di Andrea del Verrocchio, la più attiva della città: scultura, pittura, oreficeria, perfino ingegneria."
+      },
+      {
+        "en": "He set up on his own, took big commissions and finished few of them. Around 1482, aged thirty, he left for the Sforza court in Milan, where he painted the Last Supper. He stayed eighteen years.",
+        "it": "Si mise in proprio, prese grandi commissioni e ne finì poche. Intorno al 1482, a trent’anni, partì per la corte degli Sforza a Milano, dove dipinse il Cenacolo. Ci restò diciotto anni."
+      },
+      {
+        "en": "When the French took Milan he came home famous. In eight years here he drew the Saint Anne, began the Mona Lisa and was given the largest wall in Florence to paint, beside the young Michelangelo.",
+        "it": "Quando i francesi presero Milano tornò a casa famoso. In otto anni qui disegnò la Sant’Anna, iniziò la Gioconda ed ebbe da dipingere la parete più grande di Firenze, accanto al giovane Michelangelo."
+      },
+      {
+        "en": "Milan again, then Rome, then France as the guest of King Francis I. He never came back to live here. What Florence keeps of his later mind is in models of his machines, and in the hills where he was born.",
+        "it": "Di nuovo Milano, poi Roma, poi la Francia ospite del re Francesco I. Non tornò più a vivere qui. Della sua mente matura Firenze conserva i modelli delle macchine, e le colline dove nacque."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "orsanmichele",
+        "year": "1467–83",
+        "title": {
+          "en": "Orsanmichele: Verrocchio’s Doubting Thomas",
+          "it": "Orsanmichele: l’Incredulità di San Tommaso del Verrocchio"
+        },
+        "text": {
+          "en": "This is the best place to stand inside his master’s world. Verrocchio’s workshop spent sixteen years on this bronze group for the merchants’ guild niche, exactly the years the boy from Vinci was learning there. Nobody can point to his hand in it, but he watched the casting, and the way Thomas steps out of the niche towards us is the kind of movement he spent his life drawing.",
+          "it": "È il posto migliore per entrare nel mondo del suo maestro. La bottega del Verrocchio lavorò sedici anni a questo gruppo in bronzo per la nicchia del Tribunale della Mercanzia, proprio gli anni in cui il ragazzo di Vinci vi imparava il mestiere. Nessuno sa indicare la sua mano, ma assistette alla fusione, e il modo in cui Tommaso esce dalla nicchia verso di noi è il movimento che passò la vita a disegnare."
+        },
+        "see": {
+          "en": "The original bronze, now kept indoors (a copy stands in the niche outside, on Via dei Calzaiuoli); the other guild statues by Donatello and Ghiberti around it",
+          "it": "Il bronzo originale, oggi conservato all’interno (nella nicchia su via dei Calzaiuoli c’è una copia); le altre statue delle Arti di Donatello e Ghiberti intorno"
+        }
+      },
+      {
+        "period": 1,
+        "key": "duomo-ball",
+        "place": {
+          "where": "Piazza del Duomo",
+          "q": "Cattedrale di Santa Maria del Fiore, Firenze"
+        },
+        "free": true,
+        "year": "1471",
+        "title": {
+          "en": "The Duomo lantern: the ball his workshop raised",
+          "it": "La lanterna del Duomo: la palla issata dalla sua bottega"
+        },
+        "text": {
+          "en": "In May 1471 Verrocchio’s workshop hoisted a gilded copper ball, some two metres across, onto the top of Brunelleschi’s dome, using Brunelleschi’s own hoists. Leonardo was about nineteen. Decades later he still reminded himself in a notebook of how the ball’s pieces were soldered. Lightning knocked it down in 1601; the one up there now is its replacement. Look up from the piazza for free, or climb the dome (separate ticket) to stand just under it.",
+          "it": "Nel maggio 1471 la bottega del Verrocchio issò in cima alla cupola del Brunelleschi una palla di rame dorato di circa due metri, usando le macchine dello stesso Brunelleschi. Leonardo aveva circa diciannove anni. Decenni dopo, in un taccuino, si annotava ancora come erano state saldate le parti della palla. Un fulmine la fece cadere nel 1601; quella che vedi oggi è la sostituta. Guardala dalla piazza gratis, o sali sulla cupola (biglietto a parte) per arrivarle quasi sotto."
+        },
+        "see": {
+          "en": "The golden ball and cross above the lantern; inside the Duomo Museum, Brunelleschi’s lifting machines that the workshop borrowed",
+          "it": "La palla dorata e la croce sopra la lanterna; al Museo dell’Opera, le macchine del Brunelleschi che la bottega prese in prestito"
+        }
+      },
+      {
+        "period": 1,
+        "id": "museo-bargello",
+        "year": "c. 1470s–1479",
+        "title": {
+          "en": "Bargello: Verrocchio’s David, and a hanging he drew",
+          "it": "Bargello: il David del Verrocchio e un’impiccagione che disegnò"
+        },
+        "text": {
+          "en": "Verrocchio’s bronze David is a slim, pleased-with-himself teenager, and an old Florentine story says the model was his apprentice Leonardo. It cannot be proved, and I like it anyway. The building has a darker link. After the Pazzi conspiracy, one of the killers of Giuliano de’ Medici, Bernardo Bandini Baroncelli, was caught in Constantinople and hanged from a window here on 29 December 1479. Leonardo stood below and drew him, noting the colours of his clothes in the margin. The drawing is in Bayonne.",
+          "it": "Il David in bronzo del Verrocchio è un ragazzo esile e soddisfatto di sé, e una vecchia storia fiorentina vuole che il modello fosse il suo apprendista Leonardo. Non si può dimostrare, ma mi piace lo stesso. Il palazzo ha anche un legame più cupo. Dopo la congiura dei Pazzi, uno degli assassini di Giuliano de’ Medici, Bernardo Bandini Baroncelli, fu catturato a Costantinopoli e impiccato a una finestra di qui il 29 dicembre 1479. Leonardo era sotto e lo disegnò, annotando a margine i colori dei suoi abiti. Il disegno è a Bayonne."
+        },
+        "see": {
+          "en": "Verrocchio’s David and his marble Lady with a Bunch of Flowers, often compared with Leonardo’s portrait of Ginevra de’ Benci; the courtyard windows",
+          "it": "Il David del Verrocchio e la sua Dama col mazzolino in marmo, spesso accostata al ritratto di Ginevra de’ Benci di Leonardo; le finestre sul cortile"
+        }
+      },
+      {
+        "period": 1,
+        "id": "uffizi",
+        "year": "c. 1472–1481",
+        "title": {
+          "en": "Uffizi: the Annunciation, the Baptism and the Adoration",
+          "it": "Uffizi: l’Annunciazione, il Battesimo e l’Adorazione"
+        },
+        "text": {
+          "en": "The only room in Florence with his paintings, and it holds three. The Annunciation, painted in his early twenties, already has his soft distances and a lectern copied from a Verrocchio tomb. In Verrocchio’s Baptism of Christ he painted the kneeling angel on the left; Vasari says the master saw it and never painted again. The Adoration of the Magi, ordered by the monks of San Donato a Scopeto in 1481, is still brown underdrawing, a crowd of astonished faces he walked away from when he left for Milan. Cleaned in 2017, you can read every line.",
+          "it": "L’unica sala di Firenze con i suoi dipinti, e ne ha tre. L’Annunciazione, dipinta poco dopo i vent’anni, ha già le sue lontananze morbide e un leggio copiato da una tomba del Verrocchio. Nel Battesimo di Cristo del Verrocchio dipinse l’angelo inginocchiato a sinistra; Vasari racconta che il maestro lo vide e non dipinse più. L’Adorazione dei Magi, ordinata dai monaci di San Donato a Scopeto nel 1481, è ancora un disegno preparatorio bruno, una folla di volti stupiti che abbandonò partendo per Milano. Restaurata nel 2017, se ne legge ogni linea."
+        },
+        "see": {
+          "en": "The Leonardo room: the angel in profile in the Baptism; the rocks and trees behind the Annunciation; the horses and ruins at the back of the Adoration",
+          "it": "La sala di Leonardo: l’angelo di profilo nel Battesimo; le rocce e gli alberi dietro l’Annunciazione; i cavalli e le rovine sullo sfondo dell’Adorazione"
+        }
+      },
+      {
+        "period": 2,
+        "id": "palazzo-medici-riccardi",
+        "year": "1482",
+        "title": {
+          "en": "Palazzo Medici Riccardi: Lorenzo sends him away",
+          "it": "Palazzo Medici Riccardi: Lorenzo lo manda via"
+        },
+        "text": {
+          "en": "An early anonymous biographer says the young Leonardo spent time with Lorenzo the Magnificent and worked in the Medici sculpture garden at San Marco. It is the same source that says that around 1482 Lorenzo sent him to Milan with a musician friend to present a silver lyre, shaped like a horse’s skull, to Ludovico Sforza. Whether it was a gift or a way to be rid of an unreliable genius, he stayed eighteen years. This was Lorenzo’s house.",
+          "it": "Un antico biografo anonimo racconta che il giovane Leonardo frequentò Lorenzo il Magnifico e lavorò nel giardino mediceo di San Marco. È la stessa fonte a dire che intorno al 1482 Lorenzo lo mandò a Milano con un amico musicista a presentare a Ludovico Sforza una lira d’argento a forma di teschio di cavallo. Regalo o modo elegante di liberarsi di un genio poco affidabile, a Milano restò diciotto anni. Questa era la casa di Lorenzo."
+        },
+        "see": {
+          "en": "The courtyard and garden as Lorenzo knew them; Benozzo Gozzoli’s Magi Chapel, painted when Leonardo was a boy",
+          "it": "Il cortile e il giardino come li conobbe Lorenzo; la Cappella dei Magi di Benozzo Gozzoli, dipinta quando Leonardo era bambino"
+        }
+      },
+      {
+        "period": 3,
+        "key": "santissima-annunziata",
+        "place": {
+          "where": "Piazza della Santissima Annunziata",
+          "q": "Basilica della Santissima Annunziata, Firenze"
+        },
+        "year": "1500–01",
+        "title": {
+          "en": "Santissima Annunziata: the friars’ guest, and the crowds",
+          "it": "Santissima Annunziata: ospite dei frati, e la folla"
+        },
+        "text": {
+          "en": "Back from Milan at forty-eight, he lodged with the Servite friars here. His father, Ser Piero, had long been their notary. They asked for an altarpiece; he gave them a cartoon of the Virgin, Saint Anne and the Child instead, and Vasari says men and women, young and old, queued for two days to see it, as if it were a feast day. It is lost, but the idea became the Saint Anne in the Louvre. The church is free: usually 7:30am–12:30pm and 4–6:30pm (check on the door; it is a working church).",
+          "it": "Tornato da Milano a quarantotto anni, fu ospite dei frati serviti. Suo padre, ser Piero, era da tempo il loro notaio. Gli chiesero una pala d’altare; lui diede loro invece un cartone con la Vergine, Sant’Anna e il Bambino, e Vasari racconta che uomini e donne, giovani e vecchi fecero la fila per due giorni per vederlo, come a una festa. È perduto, ma l’idea diventò la Sant’Anna del Louvre. La chiesa è gratuita: di solito 7:30–12:30 e 16–18:30 (controlla sulla porta, è una chiesa in uso)."
+        },
+        "see": {
+          "en": "The Chiostrino dei Voti frescoes, painted by the next generation (Andrea del Sarto, Pontormo, Rosso) in the years he was here; the square with Brunelleschi’s Innocenti loggia",
+          "it": "Gli affreschi del Chiostrino dei Voti, dipinti dalla generazione successiva (Andrea del Sarto, Pontormo, Rosso) negli anni in cui era qui; la piazza con la loggia degli Innocenti del Brunelleschi"
+        }
+      },
+      {
+        "period": 3,
+        "id": "santa-maria-novella",
+        "year": "1503–04",
+        "title": {
+          "en": "Santa Maria Novella: the Pope’s Hall, his studio for Anghiari",
+          "it": "Santa Maria Novella: la Sala del Papa, il suo studio per Anghiari"
+        },
+        "text": {
+          "en": "In October 1503 the city gave him the keys to the Sala del Papa, the rooms in this convent built for visiting popes, to draw the full-size cartoon of the Battle of Anghiari. He had scaffolding made and worked here through 1504, the same months he was painting a Florentine silk merchant’s wife, Lisa del Giocondo. Those papal rooms are not on the usual visit, but the cloisters you walk through stand around them, and the church is the one he knew.",
+          "it": "Nell’ottobre 1503 la città gli consegnò le chiavi della Sala del Papa, le stanze del convento costruite per i papi in visita, per disegnarvi a grandezza naturale il cartone della Battaglia di Anghiari. Si fece fare un ponteggio e ci lavorò per tutto il 1504, negli stessi mesi in cui ritraeva la moglie di un mercante di seta fiorentino, Lisa del Giocondo. Le stanze papali non sono nel percorso di visita normale, ma i chiostri che attraversi stanno loro intorno, e la chiesa è quella che conosceva."
+        },
+        "see": {
+          "en": "Masaccio’s Trinity and Ghirlandaio’s Tornabuoni Chapel, which he studied; the Green Cloister on the museum route",
+          "it": "La Trinità di Masaccio e la Cappella Tornabuoni del Ghirlandaio, che studiò; il Chiostro Verde nel percorso museale"
+        }
+      },
+      {
+        "period": 3,
+        "id": "museo-opera-duomo",
+        "year": "1504–08",
+        "title": {
+          "en": "Duomo Museum: the David committee and Rustici’s bronzes",
+          "it": "Museo dell’Opera: la commissione del David e i bronzi di Rustici"
+        },
+        "text": {
+          "en": "On 25 January 1504 the city called its leading artists to the cathedral works, on this site, to decide where Michelangelo’s finished David should go. Leonardo spoke for putting it under the Loggia dei Lanzi, out of the weather and out of the way; they chose the front of Palazzo Vecchio instead. He never got on with Michelangelo. In 1507–08, his last stay, he shared lodgings with the sculptor Giovan Francesco Rustici, and Vasari says he helped design Rustici’s bronze Saint John preaching for the Baptistery. The originals are here.",
+          "it": "Il 25 gennaio 1504 la città convocò i suoi migliori artisti all’Opera del Duomo, in questo luogo, per decidere dove mettere il David finito di Michelangelo. Leonardo propose la Loggia dei Lanzi, al riparo e in disparte; si scelse invece la facciata di Palazzo Vecchio. Con Michelangelo non andò mai d’accordo. Nel 1507–08, il suo ultimo soggiorno, abitò con lo scultore Giovan Francesco Rustici, e Vasari dice che lo aiutò a ideare la Predica del Battista in bronzo per il Battistero. Gli originali sono qui."
+        },
+        "see": {
+          "en": "Rustici’s three bronzes (Saint John between a Levite and a Pharisee) in the Sala del Paradiso; the courtyard where David was carved",
+          "it": "I tre bronzi di Rustici (il Battista tra un levita e un fariseo) nella Sala del Paradiso; il cortile dove fu scolpito il David"
+        }
+      },
+      {
+        "period": 3,
+        "id": "palazzo-vecchio",
+        "year": "1505–06",
+        "title": {
+          "en": "Palazzo Vecchio: the lost Battle of Anghiari",
+          "it": "Palazzo Vecchio: la perduta Battaglia di Anghiari"
+        },
+        "text": {
+          "en": "The republic gave him a wall of the new Great Council hall to paint a Florentine victory, and gave Michelangelo another. On 6 June 1505 he began painting, and wrote that a storm broke that morning as the bell rang. He tried an experimental technique, the paint would not set, and in 1506 he left for Milan with only the central fight for the standard done. It was admired for decades and copied by everyone, until Vasari rebuilt the hall in the 1560s and covered the walls with his own battles. Whether anything survives beneath is still argued over.",
+          "it": "La repubblica gli affidò una parete del nuovo salone del Consiglio per dipingervi una vittoria fiorentina, e un’altra a Michelangelo. Il 6 giugno 1505 iniziò a dipingere, e scrisse che quella mattina, al suono della campana, scoppiò un temporale. Provò una tecnica sperimentale, il colore non fece presa, e nel 1506 partì per Milano con la sola lotta per lo stendardo al centro. Fu ammirata e copiata da tutti per decenni, finché negli anni Sessanta del Cinquecento Vasari rifece il salone e coprì le pareti con le sue battaglie. Se sotto resti qualcosa è ancora discusso."
+        },
+        "see": {
+          "en": "The Salone dei Cinquecento; in Vasari’s Battle of Marciano on the east wall, the tiny words ‘Cerca trova’ (seek and you shall find) on a green flag, long read as a clue",
+          "it": "Il Salone dei Cinquecento; nella Battaglia di Marciano del Vasari sulla parete est, la minuscola scritta ‘Cerca trova’ su una bandiera verde, a lungo letta come un indizio"
+        }
+      },
+      {
+        "period": 4,
+        "id": "leonardo-interactive-museum",
+        "title": {
+          "en": "Leonardo Interactive Museum: his machines, built",
+          "it": "Leonardo Interactive Museum: le sue macchine, costruite"
+        },
+        "text": {
+          "en": "Nothing here was touched by him: it is a private museum of working models built from the drawings in his notebooks, from wing designs to war machines and gears, and you can turn the handles. After the paintings it is a good way to see the other half of his head, especially with children. It is on Via dei Servi, on the walk between the Duomo and the Annunziata.",
+          "it": "Qui niente è stato toccato da lui: è un museo privato di modelli funzionanti costruiti dai disegni dei suoi codici, dalle ali alle macchine da guerra agli ingranaggi, e le manovelle si possono girare. Dopo i dipinti è un buon modo per vedere l’altra metà della sua testa, soprattutto con i bambini. È in via dei Servi, sulla strada tra il Duomo e l’Annunziata."
+        },
+        "see": {
+          "en": "The flying machines and the models you can work by hand",
+          "it": "Le macchine per il volo e i modelli da azionare a mano"
+        }
+      },
+      {
+        "period": 4,
+        "key": "vinci",
+        "place": {
+          "where": "Vinci, 40 km west of Florence",
+          "q": "Museo Leonardiano, Vinci"
+        },
+        "title": {
+          "en": "Vinci: the Museo Leonardiano in the castle",
+          "it": "Vinci: il Museo Leonardiano nel castello"
+        },
+        "text": {
+          "en": "The town he took his name from sits on a ridge of olive trees. The Museo Leonardiano, in the Guidi castle and the Palazzina Uzielli, has the largest collection of models of his machines, drawn strictly from his notebooks, and a section on his painting; the castle tower has a view he would recognise. Winter hours (to 31 March): weekdays 10am–4:30pm, weekends 10am–6pm; from April daily 9:30am–7pm. Museum and birthplace together €14 (museoleonardiano.it, checked January 2027). From Florence, a regional train to Empoli (about 30 minutes), then the bus to Vinci.",
+          "it": "Il paese da cui prese il nome sta su un crinale di ulivi. Il Museo Leonardiano, nel castello dei conti Guidi e nella Palazzina Uzielli, ha la più grande raccolta di modelli delle sue macchine, ricavati rigorosamente dai codici, e una sezione sulla pittura; dalla torre del castello c’è una vista che riconoscerebbe. Orario invernale (fino al 31 marzo): feriali 10–16:30, sabato e domenica 10–18; da aprile tutti i giorni 9:30–19. Museo e casa natale insieme 14 € (museoleonardiano.it, controllato a gennaio 2027). Da Firenze, treno regionale per Empoli (circa 30 minuti), poi l’autobus per Vinci."
+        },
+        "see": {
+          "en": "The models room; the church of Santa Croce next door, with the font where tradition says he was baptised",
+          "it": "La sala dei modelli; la chiesa di Santa Croce accanto, con il fonte dove secondo la tradizione fu battezzato"
+        }
+      },
+      {
+        "period": 4,
+        "key": "anchiano",
+        "place": {
+          "where": "Anchiano, 3 km from Vinci",
+          "q": "Casa Natale di Leonardo, Anchiano, Vinci"
+        },
+        "year": "1452",
+        "title": {
+          "en": "Anchiano: the farmhouse where he was born",
+          "it": "Anchiano: la casa dove nacque"
+        },
+        "text": {
+          "en": "His grandfather wrote down the birth: a grandson, son of Ser Piero, born on Saturday 15 April 1452 at the third hour of the night. Tradition puts it in this stone farmhouse in the hills above Vinci, and the view over the valley is the one in his earliest dated drawing, a landscape of 1473. Walk up from Vinci on the Strada Verde, about 2 km through the olive groves. Winter hours: weekdays 10am–4:30pm, weekends 10am–5pm, closed Tuesdays November to February; from April daily 10am–7pm.",
+          "it": "Fu il nonno ad annotare la nascita: un nipote, figlio di ser Piero, nato sabato 15 aprile 1452 alle tre di notte. La tradizione la colloca in questa casa di pietra sulle colline sopra Vinci, e la vista sulla valle è quella del suo primo disegno datato, un paesaggio del 1473. Sali da Vinci per la Strada Verde, circa 2 km tra gli ulivi. Orario invernale: feriali 10–16:30, sabato e domenica 10–17, chiuso il martedì da novembre a febbraio; da aprile tutti i giorni 10–19."
+        },
+        "see": {
+          "en": "The view from the terrace; the olive trees on the walk up",
+          "it": "La vista dalla terrazza; gli ulivi lungo la salita"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · The workshop years: Uffizi, Signoria, Bargello",
+          "it": "Giorno 1 · Gli anni di bottega: Uffizi, Signoria, Bargello"
+        },
+        "stops": [
+          "uffizi",
+          "orsanmichele",
+          "palazzo-vecchio",
+          "museo-bargello"
+        ],
+        "text": {
+          "en": "Any day but Monday (the Uffizi, Orsanmichele and Bargello are closed); on Thursdays Palazzo Vecchio shuts at 2pm, so go there first that day. Uffizi at opening (book the 8:15 slot) and straight to the Leonardo room, then Orsanmichele, the Salone dei Cinquecento, and Verrocchio’s David at the Bargello to end. All within five minutes of each other.",
+          "it": "Qualsiasi giorno tranne il lunedì (Uffizi, Orsanmichele e Bargello sono chiusi); il giovedì Palazzo Vecchio chiude alle 14, quindi quel giorno vai prima lì. Uffizi all’apertura (prenota il turno delle 8:15) e dritto alla sala di Leonardo, poi Orsanmichele, il Salone dei Cinquecento e per finire il David del Verrocchio al Bargello. Tutto a cinque minuti a piedi."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · The return: Santa Maria Novella to the Annunziata",
+          "it": "Giorno 2 · Il ritorno: da Santa Maria Novella all’Annunziata"
+        },
+        "stops": [
+          "santa-maria-novella",
+          "palazzo-medici-riccardi",
+          "duomo-ball",
+          "museo-opera-duomo",
+          "leonardo-interactive-museum",
+          "santissima-annunziata"
+        ],
+        "text": {
+          "en": "Not on a Wednesday (Palazzo Medici Riccardi is closed) or the first Tuesday of the month (the Duomo Museum is). Santa Maria Novella in the morning (from 11am on Fridays), Palazzo Medici Riccardi, then the Duomo and its museum. After lunch, the machines on Via dei Servi, and the Annunziata once it reopens at 4pm.",
+          "it": "Non di mercoledì (Palazzo Medici Riccardi è chiuso) né il primo martedì del mese (chiude il Museo dell’Opera). Santa Maria Novella al mattino (il venerdì dalle 11), Palazzo Medici Riccardi, poi il Duomo e il suo museo. Dopo pranzo le macchine di via dei Servi, e l’Annunziata quando riapre alle 16."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 3 (optional) · Vinci and Anchiano",
+          "it": "Giorno 3 (facoltativo) · Vinci e Anchiano"
+        },
+        "stops": [
+          "vinci",
+          "anchiano"
+        ],
+        "text": {
+          "en": "A day in the country. Train to Empoli, bus to Vinci, the museum in the morning, lunch in town, then walk the Strada Verde up to his birthplace and back. In winter avoid Tuesdays, when the birthplace is closed, and remember weekday closing is 4:30pm.",
+          "it": "Una giornata in campagna. Treno per Empoli, autobus per Vinci, il museo al mattino, pranzo in paese, poi a piedi per la Strada Verde fino alla casa natale e ritorno. In inverno evita il martedì, quando la casa natale è chiusa, e ricorda che nei feriali si chiude alle 16:30."
+        }
+      }
+    ]
   }
 }
