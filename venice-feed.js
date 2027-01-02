@@ -310,5 +310,117 @@ async function muveEvents(src, now, h) {
   return out;
 }
 
-const READERS = { fenice: feniceEvents, guggenheim: guggenheimEvents, unive: univeEvents, interpreti: interpretiEvents, bruzane: bruZaneEvents, venezianet: vnetEvents, imgcinemas: imgEvents, marciana: marcianaEvents, muve: muveEvents };
-module.exports = { READERS, feniceListing, guggListing, univeListing, ivDay, bzCards, bzDetail, vnetPosts, imgShows, marcianaProgramme, muveCards, muveDetail };
+// ---- Basilica della Salute (basilicasalutevenezia.it, WordPress + Modern Events Calendar, 2027-01-02): the organ programme of the titular
+// organist (Vespri d'organo on weekday afternoons, a themed Sunday series such as "Sonate Bibliche", Advent and Christmas music). The event list
+// comes from the WordPress API (/wp/v2/mec-events), each event's times from its own iCal file (?method=ical&id=). Weekday vespers are one
+// event repeated by an RRULE (BYDAY over the whole month): a series with many dates in the window is listed once, as a run of dates with
+// its days and hour, so it doesn't fill the feed; a one-off or weekly series is listed per date. robots.txt allows everything.
+const WD_IT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+function mecIcsSeries(text) {
+  const ev = (String(text).replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT')[1] || '').split('END:VEVENT')[0];
+  const get = (k) => { const m = new RegExp('^' + k + '[^:\\n]*:(.*)$', 'm').exec(ev); return m ? m[1].trim() : ''; };
+  const st = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/.exec(get('DTSTART')), en = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/.exec(get('DTEND'));
+  if (!st) return null;
+  const rr = get('RRULE'), rule = {};
+  for (const kv of rr.split(';')) { const [k, v] = kv.split('='); if (k && v) rule[k] = v; }
+  const until = /^(\d{4})(\d{2})(\d{2})/.exec(rule.UNTIL || '');
+  const DAYS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+  return { date: iso(st[1], st[2], st[3]), from: st[4] ? st[4] + ':' + st[5] : '', to: en && en[4] ? en[4] + ':' + en[5] : '', freq: rule.FREQ || '',
+    until: until ? iso(until[1], until[2], until[3]) : '', interval: +rule.INTERVAL || 1,
+    days: rule.BYDAY ? [...new Set(rule.BYDAY.split(',').map((d) => DAYS[d.replace(/^[-+\d]+/, '')]).filter((d) => d >= 0))] : [] };
+}
+// The dates of a series between `today` and `today + ahead` days. Series without an end date stop at the window.
+function seriesDates(s, today, ahead, addDays) {
+  if (!s.freq) return s.date >= today ? [s.date] : [];
+  const end = addDays(today, ahead), stop = s.until && s.until < end ? s.until : end, out = [];
+  const startWd = new Date(s.date + 'T12:00:00Z').getUTCDay();
+  for (let d = s.date < today ? today : s.date; d <= stop; d = addDays(d, 1)) {
+    const wd = new Date(d + 'T12:00:00Z').getUTCDay(), diff = dayDiff(s.date, d);
+    if (s.freq === 'DAILY' ? diff % s.interval === 0 && (!s.days.length || s.days.includes(wd))
+      : s.freq === 'WEEKLY' ? (s.days.length ? s.days.includes(wd) : wd === startWd) && Math.floor(diff / 7) % s.interval === 0
+      : s.freq === 'MONTHLY' ? (s.days.length ? s.days.includes(wd) : +d.slice(8) === +s.date.slice(8)) : false) out.push(d);
+  }
+  return out;
+}
+const dayList = (dates) => { const w = [...new Set(dates.map((d) => new Date(d + 'T12:00:00Z').getUTCDay()))].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const run = w.length > 2 && w.every((x, i) => !i || (x + 6) % 7 === (w[i - 1] + 6) % 7 + 1); return run ? WD_IT[w[0]] + '–' + WD_IT[w[w.length - 1]] : w.map((x) => WD_IT[x]).join(', '); };
+async function mecSeriesEvents(src, now, h) {
+  const origin = new URL(src.url).origin, today = h.today(now), ahead = src.ahead || 60, out = [];
+  const list = JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/mec-events?per_page=' + (src.max || 40) + '&orderby=date&_fields=id,link,title,content'));
+  if (!Array.isArray(list)) throw new Error('not an event list');
+  for (const p of list) {
+    let s; try { s = mecIcsSeries(await h.fetchText(origin + '/?method=ical&id=' + encodeURIComponent(p.id))); } catch { continue; }
+    if (!s) continue;
+    const dates = seriesDates(s, today, ahead, h.addDays); if (!dates.length) continue;
+    const title = h.decode(p.title && p.title.rendered || '').replace(/\s+/g, ' ').trim(); if (!title) continue;
+    const desc = h.shortText(h.decode(String(p.content && p.content.rendered || '').replace(/<\/(p|li|h\d)>/gi, '. ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/(\.\s*){2,}/g, '. ').trim());
+    const base = { title: title.slice(0, 120), from: s.from, to: s.to, where: src.place, url: p.link, category: src.category || 'music' };
+    if (dates.length > (src.collapse || 6)) {   // weekday vespers and the like: one listing for the run, with its days and hour
+      out.push({ ...base, uid: ('mecs|' + p.id + '|' + dates[0]).slice(0, 200), date: dates[0], endDate: dates[dates.length - 1], long: true,
+        desc: ['Ogni ' + dayList(dates) + (s.from ? ' alle ' + s.from.replace(':', '.') : ''), desc].filter(Boolean).join('. ') });
+    } else for (const d of dates) out.push({ ...base, uid: ('mecs|' + p.id + '|' + d).slice(0, 200), date: d, endDate: d, desc });
+  }
+  return out;
+}
+
+// ---- Festival Callido Nacchini (Associazione Alessandro Marcello, alessandromarcellovenezia.org, 2027-01-02): free organ concerts on the
+// historic Callido and Nacchini organs of Venetian churches (San Giorgio Maggiore, San Rocco, Santi Apostoli, San Trovaso, Carmini, Frari…),
+// in three seasons a year: May, September and Advent. The site has no calendar: each concert, or each month's programme, is a WordPress
+// post written in prose ("domenica 13 dicembre 2026 alle ore 16 la Chiesa di San Rocco ospiterà…") or as a list ("Chiesa di San Trovaso
+// Venerdì 4 settembre, ore 21 – performers"). We read the date, hour and church out of the text: the church named right after the date
+// ("nella Chiesa di…") or else the last one named before it. A concert found in its own post wins over the month's list. robots.txt allows all.
+const CN_PLACES = [[/giorgio maggiore/i, 'Basilica di San Giorgio Maggiore, Isola di San Giorgio (San Giorgio stop)'], [/san rocco/i, 'Chiesa di San Rocco, Campo San Rocco (San Polo)'],
+  [/santi apostoli/i, 'Chiesa dei Santi Apostoli, Campo Santi Apostoli (Cannaregio)'], [/trovaso/i, 'Chiesa di San Trovaso, Campo San Trovaso (Dorsoduro)'],
+  [/carmini/i, 'Chiesa dei Carmini, Campo Santa Margherita (Dorsoduro)'], [/frari/i, 'Basilica dei Frari, Campo dei Frari (San Polo)'],
+  [/nicol[oò] dei mendicoli/i, 'Chiesa di San Nicolò dei Mendicoli, Campo San Nicolò (Dorsoduro)'], [/canciano/i, 'Chiesa di San Canciano, Campo San Canciano (Cannaregio)'],
+  [/cassiano/i, 'Chiesa di San Cassiano, Campo San Cassiano (Santa Croce)'], [/san servolo/i, 'Chiesa di San Servolo, Isola di San Servolo'], [/san polo/i, 'Chiesa di San Polo, Campo San Polo']];
+const CN_DATE = /\b(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)\s+(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+(\d{4}))?/gi;
+const CN_CHURCH = /\b(Chiesa|Basilica)\s+(?:Cattedrale\s+)?(?:di|dei|della|del|dell['’]|degli)?\s*((?:Santi|Santa|Santo|San|S\.)\s+[A-ZÀ-Ý][\wàèéìòù'’]*(?:\s+(?:dei|degli|di|del|della|de['’])\s+[A-ZÀ-Ý][\wàèéìòù'’]*|\s+[A-ZÀ-Ý][\wàèéìòù'’]*)?|Frari|Carmini|Isola di San Servolo|Salute|Pietà)|\bIsola di San Servolo|\bChiese di [^–.]{5,80}?(?=\s+(?:[Ll]uned|[Mm]arted|[Mm]ercoled|[Gg]ioved|[Vv]enerd|[Ss]abato|[Dd]omenica))/g;
+function callidoConcerts(text, postDate, h) {
+  const s = h.decode(String(text).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '), out = [];
+  const churches = [...s.matchAll(CN_CHURCH)].map((m) => ({ i: m.index, e: m.index + m[0].length, name: m[0] }));
+  const dates = [...s.matchAll(CN_DATE)], py = +postDate.slice(0, 4), pm = +postDate.slice(5, 7);
+  dates.forEach((m, k) => {
+    const endI = m.index + m[0].length, next = k + 1 < dates.length ? dates[k + 1].index : s.length, win = s.slice(endI, Math.min(next, endI + 160));
+    const t = /\bore,?\s+(\d{1,2})(?:[.:](\d{2}))?/.exec(win) || /\bore,?\s+(\d{1,2})(?:[.:](\d{2}))?/.exec(s.slice(endI, endI + 260));
+    if (!t) return;
+    // "…nella Basilica di San Giorgio Maggiore sabato 9 maggio": a church right before the date is its place; else one named soon after it
+    // ("alle ore 16 la Chiesa di San Rocco", not across a "–", which starts a list line's performers); else the last one named before.
+    const near = churches.find((c) => c.i >= endI && c.i < next && /^\s*(\d{4})?\s*,?\s*(alle\s+ore\s+\d{1,2}(?:[.:]\d{2})?\s*,?\s*)?(nella|la|presso la|alla|nel|all['’]organo \S+ della)\s*$/i.test(s.slice(endI, c.i)));
+    const right = churches.find((c) => c.e <= m.index && m.index - c.e <= 12 && !/[–.]/.test(s.slice(c.e, m.index)));
+    const after = churches.find((c) => c.i >= endI && c.i - endI <= 100 && c.i < next && !/[–]/.test(s.slice(endI, c.i)));
+    const before = [...churches].reverse().find((c) => c.i < m.index);
+    const church = (near || right || after || before || {}).name; if (!church) return;
+    const mo = MONTHS_IT[m[3].toLowerCase()], y = m[4] ? +m[4] : mo < pm - 2 ? py + 1 : py;
+    const perf = /^[,\s]*ore,?\s+\d{1,2}(?:[.:]\d{2})?\s*[–-]\s*([^–]{3,120}?)(?=\s+(?:Chiesa|Basilica)\b|\s+(?:luned|marted|mercoled|gioved|venerd|sabato|domenica)|$)/i.exec(s.slice(endI, next));
+    out.push({ date: iso(y, mo, m[2]), from: hhmm(t[1], t[2]), church, weak: !(near || right || after), performers: perf ? perf[1].trim() : '' });
+  });
+  return out;
+}
+async function callidoEvents(src, now, h) {
+  const origin = new URL(src.url).origin, today = h.today(now), out = [], seen = new Set();
+  const posts = JSON.parse(await h.fetchText(origin + '/wp-json/wp/v2/posts?per_page=20&_fields=date,link,title,content,excerpt,categories'));
+  if (!Array.isArray(posts)) throw new Error('not a post list');
+  // A concert whose church was read right beside its date wins over one that only took the last church named before it; then single-concert
+  // posts win over the month's list, so their title and text are used.
+  const all = [];
+  for (const p of posts) {
+    const c = callidoConcerts(p.content && p.content.rendered || '', p.date || '', h);
+    const postTitle = h.decode(p.title && p.title.rendered || '').replace(/\s+/g, ' ').trim(), few = new Set(c.map((x) => x.date)).size <= 2;
+    const desc = h.shortText(h.decode(String(p.excerpt && p.excerpt.rendered || p.content && p.content.rendered || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/\s*Leggi tutto.*$/i, '').trim());
+    for (const x of c) all.push({ ...x, n: c.length, p, postTitle, few, desc });
+  }
+  all.sort((a, b) => (a.weak - b.weak) || (a.n - b.n));
+  for (const x of all) {
+    if (x.date < today) continue;
+    const place = (CN_PLACES.find(([re]) => re.test(x.church)) || [])[1] || x.church + ', Venezia', key = x.date + '|' + x.from;   // one festival concert at a time
+    if (seen.has(key)) continue; seen.add(key);
+    const title = x.few && !/^XV+I* Festival/i.test(x.postTitle) ? x.postTitle : 'Festival Callido Nacchini' + (x.performers ? ': ' + x.performers : ' – concerto d\'organo');
+    out.push({ uid: ('callido|' + key).slice(0, 200), title: title.slice(0, 120), date: x.date, endDate: x.date, from: x.from, to: '', where: place, url: x.p.link,
+      desc: [x.desc, 'Concerto del Festival Callido Nacchini, ingresso libero.'].filter(Boolean).join(' '), category: 'music' });
+  }
+  return out;
+}
+
+const READERS = { fenice: feniceEvents, guggenheim: guggenheimEvents, unive: univeEvents, interpreti: interpretiEvents, bruzane: bruZaneEvents, venezianet: vnetEvents, imgcinemas: imgEvents, marciana: marcianaEvents, muve: muveEvents, mecseries: mecSeriesEvents, callido: callidoEvents };
+module.exports = { READERS, feniceListing, guggListing, univeListing, ivDay, bzCards, bzDetail, vnetPosts, imgShows, marcianaProgramme, muveCards, muveDetail, mecIcsSeries, seriesDates, callidoConcerts };

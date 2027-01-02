@@ -78,6 +78,19 @@
     "hideSource": true
   },
   {
+    "name": "Basilica della Salute (organ)",
+    "type": "mecseries",
+    "url": "https://basilicasalutevenezia.it/",
+    "place": "Basilica della Salute, Campo della Salute, Dorsoduro (Salute stop)",
+    "hideSource": true
+  },
+  {
+    "name": "Festival Callido Nacchini (organ concerts)",
+    "type": "callido",
+    "url": "https://www.alessandromarcellovenezia.org/",
+    "hideSource": true
+  },
+  {
     "name": "Added by hand (DanteKnows)",
     "type": "handpicked",
     "url": "https://danteknows.com/handpicked/venice",
