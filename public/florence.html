@@ -404,7 +404,7 @@ if (!window.__away) window.__pre = { m: fetch('/api/' + CITY.id).then((r) => { i
     .themep .vplan .vgrid { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: start; } .themep .vplan .vform { position: sticky; top: 16px; } .themep .vplan .vsum { margin-top: 0; }
     .themep .vplan .vdays { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; } .themep .vplan .vday { margin: 0; }
   }
-  .toptag { display: inline-block; margin: 0 0 10px; padding: 3px 11px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
+  .toptag { display: inline-block; margin: 0 8px 10px 0; padding: 3px 11px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 13px; text-decoration: none; }
   .toptag b { color: var(--accent-text, var(--accent-strong)); font-weight: 600; }
   .dstop { margin: 8px 0 0; font-size: 14px; } .dstop a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--accent-strong); }
   /* The Guides row sits under the search box (Jordan, 2027-01-02): one line that scrolls sideways */
@@ -948,6 +948,8 @@ function renderDetail(it) {
   box.append(back, el('div', { className: 'hero' }, thumb(it), el('div', {}, h, tags)));
   const tp = TOP_PATH ? CITY.top.ids.indexOf(it.id) + 1 : 0;   // on Dante's top list: a tag that links to its place in it
   if (tp) { const u = TOP_PATH + (lang === 'it' ? '?lang=it' : '') + '#n' + tp, a = el('a', { className: 'toptag', href: u, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } }); a.append(el('b', { textContent: (lang === 'it' ? 'N. ' : 'No. ') + tp }), document.createTextNode(lang === 'it' ? ' nella top ' + CITY.top.n + ' di Dante' : ' on Dante\u2019s top ' + CITY.top.n)); box.append(a); }
+  const sn = CITY.trail ? CITY.trail.stops.indexOf(it.id) + 1 : 0;   // a stop on the Michelangelo tour: a tag that links to it there
+  if (sn) { const u = (lang === 'it' ? '?lang=it&t=' : '?t=') + CITY.trail.t + '#' + it.id, a = el('a', { className: 'toptag', href: u, onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go(u); } }); a.append(el('b', { textContent: (lang === 'it' ? 'Tappa ' : 'Stop ') + sn }), document.createTextNode(lang === 'it' ? ' del tour di Michelangelo di Dante' : ' on Dante\u2019s Michelangelo tour')); box.append(a); }
   if (it.blurb) box.append(el('p', { className: 'about', textContent: tr(it.blurb) }));
   else if (it.desc) box.append(el('p', { className: 'about', textContent: lang === 'en' && it.desc_en ? it.desc_en : it.desc }));
   box.append(localTipsBox(it));   // Dante's own tips, right under the short description
@@ -1462,14 +1464,14 @@ const TOP_KEY = ':top';
 function renderTheme(slug) {
   const box = $('themep'), key = slug + '|' + lang, isTop = slug === TOP_KEY;
   const canon = isTop ? (lang === 'it' ? '?lang=it' : '') : (lang === 'it' ? '?lang=it&t=' : '?t=') + slug;   // the page's own address, so a copied link opens it in the language shown
-  if (location.search !== canon) try { history.replaceState(history.state, '', location.pathname + canon + (isTop ? location.hash : '')); } catch {}
+  if (location.search !== canon) try { history.replaceState(history.state, '', location.pathname + canon + location.hash); } catch {}
   const show = (html, title) => {
     box.innerHTML = html; themeKey = key; themeTitle = title || themeTitle;
     box.prepend(el('a', { className: 'back', href: CITY.base, textContent: '\u2039 ' + t('back'), onclick: (e) => { e.preventDefault(); goBack(isTop ? CITY.base : location.pathname); } }));
     document.title = themeTitle || document.title;
-    if (isTop) { topLive(); topJump(); } else if (box.querySelector('.tt')) topLive();   // a trail page (?t=michelangelo): live open/closed pills on its stops
+    if (isTop) { topLive(); topJump(); } else if (box.querySelector('.tt')) { topLive(); topJump(); }   // a trail page (?t=michelangelo): live open/closed pills on its stops
   };
-  if (themeKey === key) { document.title = themeTitle || document.title; if (isTop) { topLive(); topJump(); } else if (box.querySelector('.tt')) topLive(); return; }
+  if (themeKey === key) { document.title = themeTitle || document.title; if (isTop) { topLive(); topJump(); } else if (box.querySelector('.tt')) { topLive(); topJump(); } return; }
   if (SSR_THEME && SSR_THEME.lang === lang && (isTop ? SSR_PATH === TOP_PATH : SSR_PATH !== TOP_PATH && SSR_AT.includes('t=' + slug)) && !themeKey) return show(SSR_THEME.html, SSR_TITLE);
   if (!box.firstChild || themeKey.split('|')[0] !== slug) { box.textContent = ''; box.append(skelList(4)); }
   const still = () => (isTop ? onTop() : themeOf(new URLSearchParams(location.search).get('t')) === slug) && lang === key.split('|')[1];
@@ -1481,7 +1483,7 @@ function renderTheme(slug) {
 // and the filter buttons (All, Open now, Free, Good when it rains). Runs again on every redraw (once a minute).
 let topFilter = 'all', topHash = '';
 // Opened at one item (/things-to-do#n3, from the tag on a place's page): scroll to it, once per address.
-function topJump() { const h = location.hash; if (h === topHash) return; topHash = h; const tg = /^#n\d+$/.test(h) && document.getElementById(h.slice(1)); if (tg) setTimeout(() => tg.scrollIntoView(), 0); }
+function topJump() { const h = location.hash; if (h === topHash) return; topHash = h; const tg = /^#[\w-]+$/.test(h) && document.getElementById(h.slice(1)); if (tg && !$('themep').contains(tg)) return; if (tg) setTimeout(() => tg.scrollIntoView(), 0); }
 function topState(it) {
   const t0 = romeToday();
   if (it.cat === 'eat') { const w = eatWindows(it, t0); return w.length ? eatState(w, t0) || 'closed' : 'closedDay'; }
