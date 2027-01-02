@@ -6,6 +6,11 @@
     "repeat": {
       "days": [
         0
+      ],
+      "except": [
+        "2027-03-28",
+        "2027-05-16",
+        "2027-08-08"
       ]
     },
     "from": "12:00",
@@ -29,7 +34,8 @@
       "except": [
         "2027-01-06",
         "2027-02-17",
-        "2027-03-03"
+        "2027-03-03",
+        "2027-08-04"
       ]
     },
     "where": "Piazza San Pietro",
@@ -49,5 +55,145 @@
     "category": "festival",
     "desc": "Il 17 gennaio, festa del patrono degli animali, i romani portano cani, gatti, conigli e a volte cavalli e animali da fattoria a farsi benedire davanti alla chiesa di Sant'Eusebio all'Esquilino, una tradizione antica e molto amata. Orari della giornata non ancora annunciati.",
     "desc_en": "On 17 January, the feast of the patron saint of animals, Romans bring dogs, cats, rabbits and sometimes horses and farm animals to be blessed outside the church of Sant'Eusebio on the Esquiline, an old and much-loved tradition. Times for the day not announced yet."
+  },
+  {
+    "id": "epifania-2027",
+    "title": "Epifania: Messa del Papa a San Pietro",
+    "title_en": "Epiphany: the Pope's Mass in St Peter's",
+    "date": "2027-01-06",
+    "from": "10:00",
+    "where": "Basilica di San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "Il Papa celebra la Messa dell'Epifania nella Basilica di San Pietro alle 10. Per un posto dentro la basilica serve un biglietto gratuito della Prefettura della Casa Pontificia, da chiedere in anticipo; senza biglietto si può seguire dai maxischermi in piazza. A mezzogiorno segue l'Angelus dalla finestra.",
+    "desc_en": "The Pope says the Epiphany Mass in St Peter's Basilica at 10am. A seat inside needs a free ticket from the Prefecture of the Papal Household, requested in advance; without one you can follow it on the big screens in the square. The Angelus from the window follows at noon.",
+    "category": "church"
+  },
+  {
+    "id": "angelus-epifania-2027",
+    "title": "Angelus dell'Epifania",
+    "title_en": "The Epiphany Angelus",
+    "date": "2027-01-06",
+    "from": "12:00",
+    "where": "Piazza San Pietro",
+    "desc": "Anche il giorno dell'Epifania, pur essendo mercoledì, il Papa recita l'Angelus a mezzogiorno dalla finestra del Palazzo Apostolico. Ingresso libero in piazza dopo i controlli. Quel giorno non c'è l'udienza generale.",
+    "desc_en": "Epiphany falls on a Wednesday, but the Pope still leads the Angelus at noon from the Apostolic Palace window. Free entry to the square after the security check. There's no General Audience that day.",
+    "category": "church"
+  },
+  {
+    "id": "vespri-san-paolo-2027",
+    "title": "Vespri per la conversione di San Paolo",
+    "title_en": "Vespers for the Conversion of St Paul",
+    "date": "2027-01-25",
+    "where": "Basilica di San Paolo fuori le Mura",
+    "desc": "A chiusura della Settimana di preghiera per l'unità dei cristiani (18–25 gennaio) il Papa presiede di solito i Vespri nella Basilica di San Paolo fuori le Mura, con rappresentanti di altre Chiese, nel tardo pomeriggio. L'orario esatto viene annunciato qualche settimana prima.",
+    "desc_en": "To close the Week of Prayer for Christian Unity (18–25 January) the Pope usually leads Vespers at St Paul Outside the Walls, with leaders of other Churches, in the late afternoon. The exact time is announced a few weeks ahead.",
+    "category": "church"
+  },
+  {
+    "id": "ceneri-2027",
+    "title": "Mercoledì delle Ceneri: processione all'Aventino",
+    "title_en": "Ash Wednesday: procession on the Aventine",
+    "date": "2027-02-10",
+    "where": "Sant'Anselmo e Santa Sabina, Aventino",
+    "desc": "Per l'inizio della Quaresima il Papa guida di solito nel pomeriggio una processione penitenziale da Sant'Anselmo a Santa Sabina sull'Aventino, dove celebra la Messa con l'imposizione delle ceneri. Un'antica tradizione romana; orario annunciato più vicino alla data.",
+    "desc_en": "To open Lent the Pope usually leads an afternoon procession of penance from Sant'Anselmo to Santa Sabina on the Aventine, where he says Mass and gives the ashes. An old Roman tradition; time announced nearer the date.",
+    "category": "church"
+  },
+  {
+    "id": "concistoro-2027",
+    "title": "Concistoro: il Papa crea sette nuovi cardinali",
+    "title_en": "Consistory: the Pope creates seven new cardinals",
+    "date": "2027-02-22",
+    "where": "Basilica di San Pietro",
+    "desc": "Nella festa della Cattedra di San Pietro il Papa crea sette nuovi cardinali in un concistoro a San Pietro. Di solito nel pomeriggio i nuovi cardinali ricevono chiunque voglia salutarli nel Palazzo Apostolico e nell'Aula Paolo VI. Orario non ancora annunciato.",
+    "desc_en": "On the feast of the Chair of St Peter the Pope creates seven new cardinals at a consistory in St Peter's. Usually in the afternoon the new cardinals greet anyone who wants to meet them in the Apostolic Palace and the Paul VI Hall. Time not announced yet.",
+    "category": "church"
+  },
+  {
+    "id": "palme-2027",
+    "title": "Domenica delle Palme con il Papa",
+    "title_en": "Palm Sunday with the Pope",
+    "date": "2027-03-21",
+    "where": "Piazza San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "Il Papa apre la Settimana Santa con la benedizione degli ulivi e delle palme, la processione e la Messa in Piazza San Pietro, di solito alle 10. I posti a sedere vicini chiedono un biglietto gratuito; la piazza è aperta a tutti. Orario confermato qualche settimana prima.",
+    "desc_en": "The Pope opens Holy Week with the blessing of olive and palm branches, a procession and Mass in St Peter's Square, usually at 10am. Seats near the front need a free ticket; the square is open to everyone. Time confirmed a few weeks ahead.",
+    "category": "church"
+  },
+  {
+    "id": "messa-crismale-2027",
+    "title": "Giovedì Santo: Messa del Crisma",
+    "title_en": "Holy Thursday: the Chrism Mass",
+    "date": "2027-03-25",
+    "where": "Basilica di San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "La mattina del Giovedì Santo il Papa celebra con i sacerdoti di Roma la Messa del Crisma a San Pietro, in cui si benedicono gli oli santi. Di solito alle 9:30; biglietto gratuito per entrare.",
+    "desc_en": "On Holy Thursday morning the Pope and the priests of Rome celebrate the Chrism Mass in St Peter's, where the holy oils are blessed. Usually at 9:30am; a free ticket is needed to get in.",
+    "category": "church"
+  },
+  {
+    "id": "passione-2027",
+    "title": "Venerdì Santo: celebrazione della Passione",
+    "title_en": "Good Friday: the Celebration of the Lord's Passion",
+    "date": "2027-03-26",
+    "where": "Basilica di San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "Il Papa presiede la liturgia della Passione nella Basilica di San Pietro, di solito alle 17, con la lettura della Passione e l'adorazione della Croce. Biglietto gratuito per entrare. La sera c'è la Via Crucis al Colosseo.",
+    "desc_en": "The Pope leads the Good Friday liturgy in St Peter's Basilica, usually at 5pm, with the reading of the Passion and the veneration of the Cross. A free ticket is needed to get in. The Way of the Cross at the Colosseum follows in the evening.",
+    "category": "church"
+  },
+  {
+    "id": "via-crucis-2027",
+    "title": "Via Crucis al Colosseo",
+    "title_en": "The Way of the Cross at the Colosseum",
+    "date": "2027-03-26",
+    "where": "Colosseo",
+    "desc": "La sera del Venerdì Santo la Via Crucis con il Papa si snoda tra il Colosseo e il Palatino, alla luce delle fiaccole, di solito alle 21:15. Non serve biglietto, ma conviene arrivare presto: l'area viene chiusa e controllata.",
+    "desc_en": "On Good Friday evening the Pope leads the Way of the Cross by torchlight between the Colosseum and the Palatine, usually at 9:15pm. No ticket needed, but come early: the area is closed off with security checks.",
+    "category": "church"
+  },
+  {
+    "id": "veglia-pasquale-2027",
+    "title": "Veglia pasquale a San Pietro",
+    "title_en": "The Easter Vigil in St Peter's",
+    "date": "2027-03-27",
+    "where": "Basilica di San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "La notte del Sabato Santo il Papa celebra la Veglia pasquale a San Pietro: si comincia al buio con il fuoco nuovo e il cero, poi battesimi di adulti. Dura circa tre ore; di solito inizia alle 19:30. Biglietto gratuito per entrare.",
+    "desc_en": "On Holy Saturday night the Pope celebrates the Easter Vigil in St Peter's: it starts in darkness with the new fire and the Easter candle, then adults are baptised. It lasts about three hours and usually starts at 7:30pm. A free ticket is needed to get in.",
+    "category": "church"
+  },
+  {
+    "id": "pasqua-2027",
+    "title": "Pasqua: Messa del Papa e benedizione Urbi et Orbi",
+    "title_en": "Easter Sunday: the Pope's Mass and the Urbi et Orbi blessing",
+    "date": "2027-03-28",
+    "where": "Piazza San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "La mattina di Pasqua il Papa celebra la Messa in una Piazza San Pietro piena di fiori, di solito alle 10. A mezzogiorno dalla loggia della basilica impartisce la benedizione Urbi et Orbi, alla città e al mondo. Biglietto gratuito per i posti a sedere; per la benedizione basta entrare in piazza.",
+    "desc_en": "On Easter morning the Pope says Mass in a flower-filled St Peter's Square, usually at 10am. At noon he gives the Urbi et Orbi blessing, to the city and the world, from the basilica's loggia. Seats need a free ticket; for the blessing just walk into the square.",
+    "category": "church"
+  },
+  {
+    "id": "regina-coeli-pasquetta-2027",
+    "title": "Regina Coeli del Lunedì dell'Angelo",
+    "title_en": "Easter Monday Regina Coeli",
+    "date": "2027-03-29",
+    "from": "12:00",
+    "where": "Piazza San Pietro",
+    "desc": "Il Lunedì dopo Pasqua, festa a Roma, il Papa recita il Regina Coeli a mezzogiorno dalla finestra come la domenica. Ingresso libero in piazza.",
+    "desc_en": "On Easter Monday, a holiday in Rome, the Pope leads the Regina Coeli at noon from the window, as on Sundays. Free entry to the square.",
+    "category": "church"
+  },
+  {
+    "id": "santi-pietro-paolo-2027",
+    "title": "Santi Pietro e Paolo: Messa del Papa e palli",
+    "title_en": "Sts Peter and Paul: the Pope's Mass and the pallium",
+    "date": "2027-06-29",
+    "where": "Basilica di San Pietro",
+    "url": "https://www.vatican.va/various/prefettura/en/biglietti_en.html",
+    "desc": "Festa dei patroni di Roma (giorno festivo in città). Il Papa celebra la Messa a San Pietro e benedice i palli per i nuovi arcivescovi metropoliti, la statua bronzea di San Pietro è vestita con i paramenti; a mezzogiorno l'Angelus. Orario annunciato più vicino alla data.",
+    "desc_en": "Feast of Rome's patron saints and a city holiday. The Pope says Mass in St Peter's and blesses the pallium for new metropolitan archbishops, while the bronze statue of St Peter is dressed in vestments; Angelus at noon. Time announced nearer the date.",
+    "category": "church"
   }
 ]
