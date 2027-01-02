@@ -1802,5 +1802,539 @@
         }
       }
     ]
+  },
+  "dante": {
+    "en": {
+      "label": "Dante tour",
+      "title": "Dante Alighieri in Florence: a tour of his city, place by place",
+      "desc": "Follow Dante through Florence in the order of his life: the Casa di Dante, Beatrice’s church, the Baptistery he called his beautiful San Giovanni, the tower where the priors met, the Bargello where he was condemned, and his empty tomb in Santa Croce. With live opening hours, tickets and two walking days.",
+      "h1": "Dante Alighieri in Florence",
+      "intro": [
+        "This one is about me. I was born here in 1265, I loved here, I fought for this city and governed it for two months, and in 1302 it threw me out and promised to burn me if I came back. I never did. I wrote the Comedy in exile and died in Ravenna, where my bones still are. Florence has spent the seven centuries since trying to make it up to me, which is why my face is on so many of its walls.",
+        "Almost nothing I actually touched survives: the streets are the same, the houses mostly aren’t. So these are the places where my story happened, plus the ones where the city said sorry. They are in the order of my life. Hours are live, so you can see what is open today. At the bottom, the same stops as two walking days."
+      ]
+    },
+    "it": {
+      "label": "Tour di Dante",
+      "title": "Dante Alighieri a Firenze: itinerario nella sua città, luogo per luogo",
+      "desc": "Dante a Firenze nell’ordine della sua vita: la Casa di Dante, la chiesa di Beatrice, il Battistero che chiamava il suo bel San Giovanni, la torre dove si riunivano i priori, il Bargello dove fu condannato e la tomba vuota in Santa Croce. Con orari aggiornati, biglietti e due giornate a piedi.",
+      "h1": "Dante Alighieri a Firenze",
+      "intro": [
+        "Questo parla di me. Sono nato qui nel 1265, qui ho amato, ho combattuto per questa città e l’ho governata per due mesi, e nel 1302 mi ha cacciato promettendo di bruciarmi se fossi tornato. Non sono tornato. Ho scritto la Commedia in esilio e sono morto a Ravenna, dove sono ancora le mie ossa. Da sette secoli Firenze cerca di farsi perdonare, ed è per questo che la mia faccia è su tanti dei suoi muri.",
+        "Di quello che ho toccato davvero non resta quasi nulla: le strade sono le stesse, le case per lo più no. Così questi sono i luoghi dove è successa la mia storia, più quelli dove la città mi ha chiesto scusa. Seguono l’ordine della mia vita. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in due giornate a piedi."
+      ]
+    },
+    "image": {
+      "src": "/guides/dante-portrait.jpg",
+      "w": 640,
+      "h": 824,
+      "share": "/guides/dante-share.jpg",
+      "alt": {
+        "en": "Engraved portrait of Dante crowned with laurel, holding a book, in an oval inscribed DANTES ALIGERIVS POETA FLORENTINVS",
+        "it": "Ritratto inciso di Dante coronato d’alloro, con un libro in mano, in un ovale con la scritta DANTES ALIGERIVS POETA FLORENTINVS"
+      },
+      "credit": {
+        "en": "Dante, engraved by Cornelis Galle after Jan van der Straet (Stradanus), about 1595. The Metropolitan Museum of Art, public domain.",
+        "it": "Dante, incisione di Cornelis Galle da Jan van der Straet (lo Stradano), 1595 circa. The Metropolitan Museum of Art, pubblico dominio."
+      },
+      "href": "https://www.metmuseum.org/art/collection/search/724632"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "My Florence, place by place, in the order of my life",
+      "it": "La mia Firenze, luogo per luogo, nell’ordine della mia vita"
+    },
+    "facts": {
+      "en": [
+        "13 stops",
+        "1265–1321",
+        "2 days on foot"
+      ],
+      "it": [
+        "13 tappe",
+        "1265–1321",
+        "2 giorni a piedi"
+      ]
+    },
+    "tlHead": {
+      "en": "My life, and my Florence years, at a glance",
+      "it": "La mia vita, e gli anni fiorentini, in breve"
+    },
+    "bounds": [
+      1283,
+      1295,
+      1302
+    ],
+    "timeline": [
+      {
+        "y": 1265,
+        "t": {
+          "en": "Born in Florence, around May",
+          "it": "Nasce a Firenze, verso maggio"
+        },
+        "key": "casa-di-dante"
+      },
+      {
+        "y": 1266,
+        "t": {
+          "en": "Baptised in San Giovanni",
+          "it": "Battezzato in San Giovanni"
+        },
+        "key": "battistero"
+      },
+      {
+        "y": 1274,
+        "t": {
+          "en": "First sees Beatrice: he is nine, she eight",
+          "it": "Vede Beatrice per la prima volta: lui ha nove anni, lei otto"
+        },
+        "key": "santa-margherita"
+      },
+      {
+        "y": 1277,
+        "t": {
+          "en": "Promised in marriage to Gemma Donati",
+          "it": "Promesso sposo a Gemma Donati"
+        },
+        "key": "santa-margherita"
+      },
+      {
+        "y": 1283,
+        "t": {
+          "en": "Nine years on, Beatrice greets him",
+          "it": "Nove anni dopo, Beatrice lo saluta"
+        }
+      },
+      {
+        "y": 1289,
+        "t": {
+          "en": "Fights on horseback at Campaldino, 11 June",
+          "it": "Combatte a cavallo a Campaldino, 11 giugno"
+        },
+        "key": "casa-di-dante"
+      },
+      {
+        "y": 1290,
+        "t": {
+          "en": "Beatrice dies",
+          "it": "Muore Beatrice"
+        }
+      },
+      {
+        "y": 1294,
+        "t": {
+          "en": "The Vita Nova, his book about her",
+          "it": "La Vita Nova, il suo libro per lei"
+        }
+      },
+      {
+        "y": 1295,
+        "t": {
+          "en": "Joins the physicians’ and apothecaries’ guild",
+          "it": "Si iscrive all’Arte dei Medici e Speziali"
+        },
+        "key": "orsanmichele"
+      },
+      {
+        "y": 1296,
+        "t": {
+          "en": "First stone of the new cathedral",
+          "it": "Prima pietra della nuova cattedrale"
+        },
+        "key": "sasso-di-dante"
+      },
+      {
+        "y": 1300,
+        "t": {
+          "en": "One of the city’s six priors, June to August",
+          "it": "Uno dei sei priori della città, da giugno ad agosto"
+        },
+        "key": "torre-della-castagna"
+      },
+      {
+        "y": 1301,
+        "t": {
+          "en": "Sent to Pope Boniface VIII; the Black Guelphs take Florence",
+          "it": "Inviato da papa Bonifacio VIII; i Guelfi Neri prendono Firenze"
+        }
+      },
+      {
+        "y": 1302,
+        "t": {
+          "en": "Sentenced to exile, then to the stake",
+          "it": "Condannato all’esilio, poi al rogo"
+        },
+        "key": "museo-bargello"
+      },
+      {
+        "y": 1315,
+        "t": {
+          "en": "Refuses Florence’s amnesty; the sentence is renewed",
+          "it": "Rifiuta l’amnistia di Firenze; la condanna è rinnovata"
+        }
+      },
+      {
+        "y": 1318,
+        "t": {
+          "en": "Settles in Ravenna",
+          "it": "Si stabilisce a Ravenna"
+        }
+      },
+      {
+        "y": 1321,
+        "t": {
+          "en": "Dies in Ravenna, 14 September",
+          "it": "Muore a Ravenna, 14 settembre"
+        },
+        "key": "santa-croce"
+      }
+    ],
+    "checked": "2027-01",
+    "match": [
+      "dante alighieri",
+      "alighieri",
+      "divina commedia",
+      "divine comedy",
+      "dantesc",
+      "lectura dantis",
+      "dantedì",
+      "di dante",
+      "dante’s",
+      "dante's"
+    ],
+    "showsHead": {
+      "en": "Dante events and exhibitions, now and coming up",
+      "it": "Eventi e mostre su Dante, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso in due giorni a piedi"
+    },
+    "periods": [
+      {
+        "en": "1265–1282 · A boy in the old centre",
+        "it": "1265–1282 · Un ragazzo nel centro antico"
+      },
+      {
+        "en": "1283–1294 · Beatrice, a battle and the Vita Nova",
+        "it": "1283–1294 · Beatrice, una battaglia e la Vita Nova"
+      },
+      {
+        "en": "1295–1301 · Politics: the guild, the priorate, the fall",
+        "it": "1295–1301 · La politica: l’Arte, il priorato, la caduta"
+      },
+      {
+        "en": "1302–1321 · Exile, the Comedy, and Florence says sorry",
+        "it": "1302–1321 · L’esilio, la Commedia, e Firenze chiede scusa"
+      }
+    ],
+    "periodText": [
+      {
+        "en": "I was born into a family of the small nobility, in the parish of San Martino, a few streets between the Badia and the cathedral square. My mother died when I was a child, my father when I was in my teens. This whole first walk is five minutes from end to end.",
+        "it": "Sono nato in una famiglia di piccola nobiltà, nel popolo di San Martino, poche strade tra la Badia e la piazza del Duomo. Mia madre morì quando ero bambino, mio padre quando ero ragazzo. Tutto questo primo tratto si percorre in cinque minuti."
+      },
+      {
+        "en": "Beatrice Portinari greeted me in the street when I was eighteen, and I never got over it. She married someone else and died at twenty-four. In between I fought in the front line of the cavalry at Campaldino, and afterwards I gathered my poems about her into a little book, the Vita Nova.",
+        "it": "Beatrice Portinari mi salutò per strada quando avevo diciotto anni, e non me ne sono mai ripreso. Sposò un altro e morì a ventiquattro anni. In mezzo combattei in prima linea nella cavalleria a Campaldino, e poi raccolsi le mie poesie per lei in un libretto, la Vita Nova."
+      },
+      {
+        "en": "To hold office in Florence you had to belong to a guild, so I joined the physicians and apothecaries. I sat on councils, spoke in debates and in 1300 served two months as a prior. I later wrote that all my misfortunes began there. The White Guelphs, my side, lost; the Blacks took the city while I was away on an embassy to the Pope.",
+        "it": "Per avere cariche a Firenze bisognava essere iscritti a un’Arte, e io scelsi quella dei Medici e Speziali. Sedetti nei consigli, parlai nelle assemblee e nel 1300 fui priore per due mesi. Più tardi scrissi che da lì vennero tutti i miei mali. I Guelfi Bianchi, la mia parte, persero; i Neri presero la città mentre ero in ambasceria dal papa."
+      },
+      {
+        "en": "Condemned in my absence, I wandered: Verona, the Lunigiana, Lucca, Verona again, and at last Ravenna. I wrote the Comedy on the road and put half of Florence into Hell. The city offered me a humiliating pardon in 1315 and I refused it. I died in Ravenna in 1321. Florence has been asking for my bones back ever since, and building me monuments in the meantime.",
+        "it": "Condannato in contumacia, vagai: Verona, la Lunigiana, Lucca, di nuovo Verona e infine Ravenna. Scrissi la Commedia in viaggio e misi mezza Firenze all’Inferno. Nel 1315 la città mi offrì un perdono umiliante e lo rifiutai. Morii a Ravenna nel 1321. Da allora Firenze rivuole le mie ossa, e nel frattempo mi innalza monumenti."
+      }
+    ],
+    "stops": [
+      {
+        "period": 1,
+        "id": "casa-di-dante",
+        "year": "1265",
+        "title": {
+          "en": "Casa di Dante: the museum of my life",
+          "it": "Casa di Dante: il museo della mia vita"
+        },
+        "text": {
+          "en": "The Alighieri houses stood in this corner of the old city, and in the early twentieth century Florence rebuilt a medieval-looking tower house here. Be clear: it is not my house, and nothing inside belonged to me. It is a good first stop all the same: three floors on my family, Florence’s feuds, the battle of Campaldino, where I rode with the cavalry, and my exile, with copies of documents and models of the city as it was. Every 25 March is Dantedì, Italy’s national Dante day.",
+          "it": "Le case degli Alighieri erano in quest’angolo della città vecchia, e nel primo Novecento Firenze ricostruì qui una casa torre dall’aspetto medievale. Sia chiaro: non è casa mia, e niente di quello che c’è dentro mi è appartenuto. È comunque una buona prima tappa: tre piani sulla mia famiglia, le lotte di Firenze, la battaglia di Campaldino, dove combattei a cavallo, e l’esilio, con copie di documenti e modelli della città com’era. Ogni 25 marzo è il Dantedì, la giornata nazionale dedicata a me."
+        },
+        "see": {
+          "en": "The rooms on the battle of Campaldino",
+          "it": "Le sale sulla battaglia di Campaldino"
+        }
+      },
+      {
+        "period": 1,
+        "id": "battistero",
+        "year": "1266",
+        "title": {
+          "en": "Baptistery: my beautiful San Giovanni",
+          "it": "Battistero: il mio bel San Giovanni"
+        },
+        "text": {
+          "en": "I was baptised here like every Florentine child of my time, and I called it “il mio bel San Giovanni” in Inferno XIX. In the same canto I admit I once broke one of the basins of the old font to save a boy who was drowning in it; the font was pulled down in the 1500s and its fragments are in the Duomo museum. In Paradiso XXV I hoped to come back one day and take the poet’s laurel crown at this font. I never did. The golden mosaic ceiling, with its enormous devil eating the damned, was new when I was a boy.",
+          "it": "Qui fui battezzato come tutti i bambini fiorentini del mio tempo, e nel canto XIX dell’Inferno lo chiamai “il mio bel San Giovanni”. Nello stesso canto racconto che una volta ruppi uno dei pozzetti dell’antico fonte per salvare un ragazzo che ci stava annegando; il fonte fu demolito nel Cinquecento e i frammenti sono al Museo dell’Opera. Nel canto XXV del Paradiso sperai di tornare un giorno a prendere la corona di poeta proprio a questo fonte. Non accadde. Il soffitto a mosaici d’oro, con il gigantesco diavolo che divora i dannati, era nuovo quando ero bambino."
+        },
+        "see": {
+          "en": "The Hell section of the mosaic ceiling, above the old altar",
+          "it": "L’Inferno nei mosaici della cupola, sopra l’antico altare"
+        }
+      },
+      {
+        "period": 1,
+        "key": "badia-fiorentina",
+        "place": {
+          "where": "Via del Proconsolo",
+          "q": "Badia Fiorentina, Via del Proconsolo, Firenze"
+        },
+        "title": {
+          "en": "Badia Fiorentina: the bells of my childhood",
+          "it": "Badia Fiorentina: le campane della mia infanzia"
+        },
+        "text": {
+          "en": "The abbey church is a few steps from where I grew up, and its bells marked the hours for the old walled city. In Paradiso XV my ancestor Cacciaguida remembers Florence “within the ancient circle, from which she still takes tierce and nones”, and readers have long heard these bells in the line. Inside is Filippino Lippi’s Vision of Saint Bernard, painted in the 1480s; Bernard is my last guide at the end of Paradiso. It is still a monastery, so come in quietly. Open to visitors Tuesday to Saturday 7am–7pm and Monday 3–5:30pm for the cloister; closed Sundays and in August (feelflorence.it, checked January 2027).",
+          "it": "La chiesa dell’abbazia è a pochi passi da dove sono cresciuto, e le sue campane scandivano le ore della città dentro le mura antiche. Nel canto XV del Paradiso il mio avo Cacciaguida ricorda Firenze “dentro da la cerchia antica, ond’ella toglie ancora e terza e nona”, e da tempo i lettori sentono in quel verso queste campane. Dentro c’è l’Apparizione della Vergine a san Bernardo di Filippino Lippi, dipinta negli anni Ottanta del Quattrocento; Bernardo è la mia ultima guida alla fine del Paradiso. È ancora un monastero, quindi entra in silenzio. Aperta ai visitatori dal martedì al sabato 7–19 e il lunedì 15–17:30 per il chiostro; chiusa la domenica e ad agosto (feelflorence.it, controllato a gennaio 2027)."
+        },
+        "see": {
+          "en": "Filippino Lippi’s Saint Bernard, and the abbey’s tall bell tower",
+          "it": "Il San Bernardo di Filippino Lippi, e l’alto campanile dell’abbazia"
+        }
+      },
+      {
+        "period": 2,
+        "key": "santa-margherita",
+        "place": {
+          "where": "Via Santa Margherita",
+          "q": "Chiesa di Santa Margherita de' Cerchi, Firenze"
+        },
+        "year": "1274–90",
+        "title": {
+          "en": "Santa Margherita de’ Cerchi: Beatrice’s church",
+          "it": "Santa Margherita de’ Cerchi: la chiesa di Beatrice"
+        },
+        "text": {
+          "en": "A tiny church in the lane beside the Casa di Dante, known in Florence simply as the Church of Dante. It was the parish church of the Donati, my wife Gemma’s family, and tradition says we were married here, though no document proves it. The Portinari, Beatrice’s family, had their tombs here too, and visitors treat the spot as hers: people leave letters to her in a basket, asking for help in love. Her nurse, Monna Tessa, is buried here as well. There is no ticket and no published timetable: if the door is shut, try again later.",
+          "it": "Una chiesetta nel vicolo accanto alla Casa di Dante, che a Firenze tutti chiamano la Chiesa di Dante. Era la chiesa dei Donati, la famiglia di mia moglie Gemma, e la tradizione vuole che ci siamo sposati qui, anche se nessun documento lo prova. Anche i Portinari, la famiglia di Beatrice, avevano qui le loro tombe, e i visitatori considerano questo il suo posto: in un cestino si lasciano lettere per lei, chiedendo aiuto in amore. Qui è sepolta anche la sua balia, Monna Tessa. Non c’è biglietto né un orario pubblicato: se la porta è chiusa, riprova più tardi."
+        },
+        "see": {
+          "en": "The Portinari tombs and the basket of letters to Beatrice",
+          "it": "Le tombe dei Portinari e il cestino delle lettere a Beatrice"
+        }
+      },
+      {
+        "period": 3,
+        "id": "orsanmichele",
+        "year": "1295",
+        "title": {
+          "en": "Orsanmichele: the guild I joined",
+          "it": "Orsanmichele: l’Arte a cui mi iscrissi"
+        },
+        "text": {
+          "en": "In my day this was the city’s grain market, a loggia with a miraculous image of the Virgin; the church you see was built after I died. But its outside niches belonged to the guilds, and around 1295 I joined the Arte dei Medici e Speziali, the physicians and apothecaries, because you could not hold office without a guild. Their niche holds the Madonna of the Rose, carved about 1399 (a copy outside, the original upstairs in the museum).",
+          "it": "Ai miei tempi qui c’era il mercato del grano, una loggia con un’immagine miracolosa della Vergine; la chiesa che vedi fu costruita dopo la mia morte. Ma le nicchie esterne erano delle Arti, e verso il 1295 mi iscrissi all’Arte dei Medici e Speziali, perché senza un’Arte non si potevano avere cariche. La loro nicchia ospita la Madonna della Rosa, scolpita verso il 1399 (copia all’esterno, originale al museo al piano di sopra)."
+        },
+        "see": {
+          "en": "The Madonna of the Rose, the physicians’ and apothecaries’ niche",
+          "it": "La Madonna della Rosa, la nicchia dei Medici e Speziali"
+        }
+      },
+      {
+        "period": 3,
+        "key": "sasso-di-dante",
+        "place": {
+          "where": "Piazza del Duomo, south side, by Via dello Studio",
+          "q": "Sasso di Dante, Piazza del Duomo, Firenze"
+        },
+        "year": "1296",
+        "title": {
+          "en": "Dante’s stone, Piazza del Duomo",
+          "it": "Il Sasso di Dante, piazza del Duomo"
+        },
+        "text": {
+          "en": "The cathedral I knew was Santa Reparata, whose remains are under the Duomo floor today. On 8 September 1296 the first stone of the new one was blessed, and I was very probably in the crowd. Florentines say I used to sit on a stone on the south side of the square, watching the work. The stone itself is long gone, but a marble plaque lettered “Sasso di Dante” is set in the wall of a house between Via dello Studio and Piazza delle Pallottole. Look for it opposite the south flank of the cathedral.",
+          "it": "La cattedrale che conoscevo era Santa Reparata, i cui resti oggi stanno sotto il pavimento del Duomo. L’8 settembre 1296 fu benedetta la prima pietra di quella nuova, e con ogni probabilità ero tra la folla. I fiorentini dicono che mi sedevo su una pietra sul lato sud della piazza a guardare i lavori. La pietra non c’è più da tempo, ma una lapide con la scritta “Sasso di Dante” è murata in una casa tra via dello Studio e piazza delle Pallottole. Cercala di fronte al fianco sud della cattedrale."
+        },
+        "see": {
+          "en": "The plaque; then turn round and look up at the cathedral I never saw finished",
+          "it": "La lapide; poi voltati e guarda la cattedrale che non vidi mai finita"
+        },
+        "free": true
+      },
+      {
+        "period": 3,
+        "key": "torre-della-castagna",
+        "place": {
+          "where": "Piazza San Martino",
+          "q": "Torre della Castagna, Piazza San Martino, Firenze"
+        },
+        "year": "1300",
+        "title": {
+          "en": "Torre della Castagna: where I served as prior",
+          "it": "Torre della Castagna: dove fui priore"
+        },
+        "text": {
+          "en": "From 1282 the priors of the guilds, Florence’s government, met in this stubby tower on Piazza San Martino, before they had a palace of their own. I was one of the six priors from 15 June to 15 August 1300, and we were shut in together for the whole term. It was then that we exiled the leaders of both factions to calm the city, my friend Guido Cavalcanti among them; he caught malaria and died that summer. You can only see it from outside. The little Buonomini oratory of San Martino is just across the square.",
+          "it": "Dal 1282 i priori delle Arti, il governo di Firenze, si riunivano in questa torre tozza in piazza San Martino, prima di avere un palazzo tutto loro. Fui uno dei sei priori dal 15 giugno al 15 agosto 1300, e per tutto il mandato restavamo chiusi lì insieme. Fu allora che mandammo al confino i capi delle due fazioni per calmare la città, tra loro il mio amico Guido Cavalcanti; prese la malaria e morì quell’estate. Si vede solo da fuori. Il piccolo oratorio dei Buonomini di San Martino è proprio di fronte."
+        },
+        "see": {
+          "en": "The plaque on the tower; the narrow medieval square around it",
+          "it": "La lapide sulla torre; la piazzetta medievale intorno"
+        },
+        "free": true
+      },
+      {
+        "period": 3,
+        "id": "palazzo-vecchio",
+        "year": "1299–1302",
+        "title": {
+          "en": "Palazzo Vecchio: the palace the priors were building",
+          "it": "Palazzo Vecchio: il palazzo che i priori stavano costruendo"
+        },
+        "text": {
+          "en": "Work on a proper palace for the priors began in 1299, on the ruins of houses that had belonged to the Ghibelline Uberti. I watched it rise while I was in government, and was thrown out of the city before it was ready, so I never met in it. Today it is the town hall and a museum of the Medici who came long after me. It also keeps a plaster cast of a mask said to be taken from my face after death; whether it really is my face, nobody can prove.",
+          "it": "I lavori per un vero palazzo dei priori cominciarono nel 1299, sulle rovine delle case dei ghibellini Uberti. Lo vidi crescere mentre ero al governo, e fui cacciato prima che fosse pronto, così non ci entrai mai da priore. Oggi è il municipio e un museo dei Medici, che vennero molto dopo di me. Conserva anche un calco in gesso di una maschera che si dice presa dal mio volto dopo la morte; se sia davvero il mio volto, nessuno può provarlo."
+        },
+        "see": {
+          "en": "The death mask; outside, the square where the Uberti houses stood",
+          "it": "La maschera funebre; fuori, la piazza dove sorgevano le case degli Uberti"
+        }
+      },
+      {
+        "period": 3,
+        "id": "museo-bargello",
+        "year": "1302",
+        "title": {
+          "en": "Bargello: where I was condemned, and my oldest portrait",
+          "it": "Bargello: dove fui condannato, e il mio ritratto più antico"
+        },
+        "text": {
+          "en": "This was the palace of the Podestà, the city’s chief magistrate, and his court did the condemning. On 27 January 1302, while I was away, I was sentenced for corruption (a charge invented by the winning side) to a fine and two years’ exile; on 10 March, since I had not come back to pay, to be burned alive if ever caught on Florentine soil. Upstairs, in the chapel of the Magdalene, the fresco of Paradise from Giotto’s workshop, painted in the years after my death, has the oldest portrait of me there is: a young man in profile in a red cap. It was found under whitewash in 1840.",
+          "it": "Questo era il palazzo del Podestà, il primo magistrato della città, e fu la sua corte a condannarmi. Il 27 gennaio 1302, in mia assenza, fui condannato per baratteria (un’accusa inventata dalla parte vincitrice) a una multa e a due anni di esilio; il 10 marzo, non essendo tornato a pagare, a essere bruciato vivo se mai fossi stato preso in territorio fiorentino. Al piano di sopra, nella cappella della Maddalena, l’affresco del Paradiso della bottega di Giotto, dipinto negli anni dopo la mia morte, ha il mio ritratto più antico: un giovane di profilo con il cappuccio rosso. Fu ritrovato sotto l’intonaco nel 1840."
+        },
+        "see": {
+          "en": "The Paradise wall of the Magdalene chapel, first floor: find me among the blessed",
+          "it": "La parete del Paradiso nella cappella della Maddalena, primo piano: cercami tra i beati"
+        }
+      },
+      {
+        "period": 4,
+        "key": "ponte-vecchio",
+        "place": {
+          "where": "Ponte Vecchio",
+          "q": "Ponte Vecchio, Firenze"
+        },
+        "year": "1216 / 1302",
+        "title": {
+          "en": "Ponte Vecchio: where Florence’s feud began",
+          "it": "Ponte Vecchio: dove cominciò la faida di Firenze"
+        },
+        "text": {
+          "en": "Not the bridge you see, which was rebuilt after a flood in 1333, but the same crossing. On Easter Sunday 1216, at the foot of the bridge by an old statue of Mars, Buondelmonte dei Buondelmonti was murdered for jilting an Amidei bride, and Florence split into Guelphs and Ghibellines. In Paradiso XVI Cacciaguida says the city should have sacrificed him to “that broken stone that guards the bridge”. My exile was the long tail of that quarrel.",
+          "it": "Non il ponte che vedi, ricostruito dopo un’alluvione del 1333, ma lo stesso passaggio. La domenica di Pasqua del 1216, ai piedi del ponte, accanto a un’antica statua di Marte, fu ucciso Buondelmonte dei Buondelmonti per aver rifiutato una sposa degli Amidei, e Firenze si divise in guelfi e ghibellini. Nel canto XVI del Paradiso Cacciaguida dice che la città avrebbe dovuto sacrificarlo “a quella pietra scema che guarda ’l ponte”. Il mio esilio fu la lunga coda di quella lite."
+        },
+        "see": {
+          "en": "The north end of the bridge, where the statue of Mars stood",
+          "it": "L’imbocco nord del ponte, dove stava la statua di Marte"
+        },
+        "free": true
+      },
+      {
+        "period": 4,
+        "key": "san-miniato",
+        "place": {
+          "where": "Via delle Porte Sante 34",
+          "q": "Basilica di San Miniato al Monte, Firenze"
+        },
+        "title": {
+          "en": "San Miniato al Monte: the stairs I remembered in Purgatory",
+          "it": "San Miniato al Monte: la scalinata che ricordai nel Purgatorio"
+        },
+        "text": {
+          "en": "Far from home, writing Purgatorio XII, I described a steep climb by comparing it to the walk up to “the church that overlooks the well-guided city, above Rubaconte”: this one, reached over the bridge now called Ponte alle Grazie, then up the stairs built in a time, I added sourly, when Florence’s records could still be trusted. The church was already old when I knew it and has hardly changed. Open Monday to Saturday 9:30am–1pm and 3–6pm, Sunday 3–5:30pm (feelflorence.it, checked January 2027); free.",
+          "it": "Lontano da casa, scrivendo il canto XII del Purgatorio, descrissi una salita ripida paragonandola a quella verso “la chiesa che soggioga la ben guidata sopra Rubaconte”: proprio questa, a cui si arriva passando il ponte oggi detto alle Grazie e poi su per la scalinata costruita, aggiunsi con amarezza, quando a Firenze i registri erano ancora onesti. La chiesa era già antica quando la conobbi ed è cambiata pochissimo. Aperta dal lunedì al sabato 9:30–13 e 15–18, la domenica 15–17:30 (feelflorence.it, controllato a gennaio 2027); ingresso libero."
+        },
+        "see": {
+          "en": "The view of the city from the steps; the inlaid marble floor, dated 1207",
+          "it": "La vista della città dalla scalinata; il pavimento a intarsi, datato 1207"
+        }
+      },
+      {
+        "period": 4,
+        "id": "duomo",
+        "year": "1465",
+        "title": {
+          "en": "The Duomo: Domenico di Michelino’s Dante",
+          "it": "Il Duomo: il Dante di Domenico di Michelino"
+        },
+        "text": {
+          "en": "In 1465, for the two-hundredth anniversary of my birth, the city commissioned a painting of me for the cathedral I never saw finished: Domenico di Michelino’s Dante holding the open Comedy, with Hell, the mountain of Purgatory and the heavens on one side, and Florence, dome and all, on the other. It hangs where, it is said, the poem was read in public in the early 1400s. Entry is free; under the floor, with a ticket, are the remains of Santa Reparata, the cathedral I actually knew.",
+          "it": "Nel 1465, per i duecento anni dalla mia nascita, la città commissionò un mio ritratto per la cattedrale che non vidi mai finita: il Dante di Domenico di Michelino con la Commedia aperta, l’Inferno, la montagna del Purgatorio e i cieli da un lato, e Firenze con la sua cupola dall’altro. È appeso dove, si dice, nel primo Quattrocento il poema veniva letto in pubblico. L’ingresso è gratuito; sotto il pavimento, con il biglietto, ci sono i resti di Santa Reparata, la cattedrale che conobbi davvero."
+        },
+        "see": {
+          "en": "Florence in the painting, on my left: it is the city of 1465, not mine",
+          "it": "Firenze nel dipinto, alla mia sinistra: è la città del 1465, non la mia"
+        }
+      },
+      {
+        "period": 4,
+        "id": "santa-croce",
+        "year": "1830 / 1865",
+        "title": {
+          "en": "Santa Croce: my empty tomb",
+          "it": "Santa Croce: la mia tomba vuota"
+        },
+        "text": {
+          "en": "After Beatrice died I went, as I wrote in the Convivio, to the schools of the religious orders, and the Franciscans taught here. Five centuries later Florence put up a tomb for me in the right aisle: Stefano Ricci’s monument, unveiled in 1830, with me enthroned above, Italy on one side and Poetry weeping on the other. It is empty. My bones are in Ravenna, and Ravenna has never given them back. Outside, Enrico Pazzi’s marble Dante, unveiled for my six-hundredth birthday in 1865, stood in the middle of the square until the 1966 flood; he now scowls from beside the church front.",
+          "it": "Dopo la morte di Beatrice andai, come scrissi nel Convivio, “ne le scuole de li religiosi”, e qui insegnavano i francescani. Cinque secoli dopo Firenze mi innalzò una tomba nella navata destra: il monumento di Stefano Ricci, inaugurato nel 1830, con me in trono in alto, l’Italia da un lato e la Poesia in lacrime dall’altro. È vuota. Le mie ossa sono a Ravenna, e Ravenna non le ha mai restituite. Fuori, il Dante di marmo di Enrico Pazzi, inaugurato per i miei seicento anni nel 1865, stava al centro della piazza fino all’alluvione del 1966; ora guarda accigliato di fianco alla facciata."
+        },
+        "see": {
+          "en": "The weeping figure of Poetry; outside, Pazzi’s Dante by the church front",
+          "it": "La Poesia in lacrime; fuori, il Dante del Pazzi accanto alla facciata"
+        }
+      }
+    ],
+    "days": [
+      {
+        "name": {
+          "en": "Day 1 · Where I lived, loved and governed",
+          "it": "Giorno 1 · Dove vissi, amai e governai"
+        },
+        "stops": [
+          "casa-di-dante",
+          "santa-margherita",
+          "torre-della-castagna",
+          "badia-fiorentina",
+          "museo-bargello",
+          "orsanmichele",
+          "palazzo-vecchio",
+          "ponte-vecchio"
+        ],
+        "text": {
+          "en": "Tuesday to Saturday (the Bargello and Orsanmichele close on Mondays, the Badia on Sundays); on Thursdays Palazzo Vecchio shuts at 2pm, so go there before lunch. The first four stops are within two minutes of each other around Via Dante Alighieri. The Bargello for my trial and portrait, Orsanmichele, Palazzo Vecchio, and end at sunset on the Ponte Vecchio.",
+          "it": "Dal martedì al sabato (il Bargello e Orsanmichele chiudono il lunedì, la Badia la domenica); il giovedì Palazzo Vecchio chiude alle 14, quindi vacci prima di pranzo. Le prime quattro tappe sono a due minuti l’una dall’altra intorno a via Dante Alighieri. Poi il Bargello per il processo e il ritratto, Orsanmichele, Palazzo Vecchio, e il tramonto sul Ponte Vecchio."
+        }
+      },
+      {
+        "name": {
+          "en": "Day 2 · Baptistery to San Miniato",
+          "it": "Giorno 2 · Dal Battistero a San Miniato"
+        },
+        "stops": [
+          "battistero",
+          "sasso-di-dante",
+          "duomo",
+          "santa-croce",
+          "san-miniato"
+        ],
+        "text": {
+          "en": "Monday to Saturday (the Duomo is closed on Sundays, and Santa Croce only opens at 2pm). The Baptistery at 8:30am, my stone on the south side of the square, the Duomo from 10:15. Walk down to Santa Croce, then cross the Arno on the Ponte alle Grazie, my Rubaconte, and climb to San Miniato for the afternoon opening at 3pm and the view.",
+          "it": "Dal lunedì al sabato (la domenica il Duomo è chiuso e Santa Croce apre solo alle 14). Il Battistero alle 8:30, il mio sasso sul lato sud della piazza, il Duomo dalle 10:15. Scendi a Santa Croce, poi passa l’Arno sul ponte alle Grazie, il mio Rubaconte, e sali a San Miniato per la riapertura delle 15 e la vista."
+        }
+      }
+    ]
   }
 }

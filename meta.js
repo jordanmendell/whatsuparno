@@ -56,7 +56,7 @@ function aboutText(lang) {
 // Saturday and Sunday of this weekend (today and tomorrow when it is already Saturday; just today on a Sunday).
 function weekendDays() { const t0 = romeToday(), dow = new Date(t0).getUTCDay(); return dow === 0 ? [t0] : dow === 6 ? [t0, t0 + 864e5] : [t0 + (6 - dow) * 864e5, t0 + (7 - dow) * 864e5]; }
 // Artist tours (trail pages): a theme whose entry has stops renders as a tour (meta.js theme()); the home Guides row puts them right after the top list.
-const TOUR_KEYS = ['michelangelo', 'leonardo', 'vasari'];
+const TOUR_KEYS = ['michelangelo', 'leonardo', 'vasari', 'dante'];
 const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', ...TOUR_KEYS];
 const MONTH_SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -463,7 +463,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     if (!TOUR_KEYS.includes(t)) return '';
     const ql = lang === 'it' ? '&lang=it' : '', l = TOUR_KEYS.filter((k) => k !== t && themeOk(k) && themes[k].stops);
     if (!l.length) return '';
-    return '<section class="tmt"><h2 class="sh">' + esc(lang === 'it' ? 'Altri itinerari d\u2019artista' : 'More artist tours') + '</h2><div class="tmtl">' + l.map((k) => {
+    return '<section class="tmt"><h2 class="sh">' + esc(lang === 'it' ? 'Altri itinerari' : 'More tours') + '</h2><div class="tmtl">' + l.map((k) => {
       const x = themes[k], im = x.image || {}, facts = [].concat(pick(x.facts, lang) || []), yrs = facts.find((f) => /^\d{4}\s*[\u2013-]\s*\d{4}$/.test(f)) || '', n = facts.find((f) => /^\d+\s/.test(f)) || '';
       return '<a class="tmtc" href="' + P + '?t=' + esc(k) + ql + '">' + (im.src ? '<img src="' + esc(im.src) + '" alt="" width="64" height="80" loading="lazy" decoding="async">' : '') +
         '<span><b>' + esc(themeLabel(k, lang)) + '</b>' + (yrs || n ? '<small>' + esc([yrs, n].filter(Boolean).join(' \u00b7 ')) + '</small>' : '') + (x.sub ? '<i>' + esc(pick(x.sub, lang)) + '</i>' : '') + '</span></a>';
