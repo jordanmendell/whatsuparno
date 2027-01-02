@@ -55,7 +55,9 @@ function aboutText(lang) {
 }
 // Saturday and Sunday of this weekend (today and tomorrow when it is already Saturday; just today on a Sunday).
 function weekendDays() { const t0 = romeToday(), dow = new Date(t0).getUTCDay(); return dow === 0 ? [t0] : dow === 6 ? [t0, t0 + 864e5] : [t0 + (6 - dow) * 864e5, t0 + (7 - dow) * 864e5]; }
-const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', 'michelangelo'];
+// Artist tours (trail pages): a theme whose entry has stops renders as a tour (meta.js theme()); the home Guides row puts them right after the top list.
+const TOUR_KEYS = ['michelangelo', 'leonardo', 'vasari'];
+const THEME_KEYS = ['rainy-day', 'sunday', 'monday', 'night', ...TOUR_KEYS];
 const MONTH_SLUGS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -247,7 +249,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         li ? 'Concerti, spettacoli, mostre, film, mercati e incontri a ' + CIT + ' questo fine settimana, ' + span + '.' : 'Concerts, plays, exhibitions, films, markets and talks in ' + CEN + ' this weekend, ' + span + '.');
     }
     const th = u.get('t');
-    if (th && themeOk(th)) { keep.set('t', th); keep.sort(); const tm = themeMeta(th, lang); return page(tm.title + ' \u00b7 ' + SITE, tm.desc, { ogTitle: tm.title }); }
+    if (th && themeOk(th)) { keep.set('t', th); keep.sort(); const tm = themeMeta(th, lang), ti = themes[th] && themes[th].image; return page(tm.title + ' \u00b7 ' + SITE, tm.desc, Object.assign({ ogTitle: tm.title, type: ti ? 'article' : undefined }, ti && ti.share ? { img: { url: origin + ti.share, own: true }, imgAlt: pick(ti.alt, lang) } : {})); }
     const cat = u.get('cat'), catL = cat && CAT_LABEL[cat] ? CAT_LABEL[cat][li] : '';
     const d = /^\d{4}-\d{2}-\d{2}$/.test(u.get('d') || '') && Number.isFinite(Date.parse(u.get('d'))) ? u.get('d') : '';
     const mo = u.get('view') === 'month' && !d && /^\d{4}-\d{2}$/.test(u.get('m') || '') ? u.get('m') : '';
@@ -452,6 +454,20 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
     const isFirstSun = (ms) => new Date(ms).getUTCDay() === 0 && new Date(ms).getUTCDate() <= 7;
     const freeSun = (ms) => themes.freeSunday && themes.freeSunday[lang] ? para(fill(themes.freeSunday[lang], ms)) : '';
     let out = '<h1>' + esc(tm.h1) + '</h1>';
+    const hx = themes[t] && themes[t].timeline ? themes[t] : null;   // a trail page with a hero (portrait, big title) and a timeline of the artist's life
+    if (hx) {
+      const im = hx.image, bnd = Array.isArray(hx.bounds) && hx.bounds.length === 3 ? hx.bounds : [1501, 1516, 1534], per = (y) => (y < bnd[0] ? 1 : y < bnd[1] ? 2 : y < bnd[2] ? 3 : 4);   // bounds: the years periods 2, 3 and 4 start on the bar (default: Michelangelo's)
+      out = '<header class="thero">' + (im && im.src ? '<figure class="thimg"><img src="' + esc(im.src) + '" alt="' + esc(pick(im.alt, lang)) + '"' + (im.w ? ' width="' + (+im.w) + '" height="' + (+im.h) + '"' : '') + ' decoding="async"><figcaption>' + (im.href ? '<a href="' + esc(im.href) + '" target="_blank" rel="noopener">' + esc(pick(im.credit, lang)) + '</a>' : esc(pick(im.credit, lang))) + '</figcaption></figure>' : '') +
+        '<div class="thtxt">' + (hx.kicker ? '<p class="thk">' + esc(pick(hx.kicker, lang)) + '</p>' : '') + '<h1>' + esc(tm.h1) + '</h1>' + (hx.sub ? '<p class="thsub">' + esc(pick(hx.sub, lang)) + '</p>' : '') +
+        (hx.facts ? '<p class="thf">' + [].concat(pick(hx.facts, lang) || []).map((f) => '<span>' + esc(f) + '</span>').join('') + '</p>' : '') + '</div></header>';
+      const y0 = hx.timeline[0].y, y1 = hx.timeline[hx.timeline.length - 1].y, pos = (y) => ((y - y0) / (y1 - y0) * 100).toFixed(2);
+      const bounds = [y0, bnd[0], bnd[1], bnd[2], y1];
+      out += '<section class="tline" aria-label="' + esc(say('Timeline', 'Cronologia')) + '"><h2>' + esc(pick(hx.tlHead, lang) || say('His life in Florence, at a glance', 'La sua vita a Firenze, in breve')) + '</h2>';
+      out += '<div class="tlbar">' + [1, 2, 3, 4].map((k) => '<a class="tlseg p' + k + '" href="#p' + k + '" style="left:' + pos(bounds[k - 1]) + '%;width:' + (pos(bounds[k]) - pos(bounds[k - 1])).toFixed(2) + '%" aria-label="' + esc(pick((hx.periods || [])[k - 1], lang) || '') + '"></a>').join('') +
+        hx.timeline.map((e) => '<span class="tldot" style="left:' + pos(e.y) + '%"></span>').join('') + '<span class="tly l">' + y0 + '</span><span class="tly r">' + y1 + '</span></div>';
+      out += '<p class="tlleg">' + (hx.periods || []).map((pd, i) => '<a class="p' + (i + 1) + '" href="#p' + (i + 1) + '">' + esc(String(pick(pd, lang)).split(' \u00b7 ').pop()) + '</a>').join('') + '</p>';
+      out += '<ol class="tlrow">' + hx.timeline.map((e) => { const inner = '<b>' + e.y + '</b><span>' + esc(pick(e.t, lang)) + '</span>'; return '<li class="p' + per(e.y) + '">' + (e.key ? '<a href="#' + esc(e.key) + '">' + inner + '<i>' + say('See it', 'Vedila') + ' \u2193</i></a>' : '<div>' + inner + '</div>') + '</li>'; }).join('') + '</ol></section>';
+    }
     const intro = MONTH_SLUGS.includes(t) ? themes.months[MONTH_SLUGS.indexOf(t) + 1][lang] || themes.months[MONTH_SLUGS.indexOf(t) + 1].en : (themes[t][lang] || themes[t].en).intro;
     out += '<div class="tintro">' + (intro || []).map(para).join('');
     // Museums open on a day, with that day's hours, and the ones that are closed.
@@ -461,8 +477,8 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
         (shut.length ? '<p class="tshut"><strong>' + esc(closedH) + ':</strong> ' + shut.map(link).join(', ') + '</p>' : '');
     };
     const eventsOn = (ms, keep) => all.filter((it) => isEvent(it) && (!keep || keep(it)) && sched(it, ms)).sort(byTime(ms));
-    if (t === 'michelangelo') {
-      // A trail through one artist's work (themes.michelangelo): stops grouped by period of his life, each a listing (live hours,
+    if (themes[t] && Array.isArray(themes[t].stops)) {
+      // A trail through one artist's work (themes.michelangelo, .vasari, …): stops grouped by period of his life, each a listing (live hours,
       // price, "Before you go") or a place with no listing (Directions), then the same stops as walking days with a map link.
       const x = themes[t], ix = getIndex(), money = (c) => c === 0 ? say('Free', 'Gratis') : '\u20ac' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
       const stops = (x.stops || []).filter((s) => s && s.title && s.text && (s.place || ix.get(s.id)));
@@ -471,7 +487,7 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       const shows = words.length ? all.filter((it) => isEvent(it) && words.some((w) => clean(pick(it.title, 'it') + ' ' + pick(it.title, 'en')).toLowerCase().includes(w))).map((it) => ({ it, nd: nextDate(it) })).filter((y) => y.nd).sort((a, b) => a.nd.ms - b.nd.ms) : [];
       const checked = /^\d{4}-\d{2}$/.test(x.checked || '') ? new Date(Date.parse(x.checked + '-01')).toLocaleDateString(LOC(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
       out += '</div><p class="tupd">' + esc(say('Checked by Dante', 'Controllato da Dante') + (checked ? ' \u00b7 ' + checked : '')) + '<span id="topnow"></span></p>';
-      if (shows.length) out += '<h2 class="sh">' + esc(say('Michelangelo exhibitions, now and coming up', 'Mostre su Michelangelo, in corso e in arrivo')) + '</h2>' + ul(shows.map(({ it }) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
+      if (shows.length) out += '<h2 class="sh">' + esc(pick(x.showsHead, lang) || say('Exhibitions, now and coming up', 'Mostre in corso e in arrivo')) + '</h2>' + ul(shows.map(({ it }) => li_(it, [cut(whenText(it, lang), 60), clean(it.where)])));
       const card = (s, num) => {
         const it = s.id ? ix.get(s.id) : null, title = clean(pick(s.title, lang)), where = clean(it ? it.where : s.place.where), meta = [];
         if (it) {
@@ -496,11 +512,11 @@ function create({ origin: fixedOrigin, listings, summary = () => null, guide = (
       const num = new Map(stops.map((s, i) => [keyOf(s), i + 1]));
       (x.periods || []).forEach((pd, i) => {
         const here = stops.filter((s) => s.period === i + 1); if (!here.length) return;
-        out += '<h2 class="sh">' + esc(pick(pd, lang)) + '</h2>' + (x.periodText && x.periodText[i] ? '<p class="tper">' + esc(pick(x.periodText[i], lang)) + '</p>' : '') + here.map((s) => card(s, num.get(keyOf(s)))).join('');
+        out += '<h2 class="sh" id="p' + (i + 1) + '">' + esc(pick(pd, lang)) + '</h2>' + (x.periodText && x.periodText[i] ? '<p class="tper">' + esc(pick(x.periodText[i], lang)) + '</p>' : '') + here.map((s) => card(s, num.get(keyOf(s)))).join('');
       });
       const days = (x.days || []).map((dy) => ({ dy, l: (dy.stops || []).map((k) => byKey.get(k)).filter(Boolean) })).filter((y) => y.l.length);
       if (days.length) {
-        out += '<h2 class="sh">' + esc(say('Walk it in two days', 'Il percorso a piedi in due giorni')) + '</h2>';
+        out += '<h2 class="sh">' + esc(pick(x.daysHead, lang) || (days.length === 1 ? say('Walk it in a day', 'Il percorso a piedi in un giorno') : say('Walk it in ' + days.length + ' days', 'Il percorso a piedi in ' + days.length + ' giorni'))) + '</h2>';
         for (const { dy, l } of days) {
           const q = (s) => { const it = s.id ? ix.get(s.id) : null; return it ? clean(pick(it.title, 'it')) + ', ' + clean(it.where) + ', Firenze' : s.place.q || s.place.where; };
           const map = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + encodeURIComponent(q(l[0])) + '&destination=' + encodeURIComponent(q(l[l.length - 1])) + (l.length > 2 ? '&waypoints=' + encodeURIComponent(l.slice(1, -1).map(q).join('|')) : '');

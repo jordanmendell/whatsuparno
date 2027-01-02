@@ -22,7 +22,10 @@
         "Tutto quello che trovi qui sotto è per oggi e domani, con gli orari di ciascun luogo."
       ]
     },
-    "covered": ["san-lorenzo", "sant-ambrogio"]
+    "covered": [
+      "san-lorenzo",
+      "sant-ambrogio"
+    ]
   },
   "sunday": {
     "en": {
@@ -224,7 +227,7 @@
   },
   "michelangelo": {
     "en": {
-      "label": "Michelangelo",
+      "label": "Michelangelo tour",
       "title": "Michelangelo in Florence: a tour of his work, place by place",
       "desc": "See Michelangelo’s work across Florence in the order he made it: his teenage reliefs, David, the Doni Tondo, the Medici Chapels, the Laurentian Library and the Pietà he made for his own tomb. With live opening hours, tickets and a two-day walking route.",
       "h1": "Michelangelo in Florence",
@@ -234,7 +237,7 @@
       ]
     },
     "it": {
-      "label": "Michelangelo",
+      "label": "Tour di Michelangelo",
       "title": "Michelangelo a Firenze: itinerario tra le sue opere, luogo per luogo",
       "desc": "Le opere di Michelangelo a Firenze nell’ordine in cui le fece: i rilievi giovanili, il David, il Tondo Doni, le Cappelle Medicee, la Biblioteca Laurenziana e la Pietà per la sua tomba. Con orari aggiornati, biglietti e un percorso a piedi in due giorni.",
       "h1": "Michelangelo a Firenze",
@@ -243,6 +246,175 @@
         "Eccoli nell’ordine della sua vita, così lo vedi invecchiare. Gli orari sono aggiornati, così vedi cosa è aperto oggi. In fondo, le stesse tappe in un percorso a piedi di due giorni."
       ]
     },
+    "image": {
+      "src": "/guides/michelangelo-portrait.jpg",
+      "w": 640,
+      "h": 889,
+      "share": "/guides/michelangelo-share.jpg",
+      "alt": {
+        "en": "Portrait of Michelangelo, painted by Daniele da Volterra around 1545",
+        "it": "Ritratto di Michelangelo dipinto da Daniele da Volterra intorno al 1545"
+      },
+      "credit": {
+        "en": "Michelangelo at about 70, by his friend Daniele da Volterra, c. 1545. The Metropolitan Museum of Art, public domain.",
+        "it": "Michelangelo a circa 70 anni, ritratto dall’amico Daniele da Volterra, 1545 circa. The Metropolitan Museum of Art, pubblico dominio."
+      },
+      "href": "https://www.metmuseum.org/art/collection/search/436771"
+    },
+    "kicker": {
+      "en": "A self-guided tour",
+      "it": "Itinerario fai da te"
+    },
+    "sub": {
+      "en": "A tour of his work, place by place, in the order he made it",
+      "it": "Un itinerario tra le sue opere, luogo per luogo, nell’ordine in cui le fece"
+    },
+    "facts": {
+      "en": [
+        "14 stops",
+        "1475–1564",
+        "2 days on foot"
+      ],
+      "it": [
+        "14 tappe",
+        "1475–1564",
+        "2 giorni a piedi"
+      ]
+    },
+    "timeline": [
+      {
+        "y": 1475,
+        "t": {
+          "en": "Born in Caprese, 6 March",
+          "it": "Nasce a Caprese, 6 marzo"
+        }
+      },
+      {
+        "y": 1488,
+        "t": {
+          "en": "Apprentice to Ghirlandaio",
+          "it": "Apprendista del Ghirlandaio"
+        }
+      },
+      {
+        "y": 1490,
+        "t": {
+          "en": "Taken in by Lorenzo de’ Medici",
+          "it": "Accolto da Lorenzo de’ Medici"
+        },
+        "key": "palazzo-medici-riccardi"
+      },
+      {
+        "y": 1491,
+        "t": {
+          "en": "Madonna of the Stairs",
+          "it": "Madonna della Scala"
+        },
+        "key": "casa-buonarroti"
+      },
+      {
+        "y": 1492,
+        "t": {
+          "en": "Crucifix for Santo Spirito",
+          "it": "Crocifisso di Santo Spirito"
+        },
+        "key": "santo-spirito"
+      },
+      {
+        "y": 1496,
+        "t": {
+          "en": "Bacchus, in Rome",
+          "it": "Bacco, a Roma"
+        },
+        "key": "museo-bargello"
+      },
+      {
+        "y": 1501,
+        "t": {
+          "en": "Starts David",
+          "it": "Comincia il David"
+        },
+        "key": "galleria-accademia"
+      },
+      {
+        "y": 1504,
+        "t": {
+          "en": "David goes up in the Piazza",
+          "it": "Il David in piazza"
+        },
+        "key": "piazza-della-signoria"
+      },
+      {
+        "y": 1505,
+        "t": {
+          "en": "Doni Tondo",
+          "it": "Tondo Doni"
+        },
+        "key": "uffizi"
+      },
+      {
+        "y": 1508,
+        "t": {
+          "en": "Rome: the Sistine ceiling",
+          "it": "Roma: la volta della Sistina"
+        }
+      },
+      {
+        "y": 1516,
+        "t": {
+          "en": "San Lorenzo façade (cancelled)",
+          "it": "Facciata di San Lorenzo (annullata)"
+        },
+        "key": "basilica-san-lorenzo"
+      },
+      {
+        "y": 1520,
+        "t": {
+          "en": "Medici Chapels",
+          "it": "Cappelle Medicee"
+        },
+        "key": "cappelle-medicee"
+      },
+      {
+        "y": 1524,
+        "t": {
+          "en": "Laurentian Library",
+          "it": "Biblioteca Laurenziana"
+        },
+        "key": "biblioteca-laurenziana"
+      },
+      {
+        "y": 1529,
+        "t": {
+          "en": "Defends the city in the siege",
+          "it": "Difende la città nell’assedio"
+        },
+        "key": "piazzale-michelangelo"
+      },
+      {
+        "y": 1534,
+        "t": {
+          "en": "Leaves Florence for good",
+          "it": "Lascia Firenze per sempre"
+        }
+      },
+      {
+        "y": 1547,
+        "t": {
+          "en": "Florentine Pietà, in Rome",
+          "it": "Pietà Bandini, a Roma"
+        },
+        "key": "museo-opera-duomo"
+      },
+      {
+        "y": 1564,
+        "t": {
+          "en": "Dies in Rome; buried in Santa Croce",
+          "it": "Muore a Roma; sepolto a Santa Croce"
+        },
+        "key": "santa-croce"
+      }
+    ],
     "checked": "2027-01",
     "match": [
       "michelangelo",
@@ -577,6 +749,14 @@
           "it": "Qualsiasi giorno tranne il lunedì (Uffizi e Bargello) o il martedì (Casa Buonarroti); il giovedì Palazzo Vecchio chiude alle 14. Prima gli Uffizi, poi la piazza e Palazzo Vecchio, il Bargello, Casa Buonarroti e Santa Croce. Attraversa l’Arno per il crocifisso di Santo Spirito, poi sali al Piazzale Michelangelo per il tramonto."
         }
       }
-    ]
+    ],
+    "showsHead": {
+      "en": "Michelangelo exhibitions, now and coming up",
+      "it": "Mostre su Michelangelo, in corso e in arrivo"
+    },
+    "daysHead": {
+      "en": "Walk it in two days",
+      "it": "Il percorso a piedi in due giorni"
+    }
   }
 }
