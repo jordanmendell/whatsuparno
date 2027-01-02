@@ -168,6 +168,8 @@ function makeCity(c) {
         const kept = (prev.events || []).filter((e) => e.feed === st.name && (e.endDate || e.date) >= today);
         if (kept.length) { next.events.push(...kept); st.kept = kept.length; }
       }
+      if (next.soonFailed || (!next.soon.length && next.sources.some((x) => !x.ok && /surf ventura/i.test(x.name)))) next.soon = prev.soon || [];   // the bar's site down: keep its coming-soon list
+      delete next.soonFailed;
       next.events.sort((a, b) => a.date.localeCompare(b.date) || String(a.from || '').localeCompare(String(b.from || '')));
       rewrite.restoreSource(next.events);   // events kept from last time carry last time's rewrite: back to the source text, which the caches are keyed by
       if (anyOk) {
@@ -349,7 +351,7 @@ async function handler(req, res) {
     if (AC && api[2] === '/top') { const r = AC.meta.topList(url.searchParams.get('lang') === 'it' ? 'it' : 'en'); return r ? send(req, res, 200, r) : send(req, res, 404, 'Not found'); }
     if (AC && api[2] === '/food') return AC.food ? sendListing(req, res, AC.food) : send(req, res, 404, 'Not found');
     if (AC && api[2] === '/summary') return sendListing(req, res, AC.dailySummary.today() || {});
-    if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f) }); }
+    if (AC && api[2] === '/feed') { const f = readJson(AC.FEED_FILE, { events: [] }); return sendListing(req, res, { updated: f.updated || '', events: AC.admin.feedForPage(f), soon: Array.isArray(f.soon) ? f.soon : [] }); }
     if (p === '/api/recs') return sendListing(req, res, { ...admin.recsForPage(), local: admin.localTipsForPage() });   // recommends, visitors' tips and Dante's own tips
     if (p === '/api/search') return send(req, res, 200, searchCities(String(url.searchParams.get('q') || '').slice(0, 100), QC.city.id));
     if (p === '/api/cities') return sendListing(req, res, cities.CITIES.filter((c) => c.listed).map(cityForPage));

@@ -276,6 +276,18 @@ async function svEvents(src) {
   }));
 }
 
+// The bar's "Coming soon" events (/api/upcoming/soon): announced, no date yet, only a rough time ("Mid January"). They can't go on a day,
+// so they are kept apart (feed.soon) and shown in their own box; once the bar gives one a date it moves to /api/upcoming and onto its day.
+async function svSoon(src) {
+  const origin = new URL(src.url).origin, list = JSON.parse(await fetchText(src.soonUrl || src.url.replace(/\/?$/, '/soon')));
+  if (!Array.isArray(list)) throw new Error('not an event list');
+  return list.filter((e) => e && e.id && svText(e.title)).slice(0, 12).map((e) => ({
+    uid: 'sv-soon-' + e.id, title: svText(e.title).slice(0, 120), note: svText(e.note).slice(0, 40),
+    where: svText(e.location) || 'Surf Ventura, Via Ser Ventura Monachi 21', url: origin + '/e/' + encodeURIComponent(e.id), desc: shortText(svText(e.description)),
+    ...(e.image ? { image: origin + '/uploads/' + encodeURIComponent(e.image) } : {})
+  }));
+}
+
 // ---- arte.it (calendario-arte/<city>): the city's current art exhibitions, "Dal 24 Novembre 2026 al 28 Febbraio 2027", venue after "Firenze |" ----
 const isArte = (src) => src.type === 'artecalendario' || (!src.type || src.type === 'auto') && /^https?:\/\/(www\.)?arte\.it\/calendario-arte\//i.test(src.url || '');
 function arteListing(html, origin, todayIso) {
@@ -1221,7 +1233,7 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
   // Literary Society / Leadership Academy: what an earlier run read from each event's own page (Eventbrite or the Academy's), by that page's address.
   const pageKnown = new Map((Array.isArray(previous) ? previous : []).filter((e) => e && e.page && e.page.src).map((e) => [e.page.src, e.page]));
   const today = romeParts(now.getTime()).date, last = addDays(today, maxDays);
-  const events = [], status = [], seen = new Set();
+  const events = [], status = [], seen = new Set(), soon = []; let soonFailed = false;
   for (const src of (Array.isArray(sources) ? sources : []).slice(0, 40)) {
     if (!src || !/^https?:\/\//i.test(src.url || '') && !isHandpicked(src)) continue;
     const st = { name: String(src.name || src.url).slice(0, 60), ok: true, count: 0 };
@@ -1250,13 +1262,14 @@ async function syncAll(sources, { maxDays = HORIZON_DAYS, log = console, now = n
           const { long, ...ev } = e; events.push({ ...ev, feed: st.name, ...(areas && (e.area || areaOf(e.where)) ? { area: e.area || areaOf(e.where) } : {}), ...(src.hideSource || isDF(src) || isFOS(src) || isSV(src) || isArte(src) || isCLC(src) || isAlfieri(src) || isOdeon(src) ? {} : { source: st.name }), ...(src.kind ? { kind: String(src.kind) } : {}), ...(e.category || src.category ? { category: String(e.category || src.category) } : {}), ...(churchCat(e.category || src.category, e.where) ? { category: 'church' } : {}) });
         }
       }
+      if (isSV(src)) { try { soon.push(...await svSoon(src)); } catch (err) { soonFailed = true; log.warn('Florence feed "' + st.name + '" coming soon: ' + String(err && err.message || err).slice(0, 120)); } }
       if (!st.count) st.note = 'no events found';
     } catch (err) { st.ok = false; st.error = String(err && err.message || err).slice(0, 120); log.warn('Florence feed "' + st.name + '": ' + st.error); }
     status.push(st);
   }
   markFilmLanguages(events);
   events.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from));
-  return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000) };
+  return { updated: now.toISOString(), sources: status, events: events.slice(0, 2000), soon, ...(soonFailed ? { soonFailed } : {}) };
 }
 
 module.exports = { churchCat, sanMiniatoPosts, santoSpiritoEvents0, lutheranEvents0, tribeEvents0, smnCards, churchFeast, santaCroceCards, santaCroceWhen, ftListing, ftDetail, sameEvent, bifWhen, bifListing, bifDetail, flaStrip, flsListing, flsTicketPage, flaListing, flaDetail, flaWhen, tattiListing, tattiDetail, tattiWhere, laPietraPosts, arteDetail, filmLanguage, markFilmLanguages, odeonSynopsis, alfieriBlurbs, odeonProgramme, alfieriPosts, clcProgramme, arteListing, parsePrice, areaOf, shortText, fosDesc, fosCards, fosReplicas, dfListing, dfDetail, parseIcs, parseAny, jsonLdEvents, rssEvents, syncAll, sourceUrls };
